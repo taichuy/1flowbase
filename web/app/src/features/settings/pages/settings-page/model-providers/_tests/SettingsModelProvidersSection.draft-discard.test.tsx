@@ -85,6 +85,40 @@ test('Cancel during POST retains the drawer and discards the committed ID once w
   expect(remove).toHaveBeenCalledTimes(1);
 });
 
+test('Cancel cleans up an attached draft using its original session', async () => {
+  const { post, cancel } = await beginDraft();
+  await act(async () => { post.resolve(draft); });
+  expect(authenticate).toHaveBeenCalledExactlyOnceWith(
+    draft.id, { type: 'begin', action: 'device_login' }, 'csrf-123'
+  );
+  cancel();
+  await expectDrawerClosed();
+  expect(authenticate).toHaveBeenLastCalledWith(draft.id, { type: 'cancel' }, 'csrf-123');
+  expect(remove).toHaveBeenCalledExactlyOnceWith(draft.id, 'csrf-123');
+});
+
+test('an attached draft cannot be discarded with a replacement session', async () => {
+  const { post, cancel } = await beginDraft();
+  await act(async () => { post.resolve(draft); });
+  expect(authenticate).toHaveBeenCalledExactlyOnceWith(
+    draft.id, { type: 'begin', action: 'device_login' }, 'csrf-123'
+  );
+  await act(async () => {
+    rotateSession();
+    seedAccessFixture(modelProviderManagerOperations);
+  });
+  const staleDrawer = screen.queryByRole('dialog');
+  expect.soft(staleDrawer).not.toBeInTheDocument();
+  // Attempt the exact QA path if the old drawer incorrectly remains actionable.
+  if (staleDrawer) await act(async () => { cancel(); });
+
+  expect.soft(authenticate).toHaveBeenCalledExactlyOnceWith(
+    draft.id, { type: 'begin', action: 'device_login' }, 'csrf-123'
+  );
+  expect.soft(remove).not.toHaveBeenCalled();
+  await expectDrawerClosed();
+});
+
 test('Cancel closes after a rejected POST without issuing cleanup for an unknown ID', async () => {
   const { post, cancel } = await beginDraft();
   cancel();

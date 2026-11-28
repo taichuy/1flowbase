@@ -205,7 +205,7 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
   );
   const draftDrawerOwnerRef = useRef<DraftDrawerOwner | null>(null);
   const {
-    drawerState,
+    drawerState: storedDrawerState,
     instanceModalState,
     uploadModalOpen,
     uploadFileList,
@@ -214,6 +214,14 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     recentVersionSwitchNotice,
     officialSearchQuery
   } = sectionState;
+  // An attached draft must not reach queries or actions using a replacement session.
+  const retiredDrawer =
+    storedDrawerState?.mode === 'create' &&
+    storedDrawerState.draftInstanceId !== undefined &&
+    storedDrawerState.draftSession !== draftSession
+      ? storedDrawerState
+      : null;
+  const drawerState = retiredDrawer ? null : storedDrawerState;
   const setDrawerState = useCallback(
     (value: SetStateAction<ModelProviderDrawerState>) => {
       draftDrawerOwnerRef.current = null;
@@ -339,6 +347,12 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
       ? drawerCatalogEntry.installation_id
       : undefined;
   useLayoutEffect(() => {
+    if (retiredDrawer) {
+      dispatchSectionState({
+        type: 'setDrawerState',
+        value: (current) => current === retiredDrawer ? null : current
+      });
+    }
     draftDrawerOwnerRef.current = createDrawer
       ? {
           drawer: createDrawer,
@@ -350,7 +364,7 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     return () => {
       draftDrawerOwnerRef.current = null;
     };
-  }, [createDrawer, draftInstallationId, draftSession]);
+  }, [createDrawer, draftInstallationId, draftSession, retiredDrawer]);
   const {
     createMutation,
     updateMutation,
@@ -753,7 +767,9 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
               dispatchSectionState({
                 type: 'setDrawerState',
                 value: (current) =>
-                  current === owner.drawer ? { ...owner.drawer, draftInstanceId: draft.id } : current
+                  current === owner.drawer
+                    ? { ...owner.drawer, draftInstanceId: draft.id, draftSession: owner.session }
+                    : current
               });
             };
             if (creation.discardRequested) {
