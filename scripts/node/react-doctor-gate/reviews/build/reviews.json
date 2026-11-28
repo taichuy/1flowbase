@@ -5,11 +5,11 @@
     [{"file":"web/app/build/_tests/native-hook-filters.test.ts","sha256":"e923e2353cd5475faa0998d17d882956339c3c363f90e7c5e4714d74562f7ea7"}],
     [{"file":"web/app/build/_tests/native-antd-product-imports.test.ts","sha256":"4c008847a515ef2f1fd2ba8e6c8504a4b6b63c202386c68258c5e56476d6377a"}],
     [{"file":"web/app/build/_tests/sign-in-motion-document.test.ts","sha256":"340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2"}],
-    [{"file":"web/app/build/_tests/scenario-demand.test.ts","sha256":"ed6a6c955e8249366bd7732adf3e50fcf715a4ef011f2eeb32da1287f30ef2a1"}],
+    [{"file":"web/app/build/_tests/scenario-demand.test.ts","sha256":"6129da521867eb88ab4537feb313507ccb199c992da787815860a0b122a62a76"}],
     [{"file":"web/app/build/_tests/sign-in-resource-hints.test.ts","sha256":"01e7eab3f05ea1a8ac0b8c48fdece9b48c463cc91afee7022d4b0b81b49bf407"}],
     [{"file":"web/app/build/native-module-declarations/_tests/index.test.ts","sha256":"17f15bcd9871c542f0a548d3b3d065cadc8b3f8452dfc263f1b7db401e32067d"}],
     [{"file":"web/app/build/static-assets/_tests/compression-output.test.ts","sha256":"bc84886a47dc68f42bcd2f292ca75b05f70e75a9611437bad56394ddedc3352b"}],
-    [{"file":"web/app/build/_tests/scenario-chunk-planner.test.ts","sha256":"a5002e54e3aa2fbaa830efa49b9d78d56cbc8457b68c54cd0bccd0e6c40e2f6b"}],
+    [{"file":"web/app/build/_tests/scenario-chunk-planner.test.ts","sha256":"04fbbb525841a6e40dd85de54c53dbc1a131b0a2f2754b7ec7f9e00d1eac987b"}],
     [{"file":"web/app/build/_tests/sign-in-visual-boundary.test.ts","sha256":"78f7f1ecbb832b7b2995bb7c37ee7248b3328a2def90c6b8771c9e2d3b8bc66e"}]
   ],
   "reviews": [
@@ -169,15 +169,15 @@
     {
       "file": "web/app/build/native-antd-es-modules.ts",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
-      "reason": "Loader aliases only exist when public and resolved leaf specifiers differ. Selecting them before producing alias tuples keeps canonical loaders separate and occurs only when emitting the virtual module.",
+      "sourceSha256": "a0069de277c9f60f1a6f59d538184df225af0ad85fd7b1e5e3c579e9b1858a85",
+      "reason": "The typed entries first select public/leaf aliases, then produce immutable lookup tuples. The Splitter grouping change only affects chunk naming; it does not change the distinct alias and canonical loader entries emitted by this generator.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/build/native-antd-es-modules.ts",
       "rule": "react-doctor/js-tosorted-immutable",
-      "sourceSha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
-      "reason": "The entries iterator is materialized for sort; it is not an existing array for which toSorted would avoid a copy. The sorted export map makes the generated module deterministic.",
+      "sourceSha256": "a0069de277c9f60f1a6f59d538184df225af0ad85fd7b1e5e3c579e9b1858a85",
+      "reason": "The sorted receiver is a fresh array materialized from a Map iterator; no input is mutated. Moving Splitter to the display chunk does not change the deterministic Ant Design export map.",
       "evidenceSet": 2
     },
     {
@@ -190,15 +190,15 @@
     {
       "file": "web/app/build/scenario-demand/manifest.ts",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "The emitted inventory first selects scenario-owned chunks or typed bundle assets, then maps filenames and sorts them. The static closure must exclude merely lazy resources, while recording the actual emitted assets deterministically.",
+      "sourceSha256": "4e097eebe8e3b2b552717e55ea387bb8f94d549c5860b5b59bd235b2ef5b03cb",
+      "reason": "Scenario roots and independent assets select the typed bundle entries before mapping file names and sorting deterministic receipts. Static closure considers static imports only; the settings scenarios still reject exact eager editor and Splitter leaks.",
       "evidenceSet": 4
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "id.includes tests whether a single Rollup module ID contains the native declarations virtual ID; equality against a Set cannot replace the substring check.",
+      "sourceSha256": "4e097eebe8e3b2b552717e55ea387bb8f94d549c5860b5b59bd235b2ef5b03cb",
+      "reason": "This includes operation matches a substring of one compiler module ID for native declarations. Set membership on whole module IDs cannot preserve that check. Tests exercise the startup and Settings static closure boundaries.",
       "evidenceSet": 4
     },
     {
@@ -239,8 +239,8 @@
     {
       "file": "web/app/build/scenario-chunk-planner.ts",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "61cd8ab6223f1f3b78937632cfa4095e3da0832d46464dc2ad7aa0ac1ccfd4e7",
-      "reason": "The production bundle hook projects stable manifest filenames before selecting shell-locale files. This is a single bounded build pass; preload membership is the relevant contract, not callback fusion.",
+      "sourceSha256": "72075d52f03ca8c4a7f0a2d3e1c84c0efe08e642f72e36c2f964977722b84979",
+      "reason": "The bundle hook projects chunk filenames before selecting the two shell-locale patterns. Changed settings and drawer grouping do not bypass the filename pattern or the separate sign-in and startup exclusion sets.",
       "evidenceSet": 8
     },
     {
