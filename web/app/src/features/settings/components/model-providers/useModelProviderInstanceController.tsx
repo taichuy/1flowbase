@@ -1,5 +1,6 @@
+import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { Button, Form, Input, Select, Space } from 'antd';
 
@@ -16,8 +17,33 @@ import { i18nText } from '../../../../shared/i18n/text';
 import { type ConfiguredModelEditorValue } from './ModelProviderConfiguredModelModal';
 
 import { ModelProviderAuthorizationCard } from './ModelProviderAuthorizationCard';
+function drawerSessionKey({ actor, csrfToken, me, sessionStatus }: ReturnType<typeof useAuthStore.getState>) {
+  return JSON.stringify([
+    sessionStatus,
+    csrfToken,
+    actor?.id,
+    actor?.current_workspace_id,
+    actor?.effective_display_role,
+    me?.policy_fingerprint
+  ]);
+}
+
+function instanceKey(instance: ModelProviderInstanceDrawerProps['instance']) {
+  return instance ? JSON.stringify([instance.id, instance.provider_code, instance.installation_id]) : null;
+}
+
+type DrawerOwner = {
+  scope: string;
+  session: string;
+  selectedInstance: string | null;
+};
+
+type AuthenticationRequest = {
+  startedBy: DrawerOwner;
+  createsDraft: boolean;
+};
+
 export function useModelProviderInstanceController({
-  open,
   mode,
   catalogEntry,
   instance,
@@ -33,6 +59,7 @@ export function useModelProviderInstanceController({
   onRefreshUsage,
 }: ModelProviderInstanceDrawerProps) {
   const can = useConsoleOperationAccess();
+  const session = useAuthStore(drawerSessionKey);
   const [form] = Form.useForm<{
     display_name: string;
     included_in_main: boolean;
@@ -55,7 +82,8 @@ export function useModelProviderInstanceController({
   const [selectedCachedModelId, setSelectedCachedModelId] = useState<
     string | undefined
   >();
-  const [previewToken, setPreviewToken] = useState<string | undefined>();
+  const previewTokenRef = useRef<string | undefined>(undefined);
+  const previewRequestRef = useRef<symbol | null>(null);
   const [previewingModels, setPreviewingModels] = useState(false);
   const [usageSnapshot, setUsageSnapshot] =
     useState<SettingsModelProviderUsageWindowsResult | null>(null);
@@ -78,8 +106,17 @@ export function useModelProviderInstanceController({
     ? can('model_providers.instances.validate') && supportsConfigurationValidation && Boolean(onValidate)
     : can('model_providers.preview.view') && supportsModelListing;
   const [callbackValue, setCallbackValue] = useState('');
-  const initializedDrawerRef = useRef<string | null>(null);
-  const drawerIdentity = `${mode}:${catalogEntry?.installation_id ?? ''}:${instance?.id ?? ''}`;
+  const drawerOwnerRef = useRef<DrawerOwner | null>(null);
+  const authenticationRequestRef = useRef<AuthenticationRequest | null>(null);
+  const providerCode = catalogEntry?.provider_code ?? instance?.provider_code;
+  const installationId = catalogEntry?.installation_id ?? instance?.installation_id;
+  const scope = JSON.stringify([mode, providerCode, installationId]);
+  const selectedInstance = instanceKey(instance);
+
+  const ownsDrawer = useCallback((owner: DrawerOwner | null) => (
+    owner !== null && drawerOwnerRef.current === owner &&
+    drawerSessionKey(useAuthStore.getState()) === owner.session
+  ), []);
 
   const nextConfiguredModelKey = useCallback(() => {
     const key = `configured-model-${configuredModelKeyRef.current}`;
@@ -116,49 +153,46 @@ export function useModelProviderInstanceController({
     }));
   }, [instance, nextConfiguredModelKey]);
 
-  useEffect(() => {
-    if (!open) {
-      initializedDrawerRef.current = null;
-      form.resetFields();
-      setSecretDrafts({});
-      setRevealedSecretKeys({});
-      setRevealingSecretKey(null);
-      setPreviewModels([]);
-      configuredModelKeyRef.current = 0;
-      setConfiguredModels([]);
-      setSelectedCachedModelId(undefined);
-      setPreviewToken(undefined);
-      setPreviewingModels(false);
-      setUsageSnapshot(null);
-      setConfiguredModelEditor(null);
-      setAuthenticationResult(null);
-      setAuthenticationError(null);
-      setAuthenticationRequestPending(false);
-      setCallbackValue('');
-      return;
-    }
+  // The drawer content unmounts on close. Retire requests before their continuations can write.
+  useLayoutEffect(() => () => {
+    drawerOwnerRef.current = null;
+    previewRequestRef.current = null;
+    authenticationRequestRef.current = null;
+  }, []);
 
-    if (initializedDrawerRef.current === drawerIdentity) {
-      return;
+  useLayoutEffect(() => {
+    const previous = drawerOwnerRef.current;
+    const sameScope = previous?.scope === scope && previous.session === session;
+    if (sameScope && previous.selectedInstance === selectedInstance) return;
+
+    // The create flow attaches its new instance before or after the begin response.
+    // This is the only selection change a single begin request may cross.
+    const attachingDraft = sameScope && mode === 'create' &&
+      previous.selectedInstance === null && selectedInstance !== null;
+    if (!(attachingDraft && authenticationRequestRef.current?.createsDraft)) {
+      authenticationRequestRef.current = null;
     }
-    initializedDrawerRef.current = drawerIdentity;
+    drawerOwnerRef.current = { scope, session, selectedInstance };
 
     form.setFieldsValue({
       display_name: instance?.display_name ?? catalogEntry?.display_name ?? '',
       included_in_main: instance?.included_in_main ?? defaultIncludedInMain,
       config: buildInitialConfig(mode, catalogEntry, instance)
     });
+    previewRequestRef.current = null;
+    previewTokenRef.current = undefined;
     setPreviewModels([]);
     setConfiguredModels(buildInitialConfiguredModels());
     setSelectedCachedModelId(undefined);
     setSecretDrafts({});
     setRevealedSecretKeys({});
     setRevealingSecretKey(null);
-    setPreviewToken(undefined);
     setPreviewingModels(false);
     setUsageSnapshot(null);
     setConfiguredModelEditor(null);
-    setAuthenticationResult(null);
+    setAuthenticationResult((result) => (
+      attachingDraft && result && instanceKey(result.instance) === selectedInstance ? result : null
+    ));
     setAuthenticationError(null);
     setAuthenticationRequestPending(false);
     setCallbackValue('');
@@ -169,22 +203,25 @@ export function useModelProviderInstanceController({
     form,
     instance,
     mode,
-    open,
-    drawerIdentity
+    scope,
+    selectedInstance,
+    session
   ]);
 
   useEffect(() => {
-    if (!open || !instance || !cachedModelCatalog || previewModels.length > 0) {
+    if (!instance || cachedModelCatalog?.provider_instance_id !== instance.id || previewModels.length > 0) {
       return;
     }
 
     setPreviewModels(cachedModelCatalog.models);
-  }, [cachedModelCatalog, instance, open, previewModels.length]);
+  }, [cachedModelCatalog, instance, previewModels.length, scope, session]);
 
   function clearPreviewState() {
+    previewRequestRef.current = null;
+    previewTokenRef.current = undefined;
     setPreviewModels([]);
-    setPreviewToken(undefined);
     setSelectedCachedModelId(undefined);
+    setPreviewingModels(false);
   }
 
   function normalizeConfiguredModels(rows: ConfiguredModelRow[]) {
@@ -297,11 +334,13 @@ export function useModelProviderInstanceController({
   }
 
   async function handleRevealSecret(fieldKey: string) {
-    if (!can('model_providers.instances.secrets.reveal')) return;
+    const owner = drawerOwnerRef.current;
+    if (!ownsDrawer(owner) || !can('model_providers.instances.secrets.reveal')) return;
     setRevealingSecretKey(fieldKey);
 
     try {
       const value = await onRevealSecret(fieldKey);
+      if (!ownsDrawer(owner)) return;
       setSecretDrafts((current) => ({
         ...current,
         [fieldKey]: value
@@ -312,9 +351,9 @@ export function useModelProviderInstanceController({
         [fieldKey]: true
       }));
     } finally {
-      setRevealingSecretKey((current) =>
-        current === fieldKey ? null : current
-      );
+      if (ownsDrawer(owner)) {
+        setRevealingSecretKey((current) => current === fieldKey ? null : current);
+      }
     }
   }
 
@@ -375,38 +414,51 @@ export function useModelProviderInstanceController({
 
   const runAuthenticationOperation = useCallback(
     async (operation: SettingsModelProviderAuthOperation) => {
-      if (!can('model_providers.instances.authenticate') || (!instance && !can('model_providers.instances.create'))) return;
+      const startedBy = drawerOwnerRef.current;
+      if (!startedBy || !ownsDrawer(startedBy) || !can('model_providers.instances.authenticate')) return;
+      const draftCreator = operation.type === 'begin' && !instance ? onCreateDraft : undefined;
+      if (!instance && (!draftCreator || !can('model_providers.instances.create'))) return;
+      const request = { startedBy, createsDraft: Boolean(draftCreator) };
+      authenticationRequestRef.current = request;
+      const ownsRequest = () => authenticationRequestRef.current === request && ownsDrawer(drawerOwnerRef.current);
       setAuthenticationRequestPending(true);
       setAuthenticationError(null);
 
       try {
-        const result =
-          operation.type === 'begin' && !instance && onCreateDraft
-            ? await (async () => {
-                const values = await form.validateFields([
-                  ['display_name'],
-                  ['included_in_main'],
-                  ...configFieldNames
-                ]);
-                return onCreateDraft({
-                  display_name: values.display_name,
-                  included_in_main: values.included_in_main,
-                  config: buildDraftConfig(
-                    (values.config ?? {}) as Record<
-                      string,
-                      ModelProviderFormValue
-                    >
-                  ),
-                  operation
-                });
-              })()
-            : await onAuthenticate(operation);
-        setAuthenticationResult(result);
-        if (result.status !== 'pending') {
-          setCallbackValue('');
+        let result: AuthenticationResult;
+        if (draftCreator) {
+          const values = await form.validateFields([
+            ['display_name'],
+            ['included_in_main'],
+            ...configFieldNames
+          ]);
+          if (!ownsRequest() || !ownsDrawer(request.startedBy)) return;
+          result = await draftCreator({
+            display_name: values.display_name,
+            included_in_main: values.included_in_main,
+            config: buildDraftConfig(
+              (values.config ?? {}) as Record<string, ModelProviderFormValue>
+            ),
+            operation
+          });
+        } else {
+          result = await onAuthenticate(operation);
         }
+
+        if (!ownsRequest()) return;
+        const currentInstance = drawerOwnerRef.current?.selectedInstance;
+        const resultInstance = instanceKey(result.instance);
+        if (draftCreator && (
+          result.instance.provider_code !== providerCode || result.instance.installation_id !== installationId
+        )) return;
+        if ((!draftCreator || currentInstance !== null) && resultInstance !== currentInstance) return;
+
+        setAuthenticationResult(result);
+        if (result.status !== 'pending') setCallbackValue('');
         return result;
       } catch (error) {
+        // An error has no returned instance ID to prove a draft handoff.
+        if (!ownsRequest() || !ownsDrawer(request.startedBy)) return;
         setAuthenticationError(
           error instanceof Error
             ? error.message
@@ -414,7 +466,10 @@ export function useModelProviderInstanceController({
         );
         throw error;
       } finally {
-        setAuthenticationRequestPending(false);
+        if (ownsRequest()) {
+          authenticationRequestRef.current = null;
+          setAuthenticationRequestPending(false);
+        }
       }
     },
     [
@@ -422,15 +477,18 @@ export function useModelProviderInstanceController({
       buildDraftConfig,
       configFieldNames,
       form,
+      installationId,
       instance,
       onAuthenticate,
-      onCreateDraft
+      onCreateDraft,
+      ownsDrawer,
+      providerCode
     ]
   );
 
   useEffect(() => {
     const userAction = authenticationResult?.user_action;
-    if (authenticationResult?.status !== 'pending') {
+    if (!instance || authenticationResult?.status !== 'pending') {
       return;
     }
 
@@ -438,12 +496,14 @@ export function useModelProviderInstanceController({
       1,
       userAction?.poll_interval_seconds ?? 5
     );
+    const owner = drawerOwnerRef.current;
     const timer = window.setTimeout(() => {
+      if (!ownsDrawer(owner)) return;
       void runAuthenticationOperation({ type: 'poll' }).catch(() => undefined);
     }, pollIntervalSeconds * 1000);
 
     return () => window.clearTimeout(timer);
-  }, [authenticationResult, runAuthenticationOperation]);
+  }, [authenticationResult, instance, ownsDrawer, runAuthenticationOperation]);
 
   useEffect(() => {
     const expiresAt = authenticationResult?.user_action?.expires_at;
@@ -462,14 +522,16 @@ export function useModelProviderInstanceController({
       return;
     }
 
+    const owner = drawerOwnerRef.current;
     const timer = window.setTimeout(
       () => {
+        if (!ownsDrawer(owner)) return;
         void onDiscardDraft().catch(() => undefined);
       },
       Math.max(0, expiresAtMilliseconds - Date.now())
     );
     return () => window.clearTimeout(timer);
-  }, [authenticationResult, instance, mode, onDiscardDraft]);
+  }, [authenticationResult, instance, mode, onDiscardDraft, ownsDrawer]);
 
   function updateConfiguredModelRow(
     rowKey: string,
@@ -506,7 +568,11 @@ export function useModelProviderInstanceController({
   }
 
   async function handlePreviewModels() {
-    if (!can(instance ? 'model_providers.instances.validate' : 'model_providers.preview.view')) return;
+    const owner = drawerOwnerRef.current;
+    if (!ownsDrawer(owner) || !can(instance ? 'model_providers.instances.validate' : 'model_providers.preview.view')) return;
+    const request = Symbol();
+    previewRequestRef.current = request;
+    const ownsPreview = () => ownsDrawer(owner) && previewRequestRef.current === request;
     setPreviewingModels(true);
 
     try {
@@ -516,26 +582,33 @@ export function useModelProviderInstanceController({
       }
 
       const values = await form.validateFields(configFieldNames);
+      if (!ownsPreview()) return;
       const preview = await onPreviewModels(
         buildDraftConfig(
           (values.config ?? {}) as Record<string, ModelProviderFormValue>
         )
       );
+      if (!ownsPreview()) return;
       setPreviewModels(preview.models);
       setSelectedCachedModelId(undefined);
-      setPreviewToken(preview.preview_token);
+      previewTokenRef.current = preview.preview_token;
     } finally {
-      setPreviewingModels(false);
+      if (ownsPreview()) {
+        previewRequestRef.current = null;
+        setPreviewingModels(false);
+      }
     }
   }
 
   async function handleSubmit() {
-    if (!can(mode === 'create' ? 'model_providers.instances.create' : 'model_providers.instances.update')) return;
+    const owner = drawerOwnerRef.current;
+    if (!ownsDrawer(owner) || !can(mode === 'create' ? 'model_providers.instances.create' : 'model_providers.instances.update')) return;
     const values = await form.validateFields([
       ['display_name'],
       ['included_in_main'],
       ...configFieldNames
     ]);
+    if (!ownsDrawer(owner)) return;
     const normalizedConfiguredModels =
       normalizeConfiguredModels(configuredModels);
     if (normalizedConfiguredModels.hasValidationError) {
@@ -549,7 +622,7 @@ export function useModelProviderInstanceController({
         (values.config ?? {}) as Record<string, ModelProviderFormValue>
       ),
       configured_models: normalizedConfiguredModels.rows,
-      preview_token: previewToken
+      preview_token: previewTokenRef.current
     });
   }
 
@@ -729,7 +802,7 @@ export function useModelProviderInstanceController({
         catalogEntry={catalogEntry}
         result={authenticationResult}
         errorMessage={authenticationError}
-        pending={authenticationRequestPending}
+        pending={authenticationRequestPending || (!instance && authenticationResult?.status === 'pending')}
         callbackValue={callbackValue}
         onCallbackValueChange={setCallbackValue}
         onBegin={(action) => {

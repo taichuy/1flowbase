@@ -3,7 +3,6 @@
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/api/model-providers.ts","sha256":"dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730"},{"file":"web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx","sha256":"b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022"},{"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618"},{"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"},{"file":"web/app/src/features/settings/components/model-providers/model-provider-instance-config.ts","sha256":"67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712"},{"file":"web/app/src/features/settings/components/model-providers/model-context-window.ts","sha256":"d2b4a678870898c9a3c8b8b9eaac7414fa06dd3857c5f02cad38cdcaea6b02f5"},{"file":"web/app/src/features/settings/lib/pricing-format.ts","sha256":"533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
     [{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/api/model-providers.ts","sha256":"dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730"},{"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx","sha256":"0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"},{"file":"web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx","sha256":"3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/ui/fixed-height-modal/FixedHeightModal.tsx","sha256":"f7f474d5ce4ea8282217153929707336725ad7e589493efb8fd426a2fa45bb3f"}],
-    [{"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"},{"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"},{"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618"},{"file":"web/app/src/features/settings/components/model-providers/model-provider-instance-config.ts","sha256":"67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712"}],
     [{"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}]
   ],
   "reviews": [
@@ -11,8 +10,10 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "handleSave awaits AntD form.validateFields before checking selectedTarget. The diagnostic correctly observes that the missing-pricing early return does not consume values; the current ordering nevertheless publishes base-field validation feedback before pricing feedback. Moving the await below that guard changes the observable validation order instead of being a mechanical scheduling-only rewrite. Retain this source-bound UI-order preservation decision; it is not evidence that the pricing guard depends on the validated values or that a product failure exists. Reassessed: Pagination and search are scoped to the active pricing picker, separate from the configured-model form. The regression also preserves a saved selection and clears a foreign one only when the corresponding model scope changes.",
-      "evidenceSet": 0
+      "reason": "Line 276 validates model fields before the missing-pricing branch. This await is not movable without changing UI feedback: the validation witness submits a duplicate model ID and missing pricing together, sees only the model error, then corrects the ID and observes the missing-pricing message with no save.",
+      "evidence": [
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderConfiguredModelModal.validation.test.tsx","sha256":"4b60f744cd65f3434f70a4705bd336a796b19c0b4263b044142e82c6a9a72315"}
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -25,10 +26,10 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The drawer conditionally mounts this editor with its own initialValue. Lines 94–103 reset pricing errors, searches, pages, results, totals and the resolved target for that editor snapshot; lines 110 and 154 mark the start of provider and model requests, not copies of input props. The progressive-pricing drawer scenario witnesses request start on open and a new model request after selecting a provider.",
+      "reason": "The drawer mounts this editor only for an explicit row-add or row-edit session. Its initial snapshot is not re-created during a same-owner drawer rerender; a drawer owner change closes the editor before paint instead of feeding it a different row. Lines 94–103 initialize the independent picker state for that session, and lines 110 and 154 mark request starts. The progressive-pricing drawer witness observes the mount and a new model request after changing the pricing provider.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
         {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
       ]
     },
@@ -55,23 +56,24 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
-      "reason": "The length finding is real. The drawer composes one instance edit transaction: the controller owns draft and submit logic, the account card owns its actions, and the configured-model pricing editor is a separately loaded child mounted only during a row add or edit session. The grouped-row submit and progressive-pricing scenarios witness that boundary; line count alone does not show another transaction owner.",
+      "reason": "The length finding is real. The drawer composes one instance-edit transaction: the controller owns draft/request/submit logic, the account card owns account operations, and the lazy configured-model editor mounts only during row add or edit. Grouped-row submit, progressive pricing and the same-owner draft regression witness those boundaries. This is not a render-performance claim.",
       "evidence": [
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx","sha256":"ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx","sha256":"b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022"},
-        {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
+        {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"},
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"}
       ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
-      "reason": "Line 254 directly calls renderAuthenticationCard. The controller helper returns a module-imported ModelProviderAuthorizationCard element or null; React is not given the helper as a component type. The device and callback flow exercises the card. This rejects remounting caused by the function call itself, not unmounting when the slot disappears.",
+      "reason": "Line 254 calls renderAuthenticationCard, which returns an element with the module-imported ModelProviderAuthorizationCard as its type (or returns null); the helper itself is not a component type passed to React. The draft response before selected-instance attachment stays visible for the matching attachment and clears when the resource changes. This does not claim persistence when the authentication slot is removed.",
       "evidence": [
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"}
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
+        {"file":"web/app/src/features/settings/components/model-providers/ModelProviderAuthorizationCard.tsx","sha256":"1e25c6ec70f72c9ce8241ca86034f63475ee0f97ca8a6c24b6f7b1c6692d0d64"},
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"}
       ]
     },
     {
@@ -109,8 +111,11 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113",
-      "reason": "policy/targets 来自父级加载；open 初始化 distributionRule、顺序和排除草稿。context 用于 SortableTableRow 与 DragHandle。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Main-instance update gates submit. Open initializes distribution/order/exclusion drafts; sortable context and ordered target projections remain unchanged.",
-      "evidenceSet": 1
+      "reason": "At lines 194–201 one open-modal hydration synchronizes the distribution rule, target order, and exclusions from the same externally supplied policy/targets. The setters are sibling writes in one effect, not three cascading effects or three independently committed snapshots. The atomic edit test opens on a persisted reversed order, changes the rule/order/exclusions, and checks that one routing payload carries all three. This does not assert draft preservation across an external policy refresh.",
+      "evidence": [
+        {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx","sha256":"0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"},
+        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"}
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
@@ -132,53 +137,34 @@
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "The initializer is guarded by initializedDrawerRef===drawerIdentity and does not run again for a refreshed object with the same mode/installation/instance. Close clears credential/auth/preview state; opening a new identity hydrates its own editable model/config snapshot. The cached-model effect only seeds an empty preview from asynchronously available persisted catalog; it does not continuously derive configured edits. ModelProviderInstanceDrawerContent retains editable config/secret/model/authentication drafts, with initializedDrawerRef guarded by mode/installation/instance drawerIdentity. It initializes once per identity and resets all credential/preview state when closed or switching owner; query object refresh for the same identity does not reset unsaved edits. Configured model rows and auth/cached catalog receipts remain separate state axes with dedicated child modals/cards. Reassessed at the migrated owner: initializedDrawerRef gates initialization by drawerIdentity (mode/installation/instance). Closing or switching that owner clears secret, preview, configured-model and authentication drafts together; a query refresh within the same identity retains unsaved edits. previewToken is an async server receipt bound to the current editable choices, not a render-derived value. clearPreviewState invalidates that receipt and selection together when the draft changes. Reassessed 2026-11-03: Reveal/authenticate/validate/preview/submit use precise grants, including create for draft authentication. initializedDrawerRef still prevents same-owner refresh from overwriting drafts and clears secrets on close/identity change.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 119 counts both mutually exclusive lifecycle branches: the closed branch clears form and local state and returns; the open branch skips the identity already initialized, otherwise it seeds the form and resets session state. This is neither a chain of effects nor one redraw per setter. Drawer edit hydration and grouped-row submit witness the initialized draft; the reset does not cancel in-flight preview responses.",
+      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "reason": "The owner-change layout effect is one pre-paint hydration of Ant Design form fields, configured rows, and per-owner operation state. The sibling setters do not run in a chain, and the committed owner check skips refreshed objects for the same identity. The ownership witness checks that such a refresh preserves a typed name, provider changes hydrate the new name, and a matching draft attachment alone preserves its authorization result. Grouped-row submit covers initial draft hydration; these witnesses do not count renders.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"},
         {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
       ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 152 seeds configured rows that are then independently edited and submitted. Line 181 supplies the cached catalog only when the candidate list is empty; the preview action also writes that list, so it is not an unconditional copy of the catalog prop. The grouped-row submit and cached-model edit scenarios witness those roles, not freshness of an in-flight preview.",
+      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "reason": "Line 216 seeds an empty candidate list only from a persisted catalog whose provider_instance_id matches the selected instance. A fresh preview can independently write that same list; the cached-model edit and draft-preview scenarios exercise the two writers, and the provider-switch case rejects a late preview. It is not an unconditional copy of the input catalog.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
-        {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"}
-      ]
-    },
-    {
-      "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-      "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 120 inspects a controlled open value in the initialization effect; it is not dispatching a click or an onClose callback. In the current drawer owner, open=false actually unmounts the controller, while first open mounts and hydrates it. The edit-mode hydration scenario witnesses that entry path.",
-      "evidence": [
-        {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"},
         {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
       ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 181 copies a fetched catalog into the empty candidate slot only for an open existing instance. A nonempty copy makes the length guard exit on the next effect; it does not start another state-update chain. The cached-model edit scenario witnesses the response populating the picker.",
+      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "reason": "The cached catalog effect writes only to an empty candidate slot for its matching selected instance. Once a nonempty catalog is copied, the resulting length makes the next effect exit without a second write. The cached-model edit scenario observes the candidate picker populated for an existing instance; it does not assert zero renders.",
       "evidence": [
-        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"},
-        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-data.ts","sha256":"92956f8ac7d6a7950d4b2f24385d1f7246c09e56335f5fb40c9c59b079230f33"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},
-        {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"}
+        {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
+        {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
       ]
     },
     {
@@ -186,21 +172,32 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 3
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 3
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "Searches and counts drive the paged pricing-provider/model chooser and their request criteria, not event-only bookkeeping. Keeping them reactive preserves filter and pagination behavior while loading options.",
-      "evidenceSet": 3
+      "evidenceSet": 2
+    },
+    {
+      "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "reason": "The guards after awaits recheck ownership after a suspension, not skip conditions knowable before it: secret reveal (342), form validation before draft-create dispatch (430), form validation before preview dispatch (584), preview completion (586), and submit validation (606). Moving an await below its check removes the after-suspension check. The deferred reveal/preview witnesses exercise late settlement, and draft handoff and normal submit witnesses exercise their allowed paths. No claim is made about server-side cancellation.",
+      "evidence": [
+        {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
+        {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"},
+        {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
+      ]
     }
   ]
 }
