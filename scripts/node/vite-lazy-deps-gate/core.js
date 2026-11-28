@@ -291,8 +291,12 @@ function collectSettingsSectionImports(source, loaderPath) {
   const renderPath = path.join(path.dirname(loaderPath), 'SettingsSectionBody.tsx');
   if (!fs.existsSync(renderPath)) return [];
   const renderSource = stripComments(readText(renderPath));
-  const member = /\b(?:React\.)?lazy\s*\(\s*settingsSections(?:\.([\w$]+)|\[(['"])([^'"\r\n]+)\2\])\s*\)/gu;
-  const used = new Set([...renderSource.matchAll(member)].map((match) => match[1] ?? match[3]));
+  const member = /\bconst\s+([\w$]+)\s*=\s*(?:React\.)?lazy\s*\(\s*settingsSections(?:\.([\w$]+)|\[(['"])([^'"\r\n]+)\3\])\s*\)/gu;
+  const renderedBindings = new Set([...renderSource.matchAll(/<([A-Z][\w$]*)(?=[\s/>])/gu)]
+    .map((match) => match[1]));
+  const used = new Set([...renderSource.matchAll(member)]
+    .filter((match) => renderedBindings.has(match[1]))
+    .map((match) => match[2] ?? match[4]));
   const declaration = /\bexport\s+const\s+settingsSections\s*=\s*\{/u.exec(source);
   if (!declaration) return [];
   const bodyStart = declaration.index + declaration[0].length - 1;
