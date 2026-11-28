@@ -44,7 +44,6 @@ import { i18nText } from '../../../../shared/i18n/text';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 
 import { useAuthStore } from '../../../../state/auth-store';
-import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import {
   ensureConsoleOperationAccess,
   hasCachedConsoleOperationAccess,
@@ -604,37 +603,65 @@ export function EmbeddedAgentAssistantPreview({
   }
 
   async function saveSettings() {
-    if (!canUpdateSettings || !csrfToken || refreshing) {
+    const { actor, me, sessionStatus, csrfToken: currentToken } =
+      useAuthStore.getState();
+    if (
+      !canUpdateSettings ||
+      !csrfToken ||
+      refreshing ||
+      sessionStatus !== 'authenticated' ||
+      !actor ||
+      actor.current_workspace_id !== workspaceId ||
+      currentToken !== csrfToken
+    ) {
       return;
     }
-    const scope = selectNavigationQueryScope(useAuthStore.getState());
-    const stillCurrent = () => {
-      const auth = useAuthStore.getState();
-      return (
-        auth.csrfToken === csrfToken &&
-        selectNavigationQueryScope(auth) === scope &&
-        hasCachedConsoleOperationAccess('assistant_update_settings')
-      );
-    };
-    const access = await ensureConsoleOperationAccess(['assistant_update_settings']);
-    if (!access.assistant_update_settings || !stillCurrent()) return;
-    const preference = await form.validateFields();
-    if (!stillCurrent()) return;
-    invalidateSettingsRead();
-    setSaving(true);
+
+    // Invalidate an in-flight Save even if the auth scope switches back.
+    let scopeChanged = false;
+    const unsubscribe = useAuthStore.subscribe((next) => {
+      scopeChanged ||=
+        next.sessionStatus !== 'authenticated' ||
+        next.actor?.id !== actor.id ||
+        next.actor.current_workspace_id !== actor.current_workspace_id ||
+        next.actor.effective_display_role !== actor.effective_display_role ||
+        next.me?.policy_fingerprint !== me?.policy_fingerprint ||
+        next.csrfToken !== csrfToken;
+    });
+    const canContinueSave = () =>
+      !scopeChanged &&
+      hasCachedConsoleOperationAccess('assistant_update_settings');
     try {
-      const nextSettings = await updateConsoleAssistantSettings(
-        preference,
-        csrfToken
-      );
-      const changed = hasChangedPreference(settings?.preference, preference);
-      setSettings(nextSettings);
-      if (changed) {
-        session.clearSession();
+      const access = await ensureConsoleOperationAccess([
+        'assistant_update_settings'
+      ]);
+      if (!access.assistant_update_settings || !canContinueSave()) return;
+
+      // Ant Design renders its field errors; an invalid draft must not be sent.
+      const preference = await form.validateFields().catch(() => undefined);
+      if (!preference || !canContinueSave()) return;
+
+      invalidateSettingsRead();
+      setSaving(true);
+      try {
+        const nextSettings = await updateConsoleAssistantSettings(
+          preference,
+          csrfToken
+        );
+        if (!scopeChanged) {
+          const changed = hasChangedPreference(
+            settings?.preference,
+            preference
+          );
+          setSettings(nextSettings);
+          if (changed) session.clearSession();
+          setSettingsOpen(false);
+        }
+      } finally {
+        setSaving(false);
       }
-      setSettingsOpen(false);
     } finally {
-      setSaving(false);
+      unsubscribe();
     }
   }
 
