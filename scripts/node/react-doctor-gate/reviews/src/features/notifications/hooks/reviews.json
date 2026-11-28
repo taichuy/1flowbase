@@ -10,37 +10,37 @@
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "The inbox fences exposed state synchronously by current scope, then installs an external notification subscription and resets pagination, connection and write state when auth/client/scope changes. Subscription events and session replacement originate outside a user click; cleanup closes the prior subscription. The inbox fixture retains reconnect refetch, unmount cleanup and immediate workspace selection fencing. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "Navigation scope replacement retires selection/pagination and observer write state; the external subscription has an independent activation lifecycle. The workspace switch never fetches messages for the old selection, while closing before warmup closes only the stream and keeps selection.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
-      "reason": "The retained value is the last defined HTTP response for the scope/filter identity, not a derivation of the current query snapshot. Cursor changes deliberately keep this identity; filter, channel or navigation-scope changes do not. The failed-page fixture still proves prior content remains visible, and the workspace-switch fixture excludes the former channel. Policy fingerprints now partition the scope in place of the permission array; asynchronous write authorization does not change snapshot retention.",
-      "evidenceSet": 2
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The retained value is the last successful HTTP response for the active filter/scope, including after a later failed page fetch. Computing solely from current query data would discard that snapshot. The workspace and failure cases remain covered after splitting stream activation from state retirement.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
-      "reason": "The flagged setter stores defined query responses, including refreshes caused by external notification/reconnect signals. No click handler observes every such response; writing the snapshot at the initiating event would also miss successful responses after cursor changes. The signal/refetch and failed-page assertions remain exercised with the new access-evaluation fixture, and retention is fenced by the navigation scope.",
-      "evidenceSet": 2
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The snapshot observes successful HTTP results following external signals/reconnect, not only requests initiated by a click. Moving the write into a caller event would miss those responses and change retained list behavior on failed pagination.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
-      "reason": "The flagged selection/pagination and connection values cannot display the previous actor/workspace on a scope change: render checks stored.scope and connection.scope before using them and queries the new scope immediately. The subsequent reset installs the new baseline and replaces the external subscription. The UI fixture still checks no previous-channel request on workspace switch and stream replacement on actor switch. This counterexample is limited to scoped selection and connection; it does not claim that activation transitions preserve all state.",
-      "evidenceSet": 3
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The scope predicate guards the selection synchronously before queries use it. The following scope retirement is not a derivation from the open prop; warmup/open transitions leave the selection untouched and workspace replacement does not request the old channel.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "Each actor/workspace subscription scope owns its stored messages, connection status and pending write. Scope changes can arrive without any inbox event and must reset that data together before allowing the next subscription.",
-      "evidenceSet": 1
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "Scope replacement can happen without a drawer event. The current scope gates selection before the effect retires the previous pagination/mutation observer; stream activation is a separate effect. The warmup regression exercises close and reopen without retiring selection.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     }
   ]
 }

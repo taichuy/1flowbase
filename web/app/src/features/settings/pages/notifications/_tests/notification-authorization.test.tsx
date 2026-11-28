@@ -319,6 +319,37 @@ test('unmount stops polling and aborts the request without cancelling backend au
   );
 });
 
+test('a new server authorization snapshot aborts the old poll without remounting', async () => {
+  let finish!: (view: NotificationAuthorizationView) => void;
+  poll = () => new Promise((resolve) => { finish = resolve; });
+  const view = (authorization: NotificationAuthorizationView) => (
+    <NotificationAuthorization
+      instance_id={instance.id}
+      descriptor={type.authorization!}
+      authorization={authorization}
+      onChanged={saved}
+    />
+  );
+  vi.useFakeTimers();
+  const { rerender } = await renderSettled(view(pending));
+  const region = screen.getByRole('region', { name: '渠道授权' });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  const previousPoll = commands.find((command) => command.body.type === 'poll');
+  expect(previousPoll?.signal?.aborted).toBe(false);
+
+  rerender(<App>{view({ status: 'invalid' })}</App>);
+  expect(screen.getByRole('region', { name: '渠道授权' })).toBe(region);
+  expect(previousPoll?.signal?.aborted).toBe(true);
+  expect(screen.getByRole('button', { name: /重新授权/ })).toBeEnabled();
+  await act(async () => {
+    finish({ status: 'authorized' });
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(screen.getByRole('button', { name: /重新授权/ })).toBeEnabled();
+  expect(saved).not.toHaveBeenCalled();
+  expect(commands.map(({ body }) => body.type)).toEqual(['poll']);
+});
+
 test('invalid authorization offers the declared reauthorization action independently of disabled status', async () => {
   await renderSettled(
     <NotificationInstanceDrawer

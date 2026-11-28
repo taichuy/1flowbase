@@ -13,7 +13,7 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "667c40f1c52428effdcd03e6461191fd11272c6c453ed89577ad08cb3b203cea",
       "reason": "The drawer renders one inbox workspace: channel/message panes, detail presentation and local splitter geometry. Requests, subscriptions, pagination, writes and scope resets belong to the supplied inbox hook. The notification UI fixture still drives selection, paged snapshots and mutation outcomes through the real Bell/Drawer; the changed access-evaluation fixture supplies asynchronous grants without replacing either owner.",
-      "evidenceSet": 0
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"}]
     }
   ],
   "evidenceSets": [
