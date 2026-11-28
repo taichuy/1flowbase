@@ -333,26 +333,35 @@ impl InterfaceContract for UiManagementOutput {
                 ("variant", serde_json::json!("PluginSettingsPage")),
                 (
                     "code_modules",
-                    mp::object_value([("item_count", serde_json::json!(page.code_modules.len()))]),
+                    mp::object_value([(
+                        "item_count",
+                        serde_json::json!(page.document.code_modules.len()),
+                    )]),
                 ),
-                ("route_id", mp::text(&page.route_id)?),
-                ("feature_id", mp::text(&page.feature_id)?),
-                ("template_id", mp::text(&page.template_id)?),
-                ("provider_code", mp::text(&page.provider_code)?),
-                ("contribution_code", mp::text(&page.contribution_code)?),
+                ("route_id", mp::text(&page.document.route_id)?),
+                ("feature_id", mp::text(&page.document.feature_id)?),
+                ("template_id", mp::text(&page.document.template_id)?),
+                ("provider_code", mp::text(&page.document.provider_code)?),
+                (
+                    "contribution_code",
+                    mp::text(&page.document.contribution_code)?,
+                ),
                 (
                     "source",
-                    mp::object_value([("byte_count", serde_json::json!(page.source.len()))]),
+                    mp::object_value([(
+                        "byte_count",
+                        serde_json::json!(page.document.source.len()),
+                    )]),
                 ),
-                ("language", mp::text(page.language.as_str())?),
-                ("revision", serde_json::json!(page.revision)),
+                ("language", mp::text(page.document.language.as_str())?),
+                ("revision", serde_json::json!(page.document.revision)),
                 (
                     "applied_plugin_version",
-                    mp::text(&page.applied_plugin_version)?,
+                    mp::text(&page.document.applied_plugin_version)?,
                 ),
                 (
                     "overwrite_on_plugin_upgrade",
-                    serde_json::json!(page.overwrite_on_plugin_upgrade),
+                    serde_json::json!(page.document.overwrite_on_plugin_upgrade),
                 ),
             ]),
             Self::Templates(_field_0) => mp::object_value([

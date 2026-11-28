@@ -469,10 +469,17 @@ async fn root_2014_ac_014_old_process_cannot_serve_new_target_template() {
         .await
         .unwrap();
     assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(response.headers()["cache-control"], "private, no-store");
     let body: serde_json::Value =
         serde_json::from_slice(&to_bytes(response.into_body(), 1024 * 1024).await.unwrap())
             .unwrap();
     assert_eq!(body["data"]["applied_plugin_version"], "2.0.0");
+    assert_eq!(
+        body["data"]["access_scope"]["effective_display_role"],
+        "root"
+    );
+    assert!(body["data"]["access_scope"]["policy_fingerprint"].is_string());
+    assert!(body["data"]["permissions"].is_array());
     assert_eq!(
         body["data"]["feature_id"],
         "northwind.settings-page.settings"
