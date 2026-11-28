@@ -61,7 +61,7 @@ function renderPanel() {
 describe('NetworkEgressRoutesPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    useAuthStore.setState({ csrfToken: 'csrf-123', actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' }, me: null });
+    setOperations([]);
     networkCenterApi.fetchSettingsNetworkEgressRoutes.mockResolvedValue([]);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
@@ -103,6 +103,7 @@ describe('NetworkEgressRoutesPanel', () => {
   });
 
   test('AC-001 creates a routing rule with an explicit ordered proxy mapping', async () => {
+    setOperations(['network_egress_routes.create']);
     renderPanel();
 
     fireEvent.click(
@@ -142,6 +143,10 @@ describe('NetworkEgressRoutesPanel', () => {
   });
 
   test('creates and reloads an Agent Logs exchange route with its exact consumer contract', async () => {
+    setOperations([
+      'network_egress_routes.create',
+      'network_egress_routes.update'
+    ]);
     networkCenterApi.createSettingsNetworkEgressRoute.mockImplementationOnce(
       async (input) => {
         const saved = {
@@ -221,8 +226,9 @@ describe('NetworkEgressRoutesPanel', () => {
 
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-123',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });

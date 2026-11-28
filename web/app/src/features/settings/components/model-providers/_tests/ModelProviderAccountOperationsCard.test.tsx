@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import { Modal } from 'antd';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -12,7 +13,21 @@ const accountOperationCatalogEntry = {
 };
 
 beforeEach(() => {
-  useAuthStore.setState({ actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' }, me: null });
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
+    actor: {
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
+      current_workspace_id: 'workspace'
+    },
+    me: null
+  });
+  seedAccessFixture([
+    'model_providers.instances.usage.view',
+    'model_providers.instances.reset_credits.view',
+    'model_providers.instances.reset_credits.consume'
+  ]);
 });
 
 describe('ModelProviderAccountOperationsCard', () => {
