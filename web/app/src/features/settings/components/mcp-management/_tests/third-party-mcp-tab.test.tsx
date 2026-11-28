@@ -3,6 +3,7 @@ import '../../../../../test/fixtures/rc-util-unique-ids';
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -174,9 +175,10 @@ describe('ThirdPartyMcpTab', () => {
     ).toBeInTheDocument();
   });
 
-  test('AC-1993-004 uses the shared loading state for the initial connection request', () => {
+  test('AC-1993-004 uses the shared loading state for the initial connection request', async () => {
+    let complete!: (connections: (typeof connection)[]) => void;
     upstreamApi.fetchSettingsMcpUpstreamConnections.mockImplementation(
-      () => new Promise(() => undefined)
+      () => new Promise((resolve) => { complete = resolve; })
     );
 
     renderTab();
@@ -186,6 +188,8 @@ describe('ThirdPartyMcpTab', () => {
         name: 'thinking'
       })
     ).toBeVisible();
+    await act(async () => complete([connection]));
+    expect(await screen.findByText(connection.name)).toBeVisible();
   });
 
   test('AC-004 keeps the connection list as the tab view and creates in a modal', async () => {

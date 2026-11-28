@@ -4,7 +4,7 @@
     [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"}],
     [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}],
     [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}],
-    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"390196343fc3fb7f58748825b5e2f600d0587821c12e84683c691c827c0d02d1"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}],
+    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"3fa29fec2abfac8c4c4c881e900d8f60f13e73a5a29dd4639f7ad58986ccc6d3"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}],
     [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"}]
   ],
   "reviews": [
@@ -76,7 +76,7 @@
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
       "reason": "The Settings caller supplies a ReactNode row-action slot. NavigationMoveTree invokes it as a function, not as a component type; the caller returns imported element types for rows keyed by node ID. The route tests exercise real row actions and read-only links/visibility.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"390196343fc3fb7f58748825b5e2f600d0587821c12e84683c691c827c0d02d1"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}]
+      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"3fa29fec2abfac8c4c4c881e900d8f60f13e73a5a29dd4639f7ad58986ccc6d3"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}]
     }
   ]
 }
