@@ -77,6 +77,37 @@ fn selective_inventory_covers_new_configuration_and_execution_owners() {
     }
 }
 
+#[tokio::test]
+async fn selective_extension_backup_separates_privacy_policy_from_runtime_logs() {
+    const POLICIES: &str = "privacy_masking_runtime_policies";
+    const LOGS: &str = "privacy_masking_logs";
+    let (db, _) = fixture().await;
+    let repo = PgSelectiveBackupRepository::new(db);
+    let categories = repo.catalog().await.unwrap();
+    let extensions = categories
+        .iter()
+        .find(|category| category.feature_id == "system.extension-center")
+        .unwrap();
+    let contains = |tables: &[String], name: &str| tables.iter().any(|table| table == name);
+    assert!(contains(&extensions.structure_tables, POLICIES));
+    assert!(!contains(&extensions.data_tables, POLICIES));
+    assert!(contains(&extensions.data_tables, LOGS));
+    assert!(!contains(&extensions.structure_tables, LOGS));
+
+    for include_logs in [false, true] {
+        // Data mode must include configuration even when structure is not requested explicitly.
+        let bytes = capture(
+            &repo,
+            select("extension-center", !include_logs, include_logs),
+        )
+        .await;
+        let preview = repo.preflight(reader(bytes), "key", "key").await.unwrap();
+        assert!(preview.failures.is_empty(), "{:?}", preview.failures);
+        assert!(contains(&preview.selected_tables, POLICIES));
+        assert_eq!(contains(&preview.selected_tables, LOGS), include_logs);
+    }
+}
+
 #[test]
 fn selective_export_orders_real_foreign_keys_before_grants_and_receipt_freshness() {
     let table = |name: &str, parents: &[&str]| Table {

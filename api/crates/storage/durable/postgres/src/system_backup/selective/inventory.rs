@@ -78,10 +78,11 @@ const GROUPS: &[(&str, &str, &str)] = &[
         "frontstage_pages frontstage_page_tabs frontstage_page_visibility_rules frontstage_block_nodes frontstage_page_schemas frontstage_block_codes frontend_block_catalog custom_frontend_blocks ui_code_templates ui_code_template_revisions ui_code_template_defaults ui_component_records ui_component_overrides ui_component_contract_revisions js_dependency_registry workspace_console_settings_orders workspace_console_settings_order_items",
         "frontstage_executable_upgrade_markers frontstage_executable_upgrade_runs",
     ),
+    // The installed privacy plugin's synced policy is configuration; masking observations are data.
     (
         "extension-center",
-        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials",
-        "plugin_schema_reconcile_receipts plugin_data_idempotency_receipts lifecycle_outbox lifecycle_outbox_deliveries native_plugin_application_requests native_plugin_targets",
+        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials privacy_masking_runtime_policies",
+        "plugin_schema_reconcile_receipts plugin_data_idempotency_receipts lifecycle_outbox lifecycle_outbox_deliveries native_plugin_application_requests native_plugin_targets privacy_masking_logs",
     ),
     ("docs", "", ""),
     (
