@@ -7,7 +7,8 @@
     [{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts","sha256":"fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts","sha256":"b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/shared-page-variables.test.ts","sha256":"c924516ad8edd0ce3c7c11a3151d104e35881d9ecdea9cd497cd620d91a32d8e"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/signal-runtime.test.ts","sha256":"6f264021574970150b84a29a4fe7d31e9c47b3c3e06f6c8c280d3b927d0ff403"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx","sha256":"51cc42c97a3d6ab3418ae7dea8e248a6d6c1bd298e822a850f6760adfa43305d"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/view-mode-transitions.test.ts","sha256":"7e907499fe081a6a880eb42e93ed506c1b2cc098c4189a0a00aeb5168b870d51"}],
     [{"file":"web/app/src/features/frontstage/components/data-blocks/form/_tests/FormDesignControls.test.tsx","sha256":"0ac8419b868b5421ab5423c83ddf4612d68e11c3652b35ffa96c1abe2feb700d"}],
     [{"file":"web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx","sha256":"ab5f3128cf1a2f90dae76c2780b03fb369c78dda458f4e60a5c692fe4bbd8c53"}],
-    [{"file":"web/app/src/features/frontstage/components/data-blocks/_tests/CreateDataBlockMenu.test.tsx","sha256":"e50933e653ee57b5c115ef5989db70bf8d99d2e6af676477cd2f0335f1cc24af"}]
+    [{"file":"web/app/src/features/frontstage/components/data-blocks/_tests/CreateDataBlockMenu.test.tsx","sha256":"e50933e653ee57b5c115ef5989db70bf8d99d2e6af676477cd2f0335f1cc24af"}],
+    [{"file":"web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx","sha256":"35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"}]
   ],
   "reviews": [
     {
@@ -21,28 +22,15 @@
       "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
-      "reason": "This element is a live status/progress region with role=status. HTML has no native status tag; the role supplies announcement semantics without turning the message into a different control. Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The delta adds rejection when a selected destination disappears during a tree refresh; prior projection and keyboard/move assertions remain.",
-      "evidenceSet": 0
+      "reason": "The drag projection is a live message naming a proposed move, not a form calculation result. The nested-hover and collapsed-group tests assert the actual status region and its destination text; changing its tag to output is not needed for that contract.",
+      "evidence": [{"file":"web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx","sha256":"d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9"}]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
-      "reason": "collapsedGroupIds持久化用户折叠，focusedNodeId负责roving tab stop，isAddMenuOpen是弹出菜单可见性，draggedNodeId/dropIndicator是DnD投影；它们存在独立事件/外部树变化并保留不同生命周期。源码没有串行effect依赖链，事件更新由React批处理；合并reducer不会修复当前的键盘/持久化合同，也不应把focused状态持久化。 P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
-          "sha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar-keyboard.test.tsx",
-          "sha256": "a7a8a9e9038e065a113d9124412b14b63755c7370f92b06103f1eb79fb8ef097"
-        }
-      ]
+      "reason": "Stored collapse choices, transient roving focus, the add-menu toggle and drag projection have separate owners in the sidebar. The keyboard tests exercise focus/expansion without a drag; the drag tests exercise saved collapse and clearing the projection on cancellation. Setter count does not establish a need for a reducer.",
+      "evidence": [{"file":"web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar-keyboard.test.tsx","sha256":"a7a8a9e9038e065a113d9124412b14b63755c7370f92b06103f1eb79fb8ef097"},{"file":"web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx","sha256":"d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9"}]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx",
@@ -71,22 +59,22 @@
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "This component owns one tab collection and the associated settings, ordering, and active-content container. The tab tests exercise URL selection, content ownership, last-tab protection and CRUD separately. The size warning identifies no failing transition or conflicting owner.",
+      "evidenceSet": 7
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create modal, rename draft, mutation error and drop target do not share a single lifetime. The tab tests separately constrain settings while one tab remains, CRUD and drag/reorder. No claim is made here about the handler-only drag-session state.",
+      "evidenceSet": 7
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create handler calls mutateAsync inside runMutation, which awaits invalidation of the same workspace/page tab key after a successful operation. The tab CRUD test observes the created tab appearing; there is no missing cache update just because the helper is outside useMutation.",
+      "evidence": [{"file":"web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx","sha256":"35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"},{"file":"web/app/src/features/frontstage/api/page-tabs.ts","sha256":"4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1"}]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
@@ -168,9 +156,9 @@
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/form/FormDesignControls.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "c51ab2b482991c14c58e8c099f4917dc296230bd8b2c4e6102f605ac43c40b1c",
-      "reason": "The editor copies committed settings into an isolated draft. Edits must remain staged until Save and be discarded on cancel, so displaying a live derivation of props would lose the edit buffer.",
-      "evidenceSet": 4
+      "sourceSha256": "f838cf5ede8dab74903c764004a8cfea96bf6c1299f5a089509a74f635958d1c",
+      "reason": "FormSettingsModal seeds an editable configuration draft on mount. The tests retain edits on source rerender and rejected save, discard on cancel and reopen from the latest config, and isolate drafts by dialog item ID. The new create-field operation grant is outside this draft lifecycle.",
+      "evidence": [{"file":"web/app/src/features/frontstage/components/data-blocks/form/_tests/FormDesignControls.test.tsx","sha256":"0ac8419b868b5421ab5423c83ddf4612d68e11c3652b35ffa96c1abe2feb700d"}]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/table/TableSettings.tsx",

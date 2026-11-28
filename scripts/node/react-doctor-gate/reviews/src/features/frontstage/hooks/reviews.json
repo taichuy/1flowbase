@@ -56,73 +56,8 @@
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-block-tree-mutations.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "9a2d4e665d14a61213cfe6df55fa214bb473069c017eb761e0903110cf5a8850",
-      "reason": "每个 mutation.onSuccess 均显式调用 invalidateOwner/invalidateDetail/invalidateSearches，move 也处理旧 owner；helper 内部真正调用 invalidateQueries。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 P21b reassessed 2026-11-17: Catalog hook adds optional registrationTarget to both query key and backend fetch. Permission fingerprint still sorts a copied permission array; actor/workspace/permission scope and anonymous-query cleanup are unchanged. Creation persistence forwards selected catalog/data props through the same awaited transaction. Tree mutations still reach query invalidation helpers; isolated/native preparation owners retain abort/generation fencing, source-change subscriptions and external visibility scheduler synchronization. Registry additions do not turn scheduler callbacks into parent React-state lifting.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/block-tree-mutations.test.tsx",
-          "sha256": "c8b35303e7bc7f0d0e749239c899c3a924221831c13d84ae5174f5896900adf7"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
-          "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
-          "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
-          "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
-          "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
-        },
-        {
-          "file": "web/app/src/features/frontstage/api/block-tree.ts",
-          "sha256": "52bdd725fdb79b14aabda26911e58e5513aba4f2a6f820f8758a6bc4e79b6d59"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
-          "sha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/block-schema-tree/_tests/BlockSchemaTreePanel.test.tsx",
-          "sha256": "273557be03afbfbab45b9094f4064c37f6054202b290848156cdfafcecc2aee6"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-          "sha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"
-        },
-        {
-          "file": "web/app/src/features/frontstage/hooks/use-frontstage-block-tree-mutations.ts",
-          "sha256": "9a2d4e665d14a61213cfe6df55fa214bb473069c017eb761e0903110cf5a8850"
-        },
-        {
-          "file": "web/app/src/features/frontstage/lib/runtime-cache/source-changes.ts",
-          "sha256": "e3b2f36fb8b2e582c68d01cb92e3c38907a2b0a8753d940d783d6cf024cf91e0"
-        },
-        {
-          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
-          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
-          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
-        },
-        {
-          "file": "web/app/src/state/auth-store.ts",
-          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
-        }
-      ]
+      "reason": "The move onSuccess awaits invalidation of the destination owner, moved detail, page search, and the previous owner when different. Those helpers call invalidateQueries. The focused hook test covers invalidating the affected owners/detail/search and not an unrelated owner.",
+      "evidence": [{"file":"web/app/src/features/frontstage/_tests/block-tree-mutations.test.tsx","sha256":"c8b35303e7bc7f0d0e749239c899c3a924221831c13d84ae5174f5896900adf7"},{"file":"web/app/src/features/frontstage/api/block-tree.ts","sha256":"52bdd725fdb79b14aabda26911e58e5513aba4f2a6f820f8758a6bc4e79b6d59"}]
     },
     {
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-isolated-preparations.ts",

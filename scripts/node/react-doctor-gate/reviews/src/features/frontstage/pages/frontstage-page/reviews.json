@@ -1,7 +1,8 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx","sha256":"6a9293be1b66e812a574d2d4a6f115040ad27a3090d4ab146580a310647473ef"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts","sha256":"a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/FrontstageWorkspaceShell.tsx","sha256":"d6d1691c19238a97fd17cad84f6f6c9ae0eedf4241c17a4c3e48fe0f9b44a1f6"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/_tests/FrontstageWorkspaceShell.test.tsx","sha256":"44100beb30ef8bf88207b2511004b75a08aefd9e2e1b90d291513771c1647967"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/workspace-context.ts","sha256":"679e172b9dc851ffdb41bcdf18fd25275813941699286468700f08ea7697a3a8"}]
+    [{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx","sha256":"6a9293be1b66e812a574d2d4a6f115040ad27a3090d4ab146580a310647473ef"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts","sha256":"a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/FrontstageWorkspaceShell.tsx","sha256":"d6d1691c19238a97fd17cad84f6f6c9ae0eedf4241c17a4c3e48fe0f9b44a1f6"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/_tests/FrontstageWorkspaceShell.test.tsx","sha256":"44100beb30ef8bf88207b2511004b75a08aefd9e2e1b90d291513771c1647967"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/workspace-context.ts","sha256":"679e172b9dc851ffdb41bcdf18fd25275813941699286468700f08ea7697a3a8"}],
+    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx","sha256":"47e2b8b7715fad4afff3a5e2dce07eb41109bd68cfe0a9a8ad659048b5ce5a72"},{"file":"web/app/src/features/frontstage/lib/page-tree.ts","sha256":"16cf2e02c885b9b574cfaf65f5bd2f97fc7a8e435dd316b06e01dbf4c5e65fcb"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx","sha256":"6a9293be1b66e812a574d2d4a6f115040ad27a3090d4ab146580a310647473ef"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/FrontstageWorkspaceShell.tsx","sha256":"58f170405796e313851ce1fcda6781a7eecae7181ca69fa3ce55f7e2d1cce545"}]
   ],
   "reviews": [
     {
@@ -29,8 +30,8 @@
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:99（react-doctor/no-derived-state）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
+      "reason": "Selection is interactive for a standalone view; in route-owned mode the same hook reconciles URL/tree updates without entering the incoming runtime scope early. Those are tested separately; replacing the selection with a single derived value would remove the standalone transition.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
@@ -43,15 +44,15 @@
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:103（react-doctor/no-pass-data-to-parent）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
+      "reason": "onNavigatePage is a guarded router transition, not a parent state mirror. Standalone and route-owned selection, cropped deep links and removal fallback tests distinguish a relevant route update from an unconditional effect callback.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:103（react-doctor/no-pass-live-state-to-parent）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
+      "reason": "The selection effect calls onNavigatePage only when the route resolution reports shouldNavigate, not on every state change. The route-scope tests and deep-link/deletion cases exercise both the no-navigation and required fallback paths.",
+      "evidenceSet": 1
     }
   ]
 }

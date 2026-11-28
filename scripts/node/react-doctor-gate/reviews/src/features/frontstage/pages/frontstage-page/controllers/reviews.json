@@ -15,8 +15,8 @@
       "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts:93（react-doctor/no-adjust-state-on-prop-change）：切换 selectedPageId/tabId 时必须增加 pageRefreshGenerationRef 并清 pending/error，防止上一页 refresh 的 finally/成功结果污染新页面。isPageRefreshPending/error 是异步操作状态，不能从 page id 即时推导；新旧操作的身份是主要合同。 web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts:94（react-doctor/no-adjust-state-on-prop-change）：切换 selectedPageId/tabId 时必须增加 pageRefreshGenerationRef 并清 pending/error，防止上一页 refresh 的 finally/成功结果污染新页面。isPageRefreshPending/error 是异步操作状态，不能从 page id 即时推导；新旧操作的身份是主要合同。 P17b reassessed 2026-11-17: FrontStagePage adds registered data-block creation, provider and overlay wiring. It still delegates refresh to this unchanged controller; post-await generation checks fence old responses, and page/tab changes invalidate generation and reset pending/error state.",
-      "evidenceSet": 0
+      "reason": "Refresh pending/error state belongs to an async generation, not derived page content. On page/tab identity change the controller increments the generation and clears its old status. The page refresh regression rejects an outgoing request after moving scopes and asserts no stale error in the new scope.",
+      "evidence": [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx","sha256":"3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"}]
     }
   ]
 }
