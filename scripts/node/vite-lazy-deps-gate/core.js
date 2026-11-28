@@ -325,16 +325,16 @@ function lazyImportEntry(filePath, source, text, { specifier, index }) {
   };
 }
 
-// Certify only the shipped literal shape: explicit keys and no duplicate
-// selected keys. Unknown own entries (e.g. spread or computed keys) are not
-// evidence, even when a direct loader and an old smoke receipt both exist.
+// Certify only the shipped literal shape: explicit keys and one complete
+// literal import per rendered key. The only allowed transform projects a
+// named export to `default`; it cannot replace the imported module.
 function collectRegistryLoaders(body, used) {
   if (body === null) return null;
   const code = maskQuotedText(body);
   // Regex literals and interpolated templates are outside this lexical scan.
   if (/[`/]/u.test(code)) return null;
   const keyPattern = /^\s*(?:([A-Za-z_$][\w$]*)|(['"])([^\\'"\r\n]+)\2)\s*:\s*/u;
-  const loaderPattern = /^\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/u;
+  const loaderPattern = /^\(\s*\)\s*=>\s*(?<call>import\s*\(\s*(?<quote>['"])(?<specifier>[^\\'"\r\n]+)\k<quote>\s*\))(?:\s*\.then\s*\(\s*\(\s*\{\s*(?<binding>[A-Za-z_$][\w$]*)\s*\}\s*\)\s*=>\s*\(\s*\{\s*default\s*:\s*\k<binding>\s*,?\s*\}\s*\)\s*\))?\s*$/u;
   const ends = [...matchTopLevel(body, /,/gu, code)].map(({ index }) => index);
   ends.push(body.length);
   const seen = new Set();
@@ -350,13 +350,13 @@ function collectRegistryLoaders(body, used) {
       if (seen.has(name)) return null;
       seen.add(name);
       const loader = loaderPattern.exec(field.slice(key[0].length));
-      if (loader) {
-        loaders.push({ specifier: loader[2], index: start + key[0].length + loader[0].length - loader[1].length });
-      }
+      if (!loader) return null;
+      const { call, specifier } = loader.groups;
+      loaders.push({ specifier, index: start + key[0].length + loader[0].indexOf(call) });
     }
     start = end + 1;
   }
-  return loaders;
+  return seen.size === used.size ? loaders : null;
 }
 
 // Follow the renderer's value import to its registry, not the prefetch module
@@ -400,7 +400,7 @@ function collectSettingsSectionImports(repoRoot, renderPath, renderSource, findi
           code: 'unsupported-settings-registry-shape',
           source: ownerSource,
           line: lineNumberAt(source, registry.index),
-          message: `Cannot certify ${registry[1]}: use explicit property keys and define each rendered member once.`,
+          message: `Cannot certify ${registry[1]}: define each rendered member once with a literal import, optionally projecting one named export to default.`,
         });
         continue;
       }

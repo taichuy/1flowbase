@@ -462,6 +462,33 @@ for (const [shape, prelude, overwrite] of [
   });
 }
 
+test('settings registry proves the complete rendered loader, not an import prefix', (t) => {
+  const { repoRoot, manifestPath, registry } = createSettingsRegistryFixture(t);
+  const analyze = () => analyzeStaticLazyDeps({ repoRoot, manifestPath });
+  const writeLoader = (expression) => writeFile(repoRoot, registry,
+    `export const settingsSections = { ui: ${expression} };`);
+
+  writeLoader("() => import('./Covered').then(({ Covered }) => ({ default: Covered }))");
+  assert.equal(analyze().ok, true);
+  assert.deepEqual(analyze().lazyEntries.map(({ specifier }) => specifier), ['./Covered']);
+
+  for (const expression of [
+    "() => import('./Covered').then(() => import('./Actual'))",
+    "() => import('./Covered').then(({ Covered }) => ({ default: Covered })).then(() => import('./Actual'))",
+    "() => import('./Covered').then(({ Covered }) => ({ default: import('./Actual') }))",
+    "() => import('./Covered') && import('./Actual')",
+  ]) {
+    writeLoader(expression);
+    const result = analyze();
+    assert.equal(result.ok, false, expression);
+    assert.deepEqual(result.lazyEntries, []);
+    assert.deepEqual(result.findings.map(({ code }) => code), [
+      'unsupported-settings-registry-shape',
+      'stale-smoke-manifest',
+    ]);
+  }
+});
+
 test('settings registry honors a named alias and resolves only rendered members relative to their owner', (t) => {
   const { repoRoot, manifestPath, page, writeManifest } = createSettingsRegistryFixture(t);
   const registry = 'web/app/src/features/settings/lib/registries/index.ts';
