@@ -87,7 +87,7 @@ async function renderLibrary() {
     </AppI18nProvider>
   );
   await renderSettled(<McpTemplateLibrary variant="compact" />, { wrapper });
-  return client;
+  return { client };
 }
 
 describe('McpTemplateLibrary', () => {
@@ -153,7 +153,7 @@ describe('McpTemplateLibrary', () => {
   });
 
   test('a bundle removed by a catalog refetch stays unselected when republished', async () => {
-    const client = await renderLibrary();
+    const { client } = await renderLibrary();
     const catalogKey = api.settingsMcpTemplateLibraryQueryKey;
     const catalog = client.getQueryData(catalogKey);
     const row = await screen.findByRole('row', { name: /taichuy\/zh/ });

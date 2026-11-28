@@ -3,7 +3,7 @@
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"},{"file":"web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx","sha256":"d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023"}],
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx","sha256":"09ff3bd876673e490f1fd76dce8ae36db9919592c80e43a6ba4e25f77783c28d"}]
+    [{"file":"web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx","sha256":"0ca5a1453759fc05ef4261256c4c7c3c6f4c1bbc83a694bb1fed60c6ae6254fd"}]
   ],
   "reviews": [
     {
