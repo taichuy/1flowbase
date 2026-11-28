@@ -63,6 +63,7 @@ import {
 } from './host-infrastructure-memory-format';
 import {
   collectTreeSearchItems,
+  findMatchingParentKeys,
   findTreeKeyByPath,
   toTreeData
 } from './host-infrastructure-memory-tree';
@@ -338,12 +339,7 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
       setTreeAutoExpandParent(false);
       return;
     }
-    const matchedParentKeys = treeSearchItems
-      .filter((item) => item.title.toLowerCase().includes(normalizedValue))
-      .map((item) => item.parentKey)
-      .filter((key): key is Key => key != null)
-      .filter((key, index, keys) => keys.indexOf(key) === index);
-    setTreeExpandedKeys(matchedParentKeys);
+    setTreeExpandedKeys(findMatchingParentKeys(treeSearchItems, normalizedValue));
     setTreeAutoExpandParent(true);
   };
 
