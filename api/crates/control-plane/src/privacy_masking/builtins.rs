@@ -586,7 +586,7 @@ fn is_cn_phone_context(text: &str, start: usize, end: usize) -> bool {
     let lower_before = before.to_ascii_lowercase();
 
     // If preceded by assignment operator (`:`, `=`, `>`), inspect field name
-    if let Some(sep_idx) = lower_before.rfind(|c| matches!(c, ':' | '=' | '>')) {
+    if let Some(sep_idx) = lower_before.rfind([':', '=', '>']) {
         let after_sep = lower_before[sep_idx + 1..].trim();
         let clean_after = after_sep.trim_matches(['"', '\'', ' ', '\t']);
         if clean_after.is_empty() {
