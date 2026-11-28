@@ -1,72 +1,43 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"d686d7a761bc4f95378322960e566ced493d33a2fecedd6a89b444b686ad316e"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"}],
     [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"ed024300029c9c6c02cde07a3b42cc734b19b1d8b48d0042db620320075c0067"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"},{"file":"web/app/src/features/settings/_tests/settings-page/settings-sections-sections.test.tsx","sha256":"0989dd877a14ab0f8a4e4ddec976aaab8f0985b1b1ca910d43c89c9005e4cf0e"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-      "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-      "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-      "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
-      "reason": "The leaf owns the memory inspection surface for the selected contract. The section shell, tree model, statistics pane, data API and JSON rendering already have distinct owners. The route test opens the stats first and switches to a Sessions entry.",
-      "evidenceSet": 1
+      "sourceSha256": "1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec",
+      "reason": "The panel composes the toolbar, tabs and drawers. Inspection state now has its own session owner; the section shell, tree model, statistics pane, data API and JSON rendering already have distinct owners. The route test opens stats first and switches to a Sessions entry.",
+      "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "sourceSha256": "1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec",
       "reason": "The splitter is a keyboard- and pointer-adjustable separator with orientation and explicit size bounds, not the document thematic break represented by hr.",
-      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx","sha256":"a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7"}]
+      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx","sha256":"1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec"}]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-use-effect-event",
-      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
-      "reason": "The 30-second refresh interval is installed only when refresh is enabled and cleans up on change. Its callback refreshes the current contract key and the overview; contract replacement and disabling the timer still belong to the effect owner.",
-      "evidenceSet": 1
+      "sourceSha256": "1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec",
+      "reason": "The 30-second interval is installed only while refresh is enabled. Changing the resolved contract restarts its interval, and changing the QueryClient replaces the invalidation owner; cleanup retires the old timer. Its callback invalidates the active contract and the overview.",
+      "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
-      "reason": "The selected path, search, page cursor and splitter geometry respond to separate controls, with common retirement on contract change. The section wrapper and tree-search helper do not create competing copies of these fields.",
-      "evidenceSet": 1
+      "sourceSha256": "1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec",
+      "reason": "Path, cursors, searches and loaded tree children are updated together under one inspection-session owner. The remaining panel state fields are independent: selected tab, refresh preference, splitter width and the two drawers. Combining those controls in a reducer would not add a lifecycle invariant.",
+      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/_tests/memory-inspection-session.test.tsx","sha256":"e1e97e92df867f0c7e3e0941c8578fa4d5de7a9d26e8eadb2bdd765939af3117"}]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "sourceSha256": "1fb33027175493c29d056fe77232525ff7f6ddb96cb4c3131fb700507d6d2cec",
       "reason": "The POST is a preview/full reveal read. Its authorized return value populates the standalone revealed-entry view; it does not write or change the cached tree, entries or stats. Their explicit refresh path remains separate.",
-      "evidenceSet": 1
+      "evidenceSet": 0
     }
   ]
 }

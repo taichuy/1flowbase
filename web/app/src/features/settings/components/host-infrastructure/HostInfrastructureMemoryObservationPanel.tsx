@@ -84,22 +84,67 @@ export function HostInfrastructureMemoryObservationPanel({
   );
 }
 
+type MemoryInspectionState = {
+  selectedInspectionPath: string[] | null;
+  entryCursor: string | null;
+  cursorHistory: string[];
+  searchText: string;
+  submittedSearch: string;
+  treeSearchText: string;
+  treeExpandedKeys: Key[];
+  treeAutoExpandParent: boolean;
+  loadedTreeChildren: Record<
+    string,
+    SettingsHostInfrastructureMemoryTreeNode[]
+  >;
+};
+
+function createMemoryInspectionSession(contractCode: string | null) {
+  const state: MemoryInspectionState = {
+    selectedInspectionPath: null,
+    entryCursor: null,
+    cursorHistory: [],
+    searchText: '',
+    submittedSearch: '',
+    treeSearchText: '',
+    treeExpandedKeys: [],
+    treeAutoExpandParent: true,
+    loadedTreeChildren: {}
+  };
+  return { owner: { contractCode }, state };
+}
+
+function useMemoryInspectionSession(contractCode: string | null) {
+  const [stored, setSession] = useState(() =>
+    createMemoryInspectionSession(contractCode)
+  );
+  let session = stored;
+  if (stored.owner.contractCode !== contractCode) {
+    // Reset before building the new contract's queries, not after committing them.
+    session = createMemoryInspectionSession(contractCode);
+    setSession(session);
+  }
+
+  const owner = session.owner;
+  const updateInspection = (
+    update:
+      | Partial<MemoryInspectionState>
+      | ((current: MemoryInspectionState) => Partial<MemoryInspectionState>)
+  ) => {
+    setSession((current) => {
+      // Compare the visit, not the code: an A request cannot land in a later A.
+      if (current.owner !== owner) return current;
+      const patch =
+        typeof update === 'function' ? update(current.state) : update;
+      return { owner, state: { ...current.state, ...patch } };
+    });
+  };
+  return [session.state, updateInspection] as const;
+}
+
 function MemoryObservationContent({ canManage }: { canManage: boolean }) {
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const [activeTabKey, setActiveTabKey] = useState(MEMORY_STATS_TAB_KEY);
-  const [selectedInspectionPath, setSelectedInspectionPath] = useState<
-    string[] | null
-  >(null);
-  const [entryCursor, setEntryCursor] = useState<string | null>(null);
-  const [cursorHistory, setCursorHistory] = useState<string[]>([]);
-  const [searchText, setSearchText] = useState('');
-  const [submittedSearch, setSubmittedSearch] = useState('');
-  const [treeSearchText, setTreeSearchText] = useState('');
-  const [treeExpandedKeys, setTreeExpandedKeys] = useState<Key[]>([]);
-  const [treeAutoExpandParent, setTreeAutoExpandParent] = useState(true);
-  const [loadedTreeChildren, setLoadedTreeChildren] = useState<
-    Record<string, SettingsHostInfrastructureMemoryTreeNode[]>
-  >({});
   const [metadataEntry, setMetadataEntry] =
     useState<SettingsHostInfrastructureMemoryEntry | null>(null);
   const [revealedEntry, setRevealedEntry] =
@@ -179,6 +224,20 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
   const canSearchEntries = Boolean(
     activeContract?.supported && activeContract.capabilities.search_entries
   );
+  const [
+    {
+      selectedInspectionPath,
+      entryCursor,
+      cursorHistory,
+      searchText,
+      submittedSearch,
+      treeSearchText,
+      treeExpandedKeys,
+      treeAutoExpandParent,
+      loadedTreeChildren
+    },
+    updateInspection
+  ] = useMemoryInspectionSession(resolvedActiveContractCode);
   const entryRequest = selectedInspectionPath
     ? {
         inspection_path: selectedInspectionPath,
@@ -254,18 +313,6 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
     activeContract
   );
 
-  useEffect(() => {
-    setLoadedTreeChildren({});
-    setSelectedInspectionPath(null);
-    setEntryCursor(null);
-    setCursorHistory([]);
-    setSubmittedSearch('');
-    setSearchText('');
-    setTreeSearchText('');
-    setTreeExpandedKeys([]);
-    setTreeAutoExpandParent(true);
-  }, [resolvedActiveContractCode]);
-
   const refreshMemoryQueries = useCallback(
     async (contractCode: string | null) => {
       await Promise.all([
@@ -332,15 +379,14 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
   const selectedTreeKey = findTreeKeyByPath(treeData, selectedInspectionPath);
 
   const updateTreeSearchText = (value: string) => {
-    setTreeSearchText(value);
     const normalizedValue = value.trim().toLowerCase();
-    if (!normalizedValue) {
-      setTreeExpandedKeys([]);
-      setTreeAutoExpandParent(false);
-      return;
-    }
-    setTreeExpandedKeys(findMatchingParentKeys(treeSearchItems, normalizedValue));
-    setTreeAutoExpandParent(true);
+    updateInspection({
+      treeSearchText: value,
+      treeExpandedKeys: normalizedValue
+        ? findMatchingParentKeys(treeSearchItems, normalizedValue)
+        : [],
+      treeAutoExpandParent: Boolean(normalizedValue)
+    });
   };
 
   const loadTreeChildren = async (treeNode: DataNode) => {
@@ -365,9 +411,11 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
           limit: pageSize
         })
     });
-    setLoadedTreeChildren((current) => ({
-      ...current,
-      [String(node.key)]: response.nodes
+    updateInspection((current) => ({
+      loadedTreeChildren: {
+        ...current.loadedTreeChildren,
+        [String(node.key)]: response.nodes
+      }
     }));
   };
 
@@ -376,9 +424,11 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
   };
 
   const selectInspectionPath = (path: string[]) => {
-    setSelectedInspectionPath(path);
-    setEntryCursor(null);
-    setCursorHistory([]);
+    updateInspection({
+      selectedInspectionPath: path,
+      entryCursor: null,
+      cursorHistory: []
+    });
   };
 
   const entryColumns = useMemo<
@@ -722,8 +772,10 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
                                     selectedTreeKey ? [selectedTreeKey] : []
                                   }
                                   onExpand={(keys) => {
-                                    setTreeExpandedKeys(keys);
-                                    setTreeAutoExpandParent(false);
+                                    updateInspection({
+                                      treeExpandedKeys: keys,
+                                      treeAutoExpandParent: false
+                                    });
                                   }}
                                   onSelect={(_, info) => {
                                     const node = info.node as DataNode & {
@@ -821,15 +873,19 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
                               disabled={!canSearchEntries}
                               value={searchText}
                               onChange={(event) =>
-                                setSearchText(event.target.value)
+                                updateInspection({
+                                  searchText: event.target.value
+                                })
                               }
                               onSearch={(value) => {
                                 if (!canSearchEntries) {
                                   return;
                                 }
-                                setSubmittedSearch(value.trim());
-                                setEntryCursor(null);
-                                setCursorHistory([]);
+                                updateInspection({
+                                  submittedSearch: value.trim(),
+                                  entryCursor: null,
+                                  cursorHistory: []
+                                });
                               }}
                               size="small"
                               style={{ maxWidth: 240 }}
@@ -896,16 +952,12 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
                                     size="small"
                                     disabled={!cursorHistory.length}
                                     onClick={() => {
-                                      setCursorHistory((current) => {
-                                        const previousCursor =
-                                          current.at(-1) ?? null;
-                                        const nextHistory = current.slice(
-                                          0,
-                                          -1
-                                        );
-                                        setEntryCursor(previousCursor || null);
-                                        return nextHistory;
-                                      });
+                                      updateInspection((current) => ({
+                                        entryCursor:
+                                          current.cursorHistory.at(-1) || null,
+                                        cursorHistory:
+                                          current.cursorHistory.slice(0, -1)
+                                      }));
                                     }}
                                   >
                                     {i18nText('settings', 'auto.previous_page')}
@@ -919,11 +971,13 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
                                       if (!nextCursor) {
                                         return;
                                       }
-                                      setCursorHistory((current) => [
-                                        ...current,
-                                        entryCursor ?? ''
-                                      ]);
-                                      setEntryCursor(nextCursor);
+                                      updateInspection((current) => ({
+                                        cursorHistory: [
+                                          ...current.cursorHistory,
+                                          entryCursor ?? ''
+                                        ],
+                                        entryCursor: nextCursor
+                                      }));
                                     }}
                                   >
                                     {i18nText('settings', 'auto.next_page')}
