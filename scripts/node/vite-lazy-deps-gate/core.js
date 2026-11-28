@@ -7,6 +7,7 @@ const {
 } = require('../testing/warning-capture.js');
 const { loadPlaywright } = require('../page-debug/core.js');
 
+const SETTINGS_RENDER_SOURCE = 'web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx';
 const DEFAULT_MANIFEST_PATH = path.join(__dirname, 'manifest.json');
 const DEFAULT_WEB_BASE_URL = 'http://127.0.0.1:3100';
 const DEFAULT_TIMEOUT = 30_000;
@@ -286,25 +287,83 @@ function collectLazyHelperImports(source, filePath) {
   });
 }
 
-// Prefetch uses the same registry as rendering but is not a lazy render boundary.
-function collectSettingsSectionImports(source, loaderPath) {
-  const renderPath = path.join(path.dirname(loaderPath), 'SettingsSectionBody.tsx');
-  if (!fs.existsSync(renderPath)) return [];
-  const renderSource = stripComments(readText(renderPath));
-  const member = /\bconst\s+([\w$]+)\s*=\s*(?:React\.)?lazy\s*\(\s*settingsSections(?:\.([\w$]+)|\[(['"])([^'"\r\n]+)\3\])\s*\)/gu;
-  const renderedBindings = new Set([...renderSource.matchAll(/<([A-Z][\w$]*)(?=[\s/>])/gu)]
+function maskQuotedText(source) {
+  return source.replace(/'(?:\\[\s\S]|[^'\\\r\n])*'|"(?:\\[\s\S]|[^"\\\r\n])*"|`(?:\\[\s\S]|[^`\\])*`/gu,
+    (text) => text[0] + text.slice(1, -1).replace(/[^\r\n]/g, ' ') + text.at(-1));
+}
+
+// These declarations must be peers: a nested const can refer to a shadowing
+// parameter instead of the module import. Keep offsets for import diagnostics.
+function* matchTopLevel(source, pattern, code = maskQuotedText(source)) {
+  const delimiters = code.matchAll(/[{}()[\]]/gu);
+  let next = delimiters.next();
+  let depth = 0;
+  for (const match of source.matchAll(pattern)) {
+    while (!next.done && next.value.index < match.index) {
+      depth += '{(['.includes(next.value[0]) ? 1 : -1;
+      next = delimiters.next();
+    }
+    if (depth === 0 && code[match.index] === source[match.index]) yield match;
+  }
+}
+
+function lazyImportEntry(filePath, source, text, { specifier, index }) {
+  return {
+    source,
+    sourceLine: lineNumberAt(text, index),
+    specifier,
+    resolvedPath: resolveSourceFile(filePath, specifier),
+  };
+}
+
+// Follow the renderer's value import to its registry, not the prefetch module
+// name or manifest. Only statically selected members with a JSX use qualify.
+function collectSettingsSectionImports(repoRoot, renderPath, renderSource) {
+  const code = maskQuotedText(renderSource);
+  const renderedBindings = new Set([...code.matchAll(/<([A-Z][\w$]*)(?=[\s/>])/gu)]
     .map((match) => match[1]));
-  const used = new Set([...renderSource.matchAll(member)]
-    .filter((match) => renderedBindings.has(match[1]))
-    .map((match) => match[2] ?? match[4]));
-  const declaration = /\bexport\s+const\s+settingsSections\s*=\s*\{/u.exec(source);
-  if (!declaration) return [];
-  const bodyStart = declaration.index + declaration[0].length - 1;
-  const body = extractDelimitedContent(source, bodyStart, '{', '}');
-  const memberLoader = /(?:^|[,\n])\s*(?:([\w$]+)|(['"])([^'"\r\n]+)\2)\s*:\s*\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/gu;
-  return [...(body ?? '').matchAll(memberLoader)]
-    .filter((match) => used.has(match[1] ?? match[3]))
-    .map((match) => ({ specifier: match[5], index: bodyStart + 1 + match.index + match[0].length - match[4].length }));
+  const membersByBinding = new Map();
+  const member = /\bconst\s+([\w$]+)\s*=\s*(?:React\.)?lazy\s*\(\s*([\w$]+)\s*(?:\.\s*([\w$]+)|\[\s*(['"])([^'"\r\n]+)\4\s*\])\s*\)/gu;
+  for (const [, view, binding, property, , key] of matchTopLevel(renderSource, member, code)) {
+    if (!renderedBindings.has(view)) continue;
+    if (!membersByBinding.has(binding)) membersByBinding.set(binding, new Set());
+    membersByBinding.get(binding).add(property ?? key);
+  }
+
+  const entries = [];
+  const namedImports = /\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]+)\}\s*from\s*(['"])(\.[^'"\r\n]+)\2/gu;
+  for (const [, names, , module] of matchTopLevel(renderSource, namedImports, code)) {
+    const valueBinding = /^([\w$]+)(?:\s+as\s+([\w$]+))?$/u;
+    const demanded = names.split(',').map((name) => valueBinding.exec(name.trim()))
+      .filter((match) => match && membersByBinding.has(match[2] ?? match[1]));
+    if (demanded.length === 0) continue;
+    const owner = resolveSourceFile(renderPath, module);
+    if (!owner) continue;
+    const ownerSource = toRepoRelative(repoRoot, owner);
+    const source = stripComments(readText(owner));
+    const registries = new Map();
+    for (const [, exported, alias = exported] of demanded) {
+      if (!registries.has(exported)) registries.set(exported, new Set());
+      for (const key of membersByBinding.get(alias)) registries.get(exported).add(key);
+    }
+    const declaration = /\bexport\s+const\s+([\w$]+)\s*=\s*\{/gu;
+    for (const registry of matchTopLevel(source, declaration)) {
+      const used = registries.get(registry[1]);
+      if (!used) continue;
+      const bodyStart = registry.index + registry[0].length - 1;
+      const body = extractDelimitedContent(source, bodyStart, '{', '}');
+      const memberLoader = /(?:^|[,\n])\s*(?:([\w$]+)|(['"])([^'"\r\n]+)\2)\s*:\s*\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/gu;
+      for (const match of matchTopLevel(body ?? '', memberLoader)) {
+        if (!used.has(match[1] ?? match[3])) continue;
+        const index = bodyStart + 1 + match.index + match[0].length - match[4].length;
+        entries.push({
+          ...lazyImportEntry(owner, ownerSource, source, { specifier: match[5], index }),
+          routeOwned: true, // The settings route demands this even if the registry lives outside pages/.
+        });
+      }
+    }
+  }
+  return entries;
 }
 
 function discoverLazyImports({ repoRoot }) {
@@ -318,16 +377,9 @@ function discoverLazyImports({ repoRoot }) {
       specifier: match[1], index: match.index,
     }));
     imports.push(...collectLazyHelperImports(stripped, filePath));
-    if (source === 'web/app/src/features/settings/pages/settings-page/shell/settings-section-registry.ts') {
-      imports.push(...collectSettingsSectionImports(stripped, filePath));
-    }
-    for (const { specifier, index } of imports) {
-      entries.push({
-        source,
-        sourceLine: lineNumberAt(stripped, index),
-        specifier,
-        resolvedPath: resolveSourceFile(filePath, specifier),
-      });
+    for (const entry of imports) entries.push(lazyImportEntry(filePath, source, stripped, entry));
+    if (source === SETTINGS_RENDER_SOURCE) {
+      entries.push(...collectSettingsSectionImports(repoRoot, filePath, stripped));
     }
   }
 
@@ -439,7 +491,8 @@ function manifestKey({ source, specifier }) {
 }
 
 function requiresSmokeManifest(entry) {
-  return /\/app\/router\.tsx$/u.test(`/${entry.source}`)
+  return entry.routeOwned === true
+    || /\/app\/router\.tsx$/u.test(`/${entry.source}`)
     || /\/features\/[^/]+\/pages\//u.test(`/${entry.source}`);
 }
 
