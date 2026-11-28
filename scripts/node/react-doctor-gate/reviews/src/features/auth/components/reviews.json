@@ -69,11 +69,11 @@
       "file": "web/app/src/features/auth/components/hero/SignInPanel.tsx",
       "rule": "react-doctor/no-danger",
       "sourceSha256": "245d23bc595acb4dd03d50e79095b3db64bf4cf99c394f04fc93802e8c347be2",
-      "reason": "filing_html 是拥有 system.branding.save operation 的管理者编写的站点 HTML，既定契约要求原样保存和展示；它不是普通访客、登录输入或聊天消息。后端 branding route 经认证 Kernel 和独立写 operation 授权，route 测试覆盖只读授权不能 PUT、完整授权可写及 public 原文读取；前端测试保留 HTML 元素和属性。这里显式信任具备站点 HTML 发布权限的管理者，dangerouslySetInnerHTML 是该功能的实现。若写权限边界或内容来源改变必须重新审查；不声称任意不可信 HTML 可安全展示。 Reassessed: The projection now uses licensed public metadata, but the HTML is still the administrator-authored branding field; no auth, query string or viewer-supplied HTML is rendered here.",
+      "reason": "This is intentional HTML rendering for public filing_html, not sanitization. The trust boundary is the authenticated system.branding.save operation for the site administrator; ordinary sign-in input does not flow here. The unchanged server witness covers read-only denial, authorized write and public readback; the frontend fixture updates only the session DTO authority fields and still verifies HTML rendering, footer order and filing when the footer is hidden.",
       "evidence": [
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "7970465ac1b332e39d32e4e63712735bd0cf3e15fe789854733d7b6ca40f8039"
+          "sha256": "f505aa7c652bfb65149a383f9e074c441e0a3a3711a06a62690fc8deff3ad966"
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/mod.rs",

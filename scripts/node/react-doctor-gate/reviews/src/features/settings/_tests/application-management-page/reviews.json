@@ -4,9 +4,9 @@
     {
       "file": "web/app/src/features/settings/_tests/application-management-page/fixture.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "607f03c25c46753bda00a464fbd2da0c15c659f0d703e9e6b3cf17e7d127d4e9",
-      "reason": "This is a Vitest fixture/observer API, not a browser Fast Refresh component module. This is a Vitest fixture module: vi.hoisted API mocks plus setupApplicationManagementFixture register beforeAll/beforeEach/resetAuthStore and AppProviders. Tests import those explicit fixtures; it is not a browser Fast Refresh component boundary. P21b reassessed 2026-11-17: The application-management fixture source only adds analysis:{diagnostics:[],node_outputs:[],variable_catalogs:[]} to seeded orchestration state. Consumer test delta replaces shared-modal assertions with the real Drawer and visual Cron controls while retaining persisted fields. The module remains a Vitest hoisted-mock/setup/observer API imported by tests, not a product Fast Refresh module.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx","sha256":"90e61d210ffe7ea7d7bdfbf5bfdab80934d334d5a470295b736ff8ec056d5bd1"},{"file":"web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx","sha256":"de7352dbc6b4bb7a5c66209dc46300f92b1ddf34424fbe7263c3dd460682f0a8"}]
+      "sourceSha256": "69dedf8f9c57407708ba01004b0520ba64eee2d40821881c328169581356a843",
+      "reason": "ObserveApplicationQueries and exported mock modules are test infrastructure: setupApplicationManagementFixture installs Vitest hooks and reset, then the suites render real panel and archive actions under its AppProviders. The diff only changes the authenticated fixture to policy_fingerprint; the create-without-grant and import-refresh scenarios exercise the consumers. None of the flagged exports is a browser Fast Refresh entry.",
+      "evidence": [{"file":"web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx","sha256":"d95b0fcc734d544fb3b7efdee6e49418cd32857ae4f65059ecd8b68c87e9e8a3"},{"file":"web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx","sha256":"90e61d210ffe7ea7d7bdfbf5bfdab80934d334d5a470295b736ff8ec056d5bd1"}]
     }
   ]
 }

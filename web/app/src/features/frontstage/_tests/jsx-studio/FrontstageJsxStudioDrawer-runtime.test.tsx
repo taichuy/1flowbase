@@ -12,6 +12,8 @@ import {
 import { FrontstageJsxStudioDrawer } from '../../components/jsx-studio/FrontstageJsxStudioDrawer';
 import { LEGACY_BLOCK_MODULE_SOURCE_DIAGNOSTIC } from '@1flowbase/page-runtime';
 import { screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
+import { i18nText } from '../../../../shared/i18n/text';
 
 describe('FrontstageJsxStudioDrawer', () => {
   test('preserves JSX in Monaco because Page Runtime owns TSX compilation', async () => {
@@ -336,6 +338,124 @@ describe('FrontstageJsxStudioDrawer', () => {
     expect(save).not.toHaveBeenCalled();
     await domEvents.click(screen.getByRole('button', { name: /保\s*存/ }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  });
+
+  test('never offers a Run revision to another block or a reopened Studio', async () => {
+    const tabs = [block.id, 'second-block'].map((id, index) => ({
+      block_id: id,
+      detail: null,
+      base_source: `export const value = ${index};`,
+      draft: `export const value = ${index};`,
+      executable: { block_id: id },
+      loading: false,
+      saving: false,
+      error: null
+    }));
+    blockTabsHook.useFrontstageBlockTabs.mockImplementation(
+      function useTestTabs() {
+        const [activeBlockId, activateBlock] = useState(block.id);
+        return {
+          tabs,
+          activeBlockId,
+          activeTab: tabs.find((tab) => tab.block_id === activeBlockId),
+          activateBlock
+        };
+      }
+    );
+    const runPanel = vi.fn(
+      (_input: { blockId: string; code: string; runRevision: number | null }) =>
+        null
+    );
+    const props = {
+      initialSection: 'code' as const,
+      workspaceId: 'workspace-1',
+      pageId: 'page-1',
+      tabId: 'tab-1',
+      block,
+      catalogEntry,
+      runPanel,
+      onClose: vi.fn(),
+      onSaveBlock: vi.fn()
+    };
+    const view = await renderSettled(
+      <FrontstageJsxStudioDrawer {...props} open />
+    );
+    const clickRun = () =>
+      domEvents.click(screen.getByRole('button', { name: /^运\s*行$/ }));
+    const expectOnlyIdleRenders = (blockId: string) => {
+      const rendered = runPanel.mock.calls
+        .flat()
+        .filter((input) => input.blockId === blockId);
+      expect(rendered.length).toBeGreaterThan(0);
+      expect(rendered.every((input) => input.runRevision === null)).toBe(true);
+    };
+
+    await clickRun();
+    expect(runPanel).toHaveBeenLastCalledWith({
+      blockId: block.id,
+      code: tabs[0].draft,
+      runRevision: 1
+    });
+    runPanel.mockClear();
+    await domEvents.click(screen.getByRole('tab', { name: 'second-block' }));
+    // A positive revision would authorize the production consumer to mount a run.
+    expectOnlyIdleRenders('second-block');
+    await clickRun();
+    expect(runPanel).toHaveBeenLastCalledWith({
+      blockId: 'second-block',
+      code: tabs[1].draft,
+      runRevision: 1
+    });
+
+    runPanel.mockClear();
+    await domEvents.click(screen.getByRole('tab', { name: block.id }));
+    expectOnlyIdleRenders(block.id);
+    await clickRun();
+    view.rerender(<FrontstageJsxStudioDrawer {...props} open={false} />);
+    runPanel.mockClear();
+    view.rerender(<FrontstageJsxStudioDrawer {...props} open />);
+    await screen.findByRole('button', { name: /^运\s*行$/ });
+    expectOnlyIdleRenders(block.id);
+  });
+
+  test('uses the editor notice for a denied source, not the generic code error', async () => {
+    const save = vi.fn();
+    const runPanel = vi.fn(() => null);
+    blockCodeHook.useFrontstageBlockCode.mockReturnValue({
+      code: '',
+      draft: '',
+      error: { status: 403 },
+      save,
+      loading: false
+    });
+    await renderSettled(
+      <FrontstageJsxStudioDrawer
+        open
+        initialSection="code"
+        workspaceId="workspace-1"
+        pageId="page-1"
+        tabId="tab-1"
+        block={block}
+        catalogEntry={catalogEntry}
+        runPanel={runPanel}
+        onClose={vi.fn()}
+        onSaveBlock={vi.fn()}
+      />
+    );
+    expect(
+      screen.getByText(i18nText('sharedUi', 'auto.no_access'))
+    ).toBeVisible();
+    expect(
+      screen.queryByText(
+        i18nText('frontstage', 'auto.code_load_or_save_failed')
+      )
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /保\s*存/ })).toBeDisabled();
+    await domEvents.click(screen.getByRole('button', { name: /^运\s*行$/ }));
+    expect(runPanel).toHaveBeenLastCalledWith(
+      expect.objectContaining({ runRevision: null })
+    );
+    expect(save).not.toHaveBeenCalled();
   });
 
   test('does not expose migration, upgrade, or dependency state UI for legacy rows', async () => {

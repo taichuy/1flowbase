@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { expect, test, vi } from 'vitest';
 import { McpInputMappingEditor } from '../McpInputMappingEditor';
@@ -10,7 +10,13 @@ import {
 
 vi.mock(
   '../../../../agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel',
-  () => ({ InlineJsonCodeEditor: () => null })
+  () => ({
+    InlineJsonCodeEditor: ({ ariaLabel, value, onChange }: {
+      ariaLabel: string;
+      value: string;
+      onChange: (value: string) => void;
+    }) => <textarea aria-label={ariaLabel} value={value} onChange={(event) => onChange(event.target.value)} />
+  })
 );
 
 const initial = {
@@ -65,6 +71,56 @@ test('editing defaults and hidden state survives parent updates and reports miss
     { target: { value: 'nope' } }
   );
   expect(valid).toHaveBeenLastCalledWith(false);
+});
+
+test('publishes externally loaded validity and keeps invalid JSON out of the committed mapping', async () => {
+  const invalid = { ...initial, mappings: [{ ...initial.mappings[0], hidden: true }] };
+  const onChange = vi.fn();
+  function SaveGate({ mapping, revision }: { mapping: unknown; revision: number }) {
+    const [valid, setValid] = useState(true);
+    return (
+      <>
+        <McpInputMappingEditor value={mapping} resetKey={revision} onChange={onChange} onValidityChange={setValid} />
+        <button disabled={!valid}>Save mapping</button>
+      </>
+    );
+  }
+  const view = render(<SaveGate mapping={invalid} revision={1} />);
+  const save = screen.getByRole('button', { name: 'Save mapping' });
+  expect(save).toBeDisabled();
+  view.rerender(<SaveGate mapping={initial} revision={2} />);
+  expect(save).toBeEnabled();
+
+  await act(async () => { fireEvent.click(screen.getByRole('tab', { name: 'JSON 解析' })); });
+  const json = await screen.findByRole('textbox', { name: 'input_mapping JSON' });
+  fireEvent.change(json, { target: { value: '{' } });
+  expect(save).toBeDisabled();
+  expect(onChange).not.toHaveBeenCalled();
+
+  view.rerender(<SaveGate mapping={initial} revision={3} />);
+  expect(save).toBeEnabled();
+  expect(json).not.toHaveValue('{');
+  expect(onChange).not.toHaveBeenCalled();
+});
+
+test('mapping options preserve repeated descriptor order and omit mapped and hidden call parameters', async () => {
+  const descriptor = initial.interface_parameters[0]!;
+  const value = {
+    ...initial,
+    interface_parameters: [
+      { ...descriptor, name: 'first' },
+      descriptor,
+      { ...descriptor, name: 'des_id', source: { kind: 'mcp_call' } },
+      { ...descriptor, name: 'second' },
+      { ...descriptor, name: 'first', parameter_type: 'url' }
+    ]
+  };
+  render(<McpInputMappingEditor value={value} onChange={vi.fn()} />);
+  fireEvent.click(screen.getByRole('tab', { name: '映射层' }));
+  const picker = screen.getByRole('combobox', { name: 'interface_param' });
+  await act(async () => { fireEvent.mouseDown(picker); });
+  const options = document.querySelectorAll('.ant-select-item-option-content');
+  expect(Array.from(options, (option) => option.textContent)).toEqual(['first', 'second', 'first']);
 });
 
 test('normalization preserves configured values and parser retains JSON types', () => {

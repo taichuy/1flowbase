@@ -47,6 +47,13 @@ export interface ConsolePluginSettingsPage {
   applied_plugin_version: string;
   overwrite_on_plugin_upgrade: boolean;
   code_modules: ConsolePluginSettingsCodeModule[];
+  access_scope: {
+    user_id: string;
+    current_workspace_id: string;
+    effective_display_role: string;
+    policy_fingerprint: string;
+  };
+  permissions: string[];
 }
 
 export interface ConsoleUiOfficialTemplate {
@@ -253,10 +260,12 @@ export async function fetchConsolePluginSettingsModuleAsset(
 
 export const fetchConsolePluginSettingsPage = (
   route_id: string,
-  baseUrl?: string
+  baseUrl?: string,
+  signal?: AbortSignal
 ) =>
   apiFetch<ConsolePluginSettingsPage>({
     path: `${root}/plugin-settings-page?route_id=${encodeURIComponent(route_id)}`,
+    signal,
     baseUrl
   });
 

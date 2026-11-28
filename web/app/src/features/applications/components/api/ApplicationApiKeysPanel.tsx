@@ -57,6 +57,10 @@ function formatOptionalDateTime(
   return value ? formatShanghaiDateTime(value) : t('auto.not_used');
 }
 
+function maskTokenPreview(value: string): string {
+  return `${value}****`;
+}
+
 export function ApplicationApiKeysPanel({
   applicationId,
   csrfToken,
@@ -119,9 +123,6 @@ export function ApplicationApiKeysPanel({
   });
 
   const keys = keysQuery.data ?? [];
-  const maskTokenPreview = (value: string) => {
-    return `${value}****`;
-  };
   const copyCreatedToken = () => {
     const token = createdKey?.token;
     if (!token) {

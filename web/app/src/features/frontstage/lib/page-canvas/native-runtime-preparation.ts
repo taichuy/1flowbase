@@ -333,11 +333,12 @@ export class FrontstageNativePreparationScheduler implements FrontstageNativePre
           );
         current.task = task;
         current.priority = priority;
-        if (placementChanged && current.snapshot.status === 'ready') {
+        const snapshot = current.snapshot;
+        if (placementChanged && snapshot.status === 'ready') {
           current.snapshot = this.readySnapshot(
             current,
-            current.snapshot.prepared,
-            current.snapshot.mountIntent
+            snapshot.prepared,
+            snapshot.mountIntent
           );
           changedBlockIds.add(task.blockId);
         } else if (placementChanged) {
@@ -659,7 +660,10 @@ export class FrontstageNativePreparationScheduler implements FrontstageNativePre
       let frameMountedCommits = 0;
       let frameAdmissions = 0;
 
-      while (this.mainThreadQueue.length > 0 && !flushController.signal.aborted) {
+      while (
+        this.mainThreadQueue.length > 0 &&
+        !flushController.signal.aborted
+      ) {
         this.sortMainThreadQueue();
         const next = this.mainThreadQueue[0]!;
         if (

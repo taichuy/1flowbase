@@ -296,7 +296,7 @@ pub async fn create_member(
     let crate::routes::membership_interface::MembershipOutput::Member(member) = output else {
         return Err(anyhow::anyhow!("member create output contract mismatch").into());
     };
-    Ok((StatusCode::CREATED, Json(ApiSuccess::new(member))))
+    Ok((StatusCode::CREATED, Json(ApiSuccess::new(*member))))
 }
 
 #[utoipa::path(
@@ -325,7 +325,7 @@ pub async fn update_member(
     let crate::routes::membership_interface::MembershipOutput::Member(member) = output else {
         return Err(anyhow::anyhow!("member update output contract mismatch").into());
     };
-    Ok(Json(ApiSuccess::new(member)))
+    Ok(Json(ApiSuccess::new(*member)))
 }
 
 #[utoipa::path(

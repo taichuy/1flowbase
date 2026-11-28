@@ -9,7 +9,10 @@ import type { SettingsPluginFamilyEntry } from '../../../api/extensions/plugins'
 import { i18nText } from '../../../../../shared/i18n/text';
 
 export type ModelProviderDrawerState =
-  | { mode: 'create'; providerCode: string; draftInstanceId?: string }
+  | ({ mode: 'create'; providerCode: string } & (
+      | { draftInstanceId?: undefined; draftSession?: undefined }
+      | { draftInstanceId: string; draftSession: string }
+    ))
   | { mode: 'edit'; instanceId: string }
   | null;
 

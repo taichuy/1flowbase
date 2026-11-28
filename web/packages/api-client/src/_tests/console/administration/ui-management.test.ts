@@ -52,7 +52,8 @@ describe('console UI management client', () => {
       )
     ).resolves.toEqual({
       path: '/api/console/settings/ui-management/plugin-settings-page?route_id=plugin.acme%2Fsettings%3Fvariant%3Done',
-      baseUrl: 'https://console.example'
+      baseUrl: 'https://console.example',
+      signal: undefined
     });
   });
 
@@ -68,7 +69,14 @@ describe('console UI management client', () => {
       revision: 3,
       applied_plugin_version: '2.0.0',
       overwrite_on_plugin_upgrade: true,
-      code_modules: []
+      code_modules: [],
+      access_scope: {
+        user_id: 'actor-1',
+        current_workspace_id: 'workspace-1',
+        effective_display_role: 'member',
+        policy_fingerprint: 'policy-1'
+      },
+      permissions: ['acme.preferences.edit']
     };
     const template: ConsoleUiManagedTemplate = {
       id: page.template_id,

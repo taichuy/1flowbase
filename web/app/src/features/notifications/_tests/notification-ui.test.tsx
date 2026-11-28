@@ -1,4 +1,3 @@
-import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import type { ReactNode } from 'react';
 import { App } from 'antd';
 import {
@@ -185,6 +184,7 @@ let rejectStatus: boolean;
 let secondReadAt: string | null;
 let serverPagination: boolean;
 let rejectSnapshots: boolean;
+let inboxPermissions: string[];
 let statusRequest: Promise<void> | undefined;
 let calls: Array<{
   url: string;
@@ -235,6 +235,7 @@ beforeEach(() => {
   secondReadAt = null;
   serverPagination = false;
   rejectSnapshots = false;
+  inboxPermissions = [];
   statusRequest = undefined;
   calls = [];
   SignalStream.instances = [];
@@ -255,6 +256,27 @@ beforeEach(() => {
       const body = init?.body
         ? (JSON.parse(String(init.body)) as Record<string, unknown>)
         : undefined;
+      const parsedUrl = new URL(url, 'http://localhost');
+      if (
+        method === 'POST' &&
+        parsedUrl.pathname === '/api/console/access/evaluate'
+      ) {
+        // Policy evaluation is read-only; all other POSTs still count as writes.
+        const { codes } = body as { codes: string[] };
+        return new Response(
+          JSON.stringify({
+            data: {
+              policy_fingerprint:
+                useAuthStore.getState().me?.policy_fingerprint ?? '',
+              allowed: Object.fromEntries(
+                codes.map((code) => [code, inboxPermissions.includes(code)])
+              )
+            },
+            meta: null
+          }),
+          { headers: { 'content-type': 'application/json' } }
+        );
+      }
       calls.push({ url, method, body });
       if (
         rejectSnapshots &&
@@ -266,7 +288,7 @@ beforeEach(() => {
           }),
           { status: 503, headers: { 'content-type': 'application/json' } }
         );
-      const params = new URL(url, 'http://localhost').searchParams;
+      const params = parsedUrl.searchParams;
       const second = params.get('instance_id') === 'instance-2';
       const message = {
         id: second ? 'message-2' : 'message-1',
@@ -582,6 +604,32 @@ describe('notification management and inbox AC-001/003/004/006', () => {
       '(1)'
     );
   });
+  test('workspace replacement discards the channel filter and edit drawer before the new request', async () => {
+    renderUI(<NotificationsPage />);
+    await screen.findByRole('button', { name: '系统站内通知' });
+    await click(screen.getByRole('button', { name: /筛选/ }));
+    await change(await screen.findByRole('textbox', { name: '渠道名称' }), {
+      target: { value: '系统' }
+    });
+    await click(screen.getByRole('button', { name: /^应\s*用$/u }));
+    await waitFor(() => expect(calls.some(({ url }) => url.includes('display_name='))).toBe(true));
+    await click(await screen.findByRole('button', { name: /^编\s*辑$/u }));
+    await screen.findByRole('textbox', { name: '渠道名称' });
+    await waitForRequests();
+    const requestsBeforeSwitch = calls.length;
+    await act(async () => {
+      useAuthStore.setState({
+        actor: { ...useAuthStore.getState().actor!, current_workspace_id: 'workspace-2' }
+      });
+    });
+    expect(await screen.findByRole('button', { name: '系统站内通知' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '渠道名称' })).not.toBeInTheDocument();
+    const instanceReads = calls.slice(requestsBeforeSwitch).filter(
+      ({ url, method }) => method === 'GET' && new URL(url, 'http://localhost').pathname.endsWith('/instances')
+    );
+    expect(instanceReads.length).toBeGreaterThan(0);
+    expect(instanceReads.every(({ url }) => !url.includes('display_name='))).toBe(true);
+  });
   test('edits the real settings drawer, preserves omitted secrets, and reloads saved names', async () => {
     renderUI(<NotificationsPage />);
     await click(await screen.findByRole('button', { name: /^编\s*辑$/u }));
@@ -852,6 +900,42 @@ test('clears the previous workspace selection before requesting scoped snapshots
   ).not.toBeInTheDocument();
 });
 
+test('retains the selected channel when the drawer closes before background warmup', async () => {
+  vi.stubEnv('VITEST', '');
+  const originalTimeout = globalThis.setTimeout;
+  const postponeWarmup = vi.spyOn(globalThis, 'setTimeout').mockImplementation(
+    ((callback: () => void, delay?: number, ...args: unknown[]) =>
+      originalTimeout(callback, delay === 1_500 ? 60_000 : delay, ...args)) as typeof setTimeout
+  );
+  try {
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, rerender } = renderHook(
+      ({ open }) => useNotificationInbox(open),
+      {
+        initialProps: { open: true },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        )
+      }
+    );
+    await waitFor(() => expect(result.current.channels.data?.items[0]).toBeDefined());
+    const channel = result.current.channels.data!.items[0];
+    await act(async () => result.current.select(channel));
+    await waitForRequests();
+    expect(SignalStream.instances).toHaveLength(1);
+    rerender({ open: false });
+    expect(SignalStream.instances[0].close).toHaveBeenCalledOnce();
+    expect(result.current.selected?.instance_id).toBe(channel.instance_id);
+    rerender({ open: true });
+    expect(result.current.selected?.instance_id).toBe(channel.instance_id);
+    expect(SignalStream.instances).toHaveLength(2);
+    await waitForRequests();
+  } finally {
+    postponeWarmup.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
+
 test('preserves the HTTP snapshot after a failed page fetch and does not falsify failed channel or unread writes', async () => {
   serverPagination = true;
   renderUI(<NotificationBell />);
@@ -888,6 +972,7 @@ test('preserves the HTTP snapshot after a failed page fetch and does not falsify
 });
 
 function setInboxAccess(permissions: string[]) {
+  inboxPermissions = permissions;
   useAuthStore.setState({
     actor: {
       ...useAuthStore.getState().actor!,
@@ -906,7 +991,6 @@ function setInboxAccess(permissions: string[]) {
       policy_fingerprint: 'fixture-policy'
     }
   });
-  seedAccessFixture(permissions);
 }
 
 const unrelatedInboxGrants = [
@@ -1005,7 +1089,7 @@ test.each([
       await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
     );
     const stateAction = await screen.findByRole('button', { name: action });
-    expect(stateAction).toBeEnabled();
+    await waitFor(() => expect(stateAction).toBeEnabled());
     if (grant !== 'notifications.channels.read_all')
       expect(screen.getByRole('button', { name: '全部已读' })).toBeDisabled();
     if (grant === 'notifications.channels.read_all') {

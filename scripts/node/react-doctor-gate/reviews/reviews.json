@@ -4,7 +4,7 @@
     {
       "file": "web/app/package.json",
       "rule": "deslop/unused-dependency",
-      "sourceSha256": "ed1e0234141bd57e1bc1f64a54c740618790022cf2048e9b409c1405b5c24a82",
+      "sourceSha256": "0a34af84815682a0cc1370ebb95578364c77a29cadd364d785b5b63490317a35",
       "reason": "is-mobile is a direct input to the Vite development interop cache, not an application TSX import. DRS-001 checks its declaration and the optimized ESM boundary used by verifyCriticalInteropCache. Moving Vitest script selectors does not remove that consumer.",
       "evidence": [
         {
@@ -13,7 +13,7 @@
         },
         {
           "file": "scripts/node/dev-up/_tests/vite-config-text.test.js",
-          "sha256": "31a14007b08e33237ff29360913f88c51904f43f16c4c5f3b9b9f65f5a937491"
+          "sha256": "a4e872f8fa43bddfcbab42637921b9652f47221b0f404515ab4cf650c0c9c576"
         }
       ]
     },
@@ -48,12 +48,12 @@
     {
       "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41",
-      "reason": "This Vitest-only fixture defines stable local harness components together with the mock controls and custom helpers used by the adjacent scenario modules. It is not reachable through the production app graph or used as a Fast Refresh boundary. Testing Library utilities, production components and other imported runtime symbols are now imported directly by the scenario modules; the remaining mixed exports are locally owned harness/mock bindings whose identities must be shared by these assertions. Unused fixture exports and the two broad unused-vars suppressions were removed. P21 reassessed 2026-11-17: The package source changes only version 0.6.2 to 0.6.4; is-mobile 5.0.0 remains directly declared and consumed by DEV_CRITICAL_INTEROP_SPECIFIERS and the existing DRS-001 config contract test. LLM fixture source only adds analysis to seed state; its stable harness/mock exports remain test-only. Design-control fixture consumers now select a specific catalog entry before the existing create assertions.",
+      "sourceSha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a",
+      "reason": "This Vitest-only helper is imported by exactly two test files, with no runtime importer or Fast Refresh entry. The general design controls suite now drives stale-save, loading and denied studio transitions against the existing fixture; the catalog suite still imports the same mock controls and harness.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
-          "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"
+          "sha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a"
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
@@ -61,7 +61,7 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"
+          "sha256": "2107f7fbb0b34ee2eeaa9dc120c3a1e556fa3914a54b8708a879cba5d31292af"
         }
       ]
     },
@@ -85,7 +85,7 @@
         },
         {
           "file": "web/app/src/features/me/_tests/me-page.test.tsx",
-          "sha256": "299309a1e6c82c6bfdf038dd2119845894ff7eb9b45194eb2d81e9b181d9875b"
+          "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648"
         }
       ]
     }

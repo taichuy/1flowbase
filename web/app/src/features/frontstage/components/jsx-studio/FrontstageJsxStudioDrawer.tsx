@@ -5,7 +5,7 @@ import {
   validateNativeTrustedBlockSource
 } from '@1flowbase/page-runtime';
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 import { BlockSourceStudio } from '../../../../shared/code-block/BlockSourceStudio';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -35,6 +35,7 @@ import { JsxStudioTemplatesPanel } from './JsxStudioTemplatesPanel';
 
 const EMPTY_CATALOG_ENTRIES: readonly NormalizedFrontstageBlockCatalogEntry[] =
   [];
+const EMPTY_PAGE_BLOCKS: readonly FrontstageBlockInstance[] = [];
 
 export interface FrontstageJsxStudioDrawerProps {
   open: boolean;
@@ -81,14 +82,17 @@ export function FrontstageJsxStudioDrawer({
   onSaveBlock,
   onSaveBlockTitle,
   open,
-  pageBlocks = [],
+  pageBlocks = EMPTY_PAGE_BLOCKS,
   pageId,
   runPanel,
   tabId,
   workspaceId
 }: FrontstageJsxStudioDrawerProps) {
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const [runRevision, setRunRevision] = useState<number | null>(null);
+  const [requestedRun, setRequestedRun] = useState<{
+    identity: string;
+    revision: number;
+  } | null>(null);
   const blockTabs = useFrontstageBlockTabs({
     workspaceId,
     pageId,
@@ -132,6 +136,16 @@ export function FrontstageJsxStudioDrawer({
     activeTab.error !== null &&
     'status' in activeTab.error &&
     activeTab.error.status === 404;
+  const runIdentity =
+    open && !permissionDenied && !notFound && !activeTab?.loading
+      ? JSON.stringify([workspaceId, pageId, tabId, block.id, activeBlockId])
+      : null;
+  const activeRun =
+    requestedRun?.identity === runIdentity ? requestedRun : null;
+  if (requestedRun && !activeRun) {
+    // Invalidate before children render; a round trip back to this tab is idle.
+    setRequestedRun(null);
+  }
   const effectiveCatalogEntries = useMemo(
     () =>
       catalogEntries.length > 0
@@ -164,11 +178,6 @@ export function FrontstageJsxStudioDrawer({
       runtime_descriptor: createFrontstageBlockRuntimeDescriptor(activeBlock)
     };
   }, [activeBlock, activeCatalogEntry]);
-  useEffect(() => {
-    if (open) {
-      setRunRevision(null);
-    }
-  }, [activeBlockId, open]);
   const compileDiagnostics = useMemo(() => {
     const activeTabId = activeTab?.detail?.tab_id;
     if (!activeTabId || draft.trim().length === 0) return [];
@@ -244,7 +253,11 @@ export function FrontstageJsxStudioDrawer({
   };
   const resolvedRunPanel =
     typeof runPanel === 'function'
-      ? runPanel({ blockId: activeBlockId, code: draft, runRevision })
+      ? runPanel({
+          blockId: activeBlockId,
+          code: draft,
+          runRevision: activeRun?.revision ?? null
+        })
       : runPanel;
   const handleDeletedBlock = async (event: FrontstageBlockDeletedEvent) => {
     const result = await blockTabs.handleDeletedBlock(event);
@@ -312,9 +325,11 @@ export function FrontstageJsxStudioDrawer({
       onInjectContext={injectFrontstageContextComment}
       onReset={blockTabs.resetActive}
       onRun={() => {
-        if (!hasLegacySource && activeTab?.executable) {
-          setRunRevision((current) => (current ?? 0) + 1);
-        }
+        if (!runIdentity || hasLegacySource || !activeTab?.executable) return;
+        setRequestedRun((current) => ({
+          identity: runIdentity,
+          revision: current?.identity === runIdentity ? current.revision + 1 : 1
+        }));
       }}
       onSave={() => {
         if (!hasLegacySource && activeTab?.executable) {

@@ -160,6 +160,7 @@ function useAccess(projected: boolean) {
   // The callback identity also invalidates consumers' memoized actions and effects.
   return useCallback(
     (code: string) => readStatus(code, projected) === 'allowed',
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- External policy revisions invalidate memoized consumers of this callback.
     [projected, revision]
   );
 }

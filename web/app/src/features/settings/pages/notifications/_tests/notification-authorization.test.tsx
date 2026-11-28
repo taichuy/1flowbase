@@ -1,4 +1,3 @@
-import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import {
   act,
   fireEvent,
@@ -84,11 +83,34 @@ let commands: Array<{
 let poll: () => Promise<NotificationAuthorizationView>;
 let begin: NotificationAuthorizationView;
 let maintained: NotificationAuthorizationView;
+let grantedOperations: string[];
 const saved = vi.fn();
 function respond(data: unknown) {
   return new Response(JSON.stringify({ data, meta: null }), {
     headers: { 'content-type': 'application/json' }
   });
+}
+function mockNotificationFetch(
+  handle: (url: string, init?: RequestInit) => Promise<Response>
+) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      if (
+        init?.method === 'POST' &&
+        new URL(url, 'http://localhost').pathname === '/api/console/access/evaluate'
+      ) {
+        const { codes } = JSON.parse(String(init.body)) as { codes: string[] };
+        return respond({
+          policy_fingerprint: useAuthStore.getState().me?.policy_fingerprint ?? '',
+          allowed: Object.fromEntries(
+            codes.map((code) => [code, grantedOperations.includes(code)])
+          )
+        });
+      }
+      return handle(url, init);
+    })
+  );
 }
 // Capture the implementation, because spyOn reuses the shared vi.fn in place.
 const getContext = vi
@@ -117,30 +139,37 @@ beforeEach(() => {
     }
   };
   saved.mockReset();
-  useAuthStore.setState({ csrfToken: 'csrf', actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' }, me: null });
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string, init?: RequestInit) => {
-      const body = JSON.parse(String(init?.body ?? '{}')) as Record<
-        string,
-        unknown
-      >;
-      const path = new URL(url, 'http://localhost').pathname;
-      commands.push({ path, body, signal: init?.signal });
-      if (path.endsWith('/authorization')) {
-        if (body.type === 'begin') return respond(begin);
-        if (body.type === 'poll') return respond(await poll());
-        if (body.type === 'maintain') return respond(maintained);
-        if (body.type === 'cancel') return respond({ status: 'unauthorized' });
-      }
-      return respond({
-        ...instance,
-        ...body,
-        id: 'persisted-id',
-        authorization: { status: 'unauthorized' }
-      });
-    })
-  );
+  grantedOperations = [];
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
+    actor: {
+      id: 'root',
+      account: 'root',
+      effective_display_role: 'root',
+      current_workspace_id: 'workspace-1'
+    },
+    me: null
+  });
+  mockNotificationFetch(async (url, init) => {
+    const body = JSON.parse(String(init?.body ?? '{}')) as Record<
+      string,
+      unknown
+    >;
+    const path = new URL(url, 'http://localhost').pathname;
+    commands.push({ path, body, signal: init?.signal });
+    if (path.endsWith('/authorization')) {
+      if (body.type === 'begin') return respond(begin);
+      if (body.type === 'poll') return respond(await poll());
+      if (body.type === 'maintain') return respond(maintained);
+      if (body.type === 'cancel') return respond({ status: 'unauthorized' });
+    }
+    return respond({
+      ...instance,
+      ...body,
+      id: 'persisted-id',
+      authorization: { status: 'unauthorized' }
+    });
+  });
 });
 afterEach(async () => {
   await act(async () => {
@@ -290,6 +319,37 @@ test('unmount stops polling and aborts the request without cancelling backend au
   );
 });
 
+test('a new server authorization snapshot aborts the old poll without remounting', async () => {
+  let finish!: (view: NotificationAuthorizationView) => void;
+  poll = () => new Promise((resolve) => { finish = resolve; });
+  const view = (authorization: NotificationAuthorizationView) => (
+    <NotificationAuthorization
+      instance_id={instance.id}
+      descriptor={type.authorization!}
+      authorization={authorization}
+      onChanged={saved}
+    />
+  );
+  vi.useFakeTimers();
+  const { rerender } = await renderSettled(view(pending));
+  const region = screen.getByRole('region', { name: '渠道授权' });
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  const previousPoll = commands.find((command) => command.body.type === 'poll');
+  expect(previousPoll?.signal?.aborted).toBe(false);
+
+  rerender(<App>{view({ status: 'invalid' })}</App>);
+  expect(screen.getByRole('region', { name: '渠道授权' })).toBe(region);
+  expect(previousPoll?.signal?.aborted).toBe(true);
+  expect(screen.getByRole('button', { name: /重新授权/ })).toBeEnabled();
+  await act(async () => {
+    finish({ status: 'authorized' });
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(screen.getByRole('button', { name: /重新授权/ })).toBeEnabled();
+  expect(saved).not.toHaveBeenCalled();
+  expect(commands.map(({ body }) => body.type)).toEqual(['poll']);
+});
+
 test('invalid authorization offers the declared reauthorization action independently of disabled status', async () => {
   await renderSettled(
     <NotificationInstanceDrawer
@@ -368,12 +428,9 @@ test('locale refresh preserves the edited notification config and display name t
 });
 
 test('authorization errors remain safe and do not claim a backend status change', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => {
-      throw new Error('SECRET_TOKEN raw provider exception');
-    })
-  );
+  mockNotificationFetch(async () => {
+    throw new Error('SECRET_TOKEN raw provider exception');
+  });
   await renderSettled(
     <NotificationInstanceDrawer
       instance={instance}
@@ -536,12 +593,9 @@ test('authorization without a delivery window keeps generic messaging without in
 });
 
 test('failed Maintain preserves authorization and subscription evidence without leaking errors', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => {
-      throw new Error('SECRET_TOKEN');
-    })
-  );
+  mockNotificationFetch(async () => {
+    throw new Error('SECRET_TOKEN');
+  });
   await renderSettled(
     <NotificationAuthorization
       instance_id={instance.id}
@@ -586,11 +640,12 @@ async function mouseDown(...args: Parameters<typeof fireEvent.mouseDown>) {
 }
 
 function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+  grantedOperations = permissions;
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });
-  seedAccessFixture(permissions);
 }
 
 test('viewing a pending authorization cannot begin, poll or cancel without its operation', async () => {
@@ -621,10 +676,10 @@ test.each([
   setOperations([...permissions, 'notifications.instances.list']);
   window.history.replaceState({}, '', '/settings/communications?tab=channels');
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  vi.stubGlobal('fetch', vi.fn(async (input: string) => {
+  mockNotificationFetch(async (input) => {
     const path = new URL(input, 'http://localhost').pathname;
     return respond(path.endsWith('/types') ? [type] : [{ ...instance, status: 'enabled', available: true }]);
-  }));
+  });
   let view: ReturnType<typeof render> | undefined;
   try {
     view = await renderSettled(<QueryClientProvider client={client}><NotificationsPage /></QueryClientProvider>);

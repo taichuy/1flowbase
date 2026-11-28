@@ -98,9 +98,18 @@ describe('vite config', () => {
       "import('../features/applications/pages/ApplicationDetailPage')"
     );
     expect(source).toContain('loadApplicationDetailPage()');
-    expect(source).toMatch(
-      /lazy\(\(\) =>\s+import\('\.\.\/features\/settings\/pages\/SettingsPage'\)/
+    const settingsLoader = await readFile(
+      path.resolve(
+        process.cwd(),
+        'src/features/settings/pages/settings-page/shell/settings-section-loaders.ts'
+      ),
+      'utf8'
     );
+    expect(source).toMatch(/<SettingsRoutePage\b/);
+    expect(settingsLoader).toMatch(
+      /loadSettingsPage\s*=\s*\(\)\s*=>\s*import\('\.\.\/\.\.\/SettingsPage'\)/
+    );
+    expect(settingsLoader).toContain('SettingsRoutePage = lazy(loadSettingsPage)');
     expect(source).not.toContain(
       "import { ApplicationDetailPage } from '../features/applications/pages/ApplicationDetailPage'"
     );

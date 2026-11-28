@@ -6,7 +6,7 @@ use axum::{
     http::{Request, StatusCode},
     Router,
 };
-use control_plane::ports::{OrchestrationRuntimeRepository, RoleRepository};
+use control_plane::ports::OrchestrationRuntimeRepository;
 use tower::ServiceExt;
 
 #[path = "waiting_stream.rs"]
@@ -43,34 +43,35 @@ pub(super) async fn api(
             .unwrap_or_else(|_| json!({"body":String::from_utf8_lossy(&bytes)})),
     )
 }
-async fn operator_run_access(f: &Fixture, role_code: &str, allowed_route: Option<&str>) {
-    let operations = allowed_route
-        .map(|path| {
-            let access = f
-                .state
-                .console_operation_registry
-                .access_for_console_route("POST", path)
-                .unwrap();
-            domain::ConsoleOperationPolicy::simple(
-                domain::ConsoleOperationId::try_from(access.operation_id).unwrap(),
-                true,
-            )
-        })
-        .into_iter()
-        .collect();
-    f.state
-        .store
-        .replace_role_console_policy(&control_plane::ports::ReplaceRoleConsolePolicyInput {
-            actor_user_id: f.actor.user_id,
-            workspace_id: f.actor.current_workspace_id,
-            role_code: role_code.into(),
-            groups: vec![domain::RoleConsoleGroupPolicy::custom(
-                domain::ConsolePolicyGroup::settings_feature("system.applications").unwrap(),
-                operations,
-            )],
-        })
-        .await
+async fn grant_operator_run_access(
+    f: &Fixture,
+    root_cookie: &str,
+    root_csrf: &str,
+    role_code: &str,
+    path: &str,
+) {
+    let access = f
+        .state
+        .console_operation_registry
+        .access_for_console_route("POST", path)
         .unwrap();
+    // Use the production writer so the first denial's cached policy is invalidated.
+    let (status, body) = api(
+        &f.app,
+        root_cookie,
+        root_csrf,
+        "PUT",
+        &format!("/api/console/settings/roles/{role_code}/console-policy"),
+        json!({"groups": [{
+            "kind": "settings_feature",
+            "group_id": "system.applications",
+            "enabled": true,
+            "strategy": "custom",
+            "operations": [{"kind": "simple", "operation_id": access.operation_id, "enabled": true}]
+        }]}),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
 }
 
 pub(super) async fn execution_diagnostics(
@@ -159,14 +160,9 @@ async fn pipeline(callback: bool) {
     assert_eq!(status, StatusCode::OK, "{binding}");
     let operator_id =
         support::create_member(&app, &cookie, &csrf, "communication-operator", "temp-pass").await;
-    let role: String = sqlx::query_scalar(
-        "SELECT code FROM roles WHERE workspace_id=$1 AND is_default_member_role=true",
-    )
-    .bind(fixture.actor.current_workspace_id)
-    .fetch_one(fixture.state.store.pool())
-    .await
-    .unwrap();
-    operator_run_access(&fixture, &role, None).await;
+    let role = "communication_operator";
+    support::create_role(&app, &cookie, &csrf, role).await;
+    support::replace_member_roles(&app, &cookie, &csrf, &operator_id, &[role]).await;
     let (operator_cookie, operator_csrf) =
         support::login_and_capture_cookie(&app, "communication-operator", "temp-pass").await;
     assert_ne!(operator_id, fixture.actor.user_id.to_string());
@@ -210,8 +206,9 @@ async fn pipeline(callback: bool) {
             }))
         };
         let (status,denied) = api(&app,&operator_cookie,&operator_csrf,"POST",&path,body.clone()).await;
-        assert_eq!(status,StatusCode::FORBIDDEN,"operator without application Run cannot resume: {denied}");
-        operator_run_access(&fixture,&role,Some(&path)).await;
+        assert_eq!(status,StatusCode::FORBIDDEN,"operator without the exact console operation cannot resume: {denied}");
+        assert_eq!(denied["code"], "console_operation_permission_denied", "the console operation guard must be reached: {denied}");
+        grant_operator_run_access(&fixture,&cookie,&csrf,role,&path).await;
         sqlx::query("UPDATE users SET status='disabled' WHERE id=$1").bind(fixture.actor.user_id).execute(fixture.state.store.pool()).await.unwrap();
         let (status,denied) = api(&app,&operator_cookie,&operator_csrf,"POST",&path,body.clone()).await;
         sqlx::query("UPDATE users SET status='active' WHERE id=$1").bind(fixture.actor.user_id).execute(fixture.state.store.pool()).await.unwrap();

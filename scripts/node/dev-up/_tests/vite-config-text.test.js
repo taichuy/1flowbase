@@ -52,12 +52,13 @@ const preReactImports = new Map([
   [`${auth}/api/session.ts`, [authSubpath]],
   [`${api}/auth/index.ts`, [
     "../public/system-metadata", "../errors", "../transport/json",
-    "../console/session", "../console/identity/me", "../public-auth",
+    "../console/session", "../console/identity/access", "../console/identity/me", "../public-auth",
   ]],
   [`${api}/public/system-metadata.ts`, ["../transport/json"]],
   [`${api}/errors.ts`, []],
   [`${api}/transport/json.ts`, ["../errors"]],
   [`${api}/console/session.ts`, ["../transport/json"]],
+  [`${api}/console/identity/access.ts`, ["../../transport/json"]],
   [`${api}/console/identity/me.ts`, ["../../transport/json"]],
   [`${api}/public-auth.ts`, ["./transport/json"]],
 ]);
@@ -368,7 +369,6 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     "HomeRedirect",
     "FrontstageWorkspacePage",
     "MePage",
-    "SettingsPage",
   ]) {
     assert.doesNotMatch(
       routerSource,
@@ -376,10 +376,15 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     );
     assert.match(routerSource, new RegExp(`const ${pageName} = lazy`, "u"));
   }
+  const settingsLoaderSource = 'web/app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts';
+  assert.doesNotMatch(routerSource, /from ['"][^'"]*pages\/SettingsPage['"]/u);
+  assert.match(routerSource, /import\s*\{\s*SettingsRoutePage\s*\}\s*from ['"][^'"]*settings-section-loaders['"]/u);
+  assert.match(routerSource, /<SettingsRoutePage\b/u);
   const { discoverLazyImports } = require('../../vite-lazy-deps-gate/core.js');
-  const routerLazyImports = discoverLazyImports({
-    repoRoot: path.resolve(__dirname, '../../../..'),
-  }).filter((entry) => entry.source === 'web/app/src/app/router.tsx');
+  const lazyImports = discoverLazyImports({ repoRoot: path.resolve(__dirname, '../../../..') });
+  assert.ok(lazyImports.some(({ source, specifier, resolvedPath }) =>
+    source === settingsLoaderSource && specifier === '../../SettingsPage' && resolvedPath));
+  const routerLazyImports = lazyImports.filter((entry) => entry.source === 'web/app/src/app/router.tsx');
   assert.deepEqual(
     routerLazyImports.map((entry) => entry.specifier).sort(),
     [
@@ -387,7 +392,6 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
       '../routes/HomeRedirect',
       '../features/frontstage/pages/FrontstageWorkspacePage',
       '../features/me/pages/MePage',
-      '../features/settings/pages/SettingsPage',
       '../features/applications/pages/ApplicationDetailPage',
       '../features/auth/pages/AuthenticatedSignInRedirect',
       '../features/auth/pages/mcp-authorization/McpAuthorizePage',

@@ -132,19 +132,36 @@ async fn durable_effective_roles_include_departments_and_revoke_without_rebindin
     let f = fixture().await;
     seed(&f, "host-a").await;
     policy(&f, "host-a", Some(f.department_role), &["view"]).await;
+    let active = department_role_binding(&f);
+    let mut department_actor = f.actor.clone();
+    department_actor.effective_display_role = DEPARTMENT_ROLE_CODE.into();
+    assert_eq!(
+        count_with(&f, &active).await,
+        0,
+        "an unbound selected role must not grant"
+    );
+    department(&f).await;
     assert_eq!(
         count_with(&f, &f.binding).await,
         0,
-        "inactive directly assigned role must not grant"
+        "an unselected department role must not augment the active role"
     );
-    department(&f).await;
-    assert_eq!(count_with(&f, &f.binding).await, 1);
-    assert!(f
-        .store
-        .record_permission_effective_role_ids(&f.actor)
-        .await
-        .unwrap()
-        .contains(&f.department_role));
+    assert_eq!(
+        f.store
+            .record_permission_effective_role_ids(&f.actor)
+            .await
+            .unwrap(),
+        vec![f.role],
+        "the same role code in another workspace must not alias the selected role"
+    );
+    assert_eq!(count_with(&f, &active).await, 1);
+    assert_eq!(
+        f.store
+            .record_permission_effective_role_ids(&department_actor)
+            .await
+            .unwrap(),
+        vec![f.department_role]
+    );
     sqlx::query("delete from department_role_bindings where scope_id=$1 and role_id=$2")
         .bind(f.workspace)
         .bind(f.department_role)
@@ -152,19 +169,22 @@ async fn durable_effective_roles_include_departments_and_revoke_without_rebindin
         .await
         .unwrap();
     assert_eq!(
-        count_with(&f, &f.binding).await,
+        count_with(&f, &active).await,
         0,
         "same captured context must re-read durable role grants"
     );
-    let ids = f
+    assert!(f
         .store
-        .record_permission_effective_role_ids(&f.actor)
+        .record_permission_effective_role_ids(&department_actor)
         .await
-        .unwrap();
-    assert!(!ids.contains(&f.department_role));
-    assert!(!ids.contains(&f.foreign_role));
-    let mut active = f.binding.clone();
-    active.record_permissions.as_mut().unwrap().active_role_code = "department".into();
+        .unwrap()
+        .is_empty());
+    bind_direct_role(&f.pool, f.actor.user_id, f.department_role).await;
+    assert_eq!(
+        count_with(&f, &f.binding).await,
+        0,
+        "inactive directly assigned role must not grant"
+    );
     assert_eq!(
         count_with(&f, &active).await,
         1,

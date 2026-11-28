@@ -26,20 +26,17 @@ const template = (template_code: string) => ({
 });
 beforeEach(() => {
   vi.clearAllMocks();
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
     actor: {
-      id: 'root-1',
-      account: 'root',
-      effective_display_role: 'root',
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
       current_workspace_id: 'workspace-1'
     },
-    me: {
-      id: 'root-1', account: 'root', email: '', phone: null, nickname: '', name: '',
-      avatar_url: null, introduction: '', effective_display_role: 'root',
-      policy_fingerprint: 'fixture-policy'
-    }
+    me: null
   });
-  seedAccessFixture(['file_storages.list']);
+  seedAccessFixture(['model_definitions.create', 'file_storages.list']);
   vi.mocked(fetchSettingsFileStorages).mockResolvedValue([
     {
       id: 'storage-1',

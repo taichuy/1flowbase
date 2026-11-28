@@ -7,16 +7,16 @@
     {
       "file": "web/app/src/shared/ui/resizable-drawer/ResizableDrawer.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "60cfac78c2d0e1e724c532e68ad86015258a2d98d648ca0f7652c8bed479d4ce",
-      "reason": "ResizableDrawer 从 storageKey 读取外部宽度；separator 已 tabIndex/aria值域/Arrow/Home/End 且更新持久化，hr 不提供交互。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: ResizableDrawer source is unchanged. Width is a retained user preference loaded/clamped at open by storage/page key, not a pure current-prop projection; mouse resizing is delegated to the AntD Drawer while keyboard handle supports arrows/Home/End and numeric ARIA bounds. Changed callers add notification App/toast wrapper, plugin role tabs and icon leaf imports; their retained editor/permission/payload assertions remain. No native-output claim is included. Reassessed: The generalized shared drawer retains persisted width and the focusable keyboard separator. A native horizontal rule would not expose or modify that value.",
-      "evidenceSet": 0
+      "sourceSha256": "864c54dafda47d7dde062ce796a50c9f7261e6b8a9f8d45d134887f9b4b11ba1",
+      "reason": "On open the drawer reads and clamps stored user width by page/owner key; current props alone cannot derive that width. The focused owner tests drive resize, allowed persistence and restoration after remount, and temporary resizing with no authority. The source delta moves storage writes behind the same async user-preference access owner; the read effect is unchanged.",
+      "evidence": [{"file":"web/app/src/shared/ui/resizable-drawer/_tests/ResizableDrawer.test.tsx","sha256":"95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad"},{"file":"web/app/src/shared/user-preferences/user-preferences.ts","sha256":"79023b90a1a9b7345fea6515dbce226be1b5e65d68fda90220a23aa876e93dfa"}]
     },
     {
       "file": "web/app/src/shared/ui/resizable-drawer/ResizableDrawer.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "60cfac78c2d0e1e724c532e68ad86015258a2d98d648ca0f7652c8bed479d4ce",
-      "reason": "ResizableDrawer 从 storageKey 读取外部宽度；separator 已 tabIndex/aria值域/Arrow/Home/End 且更新持久化，hr 不提供交互。 命名 group/region、Popover dialog、可调 splitter/listbox 各有实际 role contract，机械原生标签替换无法保留生命周期和交互语义。 P21d reassessed 2026-11-17: ResizableDrawer source is unchanged. Width is a retained user preference loaded/clamped at open by storage/page key, not a pure current-prop projection; mouse resizing is delegated to the AntD Drawer while keyboard handle supports arrows/Home/End and numeric ARIA bounds. Changed callers add notification App/toast wrapper, plugin role tabs and icon leaf imports; their retained editor/permission/payload assertions remain. No native-output claim is included. Reassessed: The generalized shared drawer retains persisted width and the focusable keyboard separator. A native horizontal rule would not expose or modify that value.",
-      "evidenceSet": 0
+      "sourceSha256": "864c54dafda47d7dde062ce796a50c9f7261e6b8a9f8d45d134887f9b4b11ba1",
+      "reason": "This separator is a focusable resize control with numeric ARIA bounds and Home/End/Arrow keys. A native horizontal rule cannot preserve that interaction. The direct owner test proves independent pointer and keyboard width changes and both endpoints under the same drawer.",
+      "evidence": [{"file":"web/app/src/shared/ui/resizable-drawer/_tests/ResizableDrawer.test.tsx","sha256":"95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad"}]
     }
   ]
 }

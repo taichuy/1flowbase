@@ -5,7 +5,7 @@ import {
   renderPanelWithMountedTool,
   vditorMock
 } from './client-and-tool-editor.fixtures';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 
 vi.mock('../../../../api/mcp-oauth', () => ({
   fetchMcpOAuthConfiguration: vi.fn(async () => ({
@@ -89,6 +89,8 @@ describe('McpManagementPanel', () => {
     expect(codexInstallPreview).not.toHaveTextContent('bearer-token-env-var');
     expect(codexRemovePreview).toHaveTextContent("codex mcp remove 'ops_mcp'");
     expect(codexRemovePreview).not.toHaveTextContent('test-secret-key');
+    expect(codexInstallPreview).toBeInstanceOf(HTMLDivElement);
+    expect(codexRemovePreview).toBeInstanceOf(HTMLDivElement);
     expect(vditorMock.preview).toHaveBeenCalledWith(
       codexInstallPreview,
       expect.stringContaining('### macOS / Linux Shell'),
@@ -215,6 +217,39 @@ describe('McpManagementPanel', () => {
       ).toHaveBeenCalledWith('ops_mcp', expect.any(String));
     });
     expect(screen.getByLabelText('API Key')).toHaveValue('');
+  });
+
+  test('hydrates a deferred credential and resets the edited key and client tab on close', async () => {
+    let resolveCredential!: (value: { saved: boolean; api_key: string }) => void;
+    mcpManagementApi.fetchSettingsMcpClientCredential.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveCredential = resolve; })
+    );
+    mcpManagementApi.fetchSettingsMcpClientCredential.mockResolvedValue({
+      saved: true,
+      api_key: 'saved-key'
+    });
+    await renderPanelWithMountedTool();
+    expect(mcpManagementApi.fetchSettingsMcpClientCredential).not.toHaveBeenCalled();
+    await domEvents.click(screen.getByRole('button', { name: '连接客户端' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByLabelText('API Key')).toHaveValue('');
+    expect(dialog.getByRole('button', { name: /清除认证/ })).toBeDisabled();
+    expect(mcpManagementApi.fetchSettingsMcpClientCredential).toHaveBeenCalledExactlyOnceWith('ops_mcp');
+
+    await act(async () => { resolveCredential({ saved: true, api_key: 'saved-key' }); });
+    await waitFor(() => expect(dialog.getByLabelText('API Key')).toHaveValue('saved-key'));
+    expect(dialog.getByRole('button', { name: /清除认证/ })).toBeEnabled();
+    await domEvents.change(dialog.getByLabelText('API Key'), { target: { value: 'discard-me' } });
+    expect(dialog.getByLabelText('API Key')).toHaveValue('discard-me');
+    await domEvents.click(dialog.getByRole('tab', { name: 'ChatGPT' }));
+    await domEvents.click(dialog.getByText(/^关\s*闭$/));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    await domEvents.click(screen.getByRole('button', { name: '连接客户端' }));
+    const reopened = within(await screen.findByRole('dialog'));
+    expect(reopened.getByRole('tab', { name: '通用' })).toHaveAttribute('aria-selected', 'true');
+    await waitFor(() => expect(reopened.getByLabelText('API Key')).toHaveValue('saved-key'));
+    expect(mcpManagementApi.saveSettingsMcpClientCredential).not.toHaveBeenCalled();
   });
 
   test('saves the MCP client API key from the modal footer without a switch', async () => {

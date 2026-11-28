@@ -8,29 +8,29 @@
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "DataTableLayout accepts named filter/table slots; the shared filter layout test asserts the actual form and the fixed toolbar contract. The new activation race assertion does not change that layout.",
+      "evidence": [{"file":"web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx","sha256":"43722e56e305b595c0db6952d1a19421100ad3b40a6a7832ff7610f4b7c6566a"},{"file":"web/app/src/shared/ui/data-table/DataTableLayout.tsx","sha256":"7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4"}]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "The page composes catalog browse, editor drawers and a separate activation owner. The browse/filter, selected-entry revision and activation tests verify that these controls use separate requests and the activation flow owns its review before commit.",
+      "evidence": [{"file":"web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx","sha256":"43722e56e305b595c0db6952d1a19421100ad3b40a6a7832ff7610f4b7c6566a"},{"file":"web/app/src/features/settings/components/i18n-catalog/I18nCatalogActivationFlow.tsx","sha256":"fdb629ae0261964072eac31f8c566aa262aef9504701b665a21eb89d41f21c27"}]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "Draft search, selected entry, conflict feedback and activation visibility have different owners and lifetimes. Filter apply/reset, revision-conflict refetch, and the delayed activation test exercise those different transitions without treating hook count as a measured regression.",
+      "evidence": [{"file":"web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx","sha256":"43722e56e305b595c0db6952d1a19421100ad3b40a6a7832ff7610f4b7c6566a"}]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "Entry mutations refresh the catalog via the page helper, not an inline invalidation. Revision-conflict and restore tests verify refetch and distinct mutation behavior; the isolated activation flow also awaits the catalog refresher.",
+      "evidence": [{"file":"web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx","sha256":"43722e56e305b595c0db6952d1a19421100ad3b40a6a7832ff7610f4b7c6566a"},{"file":"web/app/src/features/settings/components/i18n-catalog/I18nCatalogActivationFlow.tsx","sha256":"fdb629ae0261964072eac31f8c566aa262aef9504701b665a21eb89d41f21c27"}]
     }
   ]
 }

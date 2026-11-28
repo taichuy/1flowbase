@@ -40,11 +40,21 @@ const installedFamily: SettingsPluginFamilyEntry = {
 };
 
 beforeEach(() => {
-  useAuthStore.setState({ actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' }, me: null });
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
+    actor: {
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
+      current_workspace_id: 'workspace'
+    },
+    me: null
+  });
 });
 
 describe('ModelProviderCatalogPanel', () => {
   test('shows only installed-provider actions', () => {
+    seedAccessFixture(['model_provider_plugins.families.delete']);
     const onUninstall = vi.fn();
     render(
       <ModelProviderCatalogPanel
@@ -66,6 +76,7 @@ describe('ModelProviderCatalogPanel', () => {
   });
 
   test('disables new instances when the current node artifact is unavailable', () => {
+    seedAccessFixture(['model_providers.instances.create']);
     const unavailableFamily: SettingsPluginFamilyEntry = {
       ...installedFamily,
       current_local_artifact: {
@@ -99,7 +110,8 @@ describe('ModelProviderCatalogPanel', () => {
     ['root', [], true, true]
   ] as const)('%s preserves instance inspection and isolates create from uninstall', (_name, permissions, canCreate, canDelete) => {
     const role = _name === 'root' ? 'root' : 'readonly.audit.20261102';
-    useAuthStore.setState({
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf',
       actor: { ...useAuthStore.getState().actor!, effective_display_role: role },
       me: {
         id: 'user', account: 'auditor', email: 'auditor@example.com', phone: null,

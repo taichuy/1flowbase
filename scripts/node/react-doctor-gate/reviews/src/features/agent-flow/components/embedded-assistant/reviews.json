@@ -2,7 +2,7 @@
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
     [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx","sha256":"7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/lib/debug-console/assistant-content.ts","sha256":"f628f9a6e4c541782c99726f950f7184bc780cfe9cc7cebab500ea8728f7c88f"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"},{"file":"web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx","sha256":"5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"}],
+    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"89e8a1a05ba8878662c86e7e5a77b02059ea0f483adda93d0caa7eb15156dc67"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"},{"file":"web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx","sha256":"5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/settings-modal-save.test.tsx","sha256":"1df2c2546cef4fa461ceeca5f074387492c3e3af94cda8f6caad2b98795497ed"}],
     [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/page-reference-selection.test.tsx","sha256":"5de140d4e796ab2954eb2ba87f7bfce87ce5c45e7a1772ac4ba388fa4cb9eb27"}]
   ],
   "reviews": [
@@ -59,84 +59,84 @@
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "0d49a555d27f9816ba47df9a736e1eb0d8d8f141112c51516a562e4862180208",
-      "reason": "Antd Menu owns the focus and activation of this action label. Adding a nested native button would create a second focus target inside the menuitem. EmbeddedAgentAssistant Menu label is inside an Antd Menu item, whose focus/click/navigation owner is Menu. The span role supplies the item action label; inserting a nested button would create competing focus/action ownership. Reassessed: The menu retains focus and click ownership after the window shell moved into a lazy host. The demand-island regression now follows the trigger through that host.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"}]
+      "reason": "The span is a label within the Ant Design Menu item. Menu owns the focus and onClick activation that toggles the lazy assistant window; replacing the label with a native button would create a second interactive target. The cold-load and open/toggle assertions witness the click path; access seeding in the member scenarios does not change that owner. This review does not cover settings writes or preference persistence.",
+      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"89e8a1a05ba8878662c86e7e5a77b02059ea0f483adda93d0caa7eb15156dc67"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/jsx-no-new-object-as-prop",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "These props are current render snapshots for AssistantPanelPlugin (runtime/selection/activity/history), not effect dependencies or component types; each includes live state/callbacks. There is no source-level remount or resource teardown on object identity. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "AssistantPanelPlugin receives four current render slices for runtime, selection, activity and history; they carry live data and callbacks and are not keys or component identities.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "Close and workspace departure retire the old panels, layout and activity; visible history starts a separate subscription; compact mode follows measured space. None of these receipts is a continuously mirrored prop.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "Close, workspace change and history subscription establishment act on independent UI state. The updated values do not rerun their own effect.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "Available chat width and viewport mode decide the history layout after changes that can occur independently of any assistant click.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The window can enter a mobile viewport without an assistant button click; the layout must reconcile the maximized state with its owner.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The preview composes one assistant window session. Transport, settings reads, modal form and panel rendering are existing owners. Modal Save is scoped to the authenticated actor and the separate preference write remains patch_me_meta.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-initialize-state",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The initial value depends on measured DOM/viewport data and is refreshed by its subscribed browser resource; it cannot be read reliably during server/render initialization. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The compact breakpoint is a DOM viewport measurement with a resize subscription and cleanup, not a constant or a render-time data projection.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The open-state effect attaches or disconnects the transport on a visibility transition. It is not lifting a child draft.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The visibility transition owns external transport attachment and cleanup. No editable child state is passed through this effect.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "The separator exposes an adjustable pane dimension with pointer and keyboard input, orientation and numeric semantics. A thematic hr cannot implement this interaction.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
+      "sourceSha256": "c794ac78b3c1cff035c43c5e38f45d4116e15341cb0dec1bd23876f0b3922c57",
+      "reason": "History, activity, modal progress and geometry have independent user and resource transitions. A single reducer would not remove a shared invalid state.",
       "evidenceSet": 1
     },
     {
