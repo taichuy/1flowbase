@@ -86,7 +86,8 @@ async function renderLibrary() {
       </App>
     </AppI18nProvider>
   );
-  return await renderSettled(<McpTemplateLibrary variant="compact" />, { wrapper });
+  await renderSettled(<McpTemplateLibrary variant="compact" />, { wrapper });
+  return client;
 }
 
 describe('McpTemplateLibrary', () => {
@@ -149,6 +150,32 @@ describe('McpTemplateLibrary', () => {
     expect(
       await screen.findByText('taichuy/zh', {}, { timeout: 3000 })
     ).toBeInTheDocument();
+  });
+
+  test('a bundle removed by a catalog refetch stays unselected when republished', async () => {
+    const client = await renderLibrary();
+    const catalogKey = api.settingsMcpTemplateLibraryQueryKey;
+    const catalog = client.getQueryData(catalogKey);
+    const row = await screen.findByRole('row', { name: /taichuy\/zh/ });
+    await domEvents.click(within(row).getByRole('button', { name: '查看' }));
+    expect(await screen.findByRole('dialog', { name: 'taichuy/zh' })).toBeVisible();
+
+    api.fetchSettingsMcpTemplateLibrary.mockResolvedValueOnce({
+      remote_available: true,
+      bundles: []
+    });
+    await act(async () => { await client.invalidateQueries({ queryKey: catalogKey }); });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'taichuy/zh' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('row', { name: /taichuy\/zh/ })).not.toBeInTheDocument();
+    });
+
+    await act(async () => { client.setQueryData(catalogKey, catalog); });
+    const republished = await screen.findByRole('row', { name: /taichuy\/zh/ });
+    expect(screen.queryByRole('dialog', { name: 'taichuy/zh' })).not.toBeInTheDocument();
+    await domEvents.click(within(republished).getByRole('button', { name: '查看' }));
+    expect(await screen.findByRole('dialog', { name: 'taichuy/zh' })).toBeVisible();
+    expect(api.refreshSettingsMcpTemplateLibrary).not.toHaveBeenCalled();
   });
 
   test('AC-004 keeps sync pending state scoped to each catalog row', async () => {

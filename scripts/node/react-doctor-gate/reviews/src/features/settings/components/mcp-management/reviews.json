@@ -2,107 +2,93 @@
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts","sha256":"cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}],
+    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"3e5caff130d7856ce2f203e3eb819793ba2438a5221b315fbfbaadf128f55554"}],
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "Closing clears the local credential, saved flag and client tab. Opening an instance observes an instance-keyed async credential; receiving a saved key initializes an editable input. The tests restore, clear and save a key; they do not measure transient paints.",
+      "sourceSha256": "4f63569aa3679105a6e8e018c0e470b38770264bf585ed8386bb2649a2722091",
+      "reason": "The null-instance branch discards the key draft, saved flag and selected client tab while the dialog is closed; the other branch seeds the draft from an eventual instance credential. The deferred credential test checks empty/disabled before resolution, saved value after resolution, a distinguishable unsaved draft, and the Common tab plus saved key on reopen. The lazy command preview change does not affect those boundaries.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "Closing resets three independent state values, whereas a saved credential response sets the key and saved flag. These setters do not retrigger the effect. Client tab and restore/clear tests exercise both states; setter count is not a render-count measurement.",
+      "sourceSha256": "4f63569aa3679105a6e8e018c0e470b38770264bf585ed8386bb2649a2722091",
+      "reason": "The five setters are divided between mutually exclusive branches: three on close, two on hydration. None of apiKey, saved or clientTab is an effect dependency. The deferred test observes one instance-keyed read before resolution, enabled Clear after saved hydration and a clean tab/draft when reopened, rather than counting paints.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "apiKey must accept unsubmitted input independently of credentialQuery.data. Save sends the edited value and clear deletes the saved credential. The client tests exercise restore, clear, edit and explicit save.",
+      "sourceSha256": "4f63569aa3679105a6e8e018c0e470b38770264bf585ed8386bb2649a2722091",
+      "reason": "The credential response supplies a saved baseline, not the current editable key. The deferred test replaces the visible saved key with an unsaved draft and reopens to the original key; the footer save test sends the edited key without relying on credential response data. A render-only projection from query data would discard that editable value.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "The instance credential query is enabled by external modal selection and keyed by instance id; the effect consumes its eventual saved value or handles modal closure. A local click handler cannot know the eventual query result. Client configuration tests exercise both hydration and explicit actions.",
+      "sourceSha256": "4f63569aa3679105a6e8e018c0e470b38770264bf585ed8386bb2649a2722091",
+      "reason": "The instance prop enables the keyed credential query. The deferred test proves no read while closed, one read for ops_mcp on open, and hydration only after a separately resolved response, with no second click. Moving hydration into a UI event would miss query completion or reuse.",
       "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpCommandMarkdownPreview.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "8d694f03a8fdc6520683ae0ef296aec8b0515e42e5d7892ad1b4f8cebf6f01b7",
-      "reason": "The installed vditor@3.11.2 dist/method.d.ts declares static preview(previewElement: HTMLDivElement, …). McpCommandMarkdownPreview passes its div ref directly; replacing it with section would violate that type. The client configuration test locates both named regions and asserts the install preview is the actual target passed with its Markdown.",
-      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}]
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "The concrete transformation stages retain meaningful original identity/measurement/option semantics; there is no demonstrated repeated full-source lookup. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "reason": "Pinned vditor@3.11.2 requires HTMLDivElement in dist/method.d.ts preview(previewElement, markdown, options). The CLI test now awaits both lazy named regions, checks they are native divs, and asserts Vditor preview receives the exact install region and Markdown. Changing the target itself to section violates the library contract.",
+      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"3e5caff130d7856ce2f203e3eb819793ba2438a5221b315fbfbaadf128f55554"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "f2ed063ba54cf9ddeda6458afe4a3665cdc8e0c1143892f7f220a29708d123f9",
+      "reason": "The callback sends only a validity bit, not the child mapping: committed mapping data is owned upstream via value/onChange, whereas unparseable JSON is local. The save-gate test loads a missing required default, disables Save without an edit, then recovers on valid external input without publishing any mapping.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx","sha256":"c47c9a56832ed597be002fa9a9cc26e5ea28cb1a956e9b79a8f186f7028c59f1"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "f2ed063ba54cf9ddeda6458afe4a3665cdc8e0c1143892f7f220a29708d123f9",
+      "reason": "The consumer only needs whether saving is allowed, not live draft data. In the save-gate test an invalid JSON draft disables Save but never calls onChange; an external reset reenables Save and removes the invalid draft without publishing mapping data. The hidden-default test separately exercises local edits.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx","sha256":"c47c9a56832ed597be002fa9a9cc26e5ea28cb1a956e9b79a8f186f7028c59f1"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "Reporting validity on externally loaded state is required in addition to user event updates; calling only from local edit handlers misses that path. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "f2ed063ba54cf9ddeda6458afe4a3665cdc8e0c1143892f7f220a29708d123f9",
+      "reason": "A callback only on JSON or mapping input events misses mounting with an invalid value and restarting a revision with a valid value. The save-gate test rerenders both externally and asserts actual enabled/disabled state on the consumer button without any field event or mapping-data callback.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx","sha256":"c47c9a56832ed597be002fa9a9cc26e5ea28cb1a956e9b79a8f186f7028c59f1"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "McpInstancesTab composes the active instance page and its directory, copy, configuration and edit dialogs. useMcpDirectoryEditor owns the staged graph and useMcpInstanceActions owns lifecycle mutations. DirectoryPagedSelect owns its own search/page; selecting an option does not commit a graph. The paged-browsing scenario follows a selected tool through the explicit mount save.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts","sha256":"2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb"},{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts","sha256":"f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
-      "reason": "Debug fields exclude mcp_call controls before projecting the selected tool’s business mappings into typed inputs. The debug scenario sets appId and checks mcp_arguments in both result modes; this is a bounded projection, not a performance measurement.",
-      "evidenceSet": 2
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "This tab coordinates the table and overlays. useMcpDirectoryEditor owns staged directory state, useMcpInstanceActions owns lifecycle mutations, and the policy modal body is now a lazy boundary. Paged browsing proves selecting a tool from the second picker page does not replace the directory before explicit save; instance-contract verifies the lazy policy targets the selected instance.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts","sha256":"2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb"},{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts","sha256":"f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx","sha256":"bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
-      "reason": "renderFieldInput returns existing input types under a keyed Form.Item; it is called directly and is not a JSX component type. The scenario edits appId and checks the corresponding request. It does not assert focus or remount counts.",
-      "evidenceSet": 2
+      "sourceSha256": "bdd7486deacb082b0f44688cfef8d736ba52bfa9da7f0eb36c14fa93d3ad5e1a",
+      "reason": "renderFieldInput is a direct JSX-producing call under the stable keyed Form.Item, not a component identity. The focused field test asserts the exact textbox node and its focus survive editing, pending transition and response, and the integration scenario asserts both debug request modes.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-tool-debug-fields.test.tsx","sha256":"1f7c404347fde8db2f38e4901c388977603563777a0de3de7698d7be4ec81bd8"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
-      "reason": "Editable argument values, pending mode, displayed result mode, result and error can change independently. The debug scenario distinguishes missing business arguments, execution requests and the normal versus detailed response. A reducer is possible, not required by these transitions.",
-      "evidenceSet": 2
+      "sourceSha256": "bdd7486deacb082b0f44688cfef8d736ba52bfa9da7f0eb36c14fa93d3ad5e1a",
+      "reason": "The argument draft is a separate lifetime from pending and result status. The focused test asserts the value remains editable state before the request and survives pending and completion, with the run action disabled only during execution. The integration test distinguishes normal result from separate debug details. Five declarations are not evidence of five renders, and these witnesses do not claim a paint count.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-tool-debug-fields.test.tsx","sha256":"1f7c404347fde8db2f38e4901c388977603563777a0de3de7698d7be4ec81bd8"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "e0e0ae44514ce1101c24c7e5f82e857e7d26cb4d7ac8896f172d326f18ed1bdd",
-      "reason": "This is the composition point for a server-paged tool catalog and the selected tool editor. The catalog hook owns route/query and list actions; the editor hook owns detail, form session and save. The progressive-load and editor scenarios distinguish list mount, explicit detail loading and the actual save payload.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts","sha256":"72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts","sha256":"78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx","sha256":"5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
+      "sourceSha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91",
+      "reason": "The route/query and editor session already have separate owners: useMcpToolsCatalog and useMcpToolEditor. This diff wraps rich text and schema editor leaves in lazy boundaries, not new workflows in the tab. Progressive loading checks summary-only mount and detail fetch on edit; the tool-editor scenario waits for the lazy schema control and follows the edited mapping into debug and save payloads.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts","sha256":"72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts","sha256":"78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx","sha256":"5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/mcp-input-mapping-model.ts",
@@ -114,30 +100,30 @@
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.fixtures.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "46723339f7c9009e744a88c7a25dede74432b23def1868c48391e74b89b1fec8",
-      "reason": "ObservePanelQueries is internal to the test provider and only registers its QueryClient for request settling/teardown. Tests import the fixture render and interaction helpers. This is not a browser Fast Refresh entry; exporting the observer is unnecessary.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
+      "sourceSha256": "b2667395781b15f408adde88588bec775426d407a9b12e19778cfe27a4c8cb14",
+      "reason": "ObservePanelQueries is an internal Vitest observer for the mounted QueryClient; exported render helpers wait for those requests and own unmount/cleanup. The credential and editor suites use those helpers (including lazy preview/editor readiness) through rendered panel actions. The policy fingerprint update is fixture auth, not an HMR entry or dependency of the observer.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"3e5caff130d7856ce2f203e3eb819793ba2438a5221b315fbfbaadf128f55554"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "The useQuery queryFn reads the server page selected by its cache key, not a simulated UI event. A returned total can shrink without a pagination click. Only a completed page whose number exceeds ceil(total / pageSize) (minimum 1) repairs the panel position. The tab-switch test verifies the server page/size contract; the shrink guard is source evidence.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "The declaration at useQuery reads the page described by its key. The effect reacts to the eventual server total: the page-repair test holds page 2 in flight (no premature repair), then supplies a response that invalidates it and observes page 1 at the same size without a second pagination event.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-page-repair.test.tsx","sha256":"754d59e5a203fcf23144457511197db69db4a2ae6faae8deac3e99621f859b88"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "The panel, not the unmounted tab, owns pagination across tab switches. The child passes no rows or local draft upstream: it corrects the parent’s requested position only when the server total rules it out, preserving pageSize. Deriving a display page only in the table would leave the query key on the invalid page.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "The panel owns the requested page/size across tabs; the child sends no rows or draft up. The page-repair test observes an actual second request for page 1 at size 10 after the server invalidates page 2, which clamping only the displayed table index could not produce.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-page-repair.test.tsx","sha256":"754d59e5a203fcf23144457511197db69db4a2ae6faae8deac3e99621f859b88"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "setPosition is the stable useState dispatcher from the panel’s useMcpTablePagination, not a notification on every child change. No dispatch precedes returned page data or occurs for a valid page. An out-of-range position changes the request key to the last valid page; the extra fetch in that case is intentional.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "setPosition is the stable panel useState dispatcher, called only for an invalidated position after server data. The page-repair test asserts exactly page 2 while unresolved, followed by exactly one repair at the same page size when the returned total shrinks. The lazy policy modal does not take ownership of pagination.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-page-repair.test.tsx","sha256":"754d59e5a203fcf23144457511197db69db4a2ae6faae8deac3e99621f859b88"}]
     }
   ]
 }

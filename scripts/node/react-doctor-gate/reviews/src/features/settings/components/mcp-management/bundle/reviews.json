@@ -3,7 +3,7 @@
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"},{"file":"web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx","sha256":"d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023"}],
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx","sha256":"ccd9b00d6fcbcdb66175b8d5c3cbf21f5bb0e01efdd121579d1435e49dda4c9e"}]
+    [{"file":"web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx","sha256":"09ff3bd876673e490f1fd76dce8ae36db9919592c80e43a6ba4e25f77783c28d"}]
   ],
   "reviews": [
     {
@@ -38,28 +38,28 @@
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "selectedKey is user selection. Once the fetched catalog exists, an absent selected bundle invalidates that key so it cannot silently reappear as selected in a later catalog. The tests exercise refreshed catalog and import selection; the missing-key guard is source evidence.",
+      "reason": "Drawer visibility is already derived synchronously from the selected key existing in the current query data. The effect forgets the old key, not the visible drawer state. The refetch/removal/republish test shows that a removed bundle closes, stays closed when the same key returns, and opens only after a new selection; merely deriving visibility would reopen it.",
       "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "selected is a lookup of selectedKey in libraryQuery.data, not another effect-produced state. Clearing a missing key converges to null; it does not enqueue a selection chain. The refreshed-index scenario supplies the real external data transition.",
+      "reason": "The catalog query yields data, selected is a lookup during render, and the only effect write here is selectedKey -> null. With null the guard is false; no second effect consumes the cleared key. The refetch/removal/republish case exercises convergence and confirms there is no automatic reselection.",
       "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "Query completion and removal of a previously selected key are not tied to one UI event. The query is also declaratively gated by enabled; remote synchronization itself is an explicit action. The library tests check no remote refresh on initial load and a request after clicking Refresh.",
+      "reason": "The queryFn is a declarative local catalog read, not a click surrogate. The refresh test separates initial local load from the explicit remote refresh action; the removal/republish test invalidates the cache without a UI event and still clears stale selection. Neither external completion can be computed in the View or Refresh handler.",
       "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "The library owns one local bundle catalog, per-operation pending keys and selection. Import confirmation is delegated to the bundle import flow. Tests distinguish local load from explicit remote refresh, isolate pending rows and inspect the selected import version.",
+      "reason": "The catalog owns row/release selection and operation-scoped pending keys; McpBundleImportFlow owns the import confirmation. The compact-mode tests prove row A pending does not block row B, the selected local version enters the import confirmation without another sync, and a refetch removes only the stale selection. Witness auth moved from permissions to policy_fingerprint without changing those assertions.",
       "evidenceSet": 2
     }
   ]
