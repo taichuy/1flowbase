@@ -70,22 +70,53 @@
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
-      "reason": "The layout effect suspends/revalidates the external preparation scheduler on active/validationAttempt changes. Its promise is guarded by current and cleanup; validation flags represent an in-flight scheduler operation, not synchronous derived render data. Reassessed 2026-11-03: Fetched code_modules now create an owner-scoped contribution loader; policy digest includes module policy and definitions, and cleanup disposes the loader. Scheduler suspension/validation still follows external active/validation inputs and generation fencing. Reassessed: The read-plan and source-cache additions feed the same current workspace/tab coordinator. Viewport demand and asynchronous completion still change preparation independently of clicks; the coordinator tests cover concurrency, stale work, and retained slots.",
-      "evidenceSet": 0
+      "reason": "The layout effect suspends the external scheduler and reports its independent pending and failure states. The retained-page return tests check that validation preserves the ready snapshot, does not recompile it, and does not clear the failure until explicit retry succeeds.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx",
+          "sha256": "076ca8ff81c02868adb7753ab31b516a72e0809203a4e073faa3ab8f53ed4fe8"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
+          "sha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
-      "reason": "The find occurs inside subscribeFrontstageSourceChanges: a matching workspace/page/block invalidates its source copy and retries the scheduler. Source edits can originate outside this component event handlers. Reassessed 2026-11-03: Fetched code_modules now create an owner-scoped contribution loader; policy digest includes module policy and definitions, and cleanup disposes the loader. Scheduler suspension/validation still follows external active/validation inputs and generation fencing. Reassessed: The read-plan and source-cache additions feed the same current workspace/tab coordinator. Viewport demand and asynchronous completion still change preparation independently of clicks; the coordinator tests cover concurrency, stale work, and retained slots.",
-      "evidenceSet": 0
+      "reason": "The flagged actor/workspace allocation and fetched Catalog registry respond to external inputs, not clicks: the hook tests switch actors/workspaces and separately change host and fetched module policies, verifying the scheduler boundary, new policy digest and evaluation registry. The source subscriber test publishes a Studio save against a warm bootstrap and proves it compiles the revised source, not the cached source.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx",
+          "sha256": "076ca8ff81c02868adb7753ab31b516a72e0809203a4e073faa3ab8f53ed4fe8"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
+          "sha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/runtime-cache/source-changes.ts",
+          "sha256": "e3b2f36fb8b2e582c68d01cb92e3c38907a2b0a8753d940d783d6cf024cf91e0"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
-      "reason": "updateVisibility calls scheduler.setPageVisible from document.visibilityState and validation state, with a visibilitychange listener and cleanup. The recipient is an external runtime scheduler, not lifted React parent state. Reassessed 2026-11-03: Fetched code_modules now create an owner-scoped contribution loader; policy digest includes module policy and definitions, and cleanup disposes the loader. Scheduler suspension/validation still follows external active/validation inputs and generation fencing. Reassessed: The read-plan and source-cache additions feed the same current workspace/tab coordinator. Viewport demand and asynchronous completion still change preparation independently of clicks; the coordinator tests cover concurrency, stale work, and retained slots.",
-      "evidenceSet": 0
+      "reason": "The visibility callback talks to the external preparation scheduler, not a React parent. With the same scheduler identity, the hook visibility test adds work while hidden (no source fetch) and resumes it by dispatching only document visibilitychange.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx",
+          "sha256": "076ca8ff81c02868adb7753ab31b516a72e0809203a4e073faa3ab8f53ed4fe8"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
+          "sha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-tree-mutations.ts",

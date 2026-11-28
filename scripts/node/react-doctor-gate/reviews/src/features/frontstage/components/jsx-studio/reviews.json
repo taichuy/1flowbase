@@ -15,7 +15,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+          "sha256": "92bb4bf2ba21c2106fb9ca8dd03ce18de0677dd5ba44cf1db07c38b82973e034"
         }
       ]
     },
@@ -38,7 +38,7 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+          "sha256": "92bb4bf2ba21c2106fb9ca8dd03ce18de0677dd5ba44cf1db07c38b82973e034"
         }
       ]
     },
@@ -54,7 +54,7 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+          "sha256": "92bb4bf2ba21c2106fb9ca8dd03ce18de0677dd5ba44cf1db07c38b82973e034"
         }
       ]
     },
@@ -82,7 +82,7 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+          "sha256": "92bb4bf2ba21c2106fb9ca8dd03ce18de0677dd5ba44cf1db07c38b82973e034"
         }
       ]
     },

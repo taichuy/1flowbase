@@ -11,7 +11,7 @@ import {
 } from './FrontstageJsxStudioDrawer.fixtures';
 import { FrontstageJsxStudioDrawer } from '../../components/jsx-studio/FrontstageJsxStudioDrawer';
 import { LEGACY_BLOCK_MODULE_SOURCE_DIAGNOSTIC } from '@1flowbase/page-runtime';
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { i18nText } from '../../../../shared/i18n/text';
 
@@ -411,13 +411,10 @@ describe('FrontstageJsxStudioDrawer', () => {
     await domEvents.click(screen.getByRole('tab', { name: block.id }));
     expectOnlyIdleRenders(block.id);
     await clickRun();
-    await act(async () =>
-      view.rerender(<FrontstageJsxStudioDrawer {...props} open={false} />)
-    );
+    view.rerender(<FrontstageJsxStudioDrawer {...props} open={false} />);
     runPanel.mockClear();
-    await act(async () =>
-      view.rerender(<FrontstageJsxStudioDrawer {...props} open />)
-    );
+    view.rerender(<FrontstageJsxStudioDrawer {...props} open />);
+    await screen.findByRole('button', { name: /^运\s*行$/ });
     expectOnlyIdleRenders(block.id);
   });
 
