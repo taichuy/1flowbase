@@ -94,11 +94,12 @@ function formatWeekdayMask(weekdayMask: number) {
     timeZone: 'UTC'
   });
   const monday = Date.UTC(2024, 0, 1);
-  const weekdays = Array.from({ length: 7 }, (_, index) => index)
-    .filter((index) => (weekdayMask & (1 << index)) !== 0)
-    .map((index) =>
-      weekdayFormatter.format(new Date(monday + index * 86_400_000))
-    );
+  const weekdays: string[] = [];
+  for (let index = 0; index < 7; index += 1) {
+    if ((weekdayMask & (1 << index)) !== 0) {
+      weekdays.push(weekdayFormatter.format(new Date(monday + index * 86_400_000)));
+    }
+  }
 
   return weekdays.join(', ');
 }

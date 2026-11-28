@@ -62,7 +62,10 @@ describe('NetworkEgressProvidersPanel', () => {
       { installation_id: 'clash-installation', provider_code: 'clash-proxy', display_name: 'Clash / Mihomo Proxy', form_schema: { schema_version: '1flowbase.plugin.form/v1', fields: [{ key: 'subscription_url', label: 'Subscription URL', type: 'string' }] } }
     ]);
     renderPanel();
-    expect(await screen.findByText('HTTP proxy')).toBeInTheDocument();
+    const builtin = await screen.findByRole('row', { name: /HTTP proxy/ });
+    expect(within(builtin).getAllByRole('cell', { name: '—' })).toHaveLength(2);
+    expect(within(builtin).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(within(builtin).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByText('Clash / Mihomo Proxy')).toBeInTheDocument();
     expect(screen.getByText('Subscription URL')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /添加代理类型|Add proxy type/ })).not.toBeInTheDocument();

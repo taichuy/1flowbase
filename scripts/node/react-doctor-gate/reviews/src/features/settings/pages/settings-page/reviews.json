@@ -24,31 +24,24 @@
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "7e8cda39f294a888f9bdbf1fd688249ded1a04d7bfea315c7bae376641fd9fe5",
+      "reason": "The section composes one login-entry table/lifecycle. Regular config uses LoginEntryConfigDrawer; public UI authoring loads the independent Studio lazily. The lifecycle suite now waits for the real lazy boundary and proves config sends only its own fields while public block editing uses its dedicated endpoint.",
+      "evidence": [{"file":"web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx","sha256":"82552a4f1dd4b4acaebd8c0c2536a89e8131fec769feb2c38f255208a0071e7b"}]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "7e8cda39f294a888f9bdbf1fd688249ded1a04d7bfea315c7bae376641fd9fe5",
+      "reason": "Config drawer selection, public UI authoring and drag indicators have different lifetimes. The lifecycle test saves backend-declared extension data independently of public TSX; the reorder case observes transient highlight on the target and clears it on drop. Hook count is not render count.",
+      "evidence": [{"file":"web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx","sha256":"82552a4f1dd4b4acaebd8c0c2536a89e8131fec769feb2c38f255208a0071e7b"}]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "dragOverLoginEntryId is read in Table.onRow to choose settings-auth-center__row--drag-over (line718); draggedLoginEntryId is read by the rendered row drag/drop handlers to resolve the dragged item (line501). Removing these reactive values would disconnect row interaction/highlight state; the rule misses callback-returned props. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "7e8cda39f294a888f9bdbf1fd688249ded1a04d7bfea315c7bae376641fd9fe5",
+      "reason": "Table.onRow reads dragOverLoginEntryId for the returned row class, and row handlers consume draggedLoginEntryId. The reorder test observes the target class appearing on dragover and clearing on drop, plus exact persisted IDs. Storing the highlight outside React without a render would fail the DOM assertion.",
+      "evidence": [{"file":"web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx","sha256":"82552a4f1dd4b4acaebd8c0c2536a89e8131fec769feb2c38f255208a0071e7b"}]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
