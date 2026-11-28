@@ -333,7 +333,7 @@ impl InterfaceContract for MembershipInput {
 pub enum MembershipOutput {
     MemberRoleOptions(Vec<members::MemberRoleOptionResponse>),
     Members(Vec<members::MemberResponse>),
-    Member(members::MemberResponse),
+    Member(Box<members::MemberResponse>),
     Workspace(workspace::WorkspaceResponse),
     Workspaces(Vec<workspaces::WorkspaceSummaryResponse>),
     NoContent,
@@ -759,9 +759,9 @@ impl MembershipAdapter {
                         phone_login_enabled: body.phone_login_enabled,
                     })
                     .await?;
-                Ok(MembershipOutput::Member(
+                Ok(MembershipOutput::Member(Box::new(
                     self.project_member(actor, user).await?,
-                ))
+                )))
             }
             MembershipInput::UpdateMember { member_id, body } => {
                 let user = MemberService::new(self.store.for_actor(actor.clone()))
@@ -775,9 +775,9 @@ impl MembershipAdapter {
                         introduction: body.introduction,
                     })
                     .await?;
-                Ok(MembershipOutput::Member(
+                Ok(MembershipOutput::Member(Box::new(
                     self.project_member(actor, user).await?,
-                ))
+                )))
             }
             MembershipInput::DisableMember { member_id } => {
                 MemberService::new(self.store.for_actor(actor.clone()))
