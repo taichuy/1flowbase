@@ -44,8 +44,10 @@ import { i18nText } from '../../../../shared/i18n/text';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 
 import { useAuthStore } from '../../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import {
   ensureConsoleOperationAccess,
+  hasCachedConsoleOperationAccess,
   useConsoleOperationAccess
 } from '../../../../state/console-operation-access';
 import {
@@ -605,12 +607,19 @@ export function EmbeddedAgentAssistantPreview({
     if (!canUpdateSettings || !csrfToken || refreshing) {
       return;
     }
+    const scope = selectNavigationQueryScope(useAuthStore.getState());
+    const stillCurrent = () => {
+      const auth = useAuthStore.getState();
+      return (
+        auth.csrfToken === csrfToken &&
+        selectNavigationQueryScope(auth) === scope &&
+        hasCachedConsoleOperationAccess('assistant_update_settings')
+      );
+    };
+    const access = await ensureConsoleOperationAccess(['assistant_update_settings']);
+    if (!access.assistant_update_settings || !stillCurrent()) return;
     const preference = await form.validateFields();
-    if (
-      !(await ensureConsoleOperationAccess(['assistant_update_settings'])).assistant_update_settings ||
-      useAuthStore.getState().csrfToken !== csrfToken
-    )
-      return;
+    if (!stillCurrent()) return;
     invalidateSettingsRead();
     setSaving(true);
     try {

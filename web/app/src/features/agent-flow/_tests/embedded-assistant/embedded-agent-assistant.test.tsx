@@ -536,7 +536,7 @@ describe('EmbeddedAgentAssistant', () => {
       if (allowed) {
         expect(save).toBeEnabled();
         expect(reset).toBeEnabled();
-        await domEvents.click(reset);
+        await domEvents.click(save);
         await waitFor(() =>
           expect(updateConsoleAssistantSettings).toHaveBeenCalled()
         );
