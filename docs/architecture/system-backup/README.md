@@ -10,6 +10,8 @@
 
 供应商会话归属 `model_provider_session_bindings` 是 `system.model-providers` 的持久运行数据，不属于配置。仅配置备份不包含它；选择数据时保存和恢复精确 scope、实例归属及创建时间。实例已删除时仍保留归属，不因缺实例而丢弃；恢复保留目标独有绑定并支持 rollback，后续正常 get-or-bind 仍不能覆盖恢复的原实例。
 
+隐私脱敏的 `privacy_masking_runtime_policies` 是插件安装同步给宿主的规则、白名单和主体绑定，属于 `system.extension-center` 的配置；`privacy_masking_logs` 是已发生脱敏的审计记录，属于同一 owner 的持久数据。仅配置备份不包含日志；选择数据同时包含配置。沿用现有备份加密，不额外持久化原文或内存中的恢复映射。隐私脱敏的数据与生命周期边界见[隐私脱敏架构](../privacy-masking.md)。
+
 ## Identity 列恢复
 
 `selective/identity.rs` 从目标 PostgreSQL catalog 发现本次选择表的 identity 列和所属序列。恢复事务锁定表与序列，临时将 ALWAYS 列切为 BY DEFAULT，沿用原 upsert 恢复精确列值；延迟约束完成检查后恢复原生成模式。Prepared 的 commit / rollback 同时决定行、生成模式与序列状态，不能提前提交模式变更或用非事务性的 setval 替代。
