@@ -316,14 +316,17 @@ describe('frontstage startup prefetch', () => {
           ? apiMocks.fetchFrontstagePageTree
           : apiMocks.fetchFrontstagePageTabs;
       const defaultResponse = request.getMockImplementation()!;
-      const pending = Promise.withResolvers<void>();
+      let resolvePending!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        resolvePending = resolve;
+      });
       request.mockImplementationOnce(async () => {
-        await pending.promise;
+        await pending;
         return defaultResponse();
       });
 
       let cancelled = false;
-      const preloadShellAndRoute = vi.fn(async () => ({}));
+      const preloadShellAndRoute = vi.fn(async (): Promise<void> => undefined);
       const mount = prepareAuthenticatedStartupMount(
         createApplicationQueryClient(),
         () => cancelled,
@@ -340,7 +343,7 @@ describe('frontstage startup prefetch', () => {
         await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
       } finally {
         cancelled = true;
-        pending.resolve();
+        resolvePending();
         await mount;
       }
 
