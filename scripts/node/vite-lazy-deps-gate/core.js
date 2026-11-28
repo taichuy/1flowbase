@@ -286,17 +286,21 @@ function collectLazyHelperImports(source, filePath) {
   });
 }
 
-// SettingsSectionBody renders these loaders through lazy(), while navigation can
-// call the same table for prefetch. Only this render registry owns route boundaries.
-function collectSettingsSectionImports(source) {
+// Prefetch uses the same registry as rendering but is not a lazy render boundary.
+function collectSettingsSectionImports(source, loaderPath) {
+  const renderPath = path.join(path.dirname(loaderPath), 'SettingsSectionBody.tsx');
+  if (!fs.existsSync(renderPath)) return [];
+  const renderSource = stripComments(readText(renderPath));
+  const member = /\b(?:React\.)?lazy\s*\(\s*settingsSections(?:\.([\w$]+)|\[(['"])([^'"\r\n]+)\2\])\s*\)/gu;
+  const used = new Set([...renderSource.matchAll(member)].map((match) => match[1] ?? match[3]));
   const declaration = /\bexport\s+const\s+settingsSections\s*=\s*\{/u.exec(source);
   if (!declaration) return [];
   const bodyStart = declaration.index + declaration[0].length - 1;
   const body = extractDelimitedContent(source, bodyStart, '{', '}');
-  return [...(body ?? '').matchAll(DYNAMIC_IMPORT_PATTERN)].map((match) => ({
-    specifier: match[1],
-    index: bodyStart + 1 + match.index,
-  }));
+  const memberLoader = /(?:^|[,\n])\s*(?:([\w$]+)|(['"])([^'"\r\n]+)\2)\s*:\s*\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/gu;
+  return [...(body ?? '').matchAll(memberLoader)]
+    .filter((match) => used.has(match[1] ?? match[3]))
+    .map((match) => ({ specifier: match[5], index: bodyStart + 1 + match.index + match[0].length - match[4].length }));
 }
 
 function discoverLazyImports({ repoRoot }) {
@@ -311,7 +315,7 @@ function discoverLazyImports({ repoRoot }) {
     }));
     imports.push(...collectLazyHelperImports(stripped, filePath));
     if (source === 'web/app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts') {
-      imports.push(...collectSettingsSectionImports(stripped));
+      imports.push(...collectSettingsSectionImports(stripped, filePath));
     }
     for (const { specifier, index } of imports) {
       entries.push({

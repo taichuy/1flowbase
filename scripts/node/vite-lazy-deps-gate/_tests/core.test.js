@@ -296,6 +296,11 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
     '};',
     "export const unrelatedPrefetch = () => import('./OtherSection');"
   ].join('\n'));
+  writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`, [
+    "import { lazy } from 'react';",
+    "import { settingsSections } from './settings-section-loaders';",
+    "export const View = lazy(settingsSections['ui-section']);"
+  ].join('\n'));
   writeFile(fixture.repoRoot, `${owner}/UiSection.tsx`, "import 'missing-lazy';\n");
   writeFile(fixture.repoRoot, `${owner}/OtherSection.tsx`, 'export const ignored = true;\n');
 
@@ -306,6 +311,17 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
     code === 'missing-smoke-manifest' && specifier === './UiSection'));
   assert.ok(findings.some(({ code, dependency }) =>
     code === 'missing-optimize-dep' && dependency === 'missing-lazy'));
+
+  const manifest = JSON.parse(fs.readFileSync(fixture.manifestPath, 'utf8'));
+  manifest.entries.push({ source: `${owner}/settings-section-loaders.ts`,
+    specifier: './UiSection', smokePaths: ['/settings/ui-section'] });
+  fs.writeFileSync(fixture.manifestPath, JSON.stringify(manifest));
+  writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`,
+    "export { default as View } from './UiSection';\n");
+  const eager = analyzeStaticLazyDeps(fixture);
+  assert.ok(!eager.lazyEntries.some(({ specifier }) => specifier === './UiSection'));
+  assert.ok(eager.findings.some(({ code, specifier }) =>
+    code === 'stale-smoke-manifest' && specifier === './UiSection'));
 });
 
 test('analyzeStaticLazyDeps reports lazy route imports missing smoke manifest coverage', () => {
