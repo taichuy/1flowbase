@@ -287,9 +287,18 @@ function collectLazyHelperImports(source, filePath) {
   });
 }
 
+const QUOTED_TEXT_PATTERN = /'(?:\\[\s\S]|[^'\\\r\n])*'|"(?:\\[\s\S]|[^"\\\r\n])*"|`(?:\\[\s\S]|[^`\\])*`/gu;
+const REGISTRY_TOKEN_PATTERN = new RegExp(`${QUOTED_TEXT_PATTERN.source}|${/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/u.source}`, 'gu');
+
 function maskQuotedText(source) {
-  return source.replace(/'(?:\\[\s\S]|[^'\\\r\n])*'|"(?:\\[\s\S]|[^"\\\r\n])*"|`(?:\\[\s\S]|[^`\\])*`/gu,
+  return source.replace(QUOTED_TEXT_PATTERN,
     (text) => text[0] + text.slice(1, -1).replace(/[^\r\n]/g, ' ') + text.at(-1));
+}
+
+function maskRegistryComments(source) {
+  // Do not rewrite quoted property names or import specifiers as comments.
+  return source.replace(REGISTRY_TOKEN_PATTERN,
+    (text) => text[0] === '/' ? text.replace(/[^\r\n]/gu, ' ') : text);
 }
 
 // These declarations must be peers: a nested const can refer to a shadowing
@@ -316,9 +325,43 @@ function lazyImportEntry(filePath, source, text, { specifier, index }) {
   };
 }
 
+// Certify only the shipped literal shape: explicit keys and no duplicate
+// selected keys. Unknown own entries (e.g. spread or computed keys) are not
+// evidence, even when a direct loader and an old smoke receipt both exist.
+function collectRegistryLoaders(body, used) {
+  if (body === null) return null;
+  const code = maskQuotedText(body);
+  // Regex literals and interpolated templates are outside this lexical scan.
+  if (/[`/]/u.test(code)) return null;
+  const keyPattern = /^\s*(?:([A-Za-z_$][\w$]*)|(['"])([^\\'"\r\n]+)\2)\s*:\s*/u;
+  const loaderPattern = /^\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/u;
+  const ends = [...matchTopLevel(body, /,/gu, code)].map(({ index }) => index);
+  ends.push(body.length);
+  const seen = new Set();
+  const loaders = [];
+  let start = 0;
+  for (const end of ends) {
+    const field = body.slice(start, end);
+    if (end === body.length && !field.trim()) break;
+    const key = keyPattern.exec(field);
+    if (!key) return null;
+    const name = key[1] ?? key[3];
+    if (used.has(name)) {
+      if (seen.has(name)) return null;
+      seen.add(name);
+      const loader = loaderPattern.exec(field.slice(key[0].length));
+      if (loader) {
+        loaders.push({ specifier: loader[2], index: start + key[0].length + loader[0].length - loader[1].length });
+      }
+    }
+    start = end + 1;
+  }
+  return loaders;
+}
+
 // Follow the renderer's value import to its registry, not the prefetch module
 // name or manifest. Only statically selected members with a JSX use qualify.
-function collectSettingsSectionImports(repoRoot, renderPath, renderSource) {
+function collectSettingsSectionImports(repoRoot, renderPath, renderSource, findings) {
   const code = maskQuotedText(renderSource);
   const renderedBindings = new Set([...code.matchAll(/<([A-Z][\w$]*)(?=[\s/>])/gu)]
     .map((match) => match[1]));
@@ -340,7 +383,7 @@ function collectSettingsSectionImports(repoRoot, renderPath, renderSource) {
     const owner = resolveSourceFile(renderPath, module);
     if (!owner) continue;
     const ownerSource = toRepoRelative(repoRoot, owner);
-    const source = stripComments(readText(owner));
+    const source = maskRegistryComments(readText(owner));
     const registries = new Map();
     for (const [, exported, alias = exported] of demanded) {
       if (!registries.has(exported)) registries.set(exported, new Set());
@@ -351,13 +394,19 @@ function collectSettingsSectionImports(repoRoot, renderPath, renderSource) {
       const used = registries.get(registry[1]);
       if (!used) continue;
       const bodyStart = registry.index + registry[0].length - 1;
-      const body = extractDelimitedContent(source, bodyStart, '{', '}');
-      const memberLoader = /(?:^|[,\n])\s*(?:([\w$]+)|(['"])([^'"\r\n]+)\2)\s*:\s*\(\s*\)\s*=>\s*(import\s*\(\s*['"]([^'"]+)['"]\s*\))/gu;
-      for (const match of matchTopLevel(body ?? '', memberLoader)) {
-        if (!used.has(match[1] ?? match[3])) continue;
-        const index = bodyStart + 1 + match.index + match[0].length - match[4].length;
+      const loaders = collectRegistryLoaders(extractDelimitedContent(source, bodyStart, '{', '}'), used);
+      if (!loaders) {
+        findings.push({
+          code: 'unsupported-settings-registry-shape',
+          source: ownerSource,
+          line: lineNumberAt(source, registry.index),
+          message: `Cannot certify ${registry[1]}: use explicit property keys and define each rendered member once.`,
+        });
+        continue;
+      }
+      for (const { specifier, index } of loaders) {
         entries.push({
-          ...lazyImportEntry(owner, ownerSource, source, { specifier: match[5], index }),
+          ...lazyImportEntry(owner, ownerSource, source, { specifier, index: bodyStart + 1 + index }),
           routeOwned: true, // The settings route demands this even if the registry lives outside pages/.
         });
       }
@@ -366,7 +415,7 @@ function collectSettingsSectionImports(repoRoot, renderPath, renderSource) {
   return entries;
 }
 
-function discoverLazyImports({ repoRoot }) {
+function discoverLazyImports({ repoRoot, findings = [] }) {
   const sourceRoot = path.join(repoRoot, 'web', 'app', 'src');
   const entries = [];
 
@@ -379,7 +428,7 @@ function discoverLazyImports({ repoRoot }) {
     imports.push(...collectLazyHelperImports(stripped, filePath));
     for (const entry of imports) entries.push(lazyImportEntry(filePath, source, stripped, entry));
     if (source === SETTINGS_RENDER_SOURCE) {
-      entries.push(...collectSettingsSectionImports(repoRoot, filePath, stripped));
+      entries.push(...collectSettingsSectionImports(repoRoot, filePath, stripped, findings));
     }
   }
 
@@ -543,10 +592,10 @@ function analyzeStaticLazyDeps({
     repoRoot,
     includeDynamicImports: false,
   });
-  const lazyEntries = discoverLazyImports({ repoRoot });
+  const findings = [];
+  const lazyEntries = discoverLazyImports({ repoRoot, findings });
   const lazyDependencies = new Map();
   const lazyRoots = [];
-  const findings = [];
 
   for (const entry of lazyEntries) {
     if (isBareNpmImport(entry.specifier, packageInfo)) {

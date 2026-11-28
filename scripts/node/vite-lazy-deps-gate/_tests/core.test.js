@@ -423,6 +423,45 @@ test('settings smoke evidence follows the import changed by the exact QA probe',
   assert.deepEqual(entries(repaired), entries(switched));
 });
 
+for (const [shape, prelude, overwrite] of [
+  ['later spread',
+    "const overrides: Partial<Record<string, () => Promise<typeof import('./Actual')>>> = { ui: () => import('./Actual') };",
+    '...overrides'],
+  ['duplicate identifier', '', "ui: () => import('./Actual')"],
+  ['duplicate quoted key with a non-inline loader', "const actual = () => import('./Actual');", "'ui': actual"],
+  ['computed key', "const key = 'ui';", "[key]: () => import('./Actual')"],
+  ['escaped key', '', String.raw`'u\u0069': () => import('./Actual')`],
+]) {
+  test(`settings registry refuses to certify a loader overwritten by a ${shape}`, (t) => {
+    const { repoRoot, manifestPath, registry } = createSettingsRegistryFixture(t);
+    const analyze = () => analyzeStaticLazyDeps({ repoRoot, manifestPath });
+    const covered = analyze();
+    assert.equal(covered.ok, true);
+    assert.deepEqual(covered.lazyEntries.map(({ specifier }) => specifier), ['./Covered']);
+
+    // Only the imported registry changes: the renderer and old smoke receipt are unchanged.
+    writeFile(repoRoot, registry, [
+      ...(prelude ? [prelude] : []),
+      'export const settingsSections = {',
+      "  ui: () => import('./Covered'),",
+      `  ${overwrite},`,
+      '};',
+    ].join('\n'));
+    const overwritten = analyze();
+    assert.equal(overwritten.ok, false);
+    assert.deepEqual(overwritten.lazyEntries, []);
+    assert.deepEqual(overwritten.findings.map(({ code, source, specifier }) => [code, source, specifier]), [
+      ['unsupported-settings-registry-shape', registry, undefined],
+      ['stale-smoke-manifest', registry, './Covered'],
+    ]);
+
+    fs.writeFileSync(manifestPath, JSON.stringify({ entries: [] }));
+    const withoutReceipt = analyze();
+    assert.equal(withoutReceipt.ok, false);
+    assert.deepEqual(withoutReceipt.findings.map(({ code }) => code), ['unsupported-settings-registry-shape']);
+  });
+}
+
 test('settings registry honors a named alias and resolves only rendered members relative to their owner', (t) => {
   const { repoRoot, manifestPath, page, writeManifest } = createSettingsRegistryFixture(t);
   const registry = 'web/app/src/features/settings/lib/registries/index.ts';
