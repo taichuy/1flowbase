@@ -12,6 +12,7 @@ import {
   mockPageContentSaveState,
   renderPage
 } from './design-controls.fixtures';
+import { seedConsoleOperationAccessForTests } from '../../../../state/console-operation-access';
 import { AppProviders } from '../../../../app/AppProviders';
 import { type SaveFrontstageTabDocumentInput } from '../../api/page-content';
 import {
@@ -32,6 +33,69 @@ vi.mock('@monaco-editor/react', () => ({
     <textarea aria-label="JSX source" readOnly value={value} />
   )
 }));
+
+const studioBlockPayload = {
+  id: 'orders-block',
+  renderer_version: 'v1',
+  codeRef: 'orders-code',
+  catalog: {
+    providerCode: '1flowbase',
+    installationId: 'builtin-installation'
+  },
+  contribution: {
+    pluginId: 'builtin-frontstage',
+    pluginVersion: '1.0.0',
+    code: 'frontstage.js-ui-block'
+  },
+  props: { title: 'Orders' },
+  'x-layout': { order: 0, region: 'main' },
+  runtime: { kind: 'native_react', entry: 'index.js', hint: 'native_react' }
+};
+
+function studioPage(isPageContentLoading = false) {
+  return (
+    <AppProviders>
+      <FrontStagePageHarness
+        pageId="page-1"
+        tabId="tab-1"
+        onNavigateTab={vi.fn()}
+        initialPageTree={[createBackendPage('page-1')]}
+        isPageContentLoading={isPageContentLoading}
+        pageContent={createPageContent({
+          schema: {
+            rootUid: 'root-1',
+            payload: { blocks: [studioBlockPayload] }
+          },
+          root: { uid: 'root-1', payload: { blocks: [studioBlockPayload] } }
+        })}
+      />
+    </AppProviders>
+  );
+}
+
+async function openStudio() {
+  const blockSlot = await screen.findByRole('button', {
+    name: '区块 orders-block'
+  });
+  if (!within(blockSlot).queryByRole('button', { name: '编辑区块' })) {
+    await act(async () => {
+      fireEvent.click(blockSlot);
+      await vi.dynamicImportSettled();
+    });
+  }
+  const editBlock = await within(blockSlot).findByRole('button', {
+    name: '编辑区块'
+  });
+  await act(async () => {
+    fireEvent.click(editBlock);
+    await vi.dynamicImportSettled();
+  });
+  return screen.findByRole(
+    'dialog',
+    { name: 'TSX 编辑器' },
+    { timeout: 5_000 }
+  );
+}
 
 describe('FrontStagePage - design controls', () => {
   test('shows page context and design mode is unavailable without permission', () => {
@@ -228,6 +292,39 @@ describe('FrontStagePage - design controls', () => {
     ).not.toBeInTheDocument();
   });
 
+  test('does not attach a late layout-save error to a different tab', async () => {
+    authenticate(['frontstage.page.design']);
+    let rejectSave!: (error: Error) => void;
+    const pending = new Promise<never>((_resolve, reject) => {
+      rejectSave = reject;
+    });
+    const save = vi.fn(() => pending);
+    mockPageContentSaveState({ save });
+    const page = (tabId: string) => (
+      <AppProviders>
+        <FrontStagePageHarness
+          pageId="page-1"
+          tabId={tabId}
+          initialPageTree={[createBackendPage('page-1')]}
+          pageContent={createPageContent()}
+        />
+      </AppProviders>
+    );
+    const view = render(page('tab-1'));
+    activateDesignMode();
+    fireEvent.click(await screen.findByRole('button', { name: '配置页面' }));
+    const menu = await screen.findByRole('menu');
+    fireEvent.mouseDown(
+      within(menu).getByRole('combobox', { name: '布局方式' })
+    );
+    fireEvent.click(await screen.findByText('自由网格'));
+    await waitFor(() => expect(save).toHaveBeenCalledOnce());
+
+    view.rerender(page('tab-2'));
+    await act(async () => rejectSave(new Error('Old tab save failed')));
+    expect(screen.queryByText('Old tab save failed')).not.toBeInTheDocument();
+  });
+
   test('#1975 AC-003/004 keeps current content while refresh is pending or fails', async () => {
     authenticate(['frontstage.page.design']);
     mockPageContentSaveState();
@@ -370,69 +467,56 @@ describe('FrontStagePage - design controls', () => {
     ).toBeEmptyDOMElement();
   });
 
+  test('does not reopen Studio after page loading or loss of design permission', async () => {
+    authenticate(['frontstage.page.design']);
+    mockFrontstageBlockCatalog([createCatalogEntry()]);
+    const view = render(studioPage());
+    activateDesignMode();
+    expect(await openStudio()).toBeVisible();
+
+    // A refresh can retain the last page data while its current read is loading.
+    view.rerender(studioPage(true));
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'TSX 编辑器' })
+      ).not.toBeInTheDocument()
+    );
+    view.rerender(studioPage());
+    expect(
+      await screen.findByRole('button', { name: '区块 orders-block' })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('dialog', { name: 'TSX 编辑器' })
+    ).not.toBeInTheDocument();
+
+    expect(await openStudio()).toBeVisible();
+    act(() =>
+      seedConsoleOperationAccessForTests({ 'frontstage.page.design': false })
+    );
+    await waitFor(() =>
+      expect(
+        screen.queryByRole('dialog', { name: 'TSX 编辑器' })
+      ).not.toBeInTheDocument()
+    );
+    act(() =>
+      seedConsoleOperationAccessForTests({ 'frontstage.page.design': true })
+    );
+    activateDesignMode();
+    expect(
+      await screen.findByRole('button', { name: '创建区块' })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('dialog', { name: 'TSX 编辑器' })
+    ).not.toBeInTheDocument();
+    expect(await openStudio()).toBeVisible();
+  });
+
   test('opens configuration and code in the same resizable JSX Studio', async () => {
     authenticate(['frontstage.page.design']);
     mockFrontstageBlockCatalog([createCatalogEntry()]);
-    const blockPayload = {
-      id: 'orders-block',
-      renderer_version: 'v1',
-      codeRef: 'orders-code',
-      catalog: {
-        providerCode: '1flowbase',
-        installationId: 'builtin-installation'
-      },
-      contribution: {
-        pluginId: 'builtin-frontstage',
-        pluginVersion: '1.0.0',
-        code: 'frontstage.js-ui-block'
-      },
-      props: { title: 'Orders' },
-      'x-layout': { order: 0, region: 'main' },
-      runtime: { kind: 'native_react', entry: 'index.js', hint: 'native_react' }
-    };
-
-    render(
-      <AppProviders>
-        <FrontStagePageHarness
-          pageId="page-1"
-          tabId="tab-1"
-          onNavigateTab={vi.fn()}
-          initialPageTree={[createBackendPage('page-1')]}
-          pageContent={createPageContent({
-            schema: {
-              rootUid: 'root-1',
-              payload: { blocks: [blockPayload] }
-            },
-            root: {
-              uid: 'root-1',
-              payload: { blocks: [blockPayload] }
-            }
-          })}
-        />
-      </AppProviders>
-    );
-
+    render(studioPage());
     activateDesignMode();
-    const blockSlot = await screen.findByRole('button', {
-      name: '区块 orders-block'
-    });
-    await act(async () => {
-      fireEvent.click(blockSlot);
-      await vi.dynamicImportSettled();
-    });
-    const editBlock = await within(blockSlot).findByRole('button', {
-      name: '编辑区块'
-    });
-    await act(async () => {
-      fireEvent.click(editBlock);
-      await vi.dynamicImportSettled();
-    });
-
-    const studio = await screen.findByRole(
-      'dialog',
-      { name: 'TSX 编辑器' },
-      { timeout: 5_000 }
-    );
+    const studio = await openStudio();
     const configurationButton = within(studio).getByRole('button', {
       name: '区块设置'
     });

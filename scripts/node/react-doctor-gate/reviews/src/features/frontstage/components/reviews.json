@@ -60,28 +60,52 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
       "reason": "This component owns one tab collection and the associated settings, ordering, and active-content container. The tab tests exercise URL selection, content ownership, last-tab protection and CRUD separately. The size warning identifies no failing transition or conflicting owner.",
-      "evidenceSet": 7
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "0fad2dfb649051dccaf71044e0eea2f0cf902e1648caec222ee3bfc9e38c45d4"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
       "reason": "The create modal, rename draft, mutation error and drop target do not share a single lifetime. The tab tests separately constrain settings while one tab remains, CRUD and drag/reorder. No claim is made here about the handler-only drag-session state.",
-      "evidenceSet": 7
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "0fad2dfb649051dccaf71044e0eea2f0cf902e1648caec222ee3bfc9e38c45d4"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
       "reason": "The create handler calls mutateAsync inside runMutation, which awaits invalidation of the same workspace/page tab key after a successful operation. The tab CRUD test observes the created tab appearing; there is no missing cache update just because the helper is outside useMutation.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx","sha256":"35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"},{"file":"web/app/src/features/frontstage/api/page-tabs.ts","sha256":"4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "0fad2dfb649051dccaf71044e0eea2f0cf902e1648caec222ee3bfc9e38c45d4"
+        },
+        {
+          "file": "web/app/src/features/frontstage/api/page-tabs.ts",
+          "sha256": "4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 该 state 还参与 render/异步生命周期，改 ref 会失去必须的 UI 更新，不只是 handler 内部锁。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "draggedTabId drives the drop target render as well as informing handlers: the drag test observes a dashed target during drag, verifies it clears on drop, and checks persisted ranks.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "0fad2dfb649051dccaf71044e0eea2f0cf902e1648caec222ee3bfc9e38c45d4"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",

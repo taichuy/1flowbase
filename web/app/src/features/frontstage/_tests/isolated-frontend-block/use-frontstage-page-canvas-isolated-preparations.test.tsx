@@ -2,6 +2,7 @@
 
 import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
+import { useLayoutEffect } from 'react';
 
 import { sha256Text } from '@1flowbase/page-runtime';
 
@@ -56,6 +57,39 @@ describe('FrontStagePage isolated contribution preparation', () => {
 
     rerender({ plan: null });
     await waitFor(() => expect(result.current.preparations).toEqual([]));
+  });
+
+  test('never commits the previous actor preparation on a same-plan scope change', async () => {
+    const renderPlan = isolatedRenderPlan('isolated-a');
+    const catalogEntries = normalizeFrontstageBlockCatalog([
+      isolatedCatalogEntry()
+    ]).items;
+    const fetchAsset = vi.fn(async () => new Response(SOURCE));
+    const commits = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ actorWorkspaceId }) => {
+        const preparation = useFrontstagePageCanvasIsolatedPreparations({
+          actorId: 'actor-1',
+          actorWorkspaceId,
+          workspaceId: 'workspace-1',
+          renderPlan,
+          catalogEntries,
+          fetchAsset
+        });
+        useLayoutEffect(() => {
+          commits(actorWorkspaceId, preparation.preparations.length);
+        }, [actorWorkspaceId, preparation]);
+        return preparation;
+      },
+      { initialProps: { actorWorkspaceId: 'workspace-1' } }
+    );
+
+    await waitFor(() => expect(result.current.preparations).toHaveLength(1));
+    commits.mockClear();
+    rerender({ actorWorkspaceId: 'workspace-2' });
+    expect(commits).toHaveBeenCalledWith('workspace-2', 0);
+    expect(commits).not.toHaveBeenCalledWith('workspace-2', 1);
+    expect(fetchAsset).toHaveBeenCalledOnce();
   });
 
   test('fails closed for a missing binding and aborts superseded asset fetches', async () => {

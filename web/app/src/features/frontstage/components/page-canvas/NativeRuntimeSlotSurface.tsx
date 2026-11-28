@@ -1,17 +1,43 @@
 import { Alert, Button } from 'antd';
 import { BlockUiLoadingShell } from '@1flowbase/block-renderer/loading-shell';
-import type { BlockContextSeed, BlockContextSizing, BlockProtocolError } from '@1flowbase/page-protocol';
-import { NATIVE_TRUSTED_BLOCK_PERMISSION, NATIVE_TRUSTED_BLOCK_RUNTIME, type NativeTrustedBlockPreparePlan } from '@1flowbase/page-runtime/browser';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import type {
+  BlockContextSeed,
+  BlockContextSizing,
+  BlockProtocolError
+} from '@1flowbase/page-protocol';
+import {
+  NATIVE_TRUSTED_BLOCK_PERMISSION,
+  NATIVE_TRUSTED_BLOCK_RUNTIME,
+  type NativeTrustedBlockPreparePlan
+} from '@1flowbase/page-runtime/browser';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties
+} from 'react';
 import type { FrontstagePageContent } from '../../api/page-content';
 import type { FrontstagePageCanvasRuntimeContext } from '../PageCanvas';
 import type { FrontstageBlockRenderPlanItem } from '../../lib/page-canvas/render-plan';
 import type { FrontstageNativePreparationSnapshot } from '../../lib/page-canvas/native-runtime-preparation';
 import type { FrontstageSignalRuntimeCoordinator } from '../../lib/page-canvas/signal-runtime';
-import { frontstageNativeInstanceRenderKey, useFrontstageNativeBlockInstance } from '../../hooks/use-frontstage-native-block-instance';
-import { FrontstageNativeTrustedBlockPortalHost, type FrontstageNativeTrustedBlockReactComponent } from '../../lib/native-adapter/native-trusted-block-react-adapter';
+import {
+  frontstageNativeInstanceRenderKey,
+  useFrontstageNativeBlockInstance
+} from '../../hooks/use-frontstage-native-block-instance';
+import {
+  FrontstageNativeTrustedBlockPortalHost,
+  type FrontstageNativeTrustedBlockReactComponent
+} from '../../lib/native-adapter/native-trusted-block-react-adapter';
 import { createFrontstageUnavailableBlockContext } from '../../lib/native-trusted-block/unavailable-context';
-import { createFrontstageNativeBlockContextCapabilities, type FrontstageNativeBlockContextHost } from '../../lib/page-canvas/native-block-context-host';
+import {
+  createFrontstageNativeBlockContextCapabilities,
+  type FrontstageNativeBlockContextHost
+} from '../../lib/page-canvas/native-block-context-host';
 import { i18nText } from '../../../../shared/i18n/text';
 
 export type FrontstageNativeSlotLayoutPhase =
@@ -112,7 +138,8 @@ export function NativeRuntimeSlotSurface({
     [availableSize, reportIntrinsicSize]
   );
   useEffect(() => setRuntimeError(null), [renderIdentity]);
-  const preparedSourceSha256 = readyPreparation?.prepared.identityInput.sourceSha256;
+  const preparedSourceSha256 =
+    readyPreparation?.prepared.identityInput.sourceSha256;
   const plan = useMemo<NativeTrustedBlockPreparePlan>(() => {
     const preparedSource = preparedSourceSha256
       ? `/* prepared:${preparedSourceSha256} */`
@@ -126,12 +153,7 @@ export function NativeRuntimeSlotSurface({
       props: { ...item.props },
       requiredPermissions: [NATIVE_TRUSTED_BLOCK_PERMISSION]
     };
-  }, [
-    item.blockId,
-    item.props,
-    item.runtime.entry,
-    preparedSourceSha256
-  ]);
+  }, [item.blockId, item.props, item.runtime.entry, preparedSourceSha256]);
   if (preparation.status === 'failed' || runtimeError) {
     const retry =
       preparation.status === 'failed'
@@ -262,7 +284,11 @@ function FrontstageNativeRuntimeInstance({
 }) {
   const contentCommittedRef = useRef(false);
   const initialWindowClosedRef = useRef(false);
-  const pendingInitialApiCallsRef = useRef(new Set<string>());
+  const pendingInitialApiCallsRef = useRef<Set<string> | null>(null);
+  if (pendingInitialApiCallsRef.current === null) {
+    pendingInitialApiCallsRef.current = new Set();
+  }
+  const pendingInitialApiCalls = pendingInitialApiCallsRef.current;
   const commitCheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
   );
@@ -291,7 +317,7 @@ function FrontstageNativeRuntimeInstance({
   const finalizeInitialWindow = useCallback(() => {
     if (initialWindowClosedRef.current) return;
     initialWindowClosedRef.current = true;
-    pendingInitialApiCallsRef.current.clear();
+    pendingInitialApiCalls.clear();
     if (commitCheckTimerRef.current !== null) {
       clearTimeout(commitCheckTimerRef.current);
       commitCheckTimerRef.current = null;
@@ -305,7 +331,7 @@ function FrontstageNativeRuntimeInstance({
       safetyTimerRef.current = null;
     }
     onLayoutPhaseChangeRef.current?.('settled');
-  }, []);
+  }, [pendingInitialApiCalls]);
   const handleInitialContentCommit = useCallback(() => {
     if (contentCommittedRef.current) return;
     contentCommittedRef.current = true;
@@ -313,7 +339,7 @@ function FrontstageNativeRuntimeInstance({
     commitCheckTimerRef.current = setTimeout(() => {
       commitCheckTimerRef.current = null;
       if (initialWindowClosedRef.current) return;
-      if (pendingInitialApiCallsRef.current.size > 0) {
+      if (pendingInitialApiCalls.size > 0) {
         onLayoutPhaseChangeRef.current?.('initial_api_pending');
         safetyTimerRef.current = setTimeout(
           finalizeInitialWindow,
@@ -323,41 +349,40 @@ function FrontstageNativeRuntimeInstance({
         finalizeInitialWindow();
       }
     }, 0);
-  }, [finalizeInitialWindow]);
-  const observedHost = useMemo<FrontstageNativeBlockContextHost | undefined>(
-    () => {
-      if (!nativeContextHost) return undefined;
-      return {
-        ...nativeContextHost,
-        observeApiCall: (observation) => {
-          nativeContextHost.observeApiCall?.(observation);
-          if (initialWindowClosedRef.current) return;
-          if (observation.status === 'pending') {
-            pendingInitialApiCallsRef.current.add(observation.callId);
-            if (settleTimerRef.current !== null) {
-              clearTimeout(settleTimerRef.current);
-              settleTimerRef.current = null;
-            }
-            return;
+  }, [finalizeInitialWindow, pendingInitialApiCalls]);
+  const observedHost = useMemo<
+    FrontstageNativeBlockContextHost | undefined
+  >(() => {
+    if (!nativeContextHost) return undefined;
+    return {
+      ...nativeContextHost,
+      observeApiCall: (observation) => {
+        nativeContextHost.observeApiCall?.(observation);
+        if (initialWindowClosedRef.current) return;
+        if (observation.status === 'pending') {
+          pendingInitialApiCalls.add(observation.callId);
+          if (settleTimerRef.current !== null) {
+            clearTimeout(settleTimerRef.current);
+            settleTimerRef.current = null;
           }
-          pendingInitialApiCallsRef.current.delete(observation.callId);
-          if (
-            contentCommittedRef.current &&
-            pendingInitialApiCallsRef.current.size === 0 &&
-            settleTimerRef.current === null
-          ) {
-            settleTimerRef.current = setTimeout(() => {
-              settleTimerRef.current = null;
-              if (pendingInitialApiCallsRef.current.size === 0) {
-                finalizeInitialWindow();
-              }
-            }, 0);
-          }
+          return;
         }
-      };
-    },
-    [finalizeInitialWindow, nativeContextHost]
-  );
+        pendingInitialApiCalls.delete(observation.callId);
+        if (
+          contentCommittedRef.current &&
+          pendingInitialApiCalls.size === 0 &&
+          settleTimerRef.current === null
+        ) {
+          settleTimerRef.current = setTimeout(() => {
+            settleTimerRef.current = null;
+            if (pendingInitialApiCalls.size === 0) {
+              finalizeInitialWindow();
+            }
+          }, 0);
+        }
+      }
+    };
+  }, [finalizeInitialWindow, nativeContextHost, pendingInitialApiCalls]);
   const { instanceEpoch, isCurrentInstance } = useFrontstageNativeBlockInstance(
     {
       blockId: item.blockId,

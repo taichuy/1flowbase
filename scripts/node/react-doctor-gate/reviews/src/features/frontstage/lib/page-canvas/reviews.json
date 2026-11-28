@@ -23,30 +23,38 @@
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
+      "sourceSha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2",
       "reason": "The active interaction lease can be extended or the queue can be reprioritized during the wait. Each iteration waits abortably, reads the current time and re-sorts before checking the next candidate. The lease tests cover deferral and explicit refresh; concurrent waits would not preserve this admission sequence.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
-      "rule": "react-doctor/js-cache-property-access",
-      "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:291（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
-      "evidenceSet": 0
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts",
+          "sha256": "80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
+      "sourceSha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2",
       "reason": "Revalidation selects ready entries without an active abort controller, then starts those validations in parallel and awaits them. The unchanged-source and cancellation/revocation tests exercise the validation lifecycle. Loop fusion is not a fix for serial work, and it must not broaden the allowed input set.",
-      "evidenceSet": 2
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts",
+          "sha256": "80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-tosorted-immutable",
-      "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
+      "sourceSha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2",
       "reason": "getSnapshots spreads a Map values iterator to materialize the list before sorting by priority and slot, without mutating the scheduler map. The source iterator has no Array.toSorted method. The scheduler ordering assertions cover use of the ordered snapshot list.",
-      "evidenceSet": 2
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts",
+          "sha256": "80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-demand.ts",
@@ -58,9 +66,14 @@
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
+      "sourceSha256": "1492fc6db48bbd0152a3a1fed7f0abf7652a58329ebb87f76fbc32ccbda4b0d2",
       "reason": "The scheduler needs the exact queue index to remove the reserved item; a Set can only test membership. Keeping the priority queue and removal in one owner prevents the position index becoming stale after priority promotion or abort.",
-      "evidenceSet": 1
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts",
+          "sha256": "80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"
+        }
+      ]
     }
   ]
 }

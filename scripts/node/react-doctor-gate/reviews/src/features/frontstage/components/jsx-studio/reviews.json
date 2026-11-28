@@ -10,37 +10,14 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
-      "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
-      "rule": "react-doctor/no-reset-all-state-on-prop-change",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
-      "rule": "react-doctor/rerender-memo-with-default-value",
-      "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 缺省数组只作读取/渲染/透传，不在相关 effect/memo 身份依赖中触发副作用；没有凭默认数组创建资源身份。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The page settings menu expectation adds the title toggle; existing design-control assertions remain. The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree. P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Move fixtures now carry backend placement and expect topbar placement for root moves; existing move, permission and pending assertions remain. Title-bearing route fixture explicitly sets backend show_title=true; route fallback and runtime assertions remain. Assertions are source evidence; centralized QA owns execution results. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 0
+      "sourceSha256": "c003d5cbea94d60c23994467beb3f035b73257be4ede5053e810380fcd22c127",
+      "reason": "The editorNotice ReactNode slot shows the dedicated authorization state instead of a generic source error. The denied-source test exercises the real editor, observes the notice and verifies that no Run revision is granted to a denied source.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioPreviewConsole.tsx",
@@ -82,7 +59,12 @@
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
       "reason": "The height mode initializes an editable configuration draft, not a projection of the last persisted block. The fixed-height test changes the mode and height before the explicit save and asserts that the submitted presentation uses both edits.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
@@ -96,14 +78,32 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
       "reason": "VariablesPanel owns both the displayed bindings and the requests to insert or edit ports; the grouping helper returns normal table elements, not another stateful owner. The variables reference/insert test and typed output-port test cover its two distinct uses; a line count does not show a broken contract.",
-      "evidenceSet": 3
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
       "reason": "Both renderVariablesTable calls return rows with stable element types; neither instantiates a component declared inside the render. The registered-variables case exercises grouped rows and row insertion, and the output-port case exercises the editable branch.",
-      "evidenceSet": 3
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
@@ -116,8 +116,17 @@
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "The connector owns its search/filter/pending request state, VariablesPanel owns a port edit and save, and ConfigurationPanel owns form edits and a submit. Search/filter and port/configuration save scenarios exercise their independent lifecycles. The setter count within any of these local owners does not by itself establish redundant transitions.",
-      "evidenceSet": 3
+      "reason": "The connector, variables panel and configuration form have independent draft and async submission owners. The connector filter/search cases and the registered variables, fixed-height, and title write scenarios exercise these boundaries directly.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
