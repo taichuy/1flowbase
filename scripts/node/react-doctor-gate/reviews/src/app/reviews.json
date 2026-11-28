@@ -11,8 +11,8 @@
     {
       "file": "web/app/src/app/bootstrap/frontstage-startup-prefetch.ts",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "1e23ebbfc744022f49a6c58796b41b250308c3b4a72ba5d61b43058486c10b3d",
-      "reason": "The guards after page-tree and tabs requests check the current actor/workspace flight after each suspension. Moving these checks ahead would miss supersession while a network request is pending.",
+      "sourceSha256": "f6cd509a4f567c0961cbbf1b74a24b4f77f6a817ff3f2e2e20b84c32223a1561",
+      "reason": "The legacy fallback checks flight ownership again after both the page-tree and page-tabs requests. Policy-fingerprint seeding and Settings prewarm do not change either fence. The two tests cancel during each pending request, let it resolve, and require no obsolete downstream tabs, document, roots or shell preload.",
       "evidenceSet": 1
     },
     {
@@ -33,7 +33,7 @@
     [
       {
         "file": "web/app/src/app/bootstrap/_tests/frontstage-startup-prefetch.test.ts",
-        "sha256": "1b069d679ce7c12cfe180a34c2281679ae40c78b7571642ea41592c63c3b7521"
+        "sha256": "b07fa41d801305f82a985634c82b12f9c8d25756f47c6742a817caa0454715ec"
       }
     ],
     [
