@@ -318,7 +318,7 @@ function discoverLazyImports({ repoRoot }) {
       specifier: match[1], index: match.index,
     }));
     imports.push(...collectLazyHelperImports(stripped, filePath));
-    if (source === 'web/app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts') {
+    if (source === 'web/app/src/features/settings/pages/settings-page/shell/settings-section-registry.ts') {
       imports.push(...collectSettingsSectionImports(stripped, filePath));
     }
     for (const { specifier, index } of imports) {

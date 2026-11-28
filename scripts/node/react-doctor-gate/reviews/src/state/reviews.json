@@ -7,6 +7,30 @@
       "sourceSha256": "af4138461cd69a4b47903cdc91f9add885299b9caf837c5ff51675c3e25992f3",
       "reason": "navigationQueryScope 复制权限后排序构造顺序无关 cache scope，不修改 auth store 数组。 排序目标是 spread/Array.from 新数组，未更改生产者集合，已满足输入不可变语义。",
       "evidence": [{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}, {"file":"web/app/src/routes/_tests/home-redirect.test.tsx","sha256":"cbb32842a20e993fb74104c0edd93d7447210c5bb89d59b9bc80ef59b2a1595c"}]
+    },
+    {
+      "file": "web/app/src/state/console-operation-access.ts",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "a175c21b4e55c9e8c48282c5290fb44253fba7ab684056fa263f51bde8e2e5cf",
+      "reason": "The first scope check avoids starting an obsolete request; the second deliberately runs after awaiting the access API and discards a response for an actor or workspace that changed during the flight. It cannot be moved above the await: the existing late-workspace-response test settles the retired response after the scope switch.",
+      "evidence": [
+        {
+          "file": "web/app/src/state/_tests/console-operation-access.test.ts",
+          "sha256": "d35ced5721e9a922206fde68626b4322fe61f64e3a478f06e074d7439f78c53c"
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/state/console-operation-access.ts",
+      "rule": "react-doctor/exhaustive-deps",
+      "sourceSha256": "a175c21b4e55c9e8c48282c5290fb44253fba7ab684056fa263f51bde8e2e5cf",
+      "reason": "The useSyncExternalStore revision is a deliberate invalidation input to the callback identity. A memoized consumer recomputes allowed operations when a policy batch publishes even if the projected flag has not changed. Removing revision keeps stale grants in that memo; the policy-change test exercises the memoized consumer.",
+      "evidence": [
+        {
+          "file": "web/app/src/state/_tests/console-operation-access.test.ts",
+          "sha256": "d35ced5721e9a922206fde68626b4322fe61f64e3a478f06e074d7439f78c53c"
+        }
+      ]
     }
   ]
 }

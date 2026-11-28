@@ -290,7 +290,8 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
   });
   t.after(() => fs.rmSync(fixture.repoRoot, { recursive: true, force: true }));
   const owner = 'web/app/src/features/settings/pages/settings-page/shell';
-  writeFile(fixture.repoRoot, `${owner}/settings-section-loaders.ts`, [
+  const registrySource = `${owner}/settings-section-registry.ts`;
+  writeFile(fixture.repoRoot, registrySource, [
     'export const settingsSections = {',
     "  'ui-section': () => import('./UiSection').then(({ UiSection }) => ({ default: UiSection }))",
     '};',
@@ -298,7 +299,7 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
   ].join('\n'));
   writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`, [
     "import { lazy } from 'react';",
-    "import { settingsSections } from './settings-section-loaders';",
+    "import { settingsSections } from './settings-section-registry';",
     "const View = lazy(settingsSections['ui-section']);",
     "export const Section = () => <View />;"
   ].join('\n'));
@@ -306,15 +307,18 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
   writeFile(fixture.repoRoot, `${owner}/OtherSection.tsx`, 'export const ignored = true;\n');
 
   const { findings, lazyEntries } = analyzeStaticLazyDeps(fixture);
-  assert.deepEqual(lazyEntries.filter(({ source }) => source.startsWith(owner))
-    .map(({ specifier, line }) => [specifier, line]), [['./UiSection', 2]]);
+  assert.deepEqual(
+    lazyEntries.filter(({ source }) => source.startsWith(owner))
+      .map(({ source, specifier, line }) => [source, specifier, line]),
+    [[registrySource, './UiSection', 2]],
+  );
   assert.ok(findings.some(({ code, specifier }) =>
     code === 'missing-smoke-manifest' && specifier === './UiSection'));
   assert.ok(findings.some(({ code, dependency }) =>
     code === 'missing-optimize-dep' && dependency === 'missing-lazy'));
 
   const manifest = JSON.parse(fs.readFileSync(fixture.manifestPath, 'utf8'));
-  manifest.entries.push({ source: `${owner}/settings-section-loaders.ts`,
+  manifest.entries.push({ source: registrySource,
     specifier: './UiSection', smokePaths: ['/settings/ui-section'] });
   fs.writeFileSync(fixture.manifestPath, JSON.stringify(manifest));
   writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`,
@@ -325,7 +329,7 @@ test('settings section loaders require smoke evidence and surface lazy dependenc
     code === 'stale-smoke-manifest' && specifier === './UiSection'));
   writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`, [
     "import { lazy } from 'react';",
-    "import { settingsSections } from './settings-section-loaders';",
+    "import { settingsSections } from './settings-section-registry';",
     "const View = lazy(settingsSections['ui-section']);",
     "export const Section = () => null;"
   ].join('\n'));

@@ -15,6 +15,7 @@ import {
   updateSettingsCustomBlock,
   deleteSettingsCustomBlock,
   type ConsoleFrontendBlockCatalogEntry,
+  type SettingsUiOfficialTemplate,
   type SettingsUiTemplateInput
 } from '../../api/ui-management';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
@@ -27,9 +28,11 @@ import {
 
 const UiCodeTemplateStudio = lazy(() =>
   import('./UiCodeTemplateStudio').then(
-    ({ UiCodeTemplateStudio }) => ({ default: UiCodeTemplateStudio })
+    (module) => ({ default: module.UiCodeTemplateStudio })
   )
 );
+
+const noOfficialTemplates: SettingsUiOfficialTemplate[] = [];
 
 type StudioSession = {
   documentId: string;
@@ -224,7 +227,7 @@ function RegisteredBlocksContent({ scope }: { scope: string }) {
             documentId={studio.documentId}
             initialValue={studio.initialValue}
             mode={studio.mode}
-            officialTemplates={[]}
+            officialTemplates={noOfficialTemplates}
             open
             saving={save.isPending && save.variables.session === studio}
             workspaceId={workspaceId}

@@ -148,11 +148,10 @@ export function collectScenarioDemandManifest(bundle: Bundle) {
       if (rule.chunks?.test(name)) {
         throw new Error(`[scenario-demand] ${scene} eagerly includes ${name} in ${file}`);
       }
-      const leak = owners.get(file)!.find((id) =>
-        noHeavyEditor.test(id) || rule.modules?.test(id)
-      );
-      if (leak) {
-        throw new Error(`[scenario-demand] ${scene} eagerly includes ${leak} in ${file}`);
+      for (const id of owners.get(file)!) {
+        if (noHeavyEditor.test(id) || rule.modules?.test(id)) {
+          throw new Error(`[scenario-demand] ${scene} eagerly includes ${id} in ${file}`);
+        }
       }
     }
   }
@@ -160,9 +159,13 @@ export function collectScenarioDemandManifest(bundle: Bundle) {
   for (const scene of ['signIn', 'authenticatedStartup', 'shell', 'workspaceShell', 'browse']) {
     for (const file of scenes[scene]!.staticClosure) {
       const name = byFile.get(file)!.name;
-      const splitter = owners.get(file)!.find((id) => /\/node_modules\/antd\/(?:es|lib)\/splitter\//u.test(id));
-      if (/^settings-shared(?:~|$)/u.test(name) || splitter) {
-        throw new Error(`[scenario-demand] ${scene} eagerly includes ${splitter ?? name} in ${file}`);
+      for (const id of owners.get(file)!) {
+        if (/\/node_modules\/antd\/(?:es|lib)\/splitter\//u.test(id)) {
+          throw new Error(`[scenario-demand] ${scene} eagerly includes ${id} in ${file}`);
+        }
+      }
+      if (/^settings-shared(?:~|$)/u.test(name)) {
+        throw new Error(`[scenario-demand] ${scene} eagerly includes ${name} in ${file}`);
       }
     }
   }
