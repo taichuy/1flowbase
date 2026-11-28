@@ -179,6 +179,82 @@ impl UiManagementAdapter {
         )
     }
 
+    async fn plugin_settings_page(
+        &self,
+        actor: &domain::ActorContext,
+        route_id: String,
+    ) -> Result<super::ui_management::PluginSettingsPageDocument, ApiError> {
+        let page = self.0.surfaces.page(&route_id).ok_or(
+            control_plane::errors::ControlPlaneError::NotFound("plugin_settings_page"),
+        )?;
+        if !self
+            .0
+            .surfaces
+            .accessible_navigation(actor)
+            .route_definitions
+            .iter()
+            .any(|r| r.route_id == route_id)
+        {
+            return Err(control_plane::errors::ControlPlaneError::PermissionDenied(
+                "plugin_settings_page_access_denied",
+            )
+            .into());
+        }
+        if let Some(service) = self
+            .0
+            .surfaces
+            .managed_services()
+            .iter()
+            .find(|service| service.plugin_code == page.plugin_code)
+        {
+            use control_plane_contracts::ports::PluginRepository;
+            let current = self
+                .0
+                .store
+                .get_installation(service.installation_id)
+                .await?
+                .ok_or(control_plane::errors::ControlPlaneError::NotFound(
+                    "managed_service",
+                ))?;
+            if current.desired_state != domain::PluginDesiredState::ActiveRequested
+                || current.plugin_version != page.plugin_version
+            {
+                return Err(control_plane::errors::ControlPlaneError::PermissionDenied(
+                    "managed_service_inactive",
+                )
+                .into());
+            }
+        }
+        let template = self
+            .management_service()
+            .plugin_settings_template(&page.plugin_code, &page.contribution_code)
+            .await?;
+        if template.owner_feature_id.as_deref() != Some(page.feature_id.as_str())
+            || template.applied_plugin_version.as_deref() != Some(page.plugin_version.as_str())
+        {
+            return Err(control_plane::errors::ControlPlaneError::Conflict(
+                "native_plugin_version_mismatch",
+            )
+            .into());
+        }
+        let revision = template
+            .published_revision
+            .expect("published plugin settings template");
+        Ok(super::ui_management::PluginSettingsPageDocument {
+            route_id,
+            feature_id: page.feature_id.clone(),
+            template_id: template.id.to_string(),
+            provider_code: template.provider_code,
+            contribution_code: template.contribution_code,
+            source: revision.source,
+            language: revision.language,
+            revision: revision.revision,
+            applied_plugin_version: page.plugin_version.clone(),
+            overwrite_on_plugin_upgrade: true,
+            code_modules: page.code_modules.clone(),
+        })
+    }
+
     test_support_item! { , [
 
     ]
@@ -195,14 +271,7 @@ impl UiManagementAdapter {
                     applied_plugin_version,
                     sha256,
                 } => {
-                    let UiManagementOutput::PluginSettingsPage(page) = Box::pin(self.execute_inner(
-                        principal,
-                        UiManagementInput::PluginSettingsPage { route_id },
-                    ))
-                    .await?
-                    else {
-                        unreachable!()
-                    };
+                    let page = self.plugin_settings_page(principal.actor(), route_id).await?;
                     if page.applied_plugin_version != applied_plugin_version {
                         return Err(control_plane::errors::ControlPlaneError::Conflict(
                             "native_plugin_version_mismatch",
@@ -244,77 +313,9 @@ impl UiManagementAdapter {
                     Ok(UiManagementOutput::PluginSettingsModuleAsset(asset))
                 }
                 UiManagementInput::PluginSettingsPage { route_id } => {
-                    let page = self.0.surfaces.page(&route_id).ok_or(
-                        control_plane::errors::ControlPlaneError::NotFound("plugin_settings_page"),
-                    )?;
-                    if !self
-                        .0
-                        .surfaces
-                        .accessible_navigation(principal.actor())
-                        .route_definitions
-                        .iter()
-                        .any(|r| r.route_id == route_id)
-                    {
-                        return Err(control_plane::errors::ControlPlaneError::PermissionDenied(
-                            "plugin_settings_page_access_denied",
-                        )
-                        .into());
-                    }
-                    if let Some(service) = self
-                        .0
-                        .surfaces
-                        .managed_services()
-                        .iter()
-                        .find(|service| service.plugin_code == page.plugin_code)
-                    {
-                        use control_plane_contracts::ports::PluginRepository;
-                        let current = self
-                            .0
-                            .store
-                            .get_installation(service.installation_id)
-                            .await?
-                            .ok_or(control_plane::errors::ControlPlaneError::NotFound(
-                                "managed_service",
-                            ))?;
-                        if current.desired_state != domain::PluginDesiredState::ActiveRequested
-                            || current.plugin_version != page.plugin_version
-                        {
-                            return Err(control_plane::errors::ControlPlaneError::PermissionDenied(
-                                "managed_service_inactive",
-                            )
-                            .into());
-                        }
-                    }
-                    let template = self
-                        .management_service()
-                        .plugin_settings_template(&page.plugin_code, &page.contribution_code)
-                        .await?;
-                    if template.owner_feature_id.as_deref() != Some(page.feature_id.as_str())
-                        || template.applied_plugin_version.as_deref()
-                            != Some(page.plugin_version.as_str())
-                    {
-                        return Err(control_plane::errors::ControlPlaneError::Conflict(
-                            "native_plugin_version_mismatch",
-                        )
-                        .into());
-                    }
-                    let revision = template
-                        .published_revision
-                        .expect("published plugin settings template");
+                    let page = self.plugin_settings_page(principal.actor(), route_id).await?;
                     Ok(UiManagementOutput::PluginSettingsPage(
-                        super::ui_management::PluginSettingsPageResponse {
-                            route_id,
-                            feature_id: page.feature_id.clone(),
-                            template_id: template.id.to_string(),
-                            provider_code: template.provider_code,
-                            contribution_code: template.contribution_code,
-                            source: revision.source,
-                            language: revision.language,
-                            revision: revision.revision,
-                            applied_plugin_version: page.plugin_version.clone(),
-                            overwrite_on_plugin_upgrade: true,
-                            code_modules: page.code_modules.clone(),
-                        },
+                        super::ui_management::PluginSettingsPageResponse::for_actor(page, principal.actor()),
                     ))
                 }
                 UiManagementInput::ListTemplates => {

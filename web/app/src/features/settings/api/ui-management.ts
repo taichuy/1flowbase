@@ -1,4 +1,6 @@
 import { fetchConsolePluginSettingsPage } from '@1flowbase/api-client';
+import { useAuthStore } from '../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../state/navigation-query-scope';
 
 export {
   fetchConsoleCustomFrontendBlocks as fetchSettingsCustomBlocks,
@@ -60,8 +62,28 @@ export const pluginSettingsPagesQueryKey = [
   'plugin-settings-page'
 ] as const;
 
-export const pluginSettingsPageQueryOptions = (route_id: string) => ({
-  queryKey: [...pluginSettingsPagesQueryKey, route_id] as const,
-  queryFn: () => fetchConsolePluginSettingsPage(route_id),
-  retry: false
+export const pluginSettingsPageQueryOptions = (route_id: string, scope: string) => ({
+  queryKey: [...pluginSettingsPagesQueryKey, route_id, scope] as const,
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const state = useAuthStore.getState();
+    const actor = state.actor;
+    if (!actor || selectNavigationQueryScope(state) !== scope) {
+      throw new Error('Plugin settings page requested outside its actor scope');
+    }
+    const page = await fetchConsolePluginSettingsPage(route_id, undefined, signal);
+    const access = page.access_scope;
+    if (
+      access.user_id !== actor.id ||
+      access.current_workspace_id !== actor.current_workspace_id ||
+      access.effective_display_role !== actor.effective_display_role ||
+      selectNavigationQueryScope(useAuthStore.getState()) !== scope
+    ) {
+      throw new Error('Plugin settings page response does not match the actor scope');
+    }
+    return page;
+  },
+  retry: false,
+  refetchOnMount: 'always' as const,
+  refetchOnWindowFocus: 'always' as const,
+  refetchOnReconnect: 'always' as const
 });
