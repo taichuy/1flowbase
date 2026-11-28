@@ -1,7 +1,8 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"d686d7a761bc4f95378322960e566ced493d33a2fecedd6a89b444b686ad316e"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"}]
+    [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"d686d7a761bc4f95378322960e566ced493d33a2fecedd6a89b444b686ad316e"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"}],
+    [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"ed024300029c9c6c02cde07a3b42cc734b19b1d8b48d0042db620320075c0067"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"},{"file":"web/app/src/features/settings/_tests/settings-page/settings-sections-sections.test.tsx","sha256":"0989dd877a14ab0f8a4e4ddec976aaab8f0985b1b1ca910d43c89c9005e4cf0e"}]
   ],
   "reviews": [
     {
@@ -35,37 +36,37 @@
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。",
-      "evidenceSet": 0
+      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "reason": "The leaf owns the memory inspection surface for the selected contract. The section shell, tree model, statistics pane, data API and JSON rendering already have distinct owners. The route test opens the stats first and switches to a Sessions entry.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "memory tree/detail divider有真实sidebarWidth state、mouse resize、ArrowLeft/Right/Home/End与aria-valuenow/min/max；交互分隔条不是静态hr，保留separator是正确的可调整区域合同。",
-      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx","sha256":"6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922"}]
+      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "reason": "The splitter is a keyboard- and pointer-adjustable separator with orientation and explicit size bounds, not the document thematic break represented by hr.",
+      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx","sha256":"a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7"}]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-use-effect-event",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 contractCode/autoRefresh 改变时需要清理和重建 interval，依赖定义真实订阅身份。",
-      "evidenceSet": 0
+      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "reason": "The 30-second refresh interval is installed only when refresh is enabled and cleans up on change. Its callback refreshes the current contract key and the overview; contract replacement and disabling the timer still belong to the effect owner.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。",
-      "evidenceSet": 0
+      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "reason": "The selected path, search, page cursor and splitter geometry respond to separate controls, with common retirement on contract change. The section wrapper and tree-search helper do not create competing copies of these fields.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。",
-      "evidenceSet": 0
+      "sourceSha256": "a4fa4783f19a80dbddc9bda2a6751a922bf097f7b5bbff63474561060a4b05f7",
+      "reason": "The POST is a preview/full reveal read. Its authorized return value populates the standalone revealed-entry view; it does not write or change the cached tree, entries or stats. Their explicit refresh path remains separate.",
+      "evidenceSet": 1
     }
   ]
 }
