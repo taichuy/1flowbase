@@ -22,7 +22,7 @@
         {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx","sha256":"6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207"},
-        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/SettingsModelProvidersSection.draft-owner.test.tsx","sha256":"d367e9d7c2b1b7d0851d6e566d6f7c2a0870c910605be595de76fe80e24a8da8"}
+        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/SettingsModelProvidersSection.draft-owner.test.tsx","sha256":"3b3ecb8a07679442dec852798dccfae513b2c30eb9c847954e0694bd5f93a7a0"}
       ]
     },
     {

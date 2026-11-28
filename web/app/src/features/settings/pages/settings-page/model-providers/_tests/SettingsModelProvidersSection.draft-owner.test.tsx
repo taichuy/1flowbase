@@ -19,7 +19,7 @@ vi.mock('../../../../components/model-providers/ModelProviderInstanceDrawer', ()
   ModelProviderInstanceDrawer(props: ModelProviderInstanceDrawerProps) {
     queryClient = useQueryClient();
     drawer = props;
-    return props.open ? <div role="dialog" aria-label="Provider draft" /> : null;
+    return props.open ? <dialog open aria-label="Provider draft" /> : null;
   }
 }));
 
