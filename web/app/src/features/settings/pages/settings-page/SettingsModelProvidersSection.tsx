@@ -50,10 +50,13 @@ import { useOfficialPluginTask } from './model-providers/use-official-plugin-tas
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
 import { i18nText } from '../../../../shared/i18n/text';
 
-type DraftCreationOwner = {
+type DraftDrawerOwner = {
   drawer: Extract<ModelProviderDrawerState, { mode: 'create' }>;
-  installationId: string;
+  installationId: string | undefined;
   session: string;
+  draftInstanceId?: string;
+  creation?: { discardRequested: boolean };
+  discarding?: boolean;
 };
 
 function draftSessionKey({
@@ -200,7 +203,7 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     modelProviderSectionReducer,
     initialModelProviderSectionState
   );
-  const draftCreationOwnerRef = useRef<DraftCreationOwner | null>(null);
+  const draftDrawerOwnerRef = useRef<DraftDrawerOwner | null>(null);
   const {
     drawerState,
     instanceModalState,
@@ -213,7 +216,7 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
   } = sectionState;
   const setDrawerState = useCallback(
     (value: SetStateAction<ModelProviderDrawerState>) => {
-      draftCreationOwnerRef.current = null;
+      draftDrawerOwnerRef.current = null;
       dispatchSectionState({ type: 'setDrawerState', value });
     },
     []
@@ -330,26 +333,24 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
   const activeDrawerInstanceId =
     drawerInstance?.id ??
     (drawerState?.mode === 'create' ? drawerState.draftInstanceId : undefined);
-  const emptyCreateDrawer =
-    drawerState?.mode === 'create' &&
-    !drawerState.draftInstanceId &&
-    drawerState.providerCode === drawerCatalogEntry?.provider_code
-      ? drawerState
-      : null;
-  const draftInstallationId = drawerCatalogEntry?.installation_id;
+  const createDrawer = drawerState?.mode === 'create' ? drawerState : null;
+  const draftInstallationId =
+    createDrawer && createDrawer.providerCode === drawerCatalogEntry?.provider_code
+      ? drawerCatalogEntry.installation_id
+      : undefined;
   useLayoutEffect(() => {
-    draftCreationOwnerRef.current =
-      emptyCreateDrawer && draftInstallationId
-        ? {
-            drawer: emptyCreateDrawer,
-            installationId: draftInstallationId,
-            session: draftSession
-          }
-        : null;
+    draftDrawerOwnerRef.current = createDrawer
+      ? {
+          drawer: createDrawer,
+          installationId: draftInstallationId,
+          session: draftSession,
+          draftInstanceId: createDrawer.draftInstanceId
+        }
+      : null;
     return () => {
-      draftCreationOwnerRef.current = null;
+      draftDrawerOwnerRef.current = null;
     };
-  }, [emptyCreateDrawer, draftInstallationId, draftSession]);
+  }, [createDrawer, draftInstallationId, draftSession]);
   const {
     createMutation,
     updateMutation,
@@ -517,28 +518,54 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     });
   }
 
-  async function discardDrawerDraft() {
-    if (drawerState?.mode !== 'create' || !activeDrawerInstanceId) {
-      setDrawerState(null);
-      return;
-    }
+  function ownsDraftDrawer(owner: DraftDrawerOwner) {
+    return draftDrawerOwnerRef.current === owner &&
+      owner.session === draftSessionKey(useAuthStore.getState());
+  }
 
+  async function discardOwnedDraft(owner: DraftDrawerOwner, instanceId: string) {
+    if (!ownsDraftDrawer(owner) || owner.discarding) return;
     if (!can('model_providers.instances.delete')) {
       setDrawerState(null);
       return;
     }
-    try {
-      if (can('model_providers.instances.authenticate')) await authenticateMutation.mutateAsync({
-        instanceId: activeDrawerInstanceId,
-        operation: { type: 'cancel' }
-      });
-    } catch {
-      // Deleting this isolated Draft remains the cleanup boundary even when
-      // the provider no longer has a pending authorization to cancel.
-    }
 
-    await deleteMutation.mutateAsync(activeDrawerInstanceId);
-    setDrawerState(null);
+    owner.discarding = true;
+    try {
+      try {
+        if (can('model_providers.instances.authenticate')) await authenticateMutation.mutateAsync({
+          instanceId,
+          operation: { type: 'cancel' }
+        });
+      } catch {
+        // Deleting this isolated draft remains the cleanup boundary when
+        // the provider no longer has a pending authorization to cancel.
+      }
+      if (!ownsDraftDrawer(owner)) return;
+      if (can('model_providers.instances.delete')) await deleteMutation.mutateAsync(instanceId);
+      if (ownsDraftDrawer(owner)) setDrawerState(null);
+    } finally {
+      owner.discarding = false;
+    }
+  }
+
+  async function discardDrawerDraft() {
+    const owner = draftDrawerOwnerRef.current;
+    if (
+      !owner ||
+      owner.drawer !== createDrawer ||
+      owner.installationId !== draftInstallationId ||
+      owner.session !== draftSession ||
+      !ownsDraftDrawer(owner)
+    ) return;
+    if (owner.draftInstanceId) {
+      await discardOwnedDraft(owner, owner.draftInstanceId);
+    } else if (owner.creation) {
+      // Closing now would retire the only owner of the ID returned by POST.
+      owner.creation.discardRequested = true;
+    } else {
+      setDrawerState(null);
+    }
   }
 
   return (
@@ -654,9 +681,7 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
         defaultIncludedInMain={drawerDefaultIncludedInMain}
         submitting={createMutation.isPending || updateMutation.isPending}
         onClose={() => {
-          if (drawerState?.mode === 'create' && activeDrawerInstanceId) {
-            return discardDrawerDraft();
-          }
+          if (createDrawer) return discardDrawerDraft();
           setDrawerState(null);
         }}
         onDiscardDraft={discardDrawerDraft}
@@ -685,50 +710,82 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
           });
         }}
         onCreateDraft={async (values) => {
-          const owner = draftCreationOwnerRef.current;
+          const owner = draftDrawerOwnerRef.current;
           if (
             !owner ||
-            owner.drawer !== emptyCreateDrawer ||
+            owner.drawer !== createDrawer ||
+            !owner.installationId ||
             owner.installationId !== draftInstallationId ||
             owner.session !== draftSession ||
-            owner.session !== draftSessionKey(useAuthStore.getState())
+            owner.draftInstanceId ||
+            owner.creation ||
+            !ownsDraftDrawer(owner)
           ) {
             throw new Error('missing active provider draft owner');
           }
 
-          // Claim this opening for this request, not just its provider code.
-          const request = { ...owner };
-          draftCreationOwnerRef.current = request;
-          const draft = await createMutation.mutateAsync({
-            installationId: request.installationId,
-            display_name: values.display_name,
-            included_in_main: values.included_in_main,
-            configured_models: [],
-            config: values.config
-          });
-          if (
-            draftCreationOwnerRef.current !== request ||
-            request.session !== draftSessionKey(useAuthStore.getState()) ||
-            draft.provider_code !== request.drawer.providerCode ||
-            draft.installation_id !== request.installationId
-          ) {
-            throw new Error('provider draft no longer belongs to the active drawer');
-          }
+          const creation = { discardRequested: false };
+          owner.creation = creation;
+          try {
+            const draft = await createMutation.mutateAsync({
+              installationId: owner.installationId,
+              display_name: values.display_name,
+              included_in_main: values.included_in_main,
+              configured_models: [],
+              config: values.config
+            }).catch((error: unknown) => {
+              // Only a returned ID can be discarded; rejection is not proof of rollback.
+              if (creation.discardRequested && ownsDraftDrawer(owner)) setDrawerState(null);
+              throw error;
+            });
+            if (
+              !ownsDraftDrawer(owner) ||
+              draft.provider_code !== owner.drawer.providerCode ||
+              draft.installation_id !== owner.installationId
+            ) {
+              throw new Error('provider draft no longer belongs to the active drawer');
+            }
 
-          draftCreationOwnerRef.current = null;
-          dispatchSectionState({
-            type: 'setDrawerState',
-            value: (current) =>
-              current === request.drawer
-                ? { ...request.drawer, draftInstanceId: draft.id }
-                : current
-          });
-          return authenticateMutation.mutateAsync({
-            instanceId: draft.id,
-            operation: values.operation
-          });
+            // Keep the returned ID owned even before React renders the attached draft.
+            owner.draftInstanceId = draft.id;
+            const attachDraft = () => {
+              if (!ownsDraftDrawer(owner)) return;
+              dispatchSectionState({
+                type: 'setDrawerState',
+                value: (current) =>
+                  current === owner.drawer ? { ...owner.drawer, draftInstanceId: draft.id } : current
+              });
+            };
+            if (creation.discardRequested) {
+              try {
+                await discardOwnedDraft(owner, draft.id);
+              } catch (error) {
+                // Keep the known ID on failure so the same drawer can retry discard.
+                attachDraft();
+                throw error;
+              }
+              return;
+            }
+
+            attachDraft();
+            return authenticateMutation.mutateAsync({
+              instanceId: draft.id,
+              operation: values.operation
+            });
+          } finally {
+            owner.creation = undefined;
+          }
         }}
         onSubmit={async (values) => {
+          const owner = draftDrawerOwnerRef.current;
+          if (createDrawer && (
+            !owner ||
+            owner.drawer !== createDrawer ||
+            !ownsDraftDrawer(owner) ||
+            owner.creation ||
+            owner.discarding ||
+            owner.draftInstanceId !== activeDrawerInstanceId
+          )) return;
           if (activeDrawerInstanceId) {
             await updateMutation.mutateAsync({
               instanceId: activeDrawerInstanceId,

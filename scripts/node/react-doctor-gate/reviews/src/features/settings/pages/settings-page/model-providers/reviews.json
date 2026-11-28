@@ -8,12 +8,12 @@
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f",
-      "reason": "The hook owns provider invalidation in invalidateModelProviderQueries (lines 76–100). Create, update, inclusion, routing settings, validation, authorization, refresh and delete (113, 146, 182, 205, 250, 289, 307, 334) invoke that helper after success. Draft attachment in SettingsModelProvidersSection may reject a stale response after create; that does not bypass createMutation.onSuccess. The targeted cache-state test proves create and authentication independently mark the seven provider query families stale. Family delete, upload, local artifact refresh and version changes (345, 417, 440, 454) invoke invalidatePluginContributionQueries (102–111), which also invalidates the frontstage catalog and removes inactive entries. Install (360) uses that helper for immediate terminal success; otherwise useOfficialPluginTask routes successful terminal settlement to the section, which invalidates both query families. Preview, usage, credit count and reveal (229, 261, 266, 320) return results consumed by the drawer rather than changing provider catalog state; consume (271) deliberately does not retry and the account card explicitly reads usage/count back. The evidence confirms these owners and representative behavior, not every cache key on every branch.",
+      "reason": "The hook owns provider invalidation in invalidateModelProviderQueries (lines 76–100). Create, update, inclusion, routing settings, validation, authorization, refresh and delete (113, 146, 182, 205, 250, 289, 307, 334) invoke that helper after success. After the create success invalidation, SettingsModelProvidersSection can attach the draft, reject a stale response, or run the existing mutation-backed discard for a queued Cancel. The drawer-to-section test witnesses the latter by the returned ID; retirement and policy guards do not bypass invalidation for any successful write that already ran. The targeted cache-state test proves create and authentication independently mark the seven provider query families stale. Family delete, upload, local artifact refresh and version changes (345, 417, 440, 454) invoke invalidatePluginContributionQueries (102–111), which also invalidates the frontstage catalog and removes inactive entries. Install (360) uses that helper for immediate terminal success; otherwise useOfficialPluginTask routes successful terminal settlement to the section, which invalidates both query families. Preview, usage, credit count and reveal (229, 261, 266, 320) return results consumed by the drawer rather than changing provider catalog state; consume (271) deliberately does not retry and the account card explicitly reads usage/count back. The evidence confirms these owners and representative behavior, not every cache key on every branch.",
       "evidence": [
-        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"a3bb2be8da5651236e0c4701d59b77cf501091dce0d0a818c81b846ca2f5e9c4"},
+        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"86ec2a41e6bdf01ad0281047ff3a0b7b2875e8a6f005bdb34b6dfee5b8683b6b"},
         {"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts","sha256":"4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"f32dcaa06f015ae3d1e7f8a3a43305b3e7c2c4183249a585f520d3a5d1d2b451"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx","sha256":"ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"},
         {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx","sha256":"c04e6115ce4460918130d8d44175a9fa6d61780b126643a9774c6bd230227335"},
         {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx","sha256":"64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8"},
@@ -22,7 +22,8 @@
         {"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx","sha256":"6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207"},
-        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/SettingsModelProvidersSection.draft-owner.test.tsx","sha256":"3b3ecb8a07679442dec852798dccfae513b2c30eb9c847954e0694bd5f93a7a0"}
+        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/SettingsModelProvidersSection.draft-owner.test.tsx","sha256":"65eda846ced5f08525697ffe88e3d68cdb587823f7934352e9897687f7f51336"},
+        {"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/SettingsModelProvidersSection.draft-discard.test.tsx","sha256":"88204521d380a7281b2093a32f552276092b8b1816f18c18706c8c9af45b18f2"}
       ]
     },
     {
@@ -31,7 +32,7 @@
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
       "reason": "At line 71 the effect consumes a terminal response for the tracked task, keeps pluginId, clears taskId to disable the task query, and calls onSettled with the outcome. This is a remote completion transition, not a prop-change reset or a transition the install click can perform. The official-install polling scenario witnesses the running-to-success UI transition.",
       "evidence": [
-        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"a3bb2be8da5651236e0c4701d59b77cf501091dce0d0a818c81b846ca2f5e9c4"},
+        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"86ec2a41e6bdf01ad0281047ff3a0b7b2875e8a6f005bdb34b6dfee5b8683b6b"},
         {"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts","sha256":"754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"}
       ]
@@ -42,7 +43,7 @@
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
       "reason": "Line 71 records a terminal status that survives clearing taskId, which is itself the task query key and enablement input. officialInstallState is also written by the install mutation; it is not a display-only projection of query data. The official-install polling scenario witnesses pending and installed UI, not exactly-once settlement or timing after completion.",
       "evidence": [
-        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"a3bb2be8da5651236e0c4701d59b77cf501091dce0d0a818c81b846ca2f5e9c4"},
+        {"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"86ec2a41e6bdf01ad0281047ff3a0b7b2875e8a6f005bdb34b6dfee5b8683b6b"},
         {"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts","sha256":"754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"},
         {"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"}
       ]

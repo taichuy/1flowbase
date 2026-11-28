@@ -63,12 +63,13 @@ async function beginDeferredDraft() {
     'csrf-123'
   ));
 
-  return async () => {
+  const finishDraft = async () => {
     await act(async () => {
       resolveDraft(draft);
       await receipt;
     });
   };
+  return finishDraft;
 }
 
 async function previewCurrentDrawer() {
@@ -77,10 +78,9 @@ async function previewCurrentDrawer() {
   });
 }
 
-test('does not authenticate or attach a late draft after closing and reopening the same provider', async () => {
+test('does not authenticate or attach a late draft to a replacement opening of the same provider', async () => {
   const finishDraft = await beginDeferredDraft();
-  await act(async () => { await drawer.onClose(); });
-  expect(screen.queryByRole('dialog', { name: 'Provider draft' })).not.toBeInTheDocument();
+  // The stub exposes the parent selection event without the drawer's modal overlay.
   await openCreateDrawer();
 
   await finishDraft();
@@ -146,6 +146,30 @@ test('authenticates and targets the created draft when its original owner is sti
   expect(modelProvidersApi.previewSettingsModelProviderModels).toHaveBeenLastCalledWith({
     installation_id: undefined,
     instance_id: draft.id,
+    config: {}
+  }, 'csrf-123');
+});
+
+test('an ordinary deferred discard cannot close a replacement opening of the same provider', async () => {
+  const finishDraft = await beginDeferredDraft();
+  await finishDraft();
+  let finishDelete!: () => void;
+  modelProvidersApi.deleteSettingsModelProviderInstance.mockReturnValueOnce(
+    new Promise<void>((resolve) => { finishDelete = resolve; })
+  );
+  const discard = drawer.onDiscardDraft!();
+  await waitFor(() => expect(modelProvidersApi.deleteSettingsModelProviderInstance)
+    .toHaveBeenCalledExactlyOnceWith(draft.id, 'csrf-123'));
+  await openCreateDrawer();
+  await act(async () => {
+    finishDelete();
+    await discard;
+  });
+  expect(screen.getByRole('dialog', { name: 'Provider draft' })).toBeInTheDocument();
+  await previewCurrentDrawer();
+  expect(modelProvidersApi.previewSettingsModelProviderModels).toHaveBeenLastCalledWith({
+    installation_id: draft.installation_id,
+    instance_id: undefined,
     config: {}
   }, 'csrf-123');
 });

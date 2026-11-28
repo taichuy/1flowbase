@@ -425,7 +425,7 @@ export function useModelProviderInstanceController({
       setAuthenticationError(null);
 
       try {
-        let result: AuthenticationResult;
+        let result: AuthenticationResult | undefined;
         if (draftCreator && operation.type === 'begin') {
           const values = await form.validateFields([
             ['display_name'],
@@ -445,7 +445,7 @@ export function useModelProviderInstanceController({
           result = await onAuthenticate(operation);
         }
 
-        if (!ownsRequest()) return;
+        if (!result || !ownsRequest()) return;
         const currentInstance = drawerOwnerRef.current?.selectedInstance;
         const resultInstance = instanceKey(result.instance);
         if (draftCreator && (
