@@ -1,6 +1,7 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -48,6 +49,28 @@ import { useModelProviderMutations } from './model-providers/use-model-provider-
 import { useOfficialPluginTask } from './model-providers/use-official-plugin-task';
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
 import { i18nText } from '../../../../shared/i18n/text';
+
+type DraftCreationOwner = {
+  drawer: Extract<ModelProviderDrawerState, { mode: 'create' }>;
+  installationId: string;
+  session: string;
+};
+
+function draftSessionKey({
+  actor,
+  csrfToken,
+  me,
+  sessionStatus
+}: ReturnType<typeof useAuthStore.getState>) {
+  return JSON.stringify([
+    sessionStatus,
+    csrfToken,
+    actor?.id,
+    actor?.current_workspace_id,
+    actor?.effective_display_role,
+    me?.policy_fingerprint
+  ]);
+}
 
 interface ModelProviderSectionState {
   drawerState: ModelProviderDrawerState;
@@ -172,11 +195,12 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
   const queryClient = useQueryClient();
   const [upgradeModal, upgradeModalContextHolder] = Modal.useModal();
   const csrfToken = useAuthStore((state) => state.csrfToken);
+  const draftSession = useAuthStore(draftSessionKey);
   const [sectionState, dispatchSectionState] = useReducer(
     modelProviderSectionReducer,
     initialModelProviderSectionState
   );
-  const drawerDraftInstanceIdRef = useRef<string | null>(null);
+  const draftCreationOwnerRef = useRef<DraftCreationOwner | null>(null);
   const {
     drawerState,
     instanceModalState,
@@ -188,8 +212,10 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     officialSearchQuery
   } = sectionState;
   const setDrawerState = useCallback(
-    (value: SetStateAction<ModelProviderDrawerState>) =>
-      dispatchSectionState({ type: 'setDrawerState', value }),
+    (value: SetStateAction<ModelProviderDrawerState>) => {
+      draftCreationOwnerRef.current = null;
+      dispatchSectionState({ type: 'setDrawerState', value });
+    },
     []
   );
   const setInstanceModalState = useCallback(
@@ -302,7 +328,28 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     officialSearchQuery
   });
   const activeDrawerInstanceId =
-    drawerInstance?.id ?? drawerDraftInstanceIdRef.current;
+    drawerInstance?.id ??
+    (drawerState?.mode === 'create' ? drawerState.draftInstanceId : undefined);
+  const emptyCreateDrawer =
+    drawerState?.mode === 'create' &&
+    !drawerState.draftInstanceId &&
+    drawerState.providerCode === drawerCatalogEntry?.provider_code
+      ? drawerState
+      : null;
+  const draftInstallationId = drawerCatalogEntry?.installation_id;
+  useLayoutEffect(() => {
+    draftCreationOwnerRef.current =
+      emptyCreateDrawer && draftInstallationId
+        ? {
+            drawer: emptyCreateDrawer,
+            installationId: draftInstallationId,
+            session: draftSession
+          }
+        : null;
+    return () => {
+      draftCreationOwnerRef.current = null;
+    };
+  }, [emptyCreateDrawer, draftInstallationId, draftSession]);
   const {
     createMutation,
     updateMutation,
@@ -477,7 +524,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     }
 
     if (!can('model_providers.instances.delete')) {
-      drawerDraftInstanceIdRef.current = null;
       setDrawerState(null);
       return;
     }
@@ -492,7 +538,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     }
 
     await deleteMutation.mutateAsync(activeDrawerInstanceId);
-    drawerDraftInstanceIdRef.current = null;
     setDrawerState(null);
   }
 
@@ -532,7 +577,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
                   });
                 }}
                 onCreate={(entry) => {
-                  drawerDraftInstanceIdRef.current = null;
                   setDrawerState({
                     mode: 'create',
                     providerCode: entry.provider_code
@@ -641,23 +685,44 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
           });
         }}
         onCreateDraft={async (values) => {
-          if (!drawerCatalogEntry || drawerState?.mode !== 'create') {
-            throw new Error('missing provider catalog entry');
+          const owner = draftCreationOwnerRef.current;
+          if (
+            !owner ||
+            owner.drawer !== emptyCreateDrawer ||
+            owner.installationId !== draftInstallationId ||
+            owner.session !== draftSession ||
+            owner.session !== draftSessionKey(useAuthStore.getState())
+          ) {
+            throw new Error('missing active provider draft owner');
           }
 
+          // Claim this opening for this request, not just its provider code.
+          const request = { ...owner };
+          draftCreationOwnerRef.current = request;
           const draft = await createMutation.mutateAsync({
-            installationId: drawerCatalogEntry.installation_id,
+            installationId: request.installationId,
             display_name: values.display_name,
             included_in_main: values.included_in_main,
             configured_models: [],
             config: values.config
           });
-          drawerDraftInstanceIdRef.current = draft.id;
-          setDrawerState((current) =>
-            current?.mode === 'create'
-              ? { ...current, draftInstanceId: draft.id }
-              : current
-          );
+          if (
+            draftCreationOwnerRef.current !== request ||
+            request.session !== draftSessionKey(useAuthStore.getState()) ||
+            draft.provider_code !== request.drawer.providerCode ||
+            draft.installation_id !== request.installationId
+          ) {
+            throw new Error('provider draft no longer belongs to the active drawer');
+          }
+
+          draftCreationOwnerRef.current = null;
+          dispatchSectionState({
+            type: 'setDrawerState',
+            value: (current) =>
+              current === request.drawer
+                ? { ...request.drawer, draftInstanceId: draft.id }
+                : current
+          });
           return authenticateMutation.mutateAsync({
             instanceId: draft.id,
             operation: values.operation
@@ -673,7 +738,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
               preview_token: values.preview_token,
               config: values.config
             });
-            drawerDraftInstanceIdRef.current = null;
             setDrawerState(null);
             return;
           }
@@ -690,7 +754,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
             preview_token: values.preview_token,
             config: values.config
           });
-          drawerDraftInstanceIdRef.current = null;
           setDrawerState(null);
         }}
         onPreviewModels={async (config) => {

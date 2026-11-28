@@ -426,7 +426,7 @@ export function useModelProviderInstanceController({
 
       try {
         let result: AuthenticationResult;
-        if (draftCreator) {
+        if (draftCreator && operation.type === 'begin') {
           const values = await form.validateFields([
             ['display_name'],
             ['included_in_main'],

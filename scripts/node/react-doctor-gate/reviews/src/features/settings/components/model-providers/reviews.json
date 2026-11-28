@@ -29,7 +29,7 @@
       "reason": "The drawer mounts this editor only for an explicit row-add or row-edit session. Its initial snapshot is not re-created during a same-owner drawer rerender; a drawer owner change closes the editor before paint instead of feeding it a different row. Lines 94–103 initialize the independent picker state for that session, and lines 110 and 154 mark request starts. The progressive-pricing drawer witness observes the mount and a new model request after changing the pricing provider.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73"},
         {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"}
       ]
     },
@@ -58,7 +58,7 @@
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "The length finding is real. The drawer composes one instance-edit transaction: the controller owns draft/request/submit logic, the account card owns account operations, and the lazy configured-model editor mounts only during row add or edit. Grouped-row submit, progressive pricing and the same-owner draft regression witness those boundaries. This is not a render-performance claim.",
       "evidence": [
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx","sha256":"ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx","sha256":"b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022"},
         {"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"},
@@ -71,7 +71,7 @@
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "Line 254 calls renderAuthenticationCard, which returns an element with the module-imported ModelProviderAuthorizationCard as its type (or returns null); the helper itself is not a component type passed to React. The draft response before selected-instance attachment stays visible for the matching attachment and clears when the resource changes. This does not claim persistence when the authentication slot is removed.",
       "evidence": [
-        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a"},
+        {"file":"web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx","sha256":"c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73"},
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderAuthorizationCard.tsx","sha256":"1e25c6ec70f72c9ce8241ca86034f63475ee0f97ca8a6c24b6f7b1c6692d0d64"},
         {"file":"web/app/src/features/settings/components/model-providers/_tests/ModelProviderInstanceDrawer.ownership.test.tsx","sha256":"fa6e57e301435b822ede093de1654178a67939829c9eb2146161fcd51528d7b9"}
       ]
@@ -138,7 +138,7 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "sourceSha256": "c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73",
       "reason": "The owner-change layout effect is one pre-paint hydration of Ant Design form fields, configured rows, and per-owner operation state. The sibling setters do not run in a chain, and the committed owner check skips refreshed objects for the same identity. The ownership witness checks that such a refresh preserves a typed name, provider changes hydrate the new name, and a matching draft attachment alone preserves its authorization result. Grouped-row submit covers initial draft hydration; these witnesses do not count renders.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
@@ -149,7 +149,7 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "sourceSha256": "c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73",
       "reason": "Line 216 seeds an empty candidate list only from a persisted catalog whose provider_instance_id matches the selected instance. A fresh preview can independently write that same list; the cached-model edit and draft-preview scenarios exercise the two writers, and the provider-switch case rejects a late preview. It is not an unconditional copy of the input catalog.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
@@ -160,7 +160,7 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "sourceSha256": "c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73",
       "reason": "The cached catalog effect writes only to an empty candidate slot for its matching selected instance. Once a nonempty catalog is copied, the resulting length makes the next effect exit without a second write. The cached-model edit scenario observes the candidate picker populated for an existing instance; it does not assert zero renders.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
@@ -191,7 +191,7 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "6133d26b85b4d70d0df9919dc99a1c7e4b72b6a7709dc72405eb95e1f05d712a",
+      "sourceSha256": "c4f583e53aabd02ed269a718e3afd886c0c938a95fcd795dd4c42626a1ceae73",
       "reason": "The guards after awaits recheck ownership after a suspension, not skip conditions knowable before it: secret reveal (342), form validation before draft-create dispatch (430), form validation before preview dispatch (584), preview completion (586), and submit validation (606). Moving an await below its check removes the after-suspension check. The deferred reveal/preview witnesses exercise late settlement, and draft handoff and normal submit witnesses exercise their allowed paths. No claim is made about server-side cancellation.",
       "evidence": [
         {"file":"web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx","sha256":"466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"},
