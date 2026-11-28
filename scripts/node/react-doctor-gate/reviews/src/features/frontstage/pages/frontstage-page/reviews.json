@@ -14,45 +14,67 @@
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:113（react-doctor/no-adjust-state-on-prop-change）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
-      "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:118（react-doctor/no-chain-state-updates）：图标选择器属于 pageTreeFormDialog 的子浮层；dialog 在外部关闭或提交后消失时 effect 关闭 icon picker，避免遗留 portal。dialog 关闭可能由多个路径触发；它不是一串 effect 依赖前一个 setState 才产生业务结果的状态机。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "Selection is interactive for a standalone view; in route-owned mode the same hook reconciles URL/tree updates without entering the incoming runtime scope early. Those are tested separately; replacing the selection with a single derived value would remove the standalone transition.",
-      "evidenceSet": 1
+      "sourceSha256": "44eefd9b531f20f8845164df4605b47255e948bb2c93db593116241353a76781",
+      "reason": "Without a router the user selects a page locally; with a router the current runtime remains until its explicit route identity changes. The standalone selection and outgoing-runtime retention tests exercise both owners, and routing-fallback covers the external tree reconciliation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx",
+          "sha256": "371ab750734a58f99a0b012c8dbbe5636629b5d7f3c6c7019e80e6775ccb54e5"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+          "sha256": "47e2b8b7715fad4afff3a5e2dce07eb41109bd68cfe0a9a8ad659048b5ce5a72"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:98（react-doctor/no-event-handler）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:95（react-doctor/no-event-handler）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:73（react-doctor/no-event-handler）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:77（react-doctor/no-event-handler）：usePageTreeWorkspace 保存树操作草稿和选择，并用 resolveSelectedPageId 处理外部 URL/pageId 与异步树加载、删除后 fallback；onNavigatePage 是更新路由的副作用，不能在 render 直接调用。effect 有 selectedPageId 差异/shouldNavigate guard；不是把每次本地选择无条件回传。initialPageTree 更新还负责结束 operation 状态。 web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts:117（react-doctor/no-event-handler）：图标选择器属于 pageTreeFormDialog 的子浮层；dialog 在外部关闭或提交后消失时 effect 关闭 icon picker，避免遗留 portal。dialog 关闭可能由多个路径触发；它不是一串 effect 依赖前一个 setState 才产生业务结果的状态机。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidenceSet": 0
+      "sourceSha256": "44eefd9b531f20f8845164df4605b47255e948bb2c93db593116241353a76781",
+      "reason": "The flagged initializer and selection reconciliation read the incoming tree, explicit route and auto-select policy, and may run when an async tree/route snapshot arrives without a UI event. Routing-fallback exercises asynchronously supplied trees, explicit links outside a cropped tree and empty trees. The route-owned selection test keeps the outgoing scope until the router changes pageId, whereas standalone selection updates by user action.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+          "sha256": "47e2b8b7715fad4afff3a5e2dce07eb41109bd68cfe0a9a8ad659048b5ce5a72"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx",
+          "sha256": "371ab750734a58f99a0b012c8dbbe5636629b5d7f3c6c7019e80e6775ccb54e5"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "onNavigatePage is a guarded router transition, not a parent state mirror. Standalone and route-owned selection, cropped deep links and removal fallback tests distinguish a relevant route update from an unconditional effect callback.",
-      "evidenceSet": 1
+      "sourceSha256": "44eefd9b531f20f8845164df4605b47255e948bb2c93db593116241353a76781",
+      "reason": "The effect requests navigation only when the resolver reports a target for an unbound route, or that the route should be cleared; it does not mirror local state into a parent. The async-tree/deletion routing tests and no-navigation cropped deep-link tests exercise both branches.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+          "sha256": "47e2b8b7715fad4afff3a5e2dce07eb41109bd68cfe0a9a8ad659048b5ce5a72"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx",
+          "sha256": "371ab750734a58f99a0b012c8dbbe5636629b5d7f3c6c7019e80e6775ccb54e5"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/use-page-tree-workspace.ts",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "a8eb5c4f4987be652e81cbfe6d066e4ed8ced04a74c773ef1b117776bf39c554",
-      "reason": "The selection effect calls onNavigatePage only when the route resolution reports shouldNavigate, not on every state change. The route-scope tests and deep-link/deletion cases exercise both the no-navigation and required fallback paths.",
-      "evidenceSet": 1
+      "sourceSha256": "44eefd9b531f20f8845164df4605b47255e948bb2c93db593116241353a76781",
+      "reason": "The effect sends only a resolver-approved route destination, not the current selection on an explicit route. The async-tree/deletion routing tests exercise fallback and the page-selection test keeps the outgoing page until explicit routing changes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+          "sha256": "47e2b8b7715fad4afff3a5e2dce07eb41109bd68cfe0a9a8ad659048b5ce5a72"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/page-selection.test.tsx",
+          "sha256": "371ab750734a58f99a0b012c8dbbe5636629b5d7f3c6c7019e80e6775ccb54e5"
+        }
+      ]
     }
   ]
 }

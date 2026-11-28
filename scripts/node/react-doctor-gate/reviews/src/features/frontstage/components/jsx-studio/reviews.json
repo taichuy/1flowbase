@@ -28,112 +28,63 @@
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "The height mode initializes an editable configuration draft, not a projection of the last persisted block. The fixed-height test changes the mode and height before the explicit save and asserts that the submitted presentation uses both edits.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
-        }
-      ]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "VariablesPanel owns both the displayed bindings and the requests to insert or edit ports; the grouping helper returns normal table elements, not another stateful owner. The variables reference/insert test and typed output-port test cover its two distinct uses; a line count does not show a broken contract.",
+      "sourceSha256": "c5cf24c02118b3d66467c58ceedd2c9566310fcb14ebcc4af8e1198dd1e69184",
+      "reason": "VariablesPanel owns registered-variable references and editable port actions, whose different render paths are exercised by the context-variable insertion and typed output-port tests. The connector and configuration draft remain separate component owners.",
       "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
-        },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+          "sha256": "df7e34490da3f12d3b8e8e27b7f8cdd046ff0d060c19cb98900722a1ee402555"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "Both renderVariablesTable calls return rows with stable element types; neither instantiates a component declared inside the render. The registered-variables case exercises grouped rows and row insertion, and the output-port case exercises the editable branch.",
+      "sourceSha256": "c5cf24c02118b3d66467c58ceedd2c9566310fcb14ebcc4af8e1198dd1e69184",
+      "reason": "The two renderVariablesTable calls return normal stable table elements, not dynamically constructed component types. The registered-variable reference insertion and typed output-port tests exercise the two callers.",
       "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "df7e34490da3f12d3b8e8e27b7f8cdd046ff0d060c19cb98900722a1ee402555"
+        },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
           "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "The group keys are invariant but the labels come from i18nText at render time. The registered-variable test asserts the translated names of both regions. Lifting the whole array would evaluate those names at import time rather than in the rendering locale.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx","sha256":"e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "The connector, variables panel and configuration form have independent draft and async submission owners. The connector filter/search cases and the registered variables, fixed-height, and title write scenarios exercise these boundaries directly.",
+      "sourceSha256": "c5cf24c02118b3d66467c58ceedd2c9566310fcb14ebcc4af8e1198dd1e69184",
+      "reason": "The group keys are invariant but their labels use the rendering locale. The registered-variable case checks the translated group labels alongside the inserted reference; moving the entire array to module scope would evaluate those labels before the current render locale.",
       "evidence": [
         {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
-        },
-        {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+          "sha256": "df7e34490da3f12d3b8e8e27b7f8cdd046ff0d060c19cb98900722a1ee402555"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/rerender-lazy-state-init",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 readString 对一个 description 类型检查并返回字符串，常数开销，无 storage/外部读取或大对象计算。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "c5cf24c02118b3d66467c58ceedd2c9566310fcb14ebcc4af8e1198dd1e69184",
+      "reason": "The connector owns independently editable filters and a block-bound insertion request; pagination/search and a pending A-to-B-to-A request exercise those distinct lifecycles. The VariablesPanel owns editable port controls and the registered read-only reference list, exercised by variable insertion and typed output-port save. These controls are not a single reducer transition.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "df7e34490da3f12d3b8e8e27b7f8cdd046ff0d060c19cb98900722a1ee402555"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "162a262c0f6ec49b591745320cc54b353385220610df6ab2b9a11ac48fea9afc"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",

@@ -75,13 +75,16 @@ export function useFrontstageDesignPersistence({
   }
   const savedPageContent = sameOwner && sameRoots ? receipt.content : null;
   const blockSaveError = sameOwner ? receipt.error : null;
-  const setSavedPageContent = useCallback(
-    (content: FrontstagePageContent | null) => {
-      setReceipt((current) =>
-        current.owner === owner && current.content !== content
-          ? { ...current, content }
-          : current
-      );
+  const setSavedPageContent = useCallback<
+    Dispatch<SetStateAction<FrontstagePageContent | null>>
+  >(
+    (update) => {
+      setReceipt((current) => {
+        if (current.owner !== owner) return current;
+        const content =
+          typeof update === 'function' ? update(current.content) : update;
+        return current.content === content ? current : { ...current, content };
+      });
     },
     [owner]
   );

@@ -12,15 +12,19 @@
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "91e086376560f9a2c12b949f29afb303290b7b088a1f349864b5a8d7ff2d3ca0",
-      "reason": "FrontStagePageBody composes the base canvas, nested primary canvas and overlay layers. The retained-canvas and nested-primary scenarios verify which canvas is mounted and where its content belongs; persistence and page refresh independently own their transactions.",
+      "reason": "FrontStagePageBody composes the base canvas, nested primary canvas and overlay layers. The retained-canvas and nested-primary scenarios verify which canvas is mounted and where its content belongs; persistence and page refresh independently own their transactions. The late layout-save rejection test checks that the persistence owner still ignores an obsolete tab receipt.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
           "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5"
         },
         {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "2107f7fbb0b34ee2eeaa9dc120c3a1e556fa3914a54b8708a879cba5d31292af"
+        },
+        {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
-          "sha256": "a1c27b77dc01223529608b3474b95b991ff1047a5d1067e79e9e2d79ebe3ee38"
+          "sha256": "cb5507a1a66af80044475c54d2c72796b6f9d497b1d4dfdce5eda0a9ef372343"
         },
         {
           "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
