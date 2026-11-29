@@ -11,9 +11,9 @@
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "b61d619601fe19d6f86b3e1a5c98dee85d0a5fecb1f30044db6c60e6e484136e",
-      "reason": "The effect invokes the local registerDiagnostics callback only when the editor and Monaco refs exist. It writes diagnostics to the active Monaco model under a path-scoped marker owner and clears the old owner on model/path changes; cleanup releases the remaining markers. The marker test verifies projection and clearing after a diagnostics rerender. Parent onMount is invoked by the real Editor onMount callback, not by this effect; the LoadingState Suspense fallback has no marker or callback ownership. Reassessed: The Monaco declaration loader is lazy; the diagnostic/source callback still reports document-scoped editor state to the Studio owner even when changes originate outside a single event handler.",
-      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx","sha256":"18591f4780868773a843497b38c3bf0bccd0cc89090cb8f0a027bdd0441d5ef4"}]
+      "sourceSha256": "87315daecc70ccbfcdfd622caa865083aa225ed04fd127db10756a8a4f00a764",
+      "reason": "The effect calls registerDiagnostics, a local callback that writes to Monaco's path-scoped model markers, not a parent prop. The marker test rerenders with empty diagnostics and asserts the markers are cleared while parent onMount remains at one call and onChange remains uncalled.",
+      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx","sha256":"b7df6f160af676a23803ca90d6ea2d56d54cb464ace5f8cdcdfd4203de411ad9"}]
     },
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
@@ -98,13 +98,6 @@
       "sourceSha256": "00556d9024b01a68964c5ac390640124ac1255c620f7985a7fefff1fbdaaf513",
       "reason": "web/app/src/shared/code-block/native-react-compiler-browser.ts:250（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 Reassessed: The worker protocol now tracks hosted compiler jobs and cancellation; tested request-ID matching still protects against late messages. The hot loop accesses plain job properties.",
       "evidence": [{"file":"web/app/src/features/auth/_tests/public-auth-compilation.test.ts","sha256":"ee907ed983140428b2522075be138c03f8da1124cd478a95d2c385bd9196886b"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/r5-studio-catalog/R5StudioCatalogFixture.tsx","sha256":"45d0a241bc5cb3900dc1b87fecfff1149d0532abd62f36f1a6420b716113ccfa"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx","sha256":"1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx","sha256":"072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts","sha256":"bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9"},{"file":"web/app/src/features/frontstage/lib/runtime-cache/native-react-artifact-cache.ts","sha256":"3cfdf83332a4b0dcdb22e8222cf1a1fccf080b1839016833e3e9a7e4a2591ca7"},{"file":"web/app/src/shared/code-block/_tests/native-react-compiler-browser.test.ts","sha256":"700b24421d6c049047b8902358b7aee7b2979044befeb360bee5e020c221b293"},{"file":"web/app/src/shared/code-block/_tests/native-react-source-preparation.test.ts","sha256":"5759f40f600a586862fb9d80d2aa9be66fde1da8ae50dc52f4dbf1f1bd8ce970"},{"file":"web/app/src/shared/code-block/native-react-compiler-browser.ts","sha256":"00556d9024b01a68964c5ac390640124ac1255c620f7985a7fefff1fbdaaf513"},{"file":"web/app/src/shared/code-block/native-react-source-preparation.ts","sha256":"00799fbd185e21a838876ad94a42b69300ccf1799e90c348c3792c263d7ebfa6"}]
-    },
-    {
-      "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
-      "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "b61d619601fe19d6f86b3e1a5c98dee85d0a5fecb1f30044db6c60e6e484136e",
-      "reason": "Incrementing declarationRetry intentionally reruns demand loading after a retry even when Monaco and document path are unchanged. A ref alone would not restart asynchronous declaration registration.",
-      "evidenceSet": 4
     }
   ]
 }
