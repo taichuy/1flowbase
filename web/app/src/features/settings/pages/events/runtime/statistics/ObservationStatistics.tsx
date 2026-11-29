@@ -1,10 +1,10 @@
+import { appendChartSample } from './chart-samples';
 import type { EventSourceRuntimeSnapshot } from '@1flowbase/api-client';
 import { EChart } from '@1flowbase/charts';
 import { theme, Tooltip } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useRuntimeLabels } from '../runtime-labels';
 import {
-  appendObservationSample,
   observationStatistics,
   type ObservationSample
 } from './observation-statistics';
@@ -36,7 +36,7 @@ export function ObservationStatistics({
   ]);
   useEffect(() => {
     setSamples((previous) =>
-      appendObservationSample(previous, {
+      appendChartSample(previous, {
         captured_at: capturedAt,
         observation_bytes: stats.observation_bytes,
         source_metadata_bytes: stats.source_metadata_bytes

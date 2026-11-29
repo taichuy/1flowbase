@@ -15,6 +15,7 @@ import {
 } from '../../../../shared/code-block/native-react-source-preparation';
 import { resolveAppLocale } from '../../../../shared/i18n/locales';
 import { useAuthStore } from '../../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import {
   FrontstageNativeTrustedBlockPortalHost,
   type FrontstageNativeTrustedBlockReactComponent
@@ -33,9 +34,10 @@ type PreparedPage = Extract<NativeReactSourcePreparationResult, { ok: true }>;
 const preparedPages = new Map<string, PreparedPage>();
 const preparedPageLimit = 16;
 
-function preparationKey(page: ConsolePluginSettingsPage) {
+function preparationKey(page: ConsolePluginSettingsPage, scope: string) {
   // The module manifest includes content digests and the declarations used to compile.
   return JSON.stringify([
+    scope,
     pageRenderEpoch(page),
     page.source,
     page.code_modules
@@ -53,8 +55,9 @@ function rememberPreparedPage(key: string, prepared: PreparedPage) {
 
 export function PluginSettingsPage({ route_id }: { route_id: string }) {
   const { t } = useTranslation('settings');
-  const query = useQuery(pluginSettingsPageQueryOptions(route_id));
-  const cacheKey = query.data ? preparationKey(query.data) : null;
+  const scope = useAuthStore(selectNavigationQueryScope);
+  const query = useQuery(pluginSettingsPageQueryOptions(route_id, scope));
+  const cacheKey = query.data ? preparationKey(query.data, scope) : null;
   return (
     <SettingsSectionSurface heightMode="fill">
       {query.isError ? (
@@ -115,15 +118,15 @@ function PublishedPluginSettingsPage({
             id: actor.id,
             displayName:
               me?.nickname?.trim() || me?.name?.trim() || actor.account,
-
-            policy_fingerprint: me?.policy_fingerprint,
+            permissions: Object.freeze([...page.permissions]),
+            policy_fingerprint: page.access_scope.policy_fingerprint,
             isRoot: actor.effective_display_role === 'root'
           })
         : null,
       workspace: { id: actor?.current_workspace_id ?? '' },
       ui: { locale }
     }),
-    [actor, me, plan, locale]
+    [actor, me, page.access_scope.policy_fingerprint, page.permissions, plan, locale]
   );
 
   useEffect(() => {

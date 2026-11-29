@@ -238,7 +238,7 @@ export type ModelProviderInstanceDrawerProps = {
     included_in_main: boolean;
     config: Record<string, unknown>;
     operation: Extract<SettingsModelProviderAuthOperation, { type: 'begin' }>;
-  }) => Promise<AuthenticationResult>;
+  }) => Promise<AuthenticationResult | undefined>;
   onDiscardDraft?: () => Promise<void>;
   onValidate?: () => Promise<void>;
   onRefreshUsage?: () => Promise<SettingsModelProviderUsageWindowsResult>;

@@ -14,7 +14,7 @@ import {
   App
 } from 'antd';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { BlockStudioSection } from '../../../../shared/code-block/BlockStudioWorkspace';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -24,7 +24,6 @@ import type { FrontstageJsxEditorProjection } from '../../lib/jsx-studio/editor-
 import { generateFrontstageInterfaceSource } from '../../lib/jsx-studio/openapi-codegen';
 import type { FrontstageJsxInsertion } from '../../lib/jsx-studio/source-insertion';
 import type { FrontstageBlockInstance } from '../../lib/page-document';
-import type { FrontstageBlockHeightMode } from '../../lib/page-document';
 import { BlockSchemaTreePanel } from '../block-schema-tree/BlockSchemaTreePanel';
 import type { FrontstageBlockDeletedEvent } from './block-tabs/types';
 import { JsxStudioComponentsPanel } from './JsxStudioComponentsPanel';
@@ -86,9 +85,16 @@ export function JsxStudioResourcePanel({
   interfacePathPrefixes?: readonly string[];
   section: Exclude<FrontstageJsxStudioSection, 'code' | 'templates'>;
 }) {
+  const blockScope = JSON.stringify([
+    workspaceId,
+    pageId,
+    tabId,
+    currentBlockId ?? block.id
+  ]);
   if (section === 'interfaces') {
     return (
       <InterfaceConnectorPanel
+        blockScope={blockScope}
         codeSource={codeSource}
         pathPrefixes={interfacePathPrefixes}
         workspaceId={workspaceId}
@@ -133,14 +139,15 @@ export function JsxStudioResourcePanel({
   }
 
   if (section === 'configuration') {
+    if (configurationPanel != null) return configurationPanel;
+    if (currentBlockId && currentBlockId !== block.id) return null;
     return (
-      configurationPanel ?? (
-        <ConfigurationPanel
-          block={block}
-          onSaveBlock={onSaveBlock}
-          onSaveBlockTitle={onSaveBlockTitle}
-        />
-      )
+      <ConfigurationPanel
+        key={blockScope}
+        block={block}
+        onSaveBlock={onSaveBlock}
+        onSaveBlockTitle={onSaveBlockTitle}
+      />
     );
   }
 
@@ -155,11 +162,13 @@ export function JsxStudioResourcePanel({
 }
 
 function InterfaceConnectorPanel({
+  blockScope,
   codeSource,
   pathPrefixes,
   workspaceId,
   onInsertCode
 }: {
+  blockScope: string;
   codeSource: string;
   pathPrefixes?: readonly string[];
   workspaceId: string;
@@ -167,10 +176,31 @@ function InterfaceConnectorPanel({
 }) {
   const { message } = App.useApp();
   const pageSize = 10;
-  const [pendingInterfaceId, setPendingInterfaceId] = useState<string | null>(
-    null
-  );
-  const [selectedOperationId, setSelectedOperationId] = useState<string>();
+  const insertionLifetime = useRef<AbortController | null>(null);
+  useLayoutEffect(() => {
+    const lifetime = new AbortController();
+    insertionLifetime.current = lifetime;
+    return () => {
+      lifetime.abort();
+      insertionLifetime.current = null;
+    };
+  }, [blockScope]);
+  const [pending, setPending] = useState<{
+    scope: string;
+    interfaceId: string;
+  }>();
+  const pendingInterfaceId =
+    pending?.scope === blockScope ? pending.interfaceId : undefined;
+  if (pending && pendingInterfaceId === undefined) setPending(undefined);
+  const [selection, setSelection] = useState<{
+    scope: string;
+    interfaceId: string;
+  }>();
+  const setSelectedOperationId = (interfaceId: string | undefined) => {
+    setSelection(
+      interfaceId === undefined ? undefined : { scope: blockScope, interfaceId }
+    );
+  };
   const [pathInput, setPathInput] = useState('');
   const [pathQuery, setPathQuery] = useState('');
   const [adapterId, setAdapterId] = useState<string>();
@@ -195,24 +225,25 @@ function InterfaceConnectorPanel({
     return () => window.clearTimeout(timeout);
   }, [pathInput]);
 
-  useEffect(() => {
-    if (
-      selectedOperationId &&
-      !interfaceCapabilities.some(
-        (operation) => operation.interface_id === selectedOperationId
-      )
-    ) {
-      setSelectedOperationId(undefined);
-    }
-  }, [interfaceCapabilities, selectedOperationId]);
+  const selectedOperationId =
+    selection?.scope === blockScope &&
+    interfaceCapabilities.some(
+      (operation) => operation.interface_id === selection.interfaceId
+    )
+      ? selection.interfaceId
+      : undefined;
+  if (selection && selectedOperationId === undefined) setSelection(undefined);
 
   const insertCapability = async (interfaceId: string) => {
-    setPendingInterfaceId(interfaceId);
+    const signal = insertionLifetime.current?.signal;
+    if (!signal || pendingInterfaceId !== undefined) return;
+    setPending({ scope: blockScope, interfaceId });
     try {
       const operation = await fetchFrontstageInterfaceCapability(
         workspaceId,
         interfaceId
       );
+      if (signal.aborted) return;
       const generated = generateFrontstageInterfaceSource(
         operation,
         codeSource
@@ -223,11 +254,12 @@ function InterfaceConnectorPanel({
         i18nText('frontstage', 'auto.interface_code_inserted')
       );
     } catch {
+      if (signal.aborted) return;
       void message.error(
         i18nText('frontstage', 'auto.capability_catalog_load_failed')
       );
     } finally {
-      setPendingInterfaceId(null);
+      if (!signal.aborted) setPending(undefined);
     }
   };
 
@@ -298,7 +330,10 @@ function InterfaceConnectorPanel({
         <Button
           type="primary"
           disabled={!selectedOperationId}
-          loading={pendingInterfaceId === selectedOperationId}
+          loading={
+            pendingInterfaceId !== undefined &&
+            pendingInterfaceId === selectedOperationId
+          }
           onClick={() => {
             if (selectedOperationId) void insertCapability(selectedOperationId);
           }}
@@ -726,30 +761,36 @@ function ConfigurationPanel({
   onSaveBlockTitle?: (blockId: string, title: string) => Promise<boolean>;
 }) {
   const { message } = App.useApp();
-  const [title, setTitle] = useState(block.title ?? '');
-  const [description, setDescription] = useState(
-    readString(block.props.description)
-  );
-  const [heightMode, setHeightMode] = useState<FrontstageBlockHeightMode>(
-    block.presentation.heightMode
-  );
-  const [fixedHeight, setFixedHeight] = useState<number>(
-    block.presentation.height ?? 320
-  );
+  const baseline = {
+    title: block.title ?? '',
+    description: readString(block.props.description),
+    heightMode: block.presentation.heightMode,
+    fixedHeight: block.presentation.height ?? 320
+  };
+  const [configuration, setConfiguration] = useState(() => ({
+    baseline,
+    draft: baseline
+  }));
+  const prev = configuration.baseline;
+  const baselineChanged =
+    prev.title !== baseline.title ||
+    prev.description !== baseline.description ||
+    prev.heightMode !== baseline.heightMode ||
+    prev.fixedHeight !== baseline.fixedHeight;
+  if (baselineChanged) setConfiguration({ baseline, draft: baseline });
+  const { title, description, heightMode, fixedHeight } = baselineChanged
+    ? baseline
+    : configuration.draft;
+  const setConfigurationField = <K extends keyof typeof baseline>(
+    key: K,
+    value: (typeof baseline)[K]
+  ) => {
+    setConfiguration((current) => ({
+      ...current,
+      draft: { ...current.draft, [key]: value }
+    }));
+  };
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    setTitle(block.title ?? '');
-    setDescription(readString(block.props.description));
-    setHeightMode(block.presentation.heightMode);
-    setFixedHeight(block.presentation.height ?? 320);
-  }, [
-    block.id,
-    block.presentation.height,
-    block.presentation.heightMode,
-    block.props.description,
-    block.title
-  ]);
 
   const saveConfiguration = async () => {
     const props = { ...block.props };
@@ -788,7 +829,9 @@ function ConfigurationPanel({
             <Input
               aria-label={i18nText('frontstage', 'auto.title')}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) =>
+                setConfigurationField('title', event.target.value)
+              }
             />
           )
         },
@@ -800,7 +843,9 @@ function ConfigurationPanel({
               aria-label={i18nText('frontstage', 'auto.description')}
               autoSize={{ minRows: 3, maxRows: 6 }}
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              onChange={(event) =>
+                setConfigurationField('description', event.target.value)
+              }
             />
           )
         },
@@ -821,7 +866,7 @@ function ConfigurationPanel({
                   label: i18nText('frontstage', 'auto.fixed_height')
                 }
               ]}
-              onChange={(value) => setHeightMode(value)}
+              onChange={(value) => setConfigurationField('heightMode', value)}
               style={{ width: '100%' }}
             />
           )
@@ -838,7 +883,9 @@ function ConfigurationPanel({
                     max={2400}
                     step={20}
                     value={fixedHeight}
-                    onChange={(value) => setFixedHeight(value ?? 320)}
+                    onChange={(value) =>
+                      setConfigurationField('fixedHeight', value ?? 320)
+                    }
                     style={{ width: '100%' }}
                   />
                 )
@@ -848,20 +895,12 @@ function ConfigurationPanel({
         {
           key: 'block-id',
           label: 'Block ID',
-          children: (
-            <Typography.Text copyable>
-              {block.id}
-            </Typography.Text>
-          )
+          children: <Typography.Text copyable>{block.id}</Typography.Text>
         },
         {
           key: 'code-ref',
           label: 'codeRef',
-          children: (
-            <Typography.Text copyable>
-              {block.codeRef}
-            </Typography.Text>
-          )
+          children: <Typography.Text copyable>{block.codeRef}</Typography.Text>
         }
       ]}
       actions={

@@ -12,7 +12,7 @@ import KeyOutlined from '@ant-design/icons/es/icons/KeyOutlined';
 import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Form, Input, Space, Tabs, Typography } from 'antd';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 
 import type { ConsoleMcpInstance } from '@1flowbase/api-client';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -178,88 +178,85 @@ export function McpClientConfigurationModal({
   instance: ConsoleMcpInstance | null;
   onClose: () => void;
 }) {
+  return instance ? (
+    <ClientConfigurationSession
+      key={instance.instance_id}
+      instance={instance}
+      onClose={onClose}
+    />
+  ) : null;
+}
+
+function ClientConfigurationSession({
+  instance,
+  onClose
+}: {
+  instance: ConsoleMcpInstance;
+  onClose: () => void;
+}) {
   const can = useConsoleOperationAccess();
   const csrfToken = useAuthStore((state) => state.csrfToken ?? '');
   const { message } = App.useApp();
   const queryClient = useQueryClient();
-  const [apiKey, setApiKey] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [draft, setDraft] = useState<string>();
   const [clientTab, setClientTab] = useState('common');
   const credentialQueryKey = [
     'settings',
     'mcp-management',
     'client-credential',
-    instance?.instance_id
+    instance.instance_id
   ] as const;
   const credentialQuery = useQuery({
     queryKey: credentialQueryKey,
-    queryFn: () => fetchSettingsMcpClientCredential(instance!.instance_id),
-    enabled: Boolean(instance)
+    queryFn: () => fetchSettingsMcpClientCredential(instance.instance_id)
   });
 
-  useEffect(() => {
-    if (!instance) {
-      setApiKey('');
-      setSaved(false);
-      setClientTab('common');
-      return;
-    }
-    if (credentialQuery.data?.saved && credentialQuery.data.api_key) {
-      setApiKey(credentialQuery.data.api_key);
-      setSaved(true);
-    }
-  }, [credentialQuery.data, instance]);
+  const saved = credentialQuery.data?.saved ?? false;
+  const apiKey = draft ?? (saved ? (credentialQuery.data?.api_key ?? '') : '');
 
   const saveMutation = useMutation({
-    mutationFn: () =>
-      saveSettingsMcpClientCredential(instance!.instance_id, apiKey, csrfToken),
-    onSuccess: () => {
+    mutationFn: (submitted: string) =>
+      saveSettingsMcpClientCredential(
+        instance.instance_id,
+        submitted,
+        csrfToken
+      ),
+    onSuccess: (_, submitted) => {
       queryClient.setQueryData(credentialQueryKey, {
         saved: true,
-        api_key: apiKey
+        api_key: submitted
       });
-      setSaved(true);
       message.success(i18nText('settingsMcpManagement', 'auto.api_key_saved'));
     }
   });
   const deleteMutation = useMutation({
     mutationFn: () =>
-      deleteSettingsMcpClientCredential(instance!.instance_id, csrfToken),
+      deleteSettingsMcpClientCredential(instance.instance_id, csrfToken),
     onSuccess: () => {
       queryClient.setQueryData(credentialQueryKey, { saved: false });
-      setApiKey('');
-      setSaved(false);
+      setDraft(undefined);
       message.success(
         i18nText('settingsMcpManagement', 'auto.saved_api_key_deleted')
       );
     }
   });
 
-  const instanceId = instance?.instance_id;
-  const endpoint = instanceId
-    ? `${window.location.origin}/api/mcp/${encodeURIComponent(instanceId)}`
-    : '';
+  const instanceId = instance.instance_id;
+  const endpoint = `${window.location.origin}/api/mcp/${encodeURIComponent(instanceId)}`;
   const configuration = useMemo(
-    () =>
-      instanceId
-        ? {
-            mcpServers: {
-              [instanceId]: {
-                serverUrl: endpoint,
-                headers: {
-                  Authorization: `Bearer ${apiKey.trim() ? apiKey : 'YOUR_API_TOKEN'}`
-                }
-              }
-            }
+    () => ({
+      mcpServers: {
+        [instanceId]: {
+          serverUrl: endpoint,
+          headers: {
+            Authorization: `Bearer ${apiKey.trim() ? apiKey : 'YOUR_API_TOKEN'}`
           }
-        : null,
+        }
+      }
+    }),
     [apiKey, endpoint, instanceId]
   );
   const commandTabs = useMemo(() => {
-    if (!instance) {
-      return null;
-    }
-
     const installEnabled = Boolean(apiKey.trim());
     return {
       codex: {
@@ -282,20 +279,16 @@ export function McpClientConfigurationModal({
       }
     };
   }, [apiKey, endpoint, instance]);
-  const closeModal = () => {
-    setApiKey('');
-    onClose();
-  };
   return (
     <FixedHeightModal
       title={i18nText(
         'settingsMcpManagement',
         'auto.client_configuration_title'
       )}
-      open={Boolean(instance)}
-      onCancel={closeModal}
+      open
+      onCancel={onClose}
       footer={[
-        <Button key="close" onClick={closeModal}>
+        <Button key="close" onClick={onClose}>
           {i18nText('settings', 'auto.off')}
         </Button>,
         ...(clientTab === 'oauth'
@@ -319,7 +312,7 @@ export function McpClientConfigurationModal({
                 disabled={!apiKey.trim() || !can('mcp.client_credential.save')}
                 hidden={clientTab === 'chatgpt'}
                 loading={saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
+                onClick={() => saveMutation.mutate(apiKey)}
               >
                 {i18nText('settingsMcpManagement', 'auto.save_api_key')}
               </Button>
@@ -352,7 +345,7 @@ export function McpClientConfigurationModal({
             <Input.Password
               aria-label={i18nText('settingsMcpManagement', 'auto.api_key')}
               value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)}
+              onChange={(event) => setDraft(event.target.value)}
               autoComplete="off"
             />
           </Form.Item>
@@ -394,16 +387,14 @@ export function McpClientConfigurationModal({
             {
               key: 'chatgpt',
               label: 'ChatGPT',
-              children: instance ? (
+              children: (
                 <ChatGptConfiguration instanceId={instance.instance_id} />
-              ) : null
+              )
             },
             {
               key: 'oauth',
               label: 'OAuth',
-              children: instance ? (
-                <OAuthConfiguration instanceId={instance.instance_id} />
-              ) : null
+              children: <OAuthConfiguration instanceId={instance.instance_id} />
             },
             {
               key: 'codex',

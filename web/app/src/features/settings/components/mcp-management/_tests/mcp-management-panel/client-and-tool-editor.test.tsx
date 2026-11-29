@@ -2,8 +2,7 @@ import { describe, test, expect, vi } from 'vitest';
 import {
   domEvents,
   mcpManagementApi,
-  renderPanelWithMountedTool,
-  vditorMock
+  renderPanelWithMountedTool
 } from './client-and-tool-editor.fixtures';
 import { screen, waitFor, within } from '@testing-library/react';
 
@@ -89,17 +88,13 @@ describe('McpManagementPanel', () => {
     expect(codexInstallPreview).not.toHaveTextContent('bearer-token-env-var');
     expect(codexRemovePreview).toHaveTextContent("codex mcp remove 'ops_mcp'");
     expect(codexRemovePreview).not.toHaveTextContent('test-secret-key');
-    expect(vditorMock.preview).toHaveBeenCalledWith(
-      codexInstallPreview,
-      expect.stringContaining('### macOS / Linux Shell'),
-      expect.objectContaining({ mode: 'light' })
-    );
-    const codexInstallMarkdown = vditorMock.preview.mock.calls.find(
-      ([previewElement]) => previewElement === codexInstallPreview
-    )?.[1];
-    expect(codexInstallMarkdown).toMatch(/```bash\n[^\n]+\n```/);
-    expect(codexInstallMarkdown).toMatch(/```powershell\n[^\n]+\n```/);
-    expect(codexInstallMarkdown).toMatch(/```bat\n[^\n]+\n```/);
+    for (const language of ['bash', 'powershell', 'bat']) {
+      expect(
+        codexInstallPreview.querySelector(`code.language-${language}`)
+      ).toHaveTextContent(
+        language === 'bat' ? '-EncodedCommand' : 'test-secret-key'
+      );
+    }
 
     await domEvents.click(
       within(dialog).getByRole('tab', { name: 'Claude Code' })
@@ -183,15 +178,15 @@ describe('McpManagementPanel', () => {
     await domEvents.change(within(dialog).getByLabelText('API Key'), {
       target: { value: 'test-secret-key' }
     });
-    await waitFor(() => {
-      expect(vditorMock.preview).toHaveBeenCalledWith(
-        within(dialog).getByRole('region', {
-          name: '安装 / 更新命令预览'
-        }),
-        expect.stringContaining('```bash'),
-        expect.objectContaining({ mode: 'light' })
-      );
+    const install = await within(dialog).findByRole('region', {
+      name: '安装 / 更新命令预览'
     });
+    expect(install.querySelector('code.language-bash')).toHaveTextContent(
+      'test-secret-key'
+    );
+    expect(
+      within(install).getAllByRole('button', { name: /复制/ })
+    ).toHaveLength(3);
   });
 
   test('restores and clears a saved MCP client credential without a status badge', async () => {
@@ -215,6 +210,30 @@ describe('McpManagementPanel', () => {
       ).toHaveBeenCalledWith('ops_mcp', expect.any(String));
     });
     expect(screen.getByLabelText('API Key')).toHaveValue('');
+  });
+
+  test('closing discards the unsaved key and resets the client tab on reopening', async () => {
+    await renderPanelWithMountedTool();
+    const open = () =>
+      domEvents.click(screen.getByRole('button', { name: '连接客户端' }));
+    await open();
+    const dialog = await screen.findByRole('dialog');
+    await domEvents.change(within(dialog).getByLabelText('API Key'), {
+      target: { value: 'discard-me' }
+    });
+    await domEvents.click(within(dialog).getByRole('tab', { name: 'Codex' }));
+    await domEvents.click(
+      within(dialog.querySelector<HTMLElement>('.ant-modal-footer')!).getByRole(
+        'button',
+        { name: /关\s*闭/ }
+      )
+    );
+    await open();
+    expect(await screen.findByLabelText('API Key')).toHaveValue('');
+    expect(screen.getByRole('tab', { name: 'Codex' })).toHaveAttribute(
+      'aria-selected',
+      'false'
+    );
   });
 
   test('saves the MCP client API key from the modal footer without a switch', async () => {

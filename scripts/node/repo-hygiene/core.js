@@ -668,17 +668,9 @@ function scanSourceFile({ relativePath, content, today = new Date().toISOString(
     );
   }
 
+  const lineCount = lines.length - Number(lines.at(-1) === "");
+  findings.push(...collectLinePressureFindings(relativePath, lineCount));
   return findings;
-}
-
-function countLines(content) {
-  if (content.length === 0) {
-    return 0;
-  }
-
-  return content.endsWith("\n")
-    ? content.split("\n").length - 1
-    : content.split("\n").length;
 }
 
 function isFileSizePressureExempt(relativePath) {
@@ -690,12 +682,11 @@ function isFileSizePressureExempt(relativePath) {
   );
 }
 
-function collectLinePressureFindings({ relativePath, content }) {
+function collectLinePressureFindings(relativePath, lines) {
   if (!isCodeFile(relativePath) || isFileSizePressureExempt(relativePath)) {
     return [];
   }
 
-  const lines = countLines(content);
   if (lines < 1200) {
     return [];
   }
@@ -788,7 +779,6 @@ function* scanFileContents(files, findings) {
       content: fs.readFileSync(absolutePath, "utf8"),
     };
     findings.push(...scanSourceFile(fileContent));
-    findings.push(...collectLinePressureFindings(fileContent));
     yield fileContent;
   }
 }

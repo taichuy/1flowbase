@@ -33,7 +33,7 @@ function CommandBlock({
   });
   const label = copied
     ? i18nText('sharedUi', 'auto.copied')
-    : i18nText('settingsMcpManagement', 'auto.copy_command');
+    : i18nText('settings', 'auto.copy');
   const className = `language-${command.language} hljs`;
 
   return (
@@ -92,10 +92,9 @@ export function McpCommandPreview({
   }, []);
 
   return (
-    <div
+    <section
       aria-label={ariaLabel}
       className="mcp-client-command-preview vditor-reset"
-      role="region"
     >
       {commands.map((command) => (
         <CommandBlock
@@ -104,6 +103,6 @@ export function McpCommandPreview({
           key={command.title}
         />
       ))}
-    </div>
+    </section>
   );
 }

@@ -35,9 +35,41 @@ import type {
 import type { ConsoleFrontstageBlockNodeCode } from '@1flowbase/api-client';
 
 import { useFrontstagePageCanvasNativePreparations } from '../../hooks/use-frontstage-page-canvas-native-preparations';
+import { normalizeFrontstageBlockCatalog } from '../../lib/block-catalog';
 import type { FrontstagePageCanvasBlockCodeReadPlan } from '../../lib/page-canvas/runtime-source';
 
 const SOURCE = 'export default function Block() { return null; }';
+
+function fetchedCatalog(source: string) {
+  return normalizeFrontstageBlockCatalog([{
+    installation_id: 'fixture-installation',
+    provider_code: 'fixture',
+    plugin_id: 'fixture.blocks',
+    plugin_version: '1.0.0',
+    contribution_code: 'probe',
+    title: 'Probe',
+    runtime: 'native_react',
+    entry: 'probe.tsx',
+    isolated_entry_asset: null,
+    code_modules: [{ source, version: '1.0.0', exports: ['default'], binding: 'fetched', assets: [{ path: 'module.js', sha256: 'a'.repeat(64), role: 'browser_module', media_type: 'text/javascript; charset=utf-8' }] }],
+    context_contract: { primitives: [], input_schema: { type: 'object' } },
+    permissions: { network: 'none', storage: 'none', secrets: 'none' },
+    ui_capabilities: [],
+    frontend_contribution_id: 'frontend-block.fixture-installation.probe',
+    frontend_block_id: 'fixture-installation:probe',
+    frontend_block_version: '1.0.0',
+    runtime_kind: 'trusted_native',
+    execution_kind: 'ui_mount',
+    isolation_requirement: 'trusted_host_realm',
+    requested_permissions: ['frontend-block.ui-mount.trusted-host'],
+    granted_permissions: ['frontend-block.ui-mount.trusted-host'],
+    workspace_id: 'workspace-1',
+    lifecycle_kind: 'workspace_assignment',
+    graph_fingerprint: 'fixture-graph',
+    provenance: { module_id: '1flowbase.boot.core', module_version: '1', module_kind: 'boot_core' },
+    disable_reason: null
+  }]).items;
+}
 
 describe('useFrontstagePageCanvasNativePreparations', () => {
   beforeEach(() => nativeRuntime.evaluate.mockClear());
@@ -165,9 +197,18 @@ describe('useFrontstagePageCanvasNativePreparations', () => {
     expect(compile.mock.calls[0][0]).not.toHaveProperty('flightKey');
   });
 
-  test('a module policy change invalidates a ready preparation and its artifact identity', async () => {
+  test.each(['host', 'catalog'])('%s module policy changes invalidate the ready preparation and artifact identity', async (policyOwner) => {
     const artifact = createArtifact();
     const plan = readPlan();
+    if (policyOwner === 'catalog') {
+      Object.assign(plan.requests[0], {
+        installationId: 'fixture-installation',
+        providerCode: 'fixture',
+        pluginId: 'fixture.blocks',
+        pluginVersion: '1.0.0',
+        contributionCode: 'probe'
+      });
+    }
     const fetchSource = vi.fn(async () => ({
       block_id: 'block-1',
       page_id: 'page-1',
@@ -188,17 +229,23 @@ describe('useFrontstagePageCanvasNativePreparations', () => {
         resolveModuleMap: vi.fn(async () => ({})),
         resolveModuleAssets: vi.fn(async () => [])
       });
+    const hostFactory = factory('host-policy');
+    const policy = (moduleSource: string) => ({
+      moduleRegistryFactory: policyOwner === 'host' ? factory(moduleSource) : hostFactory,
+      catalogEntries: policyOwner === 'catalog' ? fetchedCatalog(moduleSource) : undefined
+    });
     const { result, rerender } = renderHook(
-      ({ registryFactory }) =>
+      ({ moduleRegistryFactory, catalogEntries }) =>
         useFrontstagePageCanvasNativePreparations({
           actorId: 'actor-1',
           actorWorkspaceId: 'workspace-1',
           readPlan: plan,
           fetchSource,
           artifactCache,
-          moduleRegistryFactory: registryFactory
+          moduleRegistryFactory,
+          catalogEntries
         }),
-      { initialProps: { registryFactory: factory('first-policy') } }
+      { initialProps: policy('@fixture/first-policy') }
     );
     await waitFor(() =>
       expect(
@@ -206,7 +253,10 @@ describe('useFrontstagePageCanvasNativePreparations', () => {
       ).toMatchObject({ status: 'ready' })
     );
     const originalScheduler = result.current.preparations;
-    rerender({ registryFactory: factory('second-policy') });
+    expect(nativeRuntime.evaluate.mock.calls.at(-1)?.[1]).toMatchObject({
+      definitions: expect.arrayContaining([expect.objectContaining({ module_source: '@fixture/first-policy' })])
+    });
+    rerender(policy('@fixture/second-policy'));
     expect(result.current.preparations).toBe(originalScheduler);
     await waitFor(() => expect(artifactCache.get).toHaveBeenCalledTimes(2));
     await waitFor(() =>
@@ -218,6 +268,9 @@ describe('useFrontstagePageCanvasNativePreparations', () => {
       artifactCache.get.mock.calls[1][0].module_policy_sha256
     );
     expect(nativeRuntime.evaluate).toHaveBeenCalledTimes(2);
+    expect(nativeRuntime.evaluate.mock.calls.at(-1)?.[1]).toMatchObject({
+      definitions: expect.arrayContaining([expect.objectContaining({ module_source: '@fixture/second-policy' })])
+    });
   });
 
   test('actor and workspace switches discard scheduler, source copies and evaluated factories', async () => {
@@ -326,6 +379,64 @@ describe('useFrontstagePageCanvasNativePreparations', () => {
       ])
     );
   });
+});
+
+test('document visibility gates new scheduler work without a React owner change', async () => {
+  const plan = readPlan();
+  const artifact = createArtifact();
+  const fetchSource = vi.fn(async () => ({
+    block_id: 'block-1',
+    page_id: 'page-1',
+    source_code: SOURCE,
+    source_sha256: null
+  }));
+  const artifactCache = {
+    get: vi.fn(async () => ({ status: 'hit' as const, artifact })),
+    put: vi.fn(async () => ({ status: 'stored' as const, byteSize: 1 }))
+  };
+  const moduleRegistryFactory = (): NativeReactModuleRegistry => ({
+    definitions: [],
+    load: vi.fn(async () => ({})),
+    resolveModuleMap: vi.fn(async () => ({})),
+    resolveModuleAssets: vi.fn(async () => [])
+  });
+  const visibility = vi
+    .spyOn(document, 'visibilityState', 'get')
+    .mockReturnValue('visible');
+  const changeVisibility = (value: DocumentVisibilityState) => {
+    visibility.mockReturnValue(value);
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+  };
+  try {
+    const initialProps: { readPlan: FrontstagePageCanvasBlockCodeReadPlan | null } = { readPlan: null };
+    const { result, rerender, unmount } = renderHook(
+      ({ readPlan }) =>
+        useFrontstagePageCanvasNativePreparations({
+          actorId: 'actor-1',
+          actorWorkspaceId: 'workspace-1',
+          readPlan,
+          fetchSource,
+          artifactCache,
+          moduleRegistryFactory
+        }),
+      { initialProps }
+    );
+    const scheduler = result.current.preparations;
+    changeVisibility('hidden');
+    rerender({ readPlan: plan });
+    expect(scheduler.getBlockSnapshot('block-1')?.status).toBe('idle');
+    expect(fetchSource).not.toHaveBeenCalled();
+
+    changeVisibility('visible');
+    await waitFor(() =>
+      expect(scheduler.getBlockSnapshot('block-1')?.status).toBe('ready')
+    );
+    expect(result.current.preparations).toBe(scheduler);
+    expect(fetchSource).toHaveBeenCalledOnce();
+    unmount();
+  } finally {
+    visibility.mockRestore();
+  }
 });
 
 test('returning to a retained page validates its browser copy without recompiling or changing instance identity', async () => {

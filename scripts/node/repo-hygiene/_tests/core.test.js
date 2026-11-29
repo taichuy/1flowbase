@@ -727,7 +727,7 @@ test("structure hard limits preserve early warnings and exact vendor ownership",
   try {
     const source = (count) => "export const value = 1;\n".repeat(count);
     writeFile(repoRoot, "web/app/src/early.ts", source(1200));
-    writeFile(repoRoot, "web/app/src/boundary.ts", source(1500));
+    writeFile(repoRoot, "web/app/src/boundary.ts", source(1500).trimEnd().replaceAll("\n", "\r\n"));
     writeFile(repoRoot, "web/app/src/too_large.ts", source(1501));
     writeFile(repoRoot, "api/vendor/upstream/source.rs", "// TODO: upstream\n" + "// upstream\n".repeat(1501));
     writeFile(repoRoot, "api/crates/vendor_named/src/source.rs", "// first party\n".repeat(1501));

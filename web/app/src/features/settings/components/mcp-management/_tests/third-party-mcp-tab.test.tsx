@@ -1,7 +1,9 @@
 import { useMcpTablePagination } from '../mcp-management-state';
 import '../../../../../test/fixtures/rc-util-unique-ids';
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -38,6 +40,11 @@ const upstreamApi = vi.hoisted(() => ({
 }));
 
 vi.mock('../../../api/mcp-management', () => upstreamApi);
+vi.mock('@1flowbase/api-client/auth', async (original) => ({
+  ...(await original<typeof import('@1flowbase/api-client/auth')>()),
+  // Operations not seeded for this scenario remain denied without a network call.
+  evaluateConsoleAccess: async () => ({ allowed: {}, policy_fingerprint: '' })
+}));
 
 import { AppProviders } from '../../../../../app/AppProviders';
 import { ThirdPartyMcpTab } from '../upstream/ThirdPartyMcpTab';
@@ -59,7 +66,9 @@ const connection = {
   updated_at: '2026-07-14T08:00:00Z'
 };
 
-function renderTab(onImported = vi.fn()) {
+function renderTab(permissions: readonly string[] = []) {
+  seedAccessFixture(['mcp.upstream_connections.view', ...permissions]);
+  const onImported = vi.fn();
   function Tab() {
     return <ThirdPartyMcpTab {...useMcpTablePagination()} onImported={onImported} />;
   }
@@ -73,14 +82,15 @@ function renderTab(onImported = vi.fn()) {
 
 describe('ThirdPartyMcpTab', () => {
   beforeEach(() => {
-    useAuthStore.setState({
+    useAuthStore.getState().setAuthenticated({
       csrfToken: 'csrf-123',
       actor: {
-        id: 'root-1',
-        account: 'root',
-        effective_display_role: 'root',
+        id: 'member-1',
+        account: 'member',
+        effective_display_role: 'member',
         current_workspace_id: 'workspace-1'
-      }
+      },
+      me: null
     });
     vi.clearAllMocks();
     upstreamApi.fetchSettingsMcpUpstreamConnections.mockResolvedValue([
@@ -165,9 +175,10 @@ describe('ThirdPartyMcpTab', () => {
     ).toBeInTheDocument();
   });
 
-  test('AC-1993-004 uses the shared loading state for the initial connection request', () => {
+  test('AC-1993-004 uses the shared loading state for the initial connection request', async () => {
+    let complete!: (connections: (typeof connection)[]) => void;
     upstreamApi.fetchSettingsMcpUpstreamConnections.mockImplementation(
-      () => new Promise(() => undefined)
+      () => new Promise((resolve) => { complete = resolve; })
     );
 
     renderTab();
@@ -177,10 +188,12 @@ describe('ThirdPartyMcpTab', () => {
         name: 'thinking'
       })
     ).toBeVisible();
+    await act(async () => complete([connection]));
+    expect(await screen.findByText(connection.name)).toBeVisible();
   });
 
   test('AC-004 keeps the connection list as the tab view and creates in a modal', async () => {
-    renderTab();
+    renderTab(['mcp.upstream_connections.create']);
 
     expect(await screen.findByText('Acme MCP')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '新增连接' }));
@@ -246,9 +259,12 @@ describe('ThirdPartyMcpTab', () => {
   });
 
   test('AC-004 tests a connection in a modal with backend result fields', async () => {
-    renderTab();
+    renderTab(['test_connection']);
     expect(await screen.findByText('Acme MCP')).toBeInTheDocument();
 
+    expect(
+      screen.getByRole('button', { name: '发现 Tool Acme MCP' })
+    ).toBeDisabled();
     fireEvent.click(screen.getByRole('button', { name: '测试连接 Acme MCP' }));
 
     const dialog = await screen.findByRole('dialog', { name: '连接测试' });
@@ -263,7 +279,7 @@ describe('ThirdPartyMcpTab', () => {
   });
 
   test('tests the current form without saving and keeps cancel-test-save footer order', async () => {
-    renderTab();
+    renderTab(['mcp.upstream_connections.create', 'test_draft_connection']);
     expect(await screen.findByText('Acme MCP')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '新增连接' }));
 
@@ -317,7 +333,7 @@ describe('ThirdPartyMcpTab', () => {
         credentials_status: 'configured'
       }
     ]);
-    renderTab();
+    renderTab(['mcp.upstream_connections.update', 'test_draft_connection']);
     expect(await screen.findByText('Acme MCP')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '编辑连接 Acme MCP' }));
 
@@ -353,7 +369,10 @@ describe('ThirdPartyMcpTab', () => {
   });
 
   test('AC-007 AC-008 AC-015 discovers, searches, previews differences, and imports a selection', async () => {
-    const { onImported } = renderTab();
+    const { onImported } = renderTab([
+      'mcp.upstream_connections.discover',
+      'mcp.upstream_tools.import'
+    ]);
     expect(await screen.findByText('Acme MCP')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '发现 Tool Acme MCP' }));

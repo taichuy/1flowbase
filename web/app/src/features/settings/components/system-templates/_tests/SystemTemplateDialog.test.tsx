@@ -89,6 +89,11 @@ function upload(container: HTMLElement, contents = JSON.stringify(body)) {
     target: { files: [file] }
   });
 }
+const templateImportGrants = [
+  'system_templates.preview',
+  'system_templates.install'
+];
+
 describe('portable template flow', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -96,11 +101,7 @@ describe('portable template flow', () => {
   beforeEach(async () => {
     Object.values(api).forEach((mock) => mock.mockReset());
     await appI18n.changeLanguage('en_US');
-    useAuthStore.setState({
-      csrfToken: 'csrf-token',
-      actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
-      me: null
-    });
+    setOperations([]);
     api.downloadSystemTemplate.mockResolvedValue(body);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
@@ -126,6 +127,7 @@ describe('portable template flow', () => {
     });
   });
   test('clears a failed file read when a new template is selected in the same dialog', async () => {
+    setOperations([...templateImportGrants, 'system_templates.download']);
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
     });
@@ -166,6 +168,7 @@ describe('portable template flow', () => {
   });
 
   test('cancels a pending read when switching to a preloaded template', async () => {
+    setOperations([...templateImportGrants, 'system_templates.download']);
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
     });
@@ -203,6 +206,7 @@ describe('portable template flow', () => {
   });
 
   test('export starts with no selected objects', async () => {
+    setOperations(['system_templates.export']);
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Export template' }));
     expect(
@@ -211,6 +215,7 @@ describe('portable template flow', () => {
     expect(api.exportSystemTemplateArchive).not.toHaveBeenCalled();
   });
   test('MCP instance alone can be selected for export', async () => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
@@ -228,6 +233,7 @@ describe('portable template flow', () => {
     expect(screen.getByRole('button', { name: 'Download ZIP' })).toBeEnabled();
   });
   test('exports explicitly selected translation keys without selecting other objects', async () => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
@@ -264,6 +270,7 @@ describe('portable template flow', () => {
     );
   });
   test('preview explains preserved resources and install reports skipped resources without blocking eligible changes', async () => {
+    setOperations(templateImportGrants);
     const skipped = [
       {
         kind: 'page',
@@ -358,6 +365,7 @@ describe('portable template flow', () => {
     expect(api.installSystemTemplate).toHaveBeenCalledWith(body, 'csrf-token');
   });
   test('imports a v2 JSON package without dropping translations or changing the version', async () => {
+    setOperations(templateImportGrants);
     const translatedBody = {
       ...body,
       schema_version: '1flowbase.portable-template/v2',
@@ -395,6 +403,7 @@ describe('portable template flow', () => {
     );
   });
   test('server rejection prevents installation and replacing the file clears stale preview', async () => {
+    setOperations(templateImportGrants);
     api.previewSystemTemplate.mockResolvedValue({
       valid: false,
       counts: {
@@ -426,6 +435,7 @@ describe('portable template flow', () => {
     expect(api.installSystemTemplate).not.toHaveBeenCalled();
   });
   test('installs the complete previewed package and preserves honest partial outcome', async () => {
+    setOperations(templateImportGrants);
     api.installSystemTemplate.mockResolvedValue({
       complete: false,
       updated: [],
@@ -462,6 +472,7 @@ describe('portable template flow', () => {
     expect(screen.queryByText('target-model')).not.toBeInTheDocument();
   });
   test('downloads the ZIP bytes and filename returned by archive export', async () => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
@@ -520,6 +531,7 @@ describe('portable template flow', () => {
     expect(anchor.href).toBe('blob:template-archive');
   });
   test('previews and installs a ZIP using the same opaque archive bytes', async () => {
+    setOperations(templateImportGrants);
     api.installSystemTemplate.mockResolvedValue({
       complete: true,
       created: [],
@@ -555,6 +567,7 @@ describe('portable template flow', () => {
     );
   });
   test('archive validation failure never enables installation', async () => {
+    setOperations(templateImportGrants);
     api.previewSystemTemplate.mockRejectedValue(
       new Error('archive digest mismatch')
     );
@@ -599,8 +612,9 @@ describe('portable template flow', () => {
 
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-token',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });

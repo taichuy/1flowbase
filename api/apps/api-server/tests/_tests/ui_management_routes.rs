@@ -2,6 +2,7 @@ use super::*;
 
 const ROLE: &str = "ui_menu_limited";
 const GROUP: &str = "system.ui-management";
+const DESIGN_PERMISSION: &str = "frontstage.page.design";
 
 #[tokio::test]
 async fn readonly_console_grants_keep_system_reads_separate_from_writes() {
@@ -111,7 +112,7 @@ async fn readonly_console_grants_keep_system_reads_separate_from_writes() {
         let (status, payload) = json_request(app, method, &path, &cookie, &user_csrf, body).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {payload}");
     }
-    assert!(!design_permission(app, &cookie).await);
+    assert_console_access(app, &cookie, &user_csrf, &[(DESIGN_PERMISSION, false)]).await;
 }
 
 async fn ui_policy(
@@ -128,13 +129,25 @@ async fn ui_policy(
     assert_eq!(status, StatusCode::NO_CONTENT, "{payload}");
 }
 
-async fn design_permission(app: &Router, cookie: &str) -> bool {
-    let (status, payload) = get(app, "/api/console/me", cookie).await;
+async fn assert_console_access(app: &Router, cookie: &str, csrf: &str, expected: &[(&str, bool)]) {
+    let codes = expected.iter().map(|&(code, _)| code).collect::<Vec<_>>();
+    let (status, payload) = json_request(
+        app,
+        "POST",
+        "/api/console/access/evaluate",
+        cookie,
+        csrf,
+        json!({ "codes": codes }),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK, "{payload}");
-    payload["data"]["permissions"]
-        .as_array()
-        .unwrap()
-        .contains(&json!("frontstage.page.design"))
+    for &(code, allowed) in expected {
+        assert_eq!(
+            payload["data"]["allowed"][code].as_bool(),
+            Some(allowed),
+            "{code}: {payload}"
+        );
+    }
 }
 
 #[tokio::test]
@@ -183,19 +196,23 @@ async fn ui_management_controls_menu_operations_and_design_visibility() {
         .0,
         StatusCode::NO_CONTENT
     );
-    assert!(!design_permission(app, &cookie).await);
+    assert_console_access(app, &cookie, &csrf, &[(DESIGN_PERMISSION, false)]).await;
     ui_policy(
         app, &root, &root_csrf, true, "custom",
         json!([{ "kind": "simple", "operation_id": "ui_management.components.list", "enabled": true }]),
     ).await;
-    assert!(
-        !design_permission(app, &cookie).await,
-        "viewing components must not enable page design"
-    );
-    let (_, me) = get(app, "/api/console/me", &cookie).await;
-    let permissions = me["data"]["permissions"].as_array().unwrap();
-    assert!(permissions.contains(&json!("ui_management.components.list")));
-    assert!(!permissions.contains(&json!("ui_management.components.create")));
+    // Viewing components must not enable page design or component creation.
+    assert_console_access(
+        app,
+        &cookie,
+        &csrf,
+        &[
+            (DESIGN_PERMISSION, false),
+            ("ui_management.components.list", true),
+            ("ui_management.components.create", false),
+        ],
+    )
+    .await;
     let groups_path = "/api/console/frontstage/pages/groups";
     let pages_path = "/api/console/frontstage/pages";
     assert_eq!(
@@ -233,7 +250,7 @@ async fn ui_management_controls_menu_operations_and_design_visibility() {
         .0,
         StatusCode::NO_CONTENT
     );
-    assert!(design_permission(app, &cookie).await);
+    assert_console_access(app, &cookie, &csrf, &[(DESIGN_PERMISSION, true)]).await;
     assert_eq!(
         json_request(
             app,
@@ -292,7 +309,7 @@ async fn ui_management_controls_menu_operations_and_design_visibility() {
     }
 
     ui_policy(app, &root, &root_csrf, false, "custom", operations).await;
-    assert!(!design_permission(app, &cookie).await);
+    assert_console_access(app, &cookie, &csrf, &[(DESIGN_PERMISSION, false)]).await;
     assert_eq!(
         json_request(
             app,
@@ -327,7 +344,7 @@ async fn ui_management_controls_menu_operations_and_design_visibility() {
     );
 
     ui_policy(app, &root, &root_csrf, true, "full", json!([])).await;
-    assert!(design_permission(app, &cookie).await);
+    assert_console_access(app, &cookie, &csrf, &[(DESIGN_PERMISSION, true)]).await;
     let (status, payload) = json_request(
         app,
         "POST",

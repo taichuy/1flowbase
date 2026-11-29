@@ -38,7 +38,7 @@ import {
   fetchSettingsModelProviderRequestLogs,
   settingsModelProviderRequestLogsQueryKey
 } from '../../api/model-providers';
-import { formatUsdAmount } from '../billing/pricing-rate-display';
+import { formatUsdAmount } from '../../lib/pricing-format';
 
 const PAGE_SIZE = 20;
 

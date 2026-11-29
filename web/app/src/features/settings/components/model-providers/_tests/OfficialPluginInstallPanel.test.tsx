@@ -1,4 +1,5 @@
 import { useAuthStore } from '../../../../../state/auth-store';
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -75,7 +76,17 @@ function renderPanel(
 }
 
 beforeEach(() => {
-  useAuthStore.setState({ actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' }, me: null });
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'test-csrf',
+    actor: {
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
+      current_workspace_id: 'workspace'
+    },
+    me: null
+  });
+  seedAccessFixture(['model_provider_plugins.install.official']);
 });
 
 describe('OfficialPluginInstallPanel', () => {
@@ -178,6 +189,20 @@ describe('OfficialPluginInstallPanel', () => {
         undefined
       )
     );
+    expect(onUpgradeLatest).not.toHaveBeenCalled();
+  });
+
+  test('installed family upgrade access does not authorize official reinstall', () => {
+    seedAccessFixture(['model_provider_plugins.families.upgrade']);
+    const { onInstall, onUpgradeLatest } = renderPanel({
+      ...baseEntry,
+      install_status: 'uninstalled'
+    });
+    const reinstall = screen.getByRole('button', { name: '重新安装' });
+    expect(reinstall).toBeDisabled();
+    fireEvent.click(reinstall);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(onInstall).not.toHaveBeenCalled();
     expect(onUpgradeLatest).not.toHaveBeenCalled();
   });
 });

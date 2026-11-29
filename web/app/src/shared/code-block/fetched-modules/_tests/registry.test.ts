@@ -96,6 +96,48 @@ describe('settings page fetched native modules', () => {
     loader.dispose();
   });
 
+  test('the executable Blob contains browser bytes even when CSS appears first', async () => {
+    const [browser, style] = module.assets;
+    const fetchAsset = vi.fn(async (asset: (typeof module.assets)[number]) =>
+      bytes(asset.role === 'browser_module' ? js : css)
+    );
+    const createObjectURL = vi.fn((_blob: Blob) => 'blob:verified');
+    const loader = make({
+      modules: [
+        {
+          ...module,
+          assets: [
+            style!,
+            { ...browser!, path: 'ui/manifest.txt', role: 'support' },
+            browser!
+          ]
+        }
+      ],
+      createObjectURL,
+      fetchAsset
+    });
+    try {
+      await loader.registry.load(module.source);
+      expect(fetchAsset.mock.calls.map(([asset]) => asset.path)).toEqual([
+        style!.path,
+        browser!.path
+      ]);
+      expect(createObjectURL).toHaveBeenCalledOnce();
+      const blob = createObjectURL.mock.calls[0]![0];
+      expect(blob.type).toBe('text/javascript');
+      const contents = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(blob);
+      });
+      expect(contents).toBe(js);
+      expect(loader.importModule).toHaveBeenCalledWith('blob:verified');
+    } finally {
+      loader.dispose();
+    }
+  });
+
   test.each(['browser_module', 'shadow_style'])(
     'tampered %s prevents any module evaluation',
     async (role) => {

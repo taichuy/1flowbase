@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { BlockSourceEditor } from '../BlockSourceEditor';
@@ -109,7 +109,7 @@ test('registers Monaco declarations that arrive after the editor mounts', async 
   );
 });
 
-test('AC-001 attributes source changes to the current Monaco document path', () => {
+test('AC-001 attributes source changes to the current Monaco document path', async () => {
   const onChange = vi.fn();
   const model = {
     uri: {
@@ -141,7 +141,7 @@ test('AC-001 attributes source changes to the current Monaco document path', () 
       onChange={onChange}
     />
   );
-  act(() => {
+  await act(async () => {
     editorHarness.props?.onMount?.(editor, monaco);
     editorHarness.props?.onChange?.('');
   });
@@ -176,7 +176,8 @@ test('projects source diagnostics into Monaco markers and clears them', async ()
     path: 'file:///block.tsx',
     readOnly: false,
     value: "import value from 'dayjs';",
-    onChange: vi.fn()
+    onChange: vi.fn(),
+    onMount: vi.fn()
   };
   const view = render(
     <BlockSourceEditor
@@ -216,6 +217,8 @@ test('projects source diagnostics into Monaco markers and clears them', async ()
       []
     )
   );
+  expect(props.onMount).toHaveBeenCalledTimes(1);
+  expect(props.onChange).not.toHaveBeenCalled();
 });
 
 test('accepts input before TypeScript support, then hydrates new-import completion', async () => {
@@ -250,7 +253,7 @@ test('accepts input before TypeScript support, then hydrates new-import completi
     editorHarness.props?.onChange?.('changed');
   });
   expect(onChange).toHaveBeenCalledWith('changed', 'file:///source.tsx');
-  expect(view.getByRole('group', { name: 'source' })).toHaveAttribute('aria-busy', 'false');
+  expect(screen.getByRole('group', { name: 'source' })).toHaveAttribute('aria-busy', 'false');
   expect(addExtraLib).not.toHaveBeenCalled();
   await waitFor(() => expect(support).toHaveBeenCalled());
   await act(async () => finishSupport());
@@ -265,4 +268,42 @@ test('accepts input before TypeScript support, then hydrates new-import completi
   view.unmount();
   expect(dispose).toHaveBeenCalledTimes(2);
   support.mockRestore();
+});
+
+test('retries failed language support without remounting and ignores obsolete source loads', async () => {
+  const stale = { source: 'old', filePath: 'file:///old.d.ts', content: 'old' };
+  const fresh = { source: 'new', filePath: 'file:///new.d.ts', content: 'new' };
+  let finishOld!: (files: typeof stale[]) => void;
+  const oldFiles = new Promise<typeof stale[]>((resolve) => { finishOld = resolve; });
+  const loader = {
+    loadForSource: vi.fn((source: string) => source === 'old' ? oldFiles : Promise.resolve([fresh])),
+    loadAll: vi.fn()
+  };
+  const addExtraLib = vi.fn(() => ({ dispose: vi.fn() }));
+  const monaco = { languages: {
+    registerCompletionItemProvider: vi.fn(() => ({ dispose: vi.fn() })),
+    typescript: {
+      JsxEmit: { Preserve: 'preserve' }, ModuleResolutionKind: { NodeJs: 'node-js' },
+      ScriptTarget: { ES2022: 'es2022' }, typescriptDefaults: { addExtraLib, setCompilerOptions: vi.fn() }
+    }
+  } };
+  const support = vi.spyOn(typeSupport, 'loadMonacoTypeScript').mockRejectedValueOnce(new Error('offline'));
+  try {
+    const props = { ariaLabel: 'source', path: 'file:///source.tsx', onChange: vi.fn(), onMount: vi.fn(), declarationLoader: loader };
+    const view = render(<BlockSourceEditor {...props} value="old" />);
+    expect(loader.loadForSource).toHaveBeenCalledWith('old');
+    expect(screen.getByRole('group')).toHaveAttribute('aria-busy', 'true');
+    act(() => editorHarness.props?.onMount?.({ getModel: () => null }, monaco));
+    fireEvent.click(await screen.findByRole('button'));
+    await waitFor(() => expect(monaco.languages.registerCompletionItemProvider).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(support).toHaveBeenCalledTimes(2);
+    expect(props.onMount).toHaveBeenCalledTimes(1);
+    view.rerender(<BlockSourceEditor {...props} value="new" />);
+    await waitFor(() => expect(addExtraLib).toHaveBeenCalledWith(fresh.content, fresh.filePath));
+    await act(async () => { finishOld([stale]); });
+    expect(addExtraLib).toHaveBeenCalledTimes(1);
+  } finally {
+    support.mockRestore();
+  }
 });

@@ -1,6 +1,7 @@
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { ApiClientError } from '@1flowbase/api-client';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -42,6 +43,10 @@ vi.mock('../../../api/i18n-catalog', () => catalogApi);
 import { AppProviders } from '../../../../../app/AppProviders';
 import { resetAuthStore, useAuthStore } from '../../../../../state/auth-store';
 import { I18nCatalogPage } from '../I18nCatalogPage';
+import {
+  I18nCatalogActivationFlow,
+  type I18nCatalogActivationSource
+} from '../../../components/i18n-catalog/I18nCatalogActivationFlow';
 import {
   createSettingsI18nCatalogTestServer,
   settingsI18nCatalogTestLocales
@@ -260,6 +265,39 @@ describe('I18nCatalogPage batch fixtures', () => {
         'csrf-123'
       )
     );
+  });
+
+  test('discards an older catalog review after the owner closes and reopens activation', async () => {
+    const oldStatus = {
+      status: 'update_available',
+      active_catalog_version: '1.9.0',
+      latest_catalog_version: '1.9.1'
+    };
+    let resolveOld!: (status: typeof oldStatus) => void;
+    catalogApi.fetchSettingsI18nCatalogUpdateStatus.mockImplementationOnce(
+      () => new Promise((resolve) => { resolveOld = resolve; })
+    );
+    const onClose = vi.fn();
+    const onActivated = vi.fn(async () => {});
+    const flow = (source: I18nCatalogActivationSource | null) => (
+      <AppProviders>
+        <I18nCatalogActivationFlow source={source} csrfToken="csrf-123" onClose={onClose} onActivated={onActivated} />
+      </AppProviders>
+    );
+    const view = render(flow({ kind: 'official' }));
+    await waitFor(() => expect(catalogApi.fetchSettingsI18nCatalogUpdateStatus).toHaveBeenCalledOnce());
+    const first = (await screen.findByText('激活多语言目录')).closest<HTMLElement>('.ant-modal')!;
+    expect(within(first).getByRole('button', { name: /激\s*活/ })).toBeDisabled();
+    view.rerender(flow(null));
+    view.rerender(flow({ kind: 'official' }));
+    const latest = (await screen.findByText('激活多语言目录')).closest<HTMLElement>('.ant-modal')!;
+    await waitFor(() => expect(within(latest).getByText('2.0.1')).toBeVisible());
+    await act(async () => { resolveOld(oldStatus); });
+    expect(within(latest).queryByText('1.9.1')).not.toBeInTheDocument();
+    expect(within(latest).getByText('2.0.1')).toBeVisible();
+    fireEvent.click(within(latest).getByRole('button', { name: /激\s*活/ }));
+    await waitFor(() => expect(catalogApi.activateSettingsI18nCatalogUpdate)
+      .toHaveBeenCalledExactlyOnceWith({ expected_revision: 8 }, 'csrf-123'));
   });
 
   test('AC-008 opens all source layers and saves with the selected entry revision', async () => {

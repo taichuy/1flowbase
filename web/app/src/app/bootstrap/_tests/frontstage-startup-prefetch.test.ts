@@ -307,6 +307,55 @@ describe('frontstage startup prefetch', () => {
     stop();
   });
 
+  test.each(['page tree', 'page tabs'] as const)(
+    'does not launch downstream requests after cancellation during %s',
+    async (stage) => {
+      authenticateWithMe();
+      const request =
+        stage === 'page tree'
+          ? apiMocks.fetchFrontstagePageTree
+          : apiMocks.fetchFrontstagePageTabs;
+      const defaultResponse = request.getMockImplementation()!;
+      let resolvePending!: () => void;
+      const pending = new Promise<void>((resolve) => {
+        resolvePending = resolve;
+      });
+      request.mockImplementationOnce(async () => {
+        await pending;
+        return defaultResponse();
+      });
+
+      let cancelled = false;
+      const preloadShellAndRoute = vi.fn(async (): Promise<void> => undefined);
+      const mount = prepareAuthenticatedStartupMount(
+        createApplicationQueryClient(),
+        () => cancelled,
+        {
+          getPathname: () => '/route/pages/page-reports',
+          concurrencyProfile: resolveRuntimeConcurrencyProfile({ isDev: true }),
+          controlTimeoutMs: 2_000,
+          preloadShellAndRoute,
+          preloadWorkspaceRoute: async () => ({}),
+          useBootstrapEndpoint: false
+        }
+      );
+      try {
+        await waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+      } finally {
+        cancelled = true;
+        resolvePending();
+        await mount;
+      }
+
+      expect(apiMocks.fetchFrontstagePageTabs).toHaveBeenCalledTimes(
+        stage === 'page tree' ? 0 : 1
+      );
+      expect(apiMocks.fetchFrontstagePageContent).not.toHaveBeenCalled();
+      expect(apiMocks.fetchFrontstageBlockRoots).not.toHaveBeenCalled();
+      expect(preloadShellAndRoute).not.toHaveBeenCalled();
+    }
+  );
+
   test.each([
     ['nested', 'nested'],
     ['elsewhere', 'landing'],

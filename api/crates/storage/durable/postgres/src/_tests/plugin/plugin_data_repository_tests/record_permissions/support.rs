@@ -1,5 +1,7 @@
 use super::*;
 
+pub(super) const DEPARTMENT_ROLE_CODE: &str = "department";
+
 pub(super) struct Fixture {
     pub store: PgControlPlaneStore,
     pub pool: PgPool,
@@ -49,22 +51,15 @@ pub(super) async fn fixture() -> Fixture {
     let foreign_role = Uuid::now_v7();
     for (id, scope, code) in [
         (role, workspace, "operator"),
-        (department_role, workspace, "department"),
+        (department_role, workspace, DEPARTMENT_ROLE_CODE),
         (foreign_role, other_workspace, "operator"),
     ] {
         sqlx::query("insert into roles(id,scope_id,scope_kind,workspace_id,code,name) values($1,$2,'workspace',$2,$3,$3)")
             .bind(id).bind(scope).bind(code).execute(&pool).await.unwrap();
     }
-    for id in [role, department_role, foreign_role] {
-        // Binding scope belongs to its role, including the role in other_workspace.
-        let bound = sqlx::query("insert into user_role_bindings(id,user_id,role_id,scope_id) select $1,$2,id,scope_id from roles where id=$3")
-            .bind(Uuid::now_v7())
-            .bind(user)
-            .bind(id)
-            .execute(&pool)
-            .await
-            .unwrap();
-        assert_eq!(bound.rows_affected(), 1, "fixture role must exist");
+    // The department role starts unbound, so tests can exercise each binding source alone.
+    for id in [role, foreign_role] {
+        bind_direct_role(&pool, user, id).await;
     }
     let operations = vec![
         ManagedSchemaOperation::EnsureOwnedCollection {
@@ -119,6 +114,28 @@ pub(super) async fn fixture() -> Fixture {
         foreign_role,
         binding: data_binding,
     }
+}
+
+pub(super) async fn bind_direct_role(pool: &PgPool, user: Uuid, role: Uuid) {
+    // Binding scope belongs to its role, including the role in other_workspace.
+    let bound = sqlx::query("insert into user_role_bindings(id,user_id,role_id,scope_id) select $1,$2,id,scope_id from roles where id=$3")
+        .bind(Uuid::now_v7())
+        .bind(user)
+        .bind(role)
+        .execute(pool)
+        .await
+        .unwrap();
+    assert_eq!(bound.rows_affected(), 1, "fixture role must exist");
+}
+
+pub(super) fn department_role_binding(f: &Fixture) -> PluginDataBinding {
+    let mut binding = f.binding.clone();
+    binding
+        .record_permissions
+        .as_mut()
+        .unwrap()
+        .active_role_code = DEPARTMENT_ROLE_CODE.into();
+    binding
 }
 
 pub(super) fn key(f: &Fixture, id: &str) -> RecordPermissionKey {

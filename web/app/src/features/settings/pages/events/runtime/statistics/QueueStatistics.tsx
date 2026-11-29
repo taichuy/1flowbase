@@ -1,3 +1,4 @@
+import { appendChartSample } from './chart-samples';
 import type { EventRuntimeQueueSnapshot } from '@1flowbase/api-client';
 import { EChart, type EChartOption } from '@1flowbase/charts';
 import InfoCircleOutlined from '@ant-design/icons/es/icons/InfoCircleOutlined';
@@ -5,7 +6,6 @@ import { theme, Tooltip } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useRuntimeLabels } from '../runtime-labels';
 import {
-  appendQueueSample,
   queueStatistics,
   type QueueSample
 } from './queue-statistics';
@@ -29,7 +29,7 @@ export function QueueStatistics({
   ]);
   useEffect(() => {
     setSamples((previous) =>
-      appendQueueSample(previous, {
+      appendChartSample(previous, {
         captured_at: capturedAt,
         buffered: stats.buffered
       })

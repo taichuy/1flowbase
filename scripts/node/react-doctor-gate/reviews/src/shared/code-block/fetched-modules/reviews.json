@@ -8,38 +8,29 @@
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:111（react-doctor/js-index-maps）：assets.findIndex 在该模块 lazy load 中只执行一次，定位 Promise.all bytes 与唯一 browser_module 的对应下标。不存在对每个 asset 重新扫描 assets 的嵌套循环；此前已验证 exactly one browser asset，索引保持字节/role 对齐。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "Each lazy load performs one linear search after ordered Promise.all, not one search per asset. Exactly one browser role is validated during registration. The reordered CSS/support/JS fixture inspects the actual Blob bytes and proves the index tracks the chosen executable, not the array head.",
+      "evidence": [{"file":"web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts","sha256":"be05bc19b4ec2d75e13058400d3480aa75ee94c882c937261417114acf4a9fb7"}]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-set-map-lookups",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:82（react-doctor/js-set-map-lookups）：asset.path.includes 检查的是单个路径字符串里的反斜线，不是数组 membership；role 检查的是固定3个合法枚举值，O(3) 上界不随资产数量增长。为每次验证创建 Set 不能消除字符串检查，也不是渐进性能改善。 web/app/src/shared/code-block/fetched-modules/registry.ts:88（react-doctor/js-set-map-lookups）：asset.path.includes 检查的是单个路径字符串里的反斜线，不是数组 membership；role 检查的是固定3个合法枚举值，O(3) 上界不随资产数量增长。为每次验证创建 Set 不能消除字符串检查，也不是渐进性能改善。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "The first includes scans characters of an asset path for a backslash; it is not a collection membership search. The second includes checks a fixed three-role domain; it is already constant in the number of registered assets. The registry tests preserve the accepted roles and reject malformed/escaping declarations.",
+      "evidence": [{"file":"web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts","sha256":"be05bc19b4ec2d75e13058400d3480aa75ee94c882c937261417114acf4a9fb7"}]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/no-dynamic-import-path",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:15（react-doctor/no-dynamic-import-path）：默认 importModule(url) 明确使用 @vite-ignore，在完整 fetch+sha256 验证后导入运行时创建的 Blob URL，并在 finally revoke；模块字节由后端资产动态提供，不属于构建期可枚举 chunk。改 literal import 会破坏 fetched 插件装载 contract。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "The executable Blob is made from runtime assets only after all requested byte hashes are verified. The dynamic import consumes that runtime URL and revokes it; a build-time string cannot name the asset. The registry tests execute verified ESM and refuse import when JS or CSS bytes are tampered.",
+      "evidence": [{"file":"web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts","sha256":"be05bc19b4ec2d75e13058400d3480aa75ee94c882c937261417114acf4a9fb7"}]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "The new dependencyAssets.filter(role===shadow_style).map(...) selects host CSS assets before UTF-8 decoding them into the stylesheet receipt. Decoding executable/non-style assets would be incorrect; both stages are pure linear passes over the already-resolved dependency asset list, with no repeated fetch/import or nested per-asset search. Host factory loading remains manifest-scoped: integrity is checked before import/factory, only declared frozen host exports are injected, and Blob URLs revoke in finally. Registry tests cover tampered JS/CSS rejection, dependency-owner/export subset isolation and disposal during fetch. Reassessed 2026-11-03; this accepts the projection shape, not arbitrary factory capability widening. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidence": [
-        {
-          "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
-          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
-        },
-        {
-          "file": "web/app/src/features/frontstage/lib/native-modules/contributions/registry.ts",
-          "sha256": "339bed132802af563b26b6264b05c6f52d4ba0f2321b9e2ba01400f41e150bec"
-        }
-      ]
+      "reason": "Filtering shadow-style roles before decoding is a separate selection and byte conversion over the resolved dependency list. Both passes are linear with no repeated fetch. The registry suite checks factory isolation, shadow CSS, and the no-import path on tampered bytes.",
+      "evidence": [{"file":"web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts","sha256":"be05bc19b4ec2d75e13058400d3480aa75ee94c882c937261417114acf4a9fb7"},{"file":"web/app/src/features/frontstage/lib/native-modules/contributions/registry.ts","sha256":"339bed132802af563b26b6264b05c6f52d4ba0f2321b9e2ba01400f41e150bec"}]
     }
   ]
 }

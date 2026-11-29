@@ -785,19 +785,20 @@ export function McpInputMappingEditor({
   const mappedParameters = new Set(
     mapping.mappings.map((entry) => entry.interface_param)
   );
-  const addableOptions = mapping.interface_parameters
-    .map((entry, index) => ({ entry, key: `interface-parameter:${index}:${entry.name}` }))
-    .filter(
-      ({ entry }) =>
-        entry.name &&
-        !mappedParameters.has(entry.name) &&
-        (showCallParameters || entry.source?.kind !== 'mcp_call')
-    )
-    .map(({ entry, key }) => ({
-      key,
+  const addableOptions: Array<{ key: string; label: string; value: string }> = [];
+  for (const [index, entry] of mapping.interface_parameters.entries()) {
+    if (
+      !entry.name ||
+      mappedParameters.has(entry.name) ||
+      (!showCallParameters && entry.source?.kind === 'mcp_call')
+    ) continue;
+
+    addableOptions.push({
+      key: `interface-parameter:${index}:${entry.name}`,
       label: parameterOptionLabel(entry.name),
       value: entry.name
-    }));
+    });
+  }
 
   return (
     <div className="mcp-input-mapping-editor">

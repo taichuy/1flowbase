@@ -6,6 +6,7 @@ import {
   lazy,
   useCallback,
   useEffect,
+  useReducer,
   useRef,
   useState
 } from 'react';
@@ -65,6 +66,25 @@ function configureTypeScript(typeScript: Monaco['languages']['typescript']) {
   configuredDefaults.add(defaults);
 }
 
+type EditorLoadState = {
+  phase: 'unmounted' | 'mounted' | 'language-ready' | 'language-error';
+  attempt: number;
+};
+
+function reduceEditorLoad(
+  state: EditorLoadState,
+  event: 'mount' | 'language-ready' | 'language-error' | 'retry'
+): EditorLoadState {
+  switch (event) {
+    case 'mount':
+      return state.phase === 'unmounted' ? { ...state, phase: 'mounted' } : state;
+    case 'retry':
+      return { ...state, attempt: state.attempt + 1 };
+    default:
+      return state.phase === event ? state : { ...state, phase: event };
+  }
+}
+
 export function BlockSourceEditor({
   ariaLabel,
   diagnostics = EMPTY_DIAGNOSTICS,
@@ -79,9 +99,12 @@ export function BlockSourceEditor({
 }: BlockSourceEditorProps) {
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
-  const [ready, setReady] = useState(false);
-  const [languageReady, setLanguageReady] = useState(false);
-  const [languageError, setLanguageError] = useState(false);
+  const [{ phase, attempt }, dispatch] = useReducer(reduceEditorLoad, {
+    phase: 'unmounted',
+    attempt: 0
+  });
+  const ready = phase !== 'unmounted';
+  const languageReady = phase === 'language-ready';
   const registeredMarkersRef = useRef<{
     monaco: Monaco;
     model: NonNullable<ReturnType<Parameters<OnMount>[0]['getModel']>>;
@@ -91,7 +114,6 @@ export function BlockSourceEditor({
     typeof createDeclarationSession
   > | null>(null);
   const [declarationError, setDeclarationError] = useState(false);
-  const [declarationRetry, setDeclarationRetry] = useState(0);
 
   useEffect(() => {
     const monaco = monacoRef.current;
@@ -102,16 +124,15 @@ export function BlockSourceEditor({
         if (cancelled) return;
         configureTypeScript(typeScript);
         declarationSessionRef.current = createDeclarationSession(monaco);
-        setLanguageError(false);
-        setLanguageReady(true);
+        dispatch('language-ready');
       })
       .catch(() => {
-        if (!cancelled) setLanguageError(true);
+        if (!cancelled) dispatch('language-error');
       });
     return () => {
       cancelled = true;
     };
-  }, [ready, languageReady, declarationRetry]);
+  }, [ready, languageReady, attempt]);
 
   useEffect(() => {
     if (!declarationLoader) return;
@@ -130,7 +151,7 @@ export function BlockSourceEditor({
     return () => {
       cancelled = true;
     };
-  }, [declarationLoader, value, languageReady, declarationRetry]);
+  }, [declarationLoader, value, languageReady, attempt]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -190,7 +211,7 @@ export function BlockSourceEditor({
       clearTimeout(timer);
       provider.dispose();
     };
-  }, [declarationLoader, languageReady, declarationRetry]);
+  }, [declarationLoader, languageReady, attempt]);
 
   const registerDiagnostics = useCallback(
     (editor: Parameters<OnMount>[0], monaco: Monaco) => {
@@ -271,10 +292,10 @@ export function BlockSourceEditor({
       role="group"
       style={{ height }}
     >
-      {declarationError || languageError ? (
+      {declarationError || phase === 'language-error' ? (
         <Button
           size="small"
-          onClick={() => setDeclarationRetry((attempt) => attempt + 1)}
+          onClick={() => dispatch('retry')}
         >
           {i18nText('frontstage', 'auto.code_load_or_save_failed')} ·{' '}
           {i18nText('frontstage', 'auto.retry')}
@@ -289,7 +310,7 @@ export function BlockSourceEditor({
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             monacoRef.current = monaco;
-            setReady(true);
+            dispatch('mount');
             registerDiagnostics(editor, monaco);
             onMount?.(editor, monaco);
           }}

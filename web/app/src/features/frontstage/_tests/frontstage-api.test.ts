@@ -31,7 +31,7 @@ describe('frontstage page tree feature api', () => {
       'frontstage',
       'workspace-1',
       'page-tree',
-      '[null,null,null,[]]'
+      '[null,null,null,null]'
     ]);
   });
 

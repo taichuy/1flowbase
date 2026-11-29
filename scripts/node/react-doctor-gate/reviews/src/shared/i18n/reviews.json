@@ -5,7 +5,7 @@
       "file": "web/app/src/shared/i18n/application-resource-loader.ts",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "a2d7c39396945cca56807a80fb5c653916273ee5203423a9b5e5e835c62e8287",
-      "reason": "activate and activatePrimary already fan out independent bundle imports within a pass. Each pass must await those imports before checking the activation token and the now-live demanded namespaces. The loader tests exercise demand arriving mid-switch, supersession, primary-only loading and retained demand; precomputing future passes would miss new demand.",
+      "reason": "activate and activatePrimary fan out independent bundle loads within each pass, then compare the activation token and re-read live namespace demand before changing language. In application-resource-loader.test.ts the deferred page/settings switch requires a second pass for settings requested mid-flight, and the superseded switch returns false without changing the active language. The demandPrimary fixture retains feature namespaces on the next primary switch without eagerly loading fallback. The added cold /settings/applications cases exercise activatePrimary with applicationNamespacesForPath in both locales; they do not replace the sequencing counterexamples.",
       "evidenceSet": 0
     }
   ],
@@ -13,7 +13,11 @@
     [
       {
         "file": "web/app/src/shared/i18n/_tests/application-resource-loader.test.ts",
-        "sha256": "08092bebbeed69f6b633316f7552265d006c95829706f4b4728be0ae929a220d"
+        "sha256": "da5946b55d9404fa35576d6cb63f8553a4624dcfdc9adec4e4c6bf0c953ad406"
+      },
+      {
+        "file": "web/app/src/shared/i18n/application-i18n-demand.ts",
+        "sha256": "570d47659cb533ee2e5e001f69fd969aacc53b3a4a439365c3a390efbe31b130"
       }
     ]
   ]

@@ -134,8 +134,11 @@ export function useNotificationInbox(open: boolean) {
   const resetWrite = write.reset;
   useEffect(() => {
     setStored(initialState(scope));
-    setConnection({ scope, connected: false });
     resetWrite();
+  }, [authenticated, client, resetWrite, scope]);
+
+  useEffect(() => {
+    setConnection({ scope, connected: false });
     if (!authenticated || !activeBackground) return;
     return subscribeNotificationChanges(
       () =>
@@ -144,7 +147,7 @@ export function useNotificationInbox(open: boolean) {
         }),
       (connected) => setConnection({ scope, connected })
     );
-  }, [activeBackground, authenticated, client, resetWrite, scope]);
+  }, [activeBackground, authenticated, client, scope]);
   const paginate = (
     section: 'channels' | 'messages',
     direction: 'next' | 'previous'

@@ -15,8 +15,17 @@
       "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
-      "reason": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts:93（react-doctor/no-adjust-state-on-prop-change）：切换 selectedPageId/tabId 时必须增加 pageRefreshGenerationRef 并清 pending/error，防止上一页 refresh 的 finally/成功结果污染新页面。isPageRefreshPending/error 是异步操作状态，不能从 page id 即时推导；新旧操作的身份是主要合同。 web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts:94（react-doctor/no-adjust-state-on-prop-change）：切换 selectedPageId/tabId 时必须增加 pageRefreshGenerationRef 并清 pending/error，防止上一页 refresh 的 finally/成功结果污染新页面。isPageRefreshPending/error 是异步操作状态，不能从 page id 即时推导；新旧操作的身份是主要合同。 P17b reassessed 2026-11-17: FrontStagePage adds registered data-block creation, provider and overlay wiring. It still delegates refresh to this unchanged controller; post-await generation checks fence old responses, and page/tab changes invalidate generation and reset pending/error state.",
-      "evidenceSet": 0
+      "reason": "The effect invalidates old async refresh receipts when the page/tab owner changes. The focused tab-only test covers both pending and failed status reset, and a newer request remaining pending when the outgoing request rejects. The real page UI test verifies that a late page-scope error never appears in the incoming page.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/_tests/use-frontstage-page-refresh.test.tsx",
+          "sha256": "8db56eb5aa2cf97fe587caab6d65adfbfb38f390deaf3e6934633c25317c2b08"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "2107f7fbb0b34ee2eeaa9dc120c3a1e556fa3914a54b8708a879cba5d31292af"
+        }
+      ]
     }
   ]
 }

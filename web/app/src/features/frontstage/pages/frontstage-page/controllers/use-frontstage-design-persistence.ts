@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { FrontstagePageContent } from '../../../api/page-content';
 
@@ -24,24 +24,82 @@ import { dataBlockPorts } from '../../../lib/data-blocks/ports';
 import { toDisplayErrorMessage } from '../page-action-helpers';
 
 import type { Dispatch, SetStateAction } from 'react';
+import type { FrontStagePageProps } from '../page-props';
 
 /** Owns design write transactions, pending guards and saved-content/error receipts. */
 export function useFrontstageDesignPersistence({
   workspaceId,
   selectedPageId,
   tabId,
+  blockRoots,
+  assemblyTargetId,
   setSelectedBlockId
 }: {
   workspaceId: string;
   selectedPageId: string | null | undefined;
   tabId: string | undefined;
+  blockRoots: NonNullable<FrontStagePageProps['blockRoots']>;
+  assemblyTargetId: string | undefined;
   setSelectedBlockId: Dispatch<SetStateAction<string | null>>;
 }) {
-  const [savedPageContent, setSavedPageContent] =
-    useState<FrontstagePageContent | null>(null);
+  const owner = useMemo(
+    () => ({ workspaceId, selectedPageId, tabId }),
+    [selectedPageId, tabId, workspaceId]
+  );
+  const [receipt, setReceipt] = useState<{
+    owner: typeof owner;
+    blockRoots: typeof blockRoots;
+    assemblyTargetId: string | undefined;
+    content: FrontstagePageContent | null;
+    error: string | null;
+  }>(() => ({
+    owner,
+    blockRoots,
+    assemblyTargetId,
+    content: null,
+    error: null
+  }));
+  const sameOwner = receipt.owner === owner;
+  const sameRoots =
+    receipt.blockRoots === blockRoots &&
+    receipt.assemblyTargetId === assemblyTargetId;
+  if (!sameOwner || !sameRoots) {
+    // New root data supersedes the local document; only a new tab drops its error.
+    setReceipt({
+      owner,
+      blockRoots,
+      assemblyTargetId,
+      content: null,
+      error: sameOwner ? receipt.error : null
+    });
+  }
+  const savedPageContent = sameOwner && sameRoots ? receipt.content : null;
+  const blockSaveError = sameOwner ? receipt.error : null;
+  const setSavedPageContent = useCallback<
+    Dispatch<SetStateAction<FrontstagePageContent | null>>
+  >(
+    (update) => {
+      setReceipt((current) => {
+        if (current.owner !== owner) return current;
+        const content =
+          typeof update === 'function' ? update(current.content) : update;
+        return current.content === content ? current : { ...current, content };
+      });
+    },
+    [owner]
+  );
+  const setBlockSaveError = useCallback(
+    (error: string | null) => {
+      setReceipt((current) =>
+        current.owner === owner && current.error !== error
+          ? { ...current, error }
+          : current
+      );
+    },
+    [owner]
+  );
   const [isBlockSavePending, setIsBlockSavePending] = useState(false);
   const blockCreationPendingRef = useRef(false);
-  const [blockSaveError, setBlockSaveError] = useState<string | null>(null);
   const pageContentSave = useFrontstagePageContentSave({
     workspaceId,
     pageId: selectedPageId,
@@ -101,6 +159,8 @@ export function useFrontstageDesignPersistence({
       blockTreeMutations.updateDescriptors,
       pageContentSave,
       tabId,
+      setBlockSaveError,
+      setSavedPageContent,
       setSelectedBlockId
     ]
   );
@@ -124,7 +184,7 @@ export function useFrontstageDesignPersistence({
         return false;
       }
     },
-    [blockTreeMutations.update, selectedPageId]
+    [blockTreeMutations.update, selectedPageId, setBlockSaveError]
   );
   const saveStudioBlockTitle = useCallback(
     async (blockId: string, title: string) => {
@@ -140,7 +200,7 @@ export function useFrontstageDesignPersistence({
         return false;
       }
     },
-    [blockTreeMutations.update, selectedPageId]
+    [blockTreeMutations.update, selectedPageId, setBlockSaveError]
   );
   const addBlock = async ({
     canAddBlock,

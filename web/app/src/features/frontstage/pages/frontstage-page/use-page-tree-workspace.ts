@@ -62,13 +62,44 @@ export function usePageTreeWorkspace({
   const [pageTreeForm] = Form.useForm<PageTreeFormValues>();
   const [operationStatus, setOperationStatus] =
     useState<PageTreeOperationStatus>('idle');
-  const [pageTreeFormDialog, setPageTreeFormDialog] =
-    useState<PageTreeFormDialog | null>(null);
-  const [isPageTreeIconPickerOpen, setIsPageTreeIconPickerOpen] =
-    useState(false);
-  const [pageTree, setPageTree] = useState<FrontStageTreeNode[]>(
-    () => initialPageTree ?? []
-  );
+  const [formSession, setFormSession] = useState<{
+    dialog: PageTreeFormDialog;
+    iconPickerOpen: boolean;
+  } | null>(null);
+  const pageTreeFormDialog = formSession?.dialog ?? null;
+  const isPageTreeIconPickerOpen = formSession?.iconPickerOpen ?? false;
+  const setPageTreeFormDialog = (dialog: PageTreeFormDialog | null) => {
+    setFormSession(dialog ? { dialog, iconPickerOpen: false } : null);
+  };
+  const setIsPageTreeIconPickerOpen = (open: boolean) => {
+    setFormSession((current) =>
+      current &&
+      current.dialog === pageTreeFormDialog &&
+      current.iconPickerOpen !== open
+        ? { ...current, iconPickerOpen: open }
+        : current
+    );
+  };
+  const closeSubmittedDialog = (dialog: PageTreeFormDialog) => {
+    setFormSession((current) => (current?.dialog === dialog ? null : current));
+  };
+  const [treeDraft, setTreeDraft] = useState(() => ({
+    source: initialPageTree,
+    tree: initialPageTree ?? []
+  }));
+  const incomingTree =
+    initialPageTree !== treeDraft.source ? initialPageTree : undefined;
+  const pageTree = incomingTree ?? treeDraft.tree;
+  if (incomingTree) {
+    setTreeDraft({ source: incomingTree, tree: incomingTree });
+    // A new snapshot retires a previous error, but it is not a write receipt.
+    if (operationStatus === 'error') setOperationStatus('idle');
+  }
+  const setPageTree = (
+    update: (tree: FrontStageTreeNode[]) => FrontStageTreeNode[]
+  ) => {
+    setTreeDraft((current) => ({ ...current, tree: update(current.tree) }));
+  };
   const [selectedPageId, setSelectedPageId] = useState<string | null>(() =>
     !pageId && !autoSelectFirstPage
       ? null
@@ -103,21 +134,6 @@ export function usePageTreeWorkspace({
       onNavigatePage?.(resolution.navigationTarget);
     }
   }, [autoSelectFirstPage, onNavigatePage, pageId, pageTree, selectedPageId]);
-
-  useEffect(() => {
-    if (!initialPageTree) {
-      return;
-    }
-
-    setPageTree(initialPageTree);
-    setOperationStatus('idle');
-  }, [initialPageTree]);
-
-  useEffect(() => {
-    if (!pageTreeFormDialog) {
-      setIsPageTreeIconPickerOpen(false);
-    }
-  }, [pageTreeFormDialog]);
 
   const runPageTreeOperation = async (
     operation: () => Promise<unknown>
@@ -258,7 +274,7 @@ export function usePageTreeWorkspace({
         await createPageTreeNode(dialog.nodeKind, input);
       });
       if (created) {
-        setPageTreeFormDialog(null);
+        closeSubmittedDialog(dialog);
       }
       return;
     }
@@ -278,7 +294,7 @@ export function usePageTreeWorkspace({
         );
       });
       if (renamed) {
-        setPageTreeFormDialog(null);
+        closeSubmittedDialog(dialog);
       }
       return;
     }
@@ -289,7 +305,7 @@ export function usePageTreeWorkspace({
       });
     });
     if (updated) {
-      setPageTreeFormDialog(null);
+      closeSubmittedDialog(dialog);
     }
   };
 

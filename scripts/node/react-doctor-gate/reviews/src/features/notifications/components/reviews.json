@@ -12,15 +12,15 @@
       "file": "web/app/src/features/notifications/components/NotificationInboxDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "667c40f1c52428effdcd03e6461191fd11272c6c453ed89577ad08cb3b203cea",
-      "reason": "The drawer is the presentation owner for inbox list, selection and detail. Connection, cache, mutation and actor/workspace resets stay in the hook supplied via inbox; moving those concerns into view fragments would duplicate state.",
-      "evidenceSet": 0
+      "reason": "The drawer renders one inbox workspace: channel/message panes, detail presentation and local splitter geometry. Requests, subscriptions, pagination, writes and scope resets belong to the supplied inbox hook. The notification UI fixture still drives selection, paged snapshots and mutation outcomes through the real Bell/Drawer; the changed access-evaluation fixture supplies asynchronous grants without replacing either owner.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"}]
     }
   ],
   "evidenceSets": [
     [
       {
         "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
-        "sha256": "003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"
+        "sha256": "78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"
       }
     ]
   ]

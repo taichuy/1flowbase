@@ -64,7 +64,7 @@ vi.mock('../../components/ui-management/CodeTemplatesTab', () => ({
   CodeTemplatesTab: () => null
 }));
 vi.mock('../../components/ui-management/ComponentRecordsTab', () => ({
-  ComponentRecordsTab: () => null
+  ComponentRecordsTab: () => <p>Component records fixture</p>
 }));
 const nodes = [
   {
@@ -130,6 +130,20 @@ beforeAll(async () => {
   await loadApplicationI18nResources();
   await appI18n.changeLanguage('zh_Hans');
 });
+function authenticateRouteActor(role: string) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
+    actor: {
+      id: role,
+      account: role,
+      current_workspace_id: 'workspace',
+      effective_display_role: role
+    },
+    me: null
+  });
+  seedAccessFixture([]);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   api.list.mockResolvedValue(nodes);
@@ -152,15 +166,7 @@ beforeEach(() => {
   api.updateTab.mockResolvedValue({ id: 'tab-a' });
   api.deleteTab.mockResolvedValue(undefined);
   router.pathname = '/settings/ui-management/routes';
-  useAuthStore.setState({
-    csrfToken: 'csrf',
-    actor: {
-      id: 'root',
-      account: 'root',
-      current_workspace_id: 'workspace',
-      effective_display_role: 'root'
-    } as NonNullable<ReturnType<typeof useAuthStore.getState>['actor']>
-  });
+  authenticateRouteActor('member');
 });
 
 test('route tab is selected on direct navigation and tab links preserve existing destinations', async () => {
@@ -180,13 +186,14 @@ test('route tab is selected on direct navigation and tab links preserve existing
   });
 });
 
-test('entering route management from another tab navigates to its dedicated URL', () => {
+test('entering route management from another tab navigates to its dedicated URL', async () => {
   router.pathname = '/settings/ui-management/components';
   render(
     <AppProviders>
       <UiManagementPanel canManage />
     </AppProviders>
   );
+  await screen.findByText('Component records fixture');
   fireEvent.click(screen.getByRole('tab', { name: '路由管理' }));
   expect(router.navigate).toHaveBeenCalledWith({
     to: '/settings/ui-management/routes'
@@ -194,6 +201,7 @@ test('entering route management from another tab navigates to its dedicated URL'
 });
 
 test('saving disables further drags and refreshes the shared navigation tree from the backend', async () => {
+  seedAccessFixture(['frontstage.pages.move']);
   let resolve!: () => void;
   api.move.mockImplementation(
     () =>
@@ -226,6 +234,7 @@ test('saving disables further drags and refreshes the shared navigation tree fro
 });
 
 test('failed save preserves original order and permits retry', async () => {
+  seedAccessFixture(['frontstage.pages.move']);
   api.move.mockRejectedValueOnce(new Error('rejected'));
   render(
     <AppProviders>
@@ -278,6 +287,7 @@ test('failed loading offers retry and empty navigation has an explicit empty sta
 });
 
 test('node settings save actual DTO fields and retain edits on a rejected request', async () => {
+  seedAccessFixture(['frontstage.pages.update']);
   api.update.mockRejectedValueOnce(new Error('rejected'));
   render(
     <AppProviders>
@@ -311,6 +321,7 @@ test('node settings save actual DTO fields and retain edits on a rejected reques
 });
 
 test('root adds a real topbar group without offering root edit or delete', async () => {
+  authenticateRouteActor('root');
   render(
     <AppProviders>
       <RouteManagementTab canManage />
@@ -346,6 +357,7 @@ test('root adds a real topbar group without offering root edit or delete', async
 });
 
 test('delete is explicit, cancellable, and calls the existing endpoint only after confirmation', async () => {
+  seedAccessFixture(['frontstage.pages.delete']);
   render(
     <AppProviders>
       <RouteManagementTab canManage />
@@ -364,6 +376,11 @@ test('delete is explicit, cancellable, and calls the existing endpoint only afte
 });
 
 test('page tabs load lazily and protect the last tab while allowing creation with the real route_segment field', async () => {
+  seedAccessFixture([
+    'frontstage.pages.update',
+    'frontstage.tabs.create',
+    'frontstage.tabs.delete'
+  ]);
   api.list.mockResolvedValue([
     { ...nodes[0], content_presentation: 'tabs' },
     nodes[1]
@@ -430,6 +447,11 @@ test('search locates a descendant without filtering out or reordering other node
 });
 
 test('tab rename and reorder share the existing tab contract; delete refreshes the tab list', async () => {
+  seedAccessFixture([
+    'frontstage.pages.update',
+    'frontstage.tabs.update',
+    'frontstage.tabs.delete'
+  ]);
   const first = {
     id: 'tab-a',
     page_id: 'a',
@@ -519,6 +541,7 @@ test('tab rename and reorder share the existing tab contract; delete refreshes t
 afterEach(() => vi.restoreAllMocks());
 
 test('single-page mode explains why a new tab cannot be created until the mode is saved', async () => {
+  seedAccessFixture(['frontstage.pages.update', 'frontstage.tabs.create']);
   render(
     <AppProviders>
       <RouteManagementTab canManage />
@@ -538,6 +561,7 @@ test('single-page mode explains why a new tab cannot be created until the mode i
 });
 
 test('a partially rejected tab reorder stays locked until all writes settle, then refetches authoritative order', async () => {
+  seedAccessFixture(['frontstage.pages.update', 'frontstage.tabs.update']);
   const first = {
     id: 'tab-a',
     page_id: 'a',
@@ -589,6 +613,7 @@ test('a partially rejected tab reorder stays locked until all writes settle, the
 test.each(['page', 'group'])(
   'visibility button toggles a %s using server state',
   async (kind) => {
+    seedAccessFixture(['frontstage.pages.update']);
     let current = { ...nodes[0], kind };
     api.list.mockImplementation(async () => [current]);
     let finish: (() => void) | undefined;
@@ -640,6 +665,7 @@ test.each(['page', 'group'])(
 );
 
 test('failed visibility update retains server state and reports failure', async () => {
+  seedAccessFixture(['frontstage.pages.update']);
   api.update.mockRejectedValue(new Error('failed'));
   render(
     <AppProviders>

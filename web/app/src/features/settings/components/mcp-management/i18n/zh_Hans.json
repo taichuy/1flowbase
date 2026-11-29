@@ -59,7 +59,6 @@
     "list_return_fields_json_hint": "支持字符串数组 JSON",
     "list_return_fields_array_error": "列表返回字段必须是字符串数组",
     "list_return_fields_json_error": "列表返回字段 JSON 格式错误",
-    "copy_command": "复制",
     "connect_client": "连接客户端",
     "client_configuration_title": "MCP 客户端配置",
     "generate_api_key": "生成 API Key",

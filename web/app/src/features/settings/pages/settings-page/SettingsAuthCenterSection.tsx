@@ -121,20 +121,20 @@ function toLoginEntryConfigFormValues(
     'enabled',
     'self_registration_enabled'
   ]);
-  const extension_config = Object.fromEntries(
-    row.config_schema
-      .filter(
-        (field) => !commonKeys.has(field.key) && values[field.key] !== undefined
-      )
-      .map((field) => [field.key, values[field.key]])
-  );
+  const extensionEntries: Array<[string, PluginFormValue]> = [];
+  for (const field of row.config_schema) {
+    const value = values[field.key];
+    if (!commonKeys.has(field.key) && value !== undefined) {
+      extensionEntries.push([field.key, value]);
+    }
+  }
   return {
     title: String(values.title ?? ''),
     enabled: Boolean(values.enabled),
     description:
       typeof values.description === 'string' ? values.description : null,
     self_registration_enabled: values.self_registration_enabled === true,
-    extension_config
+    extension_config: Object.fromEntries(extensionEntries)
   };
 }
 

@@ -3,7 +3,9 @@
   "evidenceSets": [
     [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"}],
     [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}]
+    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}],
+    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"3fa29fec2abfac8c4c4c881e900d8f60f13e73a5a29dd4639f7ad58986ccc6d3"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}],
+    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"}]
   ],
   "reviews": [
     {
@@ -17,43 +19,43 @@
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "Expanded keys retain the user expansion history and merge in the ancestors of an externally located node; they are not simply a projection of locateNodeId. The local move tests expand and drag a nested row; the Settings descendant search exposes the same kind of nested row without that click.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "Search can supply locateNodeId from outside this Tree. Merging ancestors and scrolling after the new rows commit is external synchronization, not a delayed local click. The Settings search case exercises the external path; move-tree interactions remain local.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "The flagged expansion call uses this Tree’s own setExpandedKeys, not a parent callback. The Settings search test exposes and marks the descendant and asserts that no move request is sent.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-effect-chain",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "The locate effect opens ancestors in controlled expandedKeys; the subsequent scrollTo is a DOM/virtual Tree operation after expanded rows commit, not a second state derivation. It never sets expandedKeys or feeds back to the first effect. Search-location tests retain all original nodes while locating a descendant.",
-      "evidenceSet": 2
+      "reason": "The locate effect can expand an ancestor; the following effect calls Tree.scrollTo after the expanded keys commit. It does not set more React state or feed a value back. The Settings search case locates a collapsed descendant while keeping its sibling visible and issuing no move request.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "NavigationMoveTree is the shared move-projection/expanded Tree owner. Drag source, user expansion history, staged move, hover projection and drag activity have separate lifetimes. resolveNavigationMove owns move validity, projectNavigationPosition owns geometry, and parent mutation owners save the result. Existing tests cover immediate drops, repeated independent sources, invalid descendant/self destinations, cancel and disabled writes; a reducer or file split alone does not repair an identified transition.",
-      "evidenceSet": 1
+      "reason": "The locally owned drag source, user expansion and staged/hover projection belong to the same move tree; move validity and geometry are delegated. Independent drops, cancellation, invalid destinations and disabled writes are covered. Component length alone does not show a failing move.",
+      "evidenceSet": 4
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "NavigationMoveTree is the shared move-projection/expanded Tree owner. Drag source, user expansion history, staged move, hover projection and drag activity have separate lifetimes. resolveNavigationMove owns move validity, projectNavigationPosition owns geometry, and parent mutation owners save the result. Existing tests cover immediate drops, repeated independent sources, invalid descendant/self destinations, cancel and disabled writes; a reducer or file split alone does not repair an identified transition.",
-      "evidenceSet": 1
+      "reason": "Expanded keys outlive a drag; the drag source and hover/draft projections do not. Independent sources, cancel and disabled writes are covered by the move tests. The review does not treat externally selected locateNodeId as a local drag transition.",
+      "evidenceSet": 4
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
@@ -73,8 +75,8 @@
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "renderActions is a ReactNode-returning slot callback passed by RouteManagementContent. It is invoked as a normal function; returned Space/Button types are stable module imports, not an inline component mounted with a new type. Row identities remain backend item.id keys. Route tests exercise row action, readonly and visibility behavior.",
-      "evidenceSet": 2
+      "reason": "The Settings caller supplies a ReactNode row-action slot. NavigationMoveTree invokes it as a function, not as a component type; the caller returns imported element types for rows keyed by node ID. The route tests exercise real row actions and read-only links/visibility.",
+      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"3fa29fec2abfac8c4c4c881e900d8f60f13e73a5a29dd4639f7ad58986ccc6d3"},{"file":"web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx","sha256":"06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9"}]
     }
   ]
 }

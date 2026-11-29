@@ -1,14 +1,11 @@
+import { appendChartSample } from '../runtime/statistics/chart-samples';
 import type {
   EventRuntimeQueueSnapshot,
   EventSourceRuntimeSnapshot
 } from '@1flowbase/api-client';
 import { describe, expect, test, vi } from 'vitest';
+import { queueStatistics } from '../runtime/statistics/queue-statistics';
 import {
-  appendQueueSample,
-  queueStatistics
-} from '../runtime/statistics/queue-statistics';
-import {
-  appendObservationSample,
   formatObservationBytes,
   observationStatistics
 } from '../runtime/statistics/observation-statistics';
@@ -214,19 +211,19 @@ describe('report data contracts', () => {
 describe('bounded visit-local chart samples', () => {
   test('a successful fetch timestamp contributes at most one point', () => {
     const points = [{ captured_at: 5000, buffered: 2 }];
-    expect(appendQueueSample(points, { captured_at: 5000, buffered: 9 })).toBe(
+    expect(appendChartSample(points, { captured_at: 5000, buffered: 9 })).toBe(
       points
     );
     expect(
-      appendQueueSample(points, { captured_at: 10000, buffered: 9 })
+      appendChartSample(points, { captured_at: 10000, buffered: 9 })
     ).toEqual([...points, { captured_at: 10000, buffered: 9 }]);
   });
   test('prunes samples outside the last thirty minutes', () => {
-    const result = appendObservationSample(
+    const result = appendChartSample(
       [
         { captured_at: 0, observation_bytes: 1000, source_metadata_bytes: 20 },
         {
-          captured_at: 1800000,
+          captured_at: 1,
           observation_bytes: 2000,
           source_metadata_bytes: 20
         }
@@ -238,7 +235,7 @@ describe('bounded visit-local chart samples', () => {
       }
     );
     expect(result.map((point) => point.captured_at)).toEqual([
-      1800000, 1800001
+      1, 1800001
     ]);
   });
   test('caps point count even when manual refreshes are faster than polling', () => {
@@ -246,16 +243,18 @@ describe('bounded visit-local chart samples', () => {
       captured_at,
       buffered: 1
     }));
-    expect(
-      appendQueueSample(queuePoints, { captured_at: 400, buffered: 2 })
-    ).toHaveLength(361);
+    const next = { captured_at: 400, buffered: 2 };
+    expect(appendChartSample(queuePoints, next)).toEqual([
+      ...queuePoints.slice(40),
+      next
+    ]);
     const recordPoints = queuePoints.map((point) => ({
       captured_at: point.captured_at,
       observation_bytes: 1,
       source_metadata_bytes: 0
     }));
     expect(
-      appendObservationSample(recordPoints, {
+      appendChartSample(recordPoints, {
         captured_at: 400,
         observation_bytes: 2,
         source_metadata_bytes: 0

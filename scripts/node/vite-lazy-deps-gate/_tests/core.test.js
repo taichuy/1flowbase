@@ -279,6 +279,270 @@ test('analyzeStaticLazyDeps ignores virtual and interpolated lazy graph specifie
   assert.deepEqual(result.lazyOnlyDependencies, []);
 });
 
+test('settings section loaders require smoke evidence and surface lazy dependencies', (t) => {
+  const fixture = createFixtureRepo({
+    optimizeDepsInclude: ['present-lazy'],
+    manifestEntries: [{
+      source: 'web/app/src/app/router.tsx',
+      specifier: '../features/lazy/LazyPage',
+      smokePaths: ['/lazy/example']
+    }]
+  });
+  t.after(() => fs.rmSync(fixture.repoRoot, { recursive: true, force: true }));
+  const owner = 'web/app/src/features/settings/pages/settings-page/shell';
+  const registrySource = `${owner}/settings-section-registry.ts`;
+  writeFile(fixture.repoRoot, registrySource, [
+    'export const settingsSections = {',
+    "  'ui-section': () => import('./UiSection').then(({ UiSection }) => ({ default: UiSection }))",
+    '};',
+    "export const unrelatedPrefetch = () => import('./OtherSection');"
+  ].join('\n'));
+  writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`, [
+    "import { lazy } from 'react';",
+    "import { settingsSections } from './settings-section-registry';",
+    "const View = lazy(settingsSections['ui-section']);",
+    "export const Section = () => <View />;"
+  ].join('\n'));
+  writeFile(fixture.repoRoot, `${owner}/UiSection.tsx`, "import 'missing-lazy';\n");
+  writeFile(fixture.repoRoot, `${owner}/OtherSection.tsx`, 'export const ignored = true;\n');
+
+  const { findings, lazyEntries } = analyzeStaticLazyDeps(fixture);
+  assert.deepEqual(
+    lazyEntries.filter(({ source }) => source.startsWith(owner))
+      .map(({ source, specifier, line }) => [source, specifier, line]),
+    [[registrySource, './UiSection', 2]],
+  );
+  assert.ok(findings.some(({ code, specifier }) =>
+    code === 'missing-smoke-manifest' && specifier === './UiSection'));
+  assert.ok(findings.some(({ code, dependency }) =>
+    code === 'missing-optimize-dep' && dependency === 'missing-lazy'));
+
+  const manifest = JSON.parse(fs.readFileSync(fixture.manifestPath, 'utf8'));
+  manifest.entries.push({ source: registrySource,
+    specifier: './UiSection', smokePaths: ['/settings/ui-section'] });
+  fs.writeFileSync(fixture.manifestPath, JSON.stringify(manifest));
+  writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`,
+    "export { default as View } from './UiSection';\n");
+  const eager = analyzeStaticLazyDeps(fixture);
+  assert.ok(!eager.lazyEntries.some(({ specifier }) => specifier === './UiSection'));
+  assert.ok(eager.findings.some(({ code, specifier }) =>
+    code === 'stale-smoke-manifest' && specifier === './UiSection'));
+  writeFile(fixture.repoRoot, `${owner}/SettingsSectionBody.tsx`, [
+    "import { lazy } from 'react';",
+    "import { settingsSections } from './settings-section-registry';",
+    "const View = lazy(settingsSections['ui-section']);",
+    "export const Section = () => null;"
+  ].join('\n'));
+  const unused = analyzeStaticLazyDeps(fixture);
+  assert.ok(unused.findings.some(({ code, specifier }) =>
+    code === 'stale-smoke-manifest' && specifier === './UiSection'));
+});
+
+const settingsShell = 'web/app/src/features/settings/pages/settings-page/shell';
+
+function createSettingsRegistryFixture(t) {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'oneflowbase-vite-registry-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const manifestPath = path.join(repoRoot, 'manifest.json');
+  const registry = `${settingsShell}/settings-section-registry.ts`;
+  const alternate = `${settingsShell}/alternate-registry.ts`;
+  const page = `${settingsShell}/SettingsSectionBody.tsx`;
+  const writeManifest = (source, specifier) => writeFile(repoRoot, 'manifest.json', JSON.stringify({
+    entries: [{ source, specifier, smokePaths: ['/settings/ui'] }],
+  }));
+  const writeOptimization = (...dependencies) => writeFile(repoRoot, 'web/app/vite.config.ts',
+    `export default { optimizeDeps: { include: ${JSON.stringify(dependencies)} } };`);
+  const writePage = (registryImport) => writeFile(repoRoot, page, [
+    "import {lazy} from 'react';",
+    `import {settingsSections} from '${registryImport}';`,
+    'const View=lazy(settingsSections.ui);',
+    'export function Body(){return <View/>;}',
+  ].join('\n'));
+
+  writeFile(repoRoot, 'web/app/package.json', JSON.stringify({
+    dependencies: { 'present-lazy': '1.0.0', 'missing-lazy': '1.0.0' },
+  }));
+  writeFile(repoRoot, 'web/app/src/main.tsx', [
+    "import { Body } from './features/settings/pages/settings-page/shell/SettingsSectionBody';",
+    'export { Body };',
+  ].join('\n'));
+  writeFile(repoRoot, registry, "export const settingsSections = { ui: () => import('./Covered') };\n");
+  writeFile(repoRoot, alternate, "export const settingsSections = { ui: () => import('./Actual') };\n");
+  writeFile(repoRoot, `${settingsShell}/Covered.tsx`,
+    "import 'present-lazy'; export default function Covered(){return null;}\n");
+  writeFile(repoRoot, `${settingsShell}/Actual.tsx`,
+    "import 'missing-lazy'; export default function Actual(){return null;}\n");
+  writeManifest(registry, './Covered');
+  writeOptimization('present-lazy');
+  writePage('./settings-section-registry');
+  return { repoRoot, manifestPath, registry, alternate, page, writeManifest, writeOptimization, writePage };
+}
+
+test('settings smoke evidence follows the import changed by the exact QA probe', (t) => {
+  const { repoRoot, manifestPath, registry, alternate, page, writeManifest, writeOptimization, writePage } =
+    createSettingsRegistryFixture(t);
+  const analyze = () => analyzeStaticLazyDeps({ repoRoot, manifestPath });
+  const entries = (result) => result.lazyEntries.map(({ source, specifier, resolved, line }) =>
+    [source, specifier, resolved, line]);
+  const findings = (result) => result.findings.map(({ code, dependency, files, source, specifier }) =>
+    code === 'missing-optimize-dep' ? [code, dependency, files] : [code, source, specifier]);
+  const missingOptimization = ['missing-optimize-dep', 'missing-lazy', [`${settingsShell}/Actual.tsx`]];
+  const staleCoverage = ['stale-smoke-manifest', registry, './Covered'];
+
+  const intended = analyze();
+  assert.equal(intended.ok, true);
+  assert.deepEqual(entries(intended), [[registry, './Covered', `${settingsShell}/Covered.tsx`, 1]]);
+
+  // Only the imported module changes; the old smoke receipt remains in place.
+  writePage('./alternate-registry');
+  const switched = analyze();
+  assert.deepEqual(findings(switched), [
+    missingOptimization, ['missing-smoke-manifest', alternate, './Actual'], staleCoverage,
+  ]);
+  assert.equal(switched.ok, false);
+  assert.deepEqual(entries(switched), [[alternate, './Actual', `${settingsShell}/Actual.tsx`, 1]]);
+
+  writeFile(repoRoot, page, [
+    "import {lazy} from 'react';",
+    "const View=lazy(() => import('./Actual'));",
+    'export function Body(){return <View/>;}',
+  ].join('\n'));
+  const direct = analyze();
+  assert.equal(direct.ok, false);
+  assert.deepEqual(findings(direct), [
+    missingOptimization, ['missing-smoke-manifest', page, './Actual'], staleCoverage,
+  ]);
+  assert.deepEqual(entries(direct), [[page, './Actual', `${settingsShell}/Actual.tsx`, 2]]);
+
+  writePage('./alternate-registry');
+  writeManifest(alternate, './Actual');
+  writeOptimization('present-lazy', 'missing-lazy');
+  const repaired = analyze();
+  assert.equal(repaired.ok, true);
+  assert.deepEqual(findings(repaired), []);
+  assert.deepEqual(entries(repaired), entries(switched));
+});
+
+for (const [shape, prelude, overwrite] of [
+  ['later spread',
+    "const overrides: Partial<Record<string, () => Promise<typeof import('./Actual')>>> = { ui: () => import('./Actual') };",
+    '...overrides'],
+  ['duplicate identifier', '', "ui: () => import('./Actual')"],
+  ['duplicate quoted key with a non-inline loader', "const actual = () => import('./Actual');", "'ui': actual"],
+  ['computed key', "const key = 'ui';", "[key]: () => import('./Actual')"],
+  ['escaped key', '', String.raw`'u\u0069': () => import('./Actual')`],
+]) {
+  test(`settings registry refuses to certify a loader overwritten by a ${shape}`, (t) => {
+    const { repoRoot, manifestPath, registry } = createSettingsRegistryFixture(t);
+    const analyze = () => analyzeStaticLazyDeps({ repoRoot, manifestPath });
+    const covered = analyze();
+    assert.equal(covered.ok, true);
+    assert.deepEqual(covered.lazyEntries.map(({ specifier }) => specifier), ['./Covered']);
+
+    // Only the imported registry changes: the renderer and old smoke receipt are unchanged.
+    writeFile(repoRoot, registry, [
+      ...(prelude ? [prelude] : []),
+      'export const settingsSections = {',
+      "  ui: () => import('./Covered'),",
+      `  ${overwrite},`,
+      '};',
+    ].join('\n'));
+    const overwritten = analyze();
+    assert.equal(overwritten.ok, false);
+    assert.deepEqual(overwritten.lazyEntries, []);
+    assert.deepEqual(overwritten.findings.map(({ code, source, specifier }) => [code, source, specifier]), [
+      ['unsupported-settings-registry-shape', registry, undefined],
+      ['stale-smoke-manifest', registry, './Covered'],
+    ]);
+
+    fs.writeFileSync(manifestPath, JSON.stringify({ entries: [] }));
+    const withoutReceipt = analyze();
+    assert.equal(withoutReceipt.ok, false);
+    assert.deepEqual(withoutReceipt.findings.map(({ code }) => code), ['unsupported-settings-registry-shape']);
+  });
+}
+
+test('settings registry proves the complete rendered loader, not an import prefix', (t) => {
+  const { repoRoot, manifestPath, registry } = createSettingsRegistryFixture(t);
+  const analyze = () => analyzeStaticLazyDeps({ repoRoot, manifestPath });
+  const writeLoader = (expression) => writeFile(repoRoot, registry,
+    `export const settingsSections = { ui: ${expression} };`);
+
+  writeLoader("() => import('./Covered').then(({ Covered }) => ({ default: Covered }))");
+  assert.equal(analyze().ok, true);
+  assert.deepEqual(analyze().lazyEntries.map(({ specifier }) => specifier), ['./Covered']);
+
+  for (const expression of [
+    "() => import('./Covered').then(() => import('./Actual'))",
+    "() => import('./Covered').then(({ Covered }) => ({ default: Covered })).then(() => import('./Actual'))",
+    "() => import('./Covered').then(({ Covered }) => ({ default: import('./Actual') }))",
+    "() => import('./Covered') && import('./Actual')",
+  ]) {
+    writeLoader(expression);
+    const result = analyze();
+    assert.equal(result.ok, false, expression);
+    assert.deepEqual(result.lazyEntries, []);
+    assert.deepEqual(result.findings.map(({ code }) => code), [
+      'unsupported-settings-registry-shape',
+      'stale-smoke-manifest',
+    ]);
+  }
+});
+
+test('settings registry honors a named alias and resolves only rendered members relative to their owner', (t) => {
+  const { repoRoot, manifestPath, page, writeManifest } = createSettingsRegistryFixture(t);
+  const registry = 'web/app/src/features/settings/lib/registries/index.ts';
+  const target = '../../pages/settings-page/shell/Covered';
+  writeFile(repoRoot, registry, [
+    "export const settingsSections = { 'ui-view': () => import('../../pages/settings-page/shell/Actual') };",
+    'export const sectionLoaders = {',
+    `  'ui-view': () => import('${target}'),`,
+    "  prefetch: () => import('../../pages/settings-page/shell/Actual'),",
+    '};',
+  ].join('\n'));
+  writeFile(repoRoot, page, [
+    "import {lazy} from 'react';",
+    "import { type Metadata, sectionLoaders as registry } from '../../../lib/registries';",
+    "const View = lazy(registry['ui-view']);",
+    'const Unused = lazy(registry.prefetch);',
+    'export function Body(){return <View/>;}',
+  ].join('\n'));
+  const uncovered = analyzeStaticLazyDeps({ repoRoot, manifestPath });
+  assert.deepEqual(uncovered.findings.map(({ code }) => code), ['missing-smoke-manifest', 'stale-smoke-manifest']);
+  writeManifest(registry, target);
+
+  const result = analyzeStaticLazyDeps({ repoRoot, manifestPath });
+  assert.deepEqual(result.findings, []);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.lazyEntries, [{
+    source: registry,
+    line: 3,
+    specifier: target,
+    resolved: `${settingsShell}/Covered.tsx`,
+    requiresSmokeManifest: true,
+  }]);
+});
+
+test('settings registry rejects shadowed loaders and JSX lookalikes in strings', (t) => {
+  const { repoRoot, manifestPath, page, registry } = createSettingsRegistryFixture(t);
+  for (const body of [
+    'export function Body(settingsSections) { const View = lazy(settingsSections.ui); return <View/>; }',
+    "const View = lazy(settingsSections.ui); export function Body(){return '<View/>';}",
+  ]) {
+    writeFile(repoRoot, page, [
+      "import {lazy} from 'react';",
+      "import {settingsSections} from './settings-section-registry';",
+      body,
+    ].join('\n'));
+    const result = analyzeStaticLazyDeps({ repoRoot, manifestPath });
+    assert.equal(result.ok, false);
+    assert.deepEqual(result.lazyEntries, []);
+    assert.deepEqual(result.findings.map(({ code, source, specifier }) => [code, source, specifier]), [
+      ['stale-smoke-manifest', registry, './Covered'],
+    ]);
+  }
+});
+
 test('analyzeStaticLazyDeps reports lazy route imports missing smoke manifest coverage', () => {
   const { repoRoot, manifestPath } = createFixtureRepo({
     optimizeDepsInclude: ['present-lazy'],

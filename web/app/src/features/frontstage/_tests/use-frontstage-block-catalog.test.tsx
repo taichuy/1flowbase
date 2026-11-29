@@ -62,11 +62,13 @@ function createQueryClient() {
 function authenticate({
   workspaceId = 'workspace-1',
   actorId = 'actor-1',
+  role = 'member',
   permissions = ['frontstage.page.design'],
   policyFingerprint = 'fixture-policy'
 }: {
   workspaceId?: string;
   actorId?: string;
+  role?: string;
   permissions?: string[];
   policyFingerprint?: string;
 } = {}) {
@@ -75,7 +77,7 @@ function authenticate({
     actor: {
       id: actorId,
       account: `${actorId}@example.com`,
-      effective_display_role: 'member',
+      effective_display_role: role,
       current_workspace_id: workspaceId
     },
     me: {
@@ -87,7 +89,7 @@ function authenticate({
       name: actorId,
       avatar_url: null,
       introduction: '',
-      effective_display_role: 'member',
+      effective_display_role: role,
       policy_fingerprint: policyFingerprint
     }
   });
@@ -154,16 +156,18 @@ describe('useFrontstageBlockCatalog', () => {
     });
   });
 
-  test('does not reuse catalog data across workspace, actor, or permission changes', async () => {
+  test('does not reuse catalog data across workspace, actor, role, or policy changes', async () => {
     const workspaceOneItems = [{ id: 'workspace-1-item' }];
     const workspaceTwoItems = [{ id: 'workspace-2-item' }];
     const actorTwoItems = [{ id: 'actor-2-item' }];
-    const permissionItems = [{ id: 'permission-item' }];
+    const policyItems = [{ id: 'policy-item' }];
+    const roleItems = [{ id: 'role-item' }];
     blockCatalogLib.normalizeFrontstageBlockCatalog
       .mockReturnValueOnce({ items: workspaceOneItems, diagnostics: [] })
       .mockReturnValueOnce({ items: workspaceTwoItems, diagnostics: [] })
       .mockReturnValueOnce({ items: actorTwoItems, diagnostics: [] })
-      .mockReturnValueOnce({ items: permissionItems, diagnostics: [] });
+      .mockReturnValueOnce({ items: policyItems, diagnostics: [] })
+      .mockReturnValueOnce({ items: roleItems, diagnostics: [] });
 
     const { result, rerender } = setupCatalog();
 
@@ -187,15 +191,26 @@ describe('useFrontstageBlockCatalog', () => {
       authenticate({
         workspaceId: 'workspace-2',
         actorId: 'actor-2',
-        policyFingerprint: 'changed-policy',
-        permissions: []
+        policyFingerprint: 'changed-policy'
       })
     );
     rerender({ activeWorkspaceId: 'workspace-2' });
     expect(result.current.items).toEqual([]);
-    await waitFor(() => expect(result.current.items).toBe(permissionItems));
+    await waitFor(() => expect(result.current.items).toBe(policyItems));
 
-    expect(frontstageApi.fetchFrontstageBlockCatalog).toHaveBeenCalledTimes(4);
+    act(() =>
+      authenticate({
+        workspaceId: 'workspace-2',
+        actorId: 'actor-2',
+        role: 'workspace-editor',
+        policyFingerprint: 'changed-policy'
+      })
+    );
+    rerender({ activeWorkspaceId: 'workspace-2' });
+    expect(result.current.items).toEqual([]);
+    await waitFor(() => expect(result.current.items).toBe(roleItems));
+
+    expect(frontstageApi.fetchFrontstageBlockCatalog).toHaveBeenCalledTimes(5);
     expect(
       frontstageApi.frontstageBlockCatalogQueryKey
     ).toHaveBeenNthCalledWith(
@@ -209,7 +224,14 @@ describe('useFrontstageBlockCatalog', () => {
       expect.objectContaining({
         workspaceId: 'workspace-2',
         actorId: 'actor-2',
-        permissionFingerprint: 'changed-policy'
+        permissionFingerprint: '["member","changed-policy"]'
+      })
+    );
+    expect(frontstageApi.frontstageBlockCatalogQueryKey).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        workspaceId: 'workspace-2',
+        actorId: 'actor-2',
+        permissionFingerprint: '["workspace-editor","changed-policy"]'
       })
     );
   });

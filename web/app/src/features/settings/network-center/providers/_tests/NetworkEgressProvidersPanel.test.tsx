@@ -45,7 +45,7 @@ function renderPanel() {
 
 describe('NetworkEgressProvidersPanel', () => {
   beforeEach(() => {
-    useAuthStore.setState({ csrfToken: 'csrf-123', actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' }, me: null });
+    setOperations([]);
     networkCenterApi.fetchSettingsNetworkEgressProviderTypes.mockReset();
     networkCenterApi.fetchSettingsNetworkEgressOfficialPluginCatalog.mockReset();
     networkCenterApi.fetchSettingsNetworkEgressPluginFamilies.mockReset();
@@ -62,7 +62,10 @@ describe('NetworkEgressProvidersPanel', () => {
       { installation_id: 'clash-installation', provider_code: 'clash-proxy', display_name: 'Clash / Mihomo Proxy', form_schema: { schema_version: '1flowbase.plugin.form/v1', fields: [{ key: 'subscription_url', label: 'Subscription URL', type: 'string' }] } }
     ]);
     renderPanel();
-    expect(await screen.findByText('HTTP proxy')).toBeInTheDocument();
+    const builtin = await screen.findByRole('row', { name: /HTTP proxy/ });
+    expect(within(builtin).getAllByRole('cell', { name: '—' })).toHaveLength(2);
+    expect(within(builtin).queryByRole('combobox')).not.toBeInTheDocument();
+    expect(within(builtin).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.getByText('Clash / Mihomo Proxy')).toBeInTheDocument();
     expect(screen.getByText('Subscription URL')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /添加代理类型|Add proxy type/ })).not.toBeInTheDocument();
@@ -106,6 +109,7 @@ describe('NetworkEgressProvidersPanel', () => {
   });
 
   test('issue 1867 keeps a newer catalog target installable while an older family version is current', async () => {
+    setOperations(['network_egress_plugins.install.official']);
     networkCenterApi.fetchSettingsNetworkEgressProviderTypes.mockResolvedValue([
       { installation_id: 'clash-installation', provider_code: 'clash-proxy', display_name: 'Clash / Mihomo Proxy', form_schema: { schema_version: '1flowbase.plugin.form/v1', fields: [] } }
     ]);
@@ -147,6 +151,10 @@ describe('NetworkEgressProvidersPanel', () => {
   });
 
   test('AC-NCP02 manages an installed proxy plugin as a version family', async () => {
+    setOperations([
+      'network_egress_plugins.families.switch',
+      'network_egress_plugins_uninstall_family'
+    ]);
     networkCenterApi.fetchSettingsNetworkEgressProviderTypes.mockResolvedValue([
       { installation_id: 'clash-installation', provider_code: 'clash-proxy', display_name: 'Clash / Mihomo Proxy', form_schema: { schema_version: '1flowbase.plugin.form/v1', fields: [] } }
     ]);
@@ -179,6 +187,10 @@ describe('NetworkEgressProvidersPanel', () => {
   });
 
   test('AC-NCP03 shows an installed proxy plugin version and lifecycle actions in the proxy type table', async () => {
+    setOperations([
+      'network_egress_plugins.install.official',
+      'network_egress_plugins_uninstall_family'
+    ]);
     networkCenterApi.fetchSettingsNetworkEgressProviderTypes.mockResolvedValue([
       { installation_id: 'clash-installation', provider_code: 'clash-proxy', display_name: 'Clash / Mihomo Proxy', form_schema: { schema_version: '1flowbase.plugin.form/v1', fields: [{ key: 'subscription_url', label: 'Subscription URL', type: 'string' }] } }
     ]);
@@ -220,8 +232,9 @@ describe('NetworkEgressProvidersPanel', () => {
 
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-123',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });

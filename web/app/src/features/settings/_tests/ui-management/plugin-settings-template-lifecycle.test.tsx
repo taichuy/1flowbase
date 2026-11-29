@@ -1,4 +1,3 @@
-import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import {
   QueryClient,
   QueryClientProvider,
@@ -116,13 +115,22 @@ import {
   loadApplicationI18nResources
 } from '../../../../shared/i18n/app-i18n';
 import { resetAuthStore, useAuthStore } from '../../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import { pluginSettingsPageQueryOptions } from '../../api/ui-management';
 import { CodeTemplatesTab } from '../../components/ui-management/CodeTemplatesTab';
 import { SettingsExtensionCenterSection } from '../../pages/settings-page/SettingsExtensionCenterSection';
 import { PluginSettingsPage } from '../../pages/settings-page/PluginSettingsPage';
 import { settingsSectionItemsFromConsoleNavigation } from '../../lib/settings-sections';
 
+const rootScope = {
+  user_id: 'user-1',
+  current_workspace_id: 'workspace-1',
+  effective_display_role: 'root',
+  policy_fingerprint: 'fixture-policy'
+};
 const page = {
+  access_scope: rootScope,
+  permissions: [],
   route_id: 'plugin.acme.preferences',
   feature_id: 'acme.preferences',
   template_id: 'template-1',
@@ -187,7 +195,11 @@ describe('AC-009/012 plugin settings published page', () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: Infinity } }
     });
-    const options = pluginSettingsPageQueryOptions(current.route_id);
+    const options = pluginSettingsPageQueryOptions(
+      current.route_id,
+      selectNavigationQueryScope(useAuthStore.getState())
+    );
+    api.fetchConsolePluginSettingsPage.mockResolvedValue(current);
     client.setQueryData(options.queryKey, current);
     const mount = () =>
       render(
@@ -210,17 +222,17 @@ describe('AC-009/012 plugin settings published page', () => {
     expect(compile).toHaveBeenCalledTimes(1);
     unmountSecond();
 
-    client.setQueryData(options.queryKey, { ...current, revision: 3 });
+    const revised = { ...current, revision: 3 };
+    api.fetchConsolePluginSettingsPage.mockResolvedValue(revised);
+    client.setQueryData(options.queryKey, revised);
     const { unmount: unmountRevision } = mount();
     await waitFor(() => expect(contents()).toContain('Published preferences'));
     expect(compile).toHaveBeenCalledTimes(2);
     unmountRevision();
 
-    client.setQueryData(options.queryKey, {
-      ...current,
-      revision: 3,
-      applied_plugin_version: '1.1.0'
-    });
+    const upgraded = { ...revised, applied_plugin_version: '1.1.0' };
+    api.fetchConsolePluginSettingsPage.mockResolvedValue(upgraded);
+    client.setQueryData(options.queryKey, upgraded);
     mount();
     await waitFor(() => expect(contents()).toContain('Published preferences'));
     expect(compile).toHaveBeenCalledTimes(3);
@@ -301,13 +313,14 @@ describe('AC-009/012 plugin settings published page', () => {
           policy_fingerprint: 'fixture-policy'
         }
       });
-      seedAccessFixture(permissions);
       api.fetchConsolePluginSettingsPage.mockResolvedValue({
         ...page,
+        access_scope: { ...rootScope, effective_display_role: role },
+        permissions,
         source: `
       export default function Settings({ctx}) {
         const canCreate = ctx.currentUser?.isRoot || ctx.currentUser?.permissions?.includes('ssh.hosts.create');
-        const immutable = Object.isFrozen(ctx.currentUser) && Object.isFrozen(ctx.currentUser.permissions);
+        const immutable = Object.isFrozen(ctx.currentUser) && Array.isArray(ctx.currentUser.permissions) && Object.isFrozen(ctx.currentUser.permissions);
         return <section><p>{immutable ? 'immutable identity' : 'mutable identity'}</p>
           <button disabled={!canCreate} onClick={() => ctx.api.post('/api/console/managed-services/ssh/hosts').catch(() => ctx.root.host.setAttribute('data-api-denied', 'true'))}>Create host</button>
         </section>;
@@ -330,6 +343,17 @@ describe('AC-009/012 plugin settings published page', () => {
     }
   );
 
+  test('does not mount page data served to a different principal', async () => {
+    api.fetchConsolePluginSettingsPage.mockResolvedValue({
+      ...page,
+      access_scope: { ...rootScope, user_id: 'another-user' }
+    });
+    await renderPage();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(screen.queryByTestId('plugin-settings-page')).not.toBeInTheDocument();
+    expect(compile).not.toHaveBeenCalled();
+  });
+
   test('compiles and renders the authorized published source through the actual portal', async () => {
     api.fetchConsolePluginSettingsPage.mockResolvedValue(page);
     await renderPage();
@@ -339,14 +363,18 @@ describe('AC-009/012 plugin settings published page', () => {
       ).toContain('Published preferences');
     });
     expect(api.fetchConsolePluginSettingsPage).toHaveBeenCalledWith(
-      page.route_id
+      page.route_id,
+      undefined,
+      expect.any(AbortSignal)
     );
   });
   test('does not let a late response from a previous route replace the current page', async () => {
     let resolvePrevious!: (value: typeof page) => void;
-    api.fetchConsolePluginSettingsPage.mockImplementation((route_id) =>
+    let previousSignal: AbortSignal | undefined;
+    api.fetchConsolePluginSettingsPage.mockImplementation((route_id, _base, signal) =>
       route_id === 'previous'
         ? new Promise((resolve) => {
+            previousSignal = signal;
             resolvePrevious = resolve;
           })
         : Promise.resolve(page)
@@ -364,7 +392,9 @@ describe('AC-009/012 plugin settings published page', () => {
     );
     await waitFor(() =>
       expect(api.fetchConsolePluginSettingsPage).toHaveBeenCalledWith(
-        'previous'
+        'previous',
+        undefined,
+        expect.any(AbortSignal)
       )
     );
     view.rerender(
@@ -387,15 +417,10 @@ describe('AC-009/012 plugin settings published page', () => {
         source: 'export default () => <p>Old route</p>'
       });
     });
-    await waitFor(() =>
-      expect(
-        client.getQueryData(['settings', 'plugin-settings-page', 'previous'])
-      ).toEqual({
-        ...page,
-        route_id: 'previous',
-        source: 'export default () => <p>Old route</p>'
-      })
-    );
+    expect(previousSignal?.aborted).toBe(true);
+    expect(client.getQueryData(pluginSettingsPageQueryOptions(
+      'previous', selectNavigationQueryScope(useAuthStore.getState())
+    ).queryKey)).toBeUndefined();
     expect(
       screen.getByTestId('plugin-settings-page').shadowRoot?.textContent
     ).toContain('Published preferences');

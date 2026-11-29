@@ -20,6 +20,15 @@ const CreditManagementPanel = lazy(() =>
   )
 );
 
+const noDepartmentAccess = {
+  can_list: false,
+  can_create: false,
+  can_update: false,
+  can_delete: false,
+  can_assign_roles: false,
+  can_replace_member_departments: false
+};
+
 export function MemberSettingsTabs({
   canManageMembers
 }: {
@@ -38,14 +47,7 @@ export function MemberSettingsTabs({
     queryFn: fetchSettingsDepartmentAccess,
     enabled: activeTab !== 'credits'
   });
-  const departmentAccess = accessQuery.data ?? {
-    can_list: false,
-    can_create: false,
-    can_update: false,
-    can_delete: false,
-    can_assign_roles: false,
-    can_replace_member_departments: false
-  };
+  const departmentAccess = accessQuery.data ?? noDepartmentAccess;
 
   return (
     <Tabs
