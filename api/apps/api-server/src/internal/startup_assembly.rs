@@ -85,16 +85,13 @@ pub(super) async fn app_and_runtime_host_from_config(
             .activate(&active_host_extensions)?,
         )?;
     let store = store.with_lifecycle_publication_catalog(lifecycle_publication_catalog.clone());
-    let privacy_masking_kernel = Arc::new(
-        control_plane::privacy_masking::PrivacyMaskingKernel::new(
+    let privacy_masking_kernel =
+        Arc::new(control_plane::privacy_masking::PrivacyMaskingKernel::new(
             Arc::new(store.clone()),
             &config.provider_secret_master_key,
-        )?,
-    );
-    let store = store.with_privacy_masking_invalidation_observer(
-        privacy_masking_kernel.clone()
-            as Arc<dyn control_plane::ports::PrivacyMaskingInvalidationObserver>,
-    );
+        )?);
+    let store = store.with_privacy_masking_invalidation_observer(privacy_masking_kernel.clone()
+        as Arc<dyn control_plane::ports::PrivacyMaskingInvalidationObserver>);
     notification_publication.activate(Arc::new(store.clone()))?;
     let session_store = infrastructure
         .session_store()

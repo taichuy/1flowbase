@@ -214,14 +214,11 @@ for (const body of [
   });
 }
 
-for (const [component, helper] of [
-  ['ObservationStatistics', 'observation-statistics'],
-  ['QueueStatistics', 'queue-statistics'],
-]) {
+for (const component of ['ObservationStatistics', 'QueueStatistics']) {
   semanticTest(`retains actual time-window history consumer ${component}`, (t) => {
     const directory = 'web/app/src/features/settings/pages/events/runtime/statistics';
     const file = `${directory}/${component}.tsx`;
-    const helperFile = `${directory}/${helper}.ts`;
+    const helperFile = `${directory}/chart-samples.ts`;
     const repoRoot = path.resolve(__dirname, '../../../..');
     const f = fixture(t, fs.readFileSync(path.join(repoRoot, file), 'utf8'), file);
     f.write(helperFile, fs.readFileSync(path.join(repoRoot, helperFile), 'utf8'));

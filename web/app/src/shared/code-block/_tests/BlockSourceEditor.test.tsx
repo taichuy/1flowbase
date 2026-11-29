@@ -1,4 +1,4 @@
-import { act, render, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { BlockSourceEditor } from '../BlockSourceEditor';
@@ -250,7 +250,7 @@ test('accepts input before TypeScript support, then hydrates new-import completi
     editorHarness.props?.onChange?.('changed');
   });
   expect(onChange).toHaveBeenCalledWith('changed', 'file:///source.tsx');
-  expect(view.getByRole('group', { name: 'source' })).toHaveAttribute('aria-busy', 'false');
+  expect(screen.getByRole('group', { name: 'source' })).toHaveAttribute('aria-busy', 'false');
   expect(addExtraLib).not.toHaveBeenCalled();
   await waitFor(() => expect(support).toHaveBeenCalled());
   await act(async () => finishSupport());
