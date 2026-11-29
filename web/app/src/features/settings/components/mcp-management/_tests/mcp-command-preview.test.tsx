@@ -60,7 +60,8 @@ test('bundled highlighter formats shell commands without interpreting command te
   );
   for (const language of languages) {
     const code = region.querySelector(`code.language-${language}`)!;
-    expect(code.textContent).toBe(`${command}\n`);
+    expect(code).toHaveTextContent(`${command}\n`, { normalizeWhitespace: false });
+    expect(code.textContent).toHaveLength(command.length + 1);
     expect(code.querySelector(':not(span)')).toBeNull();
   }
   fireEvent.click(region.querySelector('button')!);

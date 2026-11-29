@@ -2,7 +2,7 @@
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts","sha256":"cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-command-preview.test.tsx","sha256":"8fa89ef93d2e4a8d4aa42e25c3488d835562530c950cb22c4f5fce28786f9de8"},{"file":"web/packages/rich-text/src/runtime-assets.ts","sha256":"2289836954c8492cab4c00a86a3e6fea0160b28372963c7ace5d700513bfc06e"},{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"}]
+    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-command-preview.test.tsx","sha256":"2f0474b8ade347c36b8d032a09ea84bd4c6034bd86a52f9ccddea2b3d3f1fc32"},{"file":"web/packages/rich-text/src/runtime-assets.ts","sha256":"2289836954c8492cab4c00a86a3e6fea0160b28372963c7ace5d700513bfc06e"},{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"}]
   ],
   "reviews": [
     {
