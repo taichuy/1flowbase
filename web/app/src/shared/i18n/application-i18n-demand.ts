@@ -11,7 +11,13 @@ export const SHELL_TOPBAR_NAMESPACES: readonly ApplicationNamespace[] = [
 ];
 
 const SETTINGS_NAMESPACES: Record<string, readonly ApplicationNamespace[]> = {
-  applications: ['settingsApplicationManagement'],
+  // The table, shared drawer/import UI, and publish notifications use feature dictionaries.
+  applications: [
+    'settingsApplicationManagement',
+    'applications',
+    'workflow',
+    'agentFlow'
+  ],
   backups: ['settingsSystemBackups', 'settingsSystemTemplates'],
   events: ['settingsEvents'],
   roles: ['settingsRecordPermissions'],

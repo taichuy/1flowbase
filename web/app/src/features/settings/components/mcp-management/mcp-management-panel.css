@@ -613,6 +613,35 @@
   word-break: normal;
 }
 
+.mcp-client-command-preview > pre > .vditor-copy {
+  display: block;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mcp-client-command-preview > pre:is(:hover, :focus-within) > .vditor-copy {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.mcp-client-command-preview .vditor-copy button {
+  position: absolute;
+  right: 15px;
+  top: 0.5em;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .mcp-client-command-preview > pre > .vditor-copy {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
 .mcp-management__client-configuration-scroll-body {
   padding-right: 8px;
 }

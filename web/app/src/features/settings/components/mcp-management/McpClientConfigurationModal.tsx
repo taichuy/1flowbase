@@ -18,6 +18,7 @@ import type { ConsoleMcpInstance } from '@1flowbase/api-client';
 import { i18nText } from '../../../../shared/i18n/text';
 import { FixedHeightModal } from '../../../../shared/ui/fixed-height-modal/FixedHeightModal';
 import { JsonPreviewBlock } from '../../../../shared/ui/json-preview/JsonPreviewBlock';
+import type { ClientCommand } from './McpCommandPreview';
 import { useAuthStore } from '../../../../state/auth-store';
 import {
   deleteSettingsMcpClientCredential,
@@ -100,28 +101,17 @@ function buildOpenCodeCommands(
   ];
 }
 
-function buildCommandMarkdown(
-  commands: Array<{ title: string; language: string; command: string }>
-) {
-  return commands
-    .map(
-      ({ title, language, command }) =>
-        `### ${title}\n\n\`\`\`${language}\n${command}\n\`\`\``
-    )
-    .join('\n\n');
-}
-
-const McpCommandMarkdownPreview = lazy(() =>
-  import('./McpCommandMarkdownPreview').then(
-    ({ McpCommandMarkdownPreview }) => ({ default: McpCommandMarkdownPreview })
-  )
+const CommandPreview = lazy(() =>
+  import('./McpCommandPreview').then(({ McpCommandPreview }) => ({
+    default: McpCommandPreview
+  }))
 );
 
 const renderAgentCommands = (
   commands:
     | {
-        install: string | null;
-        remove: string | null;
+        install: ClientCommand[] | null;
+        remove: ClientCommand[] | null;
       }
     | undefined
 ) => (
@@ -132,8 +122,8 @@ const renderAgentCommands = (
       </Typography.Title>
       {commands?.install ? (
         <Suspense fallback={null}>
-          <McpCommandMarkdownPreview
-            content={commands.install}
+          <CommandPreview
+            commands={commands.install}
             ariaLabel={i18nText(
               'settingsMcpManagement',
               'auto.install_update_command_preview'
@@ -155,8 +145,8 @@ const renderAgentCommands = (
       </Typography.Title>
       {commands?.remove ? (
         <Suspense fallback={null}>
-          <McpCommandMarkdownPreview
-            content={commands.remove}
+          <CommandPreview
+            commands={commands.remove}
             ariaLabel={i18nText(
               'settingsMcpManagement',
               'auto.remove_command_preview'
@@ -274,29 +264,19 @@ export function McpClientConfigurationModal({
     return {
       codex: {
         install: installEnabled
-          ? buildCommandMarkdown(
-              buildCodexCommands(instance.instance_id, endpoint, apiKey)
-            )
+          ? buildCodexCommands(instance.instance_id, endpoint, apiKey)
           : null,
-        remove: buildCommandMarkdown(
-          buildCodexRemoveCommands(instance.instance_id)
-        )
+        remove: buildCodexRemoveCommands(instance.instance_id)
       },
       claudeCode: {
         install: installEnabled
-          ? buildCommandMarkdown(
-              buildClaudeCodeCommands(instance.instance_id, endpoint, apiKey)
-            )
+          ? buildClaudeCodeCommands(instance.instance_id, endpoint, apiKey)
           : null,
-        remove: buildCommandMarkdown(
-          buildClaudeCodeRemoveCommands(instance.instance_id)
-        )
+        remove: buildClaudeCodeRemoveCommands(instance.instance_id)
       },
       openCode: {
         install: installEnabled
-          ? buildCommandMarkdown(
-              buildOpenCodeCommands(instance.instance_id, endpoint, apiKey)
-            )
+          ? buildOpenCodeCommands(instance.instance_id, endpoint, apiKey)
           : null,
         remove: null
       }
