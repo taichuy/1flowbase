@@ -68,22 +68,22 @@
       "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
-      "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. BlockStudioWorkspace retains the user-selected resource-panel width. A viewport/max-width change clamps that editable width, not derives it from scratch. The resource rail filters the fixed section catalog before rendering keyed buttons, and its separator has keyboard arrows, tabIndex and explicit numeric ARIA bounds.",
-      "evidenceSet": 2
+      "reason": "The rail projects a fixed canonical catalog of eight stable section keys after selection; API input affects membership, not output ordering. The owner test supplies interfaces before code and observes exactly two actions in the canonical code/interface order.",
+      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockStudioWorkspace.test.tsx","sha256":"5601fc02db7fd874a51c711122f8fdc3f2c8c76b8648e8229c9e8273c20de9dd"}]
     },
     {
       "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
-      "reason": "This state retains user input/selection/history or an external resource receipt rather than merely caching a render calculation. BlockStudioWorkspace retains the user-selected resource-panel width. A viewport/max-width change clamps that editable width, not derives it from scratch. The resource rail filters the fixed section catalog before rendering keyed buttons, and its separator has keyboard arrows, tabIndex and explicit numeric ARIA bounds.",
-      "evidenceSet": 2
+      "reason": "The divider retains the user width. Increasing or retaining room preserves the changed width rather than deriving a default again; shrinking below it clamps only the excess. A same-instance rerender test observes both transitions and keyboard writes.",
+      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockStudioWorkspace.test.tsx","sha256":"5601fc02db7fd874a51c711122f8fdc3f2c8c76b8648e8229c9e8273c20de9dd"}]
     },
     {
       "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
-      "reason": "This role expresses an asynchronous live region or custom adjustable separator/widget. The source below supplies the actual owner and keyboard contract; native output/hr/input would change that contract. BlockStudioWorkspace retains the user-selected resource-panel width. A viewport/max-width change clamps that editable width, not derives it from scratch. The resource rail filters the fixed section catalog before rendering keyed buttons, and its separator has keyboard arrows, tabIndex and explicit numeric ARIA bounds.",
-      "evidenceSet": 2
+      "reason": "The custom focusable, vertical separator is an adjustable divider with an exposed numeric value and range, not a document thematic break. The owner test exercises ArrowLeft and Home as well as the range after a window resize.",
+      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockStudioWorkspace.test.tsx","sha256":"5601fc02db7fd874a51c711122f8fdc3f2c8c76b8648e8229c9e8273c20de9dd"}]
     },
     {
       "file": "web/app/src/shared/code-block/monaco-configuration.ts",
