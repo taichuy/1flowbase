@@ -11,6 +11,8 @@ const editors = {
   sql: lazy(() => loadMonacoEditorModule('sql'))
 };
 
+const EMPTY_VARIABLE_OPTIONS: FlowSelectorOption[] = [];
+
 const CODE_EDITOR_OPTIONS = {
   automaticLayout: true,
   minimap: { enabled: false },
@@ -137,7 +139,7 @@ export function CodeSourceField({
   label,
   language = 'javascript',
   value,
-  variableOptions = [],
+  variableOptions = EMPTY_VARIABLE_OPTIONS,
   onChange
 }: {
   label: string;

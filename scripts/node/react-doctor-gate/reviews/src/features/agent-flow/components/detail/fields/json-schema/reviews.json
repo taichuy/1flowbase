@@ -7,42 +7,42 @@
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "renderReadonlySchemaNodes excludes keys already rendered structurally before mapping the remaining entries to readonly nodes, in object-entry order. The session test finds exactly one disabled name input for each structural key (type, properties) and each extra (title, description). Two bounded linear passes do not imply repeated recursive rendering.",
       "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "One active/resetKey-gated initialization loads the base, rows, root, text and tab for one session. Deriving them each render would overwrite in-progress edits. The session test distinguishes a same-key parent echo from a new session; the inspector test saves independently edited fields and JSON.",
       "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "schemaBase and schemaRoot are editable session inputs for schemaFromRows, not a view of the latest prop. The session test renames a field, delivers different props under the same resetKey, and reads the draft through getSchema; a different resetKey loads the replacement.",
       "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "The module-level forwardRef passes a handle, not a DOM ref: the panel calls getSchema on Save. The session test reads a renamed draft through this handle and the inspector test asserts the saved nested schema in the document. This is a working imperative contract, not a removed API.",
       "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "The reported calls invoke ordinary row/structure JSX helpers, not locally declared component types mounted as JSX. Nested inputs retain focus during a field rename; the inspector test also adds metadata.source and verifies its saved schema. This evidence does not review enum list keys.",
       "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"}]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/prefer-module-scope-pure-function",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "updateSchemaRowsAtPath, applySchemaRowPatch, createSchemaRow and renderReadonlySchemaRow are called for their return values, not passed to children as identity-sensitive props. The inspector test keeps focus while renaming and saves an added nested property. Hoisting is possible organization, not a demonstrated remount fix.",
       "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"}]
     },
