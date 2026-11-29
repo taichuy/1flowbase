@@ -2,44 +2,16 @@
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts","sha256":"cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}],
+    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-command-preview.test.tsx","sha256":"8fa89ef93d2e4a8d4aa42e25c3488d835562530c950cb22c4f5fce28786f9de8"},{"file":"web/packages/rich-text/src/runtime-assets.ts","sha256":"2289836954c8492cab4c00a86a3e6fea0160b28372963c7ace5d700513bfc06e"},{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"}],
     [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
   ],
   "reviews": [
     {
-      "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "Closing clears the local credential, saved flag and client tab. Opening an instance observes an instance-keyed async credential; receiving a saved key initializes an editable input. The tests restore, clear and save a key; they do not measure transient paints.",
+      "file": "web/app/src/features/settings/components/mcp-management/McpCommandPreview.tsx",
+      "rule": "react-doctor/no-danger",
+      "sourceSha256": "853df4d65d878649c7a57f8f0b063b0941aca58c42e98fa785e385449ca50152",
+      "reason": "Only the bundled Vditor highlighter's escaped markup reaches this sink; while unavailable the original command is a React text child. The preview test runs the pinned core and third-language assets for bash, powershell, bat and an unregistered language. It checks literal tag/entity text survives, only token spans render inside code, and copy receives the original command rather than highlighted HTML.",
       "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
-      "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "Closing resets three independent state values, whereas a saved credential response sets the key and saved flag. These setters do not retrigger the effect. Client tab and restore/clear tests exercise both states; setter count is not a render-count measurement.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
-      "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "apiKey must accept unsubmitted input independently of credentialQuery.data. Save sends the edited value and clear deletes the saved credential. The client tests exercise restore, clear, edit and explicit save.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
-      "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
-      "reason": "The instance credential query is enabled by external modal selection and keyed by instance id; the effect consumes its eventual saved value or handles modal closure. A local click handler cannot know the eventual query result. Client configuration tests exercise both hydration and explicit actions.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/components/mcp-management/McpCommandMarkdownPreview.tsx",
-      "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "8d694f03a8fdc6520683ae0ef296aec8b0515e42e5d7892ad1b4f8cebf6f01b7",
-      "reason": "The installed vditor@3.11.2 dist/method.d.ts declares static preview(previewElement: HTMLDivElement, …). McpCommandMarkdownPreview passes its div ref directly; replacing it with section would violate that type. The client configuration test locates both named regions and asserts the install preview is the actual target passed with its Markdown.",
-      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
