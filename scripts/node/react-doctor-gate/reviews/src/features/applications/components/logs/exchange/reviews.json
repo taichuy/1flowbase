@@ -1,42 +1,42 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx","sha256":"9dce7130e3293a6ccb6b0ea5ee7bf070df3546b8a947acb59994df4d619146cc"}]
+    [{"file":"web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx","sha256":"65bd73af062153e1f440dce934f491cfaf7941d6454046d1657399308b18de89"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The loop intentionally serializes browser archive downloads and their per-owner success/failure progression. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
+      "sourceSha256": "ffa5b3e626a58c595c46f04db81321561138087677e58aa1e1b8ce31284ebba3",
+      "reason": "Export groups the current selection by application, then deliberately awaits one per-owner download/save and records each outcome before the next owner. A rejected download must not lose an earlier success. The grouped export witness checks both calls and the successful receipt.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The awaited result is consumed by the immediately following validation/preparation step; it is a data dependency. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
+      "sourceSha256": "ffa5b3e626a58c595c46f04db81321561138087677e58aa1e1b8ce31284ebba3",
+      "reason": "The file text is required to parse an OTLP object; the version check is deliberately after the await to reject an obsolete selection. The test exercises valid JSON and malformed shapes without starting a write on invalid data.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
+      "sourceSha256": "ffa5b3e626a58c595c46f04db81321561138087677e58aa1e1b8ce31284ebba3",
+      "reason": "The target is an editable dialog field seeded by the opening application, not a controlled prop. The operation starts from access-derived defaults only until an explicit selection; the test proves an import grant arriving after opening can select Import without dispatching a write.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
+      "sourceSha256": "ffa5b3e626a58c595c46f04db81321561138087677e58aa1e1b8ce31284ebba3",
+      "reason": "The modal is one exchange session with transport and receipt decoding delegated. Its independently editable format, input file, and target form one exchange request; ordered exports and partial-import retry are exercised independently.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
+      "sourceSha256": "ffa5b3e626a58c595c46f04db81321561138087677e58aa1e1b8ce31284ebba3",
+      "reason": "Format override, application selection, file validity and in-flight receipts are separate UI axes. The changing access default is derived until user choice rather than written to state from an effect. Tests exercise late access, pending closure and retries.",
       "evidenceSet": 0
     }
   ]

@@ -5,8 +5,8 @@
       "file": "web/app/src/features/settings/components/mcp-management/upstream/ThirdPartyMcpTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "bcf4785a78d684767e1ae09537d8268375ee25cf7252e659b87a96b6d62d0300",
-      "reason": "The exported tab wires a connection list to connection testing, discovery and import dialogs. The local controller owns requests and closes discovery after a successful selected-tool import. The upstream scenarios assert the visible connection identity and the discovery/preview/import payload, not maintainability by line count.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/third-party-mcp-tab.test.tsx","sha256":"a7a0059189eebeae12c0c4a5f5853bb045e9398e079382bc4f4e6142c9e77e55"}]
+      "reason": "ThirdPartyMcpTab composes the connection table and overlays; its controller owns requests and selection. The revised member fixture grants view, test, discover or import explicitly; paging tests keep actions bound to the visible connection, and the discovery scenario asserts the selected tool in preview/import requests. This exercises the tab-to-controller boundary rather than inferring maintainability from line count.",
+      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/third-party-mcp-tab.test.tsx","sha256":"3ca570851be1447cbf36a1ee3364bd7540e5fe3ec553d9caa001cffde59243aa"}]
     }
   ]
 }

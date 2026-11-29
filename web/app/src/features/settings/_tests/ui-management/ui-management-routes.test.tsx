@@ -64,7 +64,7 @@ vi.mock('../../components/ui-management/CodeTemplatesTab', () => ({
   CodeTemplatesTab: () => null
 }));
 vi.mock('../../components/ui-management/ComponentRecordsTab', () => ({
-  ComponentRecordsTab: () => null
+  ComponentRecordsTab: () => <p>Component records fixture</p>
 }));
 const nodes = [
   {
@@ -186,13 +186,14 @@ test('route tab is selected on direct navigation and tab links preserve existing
   });
 });
 
-test('entering route management from another tab navigates to its dedicated URL', () => {
+test('entering route management from another tab navigates to its dedicated URL', async () => {
   router.pathname = '/settings/ui-management/components';
   render(
     <AppProviders>
       <UiManagementPanel canManage />
     </AppProviders>
   );
+  await screen.findByText('Component records fixture');
   fireEvent.click(screen.getByRole('tab', { name: '路由管理' }));
   expect(router.navigate).toHaveBeenCalledWith({
     to: '/settings/ui-management/routes'

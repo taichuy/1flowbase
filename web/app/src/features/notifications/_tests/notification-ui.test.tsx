@@ -604,6 +604,32 @@ describe('notification management and inbox AC-001/003/004/006', () => {
       '(1)'
     );
   });
+  test('workspace replacement discards the channel filter and edit drawer before the new request', async () => {
+    renderUI(<NotificationsPage />);
+    await screen.findByRole('button', { name: '系统站内通知' });
+    await click(screen.getByRole('button', { name: /筛选/ }));
+    await change(await screen.findByRole('textbox', { name: '渠道名称' }), {
+      target: { value: '系统' }
+    });
+    await click(screen.getByRole('button', { name: /^应\s*用$/u }));
+    await waitFor(() => expect(calls.some(({ url }) => url.includes('display_name='))).toBe(true));
+    await click(await screen.findByRole('button', { name: /^编\s*辑$/u }));
+    await screen.findByRole('textbox', { name: '渠道名称' });
+    await waitForRequests();
+    const requestsBeforeSwitch = calls.length;
+    await act(async () => {
+      useAuthStore.setState({
+        actor: { ...useAuthStore.getState().actor!, current_workspace_id: 'workspace-2' }
+      });
+    });
+    expect(await screen.findByRole('button', { name: '系统站内通知' })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: '渠道名称' })).not.toBeInTheDocument();
+    const instanceReads = calls.slice(requestsBeforeSwitch).filter(
+      ({ url, method }) => method === 'GET' && new URL(url, 'http://localhost').pathname.endsWith('/instances')
+    );
+    expect(instanceReads.length).toBeGreaterThan(0);
+    expect(instanceReads.every(({ url }) => !url.includes('display_name='))).toBe(true);
+  });
   test('edits the real settings drawer, preserves omitted secrets, and reloads saved names', async () => {
     renderUI(<NotificationsPage />);
     await click(await screen.findByRole('button', { name: /^编\s*辑$/u }));
@@ -872,6 +898,42 @@ test('clears the previous workspace selection before requesting scoped snapshots
   expect(
     screen.queryByRole('button', { name: '发布完成' })
   ).not.toBeInTheDocument();
+});
+
+test('retains the selected channel when the drawer closes before background warmup', async () => {
+  vi.stubEnv('VITEST', '');
+  const originalTimeout = globalThis.setTimeout;
+  const postponeWarmup = vi.spyOn(globalThis, 'setTimeout').mockImplementation(
+    ((callback: () => void, delay?: number, ...args: unknown[]) =>
+      originalTimeout(callback, delay === 1_500 ? 60_000 : delay, ...args)) as typeof setTimeout
+  );
+  try {
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result, rerender } = renderHook(
+      ({ open }) => useNotificationInbox(open),
+      {
+        initialProps: { open: true },
+        wrapper: ({ children }) => (
+          <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        )
+      }
+    );
+    await waitFor(() => expect(result.current.channels.data?.items[0]).toBeDefined());
+    const channel = result.current.channels.data!.items[0];
+    await act(async () => result.current.select(channel));
+    await waitForRequests();
+    expect(SignalStream.instances).toHaveLength(1);
+    rerender({ open: false });
+    expect(SignalStream.instances[0].close).toHaveBeenCalledOnce();
+    expect(result.current.selected?.instance_id).toBe(channel.instance_id);
+    rerender({ open: true });
+    expect(result.current.selected?.instance_id).toBe(channel.instance_id);
+    expect(SignalStream.instances).toHaveLength(2);
+    await waitForRequests();
+  } finally {
+    postponeWarmup.mockRestore();
+    vi.unstubAllEnvs();
+  }
 });
 
 test('preserves the HTTP snapshot after a failed page fetch and does not falsify failed channel or unread writes', async () => {
