@@ -202,6 +202,41 @@ describe('Navigation', () => {
     ).toHaveAttribute('aria-current', 'page');
   });
 
+  test('requests runtime labels after the startup delay without a menu event', async () => {
+    resetAuthStore();
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf',
+      me: null,
+      actor: {
+        id: 'navigation-actor',
+        account: 'member',
+        effective_display_role: 'member',
+        current_workspace_id: 'navigation-workspace'
+      }
+    });
+    runtimeI18nApi.fetchFrontstageRuntimeI18nCatalog.mockClear();
+    vi.stubEnv('VITEST', undefined);
+    vi.useFakeTimers();
+    try {
+      const view = renderNavigation('/templates');
+      try {
+        await act(() => vi.advanceTimersByTimeAsync(1_499));
+        expect(
+          runtimeI18nApi.fetchFrontstageRuntimeI18nCatalog
+        ).not.toHaveBeenCalled();
+        await act(() => vi.advanceTimersByTimeAsync(1));
+        expect(
+          runtimeI18nApi.fetchFrontstageRuntimeI18nCatalog
+        ).toHaveBeenCalledTimes(1);
+      } finally {
+        view.unmount();
+      }
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllEnvs();
+    }
+  });
+
   test('marks navigation interactive only after both menus and runtime labels are ready', async () => {
     resetAuthStore();
     useAuthStore.getState().setAuthenticated({

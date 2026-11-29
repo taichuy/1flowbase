@@ -1,21 +1,21 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx","sha256":"364abd9cbf68230f7ab47d616bd468fbcbe0be4099935c7005b38b95e8edcaae"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx","sha256":"2ab231e2824e9f037b176da45dc52c85735b968e5ec2e32dd74913b667d17f67"}]
+    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx","sha256":"bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx","sha256":"887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/fixture.tsx",
       "rule": "react-doctor/exhaustive-deps",
-      "sourceSha256": "812cd34ef19b76b1f4f185aae5224564bb32bef96db0870d178595b3ebcdc796",
-      "reason": "The mocked editor constructor is captured once by the mock factory, not supplied by a changing prop. The effect owns its installed editor, fences queued creation on disposal and resets a mutable readiness flag, not a DOM node retrieved during cleanup. Document changes use current refs without reinstantiating the editor.",
+      "sourceSha256": "cbdffbefca1367fe1a2626056832bb3710cfd20e53f49c456edcdec5643e6a6c",
+      "reason": "Both reports are on the rich-text test double. The factory captures the one hoisted constructor for the module lifetime; changing value/onChange refreshes refs, not that constructor. Cleanup writes a boolean readiness ref (not a DOM ref), fences queued creation and destroys the installed editor. The tool-editor basic-step test mounts full_description and setupDirectoryEditorFixture asserts one destroy for each installed editor during teardown. The auth fixture diff only seeds policy access; it does not touch this lifetime.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/fixture.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "812cd34ef19b76b1f4f185aae5224564bb32bef96db0870d178595b3ebcdc796",
-      "reason": "ObservePanelQueries registers provider clients for fixture settling/cleanup. The directory and tool scenarios import fixture helpers rather than mounting a production Fast Refresh boundary.",
+      "sourceSha256": "cbdffbefca1367fe1a2626056832bb3710cfd20e53f49c456edcdec5643e6a6c",
+      "reason": "ObservePanelQueries records the mounted provider QueryClient for waitForRequests and teardown. instance-contract opens the selected instance policy and tool-editor opens the actual proxy editor through the fixture render helpers; both await the lazy UI. The observer runs under Vitest and has no browser Fast Refresh consumer; exporting it is not needed to exercise those test boundaries.",
       "evidenceSet": 0
     }
   ]

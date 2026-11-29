@@ -1,9 +1,9 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx","sha256":"de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"},{"file":"web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx","sha256":"43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"},{"file":"web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx","sha256":"49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}]
+    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx","sha256":"4cf09f7d6437e5e5b668692a459972f83af1a74f8093e690336e82af5bc869ae"},{"file":"web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx","sha256":"43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"},{"file":"web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx","sha256":"72d78805f3668e8cbcd404befdc8e6b58d4df8d600918c9d8b940d8f4c655b04"}],
+    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"}],
+    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"3fa29fec2abfac8c4c4c881e900d8f60f13e73a5a29dd4639f7ad58986ccc6d3"}]
   ],
   "reviews": [
     {

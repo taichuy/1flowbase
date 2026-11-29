@@ -87,7 +87,12 @@ describe('FrontstagePageTabs', () => {
     authenticate();
     vi.clearAllMocks();
     runtimeI18nApi.fetchFrontstageRuntimeI18nCatalog.mockImplementation(
-      async (locale: string) => ({ locale, messages: {}, catalog_revision: 1, digest: locale })
+      async (locale: string) => ({
+        locale,
+        messages: {},
+        catalog_revision: 1,
+        digest: locale
+      })
     );
     pageTabsApi.fetchFrontstagePageTabs.mockResolvedValue([
       {
@@ -144,7 +149,9 @@ describe('FrontstagePageTabs', () => {
       async (locale: string) => ({
         locale,
         messages:
-          locale === 'zh_Hans' ? { Overview: '概览' } : { Overview: 'Overview' },
+          locale === 'zh_Hans'
+            ? { Overview: '概览' }
+            : { Overview: 'Overview' },
         catalog_revision: 1,
         digest: locale
       })
@@ -170,8 +177,12 @@ describe('FrontstagePageTabs', () => {
     mountTabs();
     const overview = await screen.findByRole('tab', { name: /概览/ });
     expect(screen.getByRole('tab', { name: /Custom tab/ })).toBeInTheDocument();
-    fireEvent.click(within(overview).getByRole('button', { name: '配置标签页' }));
-    const titleInput = await screen.findByRole('textbox', { name: '标签页名称' });
+    fireEvent.click(
+      within(overview).getByRole('button', { name: '配置标签页' })
+    );
+    const titleInput = await screen.findByRole('textbox', {
+      name: '标签页名称'
+    });
     expect(titleInput).toHaveValue('Overview');
     fireEvent.click(screen.getByRole('button', { name: '重命名当前标签页' }));
     await waitFor(() =>
@@ -235,7 +246,9 @@ describe('FrontstagePageTabs', () => {
 
     fireEvent.dragStart(dragHandle, { dataTransfer });
     fireEvent.dragOver(targetDropZone, { dataTransfer });
+    expect(targetDropZone).toHaveStyle({ borderStyle: 'dashed' });
     fireEvent.drop(targetDropZone, { dataTransfer });
+    expect(targetDropZone).not.toHaveStyle({ borderStyle: 'dashed' });
 
     await waitFor(() => {
       expect(pageTabsApi.moveFrontstagePageTab).toHaveBeenCalledTimes(2);

@@ -2,43 +2,45 @@
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
     [{"file":"web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx","sha256":"4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"},{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"},{"file":"web/app/src/features/notifications/api/queries.ts","sha256":"67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6"},{"file":"web/app/src/features/notifications/components/NotificationBell.tsx","sha256":"c1b6187955360129869b231949f812a993a6eb995b4fdd5fb65de7ae7a1fe9ab"},{"file":"web/app/src/features/notifications/hooks/use-notification-inbox.ts","sha256":"1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"},{"file":"web/app/src/state/navigation-query-scope.ts","sha256":"af4138461cd69a4b47903cdc91f9add885299b9caf837c5ff51675c3e25992f3"}],
-    [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"}]
+    [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"}],
+    [{"file":"web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx","sha256":"4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"},{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"},{"file":"web/app/src/features/notifications/api/queries.ts","sha256":"67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6"},{"file":"web/app/src/features/notifications/components/NotificationBell.tsx","sha256":"c1b6187955360129869b231949f812a993a6eb995b4fdd5fb65de7ae7a1fe9ab"},{"file":"web/app/src/features/notifications/hooks/use-notification-inbox.ts","sha256":"d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"},{"file":"web/app/src/state/navigation-query-scope.ts","sha256":"104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}],
+    [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"},{"file":"web/app/src/state/navigation-query-scope.ts","sha256":"104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "The inbox fences exposed state synchronously by current scope, then installs an external notification subscription and resets pagination, connection and write state when auth/client/scope changes. Subscription events and session replacement originate outside a user click; cleanup closes the prior subscription. The inbox fixture retains reconnect refetch, unmount cleanup and immediate workspace selection fencing. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "Navigation scope replacement retires selection/pagination and observer write state; the external subscription has an independent activation lifecycle. The workspace switch never fetches messages for the old selection, while closing before warmup closes only the stream and keeps selection.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "useSnapshot stores only defined successful data for the current scope/filter identity. This intentionally retains the last successful response when a later fetch fails; current query data alone would lose that retained snapshot. The inbox fixture retains failed-fetch display and workspace selection fencing assertions. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The retained value is the last successful HTTP response for the active filter/scope, including after a later failed page fetch. Computing solely from current query data would discard that snapshot. The workspace and failure cases remain covered after splitting stream activation from state retirement.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "useSnapshot receives asynchronous query results and retains defined successful data by scope/filter identity; the subscription also receives external reconnect and notification signals. A click handler cannot observe every successful background response or session replacement. The inbox fixture retains signal/refetch, unmount cleanup, failed-fetch snapshot and workspace switch assertions. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The snapshot observes successful HTTP results following external signals/reconnect, not only requests initiated by a click. Moving the write into a caller event would miss those responses and change retained list behavior on failed pagination.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "Each actor/workspace subscription scope owns its stored messages, connection status and pending write. Scope changes can arrive without any inbox event and must reset that data together before allowing the next subscription.",
-      "evidenceSet": 1
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "The scope predicate guards the selection synchronously before queries use it. The following scope retirement is not a derivation from the open prop; warmup/open transitions leave the selection untouched and workspace replacement does not request the old channel.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "Each actor/workspace subscription scope owns its stored messages, connection status and pending write. Scope changes can arrive without any inbox event and must reset that data together before allowing the next subscription.",
-      "evidenceSet": 1
+      "sourceSha256": "8232ccd2c2c05372c73d20615e9436070ea2d2e40ff71d35cee535f86d3ee771",
+      "reason": "Scope replacement can happen without a drawer event. The current scope gates selection before the effect retires the previous pagination/mutation observer; stream activation is a separate effect. The warmup regression exercises close and reopen without retiring selection.",
+      "evidence": [{"file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256": "9d8f9754d07a45712b40c350beaf7de018201f2576d2a07750e68e2054aa0a14"},{"file": "web/app/src/state/navigation-query-scope.ts","sha256": "104d3ee2cc0882d82aee97d080e9a7a4cdafc1716f8f7a2138c0064547dc3056"}]
     }
   ]
 }

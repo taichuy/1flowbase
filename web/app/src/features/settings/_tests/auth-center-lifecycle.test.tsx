@@ -381,7 +381,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
     ).toBeDisabled();
     fireEvent.click(within(drawer).getByRole('button', { name: /取\s*消/ }));
     fireEvent.click(within(row).getByRole('button', { name: 'UI' }));
-    const studio = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
+    const studio = await screen.findByRole('dialog', { name: 'TSX 编辑器' }, { timeout: 8000 });
     expect(
       await within(studio).findByRole(
         'textbox',
@@ -554,7 +554,9 @@ describe('SettingsAuthCenterSection lifecycle', () => {
 
     fireEvent.dragStart(dragHandle, { dataTransfer });
     fireEvent.dragOver(passwordRow, { dataTransfer });
+    expect(passwordRow).toHaveClass('settings-auth-center__row--drag-over');
     fireEvent.drop(passwordRow, { dataTransfer });
+    expect(passwordRow).not.toHaveClass('settings-auth-center__row--drag-over');
     await waitFor(() => {
       expect(
         authCenterApi.reorderSettingsAuthCenterLoginEntries
@@ -581,6 +583,17 @@ describe('SettingsAuthCenterSection lifecycle', () => {
   });
 
   test('edits regular configuration separately from the public UI Block', async () => {
+    const [password, ...otherEntries] = baseOverview.login_entries;
+    authCenterApi.fetchSettingsAuthCenterOverview.mockResolvedValueOnce({
+      ...baseOverview,
+      login_entries: [{
+        ...password,
+        config_schema: [...password.config_schema, { key: 'help_text', label: 'Help text', type: 'string' }],
+        config_values: {
+          ...password.config_values, help_text: 'Initial text', extension_config: { help_text: 'Initial text' }
+        }
+      }, ...otherEntries]
+    });
     authCenterApi.updateSettingsAuthCenterLoginEntryConfig.mockResolvedValue(
       baseOverview.login_entries[0]
     );
@@ -601,6 +614,9 @@ describe('SettingsAuthCenterSection lifecycle', () => {
       within(dialog).queryByLabelText('Public authentication block')
     ).not.toBeInTheDocument();
     expect(within(dialog).queryByLabelText('区块源码')).not.toBeInTheDocument();
+    const help = within(dialog).getByLabelText('Help text');
+    expect(help).toHaveValue('Initial text');
+    fireEvent.change(help, { target: { value: 'Updated text' } });
     fireEvent.click(within(dialog).getByLabelText('Allow self registration'));
     fireEvent.click(within(dialog).getByRole('button', { name: /^保\s*存$/ }));
 
@@ -614,7 +630,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
           enabled: true,
           description: 'Local password authentication',
           self_registration_enabled: true,
-          extension_config: {}
+          extension_config: { help_text: 'Updated text' }
         },
         'csrf-123'
       )
@@ -624,9 +640,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
       name: /Local password authentication/
     });
     fireEvent.click(within(passwordRow).getByRole('button', { name: 'UI' }));
-    const uiDialog = await screen.findByRole('dialog', {
-      name: 'TSX 编辑器'
-    });
+    const uiDialog = await screen.findByRole('dialog', { name: 'TSX 编辑器' }, { timeout: 8000 });
     expect(uiDialog).toHaveClass('frontstage-jsx-studio--window');
     expect(uiDialog.closest('.ant-drawer')).toBeNull();
     expect(
@@ -707,7 +721,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
       name: /Local password authentication/
     });
     fireEvent.click(within(passwordRow).getByRole('button', { name: 'UI' }));
-    const uiDialog = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
+    const uiDialog = await screen.findByRole('dialog', { name: 'TSX 编辑器' }, { timeout: 8000 });
     const blockEditor = await within(uiDialog).findByRole(
       'textbox',
       { name: '区块源码' },

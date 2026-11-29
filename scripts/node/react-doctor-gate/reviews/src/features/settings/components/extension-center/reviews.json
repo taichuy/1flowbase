@@ -24,8 +24,8 @@
       "file": "web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "e0cb301d9ead5e7acad89c016b9c04250c328e41fe268fc60e53d2514f2c64e3",
-      "reason": "searchText is the editable pre-submit value, not the committed q. The q effect handles external navigation. The catalog test types padded gateway, submits, asserts trimmed q and cleared cursor, then changes the route prop and verifies old results disappear. This does not rely on the former paged table.",
-      "evidence": [{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52"}]
+      "reason": "searchText accepts edits independently of committed route q. The search-resets-cursor test types padded input, submits trimmed q without a cursor and rerenders with the new route query; accumulated rows are replaced. The access fixture diff changes grants, not this interaction.",
+      "evidence": [{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"1709d7c3ae15f72a99e9cdfff4f417e0edfe6f41a1b4fbefe59f606edec8983f"}]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",

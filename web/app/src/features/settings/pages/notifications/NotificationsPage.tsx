@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -161,11 +161,6 @@ function NotificationChannelsPage() {
   );
   const mobile = Grid.useBreakpoint().md === false;
   const [page, setPage] = useState(1);
-  useEffect(() => {
-    setEditing(undefined);
-    setFilters({});
-    setPage(1);
-  }, [scope]);
   const {
     mutate: changeStatus,
     isPending: statusPending,

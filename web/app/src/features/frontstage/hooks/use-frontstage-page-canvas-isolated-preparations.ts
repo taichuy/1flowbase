@@ -29,13 +29,8 @@ export interface UseFrontstagePageCanvasIsolatedPreparationsResult {
 }
 
 interface IsolatedPreparationState extends UseFrontstagePageCanvasIsolatedPreparationsResult {
-  owner: readonly FrontstageIsolatedPreparationRequest[] | null;
+  owner: object;
 }
-
-const EMPTY_RESULT: UseFrontstagePageCanvasIsolatedPreparationsResult = {
-  preparations: [],
-  errorsByBlockId: {}
-};
 
 export function createFrontstageIsolatedPreparationRequests({
   workspaceId,
@@ -107,27 +102,37 @@ export function useFrontstagePageCanvasIsolatedPreparations({
       () => ({ preparations: [], errorsByBlockId: identityErrorsByBlockId }),
       [identityErrorsByBlockId]
     );
-  const [state, setState] = useState<IsolatedPreparationState>({
-    owner: null,
-    ...EMPTY_RESULT
-  });
-
-  useEffect(() => {
+  const owner = useMemo(() => {
     if (
       !actorId ||
       actorWorkspaceId !== workspaceId ||
       stableCatalogEntries === null ||
       requests.length === 0
-    ) {
-      setState({ owner: requests, ...emptyCurrentResult });
-      return;
-    }
+    )
+      return null;
+    return {
+      actorId,
+      requests,
+      catalogEntries: stableCatalogEntries,
+      fetchAsset
+    };
+  }, [
+    actorId,
+    actorWorkspaceId,
+    workspaceId,
+    stableCatalogEntries,
+    requests,
+    fetchAsset
+  ]);
+  const [state, setState] = useState<IsolatedPreparationState | null>(null);
+
+  useEffect(() => {
+    if (!owner) return;
     const controller = new AbortController();
-    setState({ owner: requests, ...emptyCurrentResult });
     void Promise.all(
-      requests.map(async (request) => {
+      owner.requests.map(async (request) => {
         try {
-          const catalogEntry = stableCatalogEntries?.find(
+          const catalogEntry = owner.catalogEntries?.find(
             (entry) =>
               entry.installationId === request.installationId &&
               entry.providerCode === request.providerCode &&
@@ -142,7 +147,7 @@ export function useFrontstagePageCanvasIsolatedPreparations({
             catalogEntry.raw,
             request,
             (input, init) =>
-              fetchAsset(input, { ...init, signal: controller.signal })
+              owner.fetchAsset(input, { ...init, signal: controller.signal })
           );
           return { status: 'prepared', request, preparation } as const;
         } catch (error) {
@@ -166,21 +171,12 @@ export function useFrontstagePageCanvasIsolatedPreparations({
           preparations.push(outcome.preparation);
         }
       }
-      setState({ owner: requests, preparations, errorsByBlockId });
+      setState({ owner, preparations, errorsByBlockId });
     });
     return () => controller.abort();
-  }, [
-    actorId,
-    actorWorkspaceId,
-    emptyCurrentResult,
-    fetchAsset,
-    identityErrorsByBlockId,
-    requests,
-    stableCatalogEntries,
-    workspaceId
-  ]);
+  }, [identityErrorsByBlockId, owner]);
 
-  return state.owner === requests ? state : emptyCurrentResult;
+  return state && state.owner === owner ? state : emptyCurrentResult;
 }
 
 function useSemanticallyStableCatalogEntries(
@@ -212,12 +208,7 @@ function createIsolatedIdentityErrors(
       item.renderMode === 'isolated_iframe' &&
       item.canMountIsolatedIframe &&
       !requestBlockIds.has(item.blockId)
-        ? [
-            [
-              item.blockId,
-              runtimePreviewUnavailableError()
-            ]
-          ]
+        ? [[item.blockId, runtimePreviewUnavailableError()]]
         : []
     )
   );

@@ -8,15 +8,15 @@
       "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
       "rule": "react-doctor/design-no-em-dash-in-jsx-text",
       "sourceSha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f",
-      "reason": "The em dash is the explicit missing-family value placeholder in a compact table cell, not an editorial prose dash. Replacing it would change the established empty-value presentation without addressing a behavior defect. Reassessed 2026-11-03: Provider install/upload/switch/uninstall now consume separate operations. refreshTypes still invalidates provider types, official catalog and families; display-only empty values remain unchanged.",
-      "evidenceSet": 0
+      "reason": "Both glyphs are missing-family table-cell values, not prose punctuation. AC-GP03 now checks two placeholder cells and no version selector or action button for the built-in HTTP parser. Installed-family tests require the version selection and lifecycle actions for the actual family instead.",
+      "evidence": [{"file":"web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx","sha256":"23948616b5642e7ee3ed99ecb18810c974d3624a34f923c61fb7c2fd54758209"}]
     },
     {
       "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f",
-      "reason": "The mutation onSuccess delegates to a local callback/helper: refreshTypes invalidates provider types, official plugin catalog and plugin family keys. The query client invalidation call is outside the useMutation object but the success path reaches it. Reassessed 2026-11-03: Provider install/upload/switch/uninstall now consume separate operations. refreshTypes still invalidates provider types, official catalog and families; display-only empty values remain unchanged.",
-      "evidenceSet": 0
+      "reason": "Provider lifecycle mutations use refreshTypes to refresh provider types, official catalog and families. AC-NCP02/03 verify version-family actions; the exact official-install-grant case checks install independently of upload/switch/uninstall.",
+      "evidence": [{"file":"web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx","sha256":"23948616b5642e7ee3ed99ecb18810c974d3624a34f923c61fb7c2fd54758209"}]
     }
   ]
 }

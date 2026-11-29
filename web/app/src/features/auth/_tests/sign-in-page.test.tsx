@@ -684,7 +684,12 @@ test('AC-002 ?invite= enables invited registration and forwards invitationToken 
   window.history.pushState({}, '', '/sign-in?invite=inv_team_42');
 
   const view = render(<SignInPage loginEntryId={passwordInstance.id} />);
-  expect(await screen.findByTestId('sign-in-invitation-banner')).toBeVisible();
+  const invitationStatus = await screen.findByTestId(
+    'sign-in-invitation-banner'
+  );
+  expect(invitationStatus).toBeVisible();
+  expect(invitationStatus).toHaveAttribute('role', 'status');
+  expect(invitationStatus.closest('form')).toBeNull();
   await waitFor(() =>
     expect(renderedBlocks).toHaveBeenCalledWith(
       expect.objectContaining({

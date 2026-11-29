@@ -1,4 +1,4 @@
-import type { Key, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { Typography } from 'antd';
 import type { DataNode } from 'antd/es/tree';
@@ -8,13 +8,12 @@ import type { SettingsHostInfrastructureMemoryTreeNode } from '../../api/host-in
 export type MemoryTreeDataNode = DataNode & {
   inspectionPath: string[];
   label: string;
-  parentKey?: Key;
+  parentKey?: string;
   children?: MemoryTreeDataNode[];
 };
 
 type MemoryTreeSearchItem = {
-  key: Key;
-  parentKey?: Key;
+  parentKey?: string;
   title: string;
 };
 
@@ -42,7 +41,7 @@ export function toTreeData(
   nodes: SettingsHostInfrastructureMemoryTreeNode[],
   loadedChildren: Record<string, SettingsHostInfrastructureMemoryTreeNode[]>,
   searchValue: string,
-  parentKey?: Key
+  parentKey?: string
 ): MemoryTreeDataNode[] {
   return nodes.map((node) => ({
     key: node.node_ref,
@@ -93,11 +92,23 @@ export function collectTreeSearchItems(
 ): MemoryTreeSearchItem[] {
   for (const node of nodes) {
     items.push({
-      key: node.key,
       parentKey: node.parentKey,
       title: node.label
     });
     collectTreeSearchItems(node.children ?? [], items);
   }
   return items;
+}
+
+export function findMatchingParentKeys(
+  items: readonly MemoryTreeSearchItem[],
+  normalizedQuery: string
+): string[] {
+  const keys = new Set<string>();
+  for (const { title, parentKey } of items) {
+    if (parentKey !== undefined && title.toLowerCase().includes(normalizedQuery)) {
+      keys.add(parentKey);
+    }
+  }
+  return [...keys];
 }

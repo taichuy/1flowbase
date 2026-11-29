@@ -13,7 +13,7 @@ import type { NormalizedFrontstageBlockCatalogEntry } from '../lib/block-catalog
 import { useFrontstageDesignPersistence } from './frontstage-page/controllers/use-frontstage-design-persistence';
 import { useFrontstagePageRefresh } from './frontstage-page/controllers/use-frontstage-page-refresh';
 import { Alert, Button, Divider, Drawer, Empty, Modal, Typography } from 'antd';
-import type { CSSProperties, FC, ReactNode } from 'react';
+import type { CSSProperties, FC, ReactNode, SetStateAction } from 'react';
 import {
   lazy,
   Suspense,
@@ -176,8 +176,43 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     handlePageTabsEnabledChange,
     handlePageTitleChange
   } = useFrontstageWorkspace(pageId);
-  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
-  const [isJsxStudioOpen, setIsJsxStudioOpen] = useState(false);
+  const designAccess = useConsoleOperationAccessStatus(DESIGN_MODE_PERMISSION);
+  const canEnterDesignMode = designAccess === 'allowed';
+  const selectionScope = useMemo(
+    () => ({ workspaceId, selectedPageId, tabId }),
+    [selectedPageId, tabId, workspaceId]
+  );
+  const [blockSelection, setBlockSelection] = useState<{
+    scope: typeof selectionScope;
+    blockId: string | null;
+    studioOpen: boolean;
+  }>({ scope: selectionScope, blockId: null, studioOpen: false });
+  const selectionIsCurrent =
+    blockSelection.scope === selectionScope &&
+    isDesignMode &&
+    designAccess !== 'denied';
+  const selectedBlockId = selectionIsCurrent ? blockSelection.blockId : null;
+  const setSelectedBlockId = useCallback(
+    (update: SetStateAction<string | null>) => {
+      setBlockSelection((current) => {
+        if (current.scope !== selectionScope) return current;
+        const blockId =
+          typeof update === 'function' ? update(current.blockId) : update;
+        // Selecting a different block never transfers an existing Studio open.
+        return current.blockId === blockId
+          ? current
+          : { ...current, blockId, studioOpen: false };
+      });
+    },
+    [selectionScope]
+  );
+  const closeStudio = useCallback(() => {
+    setBlockSelection((current) =>
+      current.scope === selectionScope && current.studioOpen
+        ? { ...current, studioOpen: false }
+        : current
+    );
+  }, [selectionScope]);
   const [hasActivatedJsxStudio, setHasActivatedJsxStudio] = useState(false);
   const [draggingBlockIds, setDraggingBlockIds] = useState<ReadonlySet<string>>(
     () => new Set()
@@ -194,6 +229,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     },
     []
   );
+  const assemblyTargetId = blockRuntimeAssembly?.layers.at(-1)?.block_id;
   const {
     savedPageContent,
     setSavedPageContent,
@@ -210,6 +246,8 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     workspaceId,
     selectedPageId,
     tabId,
+    blockRoots,
+    assemblyTargetId,
     setSelectedBlockId
   });
   const blockCatalog = useFrontstageBlockCatalog({ workspaceId });
@@ -243,7 +281,6 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
       createFrontstageRuntimeAssemblyBlocks(blockRuntimeAssembly?.layers ?? []),
     [blockRuntimeAssembly]
   );
-  const assemblyTargetId = blockRuntimeAssembly?.layers.at(-1)?.block_id;
   const runtimeInputsByBlockId = useMemo(
     () =>
       assemblyTargetId && blockRuntimeInputs
@@ -459,7 +496,14 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
       ui: { locale: blockI18n.locale },
       i18n: blockI18n
     }),
-    [actor, me?.name, me?.nickname, me?.policy_fingerprint, blockI18n, workspaceId]
+    [
+      actor,
+      me?.name,
+      me?.nickname,
+      me?.policy_fingerprint,
+      blockI18n,
+      workspaceId
+    ]
   );
   const createTrialBlockContext = useMemo(() => {
     if (!jsBlockCapabilityHandlers || !selectedPageId || !tabId) {
@@ -525,12 +569,6 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     (pageContentSave.error
       ? toDisplayErrorMessage(pageContentSave.error)
       : null);
-  useFrontstageRetentionProtection(
-    isJsxStudioOpen ||
-      isPageContentSavePending ||
-      isOperationPending ||
-      Boolean(pageContentSaveError)
-  );
   const { handlePageRefresh, isPageRefreshPending, pageRefreshError } =
     useFrontstagePageRefresh({
       selectedPageId,
@@ -557,9 +595,6 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
       ? toDisplayErrorMessage(pageTreeMutationError)
       : i18nText('frontstage', 'auto.operation_failed');
 
-  const designAccess = useConsoleOperationAccessStatus(DESIGN_MODE_PERMISSION);
-  const canEnterDesignMode = designAccess === 'allowed';
-  const hasResolvedDesignModePermission = designAccess !== 'loading';
   const selectedBlockIndex =
     blockCompositionState?.selectedBlockId === selectedBlockId
       ? blockCompositionState.document.blocks.findIndex(
@@ -571,12 +606,43 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     : selectedBlockIndex >= 0
       ? blockCompositionState?.document.blocks[selectedBlockIndex]
       : null;
-  const canShowSelectedBlockActions = Boolean(
+  const canOpenStudio =
     canEnterDesignMode &&
     isDesignMode &&
-    (blockRuntimeAssembly || activePageContent) &&
-    (blockRuntimeAssembly || blockCompositionState) &&
-    selectedBlock
+    (Boolean(blockRuntimeAssembly) ||
+      (Boolean(activePageContent) &&
+        !isPageContentLoading &&
+        !hasPageContentLoadError &&
+        !isPageContentPermissionDenied &&
+        !isBlockRootsLoading &&
+        !hasBlockRootsLoadError));
+  const isJsxStudioOpen =
+    selectionIsCurrent &&
+    blockSelection.studioOpen &&
+    canOpenStudio &&
+    Boolean(selectedBlock);
+  // Consume invalid open intent in the same render as the scope/content change.
+  // Merely hiding the drawer lets it reopen when access or cached content returns.
+  if (
+    blockSelection.scope !== selectionScope ||
+    (blockSelection.blockId !== null &&
+      (!selectionIsCurrent ||
+        (!assemblyTargetId &&
+          !rootBlocks.some((block) => block.id === selectedBlockId))))
+  ) {
+    setBlockSelection({
+      scope: selectionScope,
+      blockId: null,
+      studioOpen: false
+    });
+  } else if (blockSelection.studioOpen && !isJsxStudioOpen) {
+    setBlockSelection({ ...blockSelection, studioOpen: false });
+  }
+  useFrontstageRetentionProtection(
+    isJsxStudioOpen ||
+      isPageContentSavePending ||
+      isOperationPending ||
+      Boolean(pageContentSaveError)
   );
   const matchingJsBlockCatalogEntry = useMemo(
     () =>
@@ -587,60 +653,10 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     [blockCatalog.items, selectedBlock]
   );
   useEffect(() => {
-    setSavedPageContent(null);
-    setSelectedBlockId(null);
-    setIsJsxStudioOpen(false);
-    setBlockSaveError(null);
-  }, [selectedPageId, tabId, setSavedPageContent, setBlockSaveError]);
-
-  useEffect(() => {
-    setSavedPageContent(null);
-    setSelectedBlockId((currentBlockId) => {
-      if (assemblyTargetId) {
-        return currentBlockId;
-      }
-      if (!currentBlockId) {
-        setIsJsxStudioOpen(false);
-        return null;
-      }
-      const hasCurrentBlock = rootBlocks.some(
-        (block) => block.id === currentBlockId
-      );
-      if (!hasCurrentBlock) {
-        setIsJsxStudioOpen(false);
-      }
-
-      return hasCurrentBlock ? currentBlockId : null;
-    });
-  }, [assemblyTargetId, rootBlocks, setSavedPageContent]);
-
-  useEffect(() => {
-    if (!canShowSelectedBlockActions) {
-      setIsJsxStudioOpen(false);
-    }
-  }, [canShowSelectedBlockActions]);
-
-  useEffect(() => {
-    if (
-      hasResolvedDesignModePermission &&
-      !canEnterDesignMode &&
-      isDesignMode
-    ) {
+    if (designAccess === 'denied' && isDesignMode) {
       setDesignMode(false);
     }
-  }, [
-    canEnterDesignMode,
-    hasResolvedDesignModePermission,
-    isDesignMode,
-    setDesignMode
-  ]);
-
-  useEffect(() => {
-    if (designAccess === 'denied' || !isDesignMode) {
-      setSelectedBlockId(null);
-      setIsJsxStudioOpen(false);
-    }
-  }, [designAccess, isDesignMode]);
+  }, [designAccess, isDesignMode, setDesignMode]);
 
   const selectedPageDisplayTitle = getPageDisplayTitle(
     pageTree,
@@ -658,10 +674,10 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
 
     return {
       onEditCode: (blockId: string) => {
-        setSelectedBlockId(blockId);
+        if (!canOpenStudio) return;
+        setBlockSelection({ scope: selectionScope, blockId, studioOpen: true });
         void prepareFrontstageStudio().catch(() => undefined);
         setHasActivatedJsxStudio(true);
-        setIsJsxStudioOpen(true);
       },
       onDelete: (blockId: string) => {
         const node = blockRoots.find(
@@ -695,13 +711,13 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
   }, [
     canEnterDesignMode,
     isDesignMode,
+    canOpenStudio,
+    selectionScope,
     blockRoots,
     blockTreeMutations.deleteLeaf,
     blockTreeMutations.deleteSubtree,
     selectedPageId,
     workspaceId,
-    setSelectedBlockId,
-    setIsJsxStudioOpen,
     setBlockSaveError
   ]);
 
@@ -1199,7 +1215,9 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
                       <PageWorkspaceActionMenu
                         show_title={selectedPageNode.show_title}
                         onTitleChange={handlePageTitleChange}
-                        disabled={isOperationPending || isPageContentSavePending}
+                        disabled={
+                          isOperationPending || isPageContentSavePending
+                        }
                         refreshing={isPageRefreshPending}
                         tabsEnabled={
                           selectedPageNode.content_presentation === 'tabs'
@@ -1278,9 +1296,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
         {hasActivatedJsxStudio && selectedBlock && selectedPageId ? (
           <Suspense fallback={null}>
             <FrontstageJsxStudioDrawer
-              open={
-                runtimeActive && isJsxStudioOpen && canShowSelectedBlockActions
-              }
+              open={runtimeActive && isJsxStudioOpen}
               initialSection="code"
               workspaceId={workspaceId}
               pageId={selectedPageId}
@@ -1289,7 +1305,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
               pageBlocks={runtimeBlocks}
               catalogEntry={matchingJsBlockCatalogEntry}
               catalogEntries={blockCatalog.items}
-              onClose={() => setIsJsxStudioOpen(false)}
+              onClose={closeStudio}
               onSaveBlock={saveStudioBlock}
               onSaveBlockTitle={saveStudioBlockTitle}
               runPanel={({ blockId, code, runRevision }) => {

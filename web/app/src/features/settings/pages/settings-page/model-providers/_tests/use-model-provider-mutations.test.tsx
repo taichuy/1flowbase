@@ -4,6 +4,10 @@ import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { SettingsModelProviderInstance } from '../../../../api/model-providers';
+import {
+  MODEL_PROVIDER_MAIN_INSTANCE_QUERY_KEY_PREFIX,
+  MODEL_PROVIDER_MODELS_QUERY_KEY_PREFIX
+} from '../shared';
 import { useModelProviderMutations } from '../use-model-provider-mutations';
 
 const modelProvidersApi = vi.hoisted(() => ({
@@ -167,6 +171,46 @@ describe('useModelProviderMutations', () => {
     pluginsApi.upgradeSettingsPluginFamilyLatest.mockResolvedValue(
       buildPluginTask('task-upgrade')
     );
+  });
+
+  test('draft creation and authentication each invalidate the provider read caches', async () => {
+    const queryClient = createQueryClient();
+    const mutations = setupMutations(queryClient);
+    const instance = buildInstance();
+    const authentication = {
+      instance,
+      status: 'authorized',
+      message: null,
+      user_action: null
+    };
+    modelProvidersApi.createSettingsModelProviderInstance.mockResolvedValue(instance);
+    modelProvidersApi.authenticateSettingsModelProviderInstance.mockResolvedValue(authentication);
+    const providerKeys = [
+      [...modelProvidersApi.settingsModelProviderCatalogQueryKey, 'zh_Hans'],
+      modelProvidersApi.settingsModelProviderInstancesQueryKey,
+      pluginsApi.settingsPluginFamiliesQueryKey,
+      modelProvidersApi.settingsModelProviderOptionsQueryKey,
+      [...MODEL_PROVIDER_MAIN_INSTANCE_QUERY_KEY_PREFIX, instance.provider_code],
+      [...MODEL_PROVIDER_MODELS_QUERY_KEY_PREFIX, instance.id],
+      pluginsApi.settingsOfficialPluginsQueryKey
+    ];
+    const runAndCheckInvalidation = async (mutate: () => Promise<unknown>, result: unknown) => {
+      for (const key of providerKeys) queryClient.setQueryData(key, 'cached');
+      await act(async () => { expect(await mutate()).toEqual(result); });
+      for (const key of providerKeys) expect(queryClient.getQueryState(key)?.isInvalidated).toBe(true);
+    };
+
+    await runAndCheckInvalidation(() => mutations.current.createMutation.mutateAsync({
+      installationId: instance.installation_id,
+      display_name: instance.display_name,
+      included_in_main: false,
+      configured_models: [],
+      config: {}
+    }), instance);
+    await runAndCheckInvalidation(() => mutations.current.authenticateMutation.mutateAsync({
+      instanceId: instance.id,
+      operation: { type: 'begin', action: 'device_login' }
+    }), authentication);
   });
 
   test('toggling main-instance inclusion does not submit masked secret config', async () => {

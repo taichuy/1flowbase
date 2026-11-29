@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -6,7 +7,7 @@ import {
   within
 } from '@testing-library/react';
 import { App } from 'antd';
-import type { ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type {
@@ -354,6 +355,91 @@ describe('TSX Studio interface connector', () => {
     );
   });
 
+  test('uses the Catalog page offset and resets it on a new scoped path search', async () => {
+    const hook = interfaceCapabilitiesHook.useFrontstageInterfaceCapabilities;
+    const response = hook.getMockImplementation()!();
+    hook.mockReturnValue({
+      ...response,
+      data: { ...response.data, total: 21 }
+    });
+    renderInterfacePanel({ interfacePathPrefixes: ['/api/console/'] });
+    fireEvent.click(within(screen.getByTitle('2')).getByRole('button'));
+    expect(hook).toHaveBeenLastCalledWith('workspace-1', {
+      path_prefixes: ['/api/console/'],
+      path_query: undefined,
+      adapter_id: undefined,
+      method: undefined,
+      offset: 10,
+      limit: 10
+    });
+
+    fireEvent.change(screen.getByRole('textbox', { name: '搜索接口路径' }), {
+      target: { value: ' /api/console/frontstage ' }
+    });
+    expect(hook).toHaveBeenLastCalledWith(
+      'workspace-1',
+      expect.objectContaining({ offset: 10 })
+    );
+    await waitFor(() =>
+      expect(hook).toHaveBeenLastCalledWith('workspace-1', {
+        path_prefixes: ['/api/console/'],
+        path_query: '/api/console/frontstage',
+        adapter_id: undefined,
+        method: undefined,
+        offset: 0,
+        limit: 10
+      })
+    );
+  });
+
+  test('a late capability detail cannot insert into a different active block', async () => {
+    let resolveDetail!: (detail: (typeof operations)[number]) => void;
+    interfaceCapabilitiesApi.fetchFrontstageInterfaceCapability.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveDetail = resolve;
+        })
+    );
+    const onInsertCode = createInsertCodeMock();
+    const onSaveBlock = createSaveBlockMock();
+    const panel = (blockId: string) => (
+      <App>
+        <JsxStudioResourcePanel
+          block={{ ...block, id: blockId }}
+          codeSource=""
+          pageBlocks={[]}
+          workspaceId="workspace-1"
+          projection={projection}
+          section="interfaces"
+          onInsertCode={onInsertCode}
+          onSaveBlock={onSaveBlock}
+        />
+      </App>
+    );
+    const view = render(panel('a'));
+    const chooseAndInsert = () => {
+      fireEvent.click(
+        screen.getByText('/api/console/frontstage/pages/{page_id}')
+      );
+      fireEvent.click(screen.getByRole('button', { name: '插入代码' }));
+    };
+    chooseAndInsert();
+    expect(
+      interfaceCapabilitiesApi.fetchFrontstageInterfaceCapability
+    ).toHaveBeenCalledTimes(1);
+    view.rerender(panel('b'));
+    expect(screen.getByRole('button', { name: '插入代码' })).toBeDisabled();
+    view.rerender(panel('a'));
+    await act(async () => resolveDetail(operations[1]));
+    expect(onInsertCode).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: '插入代码' })).toBeDisabled();
+
+    chooseAndInsert();
+    await waitFor(() => expect(onInsertCode).toHaveBeenCalledTimes(1));
+    await settleGlobalMessage('接口代码已插入');
+    expect(onSaveBlock).not.toHaveBeenCalled();
+  });
+
   test('does not insert generated code when capability detail loading fails', async () => {
     const onInsertCode = createInsertCodeMock();
     const onSaveBlock = createSaveBlockMock();
@@ -599,4 +685,57 @@ describe('TSX Studio insertion descriptors', () => {
     expect(pageRequest).not.toHaveProperty('installation_id');
     expect(pageRequest).not.toHaveProperty('contribution_code');
   });
+});
+
+test('configuration never commits one block’s draft under another block identity', () => {
+  const onSaveBlock = createSaveBlockMock();
+  const firstCommitTitles: string[] = [];
+  function Probe({
+    activeBlock,
+    currentBlockId
+  }: {
+    activeBlock: FrontstageBlockInstance;
+    currentBlockId: string;
+  }) {
+    const host = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+      const title = host.current?.querySelector<HTMLInputElement>('input');
+      if (title) firstCommitTitles.push(title.value);
+    }, [activeBlock.id, currentBlockId]);
+    return (
+      <div ref={host}>
+        <JsxStudioResourcePanel
+          block={activeBlock}
+          currentBlockId={currentBlockId}
+          codeSource=""
+          pageBlocks={[]}
+          workspaceId="workspace-1"
+          projection={projection}
+          section="configuration"
+          onInsertCode={createInsertCodeMock()}
+          onSaveBlock={onSaveBlock}
+        />
+      </div>
+    );
+  }
+  const panel = (id: string, title: string, currentBlockId = id) => (
+    <App>
+      <Probe
+        activeBlock={{ ...block, id, title }}
+        currentBlockId={currentBlockId}
+      />
+    </App>
+  );
+  const view = render(panel('a', 'Block A'));
+  const titleInput = () => screen.getByRole('textbox', { name: '标题' });
+  fireEvent.change(titleInput(), { target: { value: 'Unsaved A' } });
+  expect(titleInput()).toHaveValue('Unsaved A');
+  view.rerender(panel('a', 'Block A', 'b'));
+  expect(
+    screen.queryByRole('textbox', { name: '标题' })
+  ).not.toBeInTheDocument();
+  view.rerender(panel('b', 'Block B'));
+  expect(firstCommitTitles).toEqual(['Block A', 'Block B']);
+  expect(titleInput()).toHaveValue('Block B');
+  expect(onSaveBlock).not.toHaveBeenCalled();
 });
