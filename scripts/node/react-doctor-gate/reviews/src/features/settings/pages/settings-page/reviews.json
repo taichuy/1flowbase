@@ -11,16 +11,16 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"}]
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "The page prepares the registered route and source revision asynchronously. A key including actor scope, route and revision retires the previous portal; cleanup fences late preparation and disposes its loader. The effect advances resource state, not a derived mirror of a prop. Lifecycle tests verify recompilation, cancellation, and immutable server-projected display hints without API capabilities.",
+      "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"}]
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "The page prepares the registered route and source revision asynchronously. A key including actor scope, route and revision retires the previous portal; cleanup fences late preparation and disposes its loader. The effect advances resource state, not a derived mirror of a prop. Lifecycle tests verify recompilation, cancellation, and immutable server-projected display hints without API capabilities.",
+      "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
