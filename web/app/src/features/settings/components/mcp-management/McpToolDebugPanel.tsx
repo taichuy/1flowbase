@@ -62,18 +62,20 @@ function setArgumentPathValue(
 }
 
 function buildDebugFields(inputMapping: McpInputMappingValue): DebugField[] {
-  return inputMapping.mappings
-    .filter((mapping) => mapping.source?.kind !== 'mcp_call')
-    .map((mapping) => {
-      const interfaceParameter = inputMapping.interface_parameters.find(
-        (parameter) => parameter.name === mapping.interface_param
-      );
+  const fieldTypes = new Map<string, string>();
+  for (const parameter of inputMapping.interface_parameters) {
+    // Keep the first descriptor for repeated parameter names.
+    if (!fieldTypes.has(parameter.name)) {
+      fieldTypes.set(parameter.name, parameter.field_type);
+    }
+  }
 
-      return {
-        ...mapping,
-        field_type: interfaceParameter?.field_type ?? ''
-      };
-    });
+  const fields: DebugField[] = [];
+  for (const mapping of inputMapping.mappings) {
+    if (mapping.source?.kind === 'mcp_call') continue;
+    fields.push({ ...mapping, field_type: fieldTypes.get(mapping.interface_param) ?? '' });
+  }
+  return fields;
 }
 
 function debugFieldExtra(field: DebugField) {
