@@ -1,7 +1,8 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx","sha256":"f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a"},{"file":"web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx","sha256":"2ba3e96fa7a410dc1fdc031b888e2229bcc59ff9a9ef7d88b8272607c0c3e4a3"},{"file":"web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx","sha256":"08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"}]
+    [{"file":"web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx","sha256":"f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a"},{"file":"web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx","sha256":"2ba3e96fa7a410dc1fdc031b888e2229bcc59ff9a9ef7d88b8272607c0c3e4a3"},{"file":"web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx","sha256":"08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"}],
+    [{"file":"web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx","sha256":"6c6a9f146ca63a50352060bbb88c840c84008378b3ebc8515e3467906e3c9b89"},{"file":"web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx","sha256":"783566c229c4951faaf3cdab6078705631b1cba758ce398d7dbb85deeb9b6483"},{"file":"web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx","sha256":"8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895"},{"file":"web/app/src/features/settings/lib/pricing-format.ts","sha256":"b243abc5b375e1ee786546ed7b77f6a89dc877dd3589e2f62cfdc4805952b734"},{"file":"web/app/src/features/settings/lib/_tests/pricing-format.test.ts","sha256":"05eebd6b4c57dd8800446eb4792faf43a4f46166407fa860a715ed6d21c2dcb2"}]
   ],
   "reviews": [
     {
@@ -14,9 +15,9 @@
     {
       "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a",
-      "reason": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx:109（react-doctor/no-giant-component）：ModelProviderRequestLogsPanel 管理一个 request logs 查询的分页/过滤草稿、详情 dialog 与展示开关，各状态具有独立用户事件；不存在串行 effect 导致14轮 render 的证据。query/client 和详情组件已分离，规则计数不能要求合并成一个不可区分的 state object。 Reassessed 2026-11-03: Request-log delete and clear are separate operations; continuation batch receipts remain retained, and filter/table/confirmation/progress owners remain distinct. Reassessed: The row checkbox now takes its localized accessible name through getCheckboxProps rather than a competing hidden label. Stable attempt IDs, row selection, pagination and separate delete confirmations are still exercised.",
-      "evidenceSet": 0
+      "sourceSha256": "6c6a9f146ca63a50352060bbb88c840c84008378b3ebc8515e3467906e3c9b89",
+      "reason": "The length finding is real: the panel declares the request-log table columns, filter surface and deletion controls for a single query workspace. The tabs own the lazy workspace mount, shared DataTable owns the table surface, and the panel coordinates invalidation for its delete/retry paths. The range/selection/delete and continuation tests exercise those boundaries without claiming a line-count or render-time reduction. The USD total_cost cell delegates decimal display to formatUsdAmount; zero-cost rows still show 0$.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
@@ -28,9 +29,9 @@
     {
       "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a",
-      "reason": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx:109（react-doctor/prefer-useReducer）：ModelProviderRequestLogsPanel 管理一个 request logs 查询的分页/过滤草稿、详情 dialog 与展示开关，各状态具有独立用户事件；不存在串行 effect 导致14轮 render 的证据。query/client 和详情组件已分离，规则计数不能要求合并成一个不可区分的 state object。 Reassessed 2026-11-03: Request-log delete and clear are separate operations; continuation batch receipts remain retained, and filter/table/confirmation/progress owners remain distinct. Reassessed: The row checkbox now takes its localized accessible name through getCheckboxProps rather than a competing hidden label. Stable attempt IDs, row selection, pagination and separate delete confirmations are still exercised.",
-      "evidenceSet": 0
+      "sourceSha256": "6c6a9f146ca63a50352060bbb88c840c84008378b3ebc8515e3467906e3c9b89",
+      "reason": "Fourteen state hooks do not imply fourteen renders. Pending filter inputs remain separate from the applied query, selected-row confirmation deletes stable IDs, and workspace clear retains an independent async progress/continuation receipt. The range change, delete confirmation, clear cancellation and failed-batch retry tests verify the distinct transitions; they do not measure render counts.",
+      "evidenceSet": 1
     }
   ]
 }
