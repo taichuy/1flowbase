@@ -1,8 +1,5 @@
 {
   "toolPackage": "react-doctor@0.2.16",
-  "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmToolRegistrationsField.tsx","sha256":"61fdb7fb42e0471ff1c6cc9093e657e384570734cfdd7858bfda9e30707ae80f"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonProtocolInlineEditor.tsx","sha256":"a631a39114cdf8c4ba4619d10c0bad9516315ddbd3103f9f573938a6c8680617"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx","sha256":"b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5"},{"file":"web/app/src/features/agent-flow/components/detail/fields/notification/NotificationInputField.tsx","sha256":"45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19"},{"file":"web/app/src/features/agent-flow/components/detail/fields/output-contract/OutputContractDefinitionField.tsx","sha256":"2681d9427693cb7a92eba4f0f2b1d7df226fb98e7135b15904388c9ad437c481"},{"file":"web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx","sha256":"0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx","sha256":"19d0e737bd62630ec841fb1afb2258fdbae3b3cece1c5b9a2daa04cc37637a5a"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/_tests/return-defaults-ui.test.tsx","sha256":"fed877945ce33bd42139bd8fa3dd9159c3c722c0942efd94a6859356df9febbf"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx","sha256":"4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943"}]
-  ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
@@ -49,9 +46,9 @@
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
-      "reason": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx:907（react-doctor/prefer-tag-over-role）：role=group 将一行 schema 字段操作按钮组成可命名的操作组；不是联系地址，也没有需要 legend 的独立 form。把它机械换成 address/fieldset 会改变语义；组内具体操作已由 Button 承担键盘交互。 P21 reassessed 2026-11-17: The only changed witness preserves an existing output selector before asking selectorForKey for a fallback. The schema editor itself is unchanged: active/resetKey session loading protects in-progress JSON, forwardRef/useImperativeHandle expose getSchema, readonly recursion helpers return elements by direct invocation, and row action group semantics remain. Existing MCP/default UI witnesses are unchanged. Separate enum-index identity concerns are not approved by these different rule counterexamples.",
-      "evidenceSet": 0
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
+      "reason": "This is the named group for one row's actions, not contact information. The test resolves the delete button within that row's named group and verifies that its sibling row survives.",
+      "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-row-actions.test.tsx","sha256":"ad2e321c0a37fd4f0daba44161989104c5b4dbccb6210d089534e4bd5777a9eb"}]
     }
   ]
 }
