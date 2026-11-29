@@ -11,6 +11,7 @@ import { i18nText } from '../../../shared/i18n/text';
 import { copyTextToClipboard } from '../../../shared/ui/clipboard/copy-text';
 import { FrontstageNodeActionButton } from './FrontstageNodeActionButton';
 import { useBlockSettings } from '../lib/block-settings/registry-store';
+import { prewarmFrontstageStudioEditor } from '../lib/jsx-studio/studio-demand';
 
 type BlockHoverToolbarProps = {
   blockId: string;
@@ -67,6 +68,8 @@ export const BlockHoverToolbar: FC<BlockHoverToolbarProps> = ({
           aria-label={i18nText('frontstage', 'auto.edit_block')}
           disabled={disabled}
           icon={<CodeOutlined />}
+          onFocus={prewarmFrontstageStudioEditor}
+          onPointerEnter={disabled ? undefined : prewarmFrontstageStudioEditor}
           onClick={(event) => {
             event.stopPropagation();
             onEditCode();

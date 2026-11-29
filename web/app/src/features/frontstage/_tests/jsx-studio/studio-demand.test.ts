@@ -21,6 +21,14 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+test('edit intent prewarms only the shared editor core', async () => {
+  const module = await import('../../lib/jsx-studio/studio-demand');
+  module.prewarmFrontstageStudioEditor();
+  await vi.waitFor(() => expect(demand.monaco).toHaveBeenCalledWith());
+  expect(demand.studio).not.toHaveBeenCalled();
+  expect(demand.declarations).not.toHaveBeenCalled();
+});
+
 test('loading the boundary itself does not fetch Studio and the first action shares the preparation flight', async () => {
   const module = await import('../../lib/jsx-studio/studio-demand');
   expect(demand.studio).not.toHaveBeenCalled();

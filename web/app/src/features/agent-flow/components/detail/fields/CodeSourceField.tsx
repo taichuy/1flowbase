@@ -6,7 +6,10 @@ import { i18nText } from '../../../../../shared/i18n/text';
 import type { FlowSelectorOption } from '../../../lib/selector-options';
 import { createTemplateSelectorToken } from '../../../lib/template-binding';
 
-const MonacoEditor = lazy(loadMonacoEditorModule);
+const editors = {
+  javascript: lazy(() => loadMonacoEditorModule('javascript')),
+  sql: lazy(() => loadMonacoEditorModule('sql'))
+};
 
 const CODE_EDITOR_OPTIONS = {
   automaticLayout: true,
@@ -144,6 +147,7 @@ export function CodeSourceField({
   onChange: (value: string) => void;
 }) {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const MonacoEditor = editors[language];
   const completionProviderRef = useRef<{ dispose: () => void } | null>(null);
   const variableOptionsRef = useRef(variableOptions);
   const source = typeof value === 'string' ? value : '';

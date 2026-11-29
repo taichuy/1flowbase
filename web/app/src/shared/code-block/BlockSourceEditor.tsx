@@ -1,6 +1,6 @@
 import { Button } from 'antd';
 import type { CancellationToken, editor, languages, Position } from 'monaco-editor';
-import type { BeforeMount, Monaco, OnMount } from '@monaco-editor/react';
+import type { Monaco, OnMount } from '@monaco-editor/react';
 import {
   Suspense,
   lazy,
@@ -17,9 +17,10 @@ import type {
 import { createDeclarationSession } from './declarations/session';
 import { i18nText } from '../i18n/text';
 import { loadMonacoEditorModule } from './monaco-runtime';
+import { loadMonacoTypeScript } from './monaco-type-support';
 import { LoadingState } from '../ui/loading-state/LoadingState';
 
-const Editor = lazy(loadMonacoEditorModule);
+const Editor = lazy(() => loadMonacoEditorModule('typescript'));
 
 export interface BlockSourceEditorProps {
   ariaLabel: string;
@@ -48,16 +49,21 @@ export interface BlockSourceEditorDiagnostic {
 const EMPTY_DIAGNOSTICS: readonly BlockSourceEditorDiagnostic[] = [];
 const EMPTY_EXTRA_LIBS: readonly BlockSourceExtraLib[] = [];
 
-const configureMonaco: BeforeMount = (monaco) => {
-  monaco.languages.typescript.typescriptDefaults.setCompilerOptions({
+const configuredDefaults = new WeakSet<Monaco['languages']['typescript']['typescriptDefaults']>();
+
+function configureTypeScript(typeScript: Monaco['languages']['typescript']) {
+  const defaults = typeScript.typescriptDefaults;
+  if (configuredDefaults.has(defaults)) return;
+  defaults.setCompilerOptions({
     allowNonTsExtensions: true,
     allowSyntheticDefaultImports: true,
     esModuleInterop: true,
-    jsx: monaco.languages.typescript.JsxEmit.Preserve,
-    moduleResolution: monaco.languages.typescript.ModuleResolutionKind.NodeJs,
-    target: monaco.languages.typescript.ScriptTarget.ES2022
+    jsx: typeScript.JsxEmit.Preserve,
+    moduleResolution: typeScript.ModuleResolutionKind.NodeJs,
+    target: typeScript.ScriptTarget.ES2022
   });
-};
+  configuredDefaults.add(defaults);
+}
 
 export function BlockSourceEditor({
   ariaLabel,
@@ -74,6 +80,8 @@ export function BlockSourceEditor({
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const [ready, setReady] = useState(false);
+  const [languageReady, setLanguageReady] = useState(false);
+  const [languageError, setLanguageError] = useState(false);
   const registeredMarkersRef = useRef<{
     monaco: Monaco;
     model: NonNullable<ReturnType<Parameters<OnMount>[0]['getModel']>>;
@@ -84,13 +92,26 @@ export function BlockSourceEditor({
   > | null>(null);
   const [declarationError, setDeclarationError] = useState(false);
   const [declarationRetry, setDeclarationRetry] = useState(0);
-  const registerExtraLibs = useCallback(
-    (monaco: Monaco) => {
-      declarationSessionRef.current ??= createDeclarationSession(monaco);
-      declarationSessionRef.current.register(extraLibs);
-    },
-    [extraLibs]
-  );
+
+  useEffect(() => {
+    const monaco = monacoRef.current;
+    if (!ready || !monaco || languageReady) return;
+    let cancelled = false;
+    void loadMonacoTypeScript(monaco)
+      .then((typeScript) => {
+        if (cancelled) return;
+        configureTypeScript(typeScript);
+        declarationSessionRef.current = createDeclarationSession(monaco);
+        setLanguageError(false);
+        setLanguageReady(true);
+      })
+      .catch(() => {
+        if (!cancelled) setLanguageError(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [ready, languageReady, declarationRetry]);
 
   useEffect(() => {
     if (!declarationLoader) return;
@@ -109,13 +130,13 @@ export function BlockSourceEditor({
     return () => {
       cancelled = true;
     };
-  }, [declarationLoader, value, ready, declarationRetry]);
+  }, [declarationLoader, value, languageReady, declarationRetry]);
 
   useEffect(() => {
     const editor = editorRef.current;
     const monaco = monacoRef.current;
     const session = declarationSessionRef.current;
-    if (!ready || !declarationLoader || !editor || !monaco || !session) return;
+    if (!languageReady || !declarationLoader || !editor || !monaco || !session) return;
     let disposed = false;
     let retriggered = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -169,7 +190,7 @@ export function BlockSourceEditor({
       clearTimeout(timer);
       provider.dispose();
     };
-  }, [declarationLoader, ready, declarationRetry]);
+  }, [declarationLoader, languageReady, declarationRetry]);
 
   const registerDiagnostics = useCallback(
     (editor: Parameters<OnMount>[0], monaco: Monaco) => {
@@ -218,9 +239,8 @@ export function BlockSourceEditor({
   );
 
   useEffect(() => {
-    const monaco = monacoRef.current;
-    if (monaco) registerExtraLibs(monaco);
-  }, [registerExtraLibs]);
+    declarationSessionRef.current?.register(extraLibs);
+  }, [extraLibs, languageReady]);
 
   useEffect(() => {
     const editor = editorRef.current;
@@ -251,7 +271,7 @@ export function BlockSourceEditor({
       role="group"
       style={{ height }}
     >
-      {declarationError ? (
+      {declarationError || languageError ? (
         <Button
           size="small"
           onClick={() => setDeclarationRetry((attempt) => attempt + 1)}
@@ -266,12 +286,10 @@ export function BlockSourceEditor({
           language="typescript"
           path={path}
           value={value}
-          beforeMount={configureMonaco}
           onMount={(editor, monaco) => {
             editorRef.current = editor;
             monacoRef.current = monaco;
             setReady(true);
-            registerExtraLibs(monaco);
             registerDiagnostics(editor, monaco);
             onMount?.(editor, monaco);
           }}

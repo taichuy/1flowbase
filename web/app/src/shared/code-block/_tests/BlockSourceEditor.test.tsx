@@ -2,9 +2,9 @@ import { act, render, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { BlockSourceEditor } from '../BlockSourceEditor';
+import * as typeSupport from '../monaco-type-support';
 
 interface EditorHarnessProps {
-  beforeMount?: (monaco: unknown) => void;
   onChange?: (value?: string) => void;
   onMount?: (editor: unknown, monaco: unknown) => void;
 }
@@ -46,14 +46,14 @@ test('AC-001 accepts React default imports supported by the Native React runtime
     />
   );
   await waitFor(() => expect(editorHarness.props).not.toBeNull());
-  act(() => editorHarness.props?.beforeMount?.(monaco));
+  act(() => editorHarness.props?.onMount?.({ getModel: () => null }, monaco));
 
-  expect(setCompilerOptions).toHaveBeenCalledWith(
+  await waitFor(() => expect(setCompilerOptions).toHaveBeenCalledWith(
     expect.objectContaining({
       allowSyntheticDefaultImports: true,
       esModuleInterop: true
     })
-  );
+  ));
 });
 
 test('registers Monaco declarations that arrive after the editor mounts', async () => {
@@ -84,7 +84,6 @@ test('registers Monaco declarations that arrive after the editor mounts', async 
   const view = render(<BlockSourceEditor {...props} extraLibs={[]} />);
 
   act(() => {
-    editorHarness.props?.beforeMount?.(monaco);
     editorHarness.props?.onMount?.({ getModel: () => null }, monaco);
   });
   expect(addExtraLib).not.toHaveBeenCalled();
@@ -193,7 +192,6 @@ test('projects source diagnostics into Monaco markers and clears them', async ()
   );
 
   act(() => {
-    editorHarness.props?.beforeMount?.(monaco);
     editorHarness.props?.onMount?.(editor, monaco);
   });
   expect(setModelMarkers).toHaveBeenLastCalledWith(
@@ -220,7 +218,7 @@ test('projects source diagnostics into Monaco markers and clears them', async ()
   );
 });
 
-test('loads current source declarations without blocking editing, then hydrates new-import completion', async () => {
+test('accepts input before TypeScript support, then hydrates new-import completion', async () => {
   const current = { source: 'current', filePath: 'file:///current.d.ts', content: 'export const current: string;' };
   const next = { source: 'new-import', filePath: 'file:///next.d.ts', content: 'export const next: string;' };
   const loader = { loadForSource: vi.fn(async () => [current]), loadAll: vi.fn(async () => [current, next]) };
@@ -232,12 +230,30 @@ test('loads current source declarations without blocking editing, then hydrates 
   const monaco = {
     MarkerSeverity: { Error: 8 }, editor: { setModelMarkers: vi.fn() },
     languages: { registerCompletionItemProvider, typescript: {
+      JsxEmit: { Preserve: 'preserve' },
+      ModuleResolutionKind: { NodeJs: 'node-js' },
+      ScriptTarget: { ES2022: 'es2022' },
       typescriptDefaults: { addExtraLib, setCompilerOptions: vi.fn() }
     } }
   };
-  const view = render(<BlockSourceEditor ariaLabel="source" path="file:///source.tsx" value="import 'current'" onChange={vi.fn()} declarationLoader={loader} />);
+  let finishSupport!: () => void;
+  const support = vi.spyOn(typeSupport, 'loadMonacoTypeScript').mockImplementationOnce(
+    () => new Promise((resolve) => {
+      finishSupport = () => resolve(monaco.languages.typescript as unknown as Awaited<ReturnType<typeof typeSupport.loadMonacoTypeScript>>);
+    })
+  );
+  const onChange = vi.fn();
+  const view = render(<BlockSourceEditor ariaLabel="source" path="file:///source.tsx" value="import 'current'" onChange={onChange} declarationLoader={loader} />);
   await waitFor(() => expect(editorHarness.props).not.toBeNull());
-  act(() => editorHarness.props?.onMount?.(editor, monaco));
+  act(() => {
+    editorHarness.props?.onMount?.(editor, monaco);
+    editorHarness.props?.onChange?.('changed');
+  });
+  expect(onChange).toHaveBeenCalledWith('changed', 'file:///source.tsx');
+  expect(view.getByRole('group', { name: 'source' })).toHaveAttribute('aria-busy', 'false');
+  expect(addExtraLib).not.toHaveBeenCalled();
+  await waitFor(() => expect(support).toHaveBeenCalled());
+  await act(async () => finishSupport());
   await waitFor(() => expect(addExtraLib).toHaveBeenCalledWith(current.content, current.filePath));
   expect(loader.loadAll).not.toHaveBeenCalled();
   const provider = registerCompletionItemProvider.mock.calls[0]?.[1] as unknown as {
@@ -248,4 +264,5 @@ test('loads current source declarations without blocking editing, then hydrates 
   await waitFor(() => expect(editor.trigger).toHaveBeenCalledWith('native-declarations', 'editor.action.triggerSuggest', {}));
   view.unmount();
   expect(dispose).toHaveBeenCalledTimes(2);
+  support.mockRestore();
 });
