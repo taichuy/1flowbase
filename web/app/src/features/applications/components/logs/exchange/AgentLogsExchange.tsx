@@ -127,13 +127,13 @@ function ExchangeModal({
   const canOtlpExport = can('applications.logs.otlp.export');
   const canImport = allowImport && can('applications.logs.otlp.import');
   const csrfToken = useAuthStore((state) => state.csrfToken);
-  const [operation, setOperation] = useState<Operation>(
-    canNativeExport
-      ? 'native_export'
-      : canOtlpExport && (selectedRecords.length || !canImport)
-        ? 'otlp_export'
-        : 'otlp_import'
-  );
+  const [selectedOperation, setOperation] = useState<Operation>();
+  const defaultOperation = canNativeExport
+    ? 'native_export'
+    : canOtlpExport && (selectedRecords.length || !canImport)
+      ? 'otlp_export'
+      : 'otlp_import';
+  const operation = selectedOperation ?? defaultOperation;
   const [target, setTarget] = useState(applicationId);
   const [otlp, setOtlp] = useState<object | null>(null);
   const [fileError, setFileError] = useState(false);

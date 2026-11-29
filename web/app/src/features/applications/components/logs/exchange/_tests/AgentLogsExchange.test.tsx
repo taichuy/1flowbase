@@ -1,5 +1,6 @@
 import '../../../../../../test/fixtures/rc-util-unique-ids';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -9,6 +10,7 @@ import {
 import { beforeEach, expect, test, vi } from 'vitest';
 import { appI18n } from '../../../../../../shared/i18n/app-i18n';
 import { useAuthStore } from '../../../../../../state/auth-store';
+import { seedConsoleOperationAccessForTests } from '../../../../../../state/console-operation-access';
 import { ApiClientError } from '@1flowbase/api-client';
 import { AgentLogsExchange } from '../AgentLogsExchange';
 const api = vi.hoisted(() => ({
@@ -16,6 +18,11 @@ const api = vi.hoisted(() => ({
   importApplicationLogsOtlp: vi.fn()
 }));
 const save = vi.hoisted(() => vi.fn());
+const evaluateConsoleAccess = vi.hoisted(() => vi.fn());
+vi.mock('@1flowbase/api-client/auth', async (original) => ({
+  ...(await original<typeof import('@1flowbase/api-client/auth')>()),
+  evaluateConsoleAccess
+}));
 vi.mock('../../../../api/log-exchange', () => api);
 vi.mock('../../../../lib/run-export-download', () => ({
   saveApplicationRunExport: save
@@ -23,15 +30,17 @@ vi.mock('../../../../lib/run-export-download', () => ({
 beforeEach(async () => {
   for (const fn of Object.values(api)) fn.mockReset();
   save.mockReset();
+  evaluateConsoleAccess.mockReset();
   await appI18n.changeLanguage('zh_Hans');
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
     csrfToken: 'fixture-csrf',
     actor: {
       id: 'root-1',
       account: 'root',
       effective_display_role: 'root',
       current_workspace_id: 'workspace-1'
-    }
+    },
+    me: null
   });
 });
 function open(
@@ -79,6 +88,30 @@ function execute() {
     })
   );
 }
+
+test('selects import when its grant arrives after opening with no selected records', async () => {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'fixture-csrf',
+    actor: {
+      id: 'operator-1',
+      account: 'operator',
+      effective_display_role: 'member',
+      current_workspace_id: 'workspace-1'
+    },
+    me: null
+  });
+  seedConsoleOperationAccessForTests({ 'applications.logs.otlp.export': true });
+  let grantImport!: (response: { policy_fingerprint: string; allowed: Record<string, boolean> }) => void;
+  evaluateConsoleAccess.mockReturnValue(new Promise((resolve) => { grantImport = resolve; }));
+  open([], 'app-a');
+  expect(screen.queryByLabelText('OTLP JSON 文件')).not.toBeInTheDocument();
+  await act(async () => grantImport({
+    policy_fingerprint: '',
+    allowed: { 'applications.logs.otlp.import': true }
+  }));
+  expect(screen.getByLabelText('OTLP JSON 文件')).toBeInTheDocument();
+  expect(api.importApplicationLogsOtlp).not.toHaveBeenCalled();
+});
 
 test('OTLP export groups the selection by owner and preserves a successful download when another app fails', async () => {
   api.exportApplicationLogsOtlp

@@ -84,7 +84,7 @@ describe('NetworkEgressPoolsPanel', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    useAuthStore.setState({ csrfToken: 'csrf-123', actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' }, me: null });
+    setOperations([]);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
         id: 'global-pool',
@@ -140,6 +140,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-GP01 presents proxy creation in the shared fixed-height modal shell', async () => {
+    setOperations(['network_egress_proxies.create']);
     await renderPanel();
 
     await domEvents.click(await screen.findByRole('button', { name: /添加代理|Add proxy/ }));
@@ -160,6 +161,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-006 tests every proxy on the current page without testing the next page', async () => {
+    setOperations(['network_egress_pool_members.test_connection']);
     const pendingFirstProbe = deferred<{ probe_status: string }>();
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
@@ -211,6 +213,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-GP01 creates a manual proxy from the global pool without creating a pool', async () => {
+    setOperations(['network_egress_proxies.create']);
     networkCenterApi.createSettingsNetworkEgressProxy.mockResolvedValue({
       id: 'provider-1'
     });
@@ -245,6 +248,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-GP02 submits an extension parser form directly from proxy creation', async () => {
+    setOperations(['network_egress_proxies.create']);
     networkCenterApi.createSettingsNetworkEgressProxy.mockResolvedValue({
       id: 'provider-2'
     });
@@ -272,6 +276,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-OP02 renders safe operating fields and tests one proxy through the backend', async () => {
+    setOperations(['network_egress_pool_members.test_connection']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
         id: 'global-pool',
@@ -323,6 +328,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-OP02 keeps testing feedback independent for each proxy member', async () => {
+    setOperations(['network_egress_pool_members.test_connection']);
     const pendingFirstProbe = deferred<{ probe_status: string }>();
     const pendingSecondProbe = deferred<{ probe_status: string }>();
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
@@ -437,6 +443,10 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-001 edits proxy configuration in the creation form and preserves configured secrets', async () => {
+    setOperations([
+      'network_egress_proxies.update',
+      'network_egress_pool_members.test_connection'
+    ]);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
         id: 'global-pool',
@@ -499,6 +509,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-003 preserves the draft after a save error and allows retry with a new password', async () => {
+    setOperations(['network_egress_proxies.update']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([{ id: 'global-pool', members: [proxyPoolMember(1)] }]);
     networkCenterApi.updateSettingsNetworkEgressProxy.mockRejectedValueOnce(new Error('save failed'));
     await renderPanel();
@@ -517,6 +528,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-003 disables saving while configuration is unavailable and reloads on retry', async () => {
+    setOperations(['network_egress_proxies.update']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([{ id: 'global-pool', members: [proxyPoolMember(1)] }]);
     networkCenterApi.fetchSettingsNetworkEgressProxy.mockRejectedValueOnce(new Error('load failed'));
     await renderPanel();
@@ -530,6 +542,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-003 discards cancelled edits before opening a different proxy', async () => {
+    setOperations(['network_egress_proxies.update']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([{ id: 'global-pool', members: [proxyPoolMember(1), proxyPoolMember(2)] }]);
     await renderPanel();
     await domEvents.click((await screen.findAllByRole('button', { name: '编辑' }))[0]);
@@ -585,6 +598,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-001 deletes selected members with a concise toolbar label and count in confirmation', async () => {
+    setOperations(['network_egress_pool_members.batch_delete']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
         id: 'global-pool',
@@ -625,6 +639,7 @@ describe('NetworkEgressPoolsPanel', () => {
   });
 
   test('AC-002 deletes every pool member regardless of the current filter', async () => {
+    setOperations(['network_egress_pool_members.batch_delete']);
     networkCenterApi.fetchSettingsNetworkEgressPools.mockResolvedValue([
       {
         id: 'global-pool',
@@ -726,8 +741,9 @@ afterEach(async () => {
   }
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-123',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });

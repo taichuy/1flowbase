@@ -96,7 +96,7 @@ const savedCommands: CommunicationCommandConfiguration[] = [
 ];
 
 function setup(initialValue: CommunicationCommandConfiguration[] = []) {
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
     csrfToken: 'csrf',
     actor: {
       id: 'user-1', account: 'test', effective_display_role: 'root',

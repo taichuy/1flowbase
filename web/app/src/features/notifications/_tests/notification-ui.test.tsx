@@ -1,4 +1,3 @@
-import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import type { ReactNode } from 'react';
 import { App } from 'antd';
 import {
@@ -185,6 +184,7 @@ let rejectStatus: boolean;
 let secondReadAt: string | null;
 let serverPagination: boolean;
 let rejectSnapshots: boolean;
+let inboxPermissions: string[];
 let statusRequest: Promise<void> | undefined;
 let calls: Array<{
   url: string;
@@ -235,6 +235,7 @@ beforeEach(() => {
   secondReadAt = null;
   serverPagination = false;
   rejectSnapshots = false;
+  inboxPermissions = [];
   statusRequest = undefined;
   calls = [];
   SignalStream.instances = [];
@@ -255,6 +256,27 @@ beforeEach(() => {
       const body = init?.body
         ? (JSON.parse(String(init.body)) as Record<string, unknown>)
         : undefined;
+      const parsedUrl = new URL(url, 'http://localhost');
+      if (
+        method === 'POST' &&
+        parsedUrl.pathname === '/api/console/access/evaluate'
+      ) {
+        // Policy evaluation is read-only; all other POSTs still count as writes.
+        const { codes } = body as { codes: string[] };
+        return new Response(
+          JSON.stringify({
+            data: {
+              policy_fingerprint:
+                useAuthStore.getState().me?.policy_fingerprint ?? '',
+              allowed: Object.fromEntries(
+                codes.map((code) => [code, inboxPermissions.includes(code)])
+              )
+            },
+            meta: null
+          }),
+          { headers: { 'content-type': 'application/json' } }
+        );
+      }
       calls.push({ url, method, body });
       if (
         rejectSnapshots &&
@@ -266,7 +288,7 @@ beforeEach(() => {
           }),
           { status: 503, headers: { 'content-type': 'application/json' } }
         );
-      const params = new URL(url, 'http://localhost').searchParams;
+      const params = parsedUrl.searchParams;
       const second = params.get('instance_id') === 'instance-2';
       const message = {
         id: second ? 'message-2' : 'message-1',
@@ -888,6 +910,7 @@ test('preserves the HTTP snapshot after a failed page fetch and does not falsify
 });
 
 function setInboxAccess(permissions: string[]) {
+  inboxPermissions = permissions;
   useAuthStore.setState({
     actor: {
       ...useAuthStore.getState().actor!,
@@ -906,7 +929,6 @@ function setInboxAccess(permissions: string[]) {
       policy_fingerprint: 'fixture-policy'
     }
   });
-  seedAccessFixture(permissions);
 }
 
 const unrelatedInboxGrants = [
@@ -1005,7 +1027,7 @@ test.each([
       await screen.findByRole('button', { name: /系统站内通知.*最新消息摘要/ })
     );
     const stateAction = await screen.findByRole('button', { name: action });
-    expect(stateAction).toBeEnabled();
+    await waitFor(() => expect(stateAction).toBeEnabled());
     if (grant !== 'notifications.channels.read_all')
       expect(screen.getByRole('button', { name: '全部已读' })).toBeDisabled();
     if (grant === 'notifications.channels.read_all') {

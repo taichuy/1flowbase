@@ -39,11 +39,7 @@ function PublicBrandObserver() {
 beforeEach(() => {
   fetchSettings.mockReset().mockResolvedValue(initial);
   saveSettings.mockReset().mockImplementation(async (value) => value);
-  useAuthStore.setState({
-    csrfToken: 'csrf-test',
-    actor: { id: 'user-1', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
-    me: null
-  });
+  setOperations(['system.branding.get', 'system.branding.save']);
 });
 test('saves the entire form, preserves HTML and publishes updated public metadata', async () => {
   render(
@@ -108,7 +104,8 @@ test('reset restores persisted values and a blank system name does not save', as
 });
 
 function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-test',
     actor: { id: 'user-1', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'user-1', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });
