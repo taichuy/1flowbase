@@ -109,7 +109,7 @@ test('registers Monaco declarations that arrive after the editor mounts', async 
   );
 });
 
-test('AC-001 attributes source changes to the current Monaco document path', () => {
+test('AC-001 attributes source changes to the current Monaco document path', async () => {
   const onChange = vi.fn();
   const model = {
     uri: {
@@ -141,7 +141,7 @@ test('AC-001 attributes source changes to the current Monaco document path', () 
       onChange={onChange}
     />
   );
-  act(() => {
+  await act(async () => {
     editorHarness.props?.onMount?.(editor, monaco);
     editorHarness.props?.onChange?.('');
   });

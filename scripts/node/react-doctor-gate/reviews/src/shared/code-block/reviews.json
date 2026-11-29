@@ -13,7 +13,7 @@
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "87315daecc70ccbfcdfd622caa865083aa225ed04fd127db10756a8a4f00a764",
       "reason": "The effect calls registerDiagnostics, a local callback that writes to Monaco's path-scoped model markers, not a parent prop. The marker test rerenders with empty diagnostics and asserts the markers are cleared while parent onMount remains at one call and onChange remains uncalled.",
-      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx","sha256":"b7df6f160af676a23803ca90d6ea2d56d54cb464ace5f8cdcdfd4203de411ad9"}]
+      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx","sha256":"6e1794148619e026de7c01c228f3dc7e28b8a58008487d1ffc511226fd4e5c99"}]
     },
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
