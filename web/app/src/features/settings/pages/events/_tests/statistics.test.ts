@@ -223,7 +223,7 @@ describe('bounded visit-local chart samples', () => {
       [
         { captured_at: 0, observation_bytes: 1000, source_metadata_bytes: 20 },
         {
-          captured_at: 1800000,
+          captured_at: 1,
           observation_bytes: 2000,
           source_metadata_bytes: 20
         }
@@ -235,7 +235,7 @@ describe('bounded visit-local chart samples', () => {
       }
     );
     expect(result.map((point) => point.captured_at)).toEqual([
-      1800000, 1800001
+      1, 1800001
     ]);
   });
   test('caps point count even when manual refreshes are faster than polling', () => {
@@ -243,9 +243,11 @@ describe('bounded visit-local chart samples', () => {
       captured_at,
       buffered: 1
     }));
-    expect(
-      appendChartSample(queuePoints, { captured_at: 400, buffered: 2 })
-    ).toHaveLength(361);
+    const next = { captured_at: 400, buffered: 2 };
+    expect(appendChartSample(queuePoints, next)).toEqual([
+      ...queuePoints.slice(40),
+      next
+    ]);
     const recordPoints = queuePoints.map((point) => ({
       captured_at: point.captured_at,
       observation_bytes: 1,

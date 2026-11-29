@@ -59,7 +59,6 @@
     "list_return_fields_json_hint": "Supports JSON string arrays",
     "list_return_fields_array_error": "List response fields must be a string array",
     "list_return_fields_json_error": "List response fields contain invalid JSON",
-    "copy_command": "Copy",
     "connect_client": "Connect client",
     "client_configuration_title": "MCP client configuration",
     "generate_api_key": "Generate API key",
