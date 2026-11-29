@@ -7,6 +7,7 @@ const {
 } = require('../testing/warning-capture.js');
 const { loadPlaywright } = require('../page-debug/core.js');
 
+const SETTINGS_RENDER_SOURCE = 'web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx';
 const DEFAULT_MANIFEST_PATH = path.join(__dirname, 'manifest.json');
 const DEFAULT_WEB_BASE_URL = 'http://127.0.0.1:3100';
 const DEFAULT_TIMEOUT = 30_000;
@@ -286,32 +287,148 @@ function collectLazyHelperImports(source, filePath) {
   });
 }
 
-function discoverLazyImports({ repoRoot }) {
+const QUOTED_TEXT_PATTERN = /'(?:\\[\s\S]|[^'\\\r\n])*'|"(?:\\[\s\S]|[^"\\\r\n])*"|`(?:\\[\s\S]|[^`\\])*`/gu;
+const REGISTRY_TOKEN_PATTERN = new RegExp(`${QUOTED_TEXT_PATTERN.source}|${/\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/u.source}`, 'gu');
+
+function maskQuotedText(source) {
+  return source.replace(QUOTED_TEXT_PATTERN,
+    (text) => text[0] + text.slice(1, -1).replace(/[^\r\n]/g, ' ') + text.at(-1));
+}
+
+function maskRegistryComments(source) {
+  // Do not rewrite quoted property names or import specifiers as comments.
+  return source.replace(REGISTRY_TOKEN_PATTERN,
+    (text) => text[0] === '/' ? text.replace(/[^\r\n]/gu, ' ') : text);
+}
+
+// These declarations must be peers: a nested const can refer to a shadowing
+// parameter instead of the module import. Keep offsets for import diagnostics.
+function* matchTopLevel(source, pattern, code = maskQuotedText(source)) {
+  const delimiters = code.matchAll(/[{}()[\]]/gu);
+  let next = delimiters.next();
+  let depth = 0;
+  for (const match of source.matchAll(pattern)) {
+    while (!next.done && next.value.index < match.index) {
+      depth += '{(['.includes(next.value[0]) ? 1 : -1;
+      next = delimiters.next();
+    }
+    if (depth === 0 && code[match.index] === source[match.index]) yield match;
+  }
+}
+
+function lazyImportEntry(filePath, source, text, { specifier, index }) {
+  return {
+    source,
+    sourceLine: lineNumberAt(text, index),
+    specifier,
+    resolvedPath: resolveSourceFile(filePath, specifier),
+  };
+}
+
+// Certify only the shipped literal shape: explicit keys and one complete
+// literal import per rendered key. The only allowed transform projects a
+// named export to `default`; it cannot replace the imported module.
+function collectRegistryLoaders(body, used) {
+  if (body === null) return null;
+  const code = maskQuotedText(body);
+  // Regex literals and interpolated templates are outside this lexical scan.
+  if (/[`/]/u.test(code)) return null;
+  const keyPattern = /^\s*(?:([A-Za-z_$][\w$]*)|(['"])([^\\'"\r\n]+)\2)\s*:\s*/u;
+  const loaderPattern = /^\(\s*\)\s*=>\s*(?<call>import\s*\(\s*(?<quote>['"])(?<specifier>[^\\'"\r\n]+)\k<quote>\s*\))(?:\s*\.then\s*\(\s*\(\s*\{\s*(?<binding>[A-Za-z_$][\w$]*)\s*\}\s*\)\s*=>\s*\(\s*\{\s*default\s*:\s*\k<binding>\s*,?\s*\}\s*\)\s*\))?\s*$/u;
+  const ends = [...matchTopLevel(body, /,/gu, code)].map(({ index }) => index);
+  ends.push(body.length);
+  const seen = new Set();
+  const loaders = [];
+  let start = 0;
+  for (const end of ends) {
+    const field = body.slice(start, end);
+    if (end === body.length && !field.trim()) break;
+    const key = keyPattern.exec(field);
+    if (!key) return null;
+    const name = key[1] ?? key[3];
+    if (used.has(name)) {
+      if (seen.has(name)) return null;
+      seen.add(name);
+      const loader = loaderPattern.exec(field.slice(key[0].length));
+      if (!loader) return null;
+      const { call, specifier } = loader.groups;
+      loaders.push({ specifier, index: start + key[0].length + loader[0].indexOf(call) });
+    }
+    start = end + 1;
+  }
+  return seen.size === used.size ? loaders : null;
+}
+
+// Follow the renderer's value import to its registry, not the prefetch module
+// name or manifest. Only statically selected members with a JSX use qualify.
+function collectSettingsSectionImports(repoRoot, renderPath, renderSource, findings) {
+  const code = maskQuotedText(renderSource);
+  const renderedBindings = new Set([...code.matchAll(/<([A-Z][\w$]*)(?=[\s/>])/gu)]
+    .map((match) => match[1]));
+  const membersByBinding = new Map();
+  const member = /\bconst\s+([\w$]+)\s*=\s*(?:React\.)?lazy\s*\(\s*([\w$]+)\s*(?:\.\s*([\w$]+)|\[\s*(['"])([^'"\r\n]+)\4\s*\])\s*\)/gu;
+  for (const [, view, binding, property, , key] of matchTopLevel(renderSource, member, code)) {
+    if (!renderedBindings.has(view)) continue;
+    if (!membersByBinding.has(binding)) membersByBinding.set(binding, new Set());
+    membersByBinding.get(binding).add(property ?? key);
+  }
+
+  const entries = [];
+  const namedImports = /\bimport\s*(?:[\w$]+\s*,\s*)?\{([^}]+)\}\s*from\s*(['"])(\.[^'"\r\n]+)\2/gu;
+  for (const [, names, , module] of matchTopLevel(renderSource, namedImports, code)) {
+    const valueBinding = /^([\w$]+)(?:\s+as\s+([\w$]+))?$/u;
+    const demanded = names.split(',').map((name) => valueBinding.exec(name.trim()))
+      .filter((match) => match && membersByBinding.has(match[2] ?? match[1]));
+    if (demanded.length === 0) continue;
+    const owner = resolveSourceFile(renderPath, module);
+    if (!owner) continue;
+    const ownerSource = toRepoRelative(repoRoot, owner);
+    const source = maskRegistryComments(readText(owner));
+    const registries = new Map();
+    for (const [, exported, alias = exported] of demanded) {
+      if (!registries.has(exported)) registries.set(exported, new Set());
+      for (const key of membersByBinding.get(alias)) registries.get(exported).add(key);
+    }
+    const declaration = /\bexport\s+const\s+([\w$]+)\s*=\s*\{/gu;
+    for (const registry of matchTopLevel(source, declaration)) {
+      const used = registries.get(registry[1]);
+      if (!used) continue;
+      const bodyStart = registry.index + registry[0].length - 1;
+      const loaders = collectRegistryLoaders(extractDelimitedContent(source, bodyStart, '{', '}'), used);
+      if (!loaders) {
+        findings.push({
+          code: 'unsupported-settings-registry-shape',
+          source: ownerSource,
+          line: lineNumberAt(source, registry.index),
+          message: `Cannot certify ${registry[1]}: define each rendered member once with a literal import, optionally projecting one named export to default.`,
+        });
+        continue;
+      }
+      for (const { specifier, index } of loaders) {
+        entries.push({
+          ...lazyImportEntry(owner, ownerSource, source, { specifier, index: bodyStart + 1 + index }),
+          routeOwned: true, // The settings route demands this even if the registry lives outside pages/.
+        });
+      }
+    }
+  }
+  return entries;
+}
+
+function discoverLazyImports({ repoRoot, findings = [] }) {
   const sourceRoot = path.join(repoRoot, 'web', 'app', 'src');
   const entries = [];
 
   for (const filePath of listSourceFiles(sourceRoot)) {
-    const source = readText(filePath);
-    const stripped = stripComments(source);
-    LAZY_IMPORT_PATTERN.lastIndex = 0;
-    let match = LAZY_IMPORT_PATTERN.exec(stripped);
-
-    while (match) {
-      entries.push({
-        source: toRepoRelative(repoRoot, filePath),
-        sourceLine: lineNumberAt(stripped, match.index),
-        specifier: match[1],
-        resolvedPath: resolveSourceFile(filePath, match[1]),
-      });
-      match = LAZY_IMPORT_PATTERN.exec(stripped);
-    }
-    for (const helper of collectLazyHelperImports(stripped, filePath)) {
-      entries.push({
-        source: toRepoRelative(repoRoot, filePath),
-        sourceLine: lineNumberAt(stripped, helper.index),
-        specifier: helper.specifier,
-        resolvedPath: resolveSourceFile(filePath, helper.specifier),
-      });
+    const source = toRepoRelative(repoRoot, filePath);
+    const stripped = stripComments(readText(filePath));
+    const imports = [...stripped.matchAll(LAZY_IMPORT_PATTERN)].map((match) => ({
+      specifier: match[1], index: match.index,
+    }));
+    imports.push(...collectLazyHelperImports(stripped, filePath));
+    for (const entry of imports) entries.push(lazyImportEntry(filePath, source, stripped, entry));
+    if (source === SETTINGS_RENDER_SOURCE) {
+      entries.push(...collectSettingsSectionImports(repoRoot, filePath, stripped, findings));
     }
   }
 
@@ -423,7 +540,8 @@ function manifestKey({ source, specifier }) {
 }
 
 function requiresSmokeManifest(entry) {
-  return /\/app\/router\.tsx$/u.test(`/${entry.source}`)
+  return entry.routeOwned === true
+    || /\/app\/router\.tsx$/u.test(`/${entry.source}`)
     || /\/features\/[^/]+\/pages\//u.test(`/${entry.source}`);
 }
 
@@ -474,10 +592,10 @@ function analyzeStaticLazyDeps({
     repoRoot,
     includeDynamicImports: false,
   });
-  const lazyEntries = discoverLazyImports({ repoRoot });
+  const findings = [];
+  const lazyEntries = discoverLazyImports({ repoRoot, findings });
   const lazyDependencies = new Map();
   const lazyRoots = [];
-  const findings = [];
 
   for (const entry of lazyEntries) {
     if (isBareNpmImport(entry.specifier, packageInfo)) {
