@@ -27,7 +27,7 @@ import {
 } from '../../api/billing';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
 import './pricing-catalog-panel.css';
-import { formatPricingRate } from './pricing-rate-display';
+import { formatPricingRate } from '../../lib/pricing-format';
 
 const PAGE_SIZE = 20;
 type PricingCatalogRule = SettingsPricingCatalog['items'][number];

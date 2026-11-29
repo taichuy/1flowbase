@@ -57,19 +57,6 @@ export interface ObservationSample {
   source_metadata_bytes: number;
 }
 
-export function appendObservationSample(
-  samples: ObservationSample[],
-  sample: ObservationSample
-) {
-  if (samples.at(-1)?.captured_at === sample.captured_at) return samples;
-  return [
-    ...samples.filter(
-      (point) => point.captured_at >= sample.captured_at - 30 * 60 * 1000
-    ),
-    sample
-  ].slice(-361);
-}
-
 let formatterLanguage: string | undefined;
 let integerFormatter: Intl.NumberFormat | undefined;
 let fractionalFormatter: Intl.NumberFormat | undefined;
