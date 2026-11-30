@@ -5,14 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>1flowbase</title>
-    <script>
-      try {
-        const [theme, vars] = JSON.parse(localStorage.getItem('1flowbase.ui.active_theme_css')) || [];
-        if (theme === localStorage.getItem('1flowbase.ui.active_theme')) {
-          for (const key in vars) if (key.startsWith('--')) document.documentElement.style.setProperty(key, vars[key]);
-        }
-      } catch {}
-    </script>
+    <script>try{const s=localStorage,k='1flowbase.ui.active_theme',[t,v]=JSON.parse(s.getItem(k+'_css'))||[];if(t===s.getItem(k))for(const p in v)p.startsWith('--')&&document.documentElement.style.setProperty(p,v[p])}catch{}</script>
     <style>
       html,
       body,
