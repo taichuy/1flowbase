@@ -860,6 +860,7 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
         lifecycle: LifecycleSemantics::Invocation,
         allowed_permissions: [
             "service.execute",
+            "plugin_data.owned.read",
             "plugin_data.owned.write",
             "credential.manage",
             "ephemeral.manage",
@@ -882,3 +883,7 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
     });
     Ok(points)
 }
+
+#[cfg(test)]
+#[path = "_tests/input_assembly.rs"]
+mod tests;
