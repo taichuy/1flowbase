@@ -248,6 +248,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           loading={loading}
           locale={emptyText ? { emptyText } : undefined}
           style={{ minWidth: fixedTableWidth }}
+          classNames={{ section: 'data-table__table-section' }}
           tableLayout="fixed"
           components={{
             header: {

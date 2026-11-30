@@ -17,6 +17,13 @@
   overflow-y: auto;
 }
 
+/* Ant Design's edge-shadow pseudo-elements extend below the table by a border
+   width, creating a phantom vertical scrollbar in unconstrained tables. */
+.data-table .data-table__scroll-area .data-table__table-section::before,
+.data-table .data-table__scroll-area .data-table__table-section::after {
+  bottom: 0;
+}
+
 .data-table__toolbar {
   box-sizing: border-box;
   width: 100%;
