@@ -17,9 +17,6 @@ function metadataRequest() {
 export function usePublicSystemMetadata() {
   const [source] = useState(() => {
     const art = findDocumentArtwork();
-    if (art?.metadata) {
-      setSeededPublicSystemMetadata(art.metadata);
-    }
     return {
       data: art?.metadata,
       flight: art?.metadata
@@ -29,11 +26,13 @@ export function usePublicSystemMetadata() {
   });
   const [data, setData] = useState(source.data);
   useEffect(() => {
+    if (source.data) setSeededPublicSystemMetadata(source.data);
     let active = true;
     void source.flight?.then(
       (metadata) => {
+        if (!active) return;
         setSeededPublicSystemMetadata(metadata);
-        if (active) setData(metadata);
+        setData(metadata);
       },
       () => undefined
     );

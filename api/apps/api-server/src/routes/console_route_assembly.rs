@@ -107,6 +107,7 @@ pub(crate) fn migrated_core_console_route_assembly_with_interface_operations_and
         ))
         .merge(super::auth_center::route_assembly())
         .merge(super::branding::route_assembly())
+        .merge(super::theme::route_assembly())
         .merge(super::system::route_assembly())
         .merge(super::system_backups::route_assembly())
         .merge(super::system_templates::route_assembly())

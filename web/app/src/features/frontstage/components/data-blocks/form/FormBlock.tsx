@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ConfigProvider } from 'antd';
 import { FormBlockInitializer } from './FormBlockInitializer';
 import {
-  BLOCK_DESIGN_THEME,
+  useBlockDesignTheme,
   BLOCK_BUTTON_THEME
 } from '../../../lib/native-modules/block-design/theme';
 import { useDataBlockPopupContainer } from '../shared/useDataBlockPopupContainer';
@@ -31,6 +31,7 @@ export function FormBlock({ ctx }: DataBlockComponentProps) {
       : incoming;
   const host = useDataBlockHost();
   const popupContainer = useDataBlockPopupContainer();
+  const designTheme = useBlockDesignTheme();
   if (!config || config.kind !== 'form')
     return (
       <Alert
@@ -41,7 +42,7 @@ export function FormBlock({ ctx }: DataBlockComponentProps) {
     );
   return (
     <ConfigProvider
-      theme={host?.design_mode ? BLOCK_DESIGN_THEME : BLOCK_BUTTON_THEME}
+      theme={host?.design_mode ? designTheme : BLOCK_BUTTON_THEME}
       getPopupContainer={popupContainer}
     >
       {config.initialized === false ? (

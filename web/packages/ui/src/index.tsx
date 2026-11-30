@@ -2,6 +2,7 @@ import { Layout } from 'antd';
 import type { PropsWithChildren, ReactNode } from 'react';
 
 export { AppThemeProvider } from './app-theme-provider';
+export * from './theme-derivation';
 
 const { Header, Content } = Layout;
 

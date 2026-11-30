@@ -3,9 +3,9 @@
   min-height: 100vh;
   width: 100vw;
   background:
-    radial-gradient(rgba(0, 208, 132, 0.05) 1px, transparent 1px) 0 0 / 24px
+    radial-gradient(rgb(from var(--color-primary-bright, #00d084) r g b / 0.05) 1px, transparent 1px) 0 0 / 24px
       24px,
-    linear-gradient(135deg, #ffffff 35%, #e6f7f2 100%);
+    linear-gradient(135deg, #ffffff 35%, var(--color-primary-soft, #e6f7f2) 100%);
 }
 
 .auth-sign-in-panel {
@@ -49,13 +49,13 @@
 }
 
 .auth-sign-in-footer a {
-  color: #008f5f;
+  color: var(--color-primary-text, #008f5f);
   text-decoration: none;
 }
 
 .auth-sign-in-filing {
   margin-top: 12px;
-  color: var(--text-secondary);
+  color: var(--text-secondary, #55645d);
   font-size: 12px;
   overflow-wrap: anywhere;
 }

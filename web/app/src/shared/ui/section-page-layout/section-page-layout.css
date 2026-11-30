@@ -198,14 +198,14 @@
 .section-page-layout__nav .ant-menu-item-selected:hover,
 .section-page-layout__nav .ant-menu-item-selected:focus,
 .section-page-layout__nav .ant-menu-item-selected:focus-visible {
-  background: #e6f7f2 !important;
-  color: #00d084 !important;
+  background: var(--color-primary-soft) !important;
+  color: var(--color-primary-bright) !important;
   box-shadow: none !important;
 }
 
 .section-page-layout__nav .ant-menu-item-selected {
-  background: #e6f7f2;
-  color: #00d084;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-bright);
 }
 
 .section-page-layout__nav .ant-menu-item-selected::after {

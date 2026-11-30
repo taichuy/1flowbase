@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fetchPublicSystemMetadata } from '@1flowbase/api-client/auth';
+import { useSystemThemeStore } from '../../../../state/system-theme-store';
 import { usePublicSystemMetadata } from '../public-system-metadata';
 import type { DocumentArtwork } from '../../components/hero/document-motion';
 
@@ -9,6 +10,16 @@ vi.mock('@1flowbase/api-client/auth', () => ({
   fetchPublicSystemMetadata: vi.fn()
 }));
 const metadata = {
+  active_theme: {
+    id: 'violet',
+    name: 'Violet',
+    is_builtin: false,
+    primary_color: '#7c3aed',
+    accent_color: '#1677ff',
+    surface_tint_mode: 'auto' as const,
+    bg_page: null,
+    button_style: 'soft' as const
+  },
   system_name: 'Document brand',
   system_description: '',
   logo_url: '',
@@ -31,8 +42,10 @@ function artwork() {
 beforeEach(() => {
   vi.mocked(fetchPublicSystemMetadata).mockReset();
   document.getElementById('sign-in-document-scene')?.remove();
+  useSystemThemeStore.setState({ activeTheme: null, previewTheme: null });
+  localStorage.removeItem('1flowbase.ui.active_theme');
 });
-test('consumes settled metadata with no second fetch', () => {
+test('consumes settled metadata with no second fetch', async () => {
   const { art, scene } = artwork();
   art.metadata = metadata;
   render(
@@ -41,6 +54,19 @@ test('consumes settled metadata with no second fetch', () => {
     </StrictMode>
   );
   expect(screen.getByText('Document brand')).toBeVisible();
+  await waitFor(() =>
+    expect(useSystemThemeStore.getState().activeTheme).toEqual(
+      metadata.active_theme
+    )
+  );
+  await waitFor(() =>
+    expect(
+      document.documentElement.style.getPropertyValue('--color-primary')
+    ).toBe('#7c3aed')
+  );
+  expect(
+    JSON.parse(localStorage.getItem('1flowbase.ui.active_theme')!)
+  ).toEqual(metadata.active_theme);
   expect(fetchPublicSystemMetadata).not.toHaveBeenCalled();
   scene.remove();
 });

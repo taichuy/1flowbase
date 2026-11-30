@@ -47,13 +47,13 @@
   .ant-checkbox-disabled.ant-checkbox-checked
   .ant-checkbox-inner {
   background: var(--bg-surface);
-  border-color: var(--color-primary);
+  border-color: var(--brand-primary);
 }
 
 .data-model-panel__enabled-check
   .ant-checkbox-disabled.ant-checkbox-checked
   .ant-checkbox-inner::after {
-  border-color: var(--color-primary);
+  border-color: var(--brand-primary);
 }
 
 .data-model-panel__defaults {
@@ -93,7 +93,7 @@
 
 .data-model-panel__help-icon:hover,
 .data-model-panel__help-icon:focus {
-  color: var(--color-primary);
+  color: var(--brand-primary);
 }
 
 .data-model-panel__sr-only {
@@ -330,7 +330,7 @@
   border-radius: 10px;
   border: 1px solid rgba(15, 23, 42, 0.06);
   font-size: 18px;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
   flex-shrink: 0;
 }
 
@@ -385,7 +385,7 @@
   background: transparent;
   border-color: transparent;
   color: var(--ant-color-text-tertiary);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .data-model-panel__enter-btn.ant-btn:hover {
@@ -400,24 +400,24 @@
 }
 
 .data-model-panel__sources-table .ant-table-row:hover {
-  background-color: rgba(0, 171, 115, 0.02) !important;
+  background-color: rgba(var(--color-primary-rgb), 0.02) !important;
 }
 
 .data-model-panel__mobile-item--clickable {
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }
 
 .data-model-panel__mobile-item--clickable:hover {
   border-color: color-mix(in srgb, var(--brand-primary) 40%, transparent);
   box-shadow: 0 4px 12px rgba(13, 23, 18, 0.04);
-  background: rgba(0, 171, 115, 0.01);
+  background: rgba(var(--color-primary-rgb), 0.01);
 }
 
 .data-model-panel__strategy-card {
   margin-top: 16px;
   padding: 16px 20px;
-  background: linear-gradient(135deg, rgba(248, 252, 250, 0.9), rgba(238, 244, 240, 0.7));
+  background: linear-gradient(135deg, rgb(from var(--bg-page-top) r g b / 0.9), rgb(from var(--bg-page-bottom) r g b / 0.7));
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
 }

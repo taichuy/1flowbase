@@ -1,3 +1,4 @@
+import { useSystemThemeStore } from '../../../state/system-theme-store';
 import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -191,7 +192,11 @@ describe('frontstage startup prefetch', () => {
       permission_bindings: []
     });
     apiMocks.fetchPublicSystemMetadata.mockResolvedValue({
-      brand_name: '1flowbase'
+      system_name: '1flowbase',
+      active_theme: {
+        id: 'ocean', name: 'Ocean', is_builtin: false, primary_color: '#1d4ed8', accent_color: '#0ea5e9',
+        surface_tint_mode: 'auto', bg_page: null, button_style: 'soft'
+      }
     });
     apiMocks.fetchFrontstageBlockCatalog.mockResolvedValue({ entries: [] });
     apiMocks.fetchFrontstageRuntimeI18nCatalog.mockResolvedValue({
@@ -283,6 +288,7 @@ describe('frontstage startup prefetch', () => {
     expect(apiMocks.fetchFrontstageRuntimeI18nCatalog).toHaveBeenCalledTimes(1);
 
     await waitFor(() => {
+      expect(useSystemThemeStore.getState().activeTheme?.id).toBe('ocean');
       expect(apiMocks.fetchFrontstagePageTabs).toHaveBeenCalledWith(
         'workspace-1',
         'page-reports'

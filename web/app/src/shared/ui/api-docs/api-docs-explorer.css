@@ -41,7 +41,7 @@
   font-size: 14px;
   font-weight: 500;
   padding: 8px 16px;
-  background: rgba(0, 171, 115, 0.08);
+  background: var(--bg-hover);
   border-radius: 10px;
 }
 

@@ -1,11 +1,27 @@
 import { App as AntdApp, ConfigProvider } from 'antd';
-import type { PropsWithChildren } from 'react';
+import { useLayoutEffect, useMemo, type PropsWithChildren } from 'react';
 
-import { emeraldLightTheme } from './theme';
+import {
+  applyThemeCssVars,
+  deriveSystemTheme,
+  type SystemThemeSeed
+} from './theme-derivation';
 
-export function AppThemeProvider({ children }: PropsWithChildren) {
+export * from './theme-derivation';
+
+export function AppThemeProvider({
+  children,
+  themeSeed
+}: PropsWithChildren<{
+  themeSeed?: SystemThemeSeed | null;
+}>) {
+  const { antdTheme, cssVars } = useMemo(
+    () => deriveSystemTheme(themeSeed),
+    [themeSeed]
+  );
+  useLayoutEffect(() => applyThemeCssVars(cssVars), [cssVars]);
   return (
-    <ConfigProvider theme={emeraldLightTheme}>
+    <ConfigProvider theme={antdTheme}>
       <AntdApp>{children}</AntdApp>
     </ConfigProvider>
   );

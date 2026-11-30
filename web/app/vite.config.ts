@@ -436,6 +436,9 @@ export default defineConfig(({ command, mode }) => {
             import.meta.url
           )
         ),
+        '@1flowbase/ui/theme-derivation': fileURLToPath(
+          new URL('../packages/ui/src/theme-derivation.ts', import.meta.url)
+        ),
         '@1flowbase/ui/app-theme-provider': fileURLToPath(
           new URL('../packages/ui/src/app-theme-provider.tsx', import.meta.url)
         ),

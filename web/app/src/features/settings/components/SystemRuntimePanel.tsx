@@ -244,8 +244,8 @@ function MetricGauge({
         type="circle"
         percent={percent ?? 0}
         size={78}
-        strokeColor="#00ab73"
-        railColor="#e8edea"
+        strokeColor="var(--color-primary)"
+        railColor="var(--border-subtle)"
         strokeWidth={8}
         format={() => display}
       />
@@ -784,7 +784,7 @@ export function SystemRuntimePanel() {
         <Flex align="center" gap={8}>
           <DashboardOutlined className="system-runtime-panel__section-icon" />
           <Badge
-            color={pageVisible ? '#00ab73' : '#7b8982'}
+            color={pageVisible ? 'var(--status-running)' : 'var(--text-tertiary)'}
             text={liveStatus}
           />
         </Flex>

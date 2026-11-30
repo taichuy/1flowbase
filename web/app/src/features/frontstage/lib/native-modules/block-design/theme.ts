@@ -1,4 +1,8 @@
 import type { ThemeConfig } from 'antd';
+import { deriveSystemTheme } from '@1flowbase/ui/theme-derivation';
+import { useMemo } from 'react';
+
+import { useSystemThemeStore } from '../../../../../state/system-theme-store';
 import { FRONTSTAGE_DESIGN_BLUE } from '../../design-mode-theme';
 
 /** Measured from the local NocoBase configuration and table-action buttons. */
@@ -25,39 +29,59 @@ export const BLOCK_BUTTON_THEME: ThemeConfig = {
 };
 
 /** Override the brand theme's explicit component accents only while designing. */
-export const BLOCK_DESIGN_THEME: ThemeConfig = {
-  token: {
-    colorLink: FRONTSTAGE_DESIGN_BLUE.primary,
-    colorLinkHover: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-    colorPrimary: FRONTSTAGE_DESIGN_BLUE.primary,
-    colorPrimaryHover: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-    colorPrimaryActive: FRONTSTAGE_DESIGN_BLUE.primaryStrong
-  },
-  components: {
-    Button: {
-      ...BLOCK_BUTTON_THEME.components?.Button,
-      colorPrimary: FRONTSTAGE_DESIGN_BLUE.primary,
-      colorPrimaryHover: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      colorPrimaryActive: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      primaryColor: '#fff',
-      defaultColor: FRONTSTAGE_DESIGN_BLUE.primary,
-      defaultBorderColor: FRONTSTAGE_DESIGN_BLUE.borderHover,
-      defaultHoverColor: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      defaultHoverBorderColor: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      defaultHoverBg: FRONTSTAGE_DESIGN_BLUE.bgHover,
-      defaultActiveColor: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      defaultActiveBorderColor: FRONTSTAGE_DESIGN_BLUE.primaryStrong,
-      defaultActiveBg: FRONTSTAGE_DESIGN_BLUE.bgSelected
+function createBlockDesignTheme(
+  seed?: Parameters<typeof deriveSystemTheme>[0]
+): ThemeConfig {
+  // Ant Design derives color ramps from concrete color values, not CSS var() expressions.
+  const vars = deriveSystemTheme(seed).cssVars;
+  const primary = vars['--color-accent-text'];
+  const strong = vars['--color-accent-strong'];
+  return {
+    token: {
+      colorLink: primary,
+      colorLinkHover: strong,
+      colorPrimary: primary,
+      colorPrimaryHover: strong,
+      colorPrimaryActive: strong
     },
-    Input: {
-      hoverBorderColor: FRONTSTAGE_DESIGN_BLUE.primary,
-      activeBorderColor: FRONTSTAGE_DESIGN_BLUE.primary,
-      activeShadow: FRONTSTAGE_DESIGN_BLUE.halo
-    },
-    Select: {
-      hoverBorderColor: FRONTSTAGE_DESIGN_BLUE.primary,
-      activeBorderColor: FRONTSTAGE_DESIGN_BLUE.primary,
-      activeOutlineColor: FRONTSTAGE_DESIGN_BLUE.borderSelected
+    components: {
+      Button: {
+        ...BLOCK_BUTTON_THEME.components?.Button,
+        colorPrimary: primary,
+        colorPrimaryHover: strong,
+        colorPrimaryActive: strong,
+        primaryColor: '#fff',
+        defaultColor: primary,
+        defaultBorderColor: FRONTSTAGE_DESIGN_BLUE.borderHover,
+        defaultHoverColor: strong,
+        defaultHoverBorderColor: strong,
+        defaultHoverBg: FRONTSTAGE_DESIGN_BLUE.bgHover,
+        defaultActiveColor: strong,
+        defaultActiveBorderColor: strong,
+        defaultActiveBg: FRONTSTAGE_DESIGN_BLUE.bgSelected
+      },
+      Input: {
+        hoverBorderColor: primary,
+        activeBorderColor: primary,
+        activeShadow: FRONTSTAGE_DESIGN_BLUE.halo
+      },
+      Select: {
+        hoverBorderColor: primary,
+        activeBorderColor: primary,
+        activeOutlineColor: FRONTSTAGE_DESIGN_BLUE.borderSelected
+      }
     }
-  }
-};
+  };
+}
+
+export const BLOCK_DESIGN_THEME = createBlockDesignTheme();
+
+export function useBlockDesignTheme(): ThemeConfig {
+  const seed = useSystemThemeStore(
+    (state) => state.previewTheme ?? state.activeTheme
+  );
+  return useMemo(
+    () => (seed ? createBlockDesignTheme(seed) : BLOCK_DESIGN_THEME),
+    [seed]
+  );
+}

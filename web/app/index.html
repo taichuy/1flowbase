@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <title>1flowbase</title>
+    <script>try{const s=localStorage,k='1flowbase.ui.active_theme',[t,v]=JSON.parse(s.getItem(k+'_css'))||[];if(t===s.getItem(k))for(const p in v)p.startsWith('--')&&document.documentElement.style.setProperty(p,v[p])}catch{}</script>
     <style>
       html,
       body,
@@ -18,15 +19,15 @@
         background:
           radial-gradient(
             circle at top left,
-            rgba(0, 171, 115, 0.16),
+            rgba(var(--color-primary-rgb, 0, 171, 115), 0.16),
             transparent 26%
           ),
           radial-gradient(
             circle at top right,
-            rgba(47, 214, 161, 0.1),
+            rgb(from var(--page-glow, #2fd6a1) r g b / 0.1),
             transparent 20%
           ),
-          linear-gradient(180deg, #f8fcfa 0%, #eef4f0 100%);
+          linear-gradient(180deg, var(--bg-page-top, #f8fcfa) 0%, var(--bg-page-bottom, #eef4f0) 100%);
         box-sizing: border-box;
         display: grid;
         min-height: 100vh;
@@ -45,15 +46,15 @@
         animation: application-bootstrap-shell-spin 1s linear infinite;
         border: 3px solid transparent;
         border-radius: 50%;
-        border-right-color: #1677ff;
-        border-top-color: #1677ff;
+        border-right-color: var(--color-accent, #1677ff);
+        border-top-color: var(--color-accent, #1677ff);
         height: 48px;
         width: 48px;
       }
 
       .application-bootstrap-shell__indicator {
         align-items: center;
-        color: #1677ff;
+        color: var(--color-accent, #1677ff);
         display: flex;
         flex-direction: column;
         font:
@@ -117,7 +118,7 @@
       }
 
       .application-bootstrap-failure button {
-        background: #00ab73;
+        background: var(--color-primary, #00ab73);
         border: 0;
         border-radius: 8px;
         color: #fff;

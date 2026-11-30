@@ -3,7 +3,6 @@ import {
   type ConsoleFrontstageBootstrapQuery,
   type ConsoleFrontstageBootstrapResponse
 } from '@1flowbase/api-client';
-import { fetchPublicSystemMetadata } from '@1flowbase/api-client/auth';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import {
@@ -51,7 +50,7 @@ import {
 import { getFirstTopLevelPageId } from '../../features/frontstage/lib/page-tree';
 import { settingsConsoleNavigationQueryOptions } from '../../features/settings/api/console-navigation';
 import { preloadSettingsRouteByPathname } from '../../features/settings/pages/settings-page/shell/settings-section-loaders';
-import { systemMetadataQueryKey } from '../../shared/api/system-metadata';
+import { fetchSystemMetadata, systemMetadataQueryKey } from '../../shared/api/system-metadata';
 import {
   getSeededPublicSystemMetadata,
   getSeededPublicSystemMetadataUpdatedAt
@@ -291,7 +290,7 @@ function seedSupportingFrontstageQueries({
   } else {
     void queryClient.prefetchQuery({
       queryKey: systemMetadataQueryKey,
-      queryFn: fetchPublicSystemMetadata,
+      queryFn: fetchSystemMetadata,
       staleTime: 60_000
     });
   }

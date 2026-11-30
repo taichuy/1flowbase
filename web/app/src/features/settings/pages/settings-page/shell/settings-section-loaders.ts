@@ -7,6 +7,10 @@ export const settingsSections = {
     import('../../system-settings/SystemSettingsPanel').then(
       ({ SystemSettingsPanel }) => ({ default: SystemSettingsPanel })
     ),
+  theme: () =>
+    import('../../theme-settings/ThemeSettingsPanel').then(
+      ({ ThemeSettingsPanel }) => ({ default: ThemeSettingsPanel })
+    ),
   events: () =>
     import('../../events/EventsPage').then(({ EventsPage }) => ({
       default: EventsPage

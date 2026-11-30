@@ -11,14 +11,7 @@ interface Leaf {
   scaleX: number;
   scaleXSpeed: number;
   size: number;
-  r: number;
-  g: number;
-  b: number;
-  baseAlpha: number;
-  veinR: number;
-  veinG: number;
-  veinB: number;
-  veinAlpha: number;
+  paletteIndex: number;
   flutterPhase: number;
   flutterSpeed: number;
   isSinking: boolean;
@@ -64,29 +57,38 @@ export function startLeafMotion(
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
 
-  // Fluorescent green theme colors matching login button (#00d084)
-  const leafColors = [
-    { r: 0, g: 208, b: 132, a: 0.28 },
-    { r: 0, g: 208, b: 132, a: 0.2 },
-    { r: 52, g: 211, b: 153, a: 0.24 },
-    { r: 209, g: 250, b: 229, a: 0.35 }
-  ];
-  const veinColors = [
-    { r: 0, g: 208, b: 132, a: 0.45 },
-    { r: 0, g: 208, b: 132, a: 0.35 },
-    { r: 52, g: 211, b: 153, a: 0.4 },
-    { r: 16, g: 185, b: 129, a: 0.38 }
-  ];
+  const root = document.documentElement;
+  function readParticlePalette() {
+    const styles = getComputedStyle(root);
+    const rgb = (hex: string) =>
+      [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ');
+    const read = (token: string, fallback: string) =>
+      rgb(styles.getPropertyValue(token).trim() || fallback);
+    const bright = read('--color-primary-bright', '#00d084');
+    const mid = read('--leaf-mid', '#34d399');
+    return {
+      bright,
+      leaves: [bright, bright, mid, read('--leaf-light', '#d1fae5')],
+      veins: [bright, bright, mid, read('--leaf-vein', '#10b981')]
+    };
+  }
+  let palette = readParticlePalette();
+  const paletteObserver = new MutationObserver(() => {
+    palette = readParticlePalette();
+  });
+  paletteObserver.observe(root, {
+    attributes: true,
+    attributeFilter: ['style']
+  });
+  const leafAlpha = [0.28, 0.2, 0.24, 0.35];
+  const veinAlpha = [0.45, 0.35, 0.4, 0.38];
 
   const createLeaf = (initYRandom = false): Leaf => {
     const rect = canvas.getBoundingClientRect();
     const width = rect.width || 800;
     const height = rect.height || 600;
 
-    const idx = Math.floor(Math.random() * leafColors.length);
-    const leafColor = leafColors[idx];
-    const veinColor = veinColors[idx];
-
+    const paletteIndex = Math.floor(Math.random() * leafAlpha.length);
     const z = Math.random() * 0.95 + 0.05; // Depth from 0.05 (far) to 1.0 (near)
     const waterHorizon = height * 0.75;
     const waterY = waterHorizon + z * (height * 0.25);
@@ -104,14 +106,7 @@ export function startLeafMotion(
       scaleX: Math.random() * 2 - 1,
       scaleXSpeed: Math.random() * 0.01 + 0.005,
       size: Math.random() * 7 + 5, // 5px to 12px size
-      r: leafColor.r,
-      g: leafColor.g,
-      b: leafColor.b,
-      baseAlpha: leafColor.a,
-      veinR: veinColor.r,
-      veinG: veinColor.g,
-      veinB: veinColor.b,
-      veinAlpha: veinColor.a,
+      paletteIndex,
       flutterPhase: Math.random() * Math.PI * 2,
       flutterSpeed: Math.random() * 0.012 + 0.004,
       isSinking: false,
@@ -175,11 +170,11 @@ export function startLeafMotion(
 
         // Outer ring is brightest, inner rings are softer
         const ringIntensity = w === 0 ? 0.45 : w === 1 ? 0.25 : 0.12;
-        ctx.strokeStyle = `rgba(0, 208, 132, ${localAlpha * ringIntensity})`;
+        ctx.strokeStyle = `rgba(${palette.bright}, ${localAlpha * ringIntensity})`;
         ctx.lineWidth = (w === 0 ? 1.0 : w === 1 ? 0.8 : 0.6) * r_scale;
 
         if (w === 0) {
-          ctx.shadowColor = 'rgba(0, 208, 132, 0.25)';
+          ctx.shadowColor = `rgba(${palette.bright}, 0.25)`;
           ctx.shadowBlur = 4 * r_scale;
         } else {
           ctx.shadowBlur = 0;
@@ -300,7 +295,7 @@ export function startLeafMotion(
       ctx.scale(leaf.scaleX * renderScale, renderScale);
 
       // Glowing fluorescent shadow effect
-      ctx.shadowColor = 'rgba(0, 208, 132, 0.4)';
+      ctx.shadowColor = `rgba(${palette.bright}, 0.4)`;
       ctx.shadowBlur = 5 * renderScale;
 
       // Draw leaf path
@@ -310,7 +305,7 @@ export function startLeafMotion(
       ctx.quadraticCurveTo(leaf.size * 0.7, -leaf.size * 0.2, 0, -leaf.size);
       // Alpha decays slightly with depth to create atmospheric haze
       const depthAlpha = 0.4 + 0.6 * leaf.z;
-      ctx.fillStyle = `rgba(${leaf.r}, ${leaf.g}, ${leaf.b}, ${leaf.opacity * leaf.baseAlpha * depthAlpha})`;
+      ctx.fillStyle = `rgba(${palette.leaves[leaf.paletteIndex]}, ${leaf.opacity * leafAlpha[leaf.paletteIndex] * depthAlpha})`;
       ctx.fill();
 
       // Draw center vein
@@ -318,7 +313,7 @@ export function startLeafMotion(
       ctx.beginPath();
       ctx.moveTo(0, -leaf.size);
       ctx.lineTo(0, leaf.size * 0.8);
-      ctx.strokeStyle = `rgba(${leaf.veinR}, ${leaf.veinG}, ${leaf.veinB}, ${leaf.opacity * leaf.veinAlpha * depthAlpha})`;
+      ctx.strokeStyle = `rgba(${palette.veins[leaf.paletteIndex]}, ${leaf.opacity * veinAlpha[leaf.paletteIndex] * depthAlpha})`;
       ctx.lineWidth = 0.8 * renderScale;
       ctx.stroke();
 
@@ -362,6 +357,7 @@ export function startLeafMotion(
     container.removeEventListener('mousemove', handleMouseMove);
     container.removeEventListener('mouseleave', handleMouseLeave);
     window.removeEventListener('resize', resizeCanvas);
+    paletteObserver.disconnect();
     cancelAnimationFrame(animationFrameId);
   };
 }

@@ -21,6 +21,7 @@ describe('route truth layer', () => {
     expect(APP_ROUTES.find((route) => route.id === 'home')?.chromeSlot).toBe('hidden');
     expect(getSelectedRouteId('/settings')).toBe('settings');
     expect(getSelectedRouteId('/settings/docs')).toBe('settings');
+    expect(getSelectedRouteId('/settings/theme')).toBe('settings');
     expect(getSelectedRouteId('/settings/roles')).toBe('settings');
     expect(getSelectedRouteId('/me')).toBe('me');
     expect(getSelectedRouteId('/me/profile')).toBe('me');

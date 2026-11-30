@@ -18,6 +18,7 @@
         "../scripts/node/testing/contracts/model-providers/*"
       ],
       "@1flowbase/ui": ["./packages/ui/src/index.tsx"],
+      "@1flowbase/ui/theme-derivation": ["./packages/ui/src/theme-derivation.ts"],
       "@1flowbase/ui/app-theme-provider": [
         "./packages/ui/src/app-theme-provider.tsx"
       ],

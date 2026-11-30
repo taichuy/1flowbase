@@ -511,6 +511,11 @@ pub(super) fn compile_console_interface_metadata(
         let summary = match interface_id.as_str() {
             "system.branding.get" => "Read system settings".to_owned(),
             "system.branding.save" => "Save system settings".to_owned(),
+            "system.theme.list" => "List system theme presets".to_owned(),
+            "system.theme.create" => "Create system theme preset".to_owned(),
+            "system.theme.update" => "Update system theme preset".to_owned(),
+            "system.theme.delete" => "Delete system theme preset".to_owned(),
+            "system.theme.activate" => "Activate system theme preset".to_owned(),
             _ => static_english_interface_summary(&interface_id),
         };
         let description = match interface_id.as_str() {
@@ -601,6 +606,11 @@ pub(super) fn compile_console_interface_metadata(
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),
             "system.branding.get" => "Read installation-wide logo, system name, login tagline visibility, description and filing HTML.".to_owned(),
             "system.branding.save" => "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.".to_owned(),
+            "system.theme.list" => "Read the built-in default and all custom installation theme presets.".to_owned(),
+            "system.theme.create" => "Add an inactive custom preset to the installation.".to_owned(),
+            "system.theme.update" => "Replace the editable name, description, colors and styles of a custom preset.".to_owned(),
+            "system.theme.delete" => "Remove an inactive custom preset from the installation.".to_owned(),
+            "system.theme.activate" => "Switch the installation to a custom preset or back to the built-in default.".to_owned(),
             _ => format!("{summary} in the system backend."),
         };
         let external_auth_metadata = super::super::external_auth::interface::bindings_metadata()

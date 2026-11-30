@@ -19,7 +19,7 @@ use crate::{
     response::ApiSuccess, routes::console_interface::ConsoleInterfaceTargetError,
 };
 use axum::{extract::State, Json};
-use control_plane::system_branding::SystemBrandingService;
+use control_plane::{system_branding::SystemBrandingService, system_theme::SystemThemeService};
 use control_plane_contracts::ports::{CommercialBrandingConfig, PublicSystemMetadata};
 const INTERFACE_ID: &str = "public.system-metadata.get";
 const HANDLER_REFERENCE: &str = "api-server.public-branding.read";
@@ -87,7 +87,7 @@ impl
         let store = self.store.clone();
         let commercial_source = self.commercial_source.clone();
         Box::pin(async move {
-            let base = SystemBrandingService::new(store)
+            let base = SystemBrandingService::new(store.clone())
                 .read()
                 .await
                 .map_err(|error| {
@@ -96,10 +96,20 @@ impl
                         ConsoleInterfaceTargetError(ApiError::from(error)),
                     )
                 })?;
+            let active_theme = SystemThemeService::new(store)
+                .active()
+                .await
+                .map_err(|error| {
+                    InterfaceTargetFailure::new(
+                        "system_theme",
+                        ConsoleInterfaceTargetError(ApiError::from(error)),
+                    )
+                })?;
             let commercial = read_commercial_branding(commercial_source.as_ref()).await;
             Ok(PublicBrandingOutput(PublicSystemMetadata::compose(
                 base,
                 commercial.as_ref(),
+                active_theme,
             )))
         })
     }
@@ -113,7 +123,7 @@ pub fn route_assembly() -> crate::external_route_assembly::ExternalRouteAssembly
 }
 
 /// Read public system display metadata without signing in.
-/// Returns synthesized installation branding, filing HTML, and active commercial white-label projection.
+/// Returns installation branding, active theme, filing HTML, and commercial white-label settings.
 #[utoipa::path(get, path = "/api/public/system-metadata", responses((status = 200, body = serde_json::Value)))]
 pub async fn get_system_metadata(
     State(state): State<Arc<ApiState>>,

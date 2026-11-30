@@ -1,3 +1,4 @@
+import { theme } from 'antd';
 import { useMemo } from 'react';
 
 import { EChart } from '@1flowbase/charts';
@@ -154,11 +155,12 @@ export function RuntimeMetricsChart({
   points: RuntimeMetricPoint[];
   targetLabel: string;
 }) {
+  const { token } = theme.useToken();
   const option = useMemo<EChartOption>(() => {
     const percentage = kind === 'cpu' || kind === 'environment_memory';
     return {
       animation: false,
-      color: ['#00ab73', '#4f7cff', '#7b8982'],
+      color: [token.colorPrimary, '#4f7cff', '#7b8982'],
       tooltip: { trigger: 'axis' },
       legend: {
         top: 0,
@@ -187,7 +189,7 @@ export function RuntimeMetricsChart({
       },
       series: seriesFor(kind, points, targetLabel)
     };
-  }, [kind, points, targetLabel]);
+  }, [kind, points, targetLabel, token.colorPrimary]);
 
   return (
     <EChart

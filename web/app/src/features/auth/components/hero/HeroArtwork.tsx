@@ -61,7 +61,7 @@ export function HeroArtwork({ children }: PropsWithChildren) {
             height: '600px',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle at center, rgba(0, 208, 132, 0.14) 0%, transparent 70%)',
+              'radial-gradient(circle at center, rgb(from var(--color-primary-bright, #00d084) r g b / 0.14) 0%, transparent 70%)',
             top: '-10%',
             left: '-10%',
             filter: 'blur(60px)',
@@ -76,7 +76,7 @@ export function HeroArtwork({ children }: PropsWithChildren) {
             height: '800px',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle at center, rgba(0, 162, 255, 0.12) 0%, transparent 70%)',
+              'radial-gradient(circle at center, rgb(from var(--hero-accent, #00a2ff) r g b / 0.12) 0%, transparent 70%)',
             bottom: '-20%',
             right: '-10%',
             filter: 'blur(80px)',
@@ -91,7 +91,7 @@ export function HeroArtwork({ children }: PropsWithChildren) {
             height: '400px',
             borderRadius: '50%',
             background:
-              'radial-gradient(circle at center, rgba(52, 211, 153, 0.07) 0%, transparent 70%)',
+              'radial-gradient(circle at center, rgb(from var(--leaf-mid, #34d399) r g b / 0.07) 0%, transparent 70%)',
             top: '40%',
             left: '60%',
             filter: 'blur(50px)',
@@ -121,13 +121,13 @@ export function HeroArtwork({ children }: PropsWithChildren) {
             font-size: var(--hero-title-size);
             font-weight: 800;
             letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #a3f5d5 0%, #008f5f 55%, #16211d 95%);
+            background: linear-gradient(135deg, var(--hero-glow, #a3f5d5) 0%, var(--color-primary-text, #008f5f) 55%, #16211d 95%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
             margin: 0;
             line-height: 1.15;
-            filter: drop-shadow(0 0 6px rgba(163, 245, 213, 0.5)) drop-shadow(0 2px 3px rgba(0, 143, 95, 0.3));
+            filter: drop-shadow(0 0 6px rgb(from var(--hero-glow, #a3f5d5) r g b / 0.5)) drop-shadow(0 2px 3px rgb(from var(--color-primary-text, #008f5f) r g b / 0.3));
           }
 
           .hero-slogan-line {

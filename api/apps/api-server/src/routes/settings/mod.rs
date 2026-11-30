@@ -22,6 +22,7 @@ pub mod roles;
 pub use api_console_settings::routes::settings_group::system;
 pub use api_console_settings::routes::settings_group::system_backups;
 pub use api_console_settings::routes::settings_group::system_templates;
+pub use api_console_settings::routes::settings_group::theme;
 pub use api_console_settings::routes::settings_group::ui_management;
 pub(crate) mod ui_management_interface;
 pub use api_console_settings::routes::settings_group::workspace;

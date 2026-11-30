@@ -49,6 +49,9 @@ pub use responses_history_migration::*;
 #[path = "resource_ports/system_branding.rs"]
 pub mod system_branding;
 pub use system_branding::*;
+#[path = "resource_ports/system_theme.rs"]
+pub mod system_theme;
+pub use system_theme::*;
 
 pub mod system_backup;
 pub mod ui_management;

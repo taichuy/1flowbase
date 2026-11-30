@@ -33,7 +33,7 @@ const cardStyle = col(14, {
   borderRadius: 8,
   background: '#fff',
   border: '1px solid #16211d0d',
-  boxShadow: '0 14px 40px #2563eb0d',
+  boxShadow: '0 14px 40px rgb(from var(--color-accent-text, #2563eb) r g b / calc(13 / 255))',
   padding: 20
 });
 
@@ -76,8 +76,8 @@ export function WorkspaceShellSkeleton({
             height: 56,
             padding: '0 24px',
             justifyContent: 'space-between',
-            background: '#f8fcfab8',
-            borderBottom: '1px solid #00ab7314'
+            background: 'rgb(from var(--bg-page-top, #f8fcfa) r g b / calc(184 / 255))',
+            borderBottom: '1px solid rgba(var(--color-primary-rgb, 0, 171, 115), calc(20 / 255))'
           })}
         >
           <div style={row(12)}>
@@ -99,7 +99,7 @@ export function WorkspaceShellSkeleton({
         <div style={{ display: 'flex', gap: 16, flex: 1, minHeight: 'calc(100vh - 56px)' }} aria-hidden="true">
           <div style={col(10, { flex: '0 0 180px', padding: '24px 12px 0' })}>
             {['78%', '64%', '72%', '56%', '82%', '68%'].map((w, i) => (
-              <div key={w} style={pill(w, 32, i ? undefined : '#00ab731a')} />
+              <div key={w} style={pill(w, 32, i ? undefined : 'rgba(var(--color-primary-rgb, 0, 171, 115), calc(26 / 255))')} />
             ))}
           </div>
           <div style={{ flex: 1, minWidth: 0, padding: '24px 24px 24px 0' }}>

@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "default": "./src/index.tsx"
     },
+    "./theme-derivation": {
+      "types": "./dist/theme-derivation.d.ts",
+      "default": "./src/theme-derivation.ts"
+    },
     "./app-theme-provider": {
       "types": "./dist/app-theme-provider.d.ts",
       "default": "./src/app-theme-provider.tsx"
