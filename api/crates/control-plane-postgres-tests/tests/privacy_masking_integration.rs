@@ -1027,7 +1027,7 @@ async fn sync_policy_rejects_foreign_workspace_subjects_without_writing() {
 }
 
 #[tokio::test]
-async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache() {
+async fn managed_version_switch_atomically_rebinds_live_policies_and_invalidates_cache() {
     use control_plane::ports::ManagedInstallationSwitch;
     use control_plane_test_support::{
         managed_manifest_fixture, validate_installed_managed_manifest,
@@ -1074,17 +1074,20 @@ async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache
         })
         .await
         .unwrap();
-    for scope in [workspace, other_workspace] {
-        kernel
-            .sync_workspace_policy(
-                current,
-                scope,
-                Some(actor),
-                &sample_policy_for_instance(Uuid::now_v7(), true),
-            )
-            .await
-            .unwrap();
-        assert!(kernel.has_active_policies(scope).await.unwrap());
+    let policies = [workspace, other_workspace]
+        .map(|scope| (scope, sample_policy_for_instance(Uuid::now_v7(), true)));
+    for (scope, policy) in &policies {
+        // Use version 2 so a newly seeded version-1 snapshot cannot pass as a transfer.
+        for _ in 0..2 {
+            kernel
+                .sync_workspace_policy(current, *scope, Some(actor), policy)
+                .await
+                .unwrap();
+        }
+        let cached = kernel.load_workspace_policies(*scope).await.unwrap();
+        assert_eq!(cached.len(), 1);
+        assert_eq!(cached[0].installation_id, Some(current));
+        assert_eq!(cached[0].policy_version, 2);
     }
     let switch = ManagedInstallationSwitch {
         validate_manifest: validate_installed_managed_manifest,
@@ -1104,14 +1107,14 @@ async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache
             json!({}),
         )
     };
-    let policy_count = || {
+    let policy_count = |installation_id| {
         sqlx::query_scalar::<_, i64>(
             "select count(*) from privacy_masking_runtime_policies where installation_id=$1",
         )
-        .bind(current)
+        .bind(installation_id)
         .fetch_one(store.pool())
     };
-    // A duplicate audit ID fails after the policy DELETE and exercises transaction rollback.
+    // A duplicate audit ID fails after the snapshot transfer and deletion.
     let duplicate = event();
     sqlx::query("insert into audit_logs (id,target_type,target_id,event_code,payload) values ($1,$2,$3,$4,$5)")
         .bind(duplicate.id).bind(&duplicate.target_type).bind(duplicate.target_id).bind(&duplicate.event_code).bind(&duplicate.payload)
@@ -1131,7 +1134,8 @@ async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache
             .as_deref(),
         Some("23505")
     );
-    assert_eq!(policy_count().await.unwrap(), 2);
+    assert_eq!(policy_count(current).await.unwrap(), 2);
+    assert_eq!(policy_count(target.id).await.unwrap(), 0);
     assert_eq!(
         store
             .get_installation(current)
@@ -1163,7 +1167,7 @@ async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache
         .unwrap();
     tokio::fs::remove_dir_all(&root).await.unwrap();
     assert_eq!(
-        policy_count().await.unwrap(),
+        policy_count(current).await.unwrap(),
         0,
         "retirement must delete the rows, not merely make them inactive"
     );
@@ -1185,8 +1189,21 @@ async fn managed_version_switch_atomically_purges_policies_and_invalidates_cache
             .desired_state,
         PluginDesiredState::ActiveRequested
     );
-    for scope in [workspace, other_workspace] {
-        assert!(!kernel.has_active_policies(scope).await.unwrap());
+    for (scope, policy) in policies {
+        let persisted = store
+            .list_active_privacy_masking_policies(scope)
+            .await
+            .unwrap();
+        assert_eq!(persisted.len(), 1);
+        assert_eq!(persisted[0].installation_id, target.id);
+        assert_eq!(persisted[0].policy_version, 2);
+        assert_eq!(persisted[0].policy, policy);
+        assert_eq!(persisted[0].updated_by, Some(actor));
+
+        let compiled = kernel.load_workspace_policies(scope).await.unwrap();
+        assert_eq!(compiled.len(), 1);
+        assert_eq!(compiled[0].installation_id, Some(target.id));
+        assert_eq!(compiled[0].policy_version, 2);
     }
 }
 

@@ -6,7 +6,9 @@
 
 - **Host Privacy Masking Kernel (`api/crates/control-plane/src/privacy_masking/`)**: In-process Rust execution kernel owning 12 built-in rule families, linear-time custom regex compilation (`regex` crate DFA/size bounded, empty-match rejected), deterministic workspace-scoped HMAC-SHA256 base32 placeholder synthesis (`{{KIND_<8-char-tag>}}`), sequential subject routing-chain evaluation, chunk-boundary-safe LIFO streaming restoration, and a memory-only continuation vault.
 - **Host Service Contract (`privacy-masking/v1`)**: Multiplexed over the existing managed worker stdio channel (`MultiplexHostService::PrivacyMaskingV1`) with host-bound caller identity (`PrivacyMaskingBinding`), capability-checked permissions (`privacy.subjects.read`, `privacy.policy.sync`, `privacy.logs.read`), and zero trust in worker-claimed workspace/actor IDs.
-- **Control-Plane Plugin (`@taichuy/privacy-masking`)**: Official v2 `managed_service` + `settings_pages` plugin storing workspace authoring state in plugin `owned_collections` and syncing compiled runtime policies to the host on every save.
+- **Control-Plane Plugin (`@taichuy/privacy-masking`)**: Official v2 `managed_service` + `settings_pages` plugin owns workspace authoring state in its `owned_collections` via generic PluginData v1. It publishes runtime snapshots through `sync_policy`; the host validates and compiles the policy for execution, not editing.
+
+Migration `20261130010000_privacy_masking_relational_authoring.sql` is retained byte-for-byte for deployed SQLx migration history. Its `privacy_masking_authoring_*` tables remain in place but are unused by the active authoring and runtime paths.
 
 ## Data Flow & Subject Chaining
 
@@ -43,7 +45,7 @@ The stream restorer tracks semantic text/reasoning/calls and native event channe
 
 1. Disabled (`PluginRepository::update_desired_state`),
 2. Uninstalled (`PluginRepository::commit_plugin_family_uninstall`),
-3. Replaced/retired during version switch (`PluginContributionAuthorityRepository::commit_with_catalog`), or
+3. Replaced/retired during version switch (`PluginContributionAuthorityRepository::commit_with_catalog`). For the official system-scoped privacy-masking family, the same transaction first transfers published snapshots to the target when both installations have active `privacy.policy.sync` grants, so masking continues without another save.
 4. Revoked of `privacy.policy.sync` (`PluginContributionAuthorityRepository::revoke_contribution_authorization`).
 
 Additionally, active policy queries join `extension_installations.desired_state = 'active_requested'` and active `plugin_contribution_authorizations` grants as defense-in-depth.

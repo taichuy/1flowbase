@@ -144,6 +144,14 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
                     transaction, self.current, None, None,
                     control_plane_contracts::ports::LifecycleDeliveryPauseReason::InstallationInactive,
                 ).await?;
+                if self.system_service {
+                    crate::privacy_masking_repository::transfer_official_policies_for_switch_in_tx(
+                        transaction,
+                        self.current,
+                        self.target,
+                    )
+                    .await?;
+                }
                 crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
                     transaction,
                     &[self.current],
