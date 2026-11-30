@@ -8,7 +8,7 @@
 - **Host Service Contract (`privacy-masking/v1`)**: Multiplexed over the existing managed worker stdio channel (`MultiplexHostService::PrivacyMaskingV1`) with host-bound caller identity (`PrivacyMaskingBinding`), capability-checked permissions (`privacy.subjects.read`, `privacy.policy.sync`, `privacy.logs.read`), and zero trust in worker-claimed workspace/actor IDs.
 - **Control-Plane Plugin (`@taichuy/privacy-masking`)**: Official v2 `managed_service` + `settings_pages` plugin owns workspace authoring state in its `owned_collections` via generic PluginData v1. It publishes runtime snapshots through `sync_policy`; the host validates and compiles the policy for execution, not editing.
 
-Migration `20261130010000_privacy_masking_relational_authoring.sql` is retained byte-for-byte for deployed SQLx migration history. Its `privacy_masking_authoring_*` tables remain in place but are unused by the active authoring and runtime paths.
+The host has no plugin-specific authoring schema or migration in its installation path. Any tables left by an earlier local authoring prototype are unused; this feature neither reads nor deletes them. Workspace editing data and its migrations belong to the plugin through generic PluginData v1.
 
 ## Data Flow & Subject Chaining
 
