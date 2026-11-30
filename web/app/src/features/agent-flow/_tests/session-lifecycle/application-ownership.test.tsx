@@ -74,7 +74,6 @@ function mountEditor() {
     }
   });
   clients.push(client);
-  vi.spyOn(orchestration, 'analyzeDocument').mockResolvedValue(stateA.analysis);
   vi.spyOn(runtime, 'fetchDebugVariableSnapshot').mockResolvedValue({ variable_cache: {} });
   const save = vi.spyOn(orchestration, 'saveDraft').mockImplementation(async (applicationId) => states.get(applicationId)!);
   const ownerCommits: Array<{ applicationId: string; instance: object }> = [];

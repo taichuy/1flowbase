@@ -1,6 +1,10 @@
 import { Empty } from 'antd';
 import { createPortal } from 'react-dom';
+import { useContext } from 'react';
 import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
+
+import { DocumentAnalysisContext } from '../../../api/analysis/context';
+import { LoadingState } from '../../../../../shared/ui/loading-state/LoadingState';
 
 import type { FlowSelectorOption } from '../../../lib/selector-options';
 import { i18nText } from '../../../../../shared/i18n/text';
@@ -30,7 +34,12 @@ export function TemplateVariableTypeaheadPlugin({
   onKeyDown,
   onSelect
 }: TemplateVariableTypeaheadPluginProps) {
-  const emptyDescription = query.trim().length > 0 ? i18nText("agentFlow", "auto.matching_variable_found") : i18nText("agentFlow", "auto.no_variables_available");
+  const analysisStatus = useContext(DocumentAnalysisContext)?.status;
+  const emptyDescription = analysisStatus === 'unconfirmed'
+    ? i18nText('agentFlow', 'analysis.candidates_after_save')
+    : query.trim().length > 0
+      ? i18nText('agentFlow', 'auto.matching_variable_found')
+      : i18nText('agentFlow', 'auto.no_variables_available');
   const popupStyle: CSSProperties | undefined = position
     ? {
         left: `${position.left}px`,
@@ -39,7 +48,7 @@ export function TemplateVariableTypeaheadPlugin({
       }
     : undefined;
 
-  if (!open) {
+  if (!open || analysisStatus === 'error') {
     return null;
   }
 
@@ -53,9 +62,14 @@ export function TemplateVariableTypeaheadPlugin({
       onKeyDown={onKeyDown}
       onMouseDown={(event) => event.preventDefault()}
     >
-      {options.length === 0 ? (
+      {analysisStatus === 'pending' ? (
+        <LoadingState compact />
+      ) : options.length === 0 ? (
         <div className="agent-flow-templated-text-field__typeahead-empty">
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyDescription} />
+          <Empty
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+            description={emptyDescription}
+          />
         </div>
       ) : (
         options.map((option, optionIndex) => (

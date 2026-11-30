@@ -140,6 +140,54 @@ async fn analysis_expands_catalogs_only_for_the_selected_node_and_keeps_whole_gr
 }
 
 #[tokio::test]
+async fn saved_editor_analysis_includes_catalogs_for_every_node() {
+    let harness = ApplicationPublicApiTestHarness::new();
+    let application = harness.seed_workflow_application(root_user_id(), "Editor catalogs");
+    let flows = FlowService::new(harness.repository());
+    let saved = flows
+        .save_draft(SaveFlowDraftCommand {
+            actor_user_id: root_user_id(),
+            application_id: application.id,
+            document: invalid_output_reference_document(),
+            change_kind: domain::FlowChangeKind::Logical,
+            summary: "Editor snapshot".into(),
+        })
+        .await
+        .unwrap();
+    let report = flows
+        .analyze_editor_state(root_user_id(), &saved)
+        .await
+        .unwrap();
+    let selected = flows
+        .analyze_document_for_node(
+            root_user_id(),
+            application.id,
+            &saved.draft.document,
+            Some("node-workflow-end"),
+        )
+        .await
+        .unwrap();
+    for node in saved.draft.document["graph"]["nodes"].as_array().unwrap() {
+        assert!(
+            report
+                .variable_catalogs
+                .iter()
+                .any(|item| item.node_id == node["id"].as_str().unwrap()
+                    && item.field_path.is_empty())
+        );
+    }
+    assert_eq!(report.diagnostics, selected.diagnostics);
+    assert_eq!(
+        report
+            .variable_catalogs
+            .into_iter()
+            .filter(|item| item.node_id == "node-workflow-end")
+            .collect::<Vec<_>>(),
+        selected.variable_catalogs
+    );
+}
+
+#[tokio::test]
 async fn analysis_uses_the_owned_application_family_instead_of_the_submitted_document_family() {
     let harness = ApplicationPublicApiTestHarness::new();
     let application = harness.seed_application(root_user_id(), "Owned AgentFlow");

@@ -27,7 +27,6 @@ interface AgentFlowOverlayProps {
   onOpenSystemVariables: () => void;
   onOpenPublish: () => void;
   issueErrorCount: number;
-  analysisStatus?: 'pending' | 'ready' | 'error';
   exportLoading: boolean;
   publishDisabled: boolean;
   showConversationDebug?: boolean;
@@ -53,7 +52,6 @@ export function AgentFlowOverlay({
   onOpenSystemVariables,
   onOpenPublish,
   issueErrorCount,
-  analysisStatus = 'ready',
   exportLoading,
   publishDisabled,
   showConversationDebug = true,
@@ -94,14 +92,9 @@ export function AgentFlowOverlay({
         <Badge count={issueErrorCount} size="small">
           <Button
             aria-label="Issues"
-            aria-busy={analysisStatus === 'pending'}
             icon={<IssuesCloseOutlined />}
             onClick={onOpenIssues}
-            title={analysisStatus === 'pending'
-              ? i18nText('agentFlow', 'analysis.pending')
-              : analysisStatus === 'error'
-                ? i18nText('agentFlow', 'analysis.unavailable')
-                : 'Issues'}
+            title="Issues"
           />
         </Badge>
         <Button

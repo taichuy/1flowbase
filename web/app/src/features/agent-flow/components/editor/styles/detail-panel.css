@@ -97,6 +97,20 @@
   overflow: hidden;
 }
 
+.agent-flow-node-detail__config-region {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  isolation: isolate;
+}
+
+.agent-flow-node-detail__analysis-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
 .agent-flow-node-detail__config-tab,
 .agent-flow-node-detail__last-run {
   display: flex;

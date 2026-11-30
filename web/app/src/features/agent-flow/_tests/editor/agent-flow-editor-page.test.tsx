@@ -31,6 +31,8 @@ vi.mock('../../schema/node-schema-registry', async () => {
   };
 });
 
+import * as apiClient from '@1flowbase/api-client';
+import type { SaveConsoleApplicationDraftInput } from '@1flowbase/api-client';
 import * as orchestrationApi from '../../api/orchestration';
 import * as nodeContributionsApi from '../../api/application-node-catalog';
 import * as runtimeApi from '../../api/runtime';
@@ -99,7 +101,7 @@ function createInitialState(
       document
     },
     versions: [],
-    analysis: { diagnostics: [], node_outputs: [], variable_catalogs: [] },
+    analysis: historicalAnalysisFixture(document),
     autosave_interval_seconds: 30,
     user_protection_limit: 10
   };
@@ -182,7 +184,6 @@ afterEach(() => {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(orchestrationApi, 'analyzeDocument').mockImplementation(async (_applicationId, document) => historicalAnalysisFixture(document));
   schemaRuntimeSpies.resolveAgentFlowNodeSchema.mockClear();
   resetAuthStore();
   useAuthStore.getState().setAuthenticated({
@@ -471,7 +472,13 @@ describe('AgentFlowEditorShell', () => {
 
     fireEvent.click(within(toolbar).getByRole('button', { name: 'Issues' }));
 
-    expect(await screen.findByText('绑定引用节点不存在')).toBeInTheDocument();
+    const drawer = await screen.findByRole('dialog', { name: 'Issues' });
+    expect(
+      within(drawer).getByRole('separator', { name: '调整问题抽屉宽度' })
+    ).toBeInTheDocument();
+    expect(
+      within(drawer).getByRole('button', { name: '绑定引用节点不存在' })
+    ).toBeInTheDocument();
     expect(publicApi.publishApplicationApiVersion).not.toHaveBeenCalled();
   }, 20_000);
 
@@ -650,6 +657,50 @@ describe('AgentFlowEditorShell', () => {
         'csrf-123'
       );
     });
+  }, 20_000);
+
+  test('uses saved diagnostics and never requests analysis when selecting or editing nodes', async () => {
+    const analyze = vi.spyOn(apiClient, 'analyzeConsoleApplicationDocument');
+    const initialState = {
+      ...createInitialState(),
+      analysis: { diagnostics: [], node_outputs: [], variable_catalogs: [] }
+    };
+    const saveDraftOverride = vi.fn(async (input: SaveConsoleApplicationDraftInput) => {
+      const saved = createInitialState(input.document);
+      return {
+        ...saved,
+        analysis: {
+          ...saved.analysis,
+          diagnostics: [{
+            code: 'saved_diagnostic', level: 'error', node_id: 'node-llm',
+            field_path: '', selector: null, message: 'Saved diagnostic'
+          }]
+        }
+      };
+    });
+    renderShell(
+      <AgentFlowEditorShell
+        applicationId="app-1"
+        applicationName="Support Agent"
+        initialState={initialState}
+        saveDraftOverride={saveDraftOverride}
+      />
+    );
+    await openLlmDetailDock();
+    fireEvent.change(screen.getByLabelText('节点别名'), {
+      target: { value: 'Updated' }
+    });
+    await act(async () => {
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+    });
+    expect(analyze).not.toHaveBeenCalled();
+    expect(saveDraftOverride).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(screen.getByRole('button', { name: '发布' })).toBeDisabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+    expect(await screen.findByText('Saved diagnostic')).toBeInTheDocument();
+    expect(saveDraftOverride).toHaveBeenCalledOnce();
+    expect(analyze).not.toHaveBeenCalled();
   }, 20_000);
 
   test('saves alias changes from the header editor', async () => {

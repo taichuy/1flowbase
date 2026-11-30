@@ -13,7 +13,6 @@ import { i18nText } from '../../../shared/i18n/text';
 import { createTestMemoryRouter } from '../../../test/renderers/create-test-memory-router';
 import { authenticateEditor } from '../../agent-flow/_tests/fixtures/editor-auth';
 import * as runtime from '../../agent-flow/api/runtime';
-import * as orchestration from '../../agent-flow/api/orchestration';
 import * as publicApi from '../../applications/api/public-api';
 import type { NodeDetailPanel } from '../../agent-flow/components/detail/NodeDetailPanel';
 import type { FlowEditorState } from '../../flow-editor/store';
@@ -136,7 +135,6 @@ async function mountFrame() {
     }
   });
   clients.push(client);
-  vi.spyOn(orchestration, 'analyzeDocument').mockResolvedValue(state.analysis);
   vi.spyOn(publicApi, 'fetchApplicationApiPublication').mockRejectedValue(
     new ApiClientError({ status: 404, message: 'Publication not found' })
   );

@@ -4,6 +4,7 @@ import FullscreenOutlined from '@ant-design/icons/es/icons/FullscreenOutlined';
 import { App, Button, Modal, Tooltip } from 'antd';
 import {
   useCallback,
+  useContext,
   useEffect,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import {
 } from 'react';
 
 import { useClipboardCopy } from '../../../../shared/ui/clipboard/use-clipboard-copy';
+import { DocumentAnalysisContext } from '../../api/analysis/context';
 import { type FlowSelectorOption } from '../../lib/selector-options';
 import {
   LexicalTemplatedTextEditor,
@@ -57,6 +59,10 @@ export function TemplatedTextField({
   onDragStart
 }: TemplatedTextFieldProps) {
   const { message } = App.useApp();
+  const catalogStatus = useContext(DocumentAnalysisContext);
+  const canOpenVariablePicker = options.length > 0 ||
+    (catalogStatus?.status === 'pending' && catalogStatus.isRefreshing) ||
+    catalogStatus?.status === 'unconfirmed';
   const editorRef = useRef<LexicalTemplatedTextEditorHandle | null>(null);
   const expandedEditorRef = useRef<LexicalTemplatedTextEditorHandle | null>(
     null
@@ -206,7 +212,7 @@ export function TemplatedTextField({
                 {'{x}'}
               </span>
             }
-            disabled={options.length === 0}
+            disabled={!canOpenVariablePicker}
             aria-label={i18nText('agentFlow', 'auto.insert_variable')}
             onClick={() => editorRef.current?.openVariablePicker()}
           />
@@ -255,7 +261,7 @@ export function TemplatedTextField({
                       {'{x}'}
                     </span>
                   }
-                  disabled={options.length === 0}
+                  disabled={!canOpenVariablePicker}
                   aria-label={i18nText('agentFlow', 'auto.insert_variable')}
                   onClick={() => editorRef.current?.openVariablePicker()}
                 />

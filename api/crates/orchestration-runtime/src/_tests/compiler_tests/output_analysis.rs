@@ -303,6 +303,32 @@ fn application_bound_analysis_does_not_trust_a_different_client_node_family() {
 }
 
 #[test]
+fn editor_snapshot_contains_the_same_catalogs_as_explicit_node_analysis() {
+    let document = document(closed_schema(), json!(["pack", "result", "body"]));
+    let context = FlowCompileContext::default();
+    let family = domain::ApplicationType::Workflow;
+    let report = orchestration_runtime::compiler::analyze_flow_document_for_editor(
+        &document, &context, family,
+    );
+    assert!(!report.has_errors(), "{:?}", report.diagnostics);
+    for node_id in ["start", "pack", "end"] {
+        let single = orchestration_runtime::compiler::analyze_flow_document_for_node(
+            &document, &context, family, node_id,
+        );
+        let catalogs: Vec<_> = report
+            .variable_catalogs
+            .iter()
+            .filter(|entry| entry.node_id == node_id)
+            .collect();
+        assert!(!catalogs.is_empty());
+        assert_eq!(
+            catalogs,
+            single.variable_catalogs.iter().collect::<Vec<_>>()
+        );
+    }
+}
+
+#[test]
 fn analysis_does_not_materialize_all_pairs_of_upstream_variable_catalogs() {
     let mut document = domain::default_flow_document_for_application(
         domain::ApplicationType::Workflow,

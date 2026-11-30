@@ -1,10 +1,9 @@
-import { useDocumentAnalysis } from '../../api/analysis/use-document-analysis';
+import { useNodeVariableCatalog } from '../../api/analysis/use-node-variable-catalog';
 import { analysisIssues } from '../../api/analysis/presentation';
 import { useCanvasDockLayout } from './canvas-frame/use-canvas-dock-layout';
 import { useCanvasNodePreview } from './canvas-frame/use-canvas-node-preview';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { FlowAuthoringDocument } from '@1flowbase/flow-schema';
-import type { FlowDocumentAnalysis } from '@1flowbase/api-client';
 import { App, Button, Typography } from 'antd';
 import {
   type ReactNode,
@@ -421,33 +420,17 @@ export function AgentFlowCanvasFrame({
     setPanelState,
     conversationLogMessage
   });
-  const documentAnalysis = useDocumentAnalysis(
+  const analysis = useAgentFlowEditorStore((state) => state.analysis);
+  const documentAnalysis = useNodeVariableCatalog(
     applicationId,
     workingDocument,
-    selectedNodeId,
-    environmentVariables
+    lastSavedDocument,
+    nodeDetailTab === 'config' ? selectedNodeId : null,
+    analysis
   );
-  const [diagnosticSnapshot, setDiagnosticSnapshot] = useState<{
-    applicationId: string;
-    diagnostics: FlowDocumentAnalysis['diagnostics'];
-  } | null>(null);
-  useEffect(() => {
-    if (documentAnalysis.analysis) {
-      setDiagnosticSnapshot({
-        applicationId,
-        diagnostics: documentAnalysis.analysis.diagnostics
-      });
-    }
-  }, [applicationId, documentAnalysis.analysis]);
-  // Retain the last completed check for presentation only. Variable catalogs
-  // still come exclusively from the current document's analysis below.
-  const diagnostics = documentAnalysis.analysis ??
-    (diagnosticSnapshot?.applicationId === applicationId
-      ? diagnosticSnapshot
-      : null);
   const issues = useMemo(
-    () => analysisIssues(diagnostics, workingDocument),
-    [diagnostics, workingDocument]
+    () => analysisIssues(analysis, workingDocument),
+    [analysis, workingDocument]
   );
   const detailActions = useNodeDetailActions();
   const issueCountByNodeId = useMemo(
@@ -589,12 +572,10 @@ export function AgentFlowCanvasFrame({
         onOpenSystemVariables={openSystemVariables}
         onOpenPublish={() => publishMutation.mutate()}
         issueErrorCount={issueErrorCount}
-        analysisStatus={documentAnalysis.status}
         exportLoading={exportTemplateMutation.isPending}
         publishDisabled={
           !can('publish_application_api') ||
           publishMutation.isPending ||
-          documentAnalysis.status !== 'ready' ||
           issueErrorCount > 0
         }
       />

@@ -3,7 +3,8 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor
+  waitFor,
+  within
 } from '@testing-library/react';
 import {
   cloneElement,
@@ -88,6 +89,8 @@ vi.mock('antd', async () => {
   };
 });
 
+import { DocumentAnalysisContext } from '../../api/analysis/context';
+import { TemplateVariableTypeaheadPlugin } from '../../components/bindings/template-editor/TemplateVariableTypeaheadPlugin';
 import { TemplatedTextField } from '../../components/bindings/TemplatedTextField';
 import type { FlowSelectorOption } from '../../lib/selector-options';
 
@@ -306,6 +309,35 @@ describe('TemplatedTextField', () => {
     expect(
       screen.getByRole('option', { name: 'Start/query' })
     ).toBeInTheDocument();
+  });
+
+  test('shows shared loading instead of an empty result while variable analysis is pending', () => {
+    const popup = (status: 'pending' | 'ready' | 'error') => (
+      <DocumentAnalysisContext.Provider value={{ status, analysis: null }}>
+        <TemplateVariableTypeaheadPlugin
+          open
+          options={[]}
+          query="task="
+          activeIndex={-1}
+          onKeyDown={vi.fn()}
+          onSelect={vi.fn()}
+        />
+      </DocumentAnalysisContext.Provider>
+    );
+    const { rerender } = render(popup('pending'));
+    const suggestions = screen.getByRole('listbox', { name: '变量建议' });
+    expect(
+      within(suggestions).getByRole('status', { name: 'thinking' })
+    ).toBeVisible();
+    expect(screen.queryByText('未找到匹配变量')).not.toBeInTheDocument();
+
+    rerender(popup('ready'));
+    expect(screen.getByText('未找到匹配变量')).toBeVisible();
+    expect(within(suggestions).queryByRole('status')).not.toBeInTheDocument();
+
+    rerender(popup('error'));
+    expect(screen.queryByRole('listbox', { name: '变量建议' })).toBeNull();
+    expect(screen.queryByText('未找到匹配变量')).not.toBeInTheDocument();
   });
 
   test('keeps the toolbar picker open after the editor blurs to the toolbar action', async () => {

@@ -9,6 +9,13 @@ use domain::flow::{
 
 mod variables;
 
+#[derive(Clone, Copy)]
+enum CatalogScope<'a> {
+    None,
+    Node(&'a str),
+    Editor,
+}
+
 pub fn validate_flow_output_contracts(document: &Value) -> Result<()> {
     for node in document
         .pointer("/graph/nodes")
@@ -36,7 +43,7 @@ pub fn analyze_flow_document(
     document: &Value,
     context: &FlowCompileContext,
 ) -> FlowDocumentAnalysis {
-    analyze_document(document, context, None, None)
+    analyze_document(document, context, None, CatalogScope::None)
 }
 
 /// Application-bound consumers use the owning type, never the client document,
@@ -46,7 +53,12 @@ pub fn analyze_flow_document_for_application(
     context: &FlowCompileContext,
     application_type: domain::ApplicationType,
 ) -> FlowDocumentAnalysis {
-    analyze_document(document, context, Some(application_type), None)
+    analyze_document(
+        document,
+        context,
+        Some(application_type),
+        CatalogScope::None,
+    )
 }
 
 /// Whole-document diagnostics with a catalog only for the requested editor node.
@@ -56,14 +68,33 @@ pub fn analyze_flow_document_for_node(
     application_type: domain::ApplicationType,
     node_id: &str,
 ) -> FlowDocumentAnalysis {
-    analyze_document(document, context, Some(application_type), Some(node_id))
+    analyze_document(
+        document,
+        context,
+        Some(application_type),
+        CatalogScope::Node(node_id),
+    )
+}
+
+/// The GUI consumes one catalog snapshot per loaded or saved draft.
+pub fn analyze_flow_document_for_editor(
+    document: &Value,
+    context: &FlowCompileContext,
+    application_type: domain::ApplicationType,
+) -> FlowDocumentAnalysis {
+    analyze_document(
+        document,
+        context,
+        Some(application_type),
+        CatalogScope::Editor,
+    )
 }
 
 fn analyze_document(
     document: &Value,
     context: &FlowCompileContext,
     application_type: Option<domain::ApplicationType>,
-    target_node_id: Option<&str>,
+    catalog_scope: CatalogScope<'_>,
 ) -> FlowDocumentAnalysis {
     let mut report = FlowDocumentAnalysis::default();
     let draft = match domain::flow::validated_flow_draft_structure(document) {
@@ -141,7 +172,11 @@ fn analyze_document(
                 })
                 .collect(),
         });
-        if target_node_id == Some(node.node_id.as_str()) {
+        if match catalog_scope {
+            CatalogScope::None => false,
+            CatalogScope::Node(id) => id == node.node_id,
+            CatalogScope::Editor => true,
+        } {
             let mut fields = BTreeSet::from([String::new()]);
             for key in draft
                 .nodes()
@@ -200,7 +235,7 @@ fn analyze_document(
             }
         }
     }
-    if target_node_id.is_some_and(|node_id| !nodes.contains_key(node_id)) {
+    if matches!(catalog_scope, CatalogScope::Node(id) if !nodes.contains_key(id)) {
         report.diagnostics.push(FlowAnalysisDiagnostic {
             node_id: None,
             code: "unknown_analysis_target".into(),

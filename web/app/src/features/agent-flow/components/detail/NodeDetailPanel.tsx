@@ -1,9 +1,13 @@
-import type { DocumentAnalysisState } from '../../api/analysis/use-document-analysis';
-import { useCurrentDocumentAnalysis } from '../../api/analysis/context';
+import {
+  DocumentAnalysisContext,
+  useCurrentDocumentAnalysis,
+  type DocumentAnalysisState
+} from '../../api/analysis/context';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { Tabs } from 'antd';
 import { useMemo } from 'react';
 
+import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { SchemaDockPanel } from '../../../../shared/schema-ui/v1/overlay-shell/SchemaDockPanel';
 import { createAgentFlowNodeSchemaAdapter } from '../../schema/node-schema-adapter';
 import { resolveAgentFlowNodeSchema } from '../../schema/node-schema-registry';
@@ -61,8 +65,10 @@ export function NodeDetailPanel({
   onTabChange: (tab: 'config' | 'lastRun') => void;
 }) {
   const contextAnalysis = useCurrentDocumentAnalysis();
-  const { analysis, status: analysisStatus } =
-    documentAnalysis ?? contextAnalysis;
+  const analysisState = documentAnalysis ?? contextAnalysis;
+  const { analysis, status: analysisStatus, isRefreshing } = analysisState;
+  const isInitialAnalysisPending =
+    analysisStatus === 'pending' && !isRefreshing;
   const can = useConsoleOperationAccess();
   const readOnly = interactionLocked || !can('save_draft');
   const document = useAgentFlowEditorStore((state) => state.workingDocument);
@@ -152,11 +158,9 @@ export function NodeDetailPanel({
           runLoading={runLoading}
           schema={runtime.schema}
         />
-        {analysisStatus !== 'ready' ? (
+        {analysisStatus === 'error' ? (
           <output aria-live="polite" style={{ display: 'block' }}>
-            {analysisStatus === 'pending'
-              ? i18nText('agentFlow', 'analysis.pending')
-              : i18nText('agentFlow', 'analysis.unavailable')}
+            {i18nText('agentFlow', 'analysis.unavailable')}
           </output>
         ) : null}
         <Tabs
@@ -168,11 +172,24 @@ export function NodeDetailPanel({
               label: i18nText('agentFlow', 'auto.settings'),
               disabled: interactionLocked,
               children: !interactionLocked ? (
-                <NodeConfigTab
-                  readOnly={readOnly}
-                  adapter={runtime.adapter}
-                  schema={runtime.schema}
-                />
+                <div
+                  aria-busy={isInitialAnalysisPending}
+                  className="agent-flow-node-detail__config-region"
+                >
+                  <DocumentAnalysisContext.Provider value={analysisState}>
+                    <NodeConfigTab
+                      readOnly={readOnly}
+                      adapter={runtime.adapter}
+                      schema={runtime.schema}
+                    />
+                  </DocumentAnalysisContext.Provider>
+                  {activeTab === 'config' && isInitialAnalysisPending ? (
+                    <LoadingState
+                      compact
+                      className="loading-state--panel agent-flow-node-detail__analysis-mask"
+                    />
+                  ) : null}
+                </div>
               ) : null
             },
             {

@@ -1,0 +1,12 @@
+.issues-drawer__entry .issues-drawer__title {
+  justify-content: flex-start;
+  height: auto;
+  padding-inline: 0;
+  text-align: start;
+  white-space: normal;
+}
+
+.issues-drawer__title,
+.issues-drawer__message {
+  overflow-wrap: anywhere;
+}
