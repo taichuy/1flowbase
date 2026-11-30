@@ -21,6 +21,16 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
         "system.branding",
         &["system.branding.get", "system.branding.save"],
     ),
+    core_simple_settings(
+        "system.theme",
+        &[
+            "system.theme.list",
+            "system.theme.create",
+            "system.theme.update",
+            "system.theme.delete",
+            "system.theme.activate",
+        ],
+    ),
     core_authenticated_other(
         "core.authenticated",
         &["core.authenticated", "roles.record_capabilities.get"],
@@ -603,6 +613,12 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     // Installation branding did not exist in the audited historic permission baseline.
     "system.branding.get",
     "system.branding.save",
+    // Theme presets are new and have no historic role grants.
+    "system.theme.list",
+    "system.theme.create",
+    "system.theme.update",
+    "system.theme.delete",
+    "system.theme.activate",
     // UI configuration now requires an explicit UI-management grant. Legacy design grants
     // do not open the new role-configurable menu operations.
     "frontstage.groups.create",

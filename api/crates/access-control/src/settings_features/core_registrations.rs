@@ -38,6 +38,27 @@ pub fn core_settings_feature_registrations() -> Vec<SettingsFeatureRegistration>
         },
         SettingsFeatureRegistration {
             root_workspace_only: false,
+            feature_id: "system.theme".to_owned(),
+            owner: SettingsFeatureOwner { kind: SettingsFeatureOwnerKind::Core, owner_id: "boot-core".to_owned(), version: env!("CARGO_PKG_VERSION").to_owned() },
+            lifecycle: SettingsFeatureLifecycle::Active,
+            console_surface: SettingsFeatureConsoleSurface {
+                route_id: "settings.theme".to_owned(),
+                surface_key: "theme".to_owned(),
+                path: "/settings/theme".to_owned(),
+                label_key: "theme_settings.title".to_owned(),
+                description_key: "console.policy_groups.settings.system.theme.description".to_owned(),
+                order: 2010,
+            },
+            api_routes: settings_api_routes(&[
+                ("GET", "/api/console/settings/themes"),
+                ("POST", "/api/console/settings/themes"),
+                ("PUT", "/api/console/settings/themes/{theme_id}"),
+                ("DELETE", "/api/console/settings/themes/{theme_id}"),
+                ("POST", "/api/console/settings/themes/{theme_id}/activate"),
+            ]),
+        },
+        SettingsFeatureRegistration {
+            root_workspace_only: false,
             feature_id:SYSTEM_NOTIFICATIONS_SETTINGS_FEATURE_ID.to_owned(),
             owner:SettingsFeatureOwner{kind:SettingsFeatureOwnerKind::Core,owner_id:"boot-core".to_owned(),version:env!("CARGO_PKG_VERSION").to_owned()},
             lifecycle:SettingsFeatureLifecycle::Active,

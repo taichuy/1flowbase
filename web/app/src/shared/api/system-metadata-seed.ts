@@ -1,4 +1,7 @@
+import type { ActiveSystemTheme } from '@1flowbase/api-client';
+
 export interface PublicSystemMetadataSeed {
+  active_theme?: ActiveSystemTheme;
   system_name?: string;
   logo_url?: string | null;
   hide_login_tagline?: boolean;
@@ -32,6 +35,15 @@ export function setSeededPublicSystemMetadata(
     ...metadata
   };
   seededAtTimestamp = Date.now();
+  const { active_theme } = metadata;
+  if (active_theme) {
+    void import('../../state/system-theme-store')
+      .then(({ syncActiveSystemTheme }) => {
+        if (seededPublicSystemMetadata?.active_theme === active_theme)
+          syncActiveSystemTheme(active_theme);
+      })
+      .catch(() => undefined);
+  }
 }
 
 export function getSeededPublicSystemMetadata():

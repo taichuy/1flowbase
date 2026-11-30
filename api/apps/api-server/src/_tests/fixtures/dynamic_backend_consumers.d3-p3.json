@@ -1,6 +1,6 @@
 {
   "packet": "D3-P3",
-  "projected_interface_count": 512,
+  "projected_interface_count": 517,
   "description_template": "{summary} in the system backend.",
   "boundary": "Role-configurable interfaces projected by the roles console-policy catalog; authenticated-only interfaces are not DTO consumers.",
   "consumer_mapping": {
@@ -254,6 +254,12 @@
       "DELETE",
       "/api/console/settings/system-backups/:backup_set_id",
       "Delete system backups"
+    ],
+    [
+      "system.theme.delete",
+      "DELETE",
+      "/api/console/settings/themes/:theme_id",
+      "Delete system theme preset"
     ],
     [
       "ui_management.blocks.delete",
@@ -1474,6 +1480,12 @@
       "List portable template resources"
     ],
     [
+      "system.theme.list",
+      "GET",
+      "/api/console/settings/themes",
+      "List system theme presets"
+    ],
+    [
       "ui_management.blocks.list",
       "GET",
       "/api/console/settings/ui-management/blocks",
@@ -2686,6 +2698,18 @@
       "Preview portable template installation"
     ],
     [
+      "system.theme.create",
+      "POST",
+      "/api/console/settings/themes",
+      "Create system theme preset"
+    ],
+    [
+      "system.theme.activate",
+      "POST",
+      "/api/console/settings/themes/:theme_id/activate",
+      "Activate system theme preset"
+    ],
+    [
       "ui_management.blocks.create",
       "POST",
       "/api/console/settings/ui-management/blocks",
@@ -3062,6 +3086,12 @@
       "PUT",
       "/api/console/settings/system",
       "Save system settings"
+    ],
+    [
+      "system.theme.update",
+      "PUT",
+      "/api/console/settings/themes/:theme_id",
+      "Update system theme preset"
     ],
     [
       "ui_management.blocks.update",

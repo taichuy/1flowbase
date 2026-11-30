@@ -1,6 +1,6 @@
 {
   "packet": "D3-P4",
-  "count": 90,
+  "count": 92,
   "consumers": [
     {
       "category": "settings_feature_label",
@@ -441,6 +441,16 @@
       "category": "settings_policy_group",
       "path": "api/apps/api-server/src/routes/core_console_i18n/catalog.rs",
       "key": "Manage installation-wide public branding"
+    },
+    {
+      "category": "settings_feature_label",
+      "path": "api/crates/api/console-settings/src/routes/core_console_i18n/catalog.rs",
+      "key": "Theme settings"
+    },
+    {
+      "category": "settings_feature_description",
+      "path": "api/crates/api/console-settings/src/routes/core_console_i18n/catalog.rs",
+      "key": "Manage installation-wide color theme presets"
     },
     {
       "category": "other_policy_group",

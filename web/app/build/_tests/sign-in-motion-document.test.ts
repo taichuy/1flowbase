@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { expect, test } from 'vitest';
 import { motionDocument } from '../sign-in-motion-document';
 
@@ -41,4 +42,35 @@ test('only the login document gets a self-starting animation before deferred run
   expect(opening).toMatch(
     /<template id="sign-in-next-resources">[\s\S]*?href="\/deferred.js"[\s\S]*?<\/template>/
   );
+});
+
+test('paints only a matching cached server theme before the application module', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const script = html
+    .split('</head>')[0]
+    .match(/<script>([\s\S]*?)<\/script>/)?.[1];
+  expect(script).toBeDefined();
+  const vars = { '--color-primary': '#7c3aed', '--bg-page': '#f5f7ff' };
+  const seed = JSON.stringify({ id: 'violet' });
+  const storage = new Map([
+    ['1flowbase.ui.active_theme', seed],
+    ['1flowbase.ui.active_theme_css', JSON.stringify([seed, vars])]
+  ]);
+  const applied = new Map<string, string>();
+  const context = {
+    localStorage: { getItem: (key: string) => storage.get(key) ?? null },
+    document: {
+      documentElement: {
+        style: {
+          setProperty: (name: string, value: string) => applied.set(name, value)
+        }
+      }
+    }
+  };
+  runInNewContext(script!, context);
+  expect(Object.fromEntries(applied)).toEqual(vars);
+  applied.clear();
+  storage.set('1flowbase.ui.active_theme', JSON.stringify({ id: 'new-theme' }));
+  runInNewContext(script!, context);
+  expect(applied.size).toBe(0);
 });

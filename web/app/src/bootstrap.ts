@@ -7,6 +7,10 @@ import {
   resetDevModuleRecovery
 } from './app/bootstrap/dev-module-recovery';
 
+void import('./shared/theme/theme-cache')
+  .then(({ hydrateThemeFromCache }) => hydrateThemeFromCache())
+  .catch(() => undefined);
+
 // A later source edit gets a new recovery attempt, but a reload alone does not.
 if (import.meta.hot) {
   import.meta.hot.on('vite:beforeUpdate', resetDevModuleRecovery);

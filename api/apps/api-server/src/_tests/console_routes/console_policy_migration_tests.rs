@@ -539,6 +539,19 @@ fn ac_010_live_core_crosswalk_disposes_every_current_operation() {
         assert_eq!(disposition.policy_group_id, "system.members");
         assert!(disposition.is_default_disabled_new_operation());
     }
+    for operation in [
+        "system.theme.list",
+        "system.theme.create",
+        "system.theme.update",
+        "system.theme.delete",
+        "system.theme.activate",
+    ] {
+        let disposition = migration
+            .disposition(operation)
+            .expect("theme operation disposition");
+        assert_eq!(disposition.policy_group_id, "system.theme");
+        assert!(disposition.is_default_disabled_new_operation());
+    }
     assert_eq!(
         migration.dispositions().len(),
         registry.inventory().operations.len()

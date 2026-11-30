@@ -1,0 +1,124 @@
+.theme-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  align-self: start;
+}
+
+@media (max-width: 991px) {
+  .theme-settings {
+    padding: 16px;
+  }
+}
+
+.theme-settings__header,
+.theme-settings__preview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.theme-settings__header h4.ant-typography {
+  margin: 0 0 4px;
+}
+
+.theme-settings__header div.ant-typography {
+  max-width: 65ch;
+  margin-bottom: 0;
+}
+
+.theme-settings__preset,
+.theme-settings__swatches,
+.theme-settings__preview-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-settings__swatches {
+  gap: 4px;
+}
+
+.theme-settings__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 50%;
+}
+
+.theme-settings__detail {
+  display: block;
+  font-size: 12px;
+}
+
+.theme-settings__hex {
+  font-family: ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-settings__preview {
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-elevated);
+}
+
+.theme-settings__preview-header {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.theme-settings__preview-switch {
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.theme-settings__sample-input {
+  width: 120px;
+}
+
+.theme-settings__sample-nav,
+.theme-settings__sample-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.theme-settings__sample-nav {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-bright);
+}
+
+.theme-settings__sample-accent {
+  border: 1px solid var(--color-accent);
+  background: var(--bg-surface);
+  color: var(--color-accent-text);
+}
+
+.theme-settings__action-anchor {
+  display: inline-flex;
+}
+
+.theme-settings__color-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+
+.theme-settings__drawer-footer {
+  display: flex;
+  justify-content: flex-end;
+}

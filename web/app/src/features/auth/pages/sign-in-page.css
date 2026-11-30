@@ -8,16 +8,13 @@
 .auth-sign-in-selector-button {
   box-sizing: border-box;
   font: inherit;
-  border: 1px solid rgba(0, 171, 115, 0.22);
+  border: 1px solid rgba(var(--color-primary-rgb), 0.22);
   border-radius: 24px;
   cursor: pointer;
   width: 100%;
-}
-
-.auth-sign-in-page .auth-sign-in-panel .auth-sign-in-selector-button {
   height: 48px;
   font-size: 15px;
-  color: var(--color-primary);
+  color: var(--color-primary, #00ab73);
   background: rgba(255, 255, 255, 0.34);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.72),
@@ -26,14 +23,12 @@
   -webkit-backdrop-filter: blur(14px) saturate(145%);
 }
 
-.auth-sign-in-page
-  .auth-sign-in-panel
-  .auth-sign-in-selector-button:not(:disabled):hover {
+.auth-sign-in-selector-button:not(:disabled):hover {
   background: rgba(255, 255, 255, 0.52);
-  border-color: rgba(0, 171, 115, 0.38);
+  border-color: rgba(var(--color-primary-rgb), 0.38);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.82),
-    0 10px 26px rgba(0, 171, 115, 0.1);
+    0 10px 26px rgba(var(--color-primary-rgb), 0.1);
 }
 
 .auth-sign-in-loading-overlay {
@@ -78,10 +73,10 @@
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border: 1px solid #00ab733d;
+  border: 1px solid rgba(var(--color-primary-rgb), calc(61 / 255));
   border-radius: 12px;
-  background: #e6f7f2c7;
-  color: #008f5f;
+  background: rgb(from var(--color-primary-soft, #e6f7f2) r g b / calc(199 / 255));
+  color: var(--color-primary-text, #008f5f);
   font-size: 13px;
   line-height: 1.5;
 }

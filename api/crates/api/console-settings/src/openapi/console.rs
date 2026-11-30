@@ -47,6 +47,11 @@ struct Paths68;
     crate::routes::branding::get_system_settings,
     crate::routes::branding::save_system_settings,
     crate::routes::branding::public_interface::get_system_metadata,
+    crate::routes::theme::list_system_theme_presets,
+    crate::routes::theme::create_system_theme_preset,
+    crate::routes::theme::update_system_theme_preset,
+    crate::routes::theme::delete_system_theme_preset,
+    crate::routes::theme::activate_system_theme_preset,
 ))]
 struct Paths88;
 

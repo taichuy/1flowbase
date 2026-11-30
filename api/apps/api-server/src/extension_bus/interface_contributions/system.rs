@@ -12,6 +12,18 @@ pub(super) fn contributions(
             crate::routes::branding::compile_registry(state.store.clone())?,
         ),
         InterfaceRegistryContribution::new(
+            "api-server.system-theme",
+            &[
+                "system.theme.list",
+                "system.theme.create",
+                "system.theme.update",
+                "system.theme.delete",
+                "system.theme.activate",
+            ],
+            &["api-server.system-theme"],
+            crate::routes::theme::compile_registry(state.store.clone())?,
+        ),
+        InterfaceRegistryContribution::new(
             "api-server.public-branding",
             &["public.system-metadata.read"],
             &["api-server.public-branding"],

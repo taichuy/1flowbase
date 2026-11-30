@@ -75,6 +75,7 @@ pub fn migrated_assembly_contains_every_console_router_owner_assembly() {
         .merge(crate::routes::auth_center::route_assembly())
         .merge(crate::routes::billing::route_assembly())
         .merge(crate::routes::branding::route_assembly())
+        .merge(crate::routes::theme::route_assembly())
         .merge(crate::routes::system::route_assembly())
         .merge(crate::routes::system_backups::route_assembly())
         .merge(crate::routes::system_templates::route_assembly())

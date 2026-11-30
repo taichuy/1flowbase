@@ -6,7 +6,7 @@ import { i18nText } from '../../../../../../shared/i18n/text';
 import type { useDataBlockMetadata } from '../../../../api/data-blocks';
 import type { DataBlockHost } from '../../../../lib/data-blocks/host-context';
 import {
-  BLOCK_DESIGN_THEME,
+  useBlockDesignTheme,
   BLOCK_BUTTON_THEME
 } from '../../../../lib/native-modules/block-design/theme';
 import { FRONTSTAGE_DESIGN_BLUE } from '../../../../lib/design-mode-theme';
@@ -47,6 +47,7 @@ export function TableBlockView({
   const { deleteIds, deleting, confirmDelete } = actions;
   const [createField, setCreateField] = useState(false);
   const popupContainer = useDataBlockPopupContainer();
+  const designTheme = useBlockDesignTheme();
   const { token } = theme.useToken();
   const design = Boolean(host?.design_mode);
   const disabled = saving || Boolean(host?.saving) || !metadata.data;
@@ -64,7 +65,7 @@ export function TableBlockView({
   );
   return (
     <ConfigProvider
-      theme={design ? BLOCK_DESIGN_THEME : BLOCK_BUTTON_THEME}
+      theme={design ? designTheme : BLOCK_BUTTON_THEME}
       getPopupContainer={popupContainer}
     >
       <section

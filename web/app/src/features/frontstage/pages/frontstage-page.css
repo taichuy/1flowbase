@@ -100,8 +100,8 @@
 
 .frontstage-page-tree-form__icon-select-button:hover,
 .frontstage-page-tree-form__icon-clear-button:hover {
-  color: #00a86b;
-  border-color: #2ed39b;
+  color: var(--color-primary-emphasis);
+  border-color: var(--color-primary-highlight);
   z-index: 1;
 }
 
@@ -159,15 +159,15 @@
 }
 
 .frontstage-page-tree-form__icon-button:hover {
-  color: #00a86b;
-  border-color: #2ed39b;
+  color: var(--color-primary-emphasis);
+  border-color: var(--color-primary-highlight);
 }
 
 .frontstage-page-tree-form__icon-button--selected {
-  color: #00a86b;
-  background: #e6f7f2;
-  border-color: #00d084;
-  box-shadow: 0 0 0 2px rgba(0, 208, 132, 0.12);
+  color: var(--color-primary-emphasis);
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary-bright);
+  box-shadow: 0 0 0 2px rgb(from var(--color-primary-bright) r g b / 0.12);
 }
 
 @media (max-width: 991px) {

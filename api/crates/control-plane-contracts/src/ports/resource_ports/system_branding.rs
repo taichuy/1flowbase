@@ -1,6 +1,8 @@
 use async_trait::async_trait;
 use serde::{Deserialize, Serialize};
 
+use super::ActiveSystemTheme;
+
 /// Installation-wide public display metadata persisted in `system_branding`.
 /// Contains no credentials or workspace data.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -44,6 +46,8 @@ pub struct CommercialBrandingConfig {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PublicSystemMetadata {
+    #[serde(default)]
+    pub active_theme: ActiveSystemTheme,
     pub logo_url: String,
     pub system_name: String,
     pub hide_login_tagline: bool,
@@ -57,7 +61,11 @@ pub struct PublicSystemMetadata {
 }
 
 impl PublicSystemMetadata {
-    pub fn compose(base: SystemBranding, commercial: Option<&CommercialBrandingConfig>) -> Self {
+    pub fn compose(
+        base: SystemBranding,
+        commercial: Option<&CommercialBrandingConfig>,
+        active_theme: ActiveSystemTheme,
+    ) -> Self {
         let (page_title, login_hero_title, login_hero_tagline, hide_powered_by, hide_help_menu) =
             match commercial {
                 Some(config) => {
@@ -103,6 +111,7 @@ impl PublicSystemMetadata {
             };
 
         Self {
+            active_theme,
             logo_url: base.logo_url,
             system_name: base.system_name,
             hide_login_tagline: base.hide_login_tagline,
@@ -136,7 +145,7 @@ mod tests {
             system_description: "Desc".into(),
             filing_html: "<span>ICP</span>".into(),
         };
-        let composed = PublicSystemMetadata::compose(base, None);
+        let composed = PublicSystemMetadata::compose(base, None, Default::default());
         assert_eq!(composed.system_name, "Acme Workspace");
         assert_eq!(composed.page_title, "Acme Workspace");
         assert_eq!(composed.login_hero_title, "1flowbase");
@@ -163,7 +172,7 @@ mod tests {
             login_hero_title: "  Acme Engine  ".into(),
             login_hero_tagline: "  Enterprise Native Base  ".into(),
         };
-        let composed = PublicSystemMetadata::compose(base, Some(&commercial));
+        let composed = PublicSystemMetadata::compose(base, Some(&commercial), Default::default());
         assert_eq!(composed.system_name, "Console Name");
         assert_eq!(composed.page_title, "Acme AI");
         assert_eq!(composed.login_hero_title, "Acme Engine");

@@ -534,6 +534,13 @@ const settingsSystemRoute = createRoute({
   component: () => renderSettingsRoute('system')
 });
 
+const settingsThemeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings/theme',
+  notFoundComponent: NotFoundPage,
+  component: () => renderSettingsRoute('theme')
+});
+
 const settingsSystemRuntimeRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings/system-runtime',
@@ -978,6 +985,7 @@ const shellChildRoutes = [
   settingsApiKeyAuthenticationRoute,
   settingsAuthCenterRoute,
   settingsSystemRoute,
+  settingsThemeRoute,
   settingsSystemRuntimeRoute,
   settingsHostInfrastructureRoute,
   settingsMemoryObservationRoute,

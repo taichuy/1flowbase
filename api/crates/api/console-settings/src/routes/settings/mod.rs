@@ -6,6 +6,7 @@ pub mod auth_center_interface;
 pub mod billing;
 pub mod billing_interface;
 pub mod branding;
+pub mod theme;
 pub mod data_models;
 pub mod docs;
 pub mod file_storages;

@@ -357,6 +357,7 @@ async fn switch_role_replaces_the_session_authorization_scope() {
             "system.memory-observation",
             "system.i18n-catalog",
             "system.branding",
+            "system.theme",
         ]
     );
     group_ids.reverse();

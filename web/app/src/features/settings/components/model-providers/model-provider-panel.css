@@ -575,7 +575,7 @@
 }
 
 .model-provider-panel__distribution-rule-select:focus-visible {
-  outline: 2px solid rgba(22, 119, 255, 0.36);
+  outline: 2px solid rgb(from var(--color-accent) r g b / 0.36);
   outline-offset: 1px;
 }
 
@@ -622,7 +622,7 @@
 }
 
 .model-provider-panel__main-instance-target-tag-action:focus-visible {
-  outline: 2px solid rgba(22, 119, 255, 0.6);
+  outline: 2px solid rgb(from var(--color-accent) r g b / 0.6);
   outline-offset: 2px;
 }
 
@@ -1085,7 +1085,7 @@
 }
 
 .model-provider-panel__catalog-table .ant-table-row:hover > td {
-  background: rgba(0, 171, 115, 0.015) !important;
+  background: rgba(var(--color-primary-rgb), 0.015) !important;
 }
 
 /* Provider Icon Beautification */

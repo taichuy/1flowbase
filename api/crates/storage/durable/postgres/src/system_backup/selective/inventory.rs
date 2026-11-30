@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 // Organization trees and their member/role bindings are persisted member configuration.
 const GROUPS: &[(&str, &str, &str)] = &[
     ("branding", "system_branding", ""),
+    ("theme", "system_theme_presets", ""),
     // Definitions are event-center configuration; trigger bindings belong to applications.
     // Their workspace/application prerequisites are validated on restore, not auto-selected.
     ("events", "event_definitions event_catalog", ""),
@@ -250,6 +251,7 @@ pub(super) fn selected(
 fn label(feature: &str) -> &'static str {
     match feature {
         "branding" => "system_settings.title",
+        "theme" => "theme_settings.title",
         "events" => "events.title",
         "applications" => "auto.application_management",
         "auth-center" => "auto.auth_center",

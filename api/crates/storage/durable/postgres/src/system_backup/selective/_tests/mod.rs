@@ -10,6 +10,7 @@ mod oauth;
 mod plugin_credentials;
 mod provider_sessions;
 mod raw_storage;
+mod theme;
 
 use super::*;
 use tokio::io::AsyncReadExt;
@@ -61,6 +62,7 @@ fn selective_inventory_covers_new_configuration_and_execution_owners() {
         ("communication_message_sends", "notifications", true),
         ("custom_frontend_blocks", "ui-management", false),
         ("event_catalog", "events", false),
+        ("system_theme_presets", "theme", false),
         ("plugin_record_permission_policies", "roles", false),
         ("plugin_record_permission_grants", "roles", false),
         ("plugin_record_permission_scope_revisions", "roles", true),

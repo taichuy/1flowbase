@@ -11,6 +11,7 @@ import type { NetworkCenterPage } from '../../network-center/NetworkCenterSectio
 import { settingsSections } from './settings-section-loaders';
 
 const SystemSettingsPanel = lazy(settingsSections.system);
+const ThemeSettingsPanel = lazy(settingsSections.theme);
 const EventsPage = lazy(settingsSections.events);
 const NotificationsPage = lazy(settingsSections.communications);
 const MemberSettingsTabs = lazy(settingsSections.members);
@@ -72,6 +73,12 @@ export function SettingsSectionBody({
       return (
         <SettingsSectionBoundary>
           <SystemSettingsPanel />
+        </SettingsSectionBoundary>
+      );
+    case 'theme':
+      return (
+        <SettingsSectionBoundary>
+          <ThemeSettingsPanel />
         </SettingsSectionBoundary>
       );
     case 'events':

@@ -30,6 +30,8 @@ pub(super) const TEXTS: &[CoreConsoleDisplayText] = &[
     policy!("Profile and preference changes; password and sign-in security remain available"),
     settings_feature!("system_settings.title", "System settings"),
     settings_feature!("console.policy_groups.settings.system.branding.description", "Manage installation-wide public branding"),
+    settings_feature!("theme_settings.title", "Theme settings"),
+    settings_feature!("console.policy_groups.settings.system.theme.description", "Manage installation-wide color theme presets"),
     settings_feature!("auto.communications", "Communications"),
     settings_feature!(
         "console.policy_groups.settings.system.notifications.description",

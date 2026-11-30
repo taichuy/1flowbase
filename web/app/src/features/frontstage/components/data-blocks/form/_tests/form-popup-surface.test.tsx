@@ -1,9 +1,9 @@
-import { fireEvent, render, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider, theme } from 'antd';
 import { useContext } from 'react';
 import { ConfigContext } from 'antd/es/config-provider/context';
-import { FRONTSTAGE_DESIGN_BLUE } from '../../../../lib/design-mode-theme';
+import { useSystemThemeStore } from '../../../../../../state/system-theme-store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BlockContext } from '@1flowbase/page-protocol';
 import { NativeBlockSurfaceProvider } from '../../../../lib/native-modules/native-block-surface-context';
@@ -309,22 +309,39 @@ describe('FormBlock popup ownership', () => {
     const design = mountForm('design-theme', [markdown], true);
     const runtime = mountForm('runtime-theme', [markdown], false);
     expect(design.root.getByLabelText('form primary color')).toHaveTextContent(
-      FRONTSTAGE_DESIGN_BLUE.primary
+      '#2563eb'
     );
     expect(runtime.root.getByLabelText('form primary color')).toHaveTextContent(
       '#008855'
     );
     expect(
       design.root.getByLabelText('form button hover color')
-    ).toHaveTextContent(FRONTSTAGE_DESIGN_BLUE.primaryStrong);
+    ).toHaveTextContent('#1d4ed8');
     expect(
       runtime.root.getByLabelText('form button hover color')
     ).toHaveTextContent('#008855');
     expect(
       design.root.getByLabelText('form input focus color')
-    ).toHaveTextContent(FRONTSTAGE_DESIGN_BLUE.primary);
+    ).toHaveTextContent('#2563eb');
     expect(
       runtime.root.getByLabelText('form input focus color')
     ).toHaveTextContent('#008855');
+  });
+
+  it('feeds concrete active accent colors to the design-only Ant Design palette', () => {
+    const { setActiveTheme } = useSystemThemeStore.getState();
+    setActiveTheme({
+      id: 'violet', name: 'Violet', is_builtin: false, primary_color: '#1d4ed8', accent_color: '#7c3aed',
+      surface_tint_mode: 'auto', bg_page: null, button_style: 'soft'
+    });
+    try {
+      const markdown: DataFormItem = { id: 'markdown', kind: 'markdown', text: 'Text', row: 'markdown', span: 24 };
+      const design = mountForm('design-violet', [markdown], true);
+      const runtime = mountForm('runtime-violet', [markdown], false);
+      expect(design.root.getByLabelText('form primary color')).toHaveTextContent('#7c3aed');
+      expect(runtime.root.getByLabelText('form primary color')).toHaveTextContent('#008855');
+    } finally {
+      act(() => setActiveTheme(null));
+    }
   });
 });
