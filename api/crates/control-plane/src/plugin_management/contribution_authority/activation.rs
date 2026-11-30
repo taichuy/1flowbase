@@ -57,14 +57,14 @@ impl HostContributionGrantPolicy {
                     }
                     "execution.gate" => Some("execution-gate"),
                     "event.subscribe" | "event.publish" => Some("managed-event"),
-                    "plugin_data.owned.write" => Some("plugin-data"),
+                    "plugin_data.owned.read" | "plugin_data.owned.write" => Some("plugin-data"),
                     _ => plugin_framework::extension_bus::managed_interface_point_phase(
                         contribution.point_id.as_str(),
                     )
                     .map(|_| "managed-interface"),
                 };
                 if let Some(contract) = contract {
-                    let scopes = if permission == "plugin_data.owned.write" {
+                    let scopes = if contract == "plugin-data" {
                         collections.clone()
                     } else {
                         vec![

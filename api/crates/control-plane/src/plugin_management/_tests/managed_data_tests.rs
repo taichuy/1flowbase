@@ -419,6 +419,67 @@ async fn managed_callbacks_refresh_authority_hold_lease_and_preserve_legacy_path
     );
     assert_eq!(authority.locks.load(Ordering::SeqCst), 2);
 }
+#[tokio::test]
+async fn managed_data_read_grant_only_reaches_storage_for_the_granted_collection() {
+    let (mut state, mut binding, request) = fixture();
+    state.installation.metadata_json["managed"]["module"]["contributions"][0]
+        ["required_permissions"] = json!(["service.execute", "plugin_data.owned.read"]);
+    state.snapshot.authorizations[1].permission = "plugin_data.owned.read".into();
+    binding.permissions = [PluginDataPermission::Read].into();
+    let held = Arc::new(AtomicBool::new(false));
+    let inner = Arc::new(Inner {
+        held: held.clone(),
+        calls: AtomicUsize::new(0),
+    });
+    let authority = Arc::new(Authority {
+        state: Arc::new(tokio::sync::Mutex::new(state)),
+        held,
+        locks: AtomicUsize::new(0),
+        releases: Arc::default(),
+        data: Some(inner.clone()),
+    });
+    let service = ManagedPluginDataService::new(authority, inner.clone());
+    assert_eq!(
+        service.execute(&binding, &request).await.unwrap().results,
+        vec![PluginDataOperationResult::Count { count: 7 }]
+    );
+
+    let wrong_collection = PluginDataRequest {
+        operations: vec![PluginDataOperation::Count {
+            target: PluginDataTarget::OwnedCollection {
+                collection_code: "settings".into(),
+            },
+            filters: vec![],
+        }],
+        idempotency_key: None,
+    };
+    assert_eq!(
+        service
+            .execute(&binding, &wrong_collection)
+            .await
+            .unwrap_err()
+            .kind,
+        PluginDataErrorKind::PermissionDenied
+    );
+
+    // Even a binding that permits writes must not override the live read-only grant.
+    binding.permissions.insert(PluginDataPermission::Write);
+    let write = PluginDataRequest {
+        operations: vec![PluginDataOperation::Delete {
+            target: PluginDataTarget::OwnedCollection {
+                collection_code: "connections".into(),
+            },
+            filters: vec![],
+        }],
+        idempotency_key: None,
+    };
+    assert_eq!(
+        service.execute(&binding, &write).await.unwrap_err().kind,
+        PluginDataErrorKind::PermissionDenied
+    );
+    assert_eq!(inner.calls.load(Ordering::SeqCst), 1);
+}
+
 #[test]
 fn managed_data_rejects_stale_identity_storage_and_collection_grants() {
     for mutation in [
