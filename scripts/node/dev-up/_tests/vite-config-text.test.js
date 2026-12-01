@@ -44,6 +44,7 @@ const preReactImports = new Map([
     "./app/bootstrap/dev-module-recovery",
   ]],
   [recoveryFile, []],
+  ["app/src/shared/theme/theme-cache.ts", []],
   [`${auth}/components/hero/document-motion.ts`, []],
   [`${auth}/api/login-entry-discovery.ts`, ["./session", "./document-start-discovery"]],
   [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery", "./early-console-startup-flight"]],
@@ -64,6 +65,7 @@ const preReactImports = new Map([
 ]);
 
 const preReactDeferred = new Map([
+  ["app/src/shared/theme/theme-cache.ts", ["@1flowbase/ui/theme-derivation"]],
   [bootstrapFile, ["./app/AnonymousAppRuntime", "./main", "./shared/theme/theme-cache"]],
   [`${auth}/api/auth-session-discovery.ts`, ["../../../app/bootstrap/AuthenticatedStartup", "../../../app/bootstrap/frontstage-startup-prefetch"]],
 ]);
@@ -314,6 +316,7 @@ test("DRS-003 rejects new dependencies anywhere in the pre-React graph", () => {
   for (const [file, dependency] of [
     [bootstrapFile, "import React from 'react';"],
     [bootstrapFile, "import './shared/theme/theme-cache';"],
+    ["app/src/shared/theme/theme-cache.ts", "import 'react';"],
     [`${api}/console/identity/access.ts`, "import 'react';"],
     [bootstrapFile, "void import('./unexpected-runtime');"],
     [recoveryFile, "import './heavy-local-module';"],

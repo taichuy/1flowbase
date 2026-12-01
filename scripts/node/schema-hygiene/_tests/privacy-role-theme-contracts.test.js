@@ -52,14 +52,16 @@ for (const [name, [skip, defects]] of Object.entries(cases)) {
   });
 }
 
-test('quoted column cannot substitute for the constant active-theme index key', (t) => {
+test('theme singleton accepts parenthesized constants but not a same-named column', (t) => {
   const fs = require('node:fs');
   const { createRepoWithMigration } = require('./support');
-  const root = createRepoWithMigration(`CREATE TABLE system_theme_presets (id UUID PRIMARY KEY, is_active BOOLEAN, "(true)" UUID);
-    CREATE UNIQUE INDEX active_idx ON system_theme_presets ("(true)") WHERE is_active = TRUE;`);
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const inventory = collectSchemaInventory({ repoRoot: root });
-  assert.deepEqual(inventory.parseErrors, []);
-  assert.ok(evaluateSchemaHygiene({ inventory, config }).findings.some(f =>
-    f.table === 'system_theme_presets' && f.rule === 'owned-table-lookup-index'));
+  for (const [key, rejected] of [['( TRUE )', false], ['((TRUE))', false], ['"(true)"', true]]) {
+    const root = createRepoWithMigration(`CREATE TABLE system_theme_presets (id UUID PRIMARY KEY, is_active BOOLEAN, "(true)" UUID);
+      CREATE UNIQUE INDEX active_idx ON system_theme_presets (${key}) WHERE is_active = TRUE;`);
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const inventory = collectSchemaInventory({ repoRoot: root });
+    assert.deepEqual(inventory.parseErrors, []);
+    assert.equal(evaluateSchemaHygiene({ inventory, config }).findings.some(f =>
+      f.table === 'system_theme_presets' && f.rule === 'owned-table-lookup-index'), rejected, key);
+  }
 });
