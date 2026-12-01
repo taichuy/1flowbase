@@ -1,53 +1,37 @@
 // Preserve offsets and newlines while removing text that cannot be Rust code.
 function maskRustText(source) {
+  // Match only openings; ordinary code and lifetimes pass through untouched.
+  const token = /\/\/|\/\*|(?:br|cr|r)(#*)"|"|'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\r\n])|[^'\\\r\n])'/gu;
   const chars = source.split('');
-  const mask = (start, end) => {
-    for (let i = start; i < end; i += 1) if (chars[i] !== '\n' && chars[i] !== '\r') chars[i] = ' ';
-  };
-  for (let i = 0; i < source.length;) {
-    const start = i;
-    let quoted = false;
-    let rawQuoted = false;
-    if (source.startsWith('//', i)) {
+  for (let match; (match = token.exec(source));) {
+    const [opening, hashes] = match;
+    const start = match.index;
+    let i = token.lastIndex;
+    if (opening === '//') {
       const end = source.indexOf('\n', i);
       i = end < 0 ? source.length : end;
-    } else if (source.startsWith('/*', i)) {
+    } else if (opening === '/*') {
       let depth = 1;
-      i += 2;
       while (i < source.length && depth > 0) {
         if (source.startsWith('/*', i)) { depth += 1; i += 2; }
         else if (source.startsWith('*/', i)) { depth -= 1; i += 2; }
         else i += 1;
       }
-    } else {
-      const raw = source.slice(i).match(/^(?:br|cr|r)(#*)"/u);
-      if (raw) {
-        rawQuoted = true;
-        const end = source.indexOf(`"${raw[1]}`, i + raw[0].length);
-        i = end < 0 ? source.length : end + raw[1].length + 1;
-      } else if (source[i] === '"') {
-        quoted = true;
-        i += 1;
-        while (i < source.length) {
-          if (source[i] === '\\') i += 2;
-          else if (source[i++] === '"') break;
-        }
-      } else if (source[i] === "'") {
-        // A lifetime such as 'static is code; only a closed character literal is masked.
-        const character = source.slice(i).match(/^'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^\r\n])|[^'\\\r\n])'/u);
-        if (!character) { i += 1; continue; }
-        i += character[0].length;
-      } else { i += 1; continue; }
+    } else if (hashes !== undefined) {
+      const end = source.indexOf(`"${hashes}`, i);
+      i = end < 0 ? source.length : end + hashes.length + 1;
+    } else if (opening === '"') {
+      while (i < source.length) {
+        if (source[i] === '\\') i += 2;
+        else if (source[i++] === '"') break;
+      }
     }
-    mask(start, i);
-    if (rawQuoted && i - start >= 2) {
+    for (let j = start; j < i; j++) if (chars[j] !== '\n' && chars[j] !== '\r') chars[j] = ' ';
+    if (hashes !== undefined || opening === '"') {
       chars[start] = '"';
-      chars[i - 1] = '"';
+      if (hashes !== undefined || source[i - 1] === '"') chars[i - 1] = '"';
     }
-    if (quoted) {
-      chars[start] = '"';
-      if (source[i - 1] === '"') chars[i - 1] = '"';
-    }
+    token.lastIndex = i;
   }
   return chars.join('');
 }

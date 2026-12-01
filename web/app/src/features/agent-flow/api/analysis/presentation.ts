@@ -16,10 +16,28 @@ export function analysisIssues(
   analysis: Pick<FlowDocumentAnalysis, 'diagnostics'> | null,
   document: FlowAuthoringDocument
 ): AgentFlowIssue[] {
-  return (analysis?.diagnostics ?? []).map((diagnostic, index) => {
-    const node = document.graph.nodes.find(
-      (item) => item.id === diagnostic.node_id
-    );
+  const diagnostics = analysis?.diagnostics ?? [];
+  if (!diagnostics.length) return [];
+
+  const nodes = document.graph.nodes;
+  const nodesById =
+    diagnostics.length > 1 ? new Map<string, (typeof nodes)[number]>() : null;
+  if (nodesById) {
+    for (const node of nodes) {
+      const { id } = node;
+      // Match Array.find: duplicate IDs resolve to the first node.
+      if (!nodesById.has(id)) nodesById.set(id, node);
+    }
+  }
+
+  return diagnostics.map((diagnostic, index) => {
+    const nodeId = diagnostic.node_id;
+    const node =
+      nodeId === null
+        ? undefined
+        : nodesById
+          ? nodesById.get(nodeId)
+          : nodes.find((item) => item.id === nodeId);
     const segments = pointerSegments(diagnostic.field_path);
     const fieldKey =
       segments[0] === 'outputs'
