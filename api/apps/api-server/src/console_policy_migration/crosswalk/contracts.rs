@@ -31,7 +31,11 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
             "system.theme.activate",
         ],
     ),
-    ExpectedOperationGroup { group: super::ExpectedPolicyGroup::SettingsFeature("system.roles"), authorization: super::ExpectedAuthorization::Authenticated, operation_ids: &["roles.application_scope.applications.list"] },
+    ExpectedOperationGroup {
+        group: super::ExpectedPolicyGroup::SettingsFeature("system.roles"),
+        authorization: super::ExpectedAuthorization::Authenticated,
+        operation_ids: &["roles.application_scope.applications.list"],
+    },
     core_authenticated_other(
         "core.authenticated",
         &["core.authenticated", "roles.record_capabilities.get"],

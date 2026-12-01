@@ -237,7 +237,6 @@ function createDeferredLoaderAudit({
       if (
         !projection ||
         projection.params.length !== 1 ||
-        projection.params[0].type !== "Identifier" ||
         result?.type !== "ObjectExpression" ||
         result.properties.length !== 1
       )
@@ -249,16 +248,36 @@ function createDeferredLoaderAudit({
         field.kind !== "init" ||
         field.method ||
         field.computed ||
-        (field.key.name ?? field.key.value) !== "default" ||
-        selector?.type !== "MemberExpression" ||
-        selector.optional ||
-        memberName(selector) === null ||
-        unwrap(selector.object)?.type !== "Identifier" ||
-        unit.binding(unwrap(selector.object)) !==
-          unit.binding(projection.params[0])
+        (field.key.name ?? field.key.value) !== "default"
       )
         return false;
-      selected = memberName(selector);
+      const param = projection.params[0];
+      if (param.type === "ObjectPattern") {
+        const [property] = param.properties;
+        if (
+          param.properties.length !== 1 ||
+          property.type !== "Property" ||
+          property.computed ||
+          property.key.type !== "Identifier" ||
+          property.value.type !== "Identifier" ||
+          selector?.type !== "Identifier" ||
+          !unit.binding(property.value) ||
+          unit.binding(selector) !== unit.binding(property.value)
+        )
+          return false;
+        selected = property.key.name;
+      } else {
+        if (
+          param.type !== "Identifier" ||
+          selector?.type !== "MemberExpression" ||
+          selector.optional ||
+          memberName(selector) === null ||
+          unwrap(selector.object)?.type !== "Identifier" ||
+          unit.binding(unwrap(selector.object)) !== unit.binding(param)
+        )
+          return false;
+        selected = memberName(selector);
+      }
       imported = unwrap(then.object);
     }
     if (

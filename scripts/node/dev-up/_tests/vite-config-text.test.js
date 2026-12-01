@@ -29,7 +29,7 @@ function sourceFiles(directory) {
 }
 
 // Pin the pre-React runtime graph, including the narrow API client export.
-// Type-only references are erased; the two deferred entry points are not walked.
+// Type-only references are erased; deferred entry points are not walked.
 const webRoot = path.resolve(webSourceRoot, "../..");
 const bootstrapFile = "app/src/bootstrap.ts";
 const recoveryFile = "app/src/app/bootstrap/dev-module-recovery.ts";
@@ -44,6 +44,7 @@ const preReactImports = new Map([
     "./app/bootstrap/dev-module-recovery",
   ]],
   [recoveryFile, []],
+  ["app/src/shared/theme/theme-cache.ts", []],
   [`${auth}/components/hero/document-motion.ts`, []],
   [`${auth}/api/login-entry-discovery.ts`, ["./session", "./document-start-discovery"]],
   [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery", "./early-console-startup-flight"]],
@@ -52,18 +53,20 @@ const preReactImports = new Map([
   [`${auth}/api/session.ts`, [authSubpath]],
   [`${api}/auth/index.ts`, [
     "../public/system-metadata", "../errors", "../transport/json",
-    "../console/session", "../console/identity/me", "../public-auth",
+    "../console/session", "../console/identity/me", "../console/identity/access", "../public-auth",
   ]],
   [`${api}/public/system-metadata.ts`, ["../transport/json"]],
   [`${api}/errors.ts`, []],
   [`${api}/transport/json.ts`, ["../errors"]],
   [`${api}/console/session.ts`, ["../transport/json"]],
   [`${api}/console/identity/me.ts`, ["../../transport/json"]],
+  [`${api}/console/identity/access.ts`, ["../../transport/json"]],
   [`${api}/public-auth.ts`, ["./transport/json"]],
 ]);
 
 const preReactDeferred = new Map([
-  [bootstrapFile, ["./app/AnonymousAppRuntime", "./main"]],
+  ["app/src/shared/theme/theme-cache.ts", ["@1flowbase/ui/theme-derivation"]],
+  [bootstrapFile, ["./app/AnonymousAppRuntime", "./main", "./shared/theme/theme-cache"]],
   [`${auth}/api/auth-session-discovery.ts`, ["../../../app/bootstrap/AuthenticatedStartup", "../../../app/bootstrap/frontstage-startup-prefetch"]],
 ]);
 
@@ -312,6 +315,9 @@ test("DRS-003 pre-React bootstrap never leaves an empty root after module failur
 test("DRS-003 rejects new dependencies anywhere in the pre-React graph", () => {
   for (const [file, dependency] of [
     [bootstrapFile, "import React from 'react';"],
+    [bootstrapFile, "import './shared/theme/theme-cache';"],
+    ["app/src/shared/theme/theme-cache.ts", "import 'react';"],
+    [`${api}/console/identity/access.ts`, "import 'react';"],
     [bootstrapFile, "void import('./unexpected-runtime');"],
     [recoveryFile, "import './heavy-local-module';"],
     [recoveryFile, "export { App } from './App';"],
@@ -368,7 +374,6 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     "HomeRedirect",
     "FrontstageWorkspacePage",
     "MePage",
-    "SettingsPage",
   ]) {
     assert.doesNotMatch(
       routerSource,
@@ -377,9 +382,10 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     assert.match(routerSource, new RegExp(`const ${pageName} = lazy`, "u"));
   }
   const { discoverLazyImports } = require('../../vite-lazy-deps-gate/core.js');
-  const routerLazyImports = discoverLazyImports({
+  const lazyImports = discoverLazyImports({
     repoRoot: path.resolve(__dirname, '../../../..'),
-  }).filter((entry) => entry.source === 'web/app/src/app/router.tsx');
+  });
+  const routerLazyImports = lazyImports.filter((entry) => entry.source === 'web/app/src/app/router.tsx');
   assert.deepEqual(
     routerLazyImports.map((entry) => entry.specifier).sort(),
     [
@@ -387,12 +393,23 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
       '../routes/HomeRedirect',
       '../features/frontstage/pages/FrontstageWorkspacePage',
       '../features/me/pages/MePage',
-      '../features/settings/pages/SettingsPage',
       '../features/applications/pages/ApplicationDetailPage',
       '../features/auth/pages/AuthenticatedSignInRedirect',
       '../features/auth/pages/mcp-authorization/McpAuthorizePage',
     ].sort(),
   );
+  const settingsLoader = 'app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts';
+  const settingsSource = readWebSource(settingsLoader);
+  assert.match(routerSource, /import\s*\{\s*SettingsRoutePage\s*\}\s*from ['"]\.\.\/features\/settings\/pages\/settings-page\/shell\/settings-section-loaders['"]/u);
+  assert.match(routerSource, /<SettingsRoutePage\b/u);
+  assert.match(settingsSource, /SettingsRoutePage = lazy\(loadSettingsPage\)/u);
+  assert.deepEqual(
+    lazyImports.filter((entry) => entry.source === `web/${settingsLoader}`).map((entry) => entry.resolvedPath),
+    [path.resolve(webSourceRoot, 'features/settings/pages/SettingsPage.tsx')],
+  );
+  for (const source of [routerSource, settingsSource]) {
+    assert.doesNotMatch(source, /(?:from\s*|import\s*)['"][^'"]*\/SettingsPage['"]/u);
+  }
   assert.ok(routerLazyImports.every((entry) => entry.resolvedPath));
   assert.doesNotMatch(routerSource, /from ['"][^'"]*pages\/ApplicationDetailPage['"]/u);
   assert.match(routerSource, /const AppShellFrame = lazy/u);

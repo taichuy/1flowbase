@@ -167,6 +167,8 @@ semanticTest('projects the actual five diagnostics with source receipts and unch
   const blocks = 'web/app/src/features/settings/components/ui-management/RegisteredBlocksTab.tsx';
   const f = fixture(t, fs.readFileSync(path.join(repository, data), 'utf8'), data);
   f.write(blocks, fs.readFileSync(path.join(repository, blocks), 'utf8'));
+  const studio = 'web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx';
+  f.write(studio, fs.readFileSync(path.join(repository, studio), 'utf8'));
   const diagnostics = [f.add(), f.add('useMutation({', 1), f.add('useMutation({', 2),
     f.add('useMutation({', 0, blocks), f.add('useMutation({', 1, blocks)];
   assertProof(f, f.evaluate(), diagnostics);

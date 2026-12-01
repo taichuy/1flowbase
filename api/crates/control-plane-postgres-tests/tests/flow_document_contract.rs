@@ -4,7 +4,8 @@ use control_plane::flow::{FlowService, SaveFlowDraftCommand};
 use control_plane_contracts::ports::{
     ApplicationRepository, CreateApplicationInput, FlowRepository,
 };
-use domain::{ApplicationType, FlowChangeKind};
+use domain::{ApplicationType, FlowChangeKind, WorkflowTriggerType};
+use orchestration_runtime::compiler::FlowValidationError;
 use serde_json::json;
 use uuid::Uuid;
 
@@ -17,7 +18,7 @@ async fn missing_version_restore_does_not_bootstrap_editor_state() {
             actor_user_id: actor.id,
             workspace_id: workspace.id,
             application_type: ApplicationType::Workflow,
-            workflow_trigger_type: None,
+            workflow_trigger_type: Some(WorkflowTriggerType::Extension),
             workflow_trigger_config: None,
             name: "Restore boundary".into(),
             description: String::new(),
@@ -51,7 +52,7 @@ async fn version_reads_are_scoped_and_invalid_writes_preserve_postgres_history()
             actor_user_id: actor.id,
             workspace_id: workspace.id,
             application_type: ApplicationType::Workflow,
-            workflow_trigger_type: None,
+            workflow_trigger_type: Some(WorkflowTriggerType::Extension),
             workflow_trigger_config: None,
             name: "Write boundary".into(),
             description: String::new(),
@@ -91,7 +92,7 @@ async fn version_reads_are_scoped_and_invalid_writes_preserve_postgres_history()
     .is_none());
     let mut invalid = before.draft.document.clone();
     invalid["graph"]["nodes"][0]["outputs"] = json!([{"key":"duplicate"}]);
-    service
+    let error = service
         .save_draft(SaveFlowDraftCommand {
             actor_user_id: actor.id,
             application_id: app.id,
@@ -101,6 +102,10 @@ async fn version_reads_are_scoped_and_invalid_writes_preserve_postgres_history()
         })
         .await
         .unwrap_err();
+    assert!(
+        error.downcast_ref::<FlowValidationError>().is_some(),
+        "{error:#}"
+    );
     assert_eq!(
         service
             .get_or_create_editor_state(actor.id, app.id)

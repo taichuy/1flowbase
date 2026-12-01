@@ -756,11 +756,14 @@ semanticTest("proves the actual Frame query-only completion observation", (t) =>
     ["web/app/src/features/agent-flow/components/history/VersionHistoryPanel.tsx", "VersionHistoryPanel"],
     ["web/app/src/features/agent-flow/components/issues/IssuesDrawer.tsx", "IssuesDrawer"],
   ];
-  const cssFile = "web/app/src/shared/ui/structured-list/structured-list.css";
+  const stylesheets = [
+    "web/app/src/shared/ui/structured-list/structured-list.css",
+    "web/app/src/features/agent-flow/components/issues/issues-drawer.css",
+  ];
   const dependencies = [
     "web/app/src/features/agent-flow/api/runtime.ts",
     ...deferredTargets.map(([target]) => target),
-    cssFile,
+    ...stylesheets,
   ];
   for (const dependency of dependencies) f.write(dependency, fs.readFileSync(path.join(repoRoot, dependency), "utf8"));
   const diagnostic = f.add(EVENT, "applicationId,\n    workingDocument,\n    clearRunEntryTransientState\n  )");
@@ -793,7 +796,7 @@ semanticTest("proves the actual Frame query-only completion observation", (t) =>
   ]);
   for (const dependency of dependencies) assert.ok(proof.evidence.some((entry) => entry.file === dependency), `missing actual resolved source ${dependency}`);
   assert.deepEqual(new Set(proof.evidence.map((entry) => entry.file)), new Set([file, ...dependencies]));
-  assert.equal(proof.evidence.filter((entry) => entry.file !== cssFile).length, 6, "six inspected JS/TS code units share one budget");
+  assert.equal(proof.evidence.filter((entry) => !stylesheets.includes(entry.file)).length, 6, "six inspected JS/TS code units share one budget");
   const { parseUnit } = require("../source-unit.js");
   const ownerUnit = parseUnit(f.repoRoot, file);
   const ownerEvidence = proof.evidence.find((entry) => entry.file === file);
@@ -811,8 +814,10 @@ semanticTest("proves the actual Frame query-only completion observation", (t) =>
       assert.ok(targetEvidence.spans.some(({ start, end }) => start === stylesheet.range[0] && end === stylesheet.range[1]), "bind the actual stylesheet import to its importer digest");
     }
   }
-  const asset = proof.evidence.find((entry) => entry.file === cssFile);
-  assert.ok(asset.spans.some(({ start, end }) => start === 0 && end === f.sources.get(cssFile).length), "bind the stylesheet data separately from six code units");
+  for (const stylesheet of stylesheets) {
+    const asset = proof.evidence.find((entry) => entry.file === stylesheet);
+    assert.ok(asset.spans.some(({ start, end }) => start === 0 && end === f.sources.get(stylesheet).length), `bind all stylesheet bytes: ${stylesheet}`);
+  }
   for (const [sourceFile, source] of f.sources) assert.equal(fs.readFileSync(path.join(f.repoRoot, sourceFile), "utf8"), source, "retain every actual source and asset byte");
 });
 

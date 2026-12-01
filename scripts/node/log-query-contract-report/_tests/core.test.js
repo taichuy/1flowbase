@@ -420,3 +420,23 @@ test('monitoring CTE evidence survives preceding recursive tasks and rejects a m
   const result = collectLogQueryContractReport({ repoRoot, config });
   assert.equal(result.endpoints[0].dimensions.find((item) => item.dimension === 'cursor').status, 'failed');
 });
+
+test('run logs reject a valid application operation belonging to a different endpoint', (t) => {
+  const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
+  const endpoint = loadConfig(repoRoot).endpoints.find(({ id }) => id === 'application_run_logs_page');
+  const config = { endpoints: [endpoint] };
+  const source = fs.readFileSync(path.join(repoRoot, path.dirname(endpoint.api.file),
+    'interface_runtime_reads/run_read_queries.rs'), 'utf8');
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'run-logs-operation-'));
+  t.after(() => fs.rmSync(fixture, { recursive: true, force: true }));
+  endpoint.api.file = path.join(fixture, 'queries.rs');
+  fs.writeFileSync(endpoint.api.file, source);
+  assert.equal(collectLogQueryContractReport({ repoRoot, config }).status, 'passed');
+
+  fs.writeFileSync(endpoint.api.file, source.replace('Operation::ListApplicationRuns',
+    'Operation::GetApplicationRunMonitoringReport'));
+  const report = collectLogQueryContractReport({ repoRoot, config });
+  assert.equal(report.status, 'failed');
+  assert.deepEqual(report.endpoints[0].findings.map(({ endpointId, dimension }) => [endpointId, dimension]),
+    [['application_run_logs_page', 'scope']]);
+});

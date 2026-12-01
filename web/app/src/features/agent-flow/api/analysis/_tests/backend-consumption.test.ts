@@ -123,4 +123,29 @@ describe('backend analysis consumption', () => {
       message: analysis.diagnostics[0].message
     });
   });
+
+  test('uses the first matching node and preserves missing and repeated diagnostics in order', () => {
+    const document = createDefaultAgentFlowDocument({ flowId: 'flow-1' });
+    const start = document.graph.nodes.find((node) => node.type === 'start')!;
+    document.graph.nodes.push({ ...start, id: 'node-llm' });
+    const diagnostic = {
+      ...analysis.diagnostics[0],
+      field_path: '/bindings/prompt_messages'
+    };
+    const issues = analysisIssues(
+      {
+        diagnostics: [
+          diagnostic,
+          { ...diagnostic, node_id: 'missing' },
+          diagnostic
+        ]
+      },
+      document
+    );
+    expect(issues.map(({ id, sectionKey }) => [id, sectionKey])).toEqual([
+      ['dynamic_json_path:node-llm:/bindings/prompt_messages:0', 'inputs'],
+      ['dynamic_json_path:missing:/bindings/prompt_messages:1', null],
+      ['dynamic_json_path:node-llm:/bindings/prompt_messages:2', 'inputs']
+    ]);
+  });
 });
