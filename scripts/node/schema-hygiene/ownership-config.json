@@ -1072,6 +1072,50 @@
         "managed-table-scope-column",
         "managed-table-scope-time-index"
       ]
+    },
+    "privacy_masking_logs": {
+      "kind": "workspace_masking_audit",
+      "reason": "Immutable masking receipts use workspace routing and creation-time keyset paging, optionally by subject; updates and a separate scope chronology do not belong to this history.",
+      "skip": [
+        "managed-table-updated-at-or-append-only",
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
+    },
+    "privacy_masking_runtime_policies": {
+      "kind": "installation_workspace_policy",
+      "reason": "Policy sync upserts one published snapshot per installation and workspace; retirement follows the installation and execution loads workspace policies in update order.",
+      "skip": [
+        "managed-table-id",
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
+    },
+    "role_application_scopes": {
+      "kind": "role_owned_kind_policy",
+      "reason": "Workspace authorization follows the owning role; each application kind has its own mode header even when the configured allowlist contains no items.",
+      "skip": [
+        "managed-table-id",
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
+    },
+    "role_application_scope_items": {
+      "kind": "role_kind_owned_application",
+      "reason": "Membership belongs to the role and kind header; deleting an application cascades only its membership, preserving the header and its authorization mode.",
+      "skip": [
+        "managed-table-id",
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
+    },
+    "system_theme_presets": {
+      "kind": "system_theme_catalog",
+      "reason": "Theme presets are system configuration addressed by preset identity; active selection is global and a filtered unique constant key permits at most one active preset.",
+      "skip": [
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
     }
   },
   "ownedTableContracts": {
@@ -2605,6 +2649,144 @@
         [
           "flow_run_id"
         ]
+      ]
+    },
+    "privacy_masking_logs": {
+      "primaryKey": [
+        "id"
+      ],
+      "routingColumns": [
+        "workspace_id",
+        "subject_kind",
+        "subject_id"
+      ],
+      "requiredColumns": [
+        "matched_rules_json",
+        "hit_count",
+        "restored_count",
+        "created_at"
+      ],
+      "unconditionalIndexes": [
+        [
+          "workspace_id",
+          "created_at",
+          "id"
+        ],
+        [
+          "workspace_id",
+          "subject_kind",
+          "subject_id",
+          "created_at",
+          "id"
+        ]
+      ]
+    },
+    "privacy_masking_runtime_policies": {
+      "primaryKey": [
+        "installation_id",
+        "workspace_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "installation_id"
+          ],
+          "table": "extension_installations",
+          "references": [
+            "id"
+          ],
+          "onDelete": "cascade"
+        }
+      ],
+      "routingColumns": [
+        "workspace_id"
+      ],
+      "requiredColumns": [
+        "policy_json",
+        "policy_version",
+        "updated_at"
+      ],
+      "unconditionalIndexes": [
+        [
+          "workspace_id",
+          "updated_at"
+        ]
+      ]
+    },
+    "role_application_scopes": {
+      "primaryKey": [
+        "role_id",
+        "application_kind"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "role_id"
+          ],
+          "table": "roles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "cascade"
+        }
+      ],
+      "routingColumns": [
+        "application_kind"
+      ],
+      "requiredColumns": [
+        "mode"
+      ]
+    },
+    "role_application_scope_items": {
+      "primaryKey": [
+        "role_id",
+        "application_kind",
+        "application_id"
+      ],
+      "foreignKeys": [
+        {
+          "columns": [
+            "role_id",
+            "application_kind"
+          ],
+          "table": "role_application_scopes",
+          "references": [
+            "role_id",
+            "application_kind"
+          ],
+          "onDelete": "cascade"
+        },
+        {
+          "columns": [
+            "application_id"
+          ],
+          "table": "applications",
+          "references": [
+            "id"
+          ],
+          "onDelete": "cascade"
+        }
+      ],
+      "unconditionalIndexes": [
+        [
+          "application_id"
+        ]
+      ]
+    },
+    "system_theme_presets": {
+      "primaryKey": [
+        "id"
+      ],
+      "requiredColumns": [
+        "is_active"
+      ],
+      "partialUniqueIndexes": [
+        {
+          "columns": [
+            "(true)"
+          ],
+          "predicate": "is_active = TRUE"
+        }
       ]
     }
   }

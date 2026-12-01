@@ -34,3 +34,12 @@ Metadata systems may manage display configuration, actions, views, and relation 
 `runtime_internal_compaction_contents` 以 `(scope_id, application_id, session_key, content_id, content_kind)` 保存不可变 canonical body 所有权，`runtime_internal_compaction_heads` 以前三列保存可变 head。窄豁免只覆盖独立 id、普通 chronology 与各自不适用的更新时间/创建时间；不添加虚构业务列。owner contract 继续验证实际组合主键、非空 session 路由、application/canonical content 复合外键、body 反查索引与真实生命周期字段。checkpoint 引用合法可空；head 的 canonical content 引用保留默认 NO ACTION，不能误改为级联删除。规范来源为 `20261027120000_native_internal_compaction.sql` 与 `orchestration_runtime_repository/context_storage/internal_compaction_methods.rs`。
 
 容器运行态表沿 `flow_run_id` 直接或经 execution 复合外键归属原 run，不另造 workspace chronology。owner contract 锁定 checkpoint、execution、round、control failure 与 observation 的实际身份和生命周期；`uniqueIndexes` 要求完整、无条件唯一键（键列顺序不影响唯一性），`partialIndexes` 同时锁定查询前缀与 parser 保留的精确 SQL predicate。谓词字面量大小写不归一化；SQL 表达式格式调整时需同步核对契约，不把未完成投递索引降为普通或相反条件。
+
+### 脱敏、角色应用范围与系统主题
+
+| 表 | 生产读写语义与迁移依据 | 替代通用 scope chronology 的检查 |
+| --- | --- | --- |
+| `privacy_masking_logs` | `docs/architecture/privacy-masking.md`、`privacy_masking_repository.rs` 与 `20261127010000_privacy_masking_runtime.sql`：追加脱敏元数据，按 workspace 分页，可按 subject 过滤。 | `id` 主键、非空 workspace/subject、审计字段及两条无条件分页索引；不要求 `updated_at`。 |
+| `privacy_masking_runtime_policies` | 同上：按 installation + workspace 发布或替换快照，运行时按 workspace 和更新时间读取。 | 组合主键、installation 级联外键、非空 workspace、版本与策略字段、workspace 更新时间索引。 |
+| `role_application_scopes` / `role_application_scope_items` | `role_repository/application_scope.rs` 与 `20261201010000_role_application_scopes.sql` → `20261201020000_per_kind_role_application_scopes.sql`：按角色及应用类型 upsert；删除应用只删除明细，不删除空名单的模式头。 | 头表 `(role_id, application_kind)` 主键、mode 与角色级联外键；明细三列主键、指向头表的复合级联外键、应用级联外键与应用反查索引。不使用旧版单列头表身份。 |
+| `system_theme_presets` | `system_theme_repository.rs` 与 `20261130020000_system_theme_presets.sql`：按 id 编辑，系统范围查询并切换活动主题，允许无活动预设。 | 主键与 `is_active` 字段；`partialUniqueIndexes` 同时要求唯一、完整常量键 `(TRUE)` 和精确谓词 `is_active = TRUE`，普通索引或附加 id 的唯一索引不能证明至多一个活动项。 |
