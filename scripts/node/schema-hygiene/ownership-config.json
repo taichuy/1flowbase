@@ -2785,6 +2785,7 @@
           "columns": [
             "(true)"
           ],
+          "expressionKey": "(true)",
           "predicate": "is_active = TRUE"
         }
       ]

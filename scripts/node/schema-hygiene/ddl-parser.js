@@ -542,6 +542,7 @@ function parseCreateIndex(statement, context) {
     table: tableName,
     method: match[4] ? match[4].toLowerCase() : 'btree',
     columns,
+    ...(match[5].trim().startsWith('(') && { expressionKey: match[5].trim().toLowerCase() }),
     predicate: match[6] ? match[6].trim() : null,
     source: context.relativePath,
   };
