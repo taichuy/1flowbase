@@ -1,5 +1,6 @@
 import {
   fetchConsoleRoleApplicationScope,
+  fetchConsoleRoleApplicationScopeApplications,
   fetchConsoleRoleDataPolicy,
   listConsoleRoles,
   replaceConsoleRoleApplicationScope,
@@ -7,8 +8,10 @@ import {
   type ConsoleRole,
   type ConsoleRoleApplicationKind,
   type ConsoleRoleApplicationScope,
+  type ConsoleRoleApplicationScopeApplicationsPage,
+  type ConsoleRoleApplicationScopeApplicationsQuery,
   type ConsoleRoleApplicationScopeItem,
-  type ConsoleRoleApplicationScopeKind,
+  type ConsoleRoleApplicationScopeKindNode,
   type ConsoleRoleApplicationScopeLocale,
   type ConsoleRoleApplicationScopeMode,
   type ConsoleRoleApplicationScopeRule,
@@ -41,11 +44,16 @@ export type SettingsRoleFrontstageRoutes = ConsoleRoleFrontstageRoutes;
 export type SettingsRoleApplicationKind = ConsoleRoleApplicationKind;
 export type SettingsRoleApplicationScopeLocale =
   ConsoleRoleApplicationScopeLocale;
-export type SettingsRoleApplicationScopeKind = ConsoleRoleApplicationScopeKind;
+export type SettingsRoleApplicationScopeKindNode =
+  ConsoleRoleApplicationScopeKindNode;
 export type SettingsRoleApplicationScopeRule = ConsoleRoleApplicationScopeRule;
 export type SettingsRoleApplicationScopeMode = ConsoleRoleApplicationScopeMode;
 export type SettingsRoleApplicationScopeItem = ConsoleRoleApplicationScopeItem;
 export type SettingsRoleApplicationScope = ConsoleRoleApplicationScope;
+export type SettingsRoleApplicationScopeApplicationsQuery =
+  ConsoleRoleApplicationScopeApplicationsQuery;
+export type SettingsRoleApplicationScopeApplicationsPage =
+  ConsoleRoleApplicationScopeApplicationsPage;
 export type ReplaceSettingsRoleApplicationScopeInput =
   ReplaceConsoleRoleApplicationScopeInput;
 export type SettingsRoleDataPolicyScope = ConsoleRoleDataPolicyScope;
@@ -102,6 +110,23 @@ export const settingsRoleApplicationScopeQueryKey = (
     ? (['settings', 'roles', roleCode, 'application-scope', locale] as const)
     : (['settings', 'roles', roleCode, 'application-scope'] as const);
 
+export const settingsRoleApplicationScopeApplicationsQueryKey = (
+  roleCode: string,
+  query: SettingsRoleApplicationScopeApplicationsQuery
+) =>
+  [
+    'settings',
+    'roles',
+    roleCode,
+    'application-scope',
+    'applications',
+    query.kind,
+    query.q?.trim() ?? '',
+    Boolean(query.selected_only),
+    query.page ?? 1,
+    query.page_size ?? 10
+  ] as const;
+
 export function fetchSettingsRoles(): Promise<SettingsRole[]> {
   return listConsoleRoles();
 }
@@ -140,4 +165,11 @@ export function replaceSettingsRoleApplicationScope(
   locale?: SettingsRoleApplicationScopeLocale
 ): Promise<SettingsRoleApplicationScope> {
   return replaceConsoleRoleApplicationScope(roleCode, input, csrfToken, locale);
+}
+
+export function fetchSettingsRoleApplicationScopeApplications(
+  roleCode: string,
+  query: SettingsRoleApplicationScopeApplicationsQuery
+): Promise<SettingsRoleApplicationScopeApplicationsPage> {
+  return fetchConsoleRoleApplicationScopeApplications(roleCode, query);
 }

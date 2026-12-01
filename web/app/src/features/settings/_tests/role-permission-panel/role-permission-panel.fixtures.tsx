@@ -44,7 +44,19 @@ const rolesApi = vi.hoisted(() => ({
         ? ['settings', 'roles', roleCode, 'application-scope', locale]
         : ['settings', 'roles', roleCode, 'application-scope']
   ),
+  settingsRoleApplicationScopeApplicationsQueryKey: vi.fn(
+    (roleCode: string, query: { kind: string; page?: number }) => [
+      'settings',
+      'roles',
+      roleCode,
+      'application-scope',
+      'applications',
+      query.kind,
+      query.page ?? 1
+    ]
+  ),
   fetchSettingsRoleApplicationScope: vi.fn(),
+  fetchSettingsRoleApplicationScopeApplications: vi.fn(),
   replaceSettingsRoleApplicationScope: vi.fn()
 }));
 
@@ -157,12 +169,14 @@ beforeEach(async () => {
   rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue(defaultDataPolicy);
   rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
     role_code: 'member',
-    kinds: [
+    kind_tree: [
       {
+        key: 'agent_flow',
         kind: 'agent_flow',
         application_type: 'agent_flow',
         workflow_trigger_type: null,
-        label: 'Agent 应用'
+        label: 'Agent 应用',
+        children: []
       }
     ],
     rules: [
@@ -171,22 +185,30 @@ beforeEach(async () => {
         mode: 'unrestricted',
         application_ids: []
       }
-    ],
-    applications: []
+    ]
+  });
+  rolesApi.fetchSettingsRoleApplicationScopeApplications.mockResolvedValue({
+    role_code: 'member',
+    kind: 'agent_flow',
+    page: 1,
+    page_size: 10,
+    has_more: false,
+    items: []
   });
   rolesApi.replaceSettingsRoleApplicationScope.mockImplementation(
     async (role_code, input) => ({
       role_code,
-      kinds: [
+      kind_tree: [
         {
+          key: 'agent_flow',
           kind: 'agent_flow',
           application_type: 'agent_flow',
           workflow_trigger_type: null,
-          label: 'Agent 应用'
+          label: 'Agent 应用',
+          children: []
         }
       ],
-      rules: input.rules,
-      applications: []
+      rules: input.rules
     })
   );
   rolesApi.replaceSettingsRoleDataPolicy.mockImplementation(

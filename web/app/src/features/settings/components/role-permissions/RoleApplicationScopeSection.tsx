@@ -1,6 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type Key } from 'react';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient
+} from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -8,13 +13,15 @@ import {
   Button,
   Empty,
   Input,
-  Modal,
   Segmented,
+  Select,
   Table,
+  Tree,
   Typography
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { PlusOutlined, SaveOutlined } from '@ant-design/icons';
+import type { DataNode } from 'antd/es/tree';
+import { SaveOutlined } from '@ant-design/icons';
 
 import {
   FALLBACK_APP_LOCALE,
@@ -25,10 +32,13 @@ import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { useAuthStore } from '../../../../state/auth-store';
 import {
   fetchSettingsRoleApplicationScope,
+  fetchSettingsRoleApplicationScopeApplications,
   replaceSettingsRoleApplicationScope,
+  settingsRoleApplicationScopeApplicationsQueryKey,
   settingsRoleApplicationScopeQueryKey,
   type SettingsRoleApplicationKind,
   type SettingsRoleApplicationScopeItem,
+  type SettingsRoleApplicationScopeKindNode,
   type SettingsRoleApplicationScopeLocale,
   type SettingsRoleApplicationScopeMode,
   type SettingsRoleApplicationScopeRule
@@ -49,10 +59,27 @@ interface ScopeDraft {
   rulesByKind: Partial<Record<SettingsRoleApplicationKind, RuleState>>;
 }
 
+interface LeafEntry {
+  kind: SettingsRoleApplicationKind;
+  key: string;
+  label: string;
+  parentLabel: string | null;
+}
+
+interface TreeMetaNode extends DataNode {
+  key: string;
+  node: SettingsRoleApplicationScopeKindNode;
+  children?: TreeMetaNode[];
+}
+
+type ListFilterMode = 'all' | 'selected';
+
 const DEFAULT_RULE: RuleState = {
   mode: 'unrestricted',
   application_ids: []
 };
+
+const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
 
 function sameIdSet(left: string[], right: string[]): boolean {
   if (left.length !== right.length) return false;
@@ -73,6 +100,64 @@ function buildRuleMap(
   return map;
 }
 
+function collectLeafEntries(
+  nodes: SettingsRoleApplicationScopeKindNode[],
+  parentLabel: string | null = null
+): LeafEntry[] {
+  const result: LeafEntry[] = [];
+  for (const node of nodes) {
+    if (node.kind) {
+      result.push({
+        kind: node.kind,
+        key: node.key,
+        label: node.label,
+        parentLabel
+      });
+    }
+    if (node.children.length > 0) {
+      result.push(...collectLeafEntries(node.children, node.label));
+    }
+  }
+  return result;
+}
+
+function collectGroupKeys(
+  nodes: SettingsRoleApplicationScopeKindNode[]
+): string[] {
+  const keys: string[] = [];
+  for (const node of nodes) {
+    if (node.children.length > 0) {
+      keys.push(node.key);
+      keys.push(...collectGroupKeys(node.children));
+    }
+  }
+  return keys;
+}
+
+function collectDescendantKinds(
+  node: SettingsRoleApplicationScopeKindNode
+): SettingsRoleApplicationKind[] {
+  const kinds: SettingsRoleApplicationKind[] = [];
+  if (node.kind) {
+    kinds.push(node.kind);
+  }
+  for (const child of node.children) {
+    kinds.push(...collectDescendantKinds(child));
+  }
+  return kinds;
+}
+
+function toTreeData(
+  nodes: SettingsRoleApplicationScopeKindNode[]
+): TreeMetaNode[] {
+  return nodes.map((node) => ({
+    key: node.key,
+    node,
+    selectable: Boolean(node.kind),
+    children: node.children.length > 0 ? toTreeData(node.children) : undefined
+  }));
+}
+
 function formatKindStatus(rule: RuleState): string {
   if (rule.mode === 'unrestricted') {
     return i18nText('settings', 'application_allowlist.mode_unrestricted');
@@ -85,6 +170,17 @@ function formatKindStatus(rule: RuleState): string {
   return i18nText('settings', 'application_allowlist.kind_status_allowlist', {
     count: rule.application_ids.length
   });
+}
+
+function formatUpdatedAt(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const dd = String(date.getDate()).padStart(2, '0');
+  const hh = String(date.getHours()).padStart(2, '0');
+  const min = String(date.getMinutes()).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd} ${hh}:${min}`;
 }
 
 function renderApplicationEndpoint(item: SettingsRoleApplicationScopeItem) {
@@ -153,9 +249,12 @@ export function RoleApplicationScopeSection({
   const [draft, setDraft] = useState<ScopeDraft | null>(null);
   const [selectedKind, setSelectedKind] =
     useState<SettingsRoleApplicationKind | null>(null);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [modalSearch, setModalSearch] = useState('');
-  const [modalSelectedIds, setModalSelectedIds] = useState<string[]>([]);
+  const [collapsedGroupKeys, setCollapsedGroupKeys] = useState<string[]>([]);
+  const [searchInput, setSearchInput] = useState('');
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [filterMode, setFilterMode] = useState<ListFilterMode>('all');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   const scopeQuery = useQuery({
     queryKey: settingsRoleApplicationScopeQueryKey(roleCode, locale),
@@ -163,16 +262,29 @@ export function RoleApplicationScopeSection({
   });
 
   const serverScope = scopeQuery.data;
-  const kinds = useMemo(() => serverScope?.kinds ?? [], [serverScope?.kinds]);
-  const activeKindEntry = useMemo(() => {
-    if (kinds.length === 0) return null;
+  const kindTree = useMemo(
+    () => serverScope?.kind_tree ?? [],
+    [serverScope?.kind_tree]
+  );
+
+  const leafEntries = useMemo(() => collectLeafEntries(kindTree), [kindTree]);
+  const allGroupKeys = useMemo(() => collectGroupKeys(kindTree), [kindTree]);
+  const treeData = useMemo(() => toTreeData(kindTree), [kindTree]);
+
+  const expandedKeys = useMemo(
+    () => allGroupKeys.filter((key) => !collapsedGroupKeys.includes(key)),
+    [allGroupKeys, collapsedGroupKeys]
+  );
+
+  const activeLeaf = useMemo(() => {
+    if (leafEntries.length === 0) return null;
     if (selectedKind) {
-      const matched = kinds.find((entry) => entry.kind === selectedKind);
+      const matched = leafEntries.find((entry) => entry.kind === selectedKind);
       if (matched) return matched;
     }
-    return kinds[0];
-  }, [kinds, selectedKind]);
-  const activeKind = activeKindEntry?.kind ?? null;
+    return leafEntries[0];
+  }, [leafEntries, selectedKind]);
+  const activeKind = activeLeaf?.kind ?? null;
 
   const serverRulesByKind = useMemo(
     () => buildRuleMap(serverScope?.rules ?? []),
@@ -187,75 +299,51 @@ export function RoleApplicationScopeSection({
 
   const isDirty = useMemo(() => {
     if (!serverScope || !activeDraft) return false;
-    return kinds.some(({ kind }) => {
+    return leafEntries.some(({ kind }) => {
       const serverRule = serverRulesByKind[kind] ?? DEFAULT_RULE;
       const draftRule = activeDraft.rulesByKind[kind] ?? DEFAULT_RULE;
       if (draftRule.mode !== serverRule.mode) return true;
       if (draftRule.mode === 'unrestricted') return false;
       return !sameIdSet(draftRule.application_ids, serverRule.application_ids);
     });
-  }, [activeDraft, kinds, serverRulesByKind, serverScope]);
-
-  const appsByKind = useMemo(() => {
-    const grouped = new Map<
-      SettingsRoleApplicationKind,
-      SettingsRoleApplicationScopeItem[]
-    >();
-    for (const item of serverScope?.applications ?? []) {
-      const list = grouped.get(item.kind);
-      if (list) {
-        list.push(item);
-      } else {
-        grouped.set(item.kind, [item]);
-      }
-    }
-    return grouped;
-  }, [serverScope?.applications]);
+  }, [activeDraft, leafEntries, serverRulesByKind, serverScope]);
 
   const activeKindRule = activeKind ? getRuleForKind(activeKind) : DEFAULT_RULE;
-  const activeKindApplications = useMemo(
-    () => (activeKind ? (appsByKind.get(activeKind) ?? []) : []),
-    [activeKind, appsByKind]
-  );
+  const isRestrictedMode = activeKindRule.mode !== 'unrestricted';
 
-  const activeSelectedIdSet = useMemo(
-    () => new Set(activeKindRule.application_ids),
-    [activeKindRule.application_ids]
-  );
-
-  const selectedApplications = useMemo(() => {
-    const byId = new Map(
-      activeKindApplications.map((item) => [item.id, item] as const)
-    );
-    return activeKindRule.application_ids
-      .map((id) => byId.get(id))
-      .filter((item): item is SettingsRoleApplicationScopeItem =>
-        Boolean(item)
-      );
-  }, [activeKindApplications, activeKindRule.application_ids]);
-
-  const availableApplicationsForKind = useMemo(
+  const applicationsQueryParams = useMemo(
     () =>
-      activeKindApplications.filter(
-        (item) => !activeSelectedIdSet.has(item.id)
-      ),
-    [activeKindApplications, activeSelectedIdSet]
+      activeKind
+        ? {
+            kind: activeKind,
+            q: appliedQuery.trim() || undefined,
+            selected_only: filterMode === 'selected',
+            page,
+            page_size: pageSize
+          }
+        : null,
+    [activeKind, appliedQuery, filterMode, page, pageSize]
   );
 
-  const filteredModalApplications = useMemo(() => {
-    const keyword = modalSearch.trim().toLowerCase();
-    if (!keyword) return availableApplicationsForKind;
-    return availableApplicationsForKind.filter((item) => {
-      const slug = item.extension_slug
-        ? `${item.extension_method ?? ''} /api/ex/${item.extension_slug}`.toLowerCase()
-        : '';
-      return (
-        item.name.toLowerCase().includes(keyword) ||
-        item.description.toLowerCase().includes(keyword) ||
-        slug.includes(keyword)
+  const applicationsQuery = useQuery({
+    queryKey: applicationsQueryParams
+      ? settingsRoleApplicationScopeApplicationsQueryKey(
+          roleCode,
+          applicationsQueryParams
+        )
+      : ['settings', 'roles', roleCode, 'application-scope', 'applications', 'idle'],
+    queryFn: () => {
+      if (!applicationsQueryParams) {
+        throw new Error('missing active kind');
+      }
+      return fetchSettingsRoleApplicationScopeApplications(
+        roleCode,
+        applicationsQueryParams
       );
-    });
-  }, [availableApplicationsForKind, modalSearch]);
+    },
+    enabled: Boolean(serverScope && applicationsQueryParams && isRestrictedMode),
+    placeholderData: keepPreviousData
+  });
 
   const updateKindRule = (
     kind: SettingsRoleApplicationKind,
@@ -278,15 +366,17 @@ export function RoleApplicationScopeSection({
   const replaceScopeMutation = useMutation({
     mutationFn: async () => {
       if (!csrfToken) throw new Error('missing csrf token');
-      const rules: SettingsRoleApplicationScopeRule[] = kinds.map(({ kind }) => {
-        const rule = getRuleForKind(kind);
-        return {
-          kind,
-          mode: rule.mode,
-          application_ids:
-            rule.mode === 'unrestricted' ? [] : [...rule.application_ids]
-        };
-      });
+      const rules: SettingsRoleApplicationScopeRule[] = leafEntries.map(
+        ({ kind }) => {
+          const rule = getRuleForKind(kind);
+          return {
+            kind,
+            mode: rule.mode,
+            application_ids:
+              rule.mode === 'unrestricted' ? [] : [...rule.application_ids]
+          };
+        }
+      );
       return replaceSettingsRoleApplicationScope(
         roleCode,
         { rules },
@@ -300,6 +390,15 @@ export function RoleApplicationScopeSection({
         saved
       );
       setDraft(null);
+      await queryClient.invalidateQueries({
+        queryKey: [
+          'settings',
+          'roles',
+          roleCode,
+          'application-scope',
+          'applications'
+        ]
+      });
       message.success(i18nText('settings', 'application_allowlist.saved'));
     },
     onError: () => {
@@ -326,48 +425,71 @@ export function RoleApplicationScopeSection({
     );
   }
 
+  const handleSelectLeaf = (kind: SettingsRoleApplicationKind) => {
+    if (kind === activeKind) return;
+    setSelectedKind(kind);
+    setPage(1);
+    setSearchInput('');
+    setAppliedQuery('');
+    setFilterMode('all');
+  };
+
+  const handleToggleGroup = (groupKey: string) => {
+    setCollapsedGroupKeys((prev) =>
+      prev.includes(groupKey)
+        ? prev.filter((item) => item !== groupKey)
+        : [...prev, groupKey]
+    );
+  };
+
+  const handleTreeExpand = (nextExpandedKeys: Key[]) => {
+    const expandedSet = new Set(nextExpandedKeys.map(String));
+    setCollapsedGroupKeys(
+      allGroupKeys.filter((groupKey) => !expandedSet.has(groupKey))
+    );
+  };
+
   const handleModeChange = (nextMode: SettingsRoleApplicationScopeMode) => {
     if (!canEdit || !activeKind) return;
     updateKindRule(activeKind, (current) => ({
       mode: nextMode,
       application_ids: current.application_ids
     }));
+    setPage(1);
   };
 
-  const handleRemoveApplication = (applicationId: string) => {
-    if (!canEdit || !activeKind) return;
-    updateKindRule(activeKind, (current) => ({
-      ...current,
-      application_ids: current.application_ids.filter(
-        (id) => id !== applicationId
-      )
-    }));
-  };
-
-  const handleOpenAddModal = () => {
-    if (!canEdit || !activeKind) return;
-    setModalSearch('');
-    setModalSelectedIds([]);
-    setIsAddModalOpen(true);
-  };
-
-  const handleConfirmAddApplications = () => {
-    if (!canEdit || !activeKind || modalSelectedIds.length === 0) return;
+  const handleToggleApplications = (ids: string[], selected: boolean) => {
+    if (!canEdit || !activeKind || ids.length === 0) return;
     updateKindRule(activeKind, (current) => {
-      const merged = [...current.application_ids];
-      for (const id of modalSelectedIds) {
-        if (!merged.includes(id)) {
-          merged.push(id);
+      const nextSet = new Set(current.application_ids);
+      for (const id of ids) {
+        if (selected) {
+          nextSet.add(id);
+        } else {
+          nextSet.delete(id);
         }
       }
       return {
         ...current,
-        application_ids: merged
+        application_ids: Array.from(nextSet)
       };
     });
-    setIsAddModalOpen(false);
-    setModalSelectedIds([]);
-    setModalSearch('');
+  };
+
+  const handleSearchSubmit = (value: string) => {
+    setSearchInput(value);
+    setAppliedQuery(value.trim());
+    setPage(1);
+  };
+
+  const handleFilterModeChange = (nextMode: ListFilterMode) => {
+    setFilterMode(nextMode);
+    setPage(1);
+  };
+
+  const handlePageSizeChange = (nextSize: number) => {
+    setPageSize(nextSize);
+    setPage(1);
   };
 
   const tableColumns: ColumnsType<SettingsRoleApplicationScopeItem> = [
@@ -392,52 +514,22 @@ export function RoleApplicationScopeSection({
     {
       title: i18nText('settings', 'application_allowlist.column_endpoint'),
       key: 'endpoint',
-      width: 260,
-      render: (_value, record) => renderApplicationEndpoint(record)
-    },
-    {
-      title: i18nText('settings', 'application_allowlist.column_action'),
-      key: 'action',
-      width: 96,
-      align: 'right',
-      render: (_value, record) => (
-        <Button
-          type="link"
-          danger
-          size="small"
-          disabled={!canEdit}
-          onClick={() => handleRemoveApplication(record.id)}
-        >
-          {i18nText('settings', 'auto.extension_upload_remove')}
-        </Button>
-      )
-    }
-  ];
-
-  const modalColumns: ColumnsType<SettingsRoleApplicationScopeItem> = [
-    {
-      title: i18nText('settings', 'auto.request_log_application'),
-      dataIndex: 'name',
-      key: 'name',
-      render: (_value, record) => (
-        <div className="role-application-scope__app-cell">
-          <Typography.Text strong>{record.name}</Typography.Text>
-          {record.description ? (
-            <Typography.Text
-              type="secondary"
-              className="role-application-scope__desc"
-            >
-              {record.description}
-            </Typography.Text>
-          ) : null}
-        </div>
-      )
-    },
-    {
-      title: i18nText('settings', 'application_allowlist.column_endpoint'),
-      key: 'endpoint',
       width: 240,
       render: (_value, record) => renderApplicationEndpoint(record)
+    },
+    {
+      title: i18nText('settings', 'application_allowlist.column_updated_at'),
+      dataIndex: 'updated_at',
+      key: 'updated_at',
+      width: 152,
+      render: (value: string) => (
+        <Typography.Text
+          type="secondary"
+          className="role-application-scope__time"
+        >
+          {formatUpdatedAt(value)}
+        </Typography.Text>
+      )
     }
   ];
 
@@ -445,6 +537,14 @@ export function RoleApplicationScopeSection({
     activeKindRule.mode === 'own_plus_allowlist'
       ? 'application_allowlist.own_plus_allowlist_hint'
       : 'application_allowlist.allowlist_hint';
+
+  const pageItems = applicationsQuery.data?.items ?? [];
+  const hasMore = applicationsQuery.data?.has_more ?? false;
+  const emptyTableDescription = appliedQuery.trim()
+    ? i18nText('settings', 'application_allowlist.empty_search')
+    : filterMode === 'selected'
+      ? i18nText('settings', 'application_allowlist.empty_selected_only')
+      : i18nText('settings', 'application_allowlist.empty_applications');
 
   return (
     <div className="role-application-scope">
@@ -476,62 +576,88 @@ export function RoleApplicationScopeSection({
       <div className="role-application-scope__body">
         <div
           className="role-application-scope__kinds"
-          role="tablist"
           aria-label={i18nText(
             'settings',
             'application_allowlist.kinds_aria_label'
           )}
         >
-          {kinds.map((entry) => {
-            const rule = getRuleForKind(entry.kind);
-            const isSelected = entry.kind === activeKind;
-            const isRestricted = rule.mode !== 'unrestricted';
-            return (
-              <button
-                key={entry.kind}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                className={[
-                  'role-application-scope__kind-item',
-                  isSelected
-                    ? 'role-application-scope__kind-item--active'
-                    : ''
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                onClick={() => setSelectedKind(entry.kind)}
-              >
-                <span className="role-application-scope__kind-label">
-                  {entry.label}
-                </span>
-                <span
-                  className={[
-                    'role-application-scope__kind-status',
-                    isRestricted
-                      ? 'role-application-scope__kind-status--restricted'
-                      : ''
-                  ]
-                    .filter(Boolean)
-                    .join(' ')}
-                >
-                  {formatKindStatus(rule)}
-                </span>
-              </button>
-            );
-          })}
+          <Tree<TreeMetaNode>
+            blockNode
+            showIcon={false}
+            treeData={treeData}
+            expandedKeys={expandedKeys}
+            selectedKeys={activeLeaf ? [activeLeaf.key] : []}
+            onExpand={handleTreeExpand}
+            onSelect={(_keys, info) => {
+              const target = info.node.node;
+              if (target.kind) {
+                handleSelectLeaf(target.kind);
+              } else {
+                handleToggleGroup(target.key);
+              }
+            }}
+            titleRender={(treeNode) => {
+              const { node } = treeNode;
+              if (!node.kind) {
+                const restrictedCount = collectDescendantKinds(node).filter(
+                  (childKind) => getRuleForKind(childKind).mode !== 'unrestricted'
+                ).length;
+                return (
+                  <div
+                    className="role-application-scope__tree-row role-application-scope__tree-row--group"
+                    onClick={() => handleToggleGroup(node.key)}
+                  >
+                    <span className="role-application-scope__kind-label">
+                      {node.label}
+                    </span>
+                    {restrictedCount > 0 ? (
+                      <span className="role-application-scope__kind-status role-application-scope__kind-status--restricted">
+                        {i18nText(
+                          'settings',
+                          'application_allowlist.group_restricted_summary',
+                          { count: restrictedCount }
+                        )}
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              }
+
+              const rule = getRuleForKind(node.kind);
+              const isRestricted = rule.mode !== 'unrestricted';
+              return (
+                <div className="role-application-scope__tree-row">
+                  <span className="role-application-scope__kind-label">
+                    {node.label}
+                  </span>
+                  <span
+                    className={[
+                      'role-application-scope__kind-status',
+                      isRestricted
+                        ? 'role-application-scope__kind-status--restricted'
+                        : ''
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  >
+                    {formatKindStatus(rule)}
+                  </span>
+                </div>
+              );
+            }}
+          />
         </div>
 
-        {activeKindEntry ? (
-          <div className="role-application-scope__detail" role="tabpanel">
+        {activeLeaf ? (
+          <div className="role-application-scope__detail">
             <div className="role-application-scope__detail-header">
               <div className="role-application-scope__detail-title">
-                <Typography.Text strong>{activeKindEntry.label}</Typography.Text>
-                <Typography.Text type="secondary">
-                  {i18nText('settings', 'application_allowlist.kind_total_count', {
-                    count: activeKindApplications.length
-                  })}
-                </Typography.Text>
+                {activeLeaf.parentLabel ? (
+                  <Typography.Text type="secondary">
+                    {`${activeLeaf.parentLabel} /`}
+                  </Typography.Text>
+                ) : null}
+                <Typography.Text strong>{activeLeaf.label}</Typography.Text>
               </div>
               <Segmented<SettingsRoleApplicationScopeMode>
                 aria-label={i18nText(
@@ -567,7 +693,7 @@ export function RoleApplicationScopeSection({
               />
             </div>
 
-            {activeKindRule.mode === 'unrestricted' ? (
+            {!isRestrictedMode ? (
               <Typography.Paragraph
                 type="secondary"
                 className="role-application-scope__hint"
@@ -576,116 +702,162 @@ export function RoleApplicationScopeSection({
               </Typography.Paragraph>
             ) : (
               <>
+                <Typography.Paragraph
+                  type="secondary"
+                  className="role-application-scope__hint"
+                >
+                  {i18nText('settings', modeHintKey)}
+                </Typography.Paragraph>
+
                 <div className="role-application-scope__toolbar">
-                  <Typography.Paragraph
-                    type="secondary"
-                    className="role-application-scope__hint"
-                  >
-                    {i18nText('settings', modeHintKey)}
-                  </Typography.Paragraph>
-                  <Button
-                    icon={<PlusOutlined />}
-                    disabled={!canEdit}
-                    onClick={handleOpenAddModal}
-                  >
-                    {i18nText(
+                  <Input.Search
+                    allowClear
+                    className="role-application-scope__search"
+                    value={searchInput}
+                    onChange={(event) => {
+                      const nextValue = event.target.value;
+                      setSearchInput(nextValue);
+                      if (nextValue === '' && appliedQuery !== '') {
+                        setAppliedQuery('');
+                        setPage(1);
+                      }
+                    }}
+                    onSearch={handleSearchSubmit}
+                    placeholder={i18nText(
                       'settings',
-                      'application_allowlist.add_applications'
+                      'application_allowlist.search_placeholder'
                     )}
-                  </Button>
+                  />
+                  <div className="role-application-scope__toolbar-right">
+                    <Typography.Text
+                      type="secondary"
+                      className="role-application-scope__selected-count"
+                    >
+                      {i18nText(
+                        'settings',
+                        'application_allowlist.selected_count',
+                        { count: activeKindRule.application_ids.length }
+                      )}
+                    </Typography.Text>
+                    <Segmented<ListFilterMode>
+                      size="small"
+                      aria-label={i18nText(
+                        'settings',
+                        'application_allowlist.filter_aria_label'
+                      )}
+                      value={filterMode}
+                      onChange={handleFilterModeChange}
+                      options={[
+                        {
+                          label: i18nText('settings', 'auto.api_key_status_all'),
+                          value: 'all'
+                        },
+                        {
+                          label: i18nText(
+                            'settings',
+                            'application_allowlist.filter_selected_only'
+                          ),
+                          value: 'selected'
+                        }
+                      ]}
+                    />
+                  </div>
                 </div>
 
-                <Table<SettingsRoleApplicationScopeItem>
-                  rowKey="id"
-                  size="middle"
-                  pagination={false}
-                  columns={tableColumns}
-                  dataSource={selectedApplications}
-                  locale={{
-                    emptyText: (
-                      <Empty
-                        image={Empty.PRESENTED_IMAGE_SIMPLE}
-                        description={i18nText(
+                {applicationsQuery.isError ? (
+                  <Alert
+                    type="error"
+                    showIcon
+                    title={i18nText(
+                      'settings',
+                      'application_allowlist.load_applications_failed'
+                    )}
+                    action={
+                      <Button
+                        size="small"
+                        onClick={() => void applicationsQuery.refetch()}
+                      >
+                        {i18nText('settings', 'system_settings.retry')}
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <>
+                    <Table<SettingsRoleApplicationScopeItem>
+                      rowKey="id"
+                      size="middle"
+                      pagination={false}
+                      loading={applicationsQuery.isFetching}
+                      columns={tableColumns}
+                      dataSource={pageItems}
+                      rowSelection={{
+                        type: 'checkbox',
+                        preserveSelectedRowKeys: true,
+                        selectedRowKeys: activeKindRule.application_ids,
+                        getCheckboxProps: () => ({ disabled: !canEdit }),
+                        onSelect: (record, selected) =>
+                          handleToggleApplications([record.id], selected),
+                        onSelectAll: (selected, _selectedRows, changeRows) =>
+                          handleToggleApplications(
+                            changeRows.map((row) => row.id),
+                            selected
+                          )
+                      }}
+                      locale={{
+                        emptyText: (
+                          <Empty
+                            image={Empty.PRESENTED_IMAGE_SIMPLE}
+                            description={emptyTableDescription}
+                          />
+                        )
+                      }}
+                    />
+
+                    <div className="role-application-scope__pager">
+                      <Typography.Text type="secondary">
+                        {i18nText(
                           'settings',
-                          'application_allowlist.empty_selected'
+                          'application_allowlist.page_indicator',
+                          { page }
                         )}
-                      />
-                    )
-                  }}
-                />
+                      </Typography.Text>
+                      <div className="role-application-scope__pager-controls">
+                        <Select<number>
+                          size="small"
+                          value={pageSize}
+                          onChange={handlePageSizeChange}
+                          options={PAGE_SIZE_OPTIONS.map((size) => ({
+                            value: size,
+                            label: i18nText(
+                              'settings',
+                              'application_allowlist.page_size_option',
+                              { size }
+                            )
+                          }))}
+                        />
+                        <Button
+                          size="small"
+                          disabled={page <= 1 || applicationsQuery.isFetching}
+                          onClick={() => setPage((prev) => Math.max(1, prev - 1))}
+                        >
+                          {i18nText('settings', 'auto.previous_page')}
+                        </Button>
+                        <Button
+                          size="small"
+                          disabled={!hasMore || applicationsQuery.isFetching}
+                          onClick={() => setPage((prev) => prev + 1)}
+                        >
+                          {i18nText('settings', 'auto.next_page')}
+                        </Button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </>
             )}
           </div>
         ) : null}
       </div>
-
-      <Modal
-        open={isAddModalOpen}
-        width={680}
-        destroyOnHidden
-        title={i18nText('settings', 'application_allowlist.modal_title', {
-          kind: activeKindEntry?.label ?? ''
-        })}
-        okText={i18nText('settings', 'application_allowlist.modal_confirm', {
-          count: modalSelectedIds.length
-        })}
-        cancelText={i18nText('settings', 'auto.cancel')}
-        okButtonProps={{ disabled: modalSelectedIds.length === 0 }}
-        onOk={handleConfirmAddApplications}
-        onCancel={() => {
-          setIsAddModalOpen(false);
-          setModalSelectedIds([]);
-          setModalSearch('');
-        }}
-      >
-        <div className="role-application-scope__modal-body">
-          <Input.Search
-            allowClear
-            value={modalSearch}
-            onChange={(event) => setModalSearch(event.target.value)}
-            placeholder={i18nText(
-              'settings',
-              'application_allowlist.modal_search_placeholder'
-            )}
-          />
-          <Table<SettingsRoleApplicationScopeItem>
-            rowKey="id"
-            size="small"
-            pagination={false}
-            scroll={{ y: 320 }}
-            columns={modalColumns}
-            dataSource={filteredModalApplications}
-            rowSelection={{
-              type: 'checkbox',
-              selectedRowKeys: modalSelectedIds,
-              onChange: (keys) =>
-                setModalSelectedIds(keys.map((key) => String(key)))
-            }}
-            onRow={(record) => ({
-              onClick: () => {
-                setModalSelectedIds((prev) =>
-                  prev.includes(record.id)
-                    ? prev.filter((id) => id !== record.id)
-                    : [...prev, record.id]
-                );
-              }
-            })}
-            locale={{
-              emptyText: (
-                <Empty
-                  image={Empty.PRESENTED_IMAGE_SIMPLE}
-                  description={i18nText(
-                    'settings',
-                    modalSearch.trim()
-                      ? 'application_allowlist.modal_empty_search'
-                      : 'application_allowlist.modal_empty_available'
-                  )}
-                />
-              )
-            }}
-          />
-        </div>
-      </Modal>
     </div>
   );
 }

@@ -223,11 +223,13 @@ export type ConsoleRoleWorkflowTriggerType =
   | 'schedule'
   | 'event';
 
-export interface ConsoleRoleApplicationScopeKind {
-  kind: ConsoleRoleApplicationKind;
+export interface ConsoleRoleApplicationScopeKindNode {
+  key: string;
+  kind: ConsoleRoleApplicationKind | null;
   application_type: ConsoleRoleApplicationType;
   workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
   label: string;
+  children: ConsoleRoleApplicationScopeKindNode[];
 }
 
 export interface ConsoleRoleApplicationScopeRule {
@@ -246,13 +248,31 @@ export interface ConsoleRoleApplicationScopeItem {
   description: string;
   application_type: ConsoleRoleApplicationType;
   workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
+  updated_at: string;
+  selected: boolean;
 }
 
 export interface ConsoleRoleApplicationScope {
   role_code: string;
-  kinds: ConsoleRoleApplicationScopeKind[];
+  kind_tree: ConsoleRoleApplicationScopeKindNode[];
   rules: ConsoleRoleApplicationScopeRule[];
-  applications: ConsoleRoleApplicationScopeItem[];
+}
+
+export interface ConsoleRoleApplicationScopeApplicationsQuery {
+  kind: ConsoleRoleApplicationKind;
+  q?: string;
+  selected_only?: boolean;
+  page?: number;
+  page_size?: number;
+}
+
+export interface ConsoleRoleApplicationScopeApplicationsPage {
+  role_code: string;
+  kind: ConsoleRoleApplicationKind;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+  items: ConsoleRoleApplicationScopeItem[];
 }
 
 export interface ReplaceConsoleRoleApplicationScopeInput {
@@ -494,6 +514,31 @@ export function replaceConsoleRoleApplicationScope(
     method: 'PUT',
     body: input,
     csrfToken,
+    baseUrl
+  });
+}
+
+export function fetchConsoleRoleApplicationScopeApplications(
+  roleCode: string,
+  query: ConsoleRoleApplicationScopeApplicationsQuery,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScopeApplicationsPage> {
+  const params = new URLSearchParams();
+  params.set('kind', query.kind);
+  if (query.q && query.q.trim().length > 0) {
+    params.set('q', query.q.trim());
+  }
+  if (query.selected_only) {
+    params.set('selected_only', 'true');
+  }
+  if (query.page !== undefined) {
+    params.set('page', String(query.page));
+  }
+  if (query.page_size !== undefined) {
+    params.set('page_size', String(query.page_size));
+  }
+  return apiFetch<ConsoleRoleApplicationScopeApplicationsPage>({
+    path: `/api/console/settings/roles/${roleCode}/application-scope/applications?${params.toString()}`,
     baseUrl
   });
 }

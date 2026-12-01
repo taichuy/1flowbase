@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App as AntdApp } from 'antd';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { useAuthStore } from '../../../../../state/auth-store';
 import type {
   SettingsRoleApplicationScope,
+  SettingsRoleApplicationScopeApplicationsQuery,
   SettingsRoleApplicationScopeItem,
-  SettingsRoleApplicationScopeKind
+  SettingsRoleApplicationScopeKindNode
 } from '../../../api/identity-access/roles';
 import { RoleApplicationScopeSection } from '../RoleApplicationScopeSection';
 
@@ -16,34 +17,82 @@ const rolesApi = vi.hoisted(() => ({
     locale
       ? (['settings', 'roles', roleCode, 'application-scope', locale] as const)
       : (['settings', 'roles', roleCode, 'application-scope'] as const),
+  settingsRoleApplicationScopeApplicationsQueryKey: (
+    roleCode: string,
+    query: SettingsRoleApplicationScopeApplicationsQuery
+  ) =>
+    [
+      'settings',
+      'roles',
+      roleCode,
+      'application-scope',
+      'applications',
+      query.kind,
+      query.q?.trim() ?? '',
+      Boolean(query.selected_only),
+      query.page ?? 1,
+      query.page_size ?? 10
+    ] as const,
   fetchSettingsRoleApplicationScope: vi.fn(),
+  fetchSettingsRoleApplicationScopeApplications: vi.fn(),
   replaceSettingsRoleApplicationScope: vi.fn()
 }));
 
 vi.mock('../../../api/identity-access/roles', () => rolesApi);
 
-const REGISTERED_KINDS: SettingsRoleApplicationScopeKind[] = [
+const KIND_TREE: SettingsRoleApplicationScopeKindNode[] = [
   {
+    key: 'agent_flow',
     kind: 'agent_flow',
     application_type: 'agent_flow',
     workflow_trigger_type: null,
-    label: 'Agent 应用'
+    label: 'Agent 应用',
+    children: []
   },
   {
-    kind: 'workflow_extension',
-    application_type: 'workflow',
-    workflow_trigger_type: 'extension',
-    label: '工作流 · 扩展接口'
+    key: 'agent_logs',
+    kind: 'agent_logs',
+    application_type: 'agent_logs',
+    workflow_trigger_type: null,
+    label: 'Agent 日志',
+    children: []
   },
   {
-    kind: 'workflow_schedule',
+    key: 'workflow',
+    kind: null,
     application_type: 'workflow',
-    workflow_trigger_type: 'schedule',
-    label: '工作流 · 定时任务'
+    workflow_trigger_type: null,
+    label: '工作流',
+    children: [
+      {
+        key: 'workflow_extension',
+        kind: 'workflow_extension',
+        application_type: 'workflow',
+        workflow_trigger_type: 'extension',
+        label: 'API 扩展',
+        children: []
+      },
+      {
+        key: 'workflow_event',
+        kind: 'workflow_event',
+        application_type: 'workflow',
+        workflow_trigger_type: 'event',
+        label: '事件',
+        children: []
+      },
+      {
+        key: 'workflow_schedule',
+        kind: 'workflow_schedule',
+        application_type: 'workflow',
+        workflow_trigger_type: 'schedule',
+        label: '定时任务',
+        children: []
+      }
+    ]
   }
 ];
 
-const WORKSPACE_APPS: SettingsRoleApplicationScopeItem[] = [
+const AGENT_FLOW_PAGE_1: SettingsRoleApplicationScopeItem[] = [
   {
     id: 'app-claude',
     kind: 'agent_flow',
@@ -53,8 +102,13 @@ const WORKSPACE_APPS: SettingsRoleApplicationScopeItem[] = [
     name: 'claude',
     description: 'Claude gateway app',
     application_type: 'agent_flow',
-    workflow_trigger_type: null
-  },
+    workflow_trigger_type: null,
+    updated_at: '2026-12-01T10:30:00Z',
+    selected: false
+  }
+];
+
+const AGENT_FLOW_PAGE_2: SettingsRoleApplicationScopeItem[] = [
   {
     id: 'app-codex',
     kind: 'agent_flow',
@@ -64,8 +118,13 @@ const WORKSPACE_APPS: SettingsRoleApplicationScopeItem[] = [
     name: 'codex',
     description: 'Codex gateway app',
     application_type: 'agent_flow',
-    workflow_trigger_type: null
-  },
+    workflow_trigger_type: null,
+    updated_at: '2026-11-30T08:15:00Z',
+    selected: false
+  }
+];
+
+const EXTENSION_PAGE_1: SettingsRoleApplicationScopeItem[] = [
   {
     id: 'app-ext-invoice',
     kind: 'workflow_extension',
@@ -75,18 +134,9 @@ const WORKSPACE_APPS: SettingsRoleApplicationScopeItem[] = [
     name: '发票同步 API',
     description: 'Exposed workflow endpoint',
     application_type: 'workflow',
-    workflow_trigger_type: 'extension'
-  },
-  {
-    id: 'app-schedule-daily',
-    kind: 'workflow_schedule',
-    api_enabled: false,
-    extension_method: null,
-    extension_slug: null,
-    name: '每日汇总任务',
-    description: 'Daily summary cron',
-    application_type: 'workflow',
-    workflow_trigger_type: 'schedule'
+    workflow_trigger_type: 'extension',
+    updated_at: '2026-12-01T12:00:00Z',
+    selected: false
   }
 ];
 
@@ -95,13 +145,14 @@ function makeScope(
 ): SettingsRoleApplicationScope {
   return {
     role_code: 'gateway_user',
-    kinds: REGISTERED_KINDS,
+    kind_tree: KIND_TREE,
     rules: [
       { kind: 'agent_flow', mode: 'unrestricted', application_ids: [] },
+      { kind: 'agent_logs', mode: 'unrestricted', application_ids: [] },
       { kind: 'workflow_extension', mode: 'unrestricted', application_ids: [] },
+      { kind: 'workflow_event', mode: 'unrestricted', application_ids: [] },
       { kind: 'workflow_schedule', mode: 'unrestricted', application_ids: [] }
     ],
-    applications: WORKSPACE_APPS,
     ...overrides
   };
 }
@@ -130,6 +181,48 @@ describe('RoleApplicationScopeSection', () => {
     vi.clearAllMocks();
     useAuthStore.setState({ csrfToken: 'csrf-token-1' });
     rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue(makeScope());
+    rolesApi.fetchSettingsRoleApplicationScopeApplications.mockImplementation(
+      async (roleCode, query: SettingsRoleApplicationScopeApplicationsQuery) => {
+        if (query.kind === 'agent_flow') {
+          if ((query.page ?? 1) === 1) {
+            return {
+              role_code: roleCode,
+              kind: 'agent_flow',
+              page: 1,
+              page_size: query.page_size ?? 10,
+              has_more: true,
+              items: AGENT_FLOW_PAGE_1
+            };
+          }
+          return {
+            role_code: roleCode,
+            kind: 'agent_flow',
+            page: 2,
+            page_size: query.page_size ?? 10,
+            has_more: false,
+            items: AGENT_FLOW_PAGE_2
+          };
+        }
+        if (query.kind === 'workflow_extension') {
+          return {
+            role_code: roleCode,
+            kind: 'workflow_extension',
+            page: query.page ?? 1,
+            page_size: query.page_size ?? 10,
+            has_more: false,
+            items: EXTENSION_PAGE_1
+          };
+        }
+        return {
+          role_code: roleCode,
+          kind: query.kind,
+          page: query.page ?? 1,
+          page_size: query.page_size ?? 10,
+          has_more: false,
+          items: []
+        };
+      }
+    );
     rolesApi.replaceSettingsRoleApplicationScope.mockImplementation(
       async (role_code, input) =>
         makeScope({
@@ -139,54 +232,49 @@ describe('RoleApplicationScopeSection', () => {
     );
   });
 
-  test('switches registered kinds, configures own_plus_allowlist and allowlist via add modal, and saves per-kind rules', async () => {
+  test('renders registered kind tree without total count, pages selections across pages, and saves per-kind rules', async () => {
     renderSection();
 
     expect(
       await screen.findByText(/当前类型不限制应用范围/)
     ).toBeInTheDocument();
+    expect(screen.getByText('工作流')).toBeInTheDocument();
+    expect(screen.getByText('API 扩展')).toBeInTheDocument();
+    expect(screen.getByText('事件')).toBeInTheDocument();
+    expect(screen.getByText('定时任务')).toBeInTheDocument();
+    expect(screen.queryByText(/共 \d+ 个应用/)).not.toBeInTheDocument();
+
+    expect(
+      rolesApi.fetchSettingsRoleApplicationScopeApplications
+    ).not.toHaveBeenCalled();
 
     const saveButton = screen.getByRole('button', { name: /保存/ });
     expect(saveButton).toBeDisabled();
 
-    // 1. Configure agent_flow as own_plus_allowlist and add claude via modal
     fireEvent.click(screen.getByText('本人 + 白名单'));
-    expect(saveButton).toBeEnabled();
-
-    fireEvent.click(screen.getByRole('button', { name: /添加应用/ }));
-    const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByText('claude')).toBeInTheDocument();
-    expect(within(dialog).getByText('codex')).toBeInTheDocument();
-    expect(within(dialog).queryByText('发票同步 API')).not.toBeInTheDocument();
-
-    fireEvent.click(within(dialog).getByText('claude'));
-    fireEvent.click(within(dialog).getByRole('button', { name: /添加 \(1\)/ }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(screen.getByText('Claude gateway app')).toBeInTheDocument();
+    expect(await screen.findByText('Claude gateway app')).toBeInTheDocument();
     expect(screen.getByText('API 已启用')).toBeInTheDocument();
 
-    // 2. Switch to workflow_extension kind, select allowlist mode, add extension app
-    fireEvent.click(screen.getByRole('tab', { name: /工作流 · 扩展接口/ }));
+    const page1Checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(page1Checkboxes[1]);
+    expect(screen.getByText('已选 1 项')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: '下一页' }));
+    expect(await screen.findByText('Codex gateway app')).toBeInTheDocument();
+    const page2Checkboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(page2Checkboxes[1]);
+    expect(screen.getByText('已选 2 项')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('API 扩展'));
     fireEvent.click(screen.getByText('仅白名单'));
+    expect(
+      await screen.findByText('POST /api/ex/invoice-sync')
+    ).toBeInTheDocument();
+    expect(screen.getByText('工作流 /')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /添加应用/ }));
-    const extDialog = await screen.findByRole('dialog');
-    expect(within(extDialog).getByText('发票同步 API')).toBeInTheDocument();
-    expect(within(extDialog).getByText('POST /api/ex/invoice-sync')).toBeInTheDocument();
-    expect(within(extDialog).queryByText('claude')).not.toBeInTheDocument();
+    const extCheckboxes = screen.getAllByRole('checkbox');
+    fireEvent.click(extCheckboxes[1]);
 
-    fireEvent.click(within(extDialog).getByText('发票同步 API'));
-    fireEvent.click(within(extDialog).getByRole('button', { name: /添加 \(1\)/ }));
-
-    await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    });
-    expect(screen.getByText('POST /api/ex/invoice-sync')).toBeInTheDocument();
-
-    // 3. Save and verify per-kind rules payload
     fireEvent.click(saveButton);
 
     await waitFor(() => {
@@ -197,12 +285,22 @@ describe('RoleApplicationScopeSection', () => {
             {
               kind: 'agent_flow',
               mode: 'own_plus_allowlist',
-              application_ids: ['app-claude']
+              application_ids: ['app-claude', 'app-codex']
+            },
+            {
+              kind: 'agent_logs',
+              mode: 'unrestricted',
+              application_ids: []
             },
             {
               kind: 'workflow_extension',
               mode: 'allowlist',
               application_ids: ['app-ext-invoice']
+            },
+            {
+              kind: 'workflow_event',
+              mode: 'unrestricted',
+              application_ids: []
             },
             {
               kind: 'workflow_schedule',
@@ -217,7 +315,7 @@ describe('RoleApplicationScopeSection', () => {
     });
   });
 
-  test('removes an allowlisted app and keeps fail-closed allowlist mode when saving empty', async () => {
+  test('passes search q and selected_only filter parameters to backend pagination query', async () => {
     rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue(
       makeScope({
         rules: [
@@ -226,11 +324,13 @@ describe('RoleApplicationScopeSection', () => {
             mode: 'allowlist',
             application_ids: ['app-claude']
           },
+          { kind: 'agent_logs', mode: 'unrestricted', application_ids: [] },
           {
             kind: 'workflow_extension',
             mode: 'unrestricted',
             application_ids: []
           },
+          { kind: 'workflow_event', mode: 'unrestricted', application_ids: [] },
           {
             kind: 'workflow_schedule',
             mode: 'unrestricted',
@@ -244,38 +344,40 @@ describe('RoleApplicationScopeSection', () => {
 
     expect(await screen.findByText('Claude gateway app')).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: '移除' }));
-    expect(
-      screen.getByText('当前类型尚未添加任何白名单应用')
-    ).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /保存/ }));
+    const searchInput = screen.getByPlaceholderText(
+      '搜索应用名称、描述或扩展路径...'
+    );
+    fireEvent.change(searchInput, { target: { value: 'claude' } });
+    fireEvent.keyDown(searchInput, { key: 'Enter', code: 'Enter' });
 
     await waitFor(() => {
-      expect(rolesApi.replaceSettingsRoleApplicationScope).toHaveBeenCalledWith(
-        'gateway_user',
-        {
-          rules: [
-            { kind: 'agent_flow', mode: 'allowlist', application_ids: [] },
-            {
-              kind: 'workflow_extension',
-              mode: 'unrestricted',
-              application_ids: []
-            },
-            {
-              kind: 'workflow_schedule',
-              mode: 'unrestricted',
-              application_ids: []
-            }
-          ]
-        },
-        'csrf-token-1',
-        expect.stringMatching(/^(zh_Hans|en_US)$/)
-      );
+      expect(
+        rolesApi.fetchSettingsRoleApplicationScopeApplications
+      ).toHaveBeenCalledWith('gateway_user', {
+        kind: 'agent_flow',
+        q: 'claude',
+        selected_only: false,
+        page: 1,
+        page_size: 10
+      });
+    });
+
+    fireEvent.click(screen.getByText('仅看已选'));
+
+    await waitFor(() => {
+      expect(
+        rolesApi.fetchSettingsRoleApplicationScopeApplications
+      ).toHaveBeenCalledWith('gateway_user', {
+        kind: 'agent_flow',
+        q: 'claude',
+        selected_only: true,
+        page: 1,
+        page_size: 10
+      });
     });
   });
 
-  test('disables controls when role is not editable', async () => {
+  test('disables selection checkboxes and save when role is not editable', async () => {
     rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue(
       makeScope({
         role_code: 'root',
@@ -285,11 +387,13 @@ describe('RoleApplicationScopeSection', () => {
             mode: 'allowlist',
             application_ids: ['app-claude']
           },
+          { kind: 'agent_logs', mode: 'unrestricted', application_ids: [] },
           {
             kind: 'workflow_extension',
             mode: 'unrestricted',
             application_ids: []
           },
+          { kind: 'workflow_event', mode: 'unrestricted', application_ids: [] },
           {
             kind: 'workflow_schedule',
             mode: 'unrestricted',
@@ -302,8 +406,8 @@ describe('RoleApplicationScopeSection', () => {
     renderSection({ roleCode: 'root', canEdit: false });
 
     expect(await screen.findByText('Claude gateway app')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /添加应用/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: '移除' })).toBeDisabled();
+    const checkboxes = screen.getAllByRole('checkbox');
+    expect(checkboxes[1]).toBeDisabled();
     expect(screen.getByRole('button', { name: /保存/ })).toBeDisabled();
   });
 });

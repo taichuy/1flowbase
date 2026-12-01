@@ -68,7 +68,19 @@ const rolesApi = vi.hoisted(() => ({
         ? ['settings', 'roles', roleCode, 'application-scope', locale]
         : ['settings', 'roles', roleCode, 'application-scope']
   ),
+  settingsRoleApplicationScopeApplicationsQueryKey: vi.fn(
+    (roleCode: string, query: { kind: string; page?: number }) => [
+      'settings',
+      'roles',
+      roleCode,
+      'application-scope',
+      'applications',
+      query.kind,
+      query.page ?? 1
+    ]
+  ),
   fetchSettingsRoleApplicationScope: vi.fn(),
+  fetchSettingsRoleApplicationScopeApplications: vi.fn(),
   replaceSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleDataPolicy: vi.fn()
 }));
@@ -409,9 +421,16 @@ describe('section shell routing', () => {
     });
     rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
       role_code: 'member',
-      kinds: [],
-      rules: [],
-      applications: []
+      kind_tree: [],
+      rules: []
+    });
+    rolesApi.fetchSettingsRoleApplicationScopeApplications.mockResolvedValue({
+      role_code: 'member',
+      kind: 'agent_flow',
+      page: 1,
+      page_size: 10,
+      has_more: false,
+      items: []
     });
     rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue({
       role_code: 'member',
