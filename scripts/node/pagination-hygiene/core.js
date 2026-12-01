@@ -3,6 +3,7 @@ const path = require('node:path');
 const { maskRustText, maskTestOnlyItems, delimitedEnd } = require('../check-rust-backend/source.js');
 
 const DATA_TABLE = 'web/app/src/shared/ui/data-table/DataTable.tsx';
+const COUNT_FREE_BAR = 'web/app/src/shared/ui/data-table/CountFreePaginationBar.tsx';
 const TABLE_GRID = 'web/app/src/features/frontstage/components/data-blocks/table/view/TableGrid.tsx';
 const GUARDED = new Set(['runtime_record_repository.rs', 'application_scope.rs', 'management_queries.rs', 'external_mapping.rs']);
 const REPORT = 'tmp/test-governance/pagination-hygiene.json';
@@ -68,20 +69,65 @@ function scanRust(file, source, add) {
   }
 }
 
+// Walk top-level JSX attributes, skipping nested expressions (including arrows
+// and object literals) rather than searching the rest of the component.
+function tablePagination(code, start) {
+  const attr = /\s+pagination\s*=\s*\{/y;
+  for (let i = start; i < code.length && code[i] !== '>'; i++) {
+    attr.lastIndex = i;
+    const match = attr.exec(code);
+    if (match) {
+      const open = attr.lastIndex - 1;
+      const end = delimitedEnd(code, open);
+      if (end) return { at: i + match[0].indexOf('pagination'), expr: code.slice(open + 1, end - 1).trim() };
+      break;
+    }
+    if (code[i] === '{') {
+      const end = delimitedEnd(code, i);
+      if (!end) break;
+      i = end - 1;
+    }
+  }
+  return null;
+}
+
+function gatesNumberedPagination(expr) {
+  // Replace the complete numbered options object with a token so a nested
+  // conditional or an unrelated false elsewhere cannot satisfy the guard.
+  const open = expr.indexOf('{');
+  const end = delimitedEnd(expr, open);
+  if (end) expr = expr.slice(0, open) + 'options' + expr.slice(end);
+  return expr === 'false' ||
+    /^(?:isCountFree|(?:records\.data\??\.)?total\s*===?\s*null)\s*\?\s*false\s*:\s*\w+$/.test(expr) ||
+    /^typeof\s+(?:(?:records\.data\??\.)?total|numericTotal)\s*===\s*['"]number['"]\s*\?\s*\w+\s*:\s*false$/.test(expr);
+}
+
 function scanFrontend(file, source, add) {
-  // Keep offsets intact while ignoring comments and quoted type names/labels.
-  const code = source.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g,
-    text => text.replace(/[^\n]/g, ' '));
-  if (file === DATA_TABLE) {
-    const type = /\b(?:type|interface)\s+DataTableCursorPagination\b[^;{}]*\{/.exec(code);
-    if (!type) return;
-    const start = type.index + type[0].length - 1;
-    const field = /(?:^|[;,{\n])\s*(?:readonly\s+)?(total\s*:\s*number)\b/.exec(code.slice(start, delimitedEnd(code, start)));
-    if (field) add(start + field.index + field[0].indexOf(field[1]), 'error', 'datatable-cursor-required-total',
-      'Cursor pagination must allow an absent or null total.');
-  } else if (!/\btotal\s*===?\s*null\b/.test(code)) {
-    add(Math.max(0, code.search(/\btotal\b/)), 'error', 'datatable-cursor-required-total',
-      'Render count-free pagination when total is null instead of defaulting it to zero.');
+  const report = (at, message) => add(at, 'error', 'datatable-cursor-required-total', message);
+  const code = source.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`/g,
+    text => /^(['"])number\1$/.test(text) ? text : text.replace(/[^\n]/g, ' '));
+  if (file !== TABLE_GRID) {
+    const name = file === DATA_TABLE ? 'DataTableCursorPagination' : 'CountFreePaginationBarProps';
+    const type = new RegExp(`\\b(?:type|interface)\\s+${name}\\b([^;{}]*)`).exec(code);
+    const start = type ? type.index + type[0].length : 0;
+    const body = code[start] === '{' ? code.slice(start, delimitedEnd(code, start)) : '';
+    const field = /(?:^|[;,{\n])\s*(?:readonly\s+)?(total)\s*:/.exec(body);
+    if (field) report(start + field.index + field[0].indexOf('total'), 'Cursor pagination must not require total.');
+    else if (file === DATA_TABLE && !/\bCountFreePaginationBarProps\b/.test(type?.[1] ?? '') &&
+      !/(?:^|[;,{\n])\s*(?:readonly\s+)?total\s*\?\s*:/.test(body)) {
+      report(type?.index ?? 0, 'Cursor pagination must inherit CountFreePaginationBarProps or declare an optional total.');
+    }
+    return;
+  }
+  const fallback = /\btotal\s*:\s*records\.data\?\.total\s*\?\?\s*0\b/.exec(code);
+  if (fallback) report(fallback.index, 'Use the narrowed total instead of defaulting it to zero.');
+  const tables = [...code.matchAll(/<Table\b(?:<[^<>]+>)?(?=\s|\/?>)/g)];
+  if (!tables.length) report(Math.max(0, code.search(/\btotal\b/)), 'Expected a Table with guarded pagination.');
+  for (const table of tables) {
+    const prop = tablePagination(code, table.index + table[0].length);
+    if (!prop || !gatesNumberedPagination(prop.expr)) {
+      report(prop?.at ?? table.index, 'Disable numbered Table pagination when total is unknown.');
+    }
   }
 }
 
@@ -94,7 +140,7 @@ function main(argv = [], deps = {}) {
   if (argv.length) throw new Error(`Unknown pagination-hygiene option: ${argv[0]}`);
   const root = deps.repoRoot || path.resolve(__dirname, '../../..');
   const findings = [];
-  for (const file of [...rustFiles(root)].sort().concat(DATA_TABLE, TABLE_GRID)) {
+  for (const file of [...rustFiles(root)].sort().concat(DATA_TABLE, COUNT_FREE_BAR, TABLE_GRID)) {
     const source = fs.readFileSync(path.join(root, file), 'utf8');
     const scan = file.endsWith('.rs') ? scanRust : scanFrontend;
     scan(file, source, (at, severity, rule, message) => {
