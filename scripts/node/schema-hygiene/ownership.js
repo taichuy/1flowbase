@@ -70,7 +70,7 @@ function ownedTableFindings(table, contract, tables = [table]) {
   }
   // A wider unique key (or a nonunique lookup) cannot enforce a singleton.
   for (const required of contract.partialUniqueIndexes || []) {
-    if (!table.indexes.some((index) => index.unique && sameColumns(index.columns, required.columns)
+    if (!table.indexes.some((index) => index.unique && index.expressionKey === required.expressionKey && sameColumns(index.columns, required.columns)
       && index.predicate === required.predicate)) {
       report('owned-table-lookup-index', `required filtered unique identity (${required.columns.join(', ')}) is missing or changed`);
     }
