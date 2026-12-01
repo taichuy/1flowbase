@@ -9,6 +9,21 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
         visibility: domain::ApplicationVisibilityPlan,
         query: &ApplicationManagementQuery,
     ) -> Result<ApplicationManagementPage> {
+        let req = domain::PageRequest::new(
+            query
+                .page
+                .try_into()
+                .map_err(|_| ControlPlaneError::InvalidInput("page"))?,
+            query
+                .page_size
+                .try_into()
+                .map_err(|_| ControlPlaneError::InvalidInput("page_size"))?,
+            u32::MAX,
+        )
+        .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
+        let offset = req
+            .offset_i64()
+            .map_err(|_| ControlPlaneError::InvalidInput("page"))?;
         let mut count_builder = QueryBuilder::<Postgres>::new(
             "select count(*) from applications a where a.workspace_id = ",
         );
@@ -71,9 +86,9 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
             query.sort_direction,
         );
         list_builder.push(" limit ");
-        list_builder.push_bind(query.page_size);
+        list_builder.push_bind(req.limit_i64());
         list_builder.push(" offset ");
-        list_builder.push_bind(query.page.saturating_sub(1).saturating_mul(query.page_size));
+        list_builder.push_bind(offset);
 
         let rows = list_builder.build().fetch_all(&mut *tx).await?;
         tx.commit().await?;
@@ -115,9 +130,13 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
             })
             .collect::<Result<Vec<_>>>()?;
 
-        Ok(ApplicationManagementPage {
+        let counted = domain::CountedPage {
             items,
-            total,
+            total: total.try_into()?,
+        };
+        Ok(ApplicationManagementPage {
+            items: counted.items,
+            total: counted.total.try_into()?,
             page: query.page,
             page_size: query.page_size,
         })

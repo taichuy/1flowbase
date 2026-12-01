@@ -26,26 +26,25 @@ async fn external_source_runtime_crud_dispatches_to_data_source_backend_after_ac
         permission_profile: domain::ScopeDataModelPermissionProfile::Owner,
     };
 
-    let listed = engine
-        .list_records(RuntimeListInput {
-            actor: actor.clone(),
-            model_code: "external_contacts".into(),
-            filter: domain::ResourceFilterExpr::Field {
-                field: "email".into(),
-                operator: domain::ResourceFilterOperator::Eq,
-                value: json!("ada@example.test"),
-            },
-            sorts: vec![RuntimeSortInput {
-                field_code: "created_at".into(),
-                direction: "desc".into(),
-            }],
-            expand_relations: vec!["company".into()],
-            page: 3,
-            page_size: 25,
-            scope_grant: Some(grant.clone()),
-        })
-        .await
-        .unwrap();
+    let input = RuntimeListInput {
+        cursor: None,
+        actor: actor.clone(),
+        model_code: "external_contacts".into(),
+        filter: domain::ResourceFilterExpr::Field {
+            field: "email".into(),
+            operator: domain::ResourceFilterOperator::Eq,
+            value: json!("ada@example.test"),
+        },
+        sorts: vec![RuntimeSortInput {
+            field_code: "created_at".into(),
+            direction: "desc".into(),
+        }],
+        expand_relations: vec!["company".into()],
+        page: 3,
+        page_size: 25,
+        scope_grant: Some(grant.clone()),
+    };
+    let listed = engine.list_records(input.clone()).await.unwrap();
     assert_eq!(
         listed.items,
         vec![json!({
@@ -55,7 +54,7 @@ async fn external_source_runtime_crud_dispatches_to_data_source_backend_after_ac
             "created_by": actor_user_id.to_string(),
         })]
     );
-    assert_eq!(listed.total, 41);
+    assert_eq!(listed.total, Some(41));
 
     let fetched = engine
         .get_record(RuntimeGetInput {
@@ -164,6 +163,35 @@ async fn external_source_runtime_crud_dispatches_to_data_source_backend_after_ac
     assert_eq!(calls[3].payload["transaction_id"], json!(null));
     assert_eq!(calls[4].payload["record_id"], json!("external-1"));
     assert_eq!(calls[4].payload["transaction_id"], json!(null));
+    drop(calls);
+    assert!(!listed.has_more);
+    for (cursor, total, next, expected_more) in [
+        (None, None, Some("opaque+1"), true),
+        (Some("opaque+1"), None, Some("opaque+2"), true),
+        (Some("opaque+2"), Some(100), None, false),
+        (None, None, None, false),
+        (None, Some(u64::MAX), None, true),
+    ] {
+        *backend.pagination.lock().unwrap() = Some((total, next.map(str::to_owned)));
+        let result = engine
+            .list_records(RuntimeListInput {
+                cursor: cursor.map(str::to_owned),
+                ..input.clone()
+            })
+            .await
+            .unwrap();
+        assert_eq!(
+            result.total,
+            total.map(|n| i64::try_from(n).unwrap_or(i64::MAX))
+        );
+        assert_eq!(result.has_more, expected_more);
+        assert_eq!(result.next_cursor.as_deref(), next);
+        let calls = backend.calls.lock().unwrap();
+        let page = &calls.last().unwrap().payload["page"];
+        assert_eq!(page["cursor"], json!(cursor));
+        assert_eq!(page["limit"], 25);
+        assert_eq!(page["offset"], json!(cursor.is_none().then_some(50)));
+    }
 }
 
 #[tokio::test]
@@ -216,6 +244,7 @@ async fn external_source_runtime_rejects_unknown_fields_and_invalid_sort_directi
 
     assert!(engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: actor.clone(),
             model_code: "external_contacts".into(),
             filter: domain::ResourceFilterExpr::Field {
@@ -236,6 +265,7 @@ async fn external_source_runtime_rejects_unknown_fields_and_invalid_sort_directi
 
     assert!(engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor,
             model_code: "external_contacts".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),

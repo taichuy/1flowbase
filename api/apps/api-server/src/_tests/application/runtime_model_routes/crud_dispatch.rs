@@ -395,6 +395,11 @@ async fn runtime_model_routes_dispatch_external_source_crud_to_data_source_runti
         "unexpected list payload: {list_payload}"
     );
     assert_eq!(list_payload["data"]["total"], json!(1));
+    assert_eq!(list_payload["data"]["has_more"], json!(false));
+    assert_eq!(
+        list_payload["data"].get("next_cursor"),
+        Some(&serde_json::Value::Null)
+    );
     assert_eq!(
         list_payload["data"]["items"][0]["email_address"],
         json!("list@example.com")
@@ -404,6 +409,25 @@ async fn runtime_model_routes_dispatch_external_source_crud_to_data_source_runti
         json!("Bearer ***")
     );
     assert!(!list_payload.to_string().contains("route-runtime-secret"));
+    let continued = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .uri("/api/runtime/models/contacts/list?cursor=next%2B1")
+                .header("cookie", &cookie)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(continued.status(), StatusCode::OK);
+    let continued: serde_json::Value =
+        serde_json::from_slice(&to_bytes(continued.into_body(), usize::MAX).await.unwrap())
+            .unwrap();
+    assert_eq!(
+        continued["data"],
+        json!({"items":[],"total":null,"has_more":true,"next_cursor":"next+2"})
+    );
 
     let get_response = app
         .clone()

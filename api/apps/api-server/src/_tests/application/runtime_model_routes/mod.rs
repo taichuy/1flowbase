@@ -25,6 +25,8 @@ fn write_external_runtime_package(package: &TempDataSourcePackage) {
         }
     })
     .to_string();
+    let cursor_output =
+        json!({"ok":true,"result":{"rows":[],"next_cursor":"next+2","metadata":{}}}).to_string();
     let get_output = json!({
         "ok": true,
         "result": {
@@ -89,7 +91,7 @@ fn write_external_runtime_package(package: &TempDataSourcePackage) {
                 "supports_delete": true,
                 "supports_filter": false,
                 "supports_sort": false,
-                "supports_pagination": false,
+                "supports_pagination": true,
                 "supports_owner_filter": false,
                 "supports_scope_filter": false,
                 "supports_write": true,
@@ -166,7 +168,11 @@ case "${{payload}}" in
     ;;
   *'"method":"list_records"'*)
     if [[ "${{payload}}" == *'"client_secret":"route-runtime-secret"'* && "${{payload}}" == *'"resource_key":"contacts"'* ]]; then
-      printf '%s' '{list_output}'
+      if [[ "${{payload}}" == *'"cursor":"next+1"'* && "${{payload}}" == *'"offset":null'* ]]; then
+        printf '%s' '{cursor_output}'
+      else
+        printf '%s' '{list_output}'
+      fi
     else
       printf '%s' '{error_output}'
       exit 1

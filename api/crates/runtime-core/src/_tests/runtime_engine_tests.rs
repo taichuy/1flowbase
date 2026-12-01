@@ -57,6 +57,7 @@ async fn runtime_engine_runs_full_crud_against_repository_and_scope_context() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: root.clone(),
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::Field {
@@ -282,6 +283,7 @@ async fn runtime_engine_prefers_workspace_metadata_before_system_fallback() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor,
             model_code: model_code.into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -294,7 +296,7 @@ async fn runtime_engine_prefers_workspace_metadata_before_system_fallback() {
         .await
         .unwrap();
 
-    assert_eq!(listed.total, 1);
+    assert_eq!(listed.total, Some(1));
     assert_eq!(listed.items[0]["title"], json!("workspace-order"));
 }
 
@@ -776,6 +778,7 @@ struct CapturedDataSourceCall {
 #[derive(Default)]
 struct CapturingDataSourceBackend {
     calls: Mutex<Vec<CapturedDataSourceCall>>,
+    pagination: Mutex<Option<(Option<u64>, Option<String>)>>,
 }
 
 impl CapturingDataSourceBackend {
@@ -797,6 +800,12 @@ impl DataSourceRuntimeRecordBackend for CapturingDataSourceBackend {
         input: DataSourceListRecordsInput,
     ) -> anyhow::Result<DataSourceListRecordsOutput> {
         self.capture("list", data_source_instance_id, &input);
+        let (total_count, next_cursor) = self
+            .pagination
+            .lock()
+            .unwrap()
+            .clone()
+            .unwrap_or((Some(41), None));
         Ok(DataSourceListRecordsOutput {
             rows: vec![json!({
                 "id": "external-1",
@@ -805,8 +814,8 @@ impl DataSourceRuntimeRecordBackend for CapturingDataSourceBackend {
                 "created_by": input.context.owner_id,
                 "external_only": "hidden",
             })],
-            next_cursor: None,
-            total_count: Some(41),
+            next_cursor,
+            total_count,
             metadata: json!({}),
         })
     }
@@ -898,6 +907,7 @@ async fn assert_crud_blocked_by_model_error(
     assert_model_error(
         engine
             .list_records(RuntimeListInput {
+                cursor: None,
                 actor: actor.clone(),
                 model_code: "status_orders".into(),
                 filter: domain::ResourceFilterExpr::All(vec![]),

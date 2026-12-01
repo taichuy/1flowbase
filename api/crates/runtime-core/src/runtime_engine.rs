@@ -33,6 +33,7 @@ pub use storage_durable::runtime_model_availability::{
 
 #[derive(Debug, Clone)]
 pub struct RuntimeListInput {
+    pub cursor: Option<String>,
     pub actor: domain::ActorContext,
     pub model_code: String,
     pub scope_grant: Option<RuntimeScopeGrant>,
@@ -836,6 +837,7 @@ impl RuntimeEngine {
 
         computed_fields::validate_computed_query(&metadata, &input.filter, &input.sorts)?;
         let query = RuntimeListQuery {
+            cursor: input.cursor,
             scope_id: access_scope.scope_id,
             owner_user_id: access_scope.owner_user_id,
             filter: input.filter,

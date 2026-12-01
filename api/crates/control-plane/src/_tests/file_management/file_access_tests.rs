@@ -493,6 +493,7 @@ async fn image_preview_projects_upload_list_get_and_obeys_actual_storage_policy(
     assert_eq!(uploaded.record["preview_url"], expected);
     let listed = engine
         .list_records(runtime_core::runtime_engine::RuntimeListInput {
+            cursor: None,
             actor: actor.clone(),
             model_code: model.code.clone(),
             scope_grant: Some(runtime_core::runtime_acl::RuntimeScopeGrant {
@@ -536,6 +537,7 @@ async fn image_preview_projects_upload_list_get_and_obeys_actual_storage_policy(
     ] {
         let result = engine
             .list_records(runtime_core::runtime_engine::RuntimeListInput {
+                cursor: None,
                 actor: actor.clone(),
                 model_code: model.code.clone(),
                 scope_grant: Some(runtime_core::runtime_acl::RuntimeScopeGrant {

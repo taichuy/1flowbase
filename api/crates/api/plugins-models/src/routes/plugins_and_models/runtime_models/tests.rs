@@ -98,7 +98,8 @@ fn application_log_cache_hit_rate_corrects_historical_anthropic_records() {
                 })
             })
             .collect::<Vec<_>>();
-        let list = runtime_list_response(model, items.clone(), items.len() as i64);
+        let list =
+            runtime_list_response(model, items.clone(), Some(items.len() as i64), false, None);
         for ((item, listed), (_, _, _, expected)) in items.into_iter().zip(list.items).zip(records)
         {
             assert_eq!(listed["input_cache_hit_rate"], json!(expected));
@@ -252,4 +253,27 @@ async fn many_to_many_invalid_relation_field_maps_to_http_400() {
         .unwrap();
     let body: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(body["code"], "runtime_operation_field");
+}
+
+#[test]
+fn external_page_wire_preserves_unknown_total_and_cursor() {
+    assert_eq!(
+        map_runtime_error(domain::PaginationError::OffsetOverflow.into())
+            .into_response()
+            .status(),
+        StatusCode::BAD_REQUEST
+    );
+    let schema = crate::openapi_interface::contract::schema::<RuntimeListResponse>();
+    for field in ["items", "total", "has_more", "next_cursor"] {
+        assert!(schema["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!(field)));
+    }
+    let query = parse_runtime_list_query(Some("cursor=opaque%2Btoken")).unwrap();
+    let page = runtime_list_response("customers", vec![], None, true, query.cursor);
+    assert_eq!(
+        serde_json::to_value(page).unwrap(),
+        json!({"items":[],"total":null,"has_more":true,"next_cursor":"opaque+token"})
+    );
 }

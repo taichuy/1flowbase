@@ -67,10 +67,12 @@ fn frontstage_dispatch_schema_accepts_actual_body_defaults_and_serialized_page_d
 fn frontstage_dispatch_schema_preserves_model_envelopes_and_dynamic_record_fields() {
     let result = runtime_core::runtime_engine::RuntimeListResult {
         items: vec![json!({"id":"record","model_owned_column":{"nested":[1,true,null]}})],
-        total: 1,
+        total: None,
+        has_more: true,
+        next_cursor: Some("token".into()),
     };
     // Same model-owned runtime values returned by register_data_model_query_handlers.
-    let wire = json!({"model":"fixture_model","items":result.items,"total":result.total});
+    let wire = json!({"model":"fixture_model","items":result.items,"total":result.total,"has_more":result.has_more,"next_cursor":result.next_cursor});
     assert!(validator::<FrontstageQueryResultSchema>().is_valid(&wire));
     assert!(!validator::<FrontstageActionResultSchema>().is_valid(&wire));
     let record = json!({"model":"fixture_model","record":{"id":"record","model_owned_column":12}});

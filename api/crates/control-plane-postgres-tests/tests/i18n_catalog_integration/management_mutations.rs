@@ -4,18 +4,16 @@ use super::*;
 async fn ac_007_management_is_root_bootstrap_only_and_projects_searchable_entries() {
     let fixture = management_store().await;
     let service = I18nCatalogManagementService::new(fixture.store.clone(), fixture.workspace_id);
-    let page = service
-        .list(ListCatalogEntriesCommand {
-            access: fixture.root_access(),
-            key: Some("Settings".to_owned()),
-            locale: Some(CatalogLocale::new("zh_Hans").unwrap()),
-            search: Some("settings".into()),
-            origin: Some(CatalogManagementOrigin::Official),
-            offset: 0,
-            limit: 20,
-        })
-        .await
-        .unwrap();
+    let query = ListCatalogEntriesCommand {
+        access: fixture.root_access(),
+        key: Some("Settings".to_owned()),
+        locale: Some(CatalogLocale::new("zh_Hans").unwrap()),
+        search: Some("settings".into()),
+        origin: Some(CatalogManagementOrigin::Official),
+        offset: 0,
+        limit: 20,
+    };
+    let page = service.list(query.clone()).await.unwrap();
     assert_eq!(page.revision, fixture.revision);
     assert_eq!(page.total, 1);
     assert_eq!(page.entries[0].key, "Settings");
@@ -26,6 +24,15 @@ async fn ac_007_management_is_root_bootstrap_only_and_projects_searchable_entrie
     assert_eq!(page.entries[0].effective_value, "设置");
     assert!(!page.entries[0].missing);
     assert!(!page.entries[0].obsolete);
+    let past_end = service
+        .list(ListCatalogEntriesCommand {
+            offset: 20,
+            ..query
+        })
+        .await
+        .unwrap();
+    assert!(past_end.entries.is_empty());
+    assert_eq!(past_end.total, page.total);
     let detail = service
         .detail(GetCatalogEntryCommand {
             access: fixture.root_access(),

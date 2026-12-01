@@ -82,7 +82,8 @@ pub(super) async fn list_applications(
     let kind = query.kind;
     let page = query.page();
     let page_size = query.page_size();
-    let offset = i64::from(page - 1) * i64::from(page_size);
+    let req = domain::PageRequest::new(page, page_size, u32::MAX)?;
+    let offset = req.offset_i64()?;
     // A left lateral page preserves the role even for an empty or out-of-range page.
     let rows = sqlx::query(
         r#"
@@ -121,16 +122,16 @@ pub(super) async fn list_applications(
     )
     .bind(query.selected_only.unwrap_or(false))
     .bind(query.q.as_deref().map(str::trim).filter(|q| !q.is_empty()))
-    .bind(i64::from(page_size) + 1)
+    .bind(req.lookahead_limit_i64()?)
     .bind(offset)
     .fetch_all(pool)
     .await?;
     if rows.is_empty() {
         return Err(Error::NotFound("role").into());
     }
-    let has_more = rows.len() > page_size as usize;
+    let slice = domain::PageSlice::from_lookahead(rows, req);
     let mut items = Vec::new();
-    for row in rows.into_iter().take(page_size as usize) {
+    for row in slice.items {
         if let Some(id) = row.try_get::<Option<Uuid>, _>("id")? {
             items.push(RoleApplicationScopeItem {
                 id,
@@ -152,7 +153,7 @@ pub(super) async fn list_applications(
         kind,
         page,
         page_size,
-        has_more,
+        has_more: slice.has_more,
         items,
     })
 }

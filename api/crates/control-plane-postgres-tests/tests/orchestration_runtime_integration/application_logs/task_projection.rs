@@ -311,6 +311,7 @@ async fn issue_2035_task_projection_owns_list_and_converged_detail() {
                 store,
                 &metadata,
                 storage_durable::runtime_record_repository::RuntimeListQuery {
+                    cursor: None,
                     scope_id: None,
                     owner_user_id: None,
                     filter: domain::ResourceFilterExpr::Field {
@@ -329,13 +330,17 @@ async fn issue_2035_task_projection_owns_list_and_converged_detail() {
         }
     };
     let summaries = list_records("application_run_log_summaries").await;
-    assert_eq!(summaries.total, 5, "run projection lists one row per run");
+    assert_eq!(
+        summaries.total,
+        Some(5),
+        "run projection lists one row per run"
+    );
     assert!(summaries
         .items
         .iter()
         .all(|row| row["invocation_count"].as_i64().unwrap() <= 1));
     let tasks = list_records("application_run_log_tasks").await;
-    assert_eq!(tasks.total, 3);
+    assert_eq!(tasks.total, Some(3));
     let task_row = tasks
         .items
         .iter()

@@ -5,8 +5,10 @@ impl RuntimeEngine {
         &self,
         workspace_id: Uuid,
         metadata: &ModelMetadata,
-        query: RuntimeListQuery,
+        mut query: RuntimeListQuery,
     ) -> Result<RuntimeListResult> {
+        let page = data_source_page(&mut query)?;
+        let offset = page.offset;
         let output = self
             .external_backend()?
             .list_records(
@@ -18,7 +20,7 @@ impl RuntimeEngine {
                     context: data_source_context(query.scope_id, query.owner_user_id),
                     filters: external_filters(metadata, &query.filter)?,
                     sort: external_sorts(metadata, query.sorts)?,
-                    page: Some(data_source_page(query.page, query.page_size)),
+                    page: Some(page),
                     options_json: serde_json::json!({
                         "expand_relations": query.expand_relations
                     }),
@@ -26,8 +28,19 @@ impl RuntimeEngine {
             )
             .await?;
 
+        let total = output
+            .total_count
+            .map(|n| i64::try_from(n).unwrap_or(i64::MAX));
+        let has_more = output.next_cursor.is_some()
+            || offset.zip(total).is_some_and(|(offset, total)| {
+                offset
+                    .checked_add(output.rows.len() as u64)
+                    .is_some_and(|end| end < total as u64)
+            });
         Ok(RuntimeListResult {
-            total: output.total_count.unwrap_or(output.rows.len() as u64) as i64,
+            total,
+            has_more,
+            next_cursor: output.next_cursor,
             items: output
                 .rows
                 .into_iter()

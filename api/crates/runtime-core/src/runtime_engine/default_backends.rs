@@ -14,31 +14,38 @@ impl RuntimeRecordRepository for InMemoryRuntimeRecordRepository {
         metadata: &ModelMetadata,
         query: RuntimeListQuery,
     ) -> Result<RuntimeListResult> {
-        let page = query.page.max(1);
-        let page_size = query.page_size.max(1);
+        let req = query.page_request()?;
         let records = self.records.lock().expect("runtime record lock poisoned");
-        let mut items = records
+        let mut items: Vec<&Value> = records
             .get(&metadata.model_code)
             .map(|scopes| match query.scope_id {
-                Some(scope_id) => scopes.get(&scope_id).cloned().unwrap_or_default(),
-                None => scopes
-                    .values()
-                    .flat_map(|items| items.iter().cloned())
-                    .collect(),
+                Some(scope_id) => scopes.get(&scope_id).into_iter().flatten().collect(),
+                None => scopes.values().flatten().collect(),
             })
             .unwrap_or_default();
         items.retain(|item| owner_matches(item, query.owner_user_id));
         items.retain(|item| filter_matches(item, &query.filter));
         items.sort_by(|left, right| compare_records(left, right, &query.sorts));
         let total = items.len() as i64;
-        let offset = ((page - 1) * page_size) as usize;
+        let offset = usize::try_from(req.offset_u64()?)?;
         let items = items
             .into_iter()
             .skip(offset)
-            .take(page_size as usize)
+            .take(req.page_size as usize)
+            .cloned()
             .collect();
 
-        Ok(RuntimeListResult { items, total })
+        let counted = domain::CountedPage {
+            items,
+            total: u64::try_from(total)?,
+        };
+        let has_more = counted.has_more(req);
+        Ok(RuntimeListResult {
+            items: counted.items,
+            total: Some(total),
+            has_more,
+            next_cursor: None,
+        })
     }
 
     async fn get_record(
@@ -294,7 +301,7 @@ fn compare_records(left: &Value, right: &Value, sorts: &[RuntimeSortInput]) -> O
         }
     }
 
-    Ordering::Equal
+    compare_json_values(&left["id"], &right["id"])
 }
 
 fn compare_json_values(left: &Value, right: &Value) -> Ordering {

@@ -181,6 +181,7 @@ async fn issue_2034_compaction_calls_stay_in_task_with_separate_count() {
             &store,
             &metadata,
             storage_durable::runtime_record_repository::RuntimeListQuery {
+                cursor: None,
                 scope_id: None,
                 owner_user_id: None,
                 filter: domain::ResourceFilterExpr::Field {

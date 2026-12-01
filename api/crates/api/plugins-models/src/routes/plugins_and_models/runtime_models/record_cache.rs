@@ -145,6 +145,7 @@ pub(super) fn runtime_records_list_cache_key(
         "credential": credential.cache_identity(),
         "scope_grant": runtime_scope_grant_cache_value(scope_grant),
         "query": {
+            "cursor": query.cursor,
             "filter": query.filter,
             "sort": query.sort,
             "expand": query.expand,

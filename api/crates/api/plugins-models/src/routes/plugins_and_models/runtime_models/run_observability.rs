@@ -102,7 +102,9 @@ pub(super) fn runtime_record_response(model_code: &str, mut record: Value) -> Va
 pub(super) fn runtime_list_response(
     model_code: &str,
     items: Vec<Value>,
-    total: i64,
+    total: Option<i64>,
+    has_more: bool,
+    next_cursor: Option<String>,
 ) -> RuntimeListResponse {
     RuntimeListResponse {
         items: items
@@ -110,6 +112,8 @@ pub(super) fn runtime_list_response(
             .map(|record| runtime_record_response(model_code, record))
             .collect(),
         total,
+        has_more,
+        next_cursor,
     }
 }
 

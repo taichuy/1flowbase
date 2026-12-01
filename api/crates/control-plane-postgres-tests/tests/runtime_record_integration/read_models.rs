@@ -464,6 +464,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
         &store,
         users,
         RuntimeListQuery {
+            cursor: None,
             scope_id: None,
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::Field {
@@ -479,7 +480,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
     )
     .await
     .unwrap();
-    assert_eq!(user_page.total, 1);
+    assert_eq!(user_page.total, Some(1));
     assert_eq!(user_page.items[0]["id"], json!(actor_user_id.to_string()));
     assert!(user_page.items[0].get("password_hash").is_none());
     assert!(user_page.items[0].get("session_version").is_none());
@@ -488,6 +489,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
         &store,
         roles,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::Field {
@@ -503,7 +505,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
     )
     .await
     .unwrap();
-    assert_eq!(role_page.total, 1);
+    assert_eq!(role_page.total, Some(1));
     assert_eq!(role_page.items[0]["id"], json!(role_id.to_string()));
     assert_eq!(
         role_page.items[0]["scope_id"],
@@ -514,6 +516,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
         &store,
         attachments,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::Field {
@@ -529,7 +532,7 @@ async fn runtime_record_repository_lists_registered_system_tables_from_physical_
     )
     .await
     .unwrap();
-    assert_eq!(attachment_page.total, 1);
+    assert_eq!(attachment_page.total, Some(1));
     assert_eq!(
         attachment_page.items[0]["id"],
         json!(attachment_id.to_string())
@@ -614,6 +617,7 @@ async fn runtime_record_repository_lists_application_run_logs_as_scoped_read_mod
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(seed.workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![
@@ -650,7 +654,7 @@ async fn runtime_record_repository_lists_application_run_logs_as_scoped_read_mod
     .await
     .unwrap();
 
-    assert_eq!(page.total, 1);
+    assert_eq!(page.total, Some(1));
     assert_eq!(page.items.len(), 1);
     assert_eq!(page.items[0]["id"], json!(seed.flow_run_id.to_string()));
     assert_eq!(
@@ -724,6 +728,7 @@ async fn runtime_record_repository_lists_application_conversation_messages_by_de
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(seed.workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![
@@ -760,7 +765,7 @@ async fn runtime_record_repository_lists_application_conversation_messages_by_de
     .await
     .unwrap();
 
-    assert_eq!(page.total, 1);
+    assert_eq!(page.total, Some(1));
     assert_eq!(page.items[0]["id"], json!(message_id.to_string()));
     assert_eq!(page.items[0]["role"], json!("assistant"));
     assert_eq!(page.items[0]["content"], json!("Refund policy answer"));
@@ -784,6 +789,7 @@ async fn runtime_record_repository_lists_run_detail_shards_without_large_payload
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(seed.workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![
@@ -807,7 +813,7 @@ async fn runtime_record_repository_lists_run_detail_shards_without_large_payload
     .await
     .unwrap();
 
-    assert_eq!(page.total, 1);
+    assert_eq!(page.total, Some(1));
     assert_eq!(page.items[0]["id"], json!(seed.node_run_id.to_string()));
     assert_eq!(
         page.items[0]["node_run_id"],
