@@ -112,6 +112,7 @@ describe('shipped data block native templates', () => {
       );
       const loadedCss = styleBodies.join('\n');
       expect(loadedCss).toContain('.data-table-block');
+      expect(loadedCss).toContain('.data-table__pagination-controls');
       expect(loadedCss).toContain('.data-form-block');
       expect(loadedCss).toContain('.block-design-surface');
       expect(loadedCss).toContain('.frontstage-node-action-button');

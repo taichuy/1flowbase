@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../../shared/ui/data-table/NumberedPaginationBar';
 import type { ConsoleFrontstageInterfaceCapabilitySummary } from '@1flowbase/api-client';
 import {
   Alert,
@@ -336,14 +337,14 @@ function InterfaceConnectorPanel({
           onRow={(operation) => ({
             onClick: () => setSelectedOperationId(operation.interface_id)
           })}
-          pagination={{
-            current: Math.floor(offset / pageSize) + 1,
-            pageSize,
-            total: capabilityPage.data.total,
-            showSizeChanger: false,
-            size: 'small',
-            onChange: (page) => setOffset((page - 1) * pageSize)
-          }}
+          pagination={false}
+        />
+        <NumberedPaginationBar
+          page={Math.floor(offset / pageSize) + 1}
+          pageSize={pageSize}
+          total={capabilityPage.data.total}
+          size="small"
+          onPageChange={(page) => setOffset((page - 1) * pageSize)}
         />
       </section>
     </div>

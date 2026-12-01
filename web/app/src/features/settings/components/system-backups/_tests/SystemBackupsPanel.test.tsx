@@ -69,6 +69,7 @@ describe('SystemBackupsPanel', () => {
     vi.clearAllMocks();
     await appI18n.changeLanguage('en_US');
     useAuthStore.setState({
+      sessionStatus: 'authenticated',
       csrfToken: 'csrf-token',
       actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
       me: null

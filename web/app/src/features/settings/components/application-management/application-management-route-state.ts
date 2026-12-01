@@ -2,6 +2,7 @@ import type { ConsoleApplicationType } from '@1flowbase/api-client';
 
 export interface ApplicationManagementRouteState {
   page: number;
+  pageSize: number;
   application_type?: ConsoleApplicationType;
   publication_status?: 'published' | 'unpublished' | 'not_applicable';
   created_by?: string;
@@ -12,6 +13,8 @@ export interface ApplicationManagementRouteState {
 
 export const APPLICATION_MANAGEMENT_DEFAULT_SORT = 'updated_at:desc';
 
+export const APPLICATION_PAGE_SIZES = [10, 20, 50, 100];
+
 function optionalSearchValue(search: URLSearchParams, key: string) {
   const value = search.get(key)?.trim();
   return value ? value : undefined;
@@ -20,10 +23,12 @@ function optionalSearchValue(search: URLSearchParams, key: string) {
 export function readApplicationManagementRouteState(): ApplicationManagementRouteState {
   const search = new URLSearchParams(window.location.search);
   const parsedPage = Number.parseInt(search.get('page') ?? '1', 10);
+  const pageSize = Number(search.get('page_size'));
   const applicationType = search.get('application_type');
   const publicationStatus = search.get('publication_status');
 
   return {
+    pageSize: APPLICATION_PAGE_SIZES.includes(pageSize) ? pageSize : 20,
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
     application_type:
       applicationType === 'agent_flow' ||
@@ -49,6 +54,7 @@ export function pushApplicationManagementRouteState(
   state: ApplicationManagementRouteState
 ) {
   const search = new URLSearchParams();
+  if (state.pageSize !== 20) search.set('page_size', String(state.pageSize));
   if (state.page > 1) search.set('page', String(state.page));
   if (state.application_type)
     search.set('application_type', state.application_type);

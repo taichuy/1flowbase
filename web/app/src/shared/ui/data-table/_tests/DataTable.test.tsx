@@ -49,6 +49,33 @@ function createConfiguration(
 }
 
 describe('DataTable', () => {
+  test('places size before the pager and starts a new size on page one', async () => {
+    const onPageChange = vi.fn();
+    render(
+      <DataTable
+        columns={columns}
+        configuration={createConfiguration()}
+        dataSource={[]}
+        rowKey="id"
+        page={2}
+        pageSize={20}
+        total={41}
+        pageSizeOptions={[10, 20]}
+        onPageChange={onPageChange}
+      />
+    );
+    const controls = screen.getByText('共 41 条')
+      .nextElementSibling as HTMLElement;
+    const size = within(controls).getByRole('combobox');
+    expect(
+      size.compareDocumentPosition(within(controls).getByText('2')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    fireEvent.mouseDown(size);
+    fireEvent.click(await screen.findByText('10 条/页'));
+    expect(onPageChange).toHaveBeenCalledWith(1, 10);
+  });
+
   test('lets a fill column absorb remaining width without a resize handle', () => {
     const fillColumns = [
       {

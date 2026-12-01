@@ -6,7 +6,7 @@ import {
   CountFreePaginationBar,
   type CountFreePaginationBarProps
 } from './CountFreePaginationBar';
-import { Pagination, Table } from 'antd';
+import { Table } from 'antd';
 import { useCallback, useMemo } from 'react';
 import type { Key, MouseEvent, ReactNode, ThHTMLAttributes } from 'react';
 import type { TableProps } from 'antd';
@@ -19,9 +19,9 @@ import {
   type DataTableConfiguration
 } from './data-table-state';
 import './data-table.css';
-import { i18nText } from '../../i18n/text';
+import { NumberedPaginationBar } from './NumberedPaginationBar';
 
-export { CountFreePaginationBar };
+export { CountFreePaginationBar, NumberedPaginationBar };
 export type { DataTableColumn, DataTableConfiguration };
 export type DataTableRowSelection<T extends object> =
   TableProps<T>['rowSelection'];
@@ -297,34 +297,14 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           onPageSizeChange={(size) => slice.onPageChange(1, size)}
         />
       ) : (
-        <div className="data-table__pagination">
-          <span className="data-table__pagination-total">
-            {(
-              props.showTotal ??
-              ((total) =>
-                i18nText('sharedUi', 'auto.total_items', { value1: total }))
-            )(
-              props.total,
-              props.total === 0
-                ? [0, 0]
-                : [
-                    Math.min(
-                      (props.page - 1) * props.pageSize + 1,
-                      props.total
-                    ),
-                    Math.min(props.page * props.pageSize, props.total)
-                  ]
-            )}
-          </span>
-          <Pagination
-            current={props.page}
-            pageSize={props.pageSize}
-            total={props.total}
-            showSizeChanger={Boolean(props.pageSizeOptions?.length)}
-            pageSizeOptions={props.pageSizeOptions}
-            onChange={props.onPageChange}
-          />
-        </div>
+        <NumberedPaginationBar
+          page={props.page}
+          pageSize={props.pageSize}
+          total={props.total}
+          pageSizeOptions={props.pageSizeOptions}
+          showTotal={props.showTotal}
+          onPageChange={props.onPageChange}
+        />
       )}
     </section>
   );

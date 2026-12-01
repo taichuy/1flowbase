@@ -74,9 +74,8 @@ const realComponents = Object.fromEntries([dataTable, countFreeBar, tableGrid].m
 for (const [description, file, before, after] of [
   ['required inherited total', countFreeBar, 'total?: number | null;', 'total: number;'],
   ['cursor no longer inherits optional total', dataTable, '  CountFreePaginationBarProps,', '  OtherProps,'],
-  ['numbered pagination for unknown total', tableGrid, /records\.data\?\.total == null\s*\? false\s*:\s*\{/, '{'],
-  ['zero fallback despite the guard', tableGrid, 'total: records.data.total,', 'total: records.data?.total ?? 0,'],
-  ['QA ungated zero fallback', tableGrid, /records\.data\?\.total == null\s*\? false\s*:\s*\{([\s\S]*?)total: records\.data\.total,/, '{$1total: records.data?.total ?? 0,'],
+  ['numbered pagination for unknown total', tableGrid, 'records.data?.total != null && (', 'records.data && ('],
+  ['zero fallback despite the guard', tableGrid, 'total={records.data.total}', 'total={records.data?.total ?? 0}'],
 ]) {
   test(`real component blocks ${description}`, t => {
     const changed = realComponents[file].replace(before, after);

@@ -44,7 +44,7 @@ export function CountFreePaginationBar({
         .join(' ')}
       data-current-page={page}
     >
-      <span>
+      <span className="data-table__pagination-total">
         {total == null
           ? i18nText('sharedUi', 'pagination.page_indicator', { page })
           : i18nText('sharedUi', 'auto.total_items', { value1: total })}

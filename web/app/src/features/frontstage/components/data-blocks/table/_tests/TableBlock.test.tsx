@@ -170,6 +170,17 @@ beforeEach(() => {
 });
 
 describe('TableBlock runtime boundaries', () => {
+  it('places the known total opposite the size and numbered controls', () => {
+    setup();
+    const controls = screen.getByText('data_blocks.table.total')
+      .nextElementSibling as HTMLElement;
+    const size = within(controls).getByRole('combobox');
+    expect(
+      size.compareDocumentPosition(within(controls).getByText('1')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
+
   it('uses cursor history to navigate external records in both directions', () => {
     mocks.records.mockImplementation((_ctx, _binding, { cursor }) => ({
       data: {
@@ -181,6 +192,7 @@ describe('TableBlock runtime boundaries', () => {
       isFetching: false
     }));
     setup();
+    expect(screen.getByText('pagination.page_indicator')).toBeInTheDocument();
     const input = () => mocks.records.mock.lastCall?.[2];
     fireEvent.click(
       screen.getByRole('button', { name: 'pagination.next_page' })

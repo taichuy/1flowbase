@@ -66,14 +66,13 @@ import {
 } from '../../api/identity-access/members';
 import {
   APPLICATION_MANAGEMENT_DEFAULT_SORT,
+  APPLICATION_PAGE_SIZES,
   pushApplicationManagementRouteState,
   readApplicationManagementRouteState,
   type ApplicationManagementRouteState
 } from './application-management-route-state';
 import { ApplicationManagementImportButton } from './ApplicationManagementImportButton';
 import './application-management-panel.css';
-
-const PAGE_SIZE = 20;
 
 function triggerTypeLabel(
   triggerType: SettingsApplicationManagementItem['workflow_trigger_type']
@@ -157,27 +156,29 @@ export function ApplicationManagementPanel() {
     const nextState = {
       ...filterDraft,
       page: 1,
+      pageSize: routeState.pageSize,
       keyword: filterDraft.keyword?.trim() || undefined
     };
     pushApplicationManagementRouteState(nextState);
     setRouteState(nextState);
     setFilterDraft(nextState);
     setSelectedApplicationIds([]);
-  }, [filterDraft]);
+  }, [filterDraft, routeState.pageSize]);
   const resetFilters = useCallback(() => {
     const nextState: ApplicationManagementRouteState = {
       page: 1,
+      pageSize: routeState.pageSize,
       sort: APPLICATION_MANAGEMENT_DEFAULT_SORT
     };
     pushApplicationManagementRouteState(nextState);
     setRouteState(nextState);
     setFilterDraft(nextState);
     setSelectedApplicationIds([]);
-  }, []);
+  }, [routeState.pageSize]);
   const managementQuery = useMemo<SettingsApplicationManagementQuery>(
     () => ({
       page: routeState.page,
-      page_size: PAGE_SIZE,
+      page_size: routeState.pageSize,
       filter: managementFilter(routeState),
       sort: routeState.sort
     }),
@@ -960,7 +961,8 @@ export function ApplicationManagementPanel() {
           dataSource={applicationsQuery.data?.items ?? []}
           loading={applicationsQuery.isLoading || applicationsQuery.isFetching}
           page={routeState.page}
-          pageSize={PAGE_SIZE}
+          pageSize={routeState.pageSize}
+          pageSizeOptions={APPLICATION_PAGE_SIZES}
           rowKey="id"
           rowSelection={{
             selectedRowKeys: selectedApplicationIds,
@@ -1051,9 +1053,9 @@ export function ApplicationManagementPanel() {
             </Flex>
           }
           total={applicationsQuery.data?.total ?? 0}
-          onPageChange={(page) => {
+          onPageChange={(page, pageSize) => {
             setSelectedApplicationIds([]);
-            updateRouteState({ page });
+            updateRouteState({ page, pageSize });
           }}
         />
       </DataTableLayout>

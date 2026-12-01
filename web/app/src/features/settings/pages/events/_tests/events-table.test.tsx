@@ -36,14 +36,9 @@ describe('event table shared pagination', () => {
     expect(screen.queryByText('Event 1')).not.toBeInTheDocument();
     fireEvent.mouseDown(screen.getByRole('combobox'));
     for (const size of [10, 20, 50, 100]) {
-      expect(await screen.findAllByText(`${size} / page`)).not.toHaveLength(0);
+      expect(await screen.findAllByText(`${size} 条/页`)).not.toHaveLength(0);
     }
-    fireEvent.click(screen.getByText('50 / page'));
-    // Ant pagination preserves page 2 while it is valid: only the final 3 rows remain.
-    expect(within(table).getAllByRole('row')).toHaveLength(4);
-    expect(screen.getByText('Event 51')).toBeInTheDocument();
-    expect(screen.getByText('Event 53')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /^(页|Page) 1$/i }));
+    fireEvent.click(screen.getByText('50 条/页'));
     expect(within(table).getAllByRole('row')).toHaveLength(51);
     expect(screen.getByText('Event 50')).toBeInTheDocument();
     expect(screen.queryByText('Event 51')).not.toBeInTheDocument();

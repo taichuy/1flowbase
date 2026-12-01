@@ -119,7 +119,12 @@ function scanFrontend(file, source, add) {
     }
     return;
   }
-  const fallback = /\btotal\s*:\s*records\.data\?\.total\s*\?\?\s*0\b/.exec(code);
+  for (const bar of code.matchAll(/<NumberedPaginationBar\b/g)) {
+    if (!/records\.data\?\.total\s*!=\s*null\s*&&\s*\(\s*$/.test(code.slice(0, bar.index))) {
+      report(bar.index, 'Only render the numbered footer for a known total.');
+    }
+  }
+  const fallback = /\btotal\s*(?::|=\s*\{)\s*records\.data\?\.total\s*\?\?\s*0\b/.exec(code);
   if (fallback) report(fallback.index, 'Use the narrowed total instead of defaulting it to zero.');
   const tables = [...code.matchAll(/<Table\b(?:<[^<>]+>)?(?=\s|\/?>)/g)];
   if (!tables.length) report(Math.max(0, code.search(/\btotal\b/)), 'Expected a Table with guarded pagination.');

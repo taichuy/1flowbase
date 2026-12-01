@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../../../../shared/ui/data-table/NumberedPaginationBar';
 import type { Key, ReactNode } from 'react';
 import {
   Button,
@@ -247,29 +248,8 @@ export function TableGrid({
                   }
                 : undefined
             }
-            pagination={
-              records.data?.total == null
-                ? false
-                : {
-                    current: page,
-                    pageSize,
-                    total: records.data.total,
-                    showSizeChanger: true,
-                    pageSizeOptions: [10, 20, 50, 100],
-                    size: 'small',
-                    showTotal: (total) =>
-                      i18nText('frontstage', 'data_blocks.table.total', {
-                        total
-                      })
-                  }
-            }
-            onChange={(pagination, _, sorter, extra) => {
-              if (extra.action === 'paginate') {
-                session.paginate(
-                  pagination.current ?? 1,
-                  pagination.pageSize ?? config.page_size
-                );
-              }
+            pagination={false}
+            onChange={(_pagination, _, sorter, extra) => {
               if (extra.action === 'sort') {
                 const current = Array.isArray(sorter) ? sorter[0] : sorter;
                 session.sortBy(
@@ -305,8 +285,22 @@ export function TableGrid({
           />
         </SortableContext>
       </DndContext>
+      {records.data?.total != null && (
+        <NumberedPaginationBar
+          page={page}
+          pageSize={pageSize}
+          total={records.data.total}
+          size="small"
+          pageSizeOptions={[10, 20, 50, 100]}
+          showTotal={(total) =>
+            i18nText('frontstage', 'data_blocks.table.total', { total })
+          }
+          onPageChange={session.paginate}
+        />
+      )}
       {records.data?.total === null && (
         <CountFreePaginationBar
+          total={null}
           page={page}
           pageSize={pageSize}
           pageSizeOptions={[10, 20, 50, 100]}

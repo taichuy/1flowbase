@@ -1,3 +1,6 @@
+/* This stylesheet is also installed inside the native block's shadow root. */
+@import '../../../../../shared/ui/data-table/data-table.css';
+
 .data-table-block {
   position: relative;
   min-width: 0;

@@ -63,19 +63,8 @@
 
 .data-table__pagination {
   display: flex;
-  justify-content: flex-end;
   align-items: center;
   flex: 0 0 auto;
-}
-
-/* Ant hides the options slot below screenSM. Keep explicitly enabled page-size
-   controls usable inside shared table footers; fixed-size and cursor pagers
-   do not render this slot. This does not affect standalone Ant pagination. */
-.data-table .data-table__pagination .ant-pagination-options {
-  display: inline-block;
-}
-
-.data-table__cursor-pagination {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 12px;
@@ -83,6 +72,8 @@
 
 .data-table__pagination-controls {
   display: flex;
+  max-width: 100%;
+  margin-inline-start: auto;
   align-items: center;
   gap: 8px;
 }
@@ -122,16 +113,12 @@
 }
 
 .data-table__pagination-total {
-  margin-right: auto;
+  margin-inline-end: auto;
   color: var(--ant-color-text-tertiary);
   font-size: 13px;
 }
 
 @media (max-width: 768px) {
-  .data-table__pagination {
-    flex-wrap: wrap;
-    row-gap: 12px;
-  }
   .data-table__pagination-total {
     width: 100%;
   }

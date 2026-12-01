@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../../shared/ui/data-table/LocalPagedTable';
 import type {
   ApplicationTemplateReference,
   PortableTemplatePackage,
@@ -266,9 +267,9 @@ export function SystemTemplateDialog({
                   />
                 ))}
                 {preview.effects.length > 0 && (
-                  <Table
+                  <LocalPagedTable
                     size="small"
-                    pagination={{ pageSize: 8 }}
+                    defaultPageSize={8}
                     dataSource={preview.effects}
                     rowKey={(item) => `${item.kind}:${item.source_id}`}
                     columns={[
@@ -347,9 +348,9 @@ export function SystemTemplateDialog({
                 {result.failures.map((failure, i) => (
                   <Alert key={i} type="error" title={failure} />
                 ))}
-                <Table
+                <LocalPagedTable
                   size="small"
-                  pagination={{ pageSize: 10 }}
+                  defaultPageSize={10}
                   scroll={{ x: 640 }}
                   dataSource={[
                     ...result.created.map((item) => ({
