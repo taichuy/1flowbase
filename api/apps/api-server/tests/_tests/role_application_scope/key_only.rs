@@ -71,7 +71,7 @@ async fn key_only_role_can_manage_keys_only_on_a_and_cannot_read_or_edit_its_flo
     )
     .await;
     assert_eq!(
-        scope,
+        scope["data"],
         json!({
             "role_code": TARGET, "mode": "allowlist", "application_ids": [a],
             "applications": [{"id":a, "name":"Key A", "description":"Key A description",

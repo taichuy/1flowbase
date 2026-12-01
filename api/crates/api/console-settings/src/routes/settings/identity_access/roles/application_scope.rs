@@ -21,6 +21,7 @@ use crate::{
     app_state::ApiState,
     error_response::ApiError,
     extension_bus::ConsoleAuthenticationCredential,
+    response::ApiSuccess,
     routes::{
         console_interface::invoke_non_create,
         role_access_interface::{RoleAccessInput, RoleAccessOutput},
@@ -115,11 +116,11 @@ impl From<RoleApplicationScopeView> for RoleApplicationScopeResponse {
 
 fn scope_response(
     output: RoleAccessOutput,
-) -> Result<Json<RoleApplicationScopeResponse>, ApiError> {
+) -> Result<Json<ApiSuccess<RoleApplicationScopeResponse>>, ApiError> {
     let RoleAccessOutput::RoleApplicationScope(scope) = output else {
         return Err(anyhow::anyhow!("role application scope output contract mismatch").into());
     };
-    Ok(Json(scope))
+    Ok(Json(ApiSuccess::new(scope)))
 }
 
 #[utoipa::path(
@@ -142,7 +143,7 @@ pub async fn get_role_application_scope(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Path(role_code): Path<String>,
-) -> Result<Json<RoleApplicationScopeResponse>, ApiError> {
+) -> Result<Json<ApiSuccess<RoleApplicationScopeResponse>>, ApiError> {
     let output = invoke_non_create(
         Arc::clone(&state),
         "http.console.roles.application-scope.view.v1",
@@ -177,7 +178,7 @@ pub async fn replace_role_application_scope(
     headers: HeaderMap,
     Path(role_code): Path<String>,
     Json(body): Json<ReplaceRoleApplicationScopeBody>,
-) -> Result<Json<RoleApplicationScopeResponse>, ApiError> {
+) -> Result<Json<ApiSuccess<RoleApplicationScopeResponse>>, ApiError> {
     let output = invoke_non_create(
         Arc::clone(&state),
         "http.console.roles.application-scope.replace.v1",

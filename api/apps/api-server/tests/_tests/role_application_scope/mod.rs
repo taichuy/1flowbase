@@ -15,7 +15,7 @@ use uuid::Uuid;
 const TARGET: &str = "scope_subject";
 
 fn empty_view(role: &str, mode: &str) -> Value {
-    json!({"role_code":role, "mode":mode, "application_ids":[], "applications":[]})
+    json!({"data":{"role_code":role, "mode":mode, "application_ids":[], "applications":[]}, "meta":null})
 }
 
 #[tokio::test]
@@ -39,7 +39,9 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     let put = |body, status| request(&f.app, Method::PUT, &path, root, Some(body), status);
 
     assert_eq!(get().await, empty_view(TARGET, "unrestricted"));
-    let saved = put(scope_body("allowlist", &[b, a, b]), StatusCode::OK).await;
+    let saved_envelope = put(scope_body("allowlist", &[b, a, b]), StatusCode::OK).await;
+    assert_eq!(saved_envelope["meta"], Value::Null);
+    let saved = &saved_envelope["data"];
     let fields: BTreeSet<_> = saved
         .as_object()
         .expect("scope DTO is a JSON object")
@@ -49,7 +51,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     assert_eq!(
         fields,
         BTreeSet::from(["role_code", "mode", "application_ids", "applications"]),
-        "scope GET/PUT use a bare DTO, not a data/meta envelope"
+        "scope GET/PUT return exact RoleApplicationScopeResponse inside ApiSuccess data envelope"
     );
     assert_eq!(saved["role_code"], TARGET);
     assert_eq!(saved["mode"], "allowlist");
@@ -68,7 +70,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
         });
         assert!(summaries.contains(&item), "missing summary {item}: {saved}");
     }
-    assert_eq!(get().await, saved);
+    assert_eq!(get().await, saved_envelope);
 
     // A partly valid request must not replace the old set, even for unrestricted mode.
     for (mode, invalid) in [
@@ -78,7 +80,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     ] {
         let error = put(scope_body(mode, &[a, invalid]), StatusCode::BAD_REQUEST).await;
         assert_eq!(error["code"], "application_ids");
-        assert_eq!(get().await, saved);
+        assert_eq!(get().await, saved_envelope);
     }
     for malformed in [
         scope_body("not_a_mode", &[]),
@@ -86,7 +88,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     ] {
         put(malformed, StatusCode::UNPROCESSABLE_ENTITY).await;
     }
-    assert_eq!(get().await, saved);
+    assert_eq!(get().await, saved_envelope);
 
     // A workspace role can be non-editable without having the special system code "root".
     let locked =
@@ -98,7 +100,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
             .unwrap();
     assert_eq!(locked.rows_affected(), 1);
     put(scope_body("unrestricted", &[]), StatusCode::FORBIDDEN).await;
-    assert_eq!(get().await, saved);
+    assert_eq!(get().await, saved_envelope);
     let durable = f
         .state
         .store
