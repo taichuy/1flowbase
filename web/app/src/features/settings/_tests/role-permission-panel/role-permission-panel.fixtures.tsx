@@ -38,12 +38,12 @@ const rolesApi = vi.hoisted(() => ({
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
   replaceSettingsRoleDataPolicy: vi.fn(),
-  settingsRoleApplicationScopeQueryKey: vi.fn((roleCode: string) => [
-    'settings',
-    'roles',
-    roleCode,
-    'application-scope'
-  ]),
+  settingsRoleApplicationScopeQueryKey: vi.fn(
+    (roleCode: string, locale?: string) =>
+      locale
+        ? ['settings', 'roles', roleCode, 'application-scope', locale]
+        : ['settings', 'roles', roleCode, 'application-scope']
+  ),
   fetchSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleApplicationScope: vi.fn()
 }));
@@ -157,15 +157,35 @@ beforeEach(async () => {
   rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue(defaultDataPolicy);
   rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
     role_code: 'member',
-    mode: 'unrestricted',
-    application_ids: [],
+    kinds: [
+      {
+        kind: 'agent_flow',
+        application_type: 'agent_flow',
+        workflow_trigger_type: null,
+        label: 'Agent 应用'
+      }
+    ],
+    rules: [
+      {
+        kind: 'agent_flow',
+        mode: 'unrestricted',
+        application_ids: []
+      }
+    ],
     applications: []
   });
   rolesApi.replaceSettingsRoleApplicationScope.mockImplementation(
     async (role_code, input) => ({
       role_code,
-      mode: input.mode,
-      application_ids: input.application_ids,
+      kinds: [
+        {
+          kind: 'agent_flow',
+          application_type: 'agent_flow',
+          workflow_trigger_type: null,
+          label: 'Agent 应用'
+        }
+      ],
+      rules: input.rules,
       applications: []
     })
   );

@@ -197,26 +197,38 @@ describe('console roles client', () => {
   });
 
   test('fetches and replaces role application scope', async () => {
-    await expect(fetchConsoleRoleApplicationScope('member')).resolves.toMatchObject({
-      path: '/api/console/settings/roles/member/application-scope'
+    await expect(
+      fetchConsoleRoleApplicationScope('member', 'zh_Hans')
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/roles/member/application-scope?locale=zh_Hans'
     });
 
     const input: ReplaceConsoleRoleApplicationScopeInput = {
-      mode: 'allowlist',
-      application_ids: ['app-claude']
+      rules: [
+        {
+          kind: 'agent_flow',
+          mode: 'own_plus_allowlist',
+          application_ids: ['app-claude']
+        },
+        {
+          kind: 'workflow_extension',
+          mode: 'allowlist',
+          application_ids: ['app-ext-1']
+        }
+      ]
     };
     const savedScope = {
       role_code: 'member',
-      mode: 'allowlist' as const,
-      application_ids: ['app-claude'],
+      kinds: [],
+      rules: input.rules,
       applications: []
     };
     vi.mocked(transport.apiFetch).mockResolvedValueOnce(savedScope);
     await expect(
-      replaceConsoleRoleApplicationScope('member', input, 'csrf-456')
+      replaceConsoleRoleApplicationScope('member', input, 'csrf-456', 'zh_Hans')
     ).resolves.toBe(savedScope);
     expect(transport.apiFetch).toHaveBeenLastCalledWith({
-      path: '/api/console/settings/roles/member/application-scope',
+      path: '/api/console/settings/roles/member/application-scope?locale=zh_Hans',
       method: 'PUT',
       csrfToken: 'csrf-456',
       body: input,

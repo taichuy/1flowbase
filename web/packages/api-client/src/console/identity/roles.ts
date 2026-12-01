@@ -199,7 +199,19 @@ export interface ReplaceConsoleRoleDataPolicyInput {
   model_policies: ConsoleRoleModelDataPolicy[];
 }
 
-export type ConsoleRoleApplicationScopeMode = 'unrestricted' | 'allowlist';
+export type ConsoleRoleApplicationKind =
+  | 'agent_flow'
+  | 'workflow_extension'
+  | 'workflow_schedule'
+  | 'workflow_event'
+  | 'agent_logs';
+
+export type ConsoleRoleApplicationScopeLocale = 'en_US' | 'zh_Hans';
+
+export type ConsoleRoleApplicationScopeMode =
+  | 'unrestricted'
+  | 'own_plus_allowlist'
+  | 'allowlist';
 
 export type ConsoleRoleApplicationType =
   | 'agent_flow'
@@ -211,8 +223,25 @@ export type ConsoleRoleWorkflowTriggerType =
   | 'schedule'
   | 'event';
 
+export interface ConsoleRoleApplicationScopeKind {
+  kind: ConsoleRoleApplicationKind;
+  application_type: ConsoleRoleApplicationType;
+  workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
+  label: string;
+}
+
+export interface ConsoleRoleApplicationScopeRule {
+  kind: ConsoleRoleApplicationKind;
+  mode: ConsoleRoleApplicationScopeMode;
+  application_ids: string[];
+}
+
 export interface ConsoleRoleApplicationScopeItem {
   id: string;
+  kind: ConsoleRoleApplicationKind;
+  api_enabled: boolean;
+  extension_method: string | null;
+  extension_slug: string | null;
   name: string;
   description: string;
   application_type: ConsoleRoleApplicationType;
@@ -221,14 +250,13 @@ export interface ConsoleRoleApplicationScopeItem {
 
 export interface ConsoleRoleApplicationScope {
   role_code: string;
-  mode: ConsoleRoleApplicationScopeMode;
-  application_ids: string[];
+  kinds: ConsoleRoleApplicationScopeKind[];
+  rules: ConsoleRoleApplicationScopeRule[];
   applications: ConsoleRoleApplicationScopeItem[];
 }
 
 export interface ReplaceConsoleRoleApplicationScopeInput {
-  mode: ConsoleRoleApplicationScopeMode;
-  application_ids: string[];
+  rules: ConsoleRoleApplicationScopeRule[];
 }
 
 export interface CreateConsoleRoleInput {
@@ -434,12 +462,22 @@ export function replaceConsoleRoleDataPolicy(
   });
 }
 
+function roleApplicationScopePath(
+  roleCode: string,
+  locale?: ConsoleRoleApplicationScopeLocale
+): string {
+  const basePath = `/api/console/settings/roles/${roleCode}/application-scope`;
+  if (!locale) return basePath;
+  return `${basePath}?locale=${encodeURIComponent(locale)}`;
+}
+
 export function fetchConsoleRoleApplicationScope(
   roleCode: string,
+  locale?: ConsoleRoleApplicationScopeLocale,
   baseUrl?: string
 ): Promise<ConsoleRoleApplicationScope> {
   return apiFetch<ConsoleRoleApplicationScope>({
-    path: `/api/console/settings/roles/${roleCode}/application-scope`,
+    path: roleApplicationScopePath(roleCode, locale),
     baseUrl
   });
 }
@@ -448,10 +486,11 @@ export function replaceConsoleRoleApplicationScope(
   roleCode: string,
   input: ReplaceConsoleRoleApplicationScopeInput,
   csrfToken: string,
+  locale?: ConsoleRoleApplicationScopeLocale,
   baseUrl?: string
 ): Promise<ConsoleRoleApplicationScope> {
   return apiFetch<ConsoleRoleApplicationScope>({
-    path: `/api/console/settings/roles/${roleCode}/application-scope`,
+    path: roleApplicationScopePath(roleCode, locale),
     method: 'PUT',
     body: input,
     csrfToken,

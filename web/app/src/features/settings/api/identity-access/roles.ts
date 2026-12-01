@@ -5,9 +5,13 @@ import {
   replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   type ConsoleRole,
+  type ConsoleRoleApplicationKind,
   type ConsoleRoleApplicationScope,
   type ConsoleRoleApplicationScopeItem,
+  type ConsoleRoleApplicationScopeKind,
+  type ConsoleRoleApplicationScopeLocale,
   type ConsoleRoleApplicationScopeMode,
+  type ConsoleRoleApplicationScopeRule,
   type ConsoleRoleConsolePolicy,
   type ConsoleRoleDataPolicyScope,
   type ConsoleRolePermissions,
@@ -34,6 +38,11 @@ export type ReplaceSettingsRoleConsolePolicyInput =
   ReplaceConsoleRoleConsolePolicyInput;
 export type SettingsRolePermissions = ConsoleRolePermissions;
 export type SettingsRoleFrontstageRoutes = ConsoleRoleFrontstageRoutes;
+export type SettingsRoleApplicationKind = ConsoleRoleApplicationKind;
+export type SettingsRoleApplicationScopeLocale =
+  ConsoleRoleApplicationScopeLocale;
+export type SettingsRoleApplicationScopeKind = ConsoleRoleApplicationScopeKind;
+export type SettingsRoleApplicationScopeRule = ConsoleRoleApplicationScopeRule;
 export type SettingsRoleApplicationScopeMode = ConsoleRoleApplicationScopeMode;
 export type SettingsRoleApplicationScopeItem = ConsoleRoleApplicationScopeItem;
 export type SettingsRoleApplicationScope = ConsoleRoleApplicationScope;
@@ -85,8 +94,13 @@ export const settingsRoleFrontstageRoutesQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'frontstage-routes'] as const;
 export const settingsRoleDataPolicyQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'data-policy'] as const;
-export const settingsRoleApplicationScopeQueryKey = (roleCode: string) =>
-  ['settings', 'roles', roleCode, 'application-scope'] as const;
+export const settingsRoleApplicationScopeQueryKey = (
+  roleCode: string,
+  locale?: SettingsRoleApplicationScopeLocale
+) =>
+  locale
+    ? (['settings', 'roles', roleCode, 'application-scope', locale] as const)
+    : (['settings', 'roles', roleCode, 'application-scope'] as const);
 
 export function fetchSettingsRoles(): Promise<SettingsRole[]> {
   return listConsoleRoles();
@@ -113,15 +127,17 @@ export function replaceSettingsRoleDataPolicy(
 }
 
 export function fetchSettingsRoleApplicationScope(
-  roleCode: string
+  roleCode: string,
+  locale?: SettingsRoleApplicationScopeLocale
 ): Promise<SettingsRoleApplicationScope> {
-  return fetchConsoleRoleApplicationScope(roleCode);
+  return fetchConsoleRoleApplicationScope(roleCode, locale);
 }
 
 export function replaceSettingsRoleApplicationScope(
   roleCode: string,
   input: ReplaceSettingsRoleApplicationScopeInput,
-  csrfToken: string
+  csrfToken: string,
+  locale?: SettingsRoleApplicationScopeLocale
 ): Promise<SettingsRoleApplicationScope> {
-  return replaceConsoleRoleApplicationScope(roleCode, input, csrfToken);
+  return replaceConsoleRoleApplicationScope(roleCode, input, csrfToken, locale);
 }

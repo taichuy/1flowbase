@@ -62,12 +62,12 @@ const rolesApi = vi.hoisted(() => ({
   fetchSettingsRoleFrontstageRoutes: vi.fn(),
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
-  settingsRoleApplicationScopeQueryKey: vi.fn((roleCode: string) => [
-    'settings',
-    'roles',
-    roleCode,
-    'application-scope'
-  ]),
+  settingsRoleApplicationScopeQueryKey: vi.fn(
+    (roleCode: string, locale?: string) =>
+      locale
+        ? ['settings', 'roles', roleCode, 'application-scope', locale]
+        : ['settings', 'roles', roleCode, 'application-scope']
+  ),
   fetchSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleDataPolicy: vi.fn()
@@ -409,8 +409,8 @@ describe('section shell routing', () => {
     });
     rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
       role_code: 'member',
-      mode: 'unrestricted',
-      application_ids: [],
+      kinds: [],
+      rules: [],
       applications: []
     });
     rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue({
