@@ -112,58 +112,59 @@ async fn external_source_runtime_crud_dispatches_to_data_source_backend_after_ac
         .unwrap();
     assert_eq!(deleted, json!({ "deleted": true }));
 
-    let calls = backend.calls.lock().unwrap();
-    assert_eq!(calls.len(), 5);
-    assert!(calls
-        .iter()
-        .all(|call| call.instance_id == data_source_instance_id));
-    assert_eq!(calls[0].method, "list");
-    assert_eq!(calls[0].payload["resource_key"], json!("crm.contacts"));
-    assert_eq!(
-        calls[0].payload["context"]["scope_id"],
-        json!(workspace_id.to_string())
-    );
-    assert_eq!(
-        calls[0].payload["context"]["owner_id"],
-        json!(actor_user_id.to_string())
-    );
-    assert_eq!(
-        calls[0].payload["filters"][0]["field_key"],
-        json!("contact_email")
-    );
-    assert_eq!(
-        calls[0].payload["sort"][0]["field_key"],
-        json!("created_at_utc")
-    );
-    assert_eq!(calls[0].payload["sort"][0]["descending"], json!(true));
-    assert_eq!(calls[0].payload["page"]["limit"], json!(25));
-    assert_eq!(calls[0].payload["page"]["offset"], json!(50));
-    assert_eq!(
-        calls[0].payload["options_json"]["expand_relations"],
-        json!(["company"])
-    );
-    assert_eq!(calls[1].payload["record_id"], json!("external-1"));
-    assert_eq!(
-        calls[2].payload["record"],
-        json!({ "contact_email": "ada@example.test", "display_name": "Ada" })
-    );
-    assert_eq!(
-        calls[2].payload["context"]["owner_id"],
-        json!(actor_user_id.to_string())
-    );
-    assert_eq!(
-        calls[2].payload["context"]["scope_id"],
-        json!(workspace_id.to_string())
-    );
-    assert_eq!(calls[2].payload["transaction_id"], json!(null));
-    assert_eq!(
-        calls[3].payload["patch"],
-        json!({ "display_name": "Ada Lovelace" })
-    );
-    assert_eq!(calls[3].payload["transaction_id"], json!(null));
-    assert_eq!(calls[4].payload["record_id"], json!("external-1"));
-    assert_eq!(calls[4].payload["transaction_id"], json!(null));
-    drop(calls);
+    {
+        let calls = backend.calls.lock().unwrap();
+        assert_eq!(calls.len(), 5);
+        assert!(calls
+            .iter()
+            .all(|call| call.instance_id == data_source_instance_id));
+        assert_eq!(calls[0].method, "list");
+        assert_eq!(calls[0].payload["resource_key"], json!("crm.contacts"));
+        assert_eq!(
+            calls[0].payload["context"]["scope_id"],
+            json!(workspace_id.to_string())
+        );
+        assert_eq!(
+            calls[0].payload["context"]["owner_id"],
+            json!(actor_user_id.to_string())
+        );
+        assert_eq!(
+            calls[0].payload["filters"][0]["field_key"],
+            json!("contact_email")
+        );
+        assert_eq!(
+            calls[0].payload["sort"][0]["field_key"],
+            json!("created_at_utc")
+        );
+        assert_eq!(calls[0].payload["sort"][0]["descending"], json!(true));
+        assert_eq!(calls[0].payload["page"]["limit"], json!(25));
+        assert_eq!(calls[0].payload["page"]["offset"], json!(50));
+        assert_eq!(
+            calls[0].payload["options_json"]["expand_relations"],
+            json!(["company"])
+        );
+        assert_eq!(calls[1].payload["record_id"], json!("external-1"));
+        assert_eq!(
+            calls[2].payload["record"],
+            json!({ "contact_email": "ada@example.test", "display_name": "Ada" })
+        );
+        assert_eq!(
+            calls[2].payload["context"]["owner_id"],
+            json!(actor_user_id.to_string())
+        );
+        assert_eq!(
+            calls[2].payload["context"]["scope_id"],
+            json!(workspace_id.to_string())
+        );
+        assert_eq!(calls[2].payload["transaction_id"], json!(null));
+        assert_eq!(
+            calls[3].payload["patch"],
+            json!({ "display_name": "Ada Lovelace" })
+        );
+        assert_eq!(calls[3].payload["transaction_id"], json!(null));
+        assert_eq!(calls[4].payload["record_id"], json!("external-1"));
+        assert_eq!(calls[4].payload["transaction_id"], json!(null));
+    }
     assert!(!listed.has_more);
     for (cursor, total, next, expected_more) in [
         (None, None, Some("opaque+1"), true),

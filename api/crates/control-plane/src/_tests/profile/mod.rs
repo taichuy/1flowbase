@@ -46,7 +46,7 @@ async fn generic_preferences_cannot_replace_or_delete_assistant_owned_metadata()
         let error = service.update_me_preferences(UpdateMeMetaCommand {
             actor_user_id: repository.user().id,
             meta_patch: serde_json::json!({"embedded_assistant":value,"ui":{"theme":"changed"}}),
-        }).await.err().expect("generic metadata must not bypass the assistant preference owner");
+        }).await.map(|_| ()).expect_err("generic metadata must not bypass the assistant preference owner");
         assert!(error
             .to_string()
             .contains("assistant_preferences_require_settings_interface"));
