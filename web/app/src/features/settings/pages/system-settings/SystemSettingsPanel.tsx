@@ -28,7 +28,7 @@ import {
   fetchConsoleSystemSettings,
   saveConsoleSystemSettings,
   systemSettingsQueryKey
-} from '../../api/system-branding';
+} from '../../api/system/system-branding';
 import './system-settings.css';
 
 export function SystemSettingsPanel() {

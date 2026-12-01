@@ -523,7 +523,15 @@ fn is_config_secret(value: &str) -> bool {
     let lower = trimmed.to_ascii_lowercase();
     if matches!(
         lower.as_str(),
-        "true" | "false" | "null" | "none" | "undefined" | "password" | "secret" | "token" | "changeme"
+        "true"
+            | "false"
+            | "null"
+            | "none"
+            | "undefined"
+            | "password"
+            | "secret"
+            | "token"
+            | "changeme"
     ) {
         return false;
     }
@@ -618,9 +626,29 @@ fn is_cn_phone_context(text: &str, start: usize, end: usize) -> bool {
 
     // In prose, reject numbers immediately preceded by order/id/ticket keywords
     const ID_WORDS: &[&str] = &[
-        "order", "order_id", "uid", "id", "no.", "no", "#", "number", "ticket", "invoice",
-        "订单号", "订单编号", "订单", "单号", "编号", "流水号", "工单号", "工单", "运单号",
-        "快递单号", "交易号", "序号", "账单号",
+        "order",
+        "order_id",
+        "uid",
+        "id",
+        "no.",
+        "no",
+        "#",
+        "number",
+        "ticket",
+        "invoice",
+        "订单号",
+        "订单编号",
+        "订单",
+        "单号",
+        "编号",
+        "流水号",
+        "工单号",
+        "工单",
+        "运单号",
+        "快递单号",
+        "交易号",
+        "序号",
+        "账单号",
     ];
     let prose_tail = lower_before
         .trim_end_matches(|c: char| matches!(c, ':' | '：' | '=' | '"' | '\'' | ' ' | '\t'));

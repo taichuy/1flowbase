@@ -70,9 +70,9 @@ test('does not display the denial state until the backend resolves a guarded rou
   const fetch = vi.spyOn(globalThis, 'fetch').mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
   let unmount: (() => void) | undefined;
   try {
-    const rendered = render(<RouteGuard routeId="home"><div>guarded content</div></RouteGuard>);
-    const { container } = rendered;
-    unmount = rendered.unmount;
+    const view = render(<RouteGuard routeId="home"><div>guarded content</div></RouteGuard>);
+    const { container } = view;
+    unmount = view.unmount;
     expect(container.querySelector('.ant-result-403')).not.toBeInTheDocument();
     expect(screen.queryByText('guarded content')).not.toBeInTheDocument();
     await act(async () => {

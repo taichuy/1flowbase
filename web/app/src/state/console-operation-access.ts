@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 
 import { evaluateConsoleAccess } from '@1flowbase/api-client/auth';
 
@@ -22,7 +22,13 @@ type Scope = {
 
 const FAILURE_COOLDOWN_MS = 5_000;
 let scope: Scope | undefined;
-let version = 0;
+function accessSnapshot() {
+  return {
+    normal: (code: string) => readStatus(code) === 'allowed',
+    projected: (code: string) => readStatus(code, true) === 'allowed'
+  };
+}
+let snapshot = accessSnapshot();
 const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
@@ -33,7 +39,7 @@ function subscribe(listener: () => void) {
 }
 
 function publish() {
-  version += 1;
+  snapshot = accessSnapshot();
   listeners.forEach((listener) => listener());
 }
 
@@ -153,15 +159,11 @@ function readStatus(code: string, projected = false): AccessStatus {
   return 'loading';
 }
 
-const getVersion = () => version;
-
+// New selectors invalidate memoized actions whenever the access store publishes.
+const getSnapshot = () => snapshot;
 function useAccess(projected: boolean) {
-  const revision = useSyncExternalStore(subscribe, getVersion, getVersion);
-  // The callback identity also invalidates consumers' memoized actions and effects.
-  return useCallback(
-    (code: string) => readStatus(code, projected) === 'allowed',
-    [projected, revision]
-  );
+  const access = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  return projected ? access.projected : access.normal;
 }
 
 export function useConsoleOperationAccess() {
@@ -176,7 +178,7 @@ export function useProjectedConsoleOperationAccess() {
 export function useConsoleOperationAccessStatus(code: string): AccessStatus {
   // Unknown and anonymous both have no cache scope, but differ for loading UI.
   useAuthStore((state) => state.sessionStatus);
-  useSyncExternalStore(subscribe, getVersion, getVersion);
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return readStatus(code);
 }
 

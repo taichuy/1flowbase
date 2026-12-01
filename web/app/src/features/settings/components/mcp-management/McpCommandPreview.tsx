@@ -33,7 +33,7 @@ function CommandBlock({
   });
   const label = copied
     ? i18nText('sharedUi', 'auto.copied')
-    : i18nText('settingsMcpManagement', 'auto.copy_command');
+    : i18nText('settingsMcpManagement', 'auto.copy_action');
   const className = `language-${command.language} hljs`;
 
   return (

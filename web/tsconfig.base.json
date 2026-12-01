@@ -17,11 +17,11 @@
       "@1flowbase/model-provider-contracts/*": [
         "../scripts/node/testing/contracts/model-providers/*"
       ],
-      "@1flowbase/ui": ["./packages/ui/src/index.tsx"],
+      "@1flowbase/ui": ["./packages/ui/src/public-api.ts"],
       "@1flowbase/ui/theme-derivation": ["./packages/ui/src/theme-derivation.ts"],
       "@1flowbase/ui/thinking-spin": ["./packages/ui/src/thinking-spin.tsx"],
       "@1flowbase/ui/app-theme-provider": [
-        "./packages/ui/src/app-theme-provider.tsx"
+        "./packages/ui/src/theme-provider-api.ts"
       ],
       "@1flowbase/native-components": [
         "./packages/native-components/src/index.tsx"

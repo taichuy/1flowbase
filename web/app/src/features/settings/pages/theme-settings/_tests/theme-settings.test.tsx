@@ -19,14 +19,14 @@ import { systemMetadataQueryKey } from '../../../../../shared/api/system-metadat
 import { appI18n } from '../../../../../shared/i18n/app-i18n';
 import { useAuthStore } from '../../../../../state/auth-store';
 import { useSystemThemeStore } from '../../../../../state/system-theme-store';
-import * as api from '../../../api/system-theme';
+import * as api from '../../../api/system/system-theme';
 
 const access = vi.hoisted(() => ({ denied: new Set<string>() }));
 vi.mock('../../../../../state/console-operation-access', () => ({
   useConsoleOperationAccess: () => (operation: string) =>
     !access.denied.has(operation)
 }));
-vi.mock('../../../api/system-theme', () => ({
+vi.mock('../../../api/system/system-theme', () => ({
   systemThemesQueryKey: ['settings', 'system-themes'],
   listConsoleSystemThemes: vi.fn(),
   activateConsoleSystemTheme: vi.fn(),
@@ -58,10 +58,11 @@ const custom: SystemThemePreset = {
   primary_color: '#7c3aed',
   description: 'A custom preset'
 };
-const activeSnapshot = (preset: SystemThemePreset): ActiveSystemTheme => {
-  const { description, is_active, created_at, updated_at, ...active } = preset;
-  return active;
-};
+const activeSnapshot = ({
+  id, name, is_builtin, primary_color, accent_color, surface_tint_mode, bg_page, button_style
+}: SystemThemePreset): ActiveSystemTheme => ({
+  id, name, is_builtin, primary_color, accent_color, surface_tint_mode, bg_page, button_style
+});
 
 function ThemedPanel() {
   const seed = useSystemThemeStore(

@@ -268,7 +268,7 @@ describe('NodeDetailPanel', () => {
     rerender(panel('pending', 'config', true));
     expect(
       within(settings).queryByRole('status', { name: 'thinking' })
-    ).toBeNull();
+    ).not.toBeInTheDocument();
     expect(settings.querySelector('fieldset')).toBe(configForm);
     expect(editor).toHaveFocus();
 

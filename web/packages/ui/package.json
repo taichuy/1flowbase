@@ -5,8 +5,8 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./src/index.tsx"
+      "types": "./dist/public-api.d.ts",
+      "default": "./src/public-api.ts"
     },
     "./theme-derivation": {
       "types": "./dist/theme-derivation.d.ts",
@@ -17,8 +17,8 @@
       "default": "./src/thinking-spin.tsx"
     },
     "./app-theme-provider": {
-      "types": "./dist/app-theme-provider.d.ts",
-      "default": "./src/app-theme-provider.tsx"
+      "types": "./dist/theme-provider-api.d.ts",
+      "default": "./src/theme-provider-api.ts"
     }
   },
   "dependencies": {

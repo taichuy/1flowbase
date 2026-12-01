@@ -513,3 +513,24 @@ test('resolves local and imported named loaders but never treats an eager import
   for (const name of ['Foo', 'Remote', 'Eager', 'Unused']) writeFile(repoRoot, `web/app/src/app/${name}.tsx`, 'export default null;');
   assert.deepEqual(discoverLazyImports({ repoRoot }).map((entry) => entry.specifier), ['./Foo', './Remote']);
 });
+
+
+test('tracks only consumed members of an imported lazy loader table', (t) => {
+  const { repoRoot } = createFixtureRepo();
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  writeFile(repoRoot, 'web/app/src/app/router.tsx', `
+    import { sections as pages } from './nested/loaders';
+    const A = lazy(pages.first);
+    const B = React.lazy(pages['second-page']);
+    pages.unused();
+  `);
+  writeFile(repoRoot, 'web/app/src/app/nested/loaders.ts', `
+    export const sections = {
+      first: () => import('./First'),
+      'second-page': () => import('./Second'),
+      unused: () => import('./Unused'),
+    };
+  `);
+  assert.deepEqual(discoverLazyImports({ repoRoot }).map((entry) => entry.specifier),
+    ['./nested/First', './nested/Second']);
+});

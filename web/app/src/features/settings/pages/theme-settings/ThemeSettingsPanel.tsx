@@ -29,9 +29,10 @@ import {
   listConsoleSystemThemes,
   systemThemesQueryKey,
   updateConsoleSystemTheme
-} from '../../api/system-theme';
+} from '../../api/system/system-theme';
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
-import { ThemePresetDrawer, themePresetInput } from './ThemePresetDrawer';
+import { ThemePresetDrawer } from './ThemePresetDrawer';
+import { themePresetInput } from './theme-preset-input';
 
 import './theme-settings.css';
 

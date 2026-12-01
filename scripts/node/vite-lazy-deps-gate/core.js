@@ -255,35 +255,49 @@ function collectLoaders(source, { exported = false } = {}) {
   for (const match of source.matchAll(arrowPattern)) {
     if (!exported || match[1]) helpers.set(match[2], { specifier: match[3], index: match.index });
   }
+  const tables = /\b(export\s+)?const\s+([\w$]+)\s*=\s*\{/gu;
+  for (const table of source.matchAll(tables)) {
+    if (exported && !table[1]) continue;
+    const body = extractDelimitedContent(source, table.index + table[0].length - 1, '{', '}');
+    if (!body) continue;
+    const members = /(?:^|,)\s*(?:['"]([^'"]+)['"]|([\w$]+))\s*:\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]([^'"]+)['"]\s*\)/gu;
+    for (const member of body.matchAll(members)) {
+      helpers.set(`${table[2]}.${member[1] ?? member[2]}`, { specifier: member[3] });
+    }
+  }
   return helpers;
 }
 
 function collectLazyHelperImports(source, filePath) {
   const helpers = collectLoaders(source);
   const lazyHelperPattern = /\b(?:React\.)?lazy\s*\(\s*(?:\(\s*\)\s*=>\s*([A-Za-z_$][\w$]*)\s*\(\s*\)|([A-Za-z_$][\w$]*)\s*(?=\)))/gu;
+  const memberPattern = /\b(?:React\.)?lazy\s*\(\s*([\w$]+)\s*(?:\.\s*([\w$]+)|\[\s*['"]([^'"]+)['"]\s*\])\s*\)/gu;
+  const uses = [
+    ...Array.from(source.matchAll(lazyHelperPattern), (m) => ({ key: m[1] ?? m[2], index: m.index })),
+    ...Array.from(source.matchAll(memberPattern), (m) => ({ key: `${m[1]}.${m[2] ?? m[3]}`, index: m.index })),
+  ];
   const namedImports = /\bimport\s*\{([^}]+)\}\s*from\s*['"](\.[^'"]+)['"]/gu;
-  const missing = new Set([...source.matchAll(lazyHelperPattern)]
-    .map((match) => match[1] ?? match[2]).filter((name) => !helpers.has(name)));
-  if (missing.size) {
+  const missing = [...new Set(uses.map(({ key }) => key).filter((key) => !helpers.has(key)))];
+  if (missing.length) {
     for (const [, names, module] of source.matchAll(namedImports)) {
       const bindings = names.split(',').map((name) => name.trim().split(/\s+as\s+/u));
-      if (!bindings.some(([name, alias]) => missing.has(alias ?? name))) continue;
+      const needed = bindings.flatMap(([name, alias = name]) => missing
+        .filter((key) => key === alias || key.startsWith(`${alias}.`))
+        .map((key) => ({ key, exportedKey: name + key.slice(alias.length) })));
+      if (!needed.length) continue;
       const owner = resolveSourceFile(filePath, module);
       if (!owner) continue;
       const exported = collectLoaders(stripComments(readText(owner)), { exported: true });
-      for (const [name, alias = name] of bindings) {
-        const loader = exported.get(name);
-        if (!missing.has(alias) || !loader?.specifier.startsWith('.')) continue;
+      for (const { key, exportedKey } of needed) {
+        const loader = exported.get(exportedKey);
+        if (!loader?.specifier.startsWith('.')) continue;
         const target = path.resolve(path.dirname(owner), loader.specifier);
         const relative = normalizeRepoPath(path.relative(path.dirname(filePath), target));
-        helpers.set(alias, { specifier: relative.startsWith('.') ? relative : `./${relative}` });
+        helpers.set(key, { specifier: relative.startsWith('.') ? relative : `./${relative}` });
       }
     }
   }
-  return [...source.matchAll(lazyHelperPattern)].flatMap((match) => {
-    const helper = helpers.get(match[1] ?? match[2]);
-    return helper ? [{ index: match.index, ...helper }] : [];
-  });
+  return uses.flatMap(({ key, index }) => helpers.has(key) ? [{ index, ...helpers.get(key) }] : []);
 }
 
 function discoverLazyImports({ repoRoot }) {

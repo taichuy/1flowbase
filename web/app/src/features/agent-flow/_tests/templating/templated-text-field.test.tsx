@@ -336,7 +336,7 @@ describe('TemplatedTextField', () => {
     expect(within(suggestions).queryByRole('status')).not.toBeInTheDocument();
 
     rerender(popup('error'));
-    expect(screen.queryByRole('listbox', { name: '变量建议' })).toBeNull();
+    expect(screen.queryByRole('listbox', { name: '变量建议' })).not.toBeInTheDocument();
     expect(screen.queryByText('未找到匹配变量')).not.toBeInTheDocument();
   });
 

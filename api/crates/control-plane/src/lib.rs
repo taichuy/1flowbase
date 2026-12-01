@@ -66,12 +66,12 @@ pub mod system_agent;
 pub mod system_backup;
 #[path = "system_services/system_branding.rs"]
 pub mod system_branding;
-#[path = "system_services/system_theme.rs"]
-pub mod system_theme;
 #[path = "system_services/system_metadata.rs"]
 pub mod system_metadata;
 pub mod system_recovery;
 pub mod system_runtime;
+#[path = "system_services/system_theme.rs"]
+pub mod system_theme;
 #[path = "presentation_catalogs/ui_component_catalog.rs"]
 pub mod ui_component_catalog;
 #[path = "presentation_catalogs/ui_management.rs"]

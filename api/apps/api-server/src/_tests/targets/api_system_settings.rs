@@ -11,7 +11,7 @@ mod file_management_routes;
 mod settings_feature_data_models_routes;
 #[path = "../system_settings/system_branding_routes.rs"]
 mod system_branding_routes;
-#[path = "../system_settings/system_theme_routes.rs"]
-mod system_theme_routes;
 #[path = "../system_settings/system_routes.rs"]
 mod system_routes;
+#[path = "../system_settings/system_theme_routes.rs"]
+mod system_theme_routes;

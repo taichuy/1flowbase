@@ -32,7 +32,7 @@ vi.mock('../../schema/node-schema-registry', async () => {
 });
 
 import * as apiClient from '@1flowbase/api-client';
-import type { SaveConsoleApplicationDraftInput } from '@1flowbase/api-client';
+import type { ConsoleApplicationOrchestrationState, SaveConsoleApplicationDraftInput } from '@1flowbase/api-client';
 import * as orchestrationApi from '../../api/orchestration';
 import * as nodeContributionsApi from '../../api/application-node-catalog';
 import * as runtimeApi from '../../api/runtime';
@@ -665,7 +665,7 @@ describe('AgentFlowEditorShell', () => {
       ...createInitialState(),
       analysis: { diagnostics: [], node_outputs: [], variable_catalogs: [] }
     };
-    const saveDraftOverride = vi.fn(async (input: SaveConsoleApplicationDraftInput) => {
+    const saveDraftOverride = vi.fn(async (input: SaveConsoleApplicationDraftInput): Promise<ConsoleApplicationOrchestrationState> => {
       const saved = createInitialState(input.document);
       return {
         ...saved,

@@ -8,7 +8,6 @@ import {
   type SystemThemeSeed
 } from './theme-derivation';
 
-export * from './theme-derivation';
 
 const defaultSpin: ConfigProviderProps['spin'] = {
   indicator: <ThinkingSpin />,

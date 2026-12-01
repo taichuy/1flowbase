@@ -443,10 +443,10 @@ export default defineConfig(({ command, mode }) => {
           new URL('../packages/ui/src/thinking-spin.tsx', import.meta.url)
         ),
         '@1flowbase/ui/app-theme-provider': fileURLToPath(
-          new URL('../packages/ui/src/app-theme-provider.tsx', import.meta.url)
+          new URL('../packages/ui/src/theme-provider-api.ts', import.meta.url)
         ),
         '@1flowbase/ui': fileURLToPath(
-          new URL('../packages/ui/src/index.tsx', import.meta.url)
+          new URL('../packages/ui/src/public-api.ts', import.meta.url)
         ),
         '@1flowbase/flow-schema': fileURLToPath(
           new URL('../packages/flow-schema/src/index.ts', import.meta.url)

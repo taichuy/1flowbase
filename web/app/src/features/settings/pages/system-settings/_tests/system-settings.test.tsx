@@ -6,7 +6,7 @@ const { fetchSettings, saveSettings } = vi.hoisted(() => ({
   fetchSettings: vi.fn(),
   saveSettings: vi.fn()
 }));
-vi.mock('../../../api/system-branding', () => ({
+vi.mock('../../../api/system/system-branding', () => ({
   fetchConsoleSystemSettings: fetchSettings,
   saveConsoleSystemSettings: saveSettings,
   systemSettingsQueryKey: ['settings', 'system-branding']

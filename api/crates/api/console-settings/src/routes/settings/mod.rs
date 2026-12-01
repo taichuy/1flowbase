@@ -6,7 +6,6 @@ pub mod auth_center_interface;
 pub mod billing;
 pub mod billing_interface;
 pub mod branding;
-pub mod theme;
 pub mod data_models;
 pub mod docs;
 pub mod file_storages;
@@ -33,6 +32,7 @@ pub mod roles;
 pub mod system;
 pub mod system_backups;
 pub mod system_templates;
+pub mod theme;
 pub mod ui_management;
 pub mod ui_management_interface;
 #[path = "workspace_management/workspace.rs"]
