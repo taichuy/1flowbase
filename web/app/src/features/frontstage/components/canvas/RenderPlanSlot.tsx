@@ -423,7 +423,7 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
     }
   } else {
     borderStyle = isSelected
-      ? { border: '2px solid #1677ff' }
+      ? { border: '2px solid var(--color-accent)' }
       : { border: '1px solid transparent' };
   }
 
@@ -674,7 +674,7 @@ const blockFrameBaseStyle: CSSProperties = {
   borderRadius: 8,
   background: '#fff',
   overflow: 'hidden',
-  boxShadow: '0 14px 40px rgba(37, 99, 235, 0.05)'
+  boxShadow: '0 14px 40px rgba(var(--color-accent-rgb), 0.05)'
 };
 
 const blockLabelStyle: CSSProperties = {

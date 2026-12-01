@@ -1,6 +1,6 @@
 import React from 'react';
 
-const LOADING_COLOR = '#1677ff';
+const LOADING_COLOR = 'var(--color-accent, #1677ff)';
 const LOADING_LABEL = 'thinking';
 
 export interface LoadingStateProps {

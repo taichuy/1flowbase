@@ -244,7 +244,7 @@
 
 .agent-flow-model-settings__resize-handle:hover::after,
 .agent-flow-model-settings__resize-handle:focus-visible::after {
-  background: rgba(22, 119, 255, 0.45);
+  background: rgba(var(--color-accent-rgb), 0.45);
 }
 
 .agent-flow-model-settings__panel-body {
@@ -662,7 +662,7 @@
 }
 
 .agent-flow-llm-parameter-form__help-icon:hover {
-  color: #1677ff;
+  color: var(--color-accent);
 }
 
 .agent-flow-llm-parameter-form__row-control {
@@ -793,7 +793,7 @@
   .ant-slider-handle::after {
   width: 12px;
   height: 12px;
-  box-shadow: 0 0 0 2px #1677ff;
+  box-shadow: 0 0 0 2px var(--color-accent);
 }
 
 .agent-flow-model-settings__panel

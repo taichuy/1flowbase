@@ -1054,7 +1054,7 @@
 }
 
 .agent-flow-editor__variable-cache-help-icon:hover {
-  color: #1677ff;
+  color: var(--color-accent);
 }
 
 .agent-flow-editor__variable-cache-header-center {
