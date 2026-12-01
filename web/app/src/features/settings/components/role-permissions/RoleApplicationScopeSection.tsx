@@ -16,7 +16,6 @@ import {
   Modal,
   Tag,
   Segmented,
-  Select,
   Table,
   Tree,
   Typography
@@ -30,6 +29,7 @@ import {
   toAppLocale
 } from '../../../../shared/i18n/locales';
 import { i18nText } from '../../../../shared/i18n/text';
+import { CountFreePaginationBar } from '../../../../shared/ui/data-table/CountFreePaginationBar';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { useAuthStore } from '../../../../state/auth-store';
 import {
@@ -82,7 +82,7 @@ const DEFAULT_RULE: RuleState = {
   application_ids: []
 };
 
-const PAGE_SIZE_OPTIONS = [10, 20, 50] as const;
+const PAGE_SIZE_OPTIONS = [10, 20, 50];
 
 function sameIdSet(left: string[], right: string[]): boolean {
   if (left.length !== right.length) return false;
@@ -375,40 +375,17 @@ function ApplicationPager({
 }) {
   const { page, pageSize } = list;
   return (
-    <div className="role-application-scope__pager">
-      <Typography.Text type="secondary">
-        {i18nText('settings', 'application_allowlist.page_indicator', { page })}
-      </Typography.Text>
-      <div className="role-application-scope__pager-controls">
-        <Select<number>
-          size="small"
-          value={pageSize}
-          onChange={list.changePageSize}
-          options={PAGE_SIZE_OPTIONS.map((size) => ({
-            value: size,
-            label: i18nText(
-              'settings',
-              'application_allowlist.page_size_option',
-              { size }
-            )
-          }))}
-        />
-        <Button
-          size="small"
-          disabled={page <= 1 || loading}
-          onClick={() => list.setPage((prev) => Math.max(1, prev - 1))}
-        >
-          {i18nText('settings', 'auto.previous_page')}
-        </Button>
-        <Button
-          size="small"
-          disabled={!hasMore || loading}
-          onClick={() => list.setPage((prev) => prev + 1)}
-        >
-          {i18nText('settings', 'auto.next_page')}
-        </Button>
-      </div>
-    </div>
+    <CountFreePaginationBar
+      page={page}
+      pageSize={pageSize}
+      pageSizeOptions={PAGE_SIZE_OPTIONS}
+      loading={loading}
+      hasPreviousPage={page > 1}
+      hasNextPage={hasMore}
+      onPreviousPage={() => list.setPage(page - 1)}
+      onNextPage={() => list.setPage(page + 1)}
+      onPageSizeChange={list.changePageSize}
+    />
   );
 }
 

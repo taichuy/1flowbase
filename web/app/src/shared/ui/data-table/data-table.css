@@ -76,6 +76,14 @@
 }
 
 .data-table__cursor-pagination {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.data-table__pagination-controls {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 

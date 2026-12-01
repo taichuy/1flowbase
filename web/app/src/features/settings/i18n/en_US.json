@@ -1208,8 +1208,6 @@
     "load_failed": "Failed to load application allowlist",
     "load_applications_failed": "Failed to load applications",
     "empty_search": "No matching applications",
-    "page_indicator": "Page {{page}}",
-    "page_size_option": "{{size}} / page",
     "empty_selected": "No applications have been added to this allowlist.",
     "add_applications": "Add applications",
     "add_title": "Add applications · {{kind}}",

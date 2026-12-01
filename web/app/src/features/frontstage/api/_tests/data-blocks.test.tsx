@@ -116,6 +116,29 @@ describe('data block query transport', () => {
     expect(result.current.data).toEqual(response);
   });
 
+  it('keys the list by opaque cursor and omits null cursors from transport', async () => {
+    const ctx = createContext();
+    const first = { items: [], total: null, has_more: true, next_cursor: 'c2' };
+    const last = { ...first, has_more: false, next_cursor: null };
+    vi.mocked(ctx.api.get)
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(last);
+    const { result, rerender } = renderHook(
+      ({ cursor }: { cursor: string | null }) =>
+        useDataBlockRecords(ctx, binding, { cursor }),
+      { wrapper: harness().wrapper, initialProps: { cursor: null as string | null } }
+    );
+    await waitFor(() => expect(result.current.data).toEqual(first));
+    rerender({ cursor: 'c2' });
+    await waitFor(() => expect(result.current.data).toEqual(last));
+    expect(
+      vi.mocked(ctx.api.get).mock.calls.map(([, options]) => options?.query)
+    ).toEqual([
+      { page: 1, page_size: 20 },
+      { page: 1, page_size: 20, cursor: 'c2' }
+    ]);
+  });
+
   it('uses a canonical get/{id} path with a separate unmodified record identifier', async () => {
     const ctx = createContext();
     const recordId = 'order/中文 ?#';
@@ -261,7 +284,13 @@ describe('effective permission cache isolation', () => {
     vi.mocked(ctx.api.get).mockRejectedValue(failure);
     mocks.metadata.mockRejectedValue(failure);
     rerender({
-      context: { ...ctx, currentUser: { ...ctx.currentUser!, policy_fingerprint: 'revoked-policy' } }
+      context: {
+        ...ctx,
+        currentUser: {
+          ...ctx.currentUser!,
+          policy_fingerprint: 'revoked-policy'
+        }
+      }
     });
     expect(result.current.metadata.data).toBeUndefined();
     expect(result.current.list.data).toBeUndefined();

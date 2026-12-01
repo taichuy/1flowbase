@@ -113,7 +113,8 @@ test('uses ordinary page data when switching to desktop', async () => {
 
 test('Agent Logs consumes server conversation totals/pages without regrouping and native requests stay separate', async () => {
   vi.mocked(fetchApplicationLogConversations).mockResolvedValue({
-    ...page(['latest-main-a', 'latest-main-b'], 10),
+    items: ['latest-main-a', 'latest-main-b'].map(row),
+    total: 10,
     page: 2,
     page_size: 2
   });

@@ -23,7 +23,9 @@
   cursor: pointer;
   background: transparent;
   border-right: 3px solid transparent;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
 
 .role-permission-layout__role[aria-pressed='true'] {
@@ -101,7 +103,6 @@
   gap: 8px;
 }
 
-
 .role-application-scope {
   display: flex;
   flex-direction: column;
@@ -165,7 +166,8 @@
   transition: background-color 0.16s ease;
 }
 
-.role-application-scope__kinds .ant-tree-node-content-wrapper.ant-tree-node-selected {
+.role-application-scope__kinds
+  .ant-tree-node-content-wrapper.ant-tree-node-selected {
   background: #f5f7ff;
 }
 
@@ -276,21 +278,6 @@
 .role-application-scope__time {
   font-size: 12px;
   white-space: nowrap;
-}
-
-.role-application-scope__pager {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
-  padding-top: 4px;
-}
-
-.role-application-scope__pager-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 @media (max-width: 767px) {

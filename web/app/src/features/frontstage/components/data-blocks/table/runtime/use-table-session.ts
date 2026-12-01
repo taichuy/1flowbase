@@ -90,6 +90,7 @@ export function useTableSession(
     config.binding,
     {
       page: state.page,
+      cursor: state.cursorStack[state.page - 1] ?? null,
       page_size: state.pageSize,
       filter: scope.filter,
       ...(state.sort ? { sort: state.sort } : {})
@@ -133,6 +134,12 @@ export function useTableSession(
     displayKeys,
     paginate(page: number, pageSize: number) {
       dispatch({ type: 'paginate', page, pageSize });
+    },
+    nextCursorPage(nextCursor: string) {
+      dispatch({ type: 'nextCursorPage', nextCursor });
+    },
+    previousCursorPage() {
+      dispatch({ type: 'previousCursorPage' });
     },
     sortBy(sort: TableBlockConfig['sort']) {
       dispatch({ type: 'sort', sort });

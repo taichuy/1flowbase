@@ -1208,8 +1208,6 @@
     "load_failed": "加载应用白名单失败",
     "load_applications_failed": "加载应用列表失败",
     "empty_search": "未找到匹配的应用",
-    "page_indicator": "第 {{page}} 页",
-    "page_size_option": "{{size}} 条/页",
     "empty_selected": "当前类型尚未添加任何白名单应用",
     "add_applications": "添加应用",
     "add_title": "添加应用 · {{kind}}",

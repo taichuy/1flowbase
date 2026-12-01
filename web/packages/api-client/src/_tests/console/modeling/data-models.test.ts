@@ -406,6 +406,24 @@ describe('console-data-models client', () => {
     });
   });
 
+  test('passes the opaque cursor and preserves an unknown total', async () => {
+    const result = {
+      items: [],
+      total: null,
+      has_more: true,
+      next_cursor: 'cur-2'
+    };
+    vi.mocked(transport.apiFetch).mockResolvedValueOnce(result);
+    await expect(
+      fetchConsoleRuntimeModelRecords('orders', { cursor: 'cur+1' })
+    ).resolves.toEqual(result);
+    expect(transport.apiFetch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        path: '/api/runtime/models/orders/list?cursor=cur%2B1'
+      })
+    );
+  });
+
   test('runtime model record get encodes model code and record id', async () => {
     await expect(
       fetchConsoleRuntimeModelRecord('sales/orders', 'record/1')

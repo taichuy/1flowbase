@@ -14,6 +14,7 @@ import {
   horizontalListSortingStrategy
 } from '@dnd-kit/sortable';
 import type { ConsoleRuntimeModelRecord } from '@1flowbase/api-client';
+import { CountFreePaginationBar } from '../../../../../../shared/ui/data-table/CountFreePaginationBar';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import { dataFieldText } from '../../../../lib/data-blocks/fields';
 import { moveTableColumn, tableColumnEntries } from '../table-columns';
@@ -246,16 +247,22 @@ export function TableGrid({
                   }
                 : undefined
             }
-            pagination={{
-              current: page,
-              pageSize,
-              total: records.data?.total ?? 0,
-              showSizeChanger: true,
-              pageSizeOptions: [10, 20, 50, 100],
-              size: 'small',
-              showTotal: (total) =>
-                i18nText('frontstage', 'data_blocks.table.total', { total })
-            }}
+            pagination={
+              records.data?.total == null
+                ? false
+                : {
+                    current: page,
+                    pageSize,
+                    total: records.data.total,
+                    showSizeChanger: true,
+                    pageSizeOptions: [10, 20, 50, 100],
+                    size: 'small',
+                    showTotal: (total) =>
+                      i18nText('frontstage', 'data_blocks.table.total', {
+                        total
+                      })
+                  }
+            }
             onChange={(pagination, _, sorter, extra) => {
               if (extra.action === 'paginate') {
                 session.paginate(
@@ -298,6 +305,24 @@ export function TableGrid({
           />
         </SortableContext>
       </DndContext>
+      {records.data?.total === null && (
+        <CountFreePaginationBar
+          page={page}
+          pageSize={pageSize}
+          pageSizeOptions={[10, 20, 50, 100]}
+          hasPreviousPage={page > 1}
+          hasNextPage={Boolean(
+            records.data.has_more && records.data.next_cursor
+          )}
+          loading={records.isFetching}
+          onPreviousPage={session.previousCursorPage}
+          onNextPage={() => {
+            if (records.data?.next_cursor)
+              session.nextCursorPage(records.data.next_cursor);
+          }}
+          onPageSizeChange={(size) => session.paginate(1, size)}
+        />
+      )}
     </>
   );
 }

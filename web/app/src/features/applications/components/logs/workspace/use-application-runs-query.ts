@@ -38,8 +38,10 @@ export function useApplicationRunsQuery(
     initialPageParam: 1,
     queryFn: ({ pageParam }) => fetchPage(scope, { ...input, page: pageParam }),
     getNextPageParam: (last, pages) =>
+      last.total !== null &&
       pages.reduce((count, page) => count + page.items.length, 0) <
-        last.total && last.items.length > 0
+        last.total &&
+      last.items.length > 0
         ? pages.length + 1
         : undefined,
     enabled: mobile === true

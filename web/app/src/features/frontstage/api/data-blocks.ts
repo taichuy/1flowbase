@@ -55,6 +55,7 @@ function listQuery(
   input: FetchConsoleRuntimeModelRecordsInput
 ): Record<string, unknown> {
   return {
+    ...(input.cursor ? { cursor: input.cursor } : {}),
     page: input.page ?? 1,
     page_size: input.page_size ?? 20,
     ...(input.filter ? { filter: JSON.stringify(input.filter) } : {}),

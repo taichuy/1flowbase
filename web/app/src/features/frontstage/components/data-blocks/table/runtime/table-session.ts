@@ -24,6 +24,7 @@ export interface TableSessionState {
   scopeKey: string;
   idField: string;
   page: number;
+  cursorStack: Array<string | null>;
   pageSize: number;
   sort: TableBlockConfig['sort'];
   filter: DataFilterGroup;
@@ -51,6 +52,7 @@ export function createTableSession(
     scopeKey: '',
     idField: context.idField,
     page: 1,
+    cursorStack: [null],
     pageSize: context.config.page_size,
     sort: context.config.sort,
     filter: defaults?.filter_fields
@@ -99,6 +101,7 @@ export function reconcileTableSession(
     !scopeChanged
   )
     return state;
+  const resetPage = pageSizeChanged || sortChanged || scopeChanged;
   return {
     ...state,
     ownerKey: context.ownerKey,
@@ -109,7 +112,8 @@ export function reconcileTableSession(
     filterFieldsKey,
     scopeKey,
     idField: context.idField,
-    page: pageSizeChanged || sortChanged || scopeChanged ? 1 : state.page,
+    page: resetPage ? 1 : state.page,
+    cursorStack: resetPage ? [null] : state.cursorStack,
     pageSize: pageSizeChanged ? config.page_size : state.pageSize,
     sort: sortChanged ? config.sort : state.sort,
     filter,
@@ -130,6 +134,7 @@ export function tableSessionRequestKey(state: TableSessionState) {
   return JSON.stringify([
     tableSessionContextKey(state),
     state.page,
+    state.cursorStack[state.page - 1] ?? null,
     state.pageSize,
     state.sort
   ]);
@@ -138,6 +143,8 @@ export function tableSessionRequestKey(state: TableSessionState) {
 type TableSessionEvent =
   | { type: 'context'; context: TableSessionContext }
   | { type: 'paginate'; page: number; pageSize: number }
+  | { type: 'nextCursorPage'; nextCursor: string }
+  | { type: 'previousCursorPage' }
   | { type: 'sort'; sort: TableBlockConfig['sort'] }
   | { type: 'filter'; filter: DataFilterGroup; context: TableSessionContext }
   | { type: 'select'; selected: string[] }
@@ -158,12 +165,25 @@ export function tableSessionReducer(
     case 'context':
       return reconcileTableSession(state, event.context);
     case 'paginate':
-      return { ...state, page: event.page, pageSize: event.pageSize };
+      return event.pageSize !== state.pageSize
+        ? { ...state, page: 1, pageSize: event.pageSize, cursorStack: [null] }
+        : { ...state, page: event.page };
+    case 'nextCursorPage':
+      return {
+        ...state,
+        page: state.page + 1,
+        cursorStack: [
+          ...state.cursorStack.slice(0, state.page),
+          event.nextCursor
+        ]
+      };
+    case 'previousCursorPage':
+      return { ...state, page: Math.max(1, state.page - 1) };
     case 'sort':
-      return { ...state, page: 1, sort: event.sort };
+      return { ...state, page: 1, cursorStack: [null], sort: event.sort };
     case 'filter':
       return reconcileTableSession(
-        { ...state, page: 1, filter: event.filter },
+        { ...state, page: 1, cursorStack: [null], filter: event.filter },
         event.context
       );
     case 'select':
