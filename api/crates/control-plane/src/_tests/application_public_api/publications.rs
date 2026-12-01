@@ -179,15 +179,25 @@ async fn unpublish_stops_schedule_dispatch() {
 
 /// #1286 AC-006
 #[tokio::test]
-async fn unpublish_requires_applications_publish_console_operation() {
+async fn publish_grant_does_not_authorize_unpublish() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![application_simple_operation(
-            access_control::APPLICATIONS_PUBLISH_OPERATION_ID,
-            false,
+            "publish_application_api",
+            true,
         )]),
     ]);
     let application = harness.seed_application(other_user_id(), "Locked Lifecycle");
     let service = ApplicationPublicationService::new(harness.repository());
+
+    service
+        .publish_active_version(PublishApplicationCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+            mapping: ApplicationApiMappingConfig::default_native(),
+            api_enabled: true,
+        })
+        .await
+        .unwrap();
 
     let denied = service
         .unpublish(unpublish_command(application.id))
@@ -200,12 +210,52 @@ async fn unpublish_requires_applications_publish_console_operation() {
     ));
 }
 
+#[tokio::test]
+async fn publication_detail_uses_its_own_read_grant() {
+    use control_plane::ports::ApplicationRepository;
+    for granted in ["get_application_api_publication", "get_application"] {
+        let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
+            application_console_policy(vec![application_row_operation(
+                granted,
+                domain::ConsoleOperationRowScope::ScopeAll,
+            )]),
+        ]);
+        let application = harness.seed_application(other_user_id(), "Published bot");
+        let repository = harness.repository();
+        let actor =
+            ApplicationRepository::load_actor_context_for_user(&repository, actor_user_id())
+                .await
+                .unwrap();
+        let service = ApplicationPublicationService::new(repository);
+        let published = service
+            .publish_active_version(PublishApplicationCommand {
+                actor_user_id: root_user_id(),
+                application_id: application.id,
+                mapping: ApplicationApiMappingConfig::default_native(),
+                api_enabled: true,
+            })
+            .await
+            .unwrap();
+        let result = service
+            .get_active_publication_for_actor(&actor, application.id)
+            .await;
+        if granted == "get_application_api_publication" {
+            assert_eq!(result.unwrap().id, published.id);
+        } else {
+            assert_eq!(
+                result.unwrap_err().downcast_ref::<ControlPlaneError>(),
+                Some(&ControlPlaneError::PermissionDenied("permission_denied"))
+            );
+        }
+    }
+}
+
 /// #1286 AC-006
 #[tokio::test]
-async fn unpublish_is_governed_by_publish_operation_not_api_status_operation() {
+async fn unpublish_needs_neither_publish_nor_api_status_operation() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
+            application_simple_operation("unpublish_application_api", true),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 false,
@@ -217,7 +267,7 @@ async fn unpublish_is_governed_by_publish_operation_not_api_status_operation() {
     let service = ApplicationPublicationService::new(repository.clone());
     service
         .publish_active_version(PublishApplicationCommand {
-            actor_user_id: actor_user_id(),
+            actor_user_id: root_user_id(),
             application_id: application.id,
             mapping: ApplicationApiMappingConfig::default_native(),
             api_enabled: true,

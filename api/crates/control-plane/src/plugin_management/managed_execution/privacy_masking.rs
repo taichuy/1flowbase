@@ -5,8 +5,8 @@ use crate::privacy_masking::{
     list_builtin_rule_descriptors, PrivacyMaskingKernel, PrivacyPolicySyncError,
 };
 use control_plane_contracts::ports::{
-    ApplicationRepository, ApplicationVisibility, ListPrivacyMaskingLogsQuery,
-    ModelProviderRepository, PluginContributionAuthorityRepository, PrivacyMaskingRepository,
+    ApplicationRepository, ListPrivacyMaskingLogsQuery, ModelProviderRepository,
+    PluginContributionAuthorityRepository, PrivacyMaskingRepository,
 };
 use extension_contracts::{
     HostServiceError, PrivacyMaskingAgentFlowSubjectDto, PrivacyMaskingBinding,
@@ -80,7 +80,11 @@ impl ManagedPrivacyMaskingService {
 
                 let apps = self
                     .applications
-                    .list_applications(workspace_id, actor_user_id, ApplicationVisibility::All)
+                    .list_applications(
+                        workspace_id,
+                        actor_user_id,
+                        domain::ApplicationVisibilityPlan::All,
+                    )
                     .await
                     .map_err(map_storage_error)?;
                 let agent_flows = apps

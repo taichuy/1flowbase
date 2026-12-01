@@ -24,3 +24,45 @@ fn ac_009_013_compiled_snapshot_uses_boot_registry_routes_and_locales_determinis
         );
     }
 }
+
+#[test]
+fn every_application_service_operation_matches_the_compiled_endpoint_and_policy_kind() {
+    use access_control::{
+        ConsoleAuthorization, ConsolePolicyGroup, SYSTEM_APPLICATIONS_SETTINGS_FEATURE_ID,
+    };
+    use control_plane::application::ApplicationOperation;
+    use std::collections::BTreeMap;
+    let inventory = compile_core_console_operation_inventory_snapshot()
+        .unwrap()
+        .compiled_inventory;
+    let group =
+        ConsolePolicyGroup::SettingsFeature(SYSTEM_APPLICATIONS_SETTINGS_FEATURE_ID.to_owned());
+    let registered = inventory
+        .operations
+        .iter()
+        .filter(|entry| entry.policy_group == group)
+        .map(|entry| {
+            assert_eq!(
+                entry.routes.len(),
+                1,
+                "{} must identify one endpoint",
+                entry.operation_id
+            );
+            let row = match &entry.authorization {
+                ConsoleAuthorization::Simple => (false, false),
+                ConsoleAuthorization::ResourceAction {
+                    resource_code,
+                    action_code,
+                } if resource_code == "applications" => (true, action_code == "view"),
+                other => panic!("unexpected application authorization: {other:?}"),
+            };
+            (entry.operation_id.as_str(), row)
+        })
+        .collect::<BTreeMap<_, _>>();
+    let checked = ApplicationOperation::ALL
+        .iter()
+        .map(|op| (op.operation_id(), (op.is_row(), op.is_view())))
+        .collect::<BTreeMap<_, _>>();
+    assert_eq!(checked.len(), ApplicationOperation::ALL.len());
+    assert_eq!(registered, checked);
+}

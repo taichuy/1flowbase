@@ -30,7 +30,11 @@ where
         node_id: Option<&str>,
     ) -> Result<domain::flow::FlowDocumentAnalysis> {
         let application = ApplicationService::new(self.repository.clone())
-            .get_application(actor_user_id, application_id)
+            .get_application_for_operation(
+                actor_user_id,
+                application_id,
+                ApplicationOperation::GetOrchestration,
+            )
             .await?;
         self.analyze_document_in_workspace(
             application.workspace_id,

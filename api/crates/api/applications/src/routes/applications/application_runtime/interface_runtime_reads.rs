@@ -5,7 +5,7 @@ mod trajectory;
 use std::sync::Arc;
 
 use control_plane::{
-    application::ApplicationService,
+    application::{ApplicationOperation as Operation, ApplicationService},
     errors::ControlPlaneError,
     ports::{
         CacheStore, GetApplicationRunMonitoringReportInput,
@@ -247,27 +247,6 @@ pub(crate) fn runtime_reads_port(
 }
 
 impl ApplicationRuntimeReadsAdapter {
-    async fn visible_log_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-        operation_id: &str,
-    ) -> Result<domain::ApplicationRecord, ApiError> {
-        Ok(ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application_for_read_operation(actor.user_id, application_id, operation_id)
-            .await?)
-    }
-
-    async fn visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<domain::ApplicationRecord, ApiError> {
-        Ok(ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await?)
-    }
-
     async fn trace_projection_status(
         &self,
         application_id: Uuid,
@@ -282,7 +261,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         run_id: Uuid,
     ) -> Result<ApplicationRunResumeTimelineResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunResumeTimeline,
+        )
+        .await?;
         let timeline = <_ as OrchestrationRuntimeRepository>::get_application_run_resume_timeline(
             &self.store,
             application_id,
@@ -311,7 +296,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         run_id: Uuid,
     ) -> Result<ApplicationRunResumeTimelineSummaryResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunResumeTimelineSummary,
+        )
+        .await?;
         let timeline =
             <_ as OrchestrationRuntimeRepository>::get_application_run_resume_timeline_summary(
                 &self.store,
@@ -353,7 +344,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         node_id: String,
     ) -> Result<Option<NodeLastRunResponse>, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunNodeLastRun,
+        )
+        .await?;
         let Some(last_run) = <_ as OrchestrationRuntimeRepository>::get_run_node_last_run(
             &self.store,
             application_id,
@@ -390,7 +387,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         query: application_monitoring::ApplicationRunMonitoringQuery,
     ) -> Result<application_monitoring::ApplicationRunMonitoringReportResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunMonitoringReport,
+        )
+        .await?;
         let started_from =
             application_monitoring::parse_optional_time(query.from.as_deref(), "from")?
                 .or_else(|| application_monitoring::default_started_from(&query));
@@ -435,7 +438,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: RuntimeDebugStreamQuery,
     ) -> Result<RuntimeDebugStreamResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetRuntimeDebugStream,
+        )
+        .await?;
         <_ as OrchestrationRuntimeRepository>::get_flow_run(&self.store, application_id, run_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("flow_run"))?;
@@ -479,7 +488,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         node_id: String,
     ) -> Result<Option<NodeLastRunResponse>, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetNodeLastRun,
+        )
+        .await?;
         let Some(last_run) = <_ as OrchestrationRuntimeRepository>::get_latest_node_run(
             &self.store,
             application_id,
@@ -511,9 +526,13 @@ impl ApplicationRuntimeReadsAdapter {
                     self.current_run_context(actor, context).await?,
                 ))
             }
-            ApplicationRuntimeReadsInput::QueryFields => Ok(
-                ApplicationRuntimeReadsOutput::QueryFields(log_query::QueryFields::default()),
-            ),
+            ApplicationRuntimeReadsInput::QueryFields => {
+                self.log_visibility(actor, Operation::GetQueryFields, None)
+                    .await?;
+                Ok(ApplicationRuntimeReadsOutput::QueryFields(
+                    log_query::QueryFields::default(),
+                ))
+            }
             ApplicationRuntimeReadsInput::QueryConversations { query } => {
                 Ok(ApplicationRuntimeReadsOutput::Conversations(
                     self.query_log_conversations(actor, query).await?,
@@ -523,8 +542,13 @@ impl ApplicationRuntimeReadsAdapter {
                 application_id,
                 record_id,
             } => {
-                self.visible_log_application(actor, application_id, "get_record_trace_tree")
-                    .await?;
+                application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetRecordTraceTree,
+                )
+                .await?;
                 Ok(ApplicationRuntimeReadsOutput::RecordTraceTree(
                     self.store
                         .application_log_record_trace_tree(application_id, record_id)
@@ -537,8 +561,13 @@ impl ApplicationRuntimeReadsAdapter {
                 trace_node_id,
                 query,
             } => {
-                self.visible_log_application(actor, application_id, "list_record_trace_children")
-                    .await?;
+                application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::ListRecordTraceChildren,
+                )
+                .await?;
                 let page_size = query.page_size.unwrap_or(50);
                 if page_size < 1 || page_size.checked_add(1).is_none() {
                     return Err(ControlPlaneError::InvalidInput(
@@ -602,10 +631,11 @@ impl ApplicationRuntimeReadsAdapter {
                 record_id,
                 query,
             } => {
-                self.visible_log_application(
+                application_for_operation(
+                    &self.store,
                     actor,
                     application_id,
-                    "list_record_conversation_messages",
+                    Operation::ListRecordConversationMessages,
                 )
                 .await?;
                 let page = self
@@ -624,8 +654,13 @@ impl ApplicationRuntimeReadsAdapter {
                 application_id,
                 record_id,
             } => {
-                self.visible_log_application(actor, application_id, "get_log_record")
-                    .await?;
+                application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetLogRecord,
+                )
+                .await?;
                 Ok(ApplicationRuntimeReadsOutput::Record(
                     self.store
                         .application_log_record(application_id, record_id)
@@ -638,10 +673,11 @@ impl ApplicationRuntimeReadsAdapter {
                 record_id,
                 query,
             } => {
-                self.visible_log_application(
+                application_for_operation(
+                    &self.store,
                     actor,
                     application_id,
-                    "list_record_client_trajectory",
+                    Operation::ListRecordClientTrajectory,
                 )
                 .await?;
                 Ok(ApplicationRuntimeReadsOutput::RecordClientTrajectoryPage(
@@ -661,10 +697,11 @@ impl ApplicationRuntimeReadsAdapter {
                 step_id,
                 query,
             } => {
-                self.visible_log_application(
+                application_for_operation(
+                    &self.store,
                     actor,
                     application_id,
-                    "get_record_client_trajectory_section",
+                    Operation::GetRecordClientTrajectorySection,
                 )
                 .await?;
                 Ok(ApplicationRuntimeReadsOutput::ClientTrajectorySection(
@@ -819,7 +856,13 @@ impl ApplicationRuntimeReadsAdapter {
                 self.monitoring_report(actor, application_id, query).await?,
             )),
             ApplicationRuntimeReadsInput::GetRuntimeActivity { application_id } => {
-                self.visible_application(actor, application_id).await?;
+                application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetApplicationRuntimeActivity,
+                )
+                .await?;
                 Ok(ApplicationRuntimeReadsOutput::RuntimeActivity(
                     self.runtime_activity
                         .snapshot(application_id, self.process_started_at)

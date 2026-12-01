@@ -1,4 +1,5 @@
 use super::*;
+use control_plane_contracts::ports::{ReplaceRoleApplicationScopeInput, RoleApplicationScopeView};
 
 #[async_trait]
 impl RoleRepository for PgControlPlaneStore {
@@ -372,6 +373,21 @@ impl RoleRepository for PgControlPlaneStore {
 
         self.get_role_console_policy(input.workspace_id, &input.role_code)
             .await
+    }
+
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+    ) -> Result<RoleApplicationScopeView> {
+        application_scope::read_view(self.pool(), workspace_id, role_code).await
+    }
+
+    async fn replace_role_application_scope(
+        &self,
+        input: &ReplaceRoleApplicationScopeInput,
+    ) -> Result<RoleApplicationScopeView> {
+        application_scope::replace(self.pool(), input).await
     }
 
     async fn get_role_data_policy(

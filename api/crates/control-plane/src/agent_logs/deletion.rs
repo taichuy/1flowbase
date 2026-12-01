@@ -1,8 +1,5 @@
 use super::*;
-use crate::{
-    application::ApplicationNonCrudConsoleOperation as Operation, errors::ControlPlaneError,
-    ports::*,
-};
+use crate::{application::ApplicationOperation as Operation, errors::ControlPlaneError, ports::*};
 
 fn scope_valid(scope: &AgentLogsDeleteScope) -> Result<()> {
     scope
@@ -46,7 +43,7 @@ where
         operation: Operation,
     ) -> Result<domain::ApplicationRecord> {
         crate::application::ApplicationService::new(self.repository.clone())
-            .load_application_for_non_crud_console_operation_for_actor(actor, app, operation)
+            .load_application_for_operation_for_actor(actor, app, operation)
             .await
     }
     pub async fn preview_deletion(
@@ -57,7 +54,7 @@ where
     ) -> Result<AgentLogsDeletePreview> {
         scope_valid(&scope)?;
         let application = self
-            .deletion_application(actor, app, Operation::LogsDeletePreview)
+            .deletion_application(actor, app, Operation::ApplicationsLogsDeletePreview)
             .await?;
         self.repository
             .preview_agent_logs_delete(app, application.workspace_id, &scope)
@@ -74,7 +71,7 @@ where
             return Err(ControlPlaneError::InvalidInput("agent_logs_delete_job_input").into());
         }
         let application = self
-            .deletion_application(actor, app, Operation::LogsDeleteJobCreate)
+            .deletion_application(actor, app, Operation::ApplicationsLogsDeleteJobsCreate)
             .await?;
         self.repository
             .create_agent_logs_delete_job(app, application.workspace_id, &input)
@@ -88,9 +85,9 @@ where
         id: Option<Uuid>,
     ) -> Result<Option<AgentLogsDeleteJob>> {
         let operation = if id.is_some() {
-            Operation::LogsDeleteJobGet
+            Operation::ApplicationsLogsDeleteJobsGet
         } else {
-            Operation::LogsDeleteJobLatest
+            Operation::ApplicationsLogsDeleteJobsLatest
         };
         let application = self.deletion_application(actor, app, operation).await?;
         let job = self
@@ -109,7 +106,7 @@ where
         id: Uuid,
     ) -> Result<AgentLogsDeleteJob> {
         let application = self
-            .deletion_application(actor, app, Operation::LogsDeleteJobStop)
+            .deletion_application(actor, app, Operation::ApplicationsLogsDeleteJobsStop)
             .await?;
         self.repository
             .stop_agent_logs_delete_job(app, application.workspace_id, id)

@@ -65,7 +65,7 @@ const GROUPS: &[(&str, &str, &str)] = &[
     ),
     (
         "roles",
-        "roles permission_definitions role_permissions role_data_policies role_data_model_policies role_console_group_policies role_console_operation_policies console_permission_catalog_sync console_permission_catalog_groups console_permission_catalog_operations plugin_record_permission_policies plugin_record_permission_grants",
+        "roles permission_definitions role_permissions role_data_policies role_data_model_policies role_console_group_policies role_console_operation_policies role_application_scopes role_application_scope_items console_permission_catalog_sync console_permission_catalog_groups console_permission_catalog_operations plugin_record_permission_policies plugin_record_permission_grants",
         "role_console_policy_migration_runs role_console_policy_migration_role_previews role_console_group_policy_snapshots role_console_operation_policy_snapshots role_console_policy_migration_run_artifacts role_console_policy_migration_actor_previews role_console_policy_migration_cutover_state role_console_policy_migration_ledger plugin_record_permission_scope_revisions",
     ),
     (

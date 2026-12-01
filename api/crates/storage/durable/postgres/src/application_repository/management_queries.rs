@@ -5,16 +5,23 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
     async fn list_application_management(
         &self,
         workspace_id: Uuid,
+        actor_user_id: Uuid,
+        visibility: domain::ApplicationVisibilityPlan,
         query: &ApplicationManagementQuery,
     ) -> Result<ApplicationManagementPage> {
         let mut count_builder = QueryBuilder::<Postgres>::new(
             "select count(*) from applications a where a.workspace_id = ",
         );
         count_builder.push_bind(workspace_id);
+        append_application_visibility(&mut count_builder, actor_user_id, &visibility);
         append_application_management_filter(&mut count_builder, &query.filter)?;
+        let mut tx = self.pool().begin().await?;
+        sqlx::query("set transaction isolation level repeatable read read only")
+            .execute(&mut *tx)
+            .await?;
         let total = count_builder
             .build_query_scalar::<i64>()
-            .fetch_one(self.pool())
+            .fetch_one(&mut *tx)
             .await?;
 
         let mut list_builder = QueryBuilder::<Postgres>::new(
@@ -56,6 +63,7 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
             "#,
         );
         list_builder.push_bind(workspace_id);
+        append_application_visibility(&mut list_builder, actor_user_id, &visibility);
         append_application_management_filter(&mut list_builder, &query.filter)?;
         append_application_management_sort(
             &mut list_builder,
@@ -67,7 +75,8 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
         list_builder.push(" offset ");
         list_builder.push_bind(query.page.saturating_sub(1).saturating_mul(query.page_size));
 
-        let rows = list_builder.build().fetch_all(self.pool()).await?;
+        let rows = list_builder.build().fetch_all(&mut *tx).await?;
+        tx.commit().await?;
         let items = rows
             .into_iter()
             .map(|row| {

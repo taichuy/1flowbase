@@ -27,15 +27,15 @@ impl ApplicationRepository for ApplicationPublicApiTestRepository {
         AuthRepository::load_actor_context_for_user(self, actor_user_id).await
     }
 
-    async fn load_role_console_policies_for_user(
+    async fn load_role_application_access_policies_for_user(
         &self,
         _actor: &domain::ActorContext,
-    ) -> anyhow::Result<Vec<domain::RoleConsolePolicy>> {
+    ) -> anyhow::Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
         Ok(self
             .inner
             .lock()
             .expect("application public api test repo mutex poisoned")
-            .console_policies
+            .application_policies
             .clone())
     }
 
@@ -43,7 +43,7 @@ impl ApplicationRepository for ApplicationPublicApiTestRepository {
         &self,
         _workspace_id: Uuid,
         _actor_user_id: Uuid,
-        _visibility: ApplicationVisibility,
+        _visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationRecord>> {
         anyhow::bail!("list_applications not implemented")
     }
@@ -85,25 +85,11 @@ impl ApplicationRepository for ApplicationPublicApiTestRepository {
             .filter(|application| application.workspace_id == workspace_id))
     }
 
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
-    ) -> anyhow::Result<Option<domain::ApplicationRecord>> {
-        let application = self.get_application(workspace_id, application_id).await?;
-        Ok(application.filter(|application| {
-            matches!(visibility, ApplicationVisibility::All)
-                || application.created_by == actor_user_id
-        }))
-    }
-
     async fn list_application_tags(
         &self,
         _workspace_id: Uuid,
         _actor_user_id: Uuid,
-        _visibility: ApplicationVisibility,
+        _visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationTagCatalogEntry>> {
         Ok(Vec::new())
     }

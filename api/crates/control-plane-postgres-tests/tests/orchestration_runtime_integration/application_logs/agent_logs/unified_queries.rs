@@ -1,5 +1,5 @@
 use super::*;
-use domain::{ResourceFilterExpr as F, ResourceFilterOperator as O};
+use domain::{ApplicationVisibilityPlan, ResourceFilterExpr as F, ResourceFilterOperator as O};
 
 fn field(name: &str, operator: O, value: serde_json::Value) -> F {
     F::Field {
@@ -99,7 +99,9 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
     let all = store
         .query_application_log_records(
             scope,
-            &[app],
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
             &ApplicationLogRecordsQuery {
                 limit: 20,
                 ..records(F::All(vec![]))
@@ -156,7 +158,9 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
     let mixed = store
         .query_application_log_records(
             mixed_scope,
-            &[seeded.application_id, imported_app.id],
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[seeded.application_id, imported_app.id]),
             &ApplicationLogRecordsQuery {
                 limit: 20,
                 ..records(F::All(vec![]))
@@ -214,39 +218,81 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
     ]);
     let mut query = records(filter);
     let first = store
-        .query_application_log_records(scope, &[app], &query)
+        .query_application_log_records(
+            scope,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
+            &query,
+        )
         .await
         .unwrap();
     assert_eq!(first.items[0].record_id, ids[0]);
     query.cursor = first.next_cursor;
     assert!(query.cursor.is_some());
     let second = store
-        .query_application_log_records(scope, &[app], &query)
+        .query_application_log_records(
+            scope,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
+            &query,
+        )
         .await
         .unwrap();
     assert_eq!(second.items[0].record_id, ids[1]);
     assert!(second.next_cursor.is_none());
     query.descending = true;
     assert!(store
-        .query_application_log_records(scope, &[app], &query)
+        .query_application_log_records(
+            scope,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
+            &query
+        )
         .await
         .is_err());
     query.descending = false;
     assert!(store
-        .query_application_log_records(scope, &[], &query)
+        .query_application_log_records(
+            scope,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[]),
+            &query
+        )
         .await
         .is_err());
     assert!(store
-        .query_application_log_records(Uuid::now_v7(), &[app], &query)
+        .query_application_log_records(
+            Uuid::now_v7(),
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
+            &query
+        )
         .await
         .is_err());
     let bad = records(field("total_tokens", O::Includes, json!("12")));
     assert!(store
-        .query_application_log_records(scope, &[], &bad)
+        .query_application_log_records(
+            scope,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[]),
+            &bad
+        )
         .await
         .is_err());
     assert!(store
-        .query_application_log_records(Uuid::now_v7(), &[app], &records(F::All(vec![])))
+        .query_application_log_records(
+            Uuid::now_v7(),
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
+            &records(F::All(vec![]))
+        )
         .await
         .unwrap()
         .items
@@ -255,7 +301,13 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
     let mut paged = vec![];
     loop {
         let page = store
-            .query_application_log_records(scope, &[app], &query)
+            .query_application_log_records(
+                scope,
+                seeded.actor_user_id,
+                &ApplicationVisibilityPlan::All,
+                Some(&[app]),
+                &query,
+            )
             .await
             .unwrap();
         paged.extend(page.items.into_iter().map(|r| r.record_id));

@@ -203,11 +203,11 @@ async fn ac_005_application_js_dependencies_enforce_real_owner_and_workspace() {
         vec!["application.view.all", "application.edit.all"],
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+                operation_id("list_application_js_dependency_selections"),
                 domain::ConsoleOperationRowScope::Own,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("replace_application_js_dependency_selection"),
                 domain::ConsoleOperationRowScope::Own,
             ),
         ])],
@@ -296,11 +296,11 @@ async fn ac_005_application_js_dependencies_scope_all_disabled_and_root_behave_c
         Vec::new(),
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+                operation_id("list_application_js_dependency_selections"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("replace_application_js_dependency_selection"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
         ])],
@@ -368,4 +368,59 @@ async fn ac_005_application_js_dependencies_scope_all_disabled_and_root_behave_c
             .len(),
         1
     );
+}
+
+#[tokio::test]
+async fn dependency_read_cannot_lend_its_unrestricted_scope_to_a_replace_grant() {
+    use control_plane::errors::ControlPlaneError;
+    use domain::{
+        ConsoleOperationPolicy, ConsoleOperationRowScope::ScopeAll, RoleApplicationScope,
+    };
+
+    let service = ApplicationService::for_tests_with_application_policies(
+        Vec::new(),
+        vec![
+            (
+                custom_policy(vec![ConsoleOperationPolicy::row(
+                    operation_id("list_application_js_dependency_selections"),
+                    ScopeAll,
+                )]),
+                RoleApplicationScope::Unrestricted,
+            ),
+            (
+                custom_policy(vec![ConsoleOperationPolicy::row(
+                    operation_id("replace_application_js_dependency_selection"),
+                    ScopeAll,
+                )]),
+                RoleApplicationScope::Allowlist(Default::default()),
+            ),
+        ],
+    );
+    let actor = Uuid::now_v7();
+    let application = service.seed_application_for_actor(actor, "Read but not replace");
+    let installation_id = Uuid::now_v7();
+    service.seed_js_dependency_catalog_entry(catalog_entry(installation_id, "zod", "4.0.0"));
+    let dependencies = ApplicationJsDependencyService::new(service.repository_for_tests());
+
+    let error = dependencies
+        .replace_application_js_dependency_selection(
+            ReplaceApplicationJsDependencySelectionCommand {
+                actor_user_id: actor,
+                application_id: application.id,
+                installation_id,
+                alias: "zod".into(),
+                target: "backend_code".into(),
+            },
+        )
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.downcast_ref::<ControlPlaneError>(),
+        Some(&ControlPlaneError::PermissionDenied("permission_denied"))
+    );
+    assert!(dependencies
+        .list_application_js_dependency_selections(actor, application.id)
+        .await
+        .unwrap()
+        .is_empty());
 }

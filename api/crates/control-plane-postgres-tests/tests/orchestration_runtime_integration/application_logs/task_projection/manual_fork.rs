@@ -1,5 +1,6 @@
 use super::*;
 use control_plane_contracts::ports::ApplicationLogConversationsQuery;
+use domain::ApplicationVisibilityPlan;
 use sqlx::migrate::Migrator;
 use std::borrow::Cow;
 
@@ -123,7 +124,13 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
     assert_relations(&store, &ids).await;
     let all = query(domain::ResourceFilterExpr::All(vec![]));
     let page = store
-        .query_application_log_conversations(seeded.workspace_id, &[seeded.application_id], &all)
+        .query_application_log_conversations(
+            seeded.workspace_id,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[seeded.application_id]),
+            &all,
+        )
         .await
         .unwrap();
     assert_eq!(
@@ -155,7 +162,9 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         let matched = store
             .query_application_log_conversations(
                 seeded.workspace_id,
-                &[seeded.application_id],
+                seeded.actor_user_id,
+                &ApplicationVisibilityPlan::All,
+                Some(&[seeded.application_id]),
                 &query(filter),
             )
             .await
@@ -167,7 +176,9 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         let matched = store
             .query_application_log_conversations(
                 seeded.workspace_id,
-                &[seeded.application_id],
+                seeded.actor_user_id,
+                &ApplicationVisibilityPlan::All,
+                Some(&[seeded.application_id]),
                 &query(field("id", domain::ResourceFilterOperator::Eq, json!(id))),
             )
             .await
@@ -225,13 +236,25 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         fork.log_conversation_id
     );
     assert!(store
-        .query_application_log_conversations(Uuid::now_v7(), &[seeded.application_id], &all)
+        .query_application_log_conversations(
+            Uuid::now_v7(),
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[seeded.application_id]),
+            &all
+        )
         .await
         .unwrap()
         .items
         .is_empty());
     assert!(store
-        .query_application_log_conversations(seeded.workspace_id, &[Uuid::now_v7()], &all)
+        .query_application_log_conversations(
+            seeded.workspace_id,
+            seeded.actor_user_id,
+            &ApplicationVisibilityPlan::All,
+            Some(&[Uuid::now_v7()]),
+            &all
+        )
         .await
         .unwrap()
         .items
@@ -363,7 +386,13 @@ async fn manual_fork_parent_resolution_keeps_caller_application_and_scope_bounda
         (foreign.workspace_id, seeded.application_id),
     ] {
         assert!(store
-            .query_application_log_conversations(scope, &[application], &all)
+            .query_application_log_conversations(
+                scope,
+                seeded.actor_user_id,
+                &ApplicationVisibilityPlan::All,
+                Some(&[application]),
+                &all
+            )
             .await
             .unwrap()
             .items

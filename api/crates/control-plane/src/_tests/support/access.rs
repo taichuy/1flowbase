@@ -211,6 +211,9 @@ pub struct MemoryRoleRepository {
     audit_events: Arc<RwLock<Vec<String>>>,
     touched_workspaces: Arc<RwLock<Vec<Uuid>>>,
     console_policies: Arc<RwLock<std::collections::BTreeMap<String, domain::RoleConsolePolicy>>>,
+    application_scopes: Arc<
+        RwLock<std::collections::BTreeMap<(Uuid, String), crate::ports::RoleApplicationScopeView>>,
+    >,
     actor_console_policies: Arc<RwLock<Vec<domain::RoleConsolePolicy>>>,
 }
 
@@ -223,6 +226,7 @@ impl Default for MemoryRoleRepository {
             audit_events: Arc::new(RwLock::new(Vec::new())),
             touched_workspaces: Arc::new(RwLock::new(Vec::new())),
             console_policies: Arc::new(RwLock::new(std::collections::BTreeMap::new())),
+            application_scopes: Default::default(),
             actor_console_policies: Arc::new(RwLock::new(Vec::new())),
         }
     }
@@ -422,6 +426,46 @@ impl RoleRepository for MemoryRoleRepository {
             .await
             .insert(input.role_code.clone(), policy.clone());
         Ok(policy)
+    }
+
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+    ) -> Result<crate::ports::RoleApplicationScopeView> {
+        Ok(self
+            .application_scopes
+            .read()
+            .await
+            .get(&(workspace_id, role_code.to_string()))
+            .cloned()
+            .unwrap_or_else(|| crate::ports::RoleApplicationScopeView {
+                role_code: role_code.to_string(),
+                mode: domain::RoleApplicationScopeMode::Unrestricted,
+                application_ids: vec![],
+                applications: vec![],
+            }))
+    }
+
+    async fn replace_role_application_scope(
+        &self,
+        input: &crate::ports::ReplaceRoleApplicationScopeInput,
+    ) -> Result<crate::ports::RoleApplicationScopeView> {
+        // This role fixture has no seeded applications. Real application references are tested in PG.
+        if !input.application_ids.is_empty() {
+            return Err(crate::errors::ControlPlaneError::InvalidInput("application_ids").into());
+        }
+        let view = crate::ports::RoleApplicationScopeView {
+            role_code: input.role_code.clone(),
+            mode: input.mode,
+            application_ids: vec![],
+            applications: vec![],
+        };
+        self.application_scopes
+            .write()
+            .await
+            .insert((input.workspace_id, input.role_code.clone()), view.clone());
+        Ok(view)
     }
 
     async fn get_role_data_policy(

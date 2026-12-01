@@ -55,7 +55,7 @@ fn assert_output_reference_error(error: &anyhow::Error) {
 async fn analysis_is_read_only_and_enforces_application_visibility() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![application_row_operation(
-            access_control::APPLICATIONS_VIEW_OPERATION_ID,
+            "get_orchestration",
             domain::ConsoleOperationRowScope::Own,
         )]),
     ]);
@@ -227,14 +227,27 @@ async fn analysis_uses_the_owned_application_family_instead_of_the_submitted_doc
 
 #[tokio::test]
 async fn authorized_editor_projection_does_not_add_a_view_grant_to_other_commands() {
-    let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![]);
+    let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
+        application_console_policy(vec![application_row_operation(
+            "save_draft",
+            domain::ConsoleOperationRowScope::Own,
+        )]),
+    ]);
     let application = harness.seed_workflow_application(actor_user_id(), "Independent command");
-    let repository = harness.repository();
-    let state = repository
-        .get_or_create_editor_state(application.workspace_id, application.id, actor_user_id())
+    let flows = FlowService::new(harness.repository());
+    let state = flows
+        .save_draft(SaveFlowDraftCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+            document: domain::default_flow_document_for_application(
+                domain::ApplicationType::Workflow,
+                Uuid::nil(),
+            ),
+            change_kind: domain::FlowChangeKind::Logical,
+            summary: "Save without editor read".into(),
+        })
         .await
         .unwrap();
-    let flows = FlowService::new(repository);
     assert!(
         flows
             .analyze_document(actor_user_id(), application.id, &state.draft.document)

@@ -1,4 +1,5 @@
 use super::*;
+use domain::ApplicationVisibilityPlan;
 
 #[tokio::test]
 async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_locator() {
@@ -149,7 +150,9 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
     let conversations = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::All,
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::All(vec![]),
                 sort_field: "started_at".into(),

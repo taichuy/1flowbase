@@ -101,23 +101,26 @@ impl ApplicationRepository for InMemoryOrchestrationRuntimeRepository {
         }
     }
 
-    async fn load_role_console_policies_for_user(
+    async fn load_role_application_access_policies_for_user(
         &self,
         _actor: &domain::ActorContext,
-    ) -> anyhow::Result<Vec<domain::RoleConsolePolicy>> {
+    ) -> anyhow::Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
         Ok(self
             .inner
             .lock()
             .expect("runtime repo mutex poisoned")
             .console_policies
-            .clone())
+            .iter()
+            .cloned()
+            .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+            .collect())
     }
 
     async fn list_applications(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationRecord>> {
         ApplicationRepository::list_applications(
             &self.flow,
@@ -154,25 +157,11 @@ impl ApplicationRepository for InMemoryOrchestrationRuntimeRepository {
         ApplicationRepository::get_application(&self.flow, workspace_id, application_id).await
     }
 
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
-    ) -> anyhow::Result<Option<domain::ApplicationRecord>> {
-        let application = self.get_application(workspace_id, application_id).await?;
-        Ok(application.filter(|application| {
-            matches!(visibility, ApplicationVisibility::All)
-                || application.created_by == actor_user_id
-        }))
-    }
-
     async fn list_application_tags(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationTagCatalogEntry>> {
         ApplicationRepository::list_application_tags(
             &self.flow,

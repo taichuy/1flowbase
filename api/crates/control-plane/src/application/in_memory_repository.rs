@@ -9,7 +9,7 @@ pub(super) struct InMemoryApplicationRepositoryInner {
         HashMap<(Uuid, String, String), domain::ApplicationJsDependencySelection>,
     tags: HashMap<Uuid, domain::ApplicationTagCatalogEntry>,
     permissions: Vec<String>,
-    pub(super) console_policies: Vec<domain::RoleConsolePolicy>,
+    pub(super) application_policies: Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
     pub(super) actor_is_root: bool,
     workspace_id: Uuid,
     tenant_id: Uuid,
@@ -31,7 +31,7 @@ impl InMemoryApplicationRepository {
                 js_dependency_selections: HashMap::new(),
                 tags: HashMap::new(),
                 permissions: permissions.into_iter().map(str::to_string).collect(),
-                console_policies: Vec::new(),
+                application_policies: Vec::new(),
                 actor_is_root: false,
                 workspace_id: Uuid::nil(),
                 tenant_id: Uuid::nil(),
@@ -46,7 +46,10 @@ impl InMemoryApplicationRepository {
             .inner
             .lock()
             .expect("in-memory app repo mutex poisoned")
-            .console_policies = policies;
+            .application_policies = policies
+            .into_iter()
+            .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+            .collect();
         repository
     }
 
@@ -310,15 +313,15 @@ impl ApplicationRepository for InMemoryApplicationRepository {
         }
     }
 
-    async fn load_role_console_policies_for_user(
+    async fn load_role_application_access_policies_for_user(
         &self,
         _actor: &domain::ActorContext,
-    ) -> Result<Vec<domain::RoleConsolePolicy>> {
+    ) -> Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
         Ok(self
             .inner
             .lock()
             .expect("in-memory app repo mutex poisoned")
-            .console_policies
+            .application_policies
             .clone())
     }
 
@@ -326,7 +329,7 @@ impl ApplicationRepository for InMemoryApplicationRepository {
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationRecord>> {
         let mut applications = self
             .inner
@@ -336,8 +339,7 @@ impl ApplicationRepository for InMemoryApplicationRepository {
             .values()
             .filter(|application| application.workspace_id == workspace_id)
             .filter(|application| {
-                matches!(visibility, ApplicationVisibility::All)
-                    || application.created_by == actor_user_id
+                visibility.allows_application(actor_user_id, application.id, application.created_by)
             })
             .cloned()
             .collect::<Vec<_>>();
@@ -438,33 +440,11 @@ impl ApplicationRepository for InMemoryApplicationRepository {
         Ok(application)
     }
 
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
-    ) -> Result<Option<domain::ApplicationRecord>> {
-        let application = self
-            .inner
-            .lock()
-            .expect("in-memory app repo mutex poisoned")
-            .applications
-            .get(&application_id)
-            .cloned()
-            .filter(|application| application.workspace_id == workspace_id)
-            .filter(|application| {
-                matches!(visibility, ApplicationVisibility::All)
-                    || application.created_by == actor_user_id
-            });
-        Ok(application)
-    }
-
     async fn list_application_tags(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationTagCatalogEntry>> {
         let inner = self
             .inner
@@ -477,8 +457,11 @@ impl ApplicationRepository for InMemoryApplicationRepository {
                 .values()
                 .filter(|application| application.workspace_id == workspace_id)
                 .filter(|application| {
-                    matches!(visibility, ApplicationVisibility::All)
-                        || application.created_by == actor_user_id
+                    visibility.allows_application(
+                        actor_user_id,
+                        application.id,
+                        application.created_by,
+                    )
                 })
                 .filter(|application| application.tags.iter().any(|item| item.id == tag.id))
                 .count() as i64;
@@ -592,6 +575,8 @@ impl ApplicationManagementRepository for InMemoryApplicationRepository {
     async fn list_application_management(
         &self,
         _workspace_id: Uuid,
+        _actor_user_id: Uuid,
+        _visibility: domain::ApplicationVisibilityPlan,
         query: &ApplicationManagementQuery,
     ) -> Result<ApplicationManagementPage> {
         Ok(ApplicationManagementPage {

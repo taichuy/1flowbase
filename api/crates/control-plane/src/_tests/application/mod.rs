@@ -1,5 +1,5 @@
 use control_plane::application::{
-    ApplicationNonCrudConsoleOperation, ApplicationService, CreateApplicationCommand,
+    ApplicationOperation, ApplicationService, CreateApplicationCommand,
     CreateApplicationTagCommand, DeleteApplicationCommand,
     ReplaceApplicationEnvironmentVariablesCommand, UpdateApplicationCommand,
 };
@@ -305,7 +305,7 @@ async fn ac_005_console_policy_update_and_delete_use_real_owner() {
         Vec::new(),
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("patch_application"),
                 domain::ConsoleOperationRowScope::Own,
             ),
             domain::ConsoleOperationPolicy::row(
@@ -382,11 +382,11 @@ async fn ac_006_console_policy_scope_all_cannot_cross_workspace() {
         Vec::new(),
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+                operation_id("get_application"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("patch_application"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
             domain::ConsoleOperationPolicy::row(
@@ -445,20 +445,14 @@ async fn ac_006_ac_007_non_crud_operations_ignore_crud_scope_but_keep_workspace_
                 operation_id(access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID),
                 true,
             ),
+            domain::ConsoleOperationPolicy::simple(operation_id("publish_application_api"), true),
+            domain::ConsoleOperationPolicy::simple(operation_id("start_flow_debug_run"), true),
             domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_PUBLISH_OPERATION_ID),
+                operation_id("export_application_runs_zip"),
                 true,
             ),
             domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_RUN_OPERATION_ID),
-                true,
-            ),
-            domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_LOGS_EXPORT_OPERATION_ID),
-                true,
-            ),
-            domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_LOGS_IMPORT_OPERATION_ID),
+                operation_id("create_run_archive_upload_session"),
                 true,
             ),
             domain::ConsoleOperationPolicy::simple(
@@ -481,30 +475,26 @@ async fn ac_006_ac_007_non_crud_operations_ignore_crud_scope_but_keep_workspace_
         service.seed_application_in_workspace(Uuid::now_v7(), actor_user_id, "Foreign workspace");
 
     for operation in [
-        ApplicationNonCrudConsoleOperation::ApiSetEnabled,
-        ApplicationNonCrudConsoleOperation::Publish,
-        ApplicationNonCrudConsoleOperation::Run,
-        ApplicationNonCrudConsoleOperation::LogsExport,
-        ApplicationNonCrudConsoleOperation::LogsImport,
-        ApplicationNonCrudConsoleOperation::OrchestrationTemplateExport,
-        ApplicationNonCrudConsoleOperation::OrchestrationVersionRestore,
+        ApplicationOperation::ApplicationsApiSetEnabled,
+        ApplicationOperation::PublishApplicationApi,
+        ApplicationOperation::StartFlowDebugRun,
+        ApplicationOperation::ExportApplicationRunsZip,
+        ApplicationOperation::CreateRunArchiveUploadSession,
+        ApplicationOperation::ApplicationsOrchestrationTemplateExport,
+        ApplicationOperation::ApplicationsOrchestrationVersionRestore,
     ] {
         service
-            .load_application_for_non_crud_console_operation(actor_user_id, mine.id, operation)
+            .get_application_for_operation(actor_user_id, mine.id, operation)
             .await
             .expect("non-CRUD operation must allow an existing same-workspace application");
 
         service
-            .load_application_for_non_crud_console_operation(actor_user_id, peer.id, operation)
+            .get_application_for_operation(actor_user_id, peer.id, operation)
             .await
             .expect("non-CRUD operation must not depend on CRUD owner scope");
 
         let cross_workspace_error = service
-            .load_application_for_non_crud_console_operation(
-                actor_user_id,
-                cross_workspace.id,
-                operation,
-            )
+            .get_application_for_operation(actor_user_id, cross_workspace.id, operation)
             .await
             .expect_err("non-CRUD operation must not cross the current workspace");
         assert!(cross_workspace_error
@@ -572,11 +562,11 @@ async fn ac_005_application_environment_variables_enforce_real_owner_and_workspa
         vec!["application.view.all", "application.edit.all"],
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+                operation_id("list_application_environment_variables"),
                 domain::ConsoleOperationRowScope::Own,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("replace_application_environment_variables"),
                 domain::ConsoleOperationRowScope::Own,
             ),
         ])],
@@ -655,11 +645,11 @@ async fn ac_005_application_environment_variables_scope_all_disabled_and_root_be
         Vec::new(),
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+                operation_id("list_application_environment_variables"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("replace_application_environment_variables"),
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
         ])],
@@ -873,7 +863,7 @@ async fn update_application_replaces_basic_metadata_and_tags() {
                 true,
             ),
             domain::ConsoleOperationPolicy::row(
-                operation_id(access_control::APPLICATIONS_UPDATE_OPERATION_ID),
+                operation_id("patch_application"),
                 domain::ConsoleOperationRowScope::Own,
             ),
         ])],
@@ -1013,11 +1003,11 @@ async fn delete_application_removes_visible_record_and_writes_audit_log() {
 async fn agent_log_exchange_operations_are_independent_and_do_not_inherit_archive_grants() {
     let operations = [
         (
-            ApplicationNonCrudConsoleOperation::LogsOtlpExport,
+            ApplicationOperation::ApplicationsLogsOtlpExport,
             access_control::APPLICATIONS_LOGS_OTLP_EXPORT_OPERATION_ID,
         ),
         (
-            ApplicationNonCrudConsoleOperation::LogsOtlpImport,
+            ApplicationOperation::ApplicationsLogsOtlpImport,
             access_control::APPLICATIONS_LOGS_OTLP_IMPORT_OPERATION_ID,
         ),
     ];
@@ -1035,7 +1025,7 @@ async fn agent_log_exchange_operations_are_independent_and_do_not_inherit_archiv
             service.seed_application_in_workspace(Uuid::now_v7(), actor, "another workspace");
         for (operation, _) in operations {
             let result = service
-                .load_application_for_non_crud_console_operation(actor, application.id, operation)
+                .get_application_for_operation(actor, application.id, operation)
                 .await;
             assert_eq!(
                 result.is_ok(),
@@ -1044,7 +1034,7 @@ async fn agent_log_exchange_operations_are_independent_and_do_not_inherit_archiv
             );
         }
         assert!(service
-            .load_application_for_non_crud_console_operation(actor, foreign.id, selected)
+            .get_application_for_operation(actor, foreign.id, selected)
             .await
             .is_err());
     }
@@ -1052,11 +1042,11 @@ async fn agent_log_exchange_operations_are_independent_and_do_not_inherit_archiv
         Vec::new(),
         vec![custom_policy(vec![
             domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_LOGS_EXPORT_OPERATION_ID),
+                operation_id("export_application_runs_zip"),
                 true,
             ),
             domain::ConsoleOperationPolicy::simple(
-                operation_id(access_control::APPLICATIONS_LOGS_IMPORT_OPERATION_ID),
+                operation_id("create_run_archive_upload_session"),
                 true,
             ),
         ])],
@@ -1064,7 +1054,7 @@ async fn agent_log_exchange_operations_are_independent_and_do_not_inherit_archiv
     let application = legacy.seed_application_for_actor(actor, "legacy archive grant");
     for (operation, _) in operations {
         assert!(legacy
-            .load_application_for_non_crud_console_operation(actor, application.id, operation)
+            .get_application_for_operation(actor, application.id, operation)
             .await
             .is_err());
     }

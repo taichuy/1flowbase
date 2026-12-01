@@ -1,7 +1,7 @@
 use super::*;
 use axum::http::HeaderMap;
 use control_plane::{
-    application::{ApplicationNonCrudConsoleOperation, ApplicationService},
+    application::{ApplicationOperation, ApplicationService},
     application_public_api::run_service::{
         ApplicationPublishedRunService, CreateAssistantRunCommand,
     },
@@ -145,10 +145,10 @@ pub async fn validate_binding(
     .await
     .map_err(|_| anyhow::anyhow!("assistant_capability_denied"))?;
     ApplicationService::new(store.for_actor(actor.clone()))
-        .load_application_for_non_crud_console_operation(
+        .get_application_for_operation(
             actor.user_id,
             current.config.application_id,
-            ApplicationNonCrudConsoleOperation::Run,
+            ApplicationOperation::StartFlowDebugRun,
         )
         .await?;
     attachments::validate_target(store, &actor, current).await?;

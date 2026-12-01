@@ -54,59 +54,6 @@ pub(super) fn applications_console_group() -> domain::ConsolePolicyGroup {
     .expect("compiled applications settings feature id must be valid")
 }
 
-pub(crate) fn effective_application_row_scope(
-    policies: &[domain::RoleConsolePolicy],
-    operation_id: &str,
-) -> domain::ConsoleOperationRowScope {
-    let operation_id = domain::ConsoleOperationId::try_from(operation_id)
-        .expect("compiled applications row operation id must be valid");
-    domain::effective_console_row_scope(policies, &applications_console_group(), &operation_id)
-}
-
-pub(crate) fn resolve_application_console_visibility(
-    policies: &[domain::RoleConsolePolicy],
-    operation_id: &str,
-) -> Result<ApplicationVisibility, ControlPlaneError> {
-    match effective_application_row_scope(policies, operation_id) {
-        domain::ConsoleOperationRowScope::ScopeAll => Ok(ApplicationVisibility::All),
-        domain::ConsoleOperationRowScope::Own => Ok(ApplicationVisibility::Own),
-        domain::ConsoleOperationRowScope::Disabled => {
-            Err(ControlPlaneError::PermissionDenied("permission_denied"))
-        }
-    }
-}
-
-pub(crate) fn ensure_application_console_row_scope(
-    actor: &domain::ActorContext,
-    application: &domain::ApplicationRecord,
-    scope: domain::ConsoleOperationRowScope,
-) -> Result<(), ControlPlaneError> {
-    match scope {
-        domain::ConsoleOperationRowScope::ScopeAll => Ok(()),
-        domain::ConsoleOperationRowScope::Own if application.created_by == actor.user_id => Ok(()),
-        domain::ConsoleOperationRowScope::Own | domain::ConsoleOperationRowScope::Disabled => {
-            Err(ControlPlaneError::PermissionDenied("permission_denied"))
-        }
-    }
-}
-
-pub(crate) fn ensure_application_console_simple_operation(
-    policies: &[domain::RoleConsolePolicy],
-    operation_id: &str,
-) -> Result<(), ControlPlaneError> {
-    let operation_id = domain::ConsoleOperationId::try_from(operation_id)
-        .expect("compiled applications simple operation id must be valid");
-    if domain::effective_console_simple_operation(
-        policies,
-        &applications_console_group(),
-        &operation_id,
-    ) {
-        Ok(())
-    } else {
-        Err(ControlPlaneError::PermissionDenied("permission_denied"))
-    }
-}
-
 pub(super) fn normalize_required_text(
     value: &str,
     field: &'static str,

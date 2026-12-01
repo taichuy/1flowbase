@@ -70,3 +70,30 @@ where
     Role: RoleRepository + ?Sized,
 {
 }
+
+#[test]
+fn role_application_scope_view_preserves_typed_application_metadata() {
+    use crate::{RoleApplicationScopeItem, RoleApplicationScopeView};
+    let id = uuid::Uuid::from_u128(7);
+    let view = RoleApplicationScopeView {
+        role_code: "reporter".into(),
+        mode: domain::RoleApplicationScopeMode::Allowlist,
+        application_ids: vec![id],
+        applications: vec![RoleApplicationScopeItem {
+            id,
+            name: "Report".into(),
+            description: "Scheduled report".into(),
+            application_type: domain::ApplicationType::Workflow,
+            workflow_trigger_type: Some(domain::WorkflowTriggerType::Schedule),
+        }],
+    };
+    assert_eq!(
+        serde_json::to_value(view).unwrap(),
+        serde_json::json!({
+            "role_code": "reporter", "mode": "allowlist", "application_ids": [id],
+            "applications": [{ "id": id, "name": "Report", "description": "Scheduled report",
+                "application_type": domain::ApplicationType::Workflow,
+                "workflow_trigger_type": domain::WorkflowTriggerType::Schedule }],
+        })
+    );
+}

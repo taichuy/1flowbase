@@ -105,6 +105,24 @@ impl InterfaceContract for RoleAccessInput {
                 ),
             ]),
             mp::object_schema([
+                ("variant", mp::tag_schema("GetRoleApplicationScope")),
+                ("role_code", mp::text_schema()),
+            ]),
+            mp::object_schema([
+                ("variant", mp::tag_schema("ReplaceRoleApplicationScope")),
+                ("role_code", mp::text_schema()),
+                (
+                    "body",
+                    mp::object_schema([
+                        ("mode", mp::text_schema()),
+                        (
+                            "application_ids",
+                            mp::object_schema([("item_count", mp::count_schema())]),
+                        ),
+                    ]),
+                ),
+            ]),
+            mp::object_schema([
                 ("variant", mp::tag_schema("GetRoleFrontstageRoutes")),
                 ("role_code", mp::text_schema()),
             ]),
@@ -362,6 +380,27 @@ impl InterfaceContract for RoleAccessInput {
                             serde_json::json!((_field_body).permission_codes.len()),
                         )]),
                     )]),
+                ),
+            ]),
+            Self::GetRoleApplicationScope { role_code } => mp::object_value([
+                ("variant", serde_json::json!("GetRoleApplicationScope")),
+                ("role_code", mp::text(role_code)?),
+            ]),
+            Self::ReplaceRoleApplicationScope { role_code, body } => mp::object_value([
+                ("variant", serde_json::json!("ReplaceRoleApplicationScope")),
+                ("role_code", mp::text(role_code)?),
+                (
+                    "body",
+                    mp::object_value([
+                        ("mode", serde_json::json!(body.mode)),
+                        (
+                            "application_ids",
+                            mp::object_value([(
+                                "item_count",
+                                serde_json::json!(body.application_ids.len()),
+                            )]),
+                        ),
+                    ]),
                 ),
             ]),
             Self::GetRoleFrontstageRoutes {

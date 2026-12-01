@@ -1,3 +1,4 @@
+mod application_scope;
 mod plugin_policy_catalog;
 mod unpublished_plugin_policy;
 use std::collections::BTreeSet;

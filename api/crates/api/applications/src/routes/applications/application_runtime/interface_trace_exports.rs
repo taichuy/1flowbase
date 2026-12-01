@@ -6,7 +6,7 @@ use std::{
 };
 
 use control_plane::{
-    application::ApplicationService,
+    application::ApplicationOperation as Operation,
     errors::ControlPlaneError,
     ports::{
         FileManagementRepository, GetRuntimeDebugArtifactInput,
@@ -231,16 +231,6 @@ pub(crate) fn trace_exports_port(
 }
 
 impl ApplicationRuntimeTraceExportsAdapter {
-    async fn visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<domain::ApplicationRecord, ApiError> {
-        Ok(ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await?)
-    }
-
     async fn trace_projection_status(
         &self,
         application_id: Uuid,
@@ -255,7 +245,13 @@ impl ApplicationRuntimeTraceExportsAdapter {
         application_id: Uuid,
         run_id: Uuid,
     ) -> Result<ApplicationRuntimeTraceExportDownload, ApiError> {
-        let application = self.visible_application(actor, application_id).await?;
+        let application = super::application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::ExportApplicationRunTraceDump,
+        )
+        .await?;
         let document = self
             .build_document(
                 actor.current_workspace_id,
@@ -286,7 +282,13 @@ impl ApplicationRuntimeTraceExportsAdapter {
         if run_ids.is_empty() {
             return Err(ControlPlaneError::InvalidInput("run_ids").into());
         }
-        let application = self.visible_application(actor, application_id).await?;
+        let application = super::application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::ExportApplicationRunsZip,
+        )
+        .await?;
         let run_ids = <_ as OrchestrationRuntimeRepository>::expand_application_run_log_tasks(
             &self.store,
             application_id,

@@ -236,7 +236,11 @@ where
         command: CancelFlowRunCommand,
     ) -> Result<domain::ApplicationRunDetail> {
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::CancelFlowRun),
+            )
             .await?;
         live_debug_run::cancel_flow_run(self, command, &context).await
     }
@@ -249,7 +253,11 @@ where
         R: BillingRepository + crate::ports::FileManagementRepository,
     {
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::ResumeFlowRun),
+            )
             .await?;
         let flow_run = self
             .repository

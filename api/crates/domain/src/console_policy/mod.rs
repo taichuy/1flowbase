@@ -1,3 +1,6 @@
+mod application_scope;
+pub use application_scope::*;
+
 use std::{error::Error, fmt::Display};
 
 use serde::{Deserialize, Serialize};

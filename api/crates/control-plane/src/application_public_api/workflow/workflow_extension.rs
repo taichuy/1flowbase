@@ -20,7 +20,7 @@ use super::{
     },
 };
 use crate::{
-    application_public_api::ensure_application_view_permission,
+    application::{authorize_application_operation, ApplicationOperation},
     ports::{
         ApplicationCompiledPlanRepository, ApplicationPublicationRepository, ApplicationRepository,
         AuthRepository, PublishedPlanCache,
@@ -240,10 +240,16 @@ where
                     .invoke_role_codes
                     .contains(&actor.effective_display_role)
             });
+        // An explicit role on the published extension grants invocation independently of console access.
         if !role_can_invoke {
-            ensure_application_view_permission(&self.repository, actor, &application)
-                .await
-                .map_err(map_authorization_error)?;
+            authorize_application_operation(
+                &self.repository,
+                actor,
+                &application,
+                ApplicationOperation::GetApplication,
+            )
+            .await
+            .map_err(map_authorization_error)?;
         }
         if application.workflow_trigger_type != Some(domain::WorkflowTriggerType::Extension) {
             return Err(WorkflowExtensionRunError::TriggerTypeMismatch);
@@ -341,13 +347,14 @@ where
 }
 
 fn map_authorization_error(error: anyhow::Error) -> WorkflowExtensionRunError {
-    if error
-        .downcast_ref::<crate::errors::ControlPlaneError>()
-        .is_some_and(|error| matches!(error, crate::errors::ControlPlaneError::PermissionDenied(_)))
-    {
-        WorkflowExtensionRunError::Forbidden
-    } else {
-        WorkflowExtensionRunError::Internal(error)
+    use crate::errors::ControlPlaneError;
+    match error.downcast_ref::<ControlPlaneError>() {
+        // An Own-only console read conceals a peer's application. This published operation
+        // was already resolved, so declining its view fallback is an invocation denial.
+        Some(
+            ControlPlaneError::PermissionDenied(_) | ControlPlaneError::NotFound("application"),
+        ) => WorkflowExtensionRunError::Forbidden,
+        _ => WorkflowExtensionRunError::Internal(error),
     }
 }
 

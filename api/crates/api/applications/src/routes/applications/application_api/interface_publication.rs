@@ -1,20 +1,16 @@
 use std::sync::Arc;
 
-use control_plane::ports::CacheStore;
-use control_plane::{
-    application::ApplicationService,
-    application_public_api::{
-        mapping::{
-            ApplicationApiMappingService, GetApplicationApiMappingCommand,
-            ReplaceApplicationApiMappingCommand,
-        },
-        publications::{
-            ApplicationPublicationService, LoadActiveApplicationPublicationCommand,
-            PublishApplicationCommand, SetApplicationApiEnabledCommand,
-            UnpublishApplicationCommand,
-        },
+use control_plane::application_public_api::{
+    mapping::{
+        ApplicationApiMappingService, GetApplicationApiMappingCommand,
+        ReplaceApplicationApiMappingCommand,
+    },
+    publications::{
+        ApplicationPublicationService, PublishApplicationCommand, SetApplicationApiEnabledCommand,
+        UnpublishApplicationCommand,
     },
 };
+use control_plane::ports::CacheStore;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use storage_durable_postgres::MainDurableStore;
 use uuid::Uuid;
@@ -472,13 +468,8 @@ impl ConsoleInterfacePort<ApplicationPublicationInput, ApplicationPublicationOut
                         ApplicationPublicationOutput::Mapping(to_mapping_body(draft.mapping))
                     }
                     ApplicationPublicationInput::GetPublication { application_id } => {
-                        ApplicationService::new(actor_store.clone())
-                            .get_application(actor.user_id, application_id)
-                            .await?;
                         let publication = ApplicationPublicationService::new(actor_store)
-                            .load_active_publication(LoadActiveApplicationPublicationCommand {
-                                application_id,
-                            })
+                            .get_active_publication_for_actor(actor, application_id)
                             .await
                             .map_err(map_publication_not_found)?;
                         ApplicationPublicationOutput::Publication(to_publication_response(
@@ -518,21 +509,18 @@ impl ConsoleInterfacePort<ApplicationPublicationInput, ApplicationPublicationOut
                         application_id,
                         body,
                     } => {
-                        let application = ApplicationService::new(actor_store.clone())
-                            .load_application_for_non_crud_console_operation_for_actor(
-                                actor, application_id,
-                                control_plane::application::ApplicationNonCrudConsoleOperation::ApiSetEnabled,
-                            ).await?;
-                        let public_url = if application.application_type == domain::ApplicationType::AgentLogs {
-                            "/api/logs/v1/events"
-                        } else { PUBLIC_RUNS_PATH };
-                        ApplicationPublicationService::new(actor_store)
+                        let application_type = ApplicationPublicationService::new(actor_store)
                             .set_api_enabled(SetApplicationApiEnabledCommand {
                                 actor_user_id: actor.user_id,
                                 application_id,
                                 api_enabled: body.api_enabled,
                             })
                             .await?;
+                        let public_url = if application_type == domain::ApplicationType::AgentLogs {
+                            "/api/logs/v1/events"
+                        } else {
+                            PUBLIC_RUNS_PATH
+                        };
                         self.changes.notify_one();
                         ApplicationPublicationOutput::Status(ApplicationApiStatusResponse {
                             application_id,

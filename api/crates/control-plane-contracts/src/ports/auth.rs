@@ -451,6 +451,32 @@ pub struct RoleDataPolicyView {
     pub model_policies: Vec<domain::RoleDataModelPolicyRecord>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeView {
+    pub role_code: String,
+    pub mode: domain::RoleApplicationScopeMode,
+    pub application_ids: Vec<Uuid>,
+    pub applications: Vec<RoleApplicationScopeItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeItem {
+    pub id: Uuid,
+    pub name: String,
+    pub description: String,
+    pub application_type: domain::ApplicationType,
+    pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReplaceRoleApplicationScopeInput {
+    pub actor_user_id: Uuid,
+    pub workspace_id: Uuid,
+    pub role_code: String,
+    pub mode: domain::RoleApplicationScopeMode,
+    pub application_ids: Vec<Uuid>,
+}
+
 #[derive(Debug, Clone)]
 pub struct ReplaceRoleConsolePolicyInput {
     pub actor_user_id: Uuid,
@@ -683,6 +709,15 @@ pub trait RoleRepository: Send + Sync {
         &self,
         input: &ReplaceRoleConsolePolicyInput,
     ) -> anyhow::Result<domain::RoleConsolePolicy>;
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+    ) -> anyhow::Result<RoleApplicationScopeView>;
+    async fn replace_role_application_scope(
+        &self,
+        input: &ReplaceRoleApplicationScopeInput,
+    ) -> anyhow::Result<RoleApplicationScopeView>;
     async fn get_role_data_policy(
         &self,
         workspace_id: Uuid,

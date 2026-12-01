@@ -32,7 +32,21 @@ async fn seed_translation(state: &crate::app_state::ApiState, key: &str, value: 
     .unwrap();
 }
 
-const USER_API_KEY_INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
+const INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
+    (
+        "roles.application_scope.view",
+        "View role application scope",
+        "Read the role's application scope mode, selected application IDs and application details in the current workspace.",
+        "查看角色应用范围",
+        "读取当前工作区中角色的应用范围模式、选中的应用 ID 和应用详情。",
+    ),
+    (
+        "roles.application_scope.replace",
+        "Replace role application scope",
+        "Replace an editable role's application scope in the current workspace and return the saved policy and application details.",
+        "替换角色应用范围",
+        "替换当前工作区中可编辑角色的应用范围，并返回已保存的策略和应用详情。",
+    ),
     (
         "list_user_api_keys",
         "List user API keys",
@@ -107,7 +121,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "zh_Hans",
     )
     .await;
-    for (operation_id, summary, description, _, _) in USER_API_KEY_INTERFACE_TEXTS {
+    for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&fallback_policy, operation_id);
         assert_eq!(operation["summary"], *summary);
         assert_eq!(operation["description"], *description);
@@ -122,9 +136,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
     ] {
         seed_translation(&state, key, value).await;
     }
-    for (_, summary, description, translated_summary, translated_description) in
-        USER_API_KEY_INTERFACE_TEXTS
-    {
+    for (_, summary, description, translated_summary, translated_description) in INTERFACE_TEXTS {
         seed_translation(&state, summary, translated_summary).await;
         seed_translation(&state, description, translated_description).await;
     }
@@ -187,9 +199,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         .unwrap();
     assert_eq!(applications["label"], "应用管理（动态）");
     assert_eq!(applications["description"], "应用管理操作（动态）");
-    for (operation_id, _, _, translated_summary, translated_description) in
-        USER_API_KEY_INTERFACE_TEXTS
-    {
+    for (operation_id, _, _, translated_summary, translated_description) in INTERFACE_TEXTS {
         let operation = policy_operation(&policy, operation_id);
         assert_eq!(operation["summary"], *translated_summary);
         assert_eq!(operation["description"], *translated_description);
@@ -213,7 +223,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "en_US",
     )
     .await;
-    for (operation_id, summary, description, _, _) in USER_API_KEY_INTERFACE_TEXTS {
+    for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&english_policy, operation_id);
         assert_eq!(operation["summary"], *summary);
         assert_eq!(operation["description"], *description);

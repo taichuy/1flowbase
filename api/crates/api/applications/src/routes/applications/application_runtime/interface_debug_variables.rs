@@ -1,9 +1,8 @@
 use std::sync::Arc;
 
 use control_plane::{
-    application::ApplicationService,
+    application::ApplicationOperation as Operation,
     errors::ControlPlaneError,
-    flow::FlowService,
     ports::{
         DebugVariableCacheKey, DeleteDebugVariableCacheEntriesInput,
         OrchestrationRuntimeRepository, UpsertDebugVariableCacheEntryInput,
@@ -297,24 +296,18 @@ struct ApplicationRuntimeDebugVariablesAdapter {
 }
 
 impl ApplicationRuntimeDebugVariablesAdapter {
-    async fn visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<(), ApiError> {
-        ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await?;
-        Ok(())
-    }
-
     async fn editor_state(
         &self,
         actor: &domain::ActorContext,
         application_id: Uuid,
+        operation: Operation,
     ) -> Result<domain::FlowEditorState, ApiError> {
-        Ok(FlowService::new(self.store.for_actor(actor.clone()))
-            .get_or_create_editor_state(actor.user_id, application_id)
+        let application =
+            super::application_for_operation(&self.store, actor, application_id, operation).await?;
+        Ok(self
+            .store
+            .for_actor(actor.clone())
+            .get_or_create_editor_state(application.workspace_id, application.id, actor.user_id)
             .await?)
     }
 
@@ -326,8 +319,9 @@ impl ApplicationRuntimeDebugVariablesAdapter {
         let actor = principal.actor();
         match input {
             ApplicationRuntimeDebugVariablesInput::Snapshot { application_id } => {
-                self.visible_application(actor, application_id).await?;
-                let editor_state = self.editor_state(actor, application_id).await?;
+                let editor_state = self
+                    .editor_state(actor, application_id, Operation::GetDebugVariableSnapshot)
+                    .await?;
                 Ok(ApplicationRuntimeDebugVariablesOutput::Snapshot(
                     build_debug_variable_snapshot(
                         &self.store,
@@ -343,8 +337,13 @@ impl ApplicationRuntimeDebugVariablesAdapter {
                 application_id,
                 body,
             } => {
-                self.visible_application(actor, application_id).await?;
-                let editor_state = self.editor_state(actor, application_id).await?;
+                let editor_state = self
+                    .editor_state(
+                        actor,
+                        application_id,
+                        Operation::UpsertDebugVariableCacheEntry,
+                    )
+                    .await?;
                 let node_id = body.node_id.trim().to_string();
                 let variable_key = body.variable_key.trim().to_string();
                 if node_id.is_empty() || variable_key.is_empty() {
@@ -369,8 +368,13 @@ impl ApplicationRuntimeDebugVariablesAdapter {
                 application_id,
                 body,
             } => {
-                self.visible_application(actor, application_id).await?;
-                let editor_state = self.editor_state(actor, application_id).await?;
+                let editor_state = self
+                    .editor_state(
+                        actor,
+                        application_id,
+                        Operation::DeleteDebugVariableCacheEntries,
+                    )
+                    .await?;
                 let keys = body.keys.map(|keys| {
                     keys.into_iter()
                         .filter_map(|key| {

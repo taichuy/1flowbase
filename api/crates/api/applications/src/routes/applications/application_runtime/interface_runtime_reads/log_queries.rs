@@ -8,8 +8,13 @@ impl ApplicationRuntimeReadsAdapter {
         log_conversation_id: Uuid,
         query: log_query::conversation_trajectory::ConversationTrajectoryQuery,
     ) -> Result<control_plane::ports::ConversationClientTrajectoryQueryPage, ApiError> {
-        self.visible_log_application(actor, application_id, "query_conversation_trajectory")
-            .await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::QueryConversationTrajectory,
+        )
+        .await?;
         let query = control_plane::ports::ConversationClientTrajectoryQuery {
             filter: control_plane::resource_crud::parse_resource_filter_expr(
                 query.filter.as_ref().unwrap_or(&serde_json::json!({})),
@@ -36,8 +41,13 @@ impl ApplicationRuntimeReadsAdapter {
         step_id: Uuid,
         query: log_query::conversation_trajectory::ConversationTrajectorySectionQuery,
     ) -> Result<control_plane::ports::ClientTrajectorySection, ApiError> {
-        self.visible_log_application(actor, application_id, "get_conversation_trajectory_section")
-            .await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetConversationTrajectorySection,
+        )
+        .await?;
         let limit = query.limit.unwrap_or(8);
         control_plane::ports::log_query_page_lookahead(limit)?;
         Ok(self
@@ -54,21 +64,39 @@ impl ApplicationRuntimeReadsAdapter {
             .ok_or(ControlPlaneError::NotFound("client_trajectory_section"))?)
     }
 
+    pub(super) async fn log_visibility(
+        &self,
+        actor: &domain::ActorContext,
+        operation: Operation,
+        application_ids: Option<&[Uuid]>,
+    ) -> Result<domain::ApplicationVisibilityPlan, ApiError> {
+        let applications = ApplicationService::new(self.store.for_actor(actor.clone()));
+        let visibility = applications
+            .visibility_plan_for_actor(actor, operation)
+            .await?;
+        // An explicit inaccessible ID is an error (including the masked Own-only 404),
+        // not an empty page. Omitted IDs need no enumeration: SQL applies the plan.
+        if let Some(ids) = application_ids {
+            for &id in ids {
+                applications
+                    .load_application_for_operation_for_actor(actor, id, operation)
+                    .await?;
+            }
+        }
+        Ok(visibility)
+    }
+
     pub(super) async fn current_run_context(
         &self,
         actor: &domain::ActorContext,
         context: crate::mcp_client_context::McpClientContext,
     ) -> Result<log_query::current_context::CurrentRunContextResponse, ApiError> {
         use log_query::current_context::{context_filter, CurrentRunContextResponse};
+        let visibility = self
+            .log_visibility(actor, Operation::GetCurrentRunContext, None)
+            .await?;
         let mut response = CurrentRunContextResponse::from_context(&context);
         if let Some(filter) = context_filter(&context) {
-            let applications = ApplicationService::new(self.store.for_actor(actor.clone()))
-                .list_readable_applications(actor.user_id, "get_current_run_context")
-                .await?;
-            let application_ids = applications
-                .into_iter()
-                .map(|application| application.id)
-                .collect::<Vec<_>>();
             let query = control_plane::ports::ApplicationLogRecordsQuery {
                 filter: control_plane::resource_crud::parse_resource_filter_expr(&filter)?,
                 sort_field: "started_at".into(),
@@ -80,7 +108,9 @@ impl ApplicationRuntimeReadsAdapter {
                 self.store
                     .query_application_log_records(
                         actor.current_workspace_id,
-                        &application_ids,
+                        actor.user_id,
+                        &visibility,
+                        None,
                         &query,
                     )
                     .await?,
@@ -107,27 +137,10 @@ impl ApplicationRuntimeReadsAdapter {
             keyword: query.keyword,
             ..Default::default()
         })?;
-        let service = ApplicationService::new(self.store.for_actor(actor.clone()));
-        let application_ids = match query.application_ids {
-            Some(ids) => {
-                for id in &ids {
-                    service
-                        .get_application_for_read_operation(
-                            actor.user_id,
-                            *id,
-                            "query_log_conversations",
-                        )
-                        .await?;
-                }
-                ids
-            }
-            None => service
-                .list_readable_applications(actor.user_id, "query_log_conversations")
-                .await?
-                .into_iter()
-                .map(|application| application.id)
-                .collect(),
-        };
+        let application_ids = query.application_ids.as_deref();
+        let visibility = self
+            .log_visibility(actor, Operation::QueryLogConversations, application_ids)
+            .await?;
         let query = control_plane::ports::ApplicationLogConversationsQuery {
             filter,
             sort_field: query.sort_field.unwrap_or_else(|| "started_at".into()),
@@ -139,7 +152,9 @@ impl ApplicationRuntimeReadsAdapter {
             .store
             .query_application_log_conversations(
                 actor.current_workspace_id,
-                &application_ids,
+                actor.user_id,
+                &visibility,
+                application_ids,
                 &query,
             )
             .await?)
@@ -151,24 +166,10 @@ impl ApplicationRuntimeReadsAdapter {
         query: log_query::LogRecordsQuery,
     ) -> Result<control_plane::ports::ApplicationLogRecordsPage, ApiError> {
         let filter = log_query::records_filter(&query)?;
-        let service = ApplicationService::new(self.store.for_actor(actor.clone()));
-        let application_ids = match &query.application_ids {
-            Some(ids) => {
-                // Validate every explicit identity, even if the filter could never match it.
-                for id in ids {
-                    service
-                        .get_application_for_read_operation(actor.user_id, *id, "query_log_records")
-                        .await?;
-                }
-                ids.clone()
-            }
-            None => service
-                .list_readable_applications(actor.user_id, "query_log_records")
-                .await?
-                .into_iter()
-                .map(|application| application.id)
-                .collect(),
-        };
+        let application_ids = query.application_ids.as_deref();
+        let visibility = self
+            .log_visibility(actor, Operation::QueryLogRecords, application_ids)
+            .await?;
         let query = control_plane::ports::ApplicationLogRecordsQuery {
             filter,
             sort_field: query.sort_field.unwrap_or_else(|| "started_at".into()),
@@ -178,7 +179,13 @@ impl ApplicationRuntimeReadsAdapter {
         };
         Ok(self
             .store
-            .query_application_log_records(actor.current_workspace_id, &application_ids, &query)
+            .query_application_log_records(
+                actor.current_workspace_id,
+                actor.user_id,
+                &visibility,
+                application_ids,
+                &query,
+            )
             .await?)
     }
 
@@ -189,8 +196,13 @@ impl ApplicationRuntimeReadsAdapter {
         record_id: Uuid,
         query: log_query::TrajectoryQuery,
     ) -> Result<control_plane::ports::RecordClientTrajectoryQueryPage, ApiError> {
-        self.visible_log_application(actor, application_id, "query_record_trajectory")
-            .await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::QueryRecordTrajectory,
+        )
+        .await?;
         let query = control_plane::ports::RecordClientTrajectoryQuery {
             filter: control_plane::resource_crud::parse_resource_filter_expr(
                 query.filter.as_ref().unwrap_or(&serde_json::json!({})),

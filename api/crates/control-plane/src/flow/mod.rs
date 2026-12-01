@@ -11,14 +11,13 @@ use uuid::Uuid;
 
 use crate::{
     application::{
-        ensure_application_non_crud_creation_operation,
-        ensure_existing_application_non_crud_console_operation, ApplicationNonCrudConsoleOperation,
-        ApplicationService, InMemoryApplicationRepository,
+        authorize_workspace_operation, ApplicationOperation, ApplicationService,
+        InMemoryApplicationRepository,
     },
     errors::ControlPlaneError,
     ports::{
-        ApplicationRepository, ApplicationVisibility, CreateApplicationInput,
-        CreateApplicationTagInput, DeleteApplicationInput, FlowRepository, ModelProviderRepository,
+        ApplicationRepository, CreateApplicationInput, CreateApplicationTagInput,
+        DeleteApplicationInput, FlowRepository, ModelProviderRepository,
         NodeContributionRepository, UpdateApplicationInput,
     },
 };
@@ -91,16 +90,16 @@ where
         actor_user_id: Uuid,
         application_id: Uuid,
     ) -> Result<domain::FlowEditorState> {
-        ApplicationService::new(self.repository.clone())
-            .get_application(actor_user_id, application_id)
-            .await?;
-        let actor = self
-            .repository
-            .load_actor_context_for_user(actor_user_id)
+        let application = ApplicationService::new(self.repository.clone())
+            .get_application_for_operation(
+                actor_user_id,
+                application_id,
+                ApplicationOperation::GetOrchestration,
+            )
             .await?;
 
         self.repository
-            .get_or_create_editor_state(actor.current_workspace_id, application_id, actor_user_id)
+            .get_or_create_editor_state(application.workspace_id, application_id, actor_user_id)
             .await
     }
 
@@ -108,18 +107,18 @@ where
         &self,
         command: SaveFlowDraftCommand,
     ) -> Result<domain::FlowEditorState> {
-        ApplicationService::new(self.repository.clone())
-            .get_application(command.actor_user_id, command.application_id)
-            .await?;
-        let actor = self
-            .repository
-            .load_actor_context_for_user(command.actor_user_id)
+        let application = ApplicationService::new(self.repository.clone())
+            .get_application_for_operation(
+                command.actor_user_id,
+                command.application_id,
+                ApplicationOperation::SaveDraft,
+            )
             .await?;
         validate_flow_draft_document(&command.document)?;
 
         self.repository
             .save_draft(
-                actor.current_workspace_id,
+                application.workspace_id,
                 command.application_id,
                 command.actor_user_id,
                 command.document,
@@ -135,38 +134,24 @@ where
         application_id: Uuid,
         version_id: Uuid,
     ) -> Result<domain::FlowEditorState> {
-        let actor = self
-            .repository
-            .load_actor_context_for_user(actor_user_id)
+        let application = ApplicationService::new(self.repository.clone())
+            .get_application_for_operation(
+                actor_user_id,
+                application_id,
+                ApplicationOperation::ApplicationsOrchestrationVersionRestore,
+            )
             .await?;
-        let application = self
-            .repository
-            .get_application(actor.current_workspace_id, application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationVersionRestore,
-            )?;
-        }
 
         let document = self
             .repository
-            .load_flow_version_document(actor.current_workspace_id, application_id, version_id)
+            .load_flow_version_document(application.workspace_id, application_id, version_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("flow_version"))?;
         validate_flow_draft_document(&document)?;
 
         self.repository
             .restore_version(
-                actor.current_workspace_id,
+                application.workspace_id,
                 application_id,
                 actor_user_id,
                 version_id,
@@ -178,17 +163,17 @@ where
         &self,
         command: UpdateFlowVersionMetadataCommand,
     ) -> Result<domain::FlowEditorState> {
-        ApplicationService::new(self.repository.clone())
-            .get_application(command.actor_user_id, command.application_id)
-            .await?;
-        let actor = self
-            .repository
-            .load_actor_context_for_user(command.actor_user_id)
+        let application = ApplicationService::new(self.repository.clone())
+            .get_application_for_operation(
+                command.actor_user_id,
+                command.application_id,
+                ApplicationOperation::UpdateVersion,
+            )
             .await?;
 
         self.repository
             .update_version_metadata(
-                actor.current_workspace_id,
+                application.workspace_id,
                 command.application_id,
                 command.actor_user_id,
                 command.version_id,
@@ -249,33 +234,19 @@ where
         actor_user_id: Uuid,
         application_id: Uuid,
     ) -> Result<AgentFlowTemplatePackage> {
-        let actor = self
-            .repository
-            .load_actor_context_for_user(actor_user_id)
+        let application = ApplicationService::new(self.repository.clone())
+            .get_application_for_operation(
+                actor_user_id,
+                application_id,
+                ApplicationOperation::ApplicationsOrchestrationTemplateExport,
+            )
             .await?;
-        let application = self
-            .repository
-            .get_application(actor.current_workspace_id, application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
         if application.application_type != domain::ApplicationType::AgentFlow {
             return Err(ControlPlaneError::InvalidInput("application_type").into());
         }
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationTemplateExport,
-            )?;
-        }
         let flow_state = self
             .repository
-            .get_or_create_editor_state(actor.current_workspace_id, application_id, actor_user_id)
+            .get_or_create_editor_state(application.workspace_id, application_id, actor_user_id)
             .await?;
 
         Ok(agentflow_template::build_agent_flow_template_package(
@@ -306,17 +277,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_non_crud_creation_operation(
-                &actor,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationTemplateImport,
-            )?;
-        }
+        authorize_workspace_operation(
+            &self.repository,
+            &actor,
+            ApplicationOperation::ApplicationsOrchestrationTemplateImport,
+        )
+        .await?;
         let preview = agentflow_template::preview_agent_flow_template_package(
             command.template.clone(),
             &command.resources,
@@ -587,18 +553,20 @@ impl ApplicationRepository for InMemoryFlowRepository {
         ApplicationRepository::load_actor_context_for_user(&self.applications, actor_user_id).await
     }
 
-    async fn load_role_console_policies_for_user(
+    async fn load_role_application_access_policies_for_user(
         &self,
         actor: &domain::ActorContext,
-    ) -> Result<Vec<domain::RoleConsolePolicy>> {
-        ApplicationRepository::load_role_console_policies_for_user(&self.applications, actor).await
+    ) -> Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
+        self.applications
+            .load_role_application_access_policies_for_user(actor)
+            .await
     }
 
     async fn list_applications(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: crate::ports::ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationRecord>> {
         ApplicationRepository::list_applications(
             &self.applications,
@@ -629,23 +597,6 @@ impl ApplicationRepository for InMemoryFlowRepository {
             .await
     }
 
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: crate::ports::ApplicationVisibility,
-    ) -> Result<Option<domain::ApplicationRecord>> {
-        ApplicationRepository::get_application_for_visibility(
-            &self.applications,
-            workspace_id,
-            application_id,
-            actor_user_id,
-            visibility,
-        )
-        .await
-    }
-
     async fn update_application(
         &self,
         input: &UpdateApplicationInput,
@@ -657,7 +608,7 @@ impl ApplicationRepository for InMemoryFlowRepository {
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationTagCatalogEntry>> {
         ApplicationRepository::list_application_tags(
             &self.applications,

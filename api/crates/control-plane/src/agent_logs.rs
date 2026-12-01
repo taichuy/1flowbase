@@ -131,10 +131,10 @@ where
             crate::errors::ControlPlaneError::InvalidInput("agent_logs_delete_ingested_at_before")
         })?;
         let application = crate::application::ApplicationService::new(self.repository.clone())
-            .load_application_for_non_crud_console_operation_for_actor(
+            .load_application_for_operation_for_actor(
                 actor,
                 application_id,
-                crate::application::ApplicationNonCrudConsoleOperation::LogsDelete,
+                crate::application::ApplicationOperation::ApplicationsLogsDelete,
             )
             .await?;
         if application.application_type != domain::ApplicationType::AgentLogs {

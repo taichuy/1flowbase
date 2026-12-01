@@ -1,6 +1,8 @@
+mod visibility;
+
 use control_plane_contracts::ports::{
-    ApplicationArchiveReleaseDigest, ApplicationRepository, ApplicationVisibility,
-    CreateApplicationInput, DeleteApplicationInput,
+    ApplicationArchiveReleaseDigest, ApplicationRepository, CreateApplicationInput,
+    DeleteApplicationInput,
 };
 use storage_durable_postgres::{run_migrations, PgControlPlaneStore};
 use uuid::Uuid;
@@ -241,7 +243,11 @@ async fn list_applications_scopes_rows_by_workspace_and_owner() {
         &store,
         workspace_id,
         actor_user_id,
-        ApplicationVisibility::Own,
+        domain::ApplicationVisibilityPlan::Scoped {
+            unrestricted_own: true,
+            any_owner_ids: Default::default(),
+            own_only_ids: Default::default(),
+        },
     )
     .await
     .unwrap();
@@ -249,7 +255,7 @@ async fn list_applications_scopes_rows_by_workspace_and_owner() {
         &store,
         workspace_id,
         actor_user_id,
-        ApplicationVisibility::All,
+        domain::ApplicationVisibilityPlan::All,
     )
     .await
     .unwrap();

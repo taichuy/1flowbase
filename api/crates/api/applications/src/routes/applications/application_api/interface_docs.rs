@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
 use control_plane::{
-    application::ApplicationService,
+    application::{ApplicationOperation, ApplicationService},
     application_public_api::publications::{
         ApplicationPublicationService, LoadActiveApplicationPublicationCommand,
     },
+    ports::ApplicationRepository,
 };
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use serde_json::Value;
@@ -49,6 +50,36 @@ pub enum ApplicationDocsInput {
         query_locale: Option<String>,
         locale: ConsoleLocaleHints,
     },
+}
+
+impl ApplicationDocsInput {
+    async fn authorized_application<R: ApplicationRepository>(
+        &self,
+        repository: R,
+        actor: &domain::ActorContext,
+    ) -> anyhow::Result<domain::ApplicationRecord> {
+        let (application_id, operation) = match self {
+            Self::Catalog { application_id, .. } => (
+                *application_id,
+                ApplicationOperation::GetApplicationApiDocsCatalog,
+            ),
+            Self::CategoryOperations { application_id, .. } => (
+                *application_id,
+                ApplicationOperation::GetApplicationApiDocsCategoryOperations,
+            ),
+            Self::CategoryOpenApi { application_id, .. } => (
+                *application_id,
+                ApplicationOperation::GetApplicationApiDocsCategoryOpenapi,
+            ),
+            Self::OperationOpenApi { application_id, .. } => (
+                *application_id,
+                ApplicationOperation::GetApplicationApiDocsOperationOpenapi,
+            ),
+        };
+        ApplicationService::new(repository)
+            .load_application_for_operation_for_actor(actor, application_id, operation)
+            .await
+    }
 }
 
 impl InterfaceContract for ApplicationDocsInput {
@@ -311,28 +342,48 @@ impl ApplicationDocsAdapter {
     async fn context(
         &self,
         principal: &UserPrincipal,
-        application_id: Uuid,
-        query_locale: Option<String>,
-        locale: ConsoleLocaleHints,
+        input: &ApplicationDocsInput,
     ) -> Result<ApplicationPublicDocsContext, ApiError> {
         let actor = principal.actor();
+        let actor_store = self.store.for_actor(actor.clone());
+        let application = input
+            .authorized_application(actor_store.clone(), actor)
+            .await?;
         let preferred_locale = self
             .store
             .find_user_by_id(actor.user_id)
             .await?
             .ok_or(control_plane::errors::ControlPlaneError::NotAuthenticated)?
             .preferred_locale;
-        let locale = locale.resolve_with_query(query_locale, preferred_locale);
-        let actor_store = self.store.for_actor(actor.clone());
-        let application = ApplicationService::new(actor_store.clone())
-            .get_application(actor.user_id, application_id)
-            .await?;
+        let (query_locale, locale) = match input {
+            ApplicationDocsInput::Catalog {
+                query_locale,
+                locale,
+                ..
+            }
+            | ApplicationDocsInput::CategoryOpenApi {
+                query_locale,
+                locale,
+                ..
+            }
+            | ApplicationDocsInput::OperationOpenApi {
+                query_locale,
+                locale,
+                ..
+            } => (query_locale, locale),
+            ApplicationDocsInput::CategoryOperations { query, locale, .. } => {
+                (&query.locale, locale)
+            }
+        };
+        let locale = locale.resolve_with_query(query_locale.clone(), preferred_locale);
         let log_collection = application.application_type == domain::ApplicationType::AgentLogs;
         let active_publication = if log_collection {
             None
         } else {
             ApplicationPublicationService::new(actor_store)
-                .load_active_publication(LoadActiveApplicationPublicationCommand { application_id })
+                .load_active_publication(LoadActiveApplicationPublicationCommand {
+                    application_id: application.id,
+                })
                 .await
                 .ok()
         };
@@ -370,26 +421,14 @@ impl ConsoleInterfacePort<ApplicationDocsInput, ApplicationDocsOutput> for Appli
     ) -> ConsoleInterfaceFuture<'a, ApplicationDocsOutput> {
         Box::pin(async move {
             let result: Result<ApplicationDocsOutput, ApiError> = async {
+                let context = self.context(principal, &input).await?;
                 let output = match input {
-                    ApplicationDocsInput::Catalog {
-                        application_id,
-                        query_locale,
-                        locale,
-                    } => {
-                        let context = self
-                            .context(principal, application_id, query_locale, locale)
-                            .await?;
+                    ApplicationDocsInput::Catalog { .. } => {
                         ApplicationDocsOutput::Catalog(self.public_docs.catalog(&context))
                     }
                     ApplicationDocsInput::CategoryOperations {
-                        application_id,
-                        category_id,
-                        query,
-                        locale,
+                        category_id, query, ..
                     } => {
-                        let context = self
-                            .context(principal, application_id, query.locale.clone(), locale)
-                            .await?;
                         let operations = self
                             .public_docs
                             .category_operations(&context, &category_id)
@@ -404,15 +443,7 @@ impl ConsoleInterfacePort<ApplicationDocsInput, ApplicationDocsOutput> for Appli
                             query.limit(),
                         ))
                     }
-                    ApplicationDocsInput::CategoryOpenApi {
-                        application_id,
-                        category_id,
-                        query_locale,
-                        locale,
-                    } => {
-                        let context = self
-                            .context(principal, application_id, query_locale, locale)
-                            .await?;
+                    ApplicationDocsInput::CategoryOpenApi { category_id, .. } => {
                         ApplicationDocsOutput::OpenApi(
                             self.public_docs
                                 .category_spec(&context, &category_id)
@@ -421,15 +452,7 @@ impl ConsoleInterfacePort<ApplicationDocsInput, ApplicationDocsOutput> for Appli
                                 ))?,
                         )
                     }
-                    ApplicationDocsInput::OperationOpenApi {
-                        application_id,
-                        operation_id,
-                        query_locale,
-                        locale,
-                    } => {
-                        let context = self
-                            .context(principal, application_id, query_locale, locale)
-                            .await?;
+                    ApplicationDocsInput::OperationOpenApi { operation_id, .. } => {
                         ApplicationDocsOutput::OpenApi(
                             self.public_docs
                                 .operation_spec(&context, &operation_id)
@@ -565,3 +588,7 @@ impl crate::openapi_interface::contract::ApiOutput for ApplicationDocsOutput {
         }
     }
 }
+
+#[cfg(test)]
+#[path = "_tests/docs_authorization.rs"]
+mod docs_authorization;

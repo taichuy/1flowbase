@@ -63,10 +63,12 @@ pub use builtin_data_model::{
     DataModelFieldOwnership, DataModelRecordCapabilities,
 };
 pub use console_policy::{
-    effective_console_row_scope, effective_console_simple_operation, ConsoleOperationId,
-    ConsoleOperationPolicy, ConsoleOperationRowScope, ConsolePolicyGroup, ConsolePolicyGroupId,
-    ConsolePolicyGroupKind, ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy,
-    RoleConsoleGroupPolicy, RoleConsolePolicy,
+    effective_console_row_scope, effective_console_simple_operation,
+    evaluate_application_row_access_plan, evaluate_application_simple_access_plan,
+    ApplicationVisibilityPlan, ConsoleOperationId, ConsoleOperationPolicy,
+    ConsoleOperationRowScope, ConsolePolicyGroup, ConsolePolicyGroupId, ConsolePolicyGroupKind,
+    ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy, RoleApplicationScope,
+    RoleApplicationScopeMode, RoleConsoleGroupPolicy, RoleConsolePolicy,
 };
 pub use data_source::{
     data_source_secret_ref, DataSourceCatalogCacheRecord, DataSourceCatalogRefreshStatus,

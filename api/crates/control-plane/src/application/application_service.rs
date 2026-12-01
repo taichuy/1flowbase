@@ -12,33 +12,20 @@ where
         Self { repository }
     }
 
+    pub async fn visibility_plan_for_actor(
+        &self,
+        actor: &domain::ActorContext,
+        operation: ApplicationOperation,
+    ) -> Result<domain::ApplicationVisibilityPlan> {
+        application_visibility_plan(&self.repository, actor, operation).await
+    }
+
     pub async fn list_applications(
         &self,
         actor_user_id: Uuid,
     ) -> Result<Vec<domain::ApplicationRecord>> {
-        let actor = self
-            .repository
-            .load_actor_context_for_user(actor_user_id)
-            .await?;
-        let visibility = if actor.is_root {
-            ApplicationVisibility::All
-        } else {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            resolve_application_console_visibility(&policies, APPLICATIONS_LIST_ROUTE_OPERATION_ID)?
-        };
-
-        let applications = self
-            .repository
-            .list_applications(actor.current_workspace_id, actor_user_id, visibility)
-            .await?;
-
-        Ok(applications
-            .into_iter()
-            .map(with_product_capability_sections)
-            .collect())
+        self.list_readable_applications(actor_user_id, ApplicationOperation::ListApplications)
+            .await
     }
 
     /// Enumerates applications under the caller's concrete read operation.
@@ -46,21 +33,13 @@ where
     pub async fn list_readable_applications(
         &self,
         actor_user_id: Uuid,
-        operation_id: &str,
+        operation: ApplicationOperation,
     ) -> Result<Vec<domain::ApplicationRecord>> {
         let actor = self
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        let visibility = if actor.is_root {
-            ApplicationVisibility::All
-        } else {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            resolve_application_console_visibility(&policies, operation_id)?
-        };
+        let visibility = application_visibility_plan(&self.repository, &actor, operation).await?;
         Ok(self
             .repository
             .list_applications(actor.current_workspace_id, actor_user_id, visibility)
@@ -82,27 +61,21 @@ where
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            let operation_id = domain::ConsoleOperationId::try_from(
-                access_control::SYSTEM_APPLICATIONS_SETTINGS_FEATURE_PERMISSION,
-            )
-            .expect("compiled applications management operation id must be valid");
-            if !domain::effective_console_simple_operation(
-                &policies,
-                &applications_console_group(),
-                &operation_id,
-            ) {
-                return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
-            }
-        }
+        let visibility = application_visibility_plan(
+            &self.repository,
+            &actor,
+            ApplicationOperation::SettingsFeatureAccessSystemApplications,
+        )
+        .await?;
         validate_application_management_filter(&query.filter)?;
 
         self.repository
-            .list_application_management(actor.current_workspace_id, &query)
+            .list_application_management(
+                actor.current_workspace_id,
+                actor.user_id,
+                visibility,
+                &query,
+            )
             .await
     }
 
@@ -114,22 +87,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            let operation_id =
-                domain::ConsoleOperationId::try_from(APPLICATIONS_CREATE_ROUTE_OPERATION_ID)
-                    .expect("compiled applications create operation id must be valid");
-            if !domain::effective_console_simple_operation(
-                &policies,
-                &applications_console_group(),
-                &operation_id,
-            ) {
-                return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
-            }
-        }
+        authorize_workspace_operation(
+            &self.repository,
+            &actor,
+            ApplicationOperation::CreateApplication,
+        )
+        .await?;
 
         self.create_application_record(&actor, command).await
     }
@@ -200,25 +163,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        let application = self
-            .repository
-            .get_application(actor.current_workspace_id, command.application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_row_scope(
-                &actor,
-                &application,
-                effective_application_row_scope(
-                    &policies,
-                    access_control::APPLICATIONS_UPDATE_OPERATION_ID,
-                ),
-            )?;
-        }
+        self.load_application_for_operation_for_actor(
+            &actor,
+            command.application_id,
+            ApplicationOperation::PatchApplication,
+        )
+        .await?;
 
         let updated = self
             .repository
@@ -257,24 +207,12 @@ where
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
         let application = self
-            .repository
-            .get_application(actor.current_workspace_id, command.application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_row_scope(
+            .load_application_for_operation_for_actor(
                 &actor,
-                &application,
-                effective_application_row_scope(
-                    &policies,
-                    access_control::APPLICATIONS_DELETE_OPERATION_ID,
-                ),
-            )?;
-        }
+                command.application_id,
+                ApplicationOperation::ApplicationsDelete,
+            )
+            .await?;
 
         self.repository
             .delete_application(&DeleteApplicationInput {
@@ -308,23 +246,15 @@ where
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_simple_operation(
-                &policies,
-                APPLICATION_TAGS_LIST_ROUTE_OPERATION_ID,
-            )?;
-        }
+        let visibility = application_visibility_plan(
+            &self.repository,
+            &actor,
+            ApplicationOperation::GetApplicationCatalog,
+        )
+        .await?;
 
         self.repository
-            .list_application_tags(
-                actor.current_workspace_id,
-                actor_user_id,
-                ApplicationVisibility::All,
-            )
+            .list_application_tags(actor.current_workspace_id, actor_user_id, visibility)
             .await
     }
 
@@ -337,16 +267,12 @@ where
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
 
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_simple_operation(
-                &policies,
-                APPLICATION_TAGS_CREATE_ROUTE_OPERATION_ID,
-            )?;
-        }
+        authorize_workspace_operation(
+            &self.repository,
+            &actor,
+            ApplicationOperation::CreateApplicationTag,
+        )
+        .await?;
 
         let tag = self
             .repository
@@ -377,96 +303,41 @@ where
         actor_user_id: Uuid,
         application_id: Uuid,
     ) -> Result<domain::ApplicationRecord> {
-        self.get_application_for_read_operation(
+        self.get_application_for_operation(
             actor_user_id,
             application_id,
-            access_control::APPLICATIONS_VIEW_OPERATION_ID,
+            ApplicationOperation::GetApplication,
         )
         .await
     }
 
-    /// Applies a concrete interface's row grant and current-workspace visibility.
-    /// Modern custom policies store operation IDs, not their legacy profile name.
-    pub async fn get_application_for_read_operation(
+    pub async fn get_application_for_operation(
         &self,
         actor_user_id: Uuid,
         application_id: Uuid,
-        operation_id: &str,
+        operation: ApplicationOperation,
     ) -> Result<domain::ApplicationRecord> {
         let actor = self
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        let visibility = if actor.is_root {
-            ApplicationVisibility::All
-        } else {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            resolve_application_console_visibility(&policies, operation_id)?
-        };
-        let application = self
-            .repository
-            .get_application_for_visibility(
-                actor.current_workspace_id,
-                application_id,
-                actor_user_id,
-                visibility,
-            )
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-
-        Ok(with_product_capability_sections(application))
+        self.load_application_for_operation_for_actor(&actor, application_id, operation)
+            .await
     }
 
-    /// Loads a real application in the actor's current workspace and applies its independent
-    /// non-CRUD `Simple` grant.
-    pub async fn load_application_for_non_crud_console_operation(
-        &self,
-        actor_user_id: Uuid,
-        application_id: Uuid,
-        operation: ApplicationNonCrudConsoleOperation,
-    ) -> Result<domain::ApplicationRecord> {
-        let actor = self
-            .repository
-            .load_actor_context_for_user(actor_user_id)
-            .await?;
-        self.load_application_for_non_crud_console_operation_for_actor(
-            &actor,
-            application_id,
-            operation,
-        )
-        .await
-    }
-
-    /// Preserve the authenticated current workspace instead of inferring a membership.
-    pub async fn load_application_for_non_crud_console_operation_for_actor(
+    pub async fn load_application_for_operation_for_actor(
         &self,
         actor: &domain::ActorContext,
         application_id: Uuid,
-        operation: ApplicationNonCrudConsoleOperation,
+        operation: ApplicationOperation,
     ) -> Result<domain::ApplicationRecord> {
         let application = self
             .repository
             .get_application(actor.current_workspace_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        let policies = if actor.is_root {
-            Vec::new()
-        } else {
-            self.repository
-                .load_role_console_policies_for_user(actor)
-                .await?
-        };
-        ensure_existing_application_non_crud_console_operation(
-            actor,
-            &application,
-            &policies,
-            operation,
-        )?;
-
-        Ok(application)
+        authorize_application_operation(&self.repository, actor, &application, operation).await?;
+        Ok(with_product_capability_sections(application))
     }
 
     pub async fn list_application_environment_variables(
@@ -479,7 +350,11 @@ where
             .load_actor_context_for_user(actor_user_id)
             .await?;
         let application = self
-            .load_visible_application(&actor, actor_user_id, application_id)
+            .load_application_for_operation_for_actor(
+                &actor,
+                application_id,
+                ApplicationOperation::ListApplicationEnvironmentVariables,
+            )
             .await?;
 
         self.repository
@@ -495,25 +370,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        let application = self
-            .repository
-            .get_application(actor.current_workspace_id, command.application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_row_scope(
-                &actor,
-                &application,
-                effective_application_row_scope(
-                    &policies,
-                    access_control::APPLICATIONS_UPDATE_OPERATION_ID,
-                ),
-            )?;
-        }
+        self.load_application_for_operation_for_actor(
+            &actor,
+            command.application_id,
+            ApplicationOperation::ReplaceApplicationEnvironmentVariables,
+        )
+        .await?;
 
         let variables = normalize_environment_variables(command.variables)?;
         let replaced = self
@@ -543,38 +405,6 @@ where
 
         Ok(replaced)
     }
-
-    async fn load_visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        actor_user_id: Uuid,
-        application_id: Uuid,
-    ) -> Result<domain::ApplicationRecord> {
-        let visibility = if actor.is_root {
-            ApplicationVisibility::All
-        } else {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(actor)
-                .await?;
-            resolve_application_console_visibility(
-                &policies,
-                access_control::APPLICATIONS_VIEW_OPERATION_ID,
-            )?
-        };
-        let application = self
-            .repository
-            .get_application_for_visibility(
-                actor.current_workspace_id,
-                application_id,
-                actor_user_id,
-                visibility,
-            )
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-
-        Ok(application)
-    }
 }
 
 impl ApplicationService<InMemoryApplicationRepository> {
@@ -602,12 +432,25 @@ impl ApplicationService<InMemoryApplicationRepository> {
         permissions: Vec<&str>,
         policies: Vec<domain::RoleConsolePolicy>,
     ) -> Self {
+        Self::for_tests_with_application_policies(
+            permissions,
+            policies
+                .into_iter()
+                .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+                .collect(),
+        )
+    }
+
+    pub fn for_tests_with_application_policies(
+        permissions: Vec<&str>,
+        policies: Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+    ) -> Self {
         let repository = InMemoryApplicationRepository::with_permissions(permissions);
         repository
             .inner
             .lock()
             .expect("in-memory app repo mutex poisoned")
-            .console_policies = policies;
+            .application_policies = policies;
         Self::new(repository)
     }
 

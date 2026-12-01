@@ -1,6 +1,7 @@
 use control_plane::flow::{
     AgentFlowTemplateResourceSnapshot, FlowService, ImportAgentFlowTemplateCommand,
     InMemoryFlowRepository, PreviewAgentFlowTemplateCommand, SaveFlowDraftCommand,
+    UpdateFlowVersionMetadataCommand,
 };
 use control_plane::ports::FlowRepository;
 use domain::{
@@ -39,7 +40,7 @@ async fn get_or_create_editor_state_requires_visible_application() {
             true,
         ),
         ConsoleOperationPolicy::row(
-            application_operation(access_control::APPLICATIONS_VIEW_OPERATION_ID),
+            application_operation("get_orchestration"),
             ConsoleOperationRowScope::Own,
         ),
     ])]);
@@ -55,9 +56,88 @@ async fn get_or_create_editor_state_requires_visible_application() {
         .await
         .unwrap_err();
 
-    assert!(error
-        .to_string()
-        .contains("resource not found: application"));
+    assert_eq!(
+        error.downcast_ref::<control_plane::errors::ControlPlaneError>(),
+        Some(&control_plane::errors::ControlPlaneError::NotFound(
+            "application"
+        ))
+    );
+}
+
+#[tokio::test]
+async fn editor_read_save_and_update_each_use_only_their_own_grant() {
+    use control_plane::errors::ControlPlaneError;
+    let actor = Uuid::now_v7();
+    for granted in ["get_orchestration", "save_draft", "update_version"] {
+        let repository =
+            InMemoryFlowRepository::with_console_policies(vec![application_policy(vec![
+                ConsoleOperationPolicy::row(
+                    application_operation(granted),
+                    ConsoleOperationRowScope::Own,
+                ),
+            ])]);
+        let app = repository
+            .seed_application_for_actor(actor, "Independent editor grants")
+            .await
+            .unwrap();
+        let initial = FlowRepository::get_or_create_editor_state(
+            &repository,
+            app.workspace_id,
+            app.id,
+            actor,
+        )
+        .await
+        .unwrap();
+        let service = FlowService::new(repository.clone());
+        let read = service.get_or_create_editor_state(actor, app.id).await;
+        let save = service
+            .save_draft(SaveFlowDraftCommand {
+                actor_user_id: actor,
+                application_id: app.id,
+                document: initial.draft.document.clone(),
+                change_kind: FlowChangeKind::Logical,
+                summary: "Draft edit".into(),
+            })
+            .await;
+        let update = service
+            .update_version_metadata(UpdateFlowVersionMetadataCommand {
+                actor_user_id: actor,
+                application_id: app.id,
+                version_id: initial.versions[0].id,
+                summary: Some("Renamed".into()),
+                summary_is_custom: Some(true),
+                is_user_protected: None,
+            })
+            .await;
+        let mut expected = initial;
+        for (operation, result) in [
+            ("get_orchestration", read),
+            ("save_draft", save),
+            ("update_version", update),
+        ] {
+            if operation == granted {
+                expected = result.unwrap_or_else(|err| panic!("{operation} should suffice: {err}"));
+            } else {
+                assert_eq!(
+                    result.unwrap_err().downcast_ref::<ControlPlaneError>(),
+                    Some(&ControlPlaneError::PermissionDenied("permission_denied")),
+                    "{granted} must not enable {operation}"
+                );
+            }
+        }
+        let actual = FlowRepository::get_or_create_editor_state(
+            &repository,
+            app.workspace_id,
+            app.id,
+            actor,
+        )
+        .await
+        .unwrap();
+        assert_eq!(
+            actual, expected,
+            "denied writes must not change the draft or version history"
+        );
+    }
 }
 
 #[tokio::test]

@@ -94,6 +94,19 @@ pub fn router() -> Router<Arc<ApiState>> {
     route_assembly().into_router()
 }
 
+async fn application_for_operation(
+    store: &storage_durable_postgres::MainDurableStore,
+    actor: &domain::ActorContext,
+    application_id: Uuid,
+    operation: control_plane::application::ApplicationOperation,
+) -> Result<domain::ApplicationRecord, ApiError> {
+    Ok(
+        control_plane::application::ApplicationService::new(store.for_actor(actor.clone()))
+            .load_application_for_operation_for_actor(actor, application_id, operation)
+            .await?,
+    )
+}
+
 #[allow(deprecated)]
 pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
     use access_control::ConsoleRouteOwnership::ConsoleOperation;

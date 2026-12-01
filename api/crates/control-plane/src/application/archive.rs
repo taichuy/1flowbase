@@ -10,9 +10,9 @@ use uuid::Uuid;
 
 use crate::{
     application::{
-        ensure_application_non_crud_creation_operation,
-        ensure_existing_application_non_crud_console_operation, ApplicationNonCrudConsoleOperation,
-        ApplicationService, CreateApplicationCommand,
+        application_visibility_plan, authorization::authorize_with_plan,
+        authorize_workspace_operation, ApplicationOperation, ApplicationService,
+        CreateApplicationCommand,
     },
     application_public_api::mapping::ApplicationApiMappingConfig,
     errors::ControlPlaneError,
@@ -144,13 +144,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        let policies = if actor.is_root {
-            Vec::new()
-        } else {
-            self.repository
-                .load_role_console_policies_for_user(&actor)
-                .await?
-        };
+        let plan = application_visibility_plan(
+            &self.repository,
+            &actor,
+            ApplicationOperation::ApplicationsOrchestrationTemplateExport,
+        )
+        .await?;
         let mut authorized_applications = Vec::with_capacity(command.application_ids.len());
         for application_id in command.application_ids {
             let application = self
@@ -158,12 +157,7 @@ where
                 .get_application(actor.current_workspace_id, application_id)
                 .await?
                 .ok_or(ControlPlaneError::NotFound("application"))?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationTemplateExport,
-            )?;
+            authorize_with_plan(&actor, &application, &plan)?;
             authorized_applications.push(application);
         }
 
@@ -329,17 +323,12 @@ where
             .repository
             .load_actor_context_for_user(command.actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_non_crud_creation_operation(
-                &actor,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationTemplateImport,
-            )?;
-        }
+        authorize_workspace_operation(
+            &self.repository,
+            &actor,
+            ApplicationOperation::ApplicationsOrchestrationTemplateImport,
+        )
+        .await?;
 
         let template = archive_entry_template(command.entry.clone());
         let preview = preview_application_template_package(template.clone(), &command.resources)?;

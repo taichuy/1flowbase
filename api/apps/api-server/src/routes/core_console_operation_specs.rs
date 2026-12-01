@@ -761,4 +761,6 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("system_backups.recovery.status", "system.backups"),
     settings("system_backups.verify", "system.backups"),
     other("workspace.update", "other.workspace"),
+    settings("roles.application_scope.view", "system.roles"),
+    settings("roles.application_scope.replace", "system.roles"),
 ];

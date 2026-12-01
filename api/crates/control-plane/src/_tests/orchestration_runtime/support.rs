@@ -29,9 +29,9 @@ use crate::{
     flow::InMemoryFlowRepository,
     ports::{
         ApplicationEnvironmentVariableInput, ApplicationJsDependencySelectionRepository,
-        ApplicationVisibility, CreateApplicationInput, CreateApplicationTagInput,
-        DeleteApplicationInput, ReplaceApplicationEnvironmentVariablesInput,
-        ReplaceApplicationJsDependencySelectionInput, UpdateApplicationInput,
+        CreateApplicationInput, CreateApplicationTagInput, DeleteApplicationInput,
+        ReplaceApplicationEnvironmentVariablesInput, ReplaceApplicationJsDependencySelectionInput,
+        UpdateApplicationInput,
     },
 };
 

@@ -10,6 +10,40 @@ mod trajectory;
 pub(super) use records::records;
 pub(super) use trajectory::trajectory;
 
+/// A record cursor binds to exactly the same set of IDs used to filter log rows.
+/// Callers may narrow that set, never expand it (including with an empty selector).
+struct VisibleLogApplications<'a> {
+    scope_id: Uuid,
+    actor_user_id: Uuid,
+    visibility: &'a domain::ApplicationVisibilityPlan,
+    application_ids: Option<&'a [Uuid]>,
+}
+
+impl VisibleLogApplications<'_> {
+    fn append_ids(&self, sql: &mut sqlx::QueryBuilder<sqlx::Postgres>) {
+        sql.push("select a.id from applications a where a.workspace_id = ")
+            .push_bind(self.scope_id);
+        crate::application_repository::append_application_visibility(
+            sql,
+            self.actor_user_id,
+            self.visibility,
+        );
+        if let Some(ids) = self.application_ids {
+            sql.push(" and a.id = any(")
+                .push_bind(ids.to_vec())
+                .push(")");
+        }
+    }
+
+    fn append_task_scope(&self, sql: &mut sqlx::QueryBuilder<sqlx::Postgres>) {
+        sql.push("scope_id = ")
+            .push_bind(self.scope_id)
+            .push(" and application_id in (");
+        self.append_ids(sql);
+        sql.push(")");
+    }
+}
+
 fn invalid(code: &'static str) -> anyhow::Error {
     ControlPlaneError::InvalidInput(code).into()
 }

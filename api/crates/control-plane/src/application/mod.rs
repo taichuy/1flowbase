@@ -7,30 +7,30 @@ use anyhow::Result;
 use async_trait::async_trait;
 use uuid::Uuid;
 
-const APPLICATIONS_CREATE_ROUTE_OPERATION_ID: &str = "create_application";
-const APPLICATIONS_LIST_ROUTE_OPERATION_ID: &str = "list_applications";
-const APPLICATION_TAGS_CREATE_ROUTE_OPERATION_ID: &str = "create_application_tag";
-const APPLICATION_TAGS_LIST_ROUTE_OPERATION_ID: &str = "get_application_catalog";
-
 use crate::{
     audit::audit_log,
     errors::ControlPlaneError,
     ports::{
         ApplicationArchiveRelease, ApplicationArchiveReleaseDigest,
         ApplicationEnvironmentVariableInput, ApplicationManagementPage, ApplicationManagementQuery,
-        ApplicationManagementRepository, ApplicationRepository, ApplicationVisibility,
-        CreateApplicationInput, CreateApplicationTagInput, CreateWorkflowTriggerConfig,
-        DeleteApplicationInput, JsDependencyRepository,
-        ReplaceApplicationEnvironmentVariablesInput, ReplaceApplicationJsDependencySelectionInput,
-        ReplaceInstallationJsDependenciesInput, UpdateApplicationInput,
+        ApplicationManagementRepository, ApplicationRepository, CreateApplicationInput,
+        CreateApplicationTagInput, CreateWorkflowTriggerConfig, DeleteApplicationInput,
+        JsDependencyRepository, ReplaceApplicationEnvironmentVariablesInput,
+        ReplaceApplicationJsDependencySelectionInput, ReplaceInstallationJsDependenciesInput,
+        UpdateApplicationInput,
     },
 };
 
 #[cfg(test)]
 mod _tests;
 mod archive;
+mod authorization;
 pub mod console_policy_migration;
-mod non_crud_console_access;
+mod operations;
+pub(crate) use authorization::{
+    application_visibility_plan, authorize_application_operation, authorize_workspace_operation,
+};
+pub use operations::ApplicationOperation;
 
 pub use archive::{
     validate_archive_application_count, ApplicationArchiveApplication, ApplicationArchiveEntry,
@@ -39,12 +39,6 @@ pub use archive::{
     ExportApplicationArchiveCommand, ImportApplicationArchiveCommand,
     PreviewApplicationArchiveCommand, WorkflowTriggerTemplateConfig,
     APPLICATION_ARCHIVE_SCHEMA_VERSION,
-};
-
-pub use non_crud_console_access::ApplicationNonCrudConsoleOperation;
-pub(crate) use non_crud_console_access::{
-    ensure_application_non_crud_creation_operation,
-    ensure_existing_application_non_crud_console_operation,
 };
 
 pub struct CreateApplicationCommand {
@@ -93,7 +87,3 @@ mod validation_policy;
 pub use application_service::ApplicationService;
 pub use in_memory_repository::InMemoryApplicationRepository;
 use validation_policy::*;
-pub(crate) use validation_policy::{
-    effective_application_row_scope, ensure_application_console_row_scope,
-    ensure_application_console_simple_operation, resolve_application_console_visibility,
-};

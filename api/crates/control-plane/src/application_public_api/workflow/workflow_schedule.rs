@@ -16,9 +16,7 @@ use super::{
     },
 };
 use crate::{
-    application_public_api::{
-        ensure_application_edit_permission, ensure_application_view_permission,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     errors::ControlPlaneError,
     ports::{
         ApplicationCompileContextRepository, ApplicationCompiledPlanRepository,
@@ -101,7 +99,13 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_view_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::GetWorkflowScheduleTrigger,
+        )
+        .await?;
         if application.application_type != domain::ApplicationType::Workflow {
             return Err(ControlPlaneError::InvalidInput("application_type").into());
         }
@@ -124,8 +128,6 @@ where
             + ApplicationCompiledPlanRepository
             + FlowRepository,
     {
-        validate_schedule_cron(&command.cron)?;
-        validate_schedule_timezone(&command.timezone)?;
         let actor = self
             .repository
             .load_actor_context_for_user(command.actor_user_id)
@@ -135,7 +137,15 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceWorkflowScheduleTrigger,
+        )
+        .await?;
+        validate_schedule_cron(&command.cron)?;
+        validate_schedule_timezone(&command.timezone)?;
         if application.application_type != domain::ApplicationType::Workflow {
             return Err(ControlPlaneError::InvalidInput("application_type").into());
         }

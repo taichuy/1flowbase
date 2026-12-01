@@ -106,6 +106,24 @@ impl InterfaceContract for RoleAccessOutput {
                 ),
             ]),
             mp::object_schema([
+                ("variant", mp::tag_schema("RoleApplicationScope")),
+                (
+                    "0",
+                    mp::object_schema([
+                        ("role_code", mp::text_schema()),
+                        ("mode", mp::text_schema()),
+                        (
+                            "application_ids",
+                            mp::object_schema([("item_count", mp::count_schema())]),
+                        ),
+                        (
+                            "applications",
+                            mp::object_schema([("item_count", mp::count_schema())]),
+                        ),
+                    ]),
+                ),
+            ]),
+            mp::object_schema([
                 ("variant", mp::tag_schema("RoleFrontstageRoutes")),
                 (
                     "0",
@@ -436,6 +454,30 @@ impl InterfaceContract for RoleAccessOutput {
                             mp::object_value([(
                                 "item_count",
                                 serde_json::json!((_field_0).permission_codes.len()),
+                            )]),
+                        ),
+                    ]),
+                ),
+            ]),
+            Self::RoleApplicationScope(scope) => mp::object_value([
+                ("variant", serde_json::json!("RoleApplicationScope")),
+                (
+                    "0",
+                    mp::object_value([
+                        ("role_code", mp::text(&scope.role_code)?),
+                        ("mode", serde_json::json!(scope.mode)),
+                        (
+                            "application_ids",
+                            mp::object_value([(
+                                "item_count",
+                                serde_json::json!(scope.application_ids.len()),
+                            )]),
+                        ),
+                        (
+                            "applications",
+                            mp::object_value([(
+                                "item_count",
+                                serde_json::json!(scope.applications.len()),
                             )]),
                         ),
                     ]),

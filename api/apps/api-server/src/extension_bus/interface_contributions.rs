@@ -577,6 +577,8 @@ pub(crate) fn production_interface_contributions(
                 "roles.delete",
                 "roles.permissions.view",
                 "roles.permissions.replace",
+                "roles.application_scope.view",
+                "roles.application_scope.replace",
                 "roles.frontstage_routes.view",
                 "roles.frontstage_routes.replace",
                 "roles.data_policy.view",

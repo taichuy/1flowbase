@@ -983,6 +983,8 @@ pub fn core_settings_feature_registrations() -> Vec<SettingsFeatureRegistration>
                 ("GET", "/api/console/settings/roles/data-model-options"),
                 ("PATCH", "/api/console/settings/roles/{id}"),
                 ("DELETE", "/api/console/settings/roles/{id}"),
+                ("GET", "/api/console/settings/roles/{id}/application-scope"),
+                ("PUT", "/api/console/settings/roles/{id}/application-scope"),
                 ("GET", "/api/console/settings/roles/{id}/permissions"),
                 ("PUT", "/api/console/settings/roles/{id}/permissions"),
                 ("GET", "/api/console/settings/roles/{id}/frontstage-routes"),

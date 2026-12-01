@@ -29,10 +29,20 @@ pub(super) async fn read(
         cursor: None,
         limit: 100,
     };
+    // Native OTLP export pages its source records under the exporter's grant.
+    let visibility = ApplicationService::new(store.clone())
+        .visibility_plan_for_actor(actor, Operation::ApplicationsLogsOtlpExport)
+        .await?;
     let mut records = Vec::new();
     loop {
         let page = store
-            .query_application_log_records(actor.current_workspace_id, &[app.id], &query)
+            .query_application_log_records(
+                actor.current_workspace_id,
+                actor.user_id,
+                &visibility,
+                Some(&[app.id]),
+                &query,
+            )
             .await?;
         records.extend(page.items);
         match page.next_cursor {

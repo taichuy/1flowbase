@@ -8,7 +8,6 @@ use crate::{
         ConsoleInterfaceTargetError,
     },
 };
-use control_plane::application::ApplicationNonCrudConsoleOperation;
 use control_plane_contracts::ports::AgentLogsReceipt;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use serde::{Deserialize, Serialize};
@@ -62,16 +61,11 @@ pub(crate) enum ExchangeInput {
     },
 }
 impl ExchangeInput {
-    fn identity(&self) -> (Uuid, ApplicationNonCrudConsoleOperation) {
+    fn application_id(&self) -> Uuid {
         match self {
-            Self::OtlpExport { application_id, .. } => (
-                *application_id,
-                ApplicationNonCrudConsoleOperation::LogsOtlpExport,
-            ),
-            Self::OtlpImport { application_id, .. } => (
-                *application_id,
-                ApplicationNonCrudConsoleOperation::LogsOtlpImport,
-            ),
+            Self::OtlpExport { application_id, .. } | Self::OtlpImport { application_id, .. } => {
+                *application_id
+            }
         }
     }
     fn action(&self) -> &'static str {

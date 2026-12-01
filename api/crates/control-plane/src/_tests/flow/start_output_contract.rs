@@ -33,10 +33,7 @@ async fn restoring_a_version_still_requires_restore_permission() {
                         true,
                     ),
                     domain::ConsoleOperationPolicy::row(
-                        domain::ConsoleOperationId::try_from(
-                            access_control::APPLICATIONS_VIEW_OPERATION_ID,
-                        )
-                        .unwrap(),
+                        domain::ConsoleOperationId::try_from("get_orchestration").unwrap(),
                         domain::ConsoleOperationRowScope::Own,
                     ),
                 ],

@@ -31,6 +31,8 @@ use crate::{
     },
 };
 
+#[path = "role_repository/application_scope.rs"]
+mod application_scope;
 #[path = "role_repository/console_policy.rs"]
 mod console_policy;
 #[path = "role_repository/data_policy.rs"]
@@ -47,6 +49,7 @@ use data_policy::{
     data_policy_scope_from_db, insert_default_role_data_policy, optional_data_policy_scope_from_db,
 };
 
+pub(crate) use application_scope::role_application_scope_by_id;
 pub(crate) use console_policy::role_console_policy_by_id;
 
 pub(crate) use permission_sync::{

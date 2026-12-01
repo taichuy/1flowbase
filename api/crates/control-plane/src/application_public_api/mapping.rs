@@ -3,9 +3,7 @@ use uuid::Uuid;
 
 use crate::errors::ControlPlaneError;
 use crate::{
-    application_public_api::{
-        ensure_application_edit_permission, ensure_application_view_permission,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     ports::{
         ApplicationApiMappingRepository, ApplicationPublicationRepository, ApplicationRepository,
         ReplaceApplicationApiMappingInput,
@@ -47,21 +45,7 @@ where
         &self,
         command: GetApplicationApiMappingCommand,
     ) -> Result<ApplicationApiMappingConfig> {
-        let actor = self
-            .repository
-            .load_actor_context_for_user(command.actor_user_id)
-            .await?;
-        let application = self
-            .repository
-            .get_application(actor.current_workspace_id, command.application_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_view_permission(&self.repository, &actor, &application).await?;
-
-        Ok(self
-            .get_mapping_draft_for_application(application.id)
-            .await?
-            .mapping)
+        Ok(self.get_mapping_draft(command).await?.mapping)
     }
 
     pub async fn get_mapping_draft(
@@ -77,7 +61,13 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_view_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::GetApplicationApiMapping,
+        )
+        .await?;
 
         self.get_mapping_draft_for_application(application.id).await
     }
@@ -93,7 +83,6 @@ where
         &self,
         command: ReplaceApplicationApiMappingCommand,
     ) -> Result<ApplicationApiMappingDraft> {
-        validate_application_api_mapping(&command.mapping)?;
         let actor = self
             .repository
             .load_actor_context_for_user(command.actor_user_id)
@@ -103,7 +92,14 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceApplicationApiMapping,
+        )
+        .await?;
+        validate_application_api_mapping(&command.mapping)?;
         let current_draft = self
             .repository
             .get_application_api_mapping(application.id)

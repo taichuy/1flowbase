@@ -1,9 +1,6 @@
 use std::sync::Arc;
 
-use control_plane::{
-    application::{ApplicationNonCrudConsoleOperation, ApplicationService},
-    errors::ControlPlaneError,
-};
+use control_plane::{application::ApplicationOperation as Operation, errors::ControlPlaneError};
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use storage_durable_postgres::MainDurableStore;
 use time::OffsetDateTime;
@@ -590,43 +587,26 @@ fn ensure_run_archive_version(version: Option<i32>) -> Result<(), ApiError> {
 }
 
 impl ApplicationRuntimeArchiveAdapter {
-    async fn application(
-        &self,
-        principal: &UserPrincipal,
-        application_id: Uuid,
-        operation: ApplicationNonCrudConsoleOperation,
-    ) -> Result<domain::ApplicationRecord, ApiError> {
-        let actor = principal.actor();
-        Ok(
-            ApplicationService::new(self.dependencies.store.for_actor(actor.clone()))
-                .load_application_for_non_crud_console_operation(
-                    actor.user_id,
-                    application_id,
-                    operation,
-                )
-                .await?,
-        )
-    }
-
     async fn export(
         &self,
         principal: &UserPrincipal,
         application_id: Uuid,
         run_ids: Vec<Uuid>,
         archive_version: Option<i32>,
+        operation: Operation,
     ) -> Result<ApplicationRuntimeArchiveOutput, ApiError> {
         ensure_run_archive_version(archive_version)?;
         if run_ids.is_empty() {
             return Err(ControlPlaneError::InvalidInput("run_ids").into());
         }
         let actor = principal.actor();
-        let application = self
-            .application(
-                principal,
-                application_id,
-                ApplicationNonCrudConsoleOperation::LogsExport,
-            )
-            .await?;
+        let application = super::super::application_for_operation(
+            &self.dependencies.store,
+            principal.actor(),
+            application_id,
+            operation,
+        )
+        .await?;
         let archive = build_run_archive_v1_document(
             self.dependencies.store.clone(),
             self.dependencies.file_storage_registry.clone(),
@@ -656,13 +636,13 @@ impl ApplicationRuntimeArchiveAdapter {
         body: RunArchiveUploadSessionCreateBody,
     ) -> Result<ApplicationRuntimeArchiveOutput, ApiError> {
         let actor = principal.actor();
-        let application = self
-            .application(
-                principal,
-                application_id,
-                ApplicationNonCrudConsoleOperation::LogsImport,
-            )
-            .await?;
+        let application = super::super::application_for_operation(
+            &self.dependencies.store,
+            principal.actor(),
+            application_id,
+            Operation::CreateRunArchiveUploadSession,
+        )
+        .await?;
         if body.total_size_bytes <= 0 {
             return Err(ControlPlaneError::InvalidInput("total_size_bytes").into());
         }
@@ -717,10 +697,11 @@ impl ApplicationRuntimeArchiveAdapter {
         body: Vec<u8>,
         expected_sha256: String,
     ) -> Result<ApplicationRuntimeArchiveOutput, ApiError> {
-        self.application(
-            principal,
+        super::super::application_for_operation(
+            &self.dependencies.store,
+            principal.actor(),
             application_id,
-            ApplicationNonCrudConsoleOperation::LogsImport,
+            Operation::UploadRunArchiveChunk,
         )
         .await?;
         if chunk_index < 0 || body.is_empty() {
@@ -777,13 +758,13 @@ impl ApplicationRuntimeArchiveAdapter {
         application_id: Uuid,
         session_id: Uuid,
     ) -> Result<ApplicationRuntimeArchiveOutput, ApiError> {
-        let application = self
-            .application(
-                principal,
-                application_id,
-                ApplicationNonCrudConsoleOperation::LogsImport,
-            )
-            .await?;
+        let application = super::super::application_for_operation(
+            &self.dependencies.store,
+            principal.actor(),
+            application_id,
+            Operation::CompleteRunArchiveUploadSession,
+        )
+        .await?;
         let session =
             load_run_archive_upload_session(&self.dependencies.store, application_id, session_id)
                 .await?;
@@ -865,8 +846,14 @@ impl ApplicationRuntimeArchiveAdapter {
                 run_id,
                 archive_version,
             } => {
-                self.export(principal, application_id, vec![run_id], archive_version)
-                    .await
+                self.export(
+                    principal,
+                    application_id,
+                    vec![run_id],
+                    archive_version,
+                    Operation::ExportApplicationRunArchive,
+                )
+                .await
             }
             ApplicationRuntimeArchiveInput::ExportMany {
                 application_id,
@@ -877,6 +864,7 @@ impl ApplicationRuntimeArchiveAdapter {
                     application_id,
                     body.run_ids,
                     body.archive_version,
+                    Operation::ExportApplicationRunsArchive,
                 )
                 .await
             }
@@ -915,10 +903,11 @@ impl ApplicationRuntimeArchiveAdapter {
                 application_id,
                 job_id,
             } => {
-                self.application(
-                    principal,
+                super::super::application_for_operation(
+                    &self.dependencies.store,
+                    principal.actor(),
                     application_id,
-                    ApplicationNonCrudConsoleOperation::LogsImport,
+                    Operation::GetRunArchiveImportJob,
                 )
                 .await?;
                 let job =

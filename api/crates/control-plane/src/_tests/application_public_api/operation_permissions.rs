@@ -4,14 +4,14 @@ use super::*;
 async fn ac_007_application_public_api_simple_operations_are_independent_from_crud() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, false),
+            application_simple_operation("publish_application_api", false),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 false,
             ),
         ]),
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
+            application_simple_operation("publish_application_api", true),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 true,
@@ -44,18 +44,15 @@ async fn ac_007_application_public_api_simple_operations_are_independent_from_cr
 async fn ac_007_application_public_api_crud_scope_changes_do_not_disable_simple_operations() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
+            application_simple_operation("publish_application_api", true),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 true,
             ),
-            application_row_operation(
-                access_control::APPLICATIONS_UPDATE_OPERATION_ID,
-                domain::ConsoleOperationRowScope::Own,
-            ),
+            application_row_operation("patch_application", domain::ConsoleOperationRowScope::Own),
         ]),
         application_console_policy(vec![application_row_operation(
-            access_control::APPLICATIONS_UPDATE_OPERATION_ID,
+            "patch_application",
             domain::ConsoleOperationRowScope::ScopeAll,
         )]),
     ]);
@@ -116,7 +113,7 @@ async fn ac_007_application_public_api_simple_operations_do_not_read_legacy_edit
 async fn ac_007_application_public_api_simple_operations_default_deny_and_honor_disabled() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
+            application_simple_operation("publish_application_api", true),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 false,
@@ -142,7 +139,7 @@ async fn ac_007_application_public_api_simple_operations_default_deny_and_honor_
 async fn ac_006_application_public_api_simple_operations_cannot_cross_workspace() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
+            application_simple_operation("publish_application_api", true),
             application_simple_operation(
                 access_control::APPLICATIONS_API_SET_ENABLED_OPERATION_ID,
                 true,
@@ -238,11 +235,15 @@ async fn ac_1281_application_api_helpers_use_persisted_console_row_scope() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
             application_row_operation(
-                access_control::APPLICATIONS_VIEW_OPERATION_ID,
+                "create_application_api_key",
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
             application_row_operation(
-                access_control::APPLICATIONS_UPDATE_OPERATION_ID,
+                "get_application_api_mapping",
+                domain::ConsoleOperationRowScope::ScopeAll,
+            ),
+            application_row_operation(
+                "get_workflow_schedule_trigger",
                 domain::ConsoleOperationRowScope::ScopeAll,
             ),
         ]),
@@ -265,22 +266,112 @@ async fn ac_1281_application_api_helpers_use_persisted_console_row_scope() {
             application_id: application.id,
         })
         .await;
-    let schedule = WorkflowScheduleTriggerService::new(repository)
+    let schedule = WorkflowScheduleTriggerService::new(repository.clone())
         .get_trigger(GetWorkflowScheduleTriggerCommand {
             actor_user_id: actor_user_id(),
             application_id: workflow.id,
         })
         .await;
 
-    assert!(
-        created_key.is_ok(),
-        "API-key owner must use applications.update"
+    let key = created_key.expect("key creation must not require patch_application");
+    let keys = ApplicationApiKeyService::new(repository.clone());
+    let list_error = keys
+        .list_api_keys(ListApplicationApiKeysCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+        })
+        .await
+        .unwrap_err();
+    let revoke_error = keys
+        .revoke_api_key(RevokeApplicationApiKeyCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+            api_key_id: key.api_key.id,
+        })
+        .await
+        .unwrap_err();
+    for error in [list_error, revoke_error] {
+        assert_eq!(
+            error.downcast_ref::<ControlPlaneError>(),
+            Some(&ControlPlaneError::PermissionDenied("permission_denied"))
+        );
+    }
+    assert_eq!(
+        repository
+            .list_application_api_keys(application.id, actor_user_id())
+            .await
+            .unwrap()
+            .len(),
+        1
     );
-    assert!(mapping.is_ok(), "mapping owner must use applications.view");
+    assert!(mapping.is_ok(), "mapping must not require get_application");
     assert!(
         schedule.is_ok(),
-        "schedule owner must use applications.view"
+        "schedule must not require get_application"
     );
+}
+
+#[tokio::test]
+async fn replace_mapping_and_schedule_do_not_need_or_grant_their_get_operations() {
+    let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
+        application_console_policy(vec![
+            application_row_operation(
+                "replace_application_api_mapping",
+                domain::ConsoleOperationRowScope::Own,
+            ),
+            application_row_operation(
+                "replace_workflow_schedule_trigger",
+                domain::ConsoleOperationRowScope::Own,
+            ),
+        ]),
+    ]);
+    let actor = actor_user_id();
+    let workflow = harness.seed_workflow_application(actor, "Write-only workflow");
+    harness.set_workflow_trigger_type(workflow.id, domain::WorkflowTriggerType::Schedule);
+    let mapping = ApplicationApiMappingService::new(harness.repository());
+    let schedule = WorkflowScheduleTriggerService::new(harness.repository());
+    let replacement = ApplicationApiMappingConfig::default_native();
+    let saved = mapping
+        .replace_mapping(ReplaceApplicationApiMappingCommand {
+            actor_user_id: actor,
+            application_id: workflow.id,
+            mapping: replacement.clone(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(saved, replacement);
+    let trigger = schedule
+        .replace_trigger(ReplaceWorkflowScheduleTriggerCommand {
+            actor_user_id: actor,
+            application_id: workflow.id,
+            enabled: false,
+            cron: "0 * * * *".into(),
+            timezone: "UTC".into(),
+            input_payload: serde_json::json!({}),
+        })
+        .await
+        .unwrap();
+    assert_eq!(trigger.application_id, workflow.id);
+    let get_mapping = mapping
+        .get_mapping(GetApplicationApiMappingCommand {
+            actor_user_id: actor,
+            application_id: workflow.id,
+        })
+        .await
+        .unwrap_err();
+    let get_schedule = schedule
+        .get_trigger(GetWorkflowScheduleTriggerCommand {
+            actor_user_id: actor,
+            application_id: workflow.id,
+        })
+        .await
+        .unwrap_err();
+    for error in [get_mapping, get_schedule] {
+        assert_eq!(
+            error.downcast_ref::<ControlPlaneError>(),
+            Some(&ControlPlaneError::PermissionDenied("permission_denied"))
+        );
+    }
 }
 
 #[tokio::test]
@@ -323,7 +414,7 @@ async fn ac_1281_application_api_helpers_reject_legacy_only_grants() {
 async fn ac_007_publish_operation_does_not_bypass_mapping_domain_validation() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![application_simple_operation(
-            access_control::APPLICATIONS_PUBLISH_OPERATION_ID,
+            "publish_application_api",
             true,
         )]),
     ]);

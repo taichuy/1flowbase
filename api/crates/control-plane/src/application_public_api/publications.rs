@@ -13,9 +13,7 @@ use super::published_workflow_operation::{
     validate_published_workflow_contract, workflow_route_shapes_conflict,
 };
 use crate::{
-    application::{
-        ensure_existing_application_non_crud_console_operation, ApplicationNonCrudConsoleOperation,
-    },
+    application::{authorize_application_operation, ApplicationOperation, ApplicationService},
     errors::ControlPlaneError,
     flow::FlowService,
     orchestration_runtime::inputs::{
@@ -94,8 +92,6 @@ where
             + FlowRepository
             + Clone,
     {
-        validate_application_api_mapping(&command.mapping)?;
-        let output_selector = output_selector_snapshot(&command.mapping.output);
         let actor = self
             .repository
             .load_actor_context_for_user(command.actor_user_id)
@@ -105,18 +101,15 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::Publish,
-            )?;
-        }
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::PublishApplicationApi,
+        )
+        .await?;
+        validate_application_api_mapping(&command.mapping)?;
+        let output_selector = output_selector_snapshot(&command.mapping.output);
         let stored_draft = self
             .repository
             .get_application_api_mapping(application.id)
@@ -285,6 +278,27 @@ where
             .await
     }
 
+    /// Console publication detail. Docs and public protocols have distinct admission rules.
+    pub async fn get_active_publication_for_actor(
+        &self,
+        actor: &domain::ActorContext,
+        application_id: Uuid,
+    ) -> Result<ApplicationPublicationVersionRecord>
+    where
+        R: ApplicationPublicationRepository + Clone,
+    {
+        ApplicationService::new(self.repository.clone())
+            .load_application_for_operation_for_actor(
+                actor,
+                application_id,
+                ApplicationOperation::GetApplicationApiPublication,
+            )
+            .await?;
+        self.load_active_publication(LoadActiveApplicationPublicationCommand { application_id })
+            .await
+    }
+
+    /// Read the active snapshot after the caller's own console or public admission check.
     pub async fn load_active_publication(
         &self,
         command: LoadActiveApplicationPublicationCommand,
@@ -298,7 +312,11 @@ where
             .ok_or_else(|| ControlPlaneError::NotFound("application_not_published").into())
     }
 
-    pub async fn set_api_enabled(&self, command: SetApplicationApiEnabledCommand) -> Result<()>
+    /// Return the authorized target type so the response can select its public URL without a second read.
+    pub async fn set_api_enabled(
+        &self,
+        command: SetApplicationApiEnabledCommand,
+    ) -> Result<domain::ApplicationType>
     where
         R: ApplicationPublicationRepository,
     {
@@ -311,18 +329,13 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::ApiSetEnabled,
-            )?;
-        }
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ApplicationsApiSetEnabled,
+        )
+        .await?;
 
         self.repository
             .set_application_api_enabled(&SetApplicationApiEnabledInput {
@@ -330,7 +343,8 @@ where
                 application_id: application.id,
                 api_enabled: command.api_enabled,
             })
-            .await
+            .await?;
+        Ok(application.application_type)
     }
 
     /// Unpublishes the application: every publication version is deactivated so
@@ -351,18 +365,13 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::Publish,
-            )?;
-        }
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::UnpublishApplicationApi,
+        )
+        .await?;
         self.repository
             .load_active_application_publication(application.id)
             .await?

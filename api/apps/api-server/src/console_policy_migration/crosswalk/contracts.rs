@@ -460,6 +460,8 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
     core_simple_settings(
         "system.roles",
         &[
+            "roles.application_scope.replace",
+            "roles.application_scope.view",
             "roles.console_policy.replace",
             "roles.console_policy.view",
             "roles.console_policy_catalog.view",
@@ -707,6 +709,9 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     "roles.console_policy.view",
     "roles.console_policy_catalog.view",
     "roles.console_settings_order.replace",
+    // Legacy grants predate application allowlists; neither read nor write is inherited.
+    "roles.application_scope.replace",
+    "roles.application_scope.view",
     // Existing roles-feature grants must not acquire per-record permission management.
     "roles.record_permissions.replace",
     "roles.record_permissions.view",

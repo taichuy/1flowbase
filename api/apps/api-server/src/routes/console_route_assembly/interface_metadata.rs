@@ -623,7 +623,8 @@ pub(super) fn compile_console_interface_metadata(
             &binding.route.method,
             &binding.route.path,
         );
-        let record_metadata = crate::managed_services::record_permissions::metadata(&interface_id);
+        let role_metadata = super::super::roles::application_scope::metadata(&interface_id)
+            .or_else(|| crate::managed_services::record_permissions::metadata(&interface_id));
         interfaces.push(ConsoleInterfaceRegistration {
             interface_id,
             route: binding.route.clone(),
@@ -631,7 +632,7 @@ pub(super) fn compile_console_interface_metadata(
                 .map(|(_, description)| description.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.description.to_owned()))
                 .or_else(|| {
-                    record_metadata
+                    role_metadata
                         .as_ref()
                         .map(|(_, description)| description.clone())
                 })
@@ -639,7 +640,7 @@ pub(super) fn compile_console_interface_metadata(
             summary: methods_metadata
                 .map(|(summary, _)| summary.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.summary.to_owned()))
-                .or_else(|| record_metadata.as_ref().map(|(summary, _)| summary.clone()))
+                .or_else(|| role_metadata.as_ref().map(|(summary, _)| summary.clone()))
                 .unwrap_or(summary),
         });
     }

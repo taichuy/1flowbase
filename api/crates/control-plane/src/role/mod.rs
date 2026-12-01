@@ -20,6 +20,11 @@ use crate::{
     },
 };
 
+mod application_scope;
+pub use application_scope::{
+    ReplaceRoleApplicationScopeCommand, ROLE_APPLICATION_SCOPE_REPLACE, ROLE_APPLICATION_SCOPE_VIEW,
+};
+
 pub mod console_policy_migration;
 mod console_policy_validation;
 
