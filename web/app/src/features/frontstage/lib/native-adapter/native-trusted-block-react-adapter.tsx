@@ -1,10 +1,10 @@
 import { needsAntdStyleSurface } from './native-style-demand';
+import { BlockUiLoadingShell } from '@1flowbase/block-renderer/loading-shell';
 import { EChartResourceBoundary } from '@1flowbase/charts/lifecycle';
 import { StyleProvider, createCache } from '@ant-design/cssinjs';
 import {
   App as AntdApp,
   ConfigProvider,
-  Skeleton,
   type ConfigProviderProps
 } from 'antd';
 import {
@@ -81,11 +81,7 @@ function NativeBlockModuleLoadingShell() {
       data-testid="native-block-module-loading-shell"
       style={{ width: '100%' }}
     >
-      <Skeleton
-        active
-        title={{ width: '32%' }}
-        paragraph={{ rows: 3, width: ['94%', '78%', '58%'] }}
-      />
+      <BlockUiLoadingShell />
     </div>
   );
 }

@@ -551,6 +551,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@ant-design/icons':
+        specifier: 6.3.4
+        version: 6.3.4(patch_hash=b0d7fa8c3c1874fba63f80efea40ce54ad68065b1e386e39be634d0cb0925331)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       antd:
         specifier: 6.7.1
         version: 6.7.1(patch_hash=31d56abde370e1004dfd01c8efd4ac8eea6c987917595eef90ffab2f066b2d23)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

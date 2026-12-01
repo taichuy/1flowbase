@@ -19,6 +19,7 @@
       ],
       "@1flowbase/ui": ["./packages/ui/src/index.tsx"],
       "@1flowbase/ui/theme-derivation": ["./packages/ui/src/theme-derivation.ts"],
+      "@1flowbase/ui/thinking-spin": ["./packages/ui/src/thinking-spin.tsx"],
       "@1flowbase/ui/app-theme-provider": [
         "./packages/ui/src/app-theme-provider.tsx"
       ],

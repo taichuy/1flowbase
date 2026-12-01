@@ -12,12 +12,17 @@
       "types": "./dist/theme-derivation.d.ts",
       "default": "./src/theme-derivation.ts"
     },
+    "./thinking-spin": {
+      "types": "./dist/thinking-spin.d.ts",
+      "default": "./src/thinking-spin.tsx"
+    },
     "./app-theme-provider": {
       "types": "./dist/app-theme-provider.d.ts",
       "default": "./src/app-theme-provider.tsx"
     }
   },
   "dependencies": {
+    "@ant-design/icons": "6.3.4",
     "antd": "6.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

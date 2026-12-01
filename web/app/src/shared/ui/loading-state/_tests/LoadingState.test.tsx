@@ -1,3 +1,5 @@
+import { AppThemeProvider } from '@1flowbase/ui/app-theme-provider';
+import Spin from 'antd/es/spin';
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, test } from 'vitest';
 
@@ -23,12 +25,27 @@ describe('LoadingState', () => {
     render(<LoadingState />);
 
     expect(document.querySelector('.anticon-loading')).toHaveStyle({
-      color: '#1677ff',
+      color: 'var(--color-accent, #1677ff)',
       fontSize: '48px'
     });
     expect(document.querySelector('.ant-spin-description')).toHaveStyle({
-      color: '#1677ff'
+      color: 'var(--color-accent, #1677ff)'
     });
+  });
+
+  test('uses the shared indicator and caption on a default Spin with a local description', () => {
+    render(
+      <AppThemeProvider>
+        <Spin size="small" description="正在更新">
+          <div>Report</div>
+        </Spin>
+      </AppThemeProvider>
+    );
+
+    const status = screen.getByRole('status', { name: 'thinking' });
+    expect(status.querySelector('.anticon-loading')).toHaveStyle({ fontSize: '48px' });
+    expect(screen.getByText('thinking')).toBeVisible();
+    expect(screen.getByText('正在更新')).not.toBeVisible();
   });
 
   test('supports fullscreen and compact layout variants', () => {

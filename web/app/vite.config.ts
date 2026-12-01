@@ -439,6 +439,9 @@ export default defineConfig(({ command, mode }) => {
         '@1flowbase/ui/theme-derivation': fileURLToPath(
           new URL('../packages/ui/src/theme-derivation.ts', import.meta.url)
         ),
+        '@1flowbase/ui/thinking-spin': fileURLToPath(
+          new URL('../packages/ui/src/thinking-spin.tsx', import.meta.url)
+        ),
         '@1flowbase/ui/app-theme-provider': fileURLToPath(
           new URL('../packages/ui/src/app-theme-provider.tsx', import.meta.url)
         ),
