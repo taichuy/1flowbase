@@ -18,9 +18,74 @@ use control_plane_contracts::ports::{
     ActiveSystemTheme, SystemThemePreset, SystemThemePresetInput,
 };
 use interface_runtime::{InterfaceContract, UserPrincipal};
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
 use storage_durable_postgres::MainDurableStore;
+use utoipa::ToSchema;
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ThemeSurfaceTintModeSchema {
+    Auto,
+    Custom,
+}
+
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ThemeButtonStyleSchema {
+    Soft,
+    Solid,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SystemThemePresetBody {
+    /// Display name of the theme preset (non-empty).
+    pub name: String,
+    /// Optional summary description for the theme preset.
+    #[serde(default)]
+    pub description: String,
+    /// Primary brand color in 6-digit hex format (e.g. #00ab73).
+    pub primary_color: String,
+    /// Interactive accent color in 6-digit hex format (e.g. #1677ff).
+    pub accent_color: String,
+    /// Page surface background mode: "auto" (derived from primary_color) or "custom" (requires bg_page).
+    pub surface_tint_mode: ThemeSurfaceTintModeSchema,
+    /// Custom light page background hex color (e.g. #f4f8f5); required when surface_tint_mode is "custom", null or omitted when "auto".
+    #[serde(default)]
+    pub bg_page: Option<String>,
+    /// Primary button style: "soft" (tinted fill) or "solid" (solid brand fill).
+    pub button_style: ThemeButtonStyleSchema,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct SystemThemePresetResponse {
+    pub id: String,
+    pub name: String,
+    pub description: String,
+    pub primary_color: String,
+    pub accent_color: String,
+    pub surface_tint_mode: ThemeSurfaceTintModeSchema,
+    pub bg_page: Option<String>,
+    pub button_style: ThemeButtonStyleSchema,
+    pub is_builtin: bool,
+    pub is_active: bool,
+    pub created_at: Option<String>,
+    pub updated_at: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, ToSchema)]
+pub struct ActiveSystemThemeResponse {
+    pub id: String,
+    pub name: String,
+    pub is_builtin: bool,
+    pub primary_color: String,
+    pub accent_color: String,
+    pub surface_tint_mode: ThemeSurfaceTintModeSchema,
+    pub bg_page: Option<String>,
+    pub button_style: ThemeButtonStyleSchema,
+}
 
 const LIST: &str = "http.console.system-theme.list.v1";
 const CREATE: &str = "http.console.system-theme.create.v1";
@@ -227,7 +292,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 }
 
 /// List installation-wide theme presets, including the built-in default.
-#[utoipa::path(get, path = "/api/console/settings/themes", responses((status = 200, body = serde_json::Value)))]
+#[utoipa::path(get, path = "/api/console/settings/themes", responses((status = 200, body = Vec<SystemThemePresetResponse>)))]
 pub async fn list_system_theme_presets(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -243,7 +308,7 @@ pub async fn list_system_theme_presets(
 }
 
 /// Create an inactive custom theme preset.
-#[utoipa::path(post, path = "/api/console/settings/themes", request_body = serde_json::Value, responses((status = 201, body = serde_json::Value)))]
+#[utoipa::path(post, path = "/api/console/settings/themes", request_body = SystemThemePresetBody, responses((status = 201, body = SystemThemePresetResponse)))]
 pub async fn create_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -260,7 +325,7 @@ pub async fn create_system_theme_preset(
 }
 
 /// Replace the editable fields of a custom theme preset.
-#[utoipa::path(put, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path)), request_body = serde_json::Value, responses((status = 200, body = serde_json::Value)))]
+#[utoipa::path(put, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path, description = "Custom theme preset UUID (cannot be default)")), request_body = SystemThemePresetBody, responses((status = 200, body = SystemThemePresetResponse)))]
 pub async fn update_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -278,7 +343,7 @@ pub async fn update_system_theme_preset(
 }
 
 /// Delete an inactive custom theme preset.
-#[utoipa::path(delete, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path)), responses((status = 204)))]
+#[utoipa::path(delete, path = "/api/console/settings/themes/{theme_id}", params(("theme_id" = String, Path, description = "Inactive custom theme preset UUID (cannot be default or active)")), responses((status = 204)))]
 pub async fn delete_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -295,7 +360,7 @@ pub async fn delete_system_theme_preset(
 }
 
 /// Make a custom preset or the built-in default active for the installation.
-#[utoipa::path(post, path = "/api/console/settings/themes/{theme_id}/activate", params(("theme_id" = String, Path)), responses((status = 200, body = serde_json::Value)))]
+#[utoipa::path(post, path = "/api/console/settings/themes/{theme_id}/activate", params(("theme_id" = String, Path, description = "Custom theme preset UUID or default")), responses((status = 200, body = ActiveSystemThemeResponse)))]
 pub async fn activate_system_theme_preset(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

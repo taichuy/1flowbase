@@ -204,3 +204,58 @@ async fn system_theme_routes_require_individual_console_operation_grants() {
         .await;
     }
 }
+
+#[tokio::test]
+async fn system_theme_mcp_interface_capabilities_expose_typed_form_fields() {
+    let app = test_app().await;
+    let (root, root_csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    let capabilities = request(
+        &app,
+        (&root, &root_csrf),
+        "GET",
+        "/api/console/mcp/interface-capabilities?bindable_only=true",
+        Value::Null,
+        StatusCode::OK,
+    )
+    .await;
+    let items = capabilities["data"]
+        .as_array()
+        .expect("capabilities data array");
+    for interface_id in ["create_system_theme_preset", "update_system_theme_preset"] {
+        let cap = items
+            .iter()
+            .find(|item| item["interface_id"] == interface_id)
+            .unwrap_or_else(|| panic!("missing capability {interface_id}"));
+        let descriptors = cap["parameter_descriptors"]
+            .as_array()
+            .expect("parameter_descriptors array");
+        let body_fields: Vec<(&str, bool)> = descriptors
+            .iter()
+            .filter(|d| d["parameter_type"] == "json_body")
+            .map(|d| {
+                (
+                    d["name"].as_str().expect("field name"),
+                    d["required"].as_bool().expect("required bool"),
+                )
+            })
+            .collect();
+        for (name, expected_required) in [
+            ("name", true),
+            ("description", false),
+            ("primary_color", true),
+            ("accent_color", true),
+            ("surface_tint_mode", true),
+            ("bg_page", false),
+            ("button_style", true),
+        ] {
+            assert!(
+                body_fields.contains(&(name, expected_required)),
+                "{interface_id} expected json_body field ({name}, required={expected_required}), got {body_fields:?}"
+            );
+        }
+        assert!(
+            !body_fields.iter().any(|(name, _)| *name == "body"),
+            "{interface_id} must not collapse request body into opaque body field"
+        );
+    }
+}

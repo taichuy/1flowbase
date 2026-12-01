@@ -223,6 +223,11 @@ struct Schemas44;
     crate::routes::roles::RolePermissionsResponse,
     crate::routes::roles::RoleResponse,
     crate::routes::roles::UpdateRoleBody,
+    crate::routes::theme::ThemeSurfaceTintModeSchema,
+    crate::routes::theme::ThemeButtonStyleSchema,
+    crate::routes::theme::SystemThemePresetBody,
+    crate::routes::theme::SystemThemePresetResponse,
+    crate::routes::theme::ActiveSystemThemeResponse,
 )))]
 struct Schemas88;
 
