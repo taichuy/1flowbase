@@ -35,7 +35,6 @@ const WORKSPACE_APPS = [
 function renderSection(props?: {
   roleCode?: string;
   canEdit?: boolean;
-  hasCreateApplicationGrant?: boolean;
 }) {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -49,7 +48,6 @@ function renderSection(props?: {
         <RoleApplicationScopeSection
           roleCode={props?.roleCode ?? 'gateway_user'}
           canEdit={props?.canEdit ?? true}
-          hasCreateApplicationGrant={props?.hasCreateApplicationGrant ?? false}
         />
       </AntdApp>
     </QueryClientProvider>
@@ -76,8 +74,8 @@ describe('RoleApplicationScopeSection', () => {
     );
   });
 
-  test('switches from unrestricted to allowlist, warns when empty, adds an app, and saves', async () => {
-    renderSection({ hasCreateApplicationGrant: true });
+  test('switches from unrestricted to allowlist, adds an app, and saves', async () => {
+    renderSection();
 
     expect(
       await screen.findByText(/当前不限制应用范围/)
@@ -87,13 +85,6 @@ describe('RoleApplicationScopeSection', () => {
     expect(saveButton).toBeDisabled();
 
     fireEvent.click(screen.getByText('仅限指定应用'));
-
-    expect(
-      screen.getByText(/当前白名单为空，保存后该角色将无法操作任何应用/)
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText(/新创建的应用不会自动加入白名单/)
-    ).toBeInTheDocument();
     expect(saveButton).toBeEnabled();
 
     const selectInput = screen.getByRole('combobox');
@@ -101,9 +92,6 @@ describe('RoleApplicationScopeSection', () => {
     fireEvent.click(await screen.findByTitle('claude'));
 
     expect(screen.getByText('Claude gateway app')).toBeInTheDocument();
-    expect(
-      screen.queryByText(/当前白名单为空，保存后该角色将无法操作任何应用/)
-    ).not.toBeInTheDocument();
 
     fireEvent.click(saveButton);
 
@@ -132,10 +120,7 @@ describe('RoleApplicationScopeSection', () => {
     expect(await screen.findByText('Claude gateway app')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '移除' }));
-
-    expect(
-      screen.getByText(/当前白名单为空，保存后该角色将无法操作任何应用/)
-    ).toBeInTheDocument();
+    expect(screen.getByText('尚未选择任何应用')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /保存/ }));
 

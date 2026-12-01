@@ -19,7 +19,7 @@ fn stored_mode(value: &str) -> Result<RoleApplicationScopeMode> {
     }
 }
 
-/// Resolve the workspace role, header and selected summaries in one statement.
+/// Resolve the workspace role, its selected allowlist IDs, and all workspace candidate applications.
 /// A missing *role* is not the same as an existing role with no scope row.
 pub(super) async fn read_view<'e>(
     executor: impl Executor<'e, Database = Postgres>,
@@ -28,14 +28,24 @@ pub(super) async fn read_view<'e>(
 ) -> Result<RoleApplicationScopeView> {
     let rows = sqlx::query(
         r#"
-        select r.code, coalesce(s.mode, 'unrestricted') as mode,
-               a.id, a.name, a.description, a.application_type, a.workflow_trigger_type
+        select
+            r.code,
+            coalesce(s.mode, 'unrestricted') as mode,
+            a.id,
+            a.name,
+            a.description,
+            a.application_type,
+            a.workflow_trigger_type,
+            (item.application_id is not null) as selected
         from roles r
         left join role_application_scopes s on s.role_id = r.id
-        left join role_application_scope_items item on item.role_id = s.role_id and s.mode = 'allowlist'
-        left join applications a on a.id = item.application_id and a.workspace_id = r.workspace_id
+        left join applications a on a.workspace_id = r.workspace_id
+        left join role_application_scope_items item
+            on item.role_id = s.role_id
+           and s.mode = 'allowlist'
+           and item.application_id = a.id
         where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.code = $2
-        order by a.id
+        order by a.name, a.id
         "#,
     )
     .bind(workspace_id)
@@ -46,8 +56,12 @@ pub(super) async fn read_view<'e>(
     let role_code = header.try_get("code")?;
     let mode = stored_mode(header.try_get("mode")?)?;
     let mut applications = Vec::with_capacity(rows.len());
+    let mut application_ids = Vec::new();
     for row in rows {
         if let Some(id) = row.try_get::<Option<Uuid>, _>("id")? {
+            if row.try_get::<bool, _>("selected")? {
+                application_ids.push(id);
+            }
             applications.push(RoleApplicationScopeItem {
                 id,
                 name: row.try_get("name")?,
@@ -63,7 +77,7 @@ pub(super) async fn read_view<'e>(
     Ok(RoleApplicationScopeView {
         role_code,
         mode,
-        application_ids: applications.iter().map(|app| app.id).collect(),
+        application_ids,
         applications,
     })
 }

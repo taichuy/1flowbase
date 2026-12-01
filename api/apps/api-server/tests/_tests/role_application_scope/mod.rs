@@ -38,7 +38,11 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     let get = || request(&f.app, Method::GET, &path, root, None, StatusCode::OK);
     let put = |body, status| request(&f.app, Method::PUT, &path, root, Some(body), status);
 
-    assert_eq!(get().await, empty_view(TARGET, "unrestricted"));
+    let initial = get().await;
+    assert_eq!(initial["data"]["role_code"], TARGET);
+    assert_eq!(initial["data"]["mode"], "unrestricted");
+    assert_eq!(initial["data"]["application_ids"], json!([]));
+    assert_eq!(initial["data"]["applications"].as_array().unwrap().len(), 2);
     let saved_envelope = put(scope_body("allowlist", &[b, a, b]), StatusCode::OK).await;
     assert_eq!(saved_envelope["meta"], Value::Null);
     let saved = &saved_envelope["data"];

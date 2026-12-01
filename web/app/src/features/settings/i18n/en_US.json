@@ -1185,8 +1185,6 @@
     "mode_unrestricted": "Unrestricted",
     "mode_allowlist": "Selected applications only",
     "unrestricted_hint": "No application allowlist is applied. Endpoint grants in Backend Settings -> Application Management apply across the workspace.",
-    "empty_allowlist_warning": "The allowlist is empty. After saving, this role cannot access any application and will not fall back to unrestricted access.",
-    "create_application_notice": "This role can create applications, but newly created applications are not added to the allowlist automatically.",
     "add_placeholder": "Search and add an application...",
     "all_selected_placeholder": "All workspace applications are already in the allowlist",
     "column_application": "Application",

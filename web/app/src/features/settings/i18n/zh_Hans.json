@@ -1185,8 +1185,6 @@
     "mode_unrestricted": "不限制",
     "mode_allowlist": "仅限指定应用",
     "unrestricted_hint": "当前不限制应用范围，该角色按「后台设置 → 应用管理」中勾选的接口权限对工作区应用生效。",
-    "empty_allowlist_warning": "当前白名单为空，保存后该角色将无法操作任何应用，不会自动回退为不限制。",
-    "create_application_notice": "该角色开启了新建应用接口；在白名单模式下，新创建的应用不会自动加入白名单。",
     "add_placeholder": "搜索并添加应用到白名单...",
     "all_selected_placeholder": "工作区内全部应用均已加入白名单",
     "column_application": "应用",

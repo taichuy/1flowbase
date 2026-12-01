@@ -70,14 +70,15 @@ async fn key_only_role_can_manage_keys_only_on_a_and_cannot_read_or_edit_its_flo
         StatusCode::OK,
     )
     .await;
-    assert_eq!(
-        scope["data"],
-        json!({
-            "role_code": TARGET, "mode": "allowlist", "application_ids": [a],
-            "applications": [{"id":a, "name":"Key A", "description":"Key A description",
-                "application_type":"agent_flow", "workflow_trigger_type":null}]
-        })
-    );
+    assert_eq!(scope["data"]["role_code"], TARGET);
+    assert_eq!(scope["data"]["mode"], "allowlist");
+    assert_eq!(scope["data"]["application_ids"], json!([a]));
+    let scope_apps = scope["data"]["applications"].as_array().unwrap();
+    assert_eq!(scope_apps.len(), 2);
+    assert!(scope_apps.contains(&json!({
+        "id":a, "name":"Key A", "description":"Key A description",
+        "application_type":"agent_flow", "workflow_trigger_type":null
+    })));
 
     // Create alone does not grant listing or revocation, even for the member's own key on A.
     let issued = as_member(Method::POST, &keys_a, new_key(), StatusCode::CREATED).await;

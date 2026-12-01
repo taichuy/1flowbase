@@ -12,7 +12,6 @@ use serde_json::{json, Value};
 use uuid::Uuid;
 
 use super::{
-    empty_view,
     fixture::{request, scope_body, scope_path, Fixture, Session},
     TARGET,
 };
@@ -166,13 +165,15 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
     .await;
     assert_implicit_pages(&f, &member, &[row_a, row_b]).await;
     let selected = put(scope_body("allowlist", &[a])).await;
-    assert_eq!(
-        selected["data"],
-        json!({
-            "role_code": TARGET, "mode": "allowlist", "application_ids": [a],
-            "applications": [{"id": a, "name": "Log A", "description": "Log A description", "application_type": "agent_logs", "workflow_trigger_type": null}]
-        })
-    );
+    assert_eq!(selected["data"]["role_code"], TARGET);
+    assert_eq!(selected["data"]["mode"], "allowlist");
+    assert_eq!(selected["data"]["application_ids"], json!([a]));
+    let selected_apps = selected["data"]["applications"].as_array().unwrap();
+    assert_eq!(selected_apps.len(), 2);
+    assert!(selected_apps.contains(&json!({
+        "id": a, "name": "Log A", "description": "Log A description",
+        "application_type": "agent_logs", "workflow_trigger_type": null
+    })));
     assert_implicit_pages(&f, &member, &[row_a]).await;
     assert_eq!(
         records(&query(json!({"application_ids":[a]})).await),
@@ -200,7 +201,10 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
         "precondition: the value was actually cached"
     );
     let empty = put(scope_body("allowlist", &[])).await;
-    assert_eq!(empty, empty_view(TARGET, "allowlist"));
+    assert_eq!(empty["data"]["role_code"], TARGET);
+    assert_eq!(empty["data"]["mode"], "allowlist");
+    assert_eq!(empty["data"]["application_ids"], json!([]));
+    assert_eq!(empty["data"]["applications"].as_array().unwrap().len(), 2);
     assert_eq!(
         console_cache_probe(&f, fresh).await,
         fresh,
@@ -220,7 +224,10 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
 
     // Unrestricted drops selected IDs; only the existing operation grant now bounds this query.
     let unrestricted = put(scope_body("unrestricted", &[b])).await;
-    assert_eq!(unrestricted, empty_view(TARGET, "unrestricted"));
+    assert_eq!(unrestricted["data"]["role_code"], TARGET);
+    assert_eq!(unrestricted["data"]["mode"], "unrestricted");
+    assert_eq!(unrestricted["data"]["application_ids"], json!([]));
+    assert_eq!(unrestricted["data"]["applications"].as_array().unwrap().len(), 2);
     let read = request(
         &f.app,
         Method::GET,

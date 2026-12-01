@@ -29,7 +29,6 @@ import {
 interface RoleApplicationScopeSectionProps {
   roleCode: string;
   canEdit: boolean;
-  hasCreateApplicationGrant: boolean;
 }
 
 interface ScopeDraft {
@@ -65,8 +64,7 @@ function sameIdSet(left: string[], right: string[]): boolean {
 
 export function RoleApplicationScopeSection({
   roleCode,
-  canEdit,
-  hasCreateApplicationGrant
+  canEdit
 }: RoleApplicationScopeSectionProps) {
   const { message } = App.useApp();
   const queryClient = useQueryClient();
@@ -295,26 +293,6 @@ export function RoleApplicationScopeSection({
         </Typography.Paragraph>
       ) : (
         <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-          {selectedApplications.length === 0 ? (
-            <Alert
-              type="warning"
-              showIcon
-              title={i18nText(
-                'settings',
-                'application_allowlist.empty_allowlist_warning'
-              )}
-            />
-          ) : null}
-          {hasCreateApplicationGrant ? (
-            <Alert
-              type="info"
-              showIcon
-              title={i18nText(
-                'settings',
-                'application_allowlist.create_application_notice'
-              )}
-            />
-          ) : null}
           <div className="role-application-scope__add-row">
             <Select<string>
               className="role-application-scope__select"

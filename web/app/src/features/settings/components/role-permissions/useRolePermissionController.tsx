@@ -597,22 +597,6 @@ export function useRolePermissionController({
           )
         }
       : null;
-    const applicationsPolicyGroup = consolePolicyGroups.find(
-      (group) =>
-        group.kind === 'settings_feature' &&
-        group.group_id === 'system.applications'
-    );
-    const hasCreateApplicationGrant = Boolean(
-      applicationsPolicyGroup?.enabled &&
-        (applicationsPolicyGroup.strategy === 'full' ||
-          applicationsPolicyGroup.operations.some(
-            (operation) =>
-              operation.kind === 'simple' &&
-              operation.enabled &&
-              (operation.operation_id === 'create_application' ||
-                operation.operation_id === 'applications.create')
-          ))
-    );
     const applicationAllowlistTab = selectedRole
       ? {
           key: ROLE_APPLICATION_ALLOWLIST_TAB,
@@ -620,7 +604,6 @@ export function useRolePermissionController({
           children: (
             <RoleApplicationScopeSection
               canEdit={canManageRoles && selectedRole.is_editable}
-              hasCreateApplicationGrant={hasCreateApplicationGrant}
               roleCode={selectedRole.code}
             />
           )
