@@ -1190,12 +1190,10 @@
     "mode_own_plus_allowlist": "本人 + 白名单",
     "mode_allowlist": "仅白名单",
     "unrestricted_hint": "当前类型不限制应用范围，按「后台设置 → 应用管理」中勾选的接口权限对工作区应用生效。",
-    "own_plus_allowlist_hint": "在「全部」接口权限下，该角色可操作本人创建的应用及下方勾选的白名单应用；无「全部」权限时仍仅限本人。",
-    "allowlist_hint": "该角色仅可操作下方勾选的白名单应用；未勾选任何应用时该类型下无法操作任何应用。",
+    "own_plus_allowlist_hint": "在「全部」接口权限下，该角色可操作本人创建的应用及下方的白名单应用；无「全部」权限时仍仅限本人。",
+    "allowlist_hint": "该角色仅可操作下方的白名单应用；未添加任何应用时该类型下无法操作任何应用。",
     "search_placeholder": "搜索应用名称、描述或扩展路径...",
-    "filter_aria_label": "应用列表筛选",
-    "filter_selected_only": "仅看已选",
-    "selected_count": "已选 {{count}} 项",
+    "selected_count": "已添加 {{count}} 项",
     "column_endpoint": "入口 / 状态",
     "column_updated_at": "更新时间",
     "endpoint_api_enabled": "API 已启用",
@@ -1209,10 +1207,14 @@
     "save_failed": "保存应用白名单失败，请检查权限后重试",
     "load_failed": "加载应用白名单失败",
     "load_applications_failed": "加载应用列表失败",
-    "empty_applications": "当前类型暂无应用",
-    "empty_selected_only": "当前类型暂无已保存的白名单应用",
     "empty_search": "未找到匹配的应用",
     "page_indicator": "第 {{page}} 页",
-    "page_size_option": "{{size}} 条/页"
+    "page_size_option": "{{size}} 条/页",
+    "empty_selected": "当前类型尚未添加任何白名单应用",
+    "add_applications": "添加应用",
+    "add_title": "添加应用 · {{kind}}",
+    "add_confirm": "添加 ({{count}})",
+    "added_tag": "已添加",
+    "column_action": "操作"
   }
 }

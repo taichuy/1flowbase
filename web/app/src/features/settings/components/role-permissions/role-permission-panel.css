@@ -347,3 +347,9 @@
     width: 100%;
   }
 }
+
+.role-application-scope__picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}

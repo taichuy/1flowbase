@@ -1190,12 +1190,10 @@
     "mode_own_plus_allowlist": "Own + Allowlist",
     "mode_allowlist": "Allowlist only",
     "unrestricted_hint": "No allowlist restriction is applied for this type. Endpoint grants in Backend Settings -> Application Management apply across the workspace.",
-    "own_plus_allowlist_hint": "Under workspace-wide endpoint grants, this role can access applications they own plus the checked allowlist below.",
-    "allowlist_hint": "This role can only access the checked allowlist below. Leave none checked to deny all applications of this type.",
+    "own_plus_allowlist_hint": "Under workspace-wide endpoint grants, this role can access applications they own plus the applications listed below.",
+    "allowlist_hint": "This role can only access the applications listed below. Leave the list empty to deny all applications of this type.",
     "search_placeholder": "Search by name, description, or extension path...",
-    "filter_aria_label": "Application list filter",
-    "filter_selected_only": "Selected only",
-    "selected_count": "{{count}} selected",
+    "selected_count": "{{count}} added",
     "column_endpoint": "Endpoint / Status",
     "column_updated_at": "Updated at",
     "endpoint_api_enabled": "API enabled",
@@ -1209,10 +1207,14 @@
     "save_failed": "Failed to save application allowlist",
     "load_failed": "Failed to load application allowlist",
     "load_applications_failed": "Failed to load applications",
-    "empty_applications": "No applications of this type",
-    "empty_selected_only": "No saved allowlist applications for this type",
     "empty_search": "No matching applications",
     "page_indicator": "Page {{page}}",
-    "page_size_option": "{{size}} / page"
+    "page_size_option": "{{size}} / page",
+    "empty_selected": "No applications have been added to this allowlist.",
+    "add_applications": "Add applications",
+    "add_title": "Add applications · {{kind}}",
+    "add_confirm": "Add ({{count}})",
+    "added_tag": "Added",
+    "column_action": "Action"
   }
 }

@@ -13,6 +13,8 @@ import {
   Button,
   Empty,
   Input,
+  Modal,
+  Tag,
   Segmented,
   Select,
   Table,
@@ -21,7 +23,7 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
-import { SaveOutlined } from '@ant-design/icons';
+import { PlusOutlined, SaveOutlined } from '@ant-design/icons';
 
 import {
   FALLBACK_APP_LOCALE,
@@ -72,7 +74,8 @@ interface TreeMetaNode extends DataNode {
   children?: TreeMetaNode[];
 }
 
-type ListFilterMode = 'all' | 'selected';
+type ScopeItem = SettingsRoleApplicationScopeItem;
+type ItemsById = Record<string, ScopeItem>;
 
 const DEFAULT_RULE: RuleState = {
   mode: 'unrestricted',
@@ -232,7 +235,284 @@ function renderApplicationEndpoint(item: SettingsRoleApplicationScopeItem) {
   );
 }
 
-export function RoleApplicationScopeSection({
+function applicationColumns(addedIds?: Set<string>): ColumnsType<ScopeItem> {
+  return [
+    {
+      title: i18nText('settings', 'auto.request_log_application'),
+      dataIndex: 'name',
+      key: 'name',
+      render: (_value, record) => (
+        <div className="role-application-scope__app-cell">
+          <div>
+            <Typography.Text strong>{record.name}</Typography.Text>
+            {addedIds?.has(record.id) && (
+              <Tag>
+                {i18nText('settings', 'application_allowlist.added_tag')}
+              </Tag>
+            )}
+          </div>
+          {record.description ? (
+            <Typography.Text
+              type="secondary"
+              className="role-application-scope__desc"
+            >
+              {record.description}
+            </Typography.Text>
+          ) : null}
+        </div>
+      )
+    },
+    {
+      title: i18nText('settings', 'application_allowlist.column_endpoint'),
+      key: 'endpoint',
+      width: 240,
+      render: (_value, record) => renderApplicationEndpoint(record)
+    },
+    {
+      title: i18nText('settings', 'application_allowlist.column_updated_at'),
+      dataIndex: 'updated_at',
+      key: 'updated_at',
+      width: 152,
+      render: (value: string) => (
+        <Typography.Text
+          type="secondary"
+          className="role-application-scope__time"
+        >
+          {formatUpdatedAt(value)}
+        </Typography.Text>
+      )
+    }
+  ];
+}
+
+function useApplicationListControls() {
+  const [searchInput, setSearchInput] = useState('');
+  const [appliedQuery, setAppliedQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(10);
+
+  function search(value: string) {
+    setSearchInput(value);
+    setAppliedQuery(value.trim());
+    setPage(1);
+  }
+  function changePageSize(size: number) {
+    setPageSize(size);
+    setPage(1);
+  }
+  return {
+    page,
+    setPage,
+    pageSize,
+    changePageSize,
+    searchInput,
+    setSearchInput,
+    appliedQuery,
+    search
+  };
+}
+
+type ListControls = ReturnType<typeof useApplicationListControls>;
+
+function useApplicationList(
+  roleCode: string,
+  kind: SettingsRoleApplicationKind | null,
+  selectedOnly: boolean,
+  list: ListControls,
+  enabled: boolean
+) {
+  const params = kind && {
+    kind,
+    selected_only: selectedOnly,
+    q: list.appliedQuery || undefined,
+    page: list.page,
+    page_size: list.pageSize
+  };
+  return useQuery({
+    queryKey: params
+      ? settingsRoleApplicationScopeApplicationsQueryKey(roleCode, params)
+      : [
+          'settings',
+          'roles',
+          roleCode,
+          'application-scope',
+          'applications',
+          'idle'
+        ],
+    queryFn: () => {
+      if (!params) throw new Error('missing active kind');
+      return fetchSettingsRoleApplicationScopeApplications(roleCode, params);
+    },
+    enabled: Boolean(enabled && params),
+    placeholderData: selectedOnly ? undefined : keepPreviousData
+  });
+}
+
+function ApplicationSearch({ list }: { list: ListControls }) {
+  return (
+    <Input.Search
+      allowClear
+      className="role-application-scope__search"
+      value={list.searchInput}
+      onChange={(event) => list.setSearchInput(event.target.value)}
+      onSearch={list.search}
+      placeholder={i18nText(
+        'settings',
+        'application_allowlist.search_placeholder'
+      )}
+    />
+  );
+}
+
+function ApplicationPager({
+  list,
+  hasMore,
+  loading
+}: {
+  list: ListControls;
+  hasMore: boolean;
+  loading: boolean;
+}) {
+  const { page, pageSize } = list;
+  return (
+    <div className="role-application-scope__pager">
+      <Typography.Text type="secondary">
+        {i18nText('settings', 'application_allowlist.page_indicator', { page })}
+      </Typography.Text>
+      <div className="role-application-scope__pager-controls">
+        <Select<number>
+          size="small"
+          value={pageSize}
+          onChange={list.changePageSize}
+          options={PAGE_SIZE_OPTIONS.map((size) => ({
+            value: size,
+            label: i18nText(
+              'settings',
+              'application_allowlist.page_size_option',
+              { size }
+            )
+          }))}
+        />
+        <Button
+          size="small"
+          disabled={page <= 1 || loading}
+          onClick={() => list.setPage((prev) => Math.max(1, prev - 1))}
+        >
+          {i18nText('settings', 'auto.previous_page')}
+        </Button>
+        <Button
+          size="small"
+          disabled={!hasMore || loading}
+          onClick={() => list.setPage((prev) => prev + 1)}
+        >
+          {i18nText('settings', 'auto.next_page')}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function AddApplicationsModal({
+  roleCode,
+  kind,
+  label,
+  addedIds,
+  onCancel,
+  onAdd
+}: {
+  roleCode: string;
+  kind: SettingsRoleApplicationKind;
+  label: string;
+  addedIds: Set<string>;
+  onCancel: () => void;
+  onAdd: (items: ItemsById) => void;
+}) {
+  const list = useApplicationListControls();
+  const apps = useApplicationList(roleCode, kind, false, list, true);
+  const [picked, setPicked] = useState<ItemsById>({});
+  const pickedIds = Object.keys(picked);
+  function toggle(rows: ScopeItem[], selected: boolean) {
+    setPicked((prev) => {
+      const next = { ...prev };
+      for (const row of rows) {
+        if (addedIds.has(row.id)) continue;
+        if (selected) next[row.id] = row;
+        else delete next[row.id];
+      }
+      return next;
+    });
+  }
+  return (
+    <Modal
+      open
+      destroyOnHidden
+      width={780}
+      title={i18nText('settings', 'application_allowlist.add_title', {
+        kind: label
+      })}
+      okText={i18nText('settings', 'application_allowlist.add_confirm', {
+        count: pickedIds.length
+      })}
+      okButtonProps={{ disabled: !pickedIds.length }}
+      cancelText={i18nText('settings', 'auto.cancel')}
+      onCancel={onCancel}
+      onOk={() => onAdd(picked)}
+    >
+      <div className="role-application-scope__picker">
+        <ApplicationSearch list={list} />
+        {apps.isError ? (
+          <Alert
+            type="error"
+            showIcon
+            title={i18nText(
+              'settings',
+              'application_allowlist.load_applications_failed'
+            )}
+            action={
+              <Button size="small" onClick={() => void apps.refetch()}>
+                {i18nText('settings', 'system_settings.retry')}
+              </Button>
+            }
+          />
+        ) : (
+          <Table<ScopeItem>
+            rowKey="id"
+            size="small"
+            pagination={false}
+            scroll={{ y: 340 }}
+            loading={apps.isFetching}
+            dataSource={apps.data?.items}
+            columns={applicationColumns(addedIds)}
+            rowSelection={{
+              type: 'checkbox',
+              preserveSelectedRowKeys: true,
+              selectedRowKeys: [...addedIds, ...pickedIds],
+              getCheckboxProps: (record) => ({
+                disabled: addedIds.has(record.id)
+              }),
+              onSelect: (record, selected) => toggle([record], selected),
+              onSelectAll: (selected, _rows, changeRows) =>
+                toggle(changeRows, selected)
+            }}
+          />
+        )}
+        <ApplicationPager
+          list={list}
+          loading={apps.isFetching}
+          hasMore={Boolean(apps.data?.has_more)}
+        />
+      </div>
+    </Modal>
+  );
+}
+
+export function RoleApplicationScopeSection(
+  props: RoleApplicationScopeSectionProps
+) {
+  return <RoleApplicationScopeEditor key={props.roleCode} {...props} />;
+}
+
+function RoleApplicationScopeEditor({
   roleCode,
   canEdit
 }: RoleApplicationScopeSectionProps) {
@@ -250,11 +530,10 @@ export function RoleApplicationScopeSection({
   const [selectedKind, setSelectedKind] =
     useState<SettingsRoleApplicationKind | null>(null);
   const [collapsedGroupKeys, setCollapsedGroupKeys] = useState<string[]>([]);
-  const [searchInput, setSearchInput] = useState('');
-  const [appliedQuery, setAppliedQuery] = useState('');
-  const [filterMode, setFilterMode] = useState<ListFilterMode>('all');
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const list = useApplicationListControls();
+  const { page, appliedQuery } = list;
+  const [isAddModalOpen, setAddModalOpen] = useState(false);
+  const [addedItemsById, setAddedItemsById] = useState<ItemsById>({});
 
   const scopeQuery = useQuery({
     queryKey: settingsRoleApplicationScopeQueryKey(roleCode, locale),
@@ -311,39 +590,21 @@ export function RoleApplicationScopeSection({
   const activeKindRule = activeKind ? getRuleForKind(activeKind) : DEFAULT_RULE;
   const isRestrictedMode = activeKindRule.mode !== 'unrestricted';
 
-  const applicationsQueryParams = useMemo(
-    () =>
-      activeKind
-        ? {
-            kind: activeKind,
-            q: appliedQuery.trim() || undefined,
-            selected_only: filterMode === 'selected',
-            page,
-            page_size: pageSize
-          }
-        : null,
-    [activeKind, appliedQuery, filterMode, page, pageSize]
+  const persistedRule = activeKind && serverRulesByKind[activeKind];
+  const loadSelected = Boolean(
+    isRestrictedMode &&
+    persistedRule &&
+    persistedRule.mode !== 'unrestricted' &&
+    persistedRule.application_ids.length
   );
-
-  const applicationsQuery = useQuery({
-    queryKey: applicationsQueryParams
-      ? settingsRoleApplicationScopeApplicationsQueryKey(
-          roleCode,
-          applicationsQueryParams
-        )
-      : ['settings', 'roles', roleCode, 'application-scope', 'applications', 'idle'],
-    queryFn: () => {
-      if (!applicationsQueryParams) {
-        throw new Error('missing active kind');
-      }
-      return fetchSettingsRoleApplicationScopeApplications(
-        roleCode,
-        applicationsQueryParams
-      );
-    },
-    enabled: Boolean(serverScope && applicationsQueryParams && isRestrictedMode),
-    placeholderData: keepPreviousData
-  });
+  const applicationsQuery = useApplicationList(
+    roleCode,
+    activeKind,
+    true,
+    list,
+    loadSelected
+  );
+  const activeSelectedIdSet = new Set(activeKindRule.application_ids);
 
   const updateKindRule = (
     kind: SettingsRoleApplicationKind,
@@ -390,6 +651,7 @@ export function RoleApplicationScopeSection({
         saved
       );
       setDraft(null);
+      setAddedItemsById({});
       await queryClient.invalidateQueries({
         queryKey: [
           'settings',
@@ -428,10 +690,7 @@ export function RoleApplicationScopeSection({
   const handleSelectLeaf = (kind: SettingsRoleApplicationKind) => {
     if (kind === activeKind) return;
     setSelectedKind(kind);
-    setPage(1);
-    setSearchInput('');
-    setAppliedQuery('');
-    setFilterMode('all');
+    list.search('');
   };
 
   const handleToggleGroup = (groupKey: string) => {
@@ -455,7 +714,7 @@ export function RoleApplicationScopeSection({
       mode: nextMode,
       application_ids: current.application_ids
     }));
-    setPage(1);
+    list.setPage(1);
   };
 
   const handleToggleApplications = (ids: string[], selected: boolean) => {
@@ -476,59 +735,20 @@ export function RoleApplicationScopeSection({
     });
   };
 
-  const handleSearchSubmit = (value: string) => {
-    setSearchInput(value);
-    setAppliedQuery(value.trim());
-    setPage(1);
-  };
-
-  const handleFilterModeChange = (nextMode: ListFilterMode) => {
-    setFilterMode(nextMode);
-    setPage(1);
-  };
-
-  const handlePageSizeChange = (nextSize: number) => {
-    setPageSize(nextSize);
-    setPage(1);
-  };
-
-  const tableColumns: ColumnsType<SettingsRoleApplicationScopeItem> = [
+  const tableColumns: ColumnsType<ScopeItem> = [
+    ...applicationColumns(),
     {
-      title: i18nText('settings', 'auto.request_log_application'),
-      dataIndex: 'name',
-      key: 'name',
-      render: (_value, record) => (
-        <div className="role-application-scope__app-cell">
-          <Typography.Text strong>{record.name}</Typography.Text>
-          {record.description ? (
-            <Typography.Text
-              type="secondary"
-              className="role-application-scope__desc"
-            >
-              {record.description}
-            </Typography.Text>
-          ) : null}
-        </div>
-      )
-    },
-    {
-      title: i18nText('settings', 'application_allowlist.column_endpoint'),
-      key: 'endpoint',
-      width: 240,
-      render: (_value, record) => renderApplicationEndpoint(record)
-    },
-    {
-      title: i18nText('settings', 'application_allowlist.column_updated_at'),
-      dataIndex: 'updated_at',
-      key: 'updated_at',
-      width: 152,
-      render: (value: string) => (
-        <Typography.Text
-          type="secondary"
-          className="role-application-scope__time"
+      title: i18nText('settings', 'application_allowlist.column_action'),
+      key: 'action',
+      render: (_, record) => (
+        <Button
+          type="link"
+          danger
+          disabled={!canEdit}
+          onClick={() => handleToggleApplications([record.id], false)}
         >
-          {formatUpdatedAt(value)}
-        </Typography.Text>
+          {i18nText('settings', 'auto.extension_upload_remove')}
+        </Button>
       )
     }
   ];
@@ -538,13 +758,30 @@ export function RoleApplicationScopeSection({
       ? 'application_allowlist.own_plus_allowlist_hint'
       : 'application_allowlist.allowlist_hint';
 
-  const pageItems = applicationsQuery.data?.items ?? [];
-  const hasMore = applicationsQuery.data?.has_more ?? false;
-  const emptyTableDescription = appliedQuery.trim()
+  const serverItems = loadSelected ? (applicationsQuery.data?.items ?? []) : [];
+  const serverPageIds = new Set(serverItems.map((item) => item.id));
+  const needle = appliedQuery.toLowerCase();
+  const localItems =
+    page === 1
+      ? Object.values(addedItemsById).filter(
+          (item) =>
+            item.kind === activeKind &&
+            activeSelectedIdSet.has(item.id) &&
+            !serverPageIds.has(item.id) &&
+            (!needle ||
+              [item.name, item.description, item.extension_slug].some((text) =>
+                text?.toLowerCase().includes(needle)
+              ))
+        )
+      : [];
+  const pageItems = [
+    ...localItems,
+    ...serverItems.filter((item) => activeSelectedIdSet.has(item.id))
+  ];
+  const hasMore = loadSelected && Boolean(applicationsQuery.data?.has_more);
+  const emptyTableDescription = appliedQuery
     ? i18nText('settings', 'application_allowlist.empty_search')
-    : filterMode === 'selected'
-      ? i18nText('settings', 'application_allowlist.empty_selected_only')
-      : i18nText('settings', 'application_allowlist.empty_applications');
+    : i18nText('settings', 'application_allowlist.empty_selected');
 
   return (
     <div className="role-application-scope">
@@ -600,7 +837,8 @@ export function RoleApplicationScopeSection({
               const { node } = treeNode;
               if (!node.kind) {
                 const restrictedCount = collectDescendantKinds(node).filter(
-                  (childKind) => getRuleForKind(childKind).mode !== 'unrestricted'
+                  (childKind) =>
+                    getRuleForKind(childKind).mode !== 'unrestricted'
                 ).length;
                 return (
                   <div
@@ -698,7 +936,10 @@ export function RoleApplicationScopeSection({
                 type="secondary"
                 className="role-application-scope__hint"
               >
-                {i18nText('settings', 'application_allowlist.unrestricted_hint')}
+                {i18nText(
+                  'settings',
+                  'application_allowlist.unrestricted_hint'
+                )}
               </Typography.Paragraph>
             ) : (
               <>
@@ -710,24 +951,7 @@ export function RoleApplicationScopeSection({
                 </Typography.Paragraph>
 
                 <div className="role-application-scope__toolbar">
-                  <Input.Search
-                    allowClear
-                    className="role-application-scope__search"
-                    value={searchInput}
-                    onChange={(event) => {
-                      const nextValue = event.target.value;
-                      setSearchInput(nextValue);
-                      if (nextValue === '' && appliedQuery !== '') {
-                        setAppliedQuery('');
-                        setPage(1);
-                      }
-                    }}
-                    onSearch={handleSearchSubmit}
-                    placeholder={i18nText(
-                      'settings',
-                      'application_allowlist.search_placeholder'
-                    )}
-                  />
+                  <ApplicationSearch list={list} />
                   <div className="role-application-scope__toolbar-right">
                     <Typography.Text
                       type="secondary"
@@ -739,32 +963,20 @@ export function RoleApplicationScopeSection({
                         { count: activeKindRule.application_ids.length }
                       )}
                     </Typography.Text>
-                    <Segmented<ListFilterMode>
-                      size="small"
-                      aria-label={i18nText(
+                    <Button
+                      icon={<PlusOutlined />}
+                      disabled={!canEdit}
+                      onClick={() => setAddModalOpen(true)}
+                    >
+                      {i18nText(
                         'settings',
-                        'application_allowlist.filter_aria_label'
+                        'application_allowlist.add_applications'
                       )}
-                      value={filterMode}
-                      onChange={handleFilterModeChange}
-                      options={[
-                        {
-                          label: i18nText('settings', 'auto.api_key_status_all'),
-                          value: 'all'
-                        },
-                        {
-                          label: i18nText(
-                            'settings',
-                            'application_allowlist.filter_selected_only'
-                          ),
-                          value: 'selected'
-                        }
-                      ]}
-                    />
+                    </Button>
                   </div>
                 </div>
 
-                {applicationsQuery.isError ? (
+                {loadSelected && applicationsQuery.isError ? (
                   <Alert
                     type="error"
                     showIcon
@@ -790,19 +1002,6 @@ export function RoleApplicationScopeSection({
                       loading={applicationsQuery.isFetching}
                       columns={tableColumns}
                       dataSource={pageItems}
-                      rowSelection={{
-                        type: 'checkbox',
-                        preserveSelectedRowKeys: true,
-                        selectedRowKeys: activeKindRule.application_ids,
-                        getCheckboxProps: () => ({ disabled: !canEdit }),
-                        onSelect: (record, selected) =>
-                          handleToggleApplications([record.id], selected),
-                        onSelectAll: (selected, _selectedRows, changeRows) =>
-                          handleToggleApplications(
-                            changeRows.map((row) => row.id),
-                            selected
-                          )
-                      }}
                       locale={{
                         emptyText: (
                           <Empty
@@ -813,45 +1012,29 @@ export function RoleApplicationScopeSection({
                       }}
                     />
 
-                    <div className="role-application-scope__pager">
-                      <Typography.Text type="secondary">
-                        {i18nText(
-                          'settings',
-                          'application_allowlist.page_indicator',
-                          { page }
-                        )}
-                      </Typography.Text>
-                      <div className="role-application-scope__pager-controls">
-                        <Select<number>
-                          size="small"
-                          value={pageSize}
-                          onChange={handlePageSizeChange}
-                          options={PAGE_SIZE_OPTIONS.map((size) => ({
-                            value: size,
-                            label: i18nText(
-                              'settings',
-                              'application_allowlist.page_size_option',
-                              { size }
-                            )
-                          }))}
-                        />
-                        <Button
-                          size="small"
-                          disabled={page <= 1 || applicationsQuery.isFetching}
-                          onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                        >
-                          {i18nText('settings', 'auto.previous_page')}
-                        </Button>
-                        <Button
-                          size="small"
-                          disabled={!hasMore || applicationsQuery.isFetching}
-                          onClick={() => setPage((prev) => prev + 1)}
-                        >
-                          {i18nText('settings', 'auto.next_page')}
-                        </Button>
-                      </div>
-                    </div>
+                    {(page > 1 || hasMore) && (
+                      <ApplicationPager
+                        list={list}
+                        hasMore={hasMore}
+                        loading={applicationsQuery.isFetching}
+                      />
+                    )}
                   </>
+                )}
+                {isAddModalOpen && activeKind && canEdit && (
+                  <AddApplicationsModal
+                    roleCode={roleCode}
+                    kind={activeKind}
+                    label={activeLeaf.label}
+                    addedIds={activeSelectedIdSet}
+                    onCancel={() => setAddModalOpen(false)}
+                    onAdd={(items) => {
+                      handleToggleApplications(Object.keys(items), true);
+                      setAddedItemsById((prev) => ({ ...prev, ...items }));
+                      list.setPage(1);
+                      setAddModalOpen(false);
+                    }}
+                  />
                 )}
               </>
             )}
