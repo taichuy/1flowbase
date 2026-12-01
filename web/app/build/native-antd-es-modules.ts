@@ -15,9 +15,14 @@ export const PRODUCT_ANTD_RESOLVED_CHUNKS = new Map<string, string>();
 const RESOLVED_VIRTUAL_ID = `\0${NATIVE_ANTD_ES_MODULES_VIRTUAL_ID}`;
 const RESOLVED_PRODUCT_LOADERS_VIRTUAL_ID = `\0${NATIVE_ANTD_PRODUCT_LOADERS_VIRTUAL_ID}`;
 const RESOLVED_ES_LOADERS_VIRTUAL_ID = `\0${NATIVE_ANTD_ES_LOADERS_VIRTUAL_ID}`;
+const RESOLVED_SERVE_EXPORT_PREFIX = '\0virtual:1flowbase-native-antd-serve-export:';
+const RESOLVED_SERVE_CONFIG_CONTEXT_ID = '\0virtual:1flowbase-native-antd-serve-config-context';
 const antdRequire = createRequire(import.meta.url);
 const antdPackageRoot = path.dirname(antdRequire.resolve('antd/package.json'));
 const productExportPaths = collectProductExportPaths();
+const productPathToExportName = new Map(
+  [...productExportPaths.entries()].map(([name, exportPath]) => [exportPath, name])
+);
 
 interface AntDesignEsModuleSource {
   moduleSource: string;
@@ -78,6 +83,19 @@ export function nativeAntDesignEsModulesPlugin(
           }
         }
         if (
+          command === 'serve' &&
+          !importer?.includes('/node_modules/') &&
+          !importer?.includes('virtual:1flowbase-native-antd-')
+        ) {
+          if (/^antd\/es\/config-provider\/context(?:\.js)?$/u.test(id)) {
+            return RESOLVED_SERVE_CONFIG_CONTEXT_ID;
+          }
+          const serveExport = resolveServeRootExportName(id);
+          if (serveExport) {
+            return `${RESOLVED_SERVE_EXPORT_PREFIX}${serveExport}`;
+          }
+        }
+        if (
           isProductAntDesignSource(id) &&
           !importer?.includes('virtual:1flowbase-native-antd-')
         ) {
@@ -94,15 +112,22 @@ export function nativeAntDesignEsModulesPlugin(
     },
     load: {
       filter: {
-        id: /virtual:1flowbase-native-antd-(?:es-modules|product-loaders|es-loaders)$/u
+        id: /virtual:1flowbase-native-antd-(?:(?:es-modules|product-loaders|es-loaders|serve-config-context)$|serve-export:[A-Za-z0-9_]+$)/u
       },
       handler(id) {
+        if (id === RESOLVED_SERVE_CONFIG_CONTEXT_ID) {
+          return "import { ConfigProvider } from 'antd';\nexport const ConfigContext = ConfigProvider.ConfigContext;\n";
+        }
+        if (id.startsWith(RESOLVED_SERVE_EXPORT_PREFIX)) {
+          const exportName = id.slice(RESOLVED_SERVE_EXPORT_PREFIX.length);
+          return `import { ${exportName} } from 'antd';\nexport default ${exportName};\n`;
+        }
         moduleSources ??= collectAntDesignEsModuleSources();
         if (id === RESOLVED_VIRTUAL_ID) {
           return renderNativeAntDesignEsModules(moduleSources);
         }
         if (id === RESOLVED_PRODUCT_LOADERS_VIRTUAL_ID) {
-          return renderNativeAntDesignProductLoaders(moduleSources);
+          return renderNativeAntDesignProductLoaders(moduleSources, command);
         }
         if (id === RESOLVED_ES_LOADERS_VIRTUAL_ID) {
           return renderNativeAntDesignDeepLoaders(moduleSources);
@@ -344,9 +369,16 @@ function partitionProductAndDeepSources(
   return { productEntries, deepEntries };
 }
 
+function resolveServeRootExportName(id: string): string | undefined {
+  const match = /^antd\/es\/([A-Za-z0-9_-]+)(?:\/index)?(?:\.js)?$/u.exec(id);
+  if (!match) return undefined;
+  return productPathToExportName.get(match[1]);
+}
+
 function renderDeduplicatedLoaderMap(
   entries: readonly AntDesignEsModuleSource[],
-  exportFnName: string
+  exportFnName: string,
+  useRootExportInServe = false
 ): string {
   const canonicalSources = [
     ...new Set(entries.map(({ loaderSource }) => loaderSource))
@@ -356,10 +388,15 @@ function renderDeduplicatedLoaderMap(
     .map(({ loaderSource, moduleSource }) => [moduleSource, loaderSource] as const);
   return `
 const canonicalLoaders = {${canonicalSources
-    .map(
-      (loaderSource) =>
-        `\n  ${JSON.stringify(loaderSource)}: () => import(${JSON.stringify(loaderSource)}),`
-    )
+    .map((loaderSource) => {
+      const rootExport = useRootExportInServe
+        ? resolveServeRootExportName(loaderSource)
+        : undefined;
+      if (rootExport) {
+        return `\n  ${JSON.stringify(loaderSource)}: () => loadAntDesignRootModuleFromDomain().then((mod) => ({ default: mod[${JSON.stringify(rootExport)}] })),`;
+      }
+      return `\n  ${JSON.stringify(loaderSource)}: () => import(${JSON.stringify(loaderSource)}),`;
+    })
     .join('')}\n};
 const aliasToCanonical = ${JSON.stringify(Object.fromEntries(aliasPairs))};
 const moduleFlights = new Map();
@@ -381,10 +418,11 @@ export async function ${exportFnName}(moduleSource) {
 }
 
 function renderNativeAntDesignProductLoaders(
-  moduleSources: readonly AntDesignEsModuleSource[]
+  moduleSources: readonly AntDesignEsModuleSource[],
+  command: 'build' | 'serve'
 ): string {
   const { productEntries } = partitionProductAndDeepSources(moduleSources);
-  return `${renderDeduplicatedLoaderMap(productEntries, 'loadProductAntDesignEsModule')}
+  return `${renderDeduplicatedLoaderMap(productEntries, 'loadProductAntDesignEsModule', command === 'serve')}
 let rootModulePromise;
 export function loadAntDesignRootModuleFromDomain() {
   rootModulePromise ??= import('antd').catch((error) => {
