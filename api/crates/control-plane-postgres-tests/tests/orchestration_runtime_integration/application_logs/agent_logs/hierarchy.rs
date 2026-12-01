@@ -556,7 +556,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &query,
         )
@@ -581,7 +581,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
@@ -601,7 +601,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
@@ -619,7 +619,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
@@ -637,7 +637,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 sort_field: "raw".into(),
@@ -650,7 +650,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: i64::MAX,
@@ -664,7 +664,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page_size: 107,
@@ -678,7 +678,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: 2,
@@ -692,7 +692,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         .query_application_log_conversations(
             scope,
             Uuid::nil(),
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: 3,
@@ -708,7 +708,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
             .query_application_log_conversations(
                 Uuid::now_v7(),
                 Uuid::nil(),
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[app]),
                 &query
             )
@@ -722,7 +722,7 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
             .query_application_log_conversations(
                 scope,
                 Uuid::nil(),
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[Uuid::now_v7()]),
                 &query
             )

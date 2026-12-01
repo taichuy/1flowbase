@@ -20,8 +20,12 @@ fn replace(actor_user_id: Uuid, role_code: &str) -> ReplaceRoleApplicationScopeC
     ReplaceRoleApplicationScopeCommand {
         actor_user_id,
         role_code: role_code.into(),
-        mode: RoleApplicationScopeMode::Allowlist,
-        application_ids: vec![],
+        locale: "en_US".into(),
+        rules: vec![crate::ports::ReplaceRoleApplicationKindScopeRule {
+            kind: domain::ApplicationKind::AgentFlow,
+            mode: RoleApplicationScopeMode::Allowlist,
+            application_ids: vec![],
+        }],
     }
 }
 
@@ -53,7 +57,7 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
         .await;
     assert_denied(
         service
-            .get_role_application_scope(actor.user_id, "reader")
+            .get_role_application_scope(actor.user_id, "reader", "en_US")
             .await
             .unwrap_err(),
         "permission_denied",
@@ -70,7 +74,7 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
         .set_actor_console_policies(vec![roles_policy(&["roles.application_scope.view"])])
         .await;
     service
-        .get_role_application_scope(actor.user_id, "reader")
+        .get_role_application_scope(actor.user_id, "reader", "en_US")
         .await
         .unwrap();
     assert_denied(
@@ -91,7 +95,7 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
         .unwrap();
     assert_denied(
         service
-            .get_role_application_scope(actor.user_id, "reader")
+            .get_role_application_scope(actor.user_id, "reader", "en_US")
             .await
             .unwrap_err(),
         "permission_denied",

@@ -48,7 +48,7 @@ impl InMemoryApplicationRepository {
             .expect("in-memory app repo mutex poisoned")
             .application_policies = policies
             .into_iter()
-            .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+            .map(|p| (p, domain::RoleApplicationScope::default()))
             .collect();
         repository
     }
@@ -339,7 +339,14 @@ impl ApplicationRepository for InMemoryApplicationRepository {
             .values()
             .filter(|application| application.workspace_id == workspace_id)
             .filter(|application| {
-                visibility.allows_application(actor_user_id, application.id, application.created_by)
+                application.kind().is_some_and(|kind| {
+                    visibility.allows_application(
+                        actor_user_id,
+                        application.id,
+                        application.created_by,
+                        kind,
+                    )
+                })
             })
             .cloned()
             .collect::<Vec<_>>();
@@ -457,11 +464,14 @@ impl ApplicationRepository for InMemoryApplicationRepository {
                 .values()
                 .filter(|application| application.workspace_id == workspace_id)
                 .filter(|application| {
-                    visibility.allows_application(
-                        actor_user_id,
-                        application.id,
-                        application.created_by,
-                    )
+                    application.kind().is_some_and(|kind| {
+                        visibility.allows_application(
+                            actor_user_id,
+                            application.id,
+                            application.created_by,
+                            kind,
+                        )
+                    })
                 })
                 .filter(|application| application.tags.iter().any(|item| item.id == tag.id))
                 .count() as i64;

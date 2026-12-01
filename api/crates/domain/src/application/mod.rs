@@ -1,3 +1,6 @@
+mod kind;
+pub use kind::ApplicationKind;
+
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use uuid::Uuid;

@@ -1,4 +1,6 @@
 mod fixture;
+mod migration;
+mod per_kind;
 
 use std::collections::BTreeSet;
 
@@ -295,10 +297,18 @@ async fn deleting_the_last_selected_app_keeps_existing_and_new_apps_denied() -> 
 
     let scope = f
         .store
-        .get_role_application_scope(f.workspace, "key_issuer")
+        .get_role_application_scope(f.workspace, "key_issuer", "en_US")
         .await?;
-    assert_eq!(scope.mode, RoleApplicationScopeMode::Allowlist);
-    assert!(scope.application_ids.is_empty() && scope.applications.is_empty());
+    assert_eq!(scope.rules[0].mode, RoleApplicationScopeMode::Allowlist);
+    assert!(scope.rules[0].application_ids.is_empty());
+    assert_eq!(
+        scope
+            .applications
+            .iter()
+            .map(|a| a.id)
+            .collect::<BTreeSet<_>>(),
+        BTreeSet::from([b, c])
+    );
     assert!(applications.list_applications(f.user).await?.is_empty());
     let keys = ApplicationApiKeyService::new(store);
     denied(keys.create_api_key(key(f.user, b)).await);
@@ -368,7 +378,7 @@ async fn mixed_own_and_scope_all_sql_matches_role_local_point_decisions() -> Res
         .await?;
     let mixed_point_ids: BTreeSet<_> = candidates
         .iter()
-        .filter(|row| plan.allows_application(f.user, row.id, row.created_by))
+        .filter(|row| plan.allows_application(f.user, row.id, row.created_by, row.kind().unwrap()))
         .map(|row| row.id)
         .collect();
     let listed = ids(f.store.list_applications(f.workspace, f.user, plan).await?);

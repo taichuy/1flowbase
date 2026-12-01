@@ -111,9 +111,12 @@ impl InterfaceContract for RoleAccessOutput {
                     "0",
                     mp::object_schema([
                         ("role_code", mp::text_schema()),
-                        ("mode", mp::text_schema()),
                         (
-                            "application_ids",
+                            "kinds",
+                            mp::object_schema([("item_count", mp::count_schema())]),
+                        ),
+                        (
+                            "rules",
                             mp::object_schema([("item_count", mp::count_schema())]),
                         ),
                         (
@@ -465,12 +468,18 @@ impl InterfaceContract for RoleAccessOutput {
                     "0",
                     mp::object_value([
                         ("role_code", mp::text(&scope.role_code)?),
-                        ("mode", serde_json::json!(scope.mode)),
                         (
-                            "application_ids",
+                            "kinds",
                             mp::object_value([(
                                 "item_count",
-                                serde_json::json!(scope.application_ids.len()),
+                                serde_json::json!(scope.kinds.len()),
+                            )]),
+                        ),
+                        (
+                            "rules",
+                            mp::object_value([(
+                                "item_count",
+                                serde_json::json!(scope.rules.len()),
                             )]),
                         ),
                         (

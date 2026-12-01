@@ -33,7 +33,7 @@ pub(crate) async fn application_visibility_plan<R: ApplicationRepository + ?Size
     operation: ApplicationOperation,
 ) -> Result<ApplicationVisibilityPlan> {
     if actor.is_root {
-        return Ok(ApplicationVisibilityPlan::All);
+        return Ok(ApplicationVisibilityPlan::all());
     }
     let policies = repository
         .load_role_application_access_policies_for_user(actor)
@@ -45,7 +45,7 @@ pub(crate) async fn application_visibility_plan<R: ApplicationRepository + ?Size
     } else {
         domain::evaluate_application_simple_access_plan(&policies, &group, &id)
     };
-    if plan == ApplicationVisibilityPlan::None && !layer_one_grants(&policies, operation) {
+    if plan.is_none() && !layer_one_grants(&policies, operation) {
         return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
     }
     Ok(plan)
@@ -78,7 +78,9 @@ pub(super) fn authorize_with_plan(
     if actor.current_workspace_id != application.workspace_id {
         return Err(ControlPlaneError::NotFound("application").into());
     }
-    if !plan.allows_application(actor.user_id, application.id, application.created_by) {
+    if !application.kind().is_some_and(|kind| {
+        plan.allows_application(actor.user_id, application.id, application.created_by, kind)
+    }) {
         return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
     }
     Ok(())
@@ -95,7 +97,7 @@ pub(crate) async fn authorize_application_operation<R: ApplicationRepository + ?
     // unrestricted Own; an otherwise accessible row excluded by an allowlist is forbidden.
     if operation.is_view()
         && application.created_by != actor.user_id
-        && matches!(&plan, ApplicationVisibilityPlan::Scoped { unrestricted_own: true, any_owner_ids, .. } if any_owner_ids.is_empty())
+        && application.kind().is_some_and(|kind| matches!(plan.for_kind(kind), domain::KindVisibilityPlan::Scoped { unrestricted_own: true, any_owner_ids, .. } if any_owner_ids.is_empty()))
     {
         return Err(ControlPlaneError::NotFound("application").into());
     }

@@ -131,7 +131,7 @@ impl ApplicationPublicApiTestRepository {
         inner.actor_permissions = permissions.into_iter().map(str::to_string).collect();
         inner.application_policies = console_policies
             .into_iter()
-            .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+            .map(|p| (p, domain::RoleApplicationScope::default()))
             .collect();
         drop(inner);
         repository

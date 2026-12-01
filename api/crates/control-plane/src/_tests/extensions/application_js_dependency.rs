@@ -385,14 +385,20 @@ async fn dependency_read_cannot_lend_its_unrestricted_scope_to_a_replace_grant()
                     operation_id("list_application_js_dependency_selections"),
                     ScopeAll,
                 )]),
-                RoleApplicationScope::Unrestricted,
+                RoleApplicationScope::default(),
             ),
             (
                 custom_policy(vec![ConsoleOperationPolicy::row(
                     operation_id("replace_application_js_dependency_selection"),
                     ScopeAll,
                 )]),
-                RoleApplicationScope::Allowlist(Default::default()),
+                RoleApplicationScope(
+                    [(
+                        domain::ApplicationKind::AgentFlow,
+                        domain::RoleApplicationKindScope::Allowlist(Default::default()),
+                    )]
+                    .into(),
+                ),
             ),
         ],
     );

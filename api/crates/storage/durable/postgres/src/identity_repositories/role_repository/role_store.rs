@@ -379,8 +379,9 @@ impl RoleRepository for PgControlPlaneStore {
         &self,
         workspace_id: Uuid,
         role_code: &str,
+        locale: &str,
     ) -> Result<RoleApplicationScopeView> {
-        application_scope::read_view(self.pool(), workspace_id, role_code).await
+        application_scope::read_view(self.pool(), workspace_id, role_code, locale).await
     }
 
     async fn replace_role_application_scope(

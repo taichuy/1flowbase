@@ -60,7 +60,21 @@ pub(super) fn validate_operation(
             registration.operation_id
         )));
     }
-    if registration.routes.is_empty() {
+    let published_target = registration.operation_id == WorkflowExtensionTarget::ID;
+    if published_target
+        && (registration.owner.kind != SettingsFeatureOwnerKind::Core
+            || registration.policy_group
+                != ConsolePolicyGroup::SettingsFeature(
+                    crate::SYSTEM_APPLICATIONS_SETTINGS_FEATURE_ID.into(),
+                )
+            || registration.authorization != ConsoleAuthorization::Simple
+            || !registration.routes.is_empty())
+    {
+        return Err(ConsoleOperationRegistryError::new(
+            "invalid published workflow invocation target",
+        ));
+    }
+    if !published_target && registration.routes.is_empty() {
         return Err(ConsoleOperationRegistryError::new(format!(
             "operation {} must own at least one console route",
             registration.operation_id
@@ -69,7 +83,8 @@ pub(super) fn validate_operation(
     if !matches!(
         registration.authorization,
         ConsoleAuthorization::Authenticated
-    ) && registration.routes.len() != 1
+    ) && !published_target
+        && registration.routes.len() != 1
     {
         return Err(ConsoleOperationRegistryError::new(format!(
             "configurable operation {} must bind exactly one console route",

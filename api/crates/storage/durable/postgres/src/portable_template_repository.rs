@@ -163,7 +163,7 @@ impl PortableTemplateReadRepository for PgControlPlaneStore {
             self,
             workspace_id,
             actor_user_id,
-            domain::ApplicationVisibilityPlan::All,
+            domain::ApplicationVisibilityPlan::all(),
         )
         .await?
         {

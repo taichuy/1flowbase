@@ -42,12 +42,20 @@ fn every_application_service_operation_matches_the_compiled_endpoint_and_policy_
         .iter()
         .filter(|entry| entry.policy_group == group)
         .map(|entry| {
-            assert_eq!(
-                entry.routes.len(),
-                1,
-                "{} must identify one endpoint",
-                entry.operation_id
-            );
+            if entry.operation_id == access_control::WorkflowExtensionTarget::ID {
+                assert!(
+                    entry.routes.is_empty(),
+                    "public target must not fabricate a console route"
+                );
+                assert_eq!(entry.authorization, ConsoleAuthorization::Simple);
+            } else {
+                assert_eq!(
+                    entry.routes.len(),
+                    1,
+                    "{} must identify one console endpoint",
+                    entry.operation_id
+                );
+            }
             let row = match &entry.authorization {
                 ConsoleAuthorization::Simple => (false, false),
                 ConsoleAuthorization::ResourceAction {

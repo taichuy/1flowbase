@@ -15,7 +15,14 @@ use uuid::Uuid;
 const TARGET: &str = "scope_subject";
 
 fn empty_view(role: &str, mode: &str) -> Value {
-    json!({"data":{"role_code":role, "mode":mode, "application_ids":[], "applications":[]}, "meta":null})
+    let kinds = json!([
+        {"kind":"agent_flow","application_type":"agent_flow","workflow_trigger_type":null,"label":"Agent application"},
+        {"kind":"workflow_extension","application_type":"workflow","workflow_trigger_type":"extension","label":"Workflow extension"},
+        {"kind":"workflow_schedule","application_type":"workflow","workflow_trigger_type":"schedule","label":"Scheduled workflow"},
+        {"kind":"workflow_event","application_type":"workflow","workflow_trigger_type":"event","label":"Event workflow"},
+        {"kind":"agent_logs","application_type":"agent_logs","workflow_trigger_type":null,"label":"Agent logs"}]);
+    let rules:Vec<_> = kinds.as_array().unwrap().iter().map(|k| json!({"kind":k["kind"],"mode":if k["kind"]=="agent_flow" {mode} else {"unrestricted"},"application_ids":[]})).collect();
+    json!({"data":{"role_code":role,"kinds":kinds,"rules":rules,"applications":[]},"meta":null})
 }
 
 #[tokio::test]
@@ -40,10 +47,10 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
 
     let initial = get().await;
     assert_eq!(initial["data"]["role_code"], TARGET);
-    assert_eq!(initial["data"]["mode"], "unrestricted");
-    assert_eq!(initial["data"]["application_ids"], json!([]));
+    assert_eq!(initial["data"]["rules"][0]["mode"], "unrestricted");
+    assert_eq!(initial["data"]["rules"][0]["application_ids"], json!([]));
     assert_eq!(initial["data"]["applications"].as_array().unwrap().len(), 2);
-    let saved_envelope = put(scope_body("allowlist", &[b, a, b]), StatusCode::OK).await;
+    let saved_envelope = put(json!({"rules":[{"kind":"agent_logs","mode":"own_plus_allowlist","application_ids":[b,b]},{"kind":"agent_flow","mode":"allowlist","application_ids":[a]}]}), StatusCode::OK).await;
     assert_eq!(saved_envelope["meta"], Value::Null);
     let saved = &saved_envelope["data"];
     let fields: BTreeSet<_> = saved
@@ -54,23 +61,20 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
         .collect();
     assert_eq!(
         fields,
-        BTreeSet::from(["role_code", "mode", "application_ids", "applications"]),
+        BTreeSet::from(["role_code", "kinds", "rules", "applications"]),
         "scope GET/PUT return exact RoleApplicationScopeResponse inside ApiSuccess data envelope"
     );
     assert_eq!(saved["role_code"], TARGET);
-    assert_eq!(saved["mode"], "allowlist");
-    let mut saved_ids: Vec<Uuid> =
-        serde_json::from_value(saved["application_ids"].clone()).unwrap();
-    saved_ids.sort_unstable();
-    let mut expected = [a, b];
-    expected.sort_unstable();
-    assert_eq!(saved_ids, expected);
+    let mut expected = empty_view(TARGET, "allowlist")["data"]["rules"].clone();
+    expected[0]["application_ids"] = json!([a]);
+    expected[4] = json!({"kind":"agent_logs","mode":"own_plus_allowlist","application_ids":[b]});
+    assert_eq!(saved["rules"], expected);
     let summaries = saved["applications"].as_array().unwrap();
     assert_eq!(summaries.len(), 2);
     for (id, name, kind) in [(a, "Alpha", "agent_flow"), (b, "Beta", "agent_logs")] {
         let item = json!({
             "id": id, "name": name, "description": format!("{name} description"),
-            "application_type": kind, "workflow_trigger_type": null
+            "kind":kind, "api_enabled":kind=="agent_logs","extension_method":null,"extension_slug":null,"application_type": kind, "workflow_trigger_type": null
         });
         assert!(summaries.contains(&item), "missing summary {item}: {saved}");
     }
@@ -80,20 +84,37 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     for (mode, invalid) in [
         ("allowlist", Uuid::now_v7()),
         ("allowlist", foreign),
+        ("allowlist", b),
+        ("unrestricted", b),
         ("unrestricted", foreign),
     ] {
-        let error = put(scope_body(mode, &[a, invalid]), StatusCode::BAD_REQUEST).await;
+        let error = put(
+            scope_body("agent_flow", mode, &[a, invalid]),
+            StatusCode::BAD_REQUEST,
+        )
+        .await;
         assert_eq!(error["code"], "application_ids");
         assert_eq!(get().await, saved_envelope);
     }
     for malformed in [
-        scope_body("not_a_mode", &[]),
+        scope_body("agent_flow", "not_a_mode", &[]),
+        scope_body("not_a_kind", "allowlist", &[]),
         json!({"mode":"allowlist", "application_ids":["not-a-uuid"]}),
     ] {
         put(malformed, StatusCode::UNPROCESSABLE_ENTITY).await;
     }
     assert_eq!(get().await, saved_envelope);
 
+    let duplicate=put(json!({"rules":[{"kind":"agent_flow","mode":"allowlist","application_ids":[]},{"kind":"agent_flow","mode":"unrestricted","application_ids":[]}]}), StatusCode::BAD_REQUEST).await;
+    assert_eq!(duplicate["code"], "kind");
+    assert_eq!(get().await, saved_envelope);
+    let localized_path = format!("{path}?locale=zh_Hans");
+    for method in [Method::PUT, Method::GET] {
+        let body = (method == Method::PUT).then(|| json!({"rules":saved["rules"]}));
+        let localized = request(&f.app, method, &localized_path, root, body, StatusCode::OK).await;
+        assert_eq!(localized["data"]["kinds"][0]["label"], "Agent 应用");
+        assert_eq!(localized["data"]["rules"], saved["rules"]);
+    }
     // A workspace role can be non-editable without having the special system code "root".
     let locked =
         sqlx::query("update roles set is_editable = false where workspace_id = $1 and code = $2")
@@ -103,23 +124,27 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
             .await
             .unwrap();
     assert_eq!(locked.rows_affected(), 1);
-    put(scope_body("unrestricted", &[]), StatusCode::FORBIDDEN).await;
+    put(
+        scope_body("agent_flow", "unrestricted", &[]),
+        StatusCode::FORBIDDEN,
+    )
+    .await;
     assert_eq!(get().await, saved_envelope);
     let durable = f
         .state
         .store
-        .get_role_application_scope(workspace, TARGET)
+        .get_role_application_scope(workspace, TARGET, "en_US")
         .await
         .unwrap();
-    assert_eq!(durable.mode, RoleApplicationScopeMode::Allowlist);
-    assert_eq!(durable.application_ids.len(), 2);
-    assert!(durable.application_ids.contains(&a) && durable.application_ids.contains(&b));
+    assert_eq!(durable.rules[0].mode, RoleApplicationScopeMode::Allowlist);
+    assert_eq!(durable.rules[0].application_ids, [a]);
+    assert_eq!(durable.rules[4].application_ids, [b]);
     request(
         &f.app,
         Method::PUT,
         &scope_path("root"),
         root,
-        Some(scope_body("allowlist", &[a])),
+        Some(scope_body("agent_flow", "allowlist", &[a])),
         StatusCode::FORBIDDEN,
     )
     .await;
@@ -154,7 +179,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
             Method::PUT,
             &path,
             root,
-            Some(scope_body("allowlist", &[])),
+            Some(scope_body("agent_flow", "allowlist", &[])),
             StatusCode::NOT_FOUND,
         )
         .await;
@@ -162,9 +187,10 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     assert_eq!(
         f.state
             .store
-            .get_role_application_scope(other, foreign_role)
+            .get_role_application_scope(other, foreign_role, "en_US")
             .await
             .unwrap()
+            .rules[0]
             .mode,
         RoleApplicationScopeMode::Unrestricted
     );
@@ -177,7 +203,7 @@ async fn settings_scope_get_and_put_require_their_own_operations_and_a_valid_ses
     f.role("scope_manager").await;
     let manager = f.member("scope-manager", "scope_manager").await;
     let path = scope_path(TARGET);
-    let body = || scope_body("allowlist", &[]);
+    let body = || scope_body("agent_flow", "allowlist", &[]);
     for (method, input) in [(Method::GET, None), (Method::PUT, Some(body()))] {
         request(
             &f.app,

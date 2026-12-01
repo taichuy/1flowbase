@@ -335,9 +335,24 @@ fn build_console_policy_catalog_for_locale(
                     && !matches!(operation.authorization, ConsoleAuthorization::Authenticated)
             })
             .map(|operation| {
-                let interface = interfaces_by_operation
-                    .get(operation.operation_id.as_str())
-                    .ok_or(ControlPlaneError::InvalidInput("console_policy_interface"))?;
+                let (summary, description, route) =
+                    if operation.operation_id == access_control::WorkflowExtensionTarget::ID {
+                        use access_control::WorkflowExtensionTarget as Target;
+                        (
+                            localized_reference(locale_catalog, Target::SUMMARY, locale)?,
+                            localized_reference(locale_catalog, Target::DESCRIPTION, locale)?,
+                            Target::route(),
+                        )
+                    } else {
+                        let interface = interfaces_by_operation
+                            .get(operation.operation_id.as_str())
+                            .ok_or(ControlPlaneError::InvalidInput("console_policy_interface"))?;
+                        (
+                            interface.summary.clone(),
+                            interface.description.clone(),
+                            interface.route.clone(),
+                        )
+                    };
                 let full_profile = operations
                     .get(&operation.operation_id)
                     .ok_or(ControlPlaneError::InvalidInput("console_policy_operation"))?;
@@ -363,10 +378,10 @@ fn build_console_policy_catalog_for_locale(
                     operation.operation_id.clone(),
                     ConsolePolicyCatalogOperation {
                         operation_id: operation.operation_id.clone(),
-                        summary: interface.summary.clone(),
-                        description: interface.description.clone(),
+                        summary,
+                        description,
                         order: operation.order,
-                        route: interface.route.clone(),
+                        route,
                         full_profile: full_profile.clone(),
                         allowed_row_scopes,
                         authorization,

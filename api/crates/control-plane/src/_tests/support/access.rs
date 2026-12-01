@@ -432,6 +432,7 @@ impl RoleRepository for MemoryRoleRepository {
         &self,
         workspace_id: Uuid,
         role_code: &str,
+        locale: &str,
     ) -> Result<crate::ports::RoleApplicationScopeView> {
         Ok(self
             .application_scopes
@@ -441,8 +442,8 @@ impl RoleRepository for MemoryRoleRepository {
             .cloned()
             .unwrap_or_else(|| crate::ports::RoleApplicationScopeView {
                 role_code: role_code.to_string(),
-                mode: domain::RoleApplicationScopeMode::Unrestricted,
-                application_ids: vec![],
+                kinds: crate::ports::RoleApplicationScopeKind::for_locale(locale),
+                rules: vec![],
                 applications: vec![],
             }))
     }
@@ -452,13 +453,13 @@ impl RoleRepository for MemoryRoleRepository {
         input: &crate::ports::ReplaceRoleApplicationScopeInput,
     ) -> Result<crate::ports::RoleApplicationScopeView> {
         // This role fixture has no seeded applications. Real application references are tested in PG.
-        if !input.application_ids.is_empty() {
+        if input.rules.iter().any(|r| !r.application_ids.is_empty()) {
             return Err(crate::errors::ControlPlaneError::InvalidInput("application_ids").into());
         }
         let view = crate::ports::RoleApplicationScopeView {
             role_code: input.role_code.clone(),
-            mode: input.mode,
-            application_ids: vec![],
+            kinds: crate::ports::RoleApplicationScopeKind::for_locale(&input.locale),
+            rules: input.rules.clone(),
             applications: vec![],
         };
         self.application_scopes

@@ -1,12 +1,15 @@
 use super::*;
 use control_plane_contracts::{
     ports::{
-        DeleteApplicationInput, ReplaceRoleApplicationScopeInput, ReplaceRoleConsolePolicyInput,
-        RoleApplicationScopeItem,
+        DeleteApplicationInput, ReplaceRoleApplicationKindScopeRule,
+        ReplaceRoleApplicationScopeInput, ReplaceRoleConsolePolicyInput, RoleApplicationScopeItem,
     },
     ControlPlaneContractError as Error,
 };
-use domain::{RoleApplicationScope, RoleApplicationScopeMode as Mode};
+use domain::{
+    ApplicationKind::WorkflowSchedule, RoleApplicationKindScope as Rule, RoleApplicationScope,
+    RoleApplicationScopeMode as Mode,
+};
 
 async fn schedule_app(
     store: &PgControlPlaneStore,
@@ -44,14 +47,18 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
         actor_user_id: user,
         workspace_id: workspace,
         role_code: "reporter".into(),
-        mode,
-        application_ids: ids,
+        locale: "en_US".into(),
+        rules: vec![ReplaceRoleApplicationKindScopeRule {
+            kind: WorkflowSchedule,
+            mode,
+            application_ids: ids,
+        }],
     };
 
     // An unknown role is not an unrestricted role. The same role code in a
     // different workspace is an independent policy owner.
     let missing = store
-        .get_role_application_scope(other, "reporter")
+        .get_role_application_scope(other, "reporter", "en_US")
         .await
         .unwrap_err();
     assert_eq!(
@@ -89,11 +96,15 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
     }
     insert_workspace_role(&store, other, "reporter").await;
     let initial = store
-        .get_role_application_scope(workspace, "reporter")
+        .get_role_application_scope(workspace, "reporter", "en_US")
         .await
         .unwrap();
-    assert_eq!(initial.mode, Mode::Unrestricted);
-    assert!(initial.application_ids.is_empty() && initial.applications.is_empty());
+    assert_eq!(initial.rules[2].mode, Mode::Unrestricted);
+    assert!(
+        initial.rules[2].application_ids.is_empty()
+            && initial.applications.len() == 1
+            && initial.applications[0].id == app
+    );
 
     let policy = store
         .replace_role_console_policy(&ReplaceRoleConsolePolicyInput {
@@ -112,7 +123,7 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
             .load_role_application_access_policies_for_user(&actor)
             .await
             .unwrap(),
-        vec![(policy.clone(), RoleApplicationScope::Unrestricted)]
+        vec![(policy.clone(), RoleApplicationScope::default())]
     );
     assert_eq!(policy.role_id(), role);
 
@@ -127,10 +138,10 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
     );
     let left = left.unwrap();
     let right = right.unwrap();
-    assert_eq!(left.application_ids, vec![app]);
-    assert_eq!(right.application_ids, vec![alt]);
+    assert_eq!(left.rules[2].application_ids, vec![app]);
+    assert_eq!(right.rules[2].application_ids, vec![alt]);
     let final_view = store
-        .get_role_application_scope(workspace, "reporter")
+        .get_role_application_scope(workspace, "reporter", "en_US")
         .await
         .unwrap();
     assert!(final_view == left || final_view == right);
@@ -140,16 +151,25 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
         .await
         .unwrap();
     assert_eq!(selected.role_code, "reporter");
-    assert_eq!(selected.mode, Mode::Allowlist);
-    assert_eq!(selected.application_ids, vec![app]);
+    assert_eq!(selected.rules[2].mode, Mode::Allowlist);
+    assert_eq!(selected.rules[2].application_ids, vec![app]);
     assert_eq!(
-        selected.applications,
+        selected
+            .applications
+            .iter()
+            .filter(|a| a.id == app)
+            .cloned()
+            .collect::<Vec<_>>(),
         vec![RoleApplicationScopeItem {
             id: app,
+            kind: WorkflowSchedule,
+            api_enabled: false,
+            extension_method: None,
+            extension_slug: None,
             name: "Report".into(),
             description: "scheduled report".into(),
             application_type: domain::ApplicationType::Workflow,
-            workflow_trigger_type: Some(domain::WorkflowTriggerType::Schedule),
+            workflow_trigger_type: Some(domain::WorkflowTriggerType::Schedule)
         }]
     );
     for mode in [Mode::Allowlist, Mode::Unrestricted] {
@@ -164,20 +184,19 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
             );
             assert_eq!(
                 store
-                    .get_role_application_scope(workspace, "reporter")
+                    .get_role_application_scope(workspace, "reporter", "en_US")
                     .await
                     .unwrap(),
                 selected
             );
         }
     }
-    assert_eq!(
-        store
-            .get_role_application_scope(other, "reporter")
-            .await
-            .unwrap(),
-        initial
-    );
+    let other_view = store
+        .get_role_application_scope(other, "reporter", "en_US")
+        .await
+        .unwrap();
+    assert_eq!(other_view.rules, initial.rules);
+    assert_eq!(other_view.applications[0].id, other_app);
     assert_eq!(
         store
             .load_role_application_access_policies_for_user(&actor)
@@ -185,7 +204,7 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
             .unwrap(),
         vec![(
             policy.clone(),
-            RoleApplicationScope::Allowlist([app].into())
+            RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist([app].into()))].into())
         )]
     );
 
@@ -193,7 +212,8 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
         .replace_role_application_scope(&input(Mode::Unrestricted, vec![app, app]))
         .await
         .unwrap();
-    assert_eq!(reset, initial);
+    assert_eq!(reset.rules, initial.rules);
+    assert_eq!(reset.applications.len(), 2);
     store
         .replace_role_application_scope(&input(Mode::Allowlist, vec![app]))
         .await
@@ -207,17 +227,24 @@ async fn role_application_scope_validates_before_replace_and_never_widens_on_del
         .await
         .unwrap();
     let after_delete = store
-        .get_role_application_scope(workspace, "reporter")
+        .get_role_application_scope(workspace, "reporter", "en_US")
         .await
         .unwrap();
-    assert_eq!(after_delete.mode, Mode::Allowlist);
-    assert!(after_delete.application_ids.is_empty() && after_delete.applications.is_empty());
+    assert_eq!(after_delete.rules[2].mode, Mode::Allowlist);
+    assert!(
+        after_delete.rules[2].application_ids.is_empty()
+            && after_delete.applications.len() == 1
+            && after_delete.applications[0].id == alt
+    );
     assert_eq!(
         store
             .load_role_application_access_policies_for_user(&actor)
             .await
             .unwrap(),
-        vec![(policy, RoleApplicationScope::Allowlist(Default::default()))]
+        vec![(
+            policy,
+            RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist(Default::default()))].into())
+        )]
     );
 
     sqlx::query("delete from user_role_bindings where user_id=$1 and role_id=$2")
@@ -251,8 +278,12 @@ async fn paired_role_reader_never_combines_a_revoked_role_with_a_later_scope() {
             actor_user_id: user,
             workspace_id: scope,
             role_code: "selected".into(),
-            mode: Mode::Allowlist,
-            application_ids: vec![],
+            locale: "en_US".into(),
+            rules: vec![ReplaceRoleApplicationKindScopeRule {
+                kind: WorkflowSchedule,
+                mode: Mode::Allowlist,
+                application_ids: vec![],
+            }],
         })
         .await
         .unwrap();
@@ -265,7 +296,7 @@ async fn paired_role_reader_never_combines_a_revoked_role_with_a_later_scope() {
     assert_eq!(before[0].0.role_id(), role);
     assert_eq!(
         before[0].1,
-        RoleApplicationScope::Allowlist(Default::default())
+        RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist(Default::default()))].into())
     );
 
     // Block the console-grants read after role selection. Release it together
@@ -334,10 +365,13 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
     run_migrations(&pool).await.unwrap();
     let store = PgControlPlaneStore::new(pool);
     for (table, expected) in [
-        ("role_application_scopes", "PRIMARY KEY (role_id)"),
+        (
+            "role_application_scopes",
+            "PRIMARY KEY (role_id, application_kind)",
+        ),
         (
             "role_application_scope_items",
-            "PRIMARY KEY (role_id, application_id)",
+            "PRIMARY KEY (role_id, application_kind, application_id)",
         ),
     ] {
         let pk: String = sqlx::query_scalar(
@@ -355,8 +389,8 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
     let other = schedule_app(&store, foreign, user, "Foreign").await;
     for mode in ["unrestricted", "allowlist"] {
         let audit: (Option<Uuid>, Option<Uuid>) = sqlx::query_as(
-            "insert into role_application_scopes(role_id,mode) values ($1,$2) \
-             on conflict(role_id) do update set mode=excluded.mode returning created_by,updated_by",
+            "insert into role_application_scopes(role_id,application_kind,mode) values ($1,'workflow_schedule',$2) \
+             on conflict(role_id,application_kind) do update set mode=excluded.mode returning created_by,updated_by",
         )
         .bind(role)
         .bind(mode)
@@ -367,8 +401,8 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
     }
     for (id, inserted) in [(valid, 1), (valid, 0), (other, 1)] {
         let result = sqlx::query(
-            "insert into role_application_scope_items(role_id,application_id) values ($1,$2) \
-             on conflict(role_id,application_id) do nothing",
+            "insert into role_application_scope_items(role_id,application_kind,application_id) values ($1,'workflow_schedule',$2) \
+             on conflict(role_id,application_kind,application_id) do nothing",
         )
         .bind(role)
         .bind(id)
@@ -380,15 +414,15 @@ async fn role_application_scope_schema_supports_natural_key_upserts_without_audi
     // Even a direct SQL client that bypasses replace validation cannot project
     // the other workspace's application into either read path.
     let view = store
-        .get_role_application_scope(scope, "reader")
+        .get_role_application_scope(scope, "reader", "en_US")
         .await
         .unwrap();
-    assert_eq!(view.application_ids, vec![valid]);
+    assert_eq!(view.rules[2].application_ids, vec![valid]);
     assert_eq!(
         crate::role_repository::role_application_scope_by_id(store.pool(), scope, role)
             .await
             .unwrap(),
-        RoleApplicationScope::Allowlist([valid].into())
+        RoleApplicationScope([(WorkflowSchedule, Rule::Allowlist([valid].into()))].into())
     );
     sqlx::query("delete from roles where id=$1")
         .bind(role)

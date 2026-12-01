@@ -112,7 +112,7 @@ impl ApplicationRepository for InMemoryOrchestrationRuntimeRepository {
             .console_policies
             .iter()
             .cloned()
-            .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+            .map(|p| (p, domain::RoleApplicationScope::default()))
             .collect())
     }
 

@@ -99,8 +99,12 @@ impl Fixture {
                 actor_user_id: self.root,
                 workspace_id: self.workspace,
                 role_code: code.into(),
-                mode: RoleApplicationScopeMode::Allowlist,
-                application_ids: allowlist.to_vec(),
+                locale: "en_US".into(),
+                rules: vec![control_plane::ports::ReplaceRoleApplicationKindScopeRule {
+                    kind: domain::ApplicationKind::AgentFlow,
+                    mode: RoleApplicationScopeMode::Allowlist,
+                    application_ids: allowlist.to_vec(),
+                }],
             })
             .await?;
         Ok(())
@@ -115,11 +119,12 @@ impl Fixture {
         let operations = operations
             .iter()
             .map(|op| {
-                assert!(op.is_row());
-                ConsoleOperationPolicy::row(
-                    ConsoleOperationId::try_from(op.operation_id()).unwrap(),
-                    row,
-                )
+                let id = ConsoleOperationId::try_from(op.operation_id()).unwrap();
+                if op.is_row() {
+                    ConsoleOperationPolicy::row(id, row)
+                } else {
+                    ConsoleOperationPolicy::simple(id, row != ConsoleOperationRowScope::Disabled)
+                }
             })
             .collect();
         self.store

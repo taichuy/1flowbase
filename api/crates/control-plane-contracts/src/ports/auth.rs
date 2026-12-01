@@ -454,18 +454,61 @@ pub struct RoleDataPolicyView {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeView {
     pub role_code: String,
+    pub kinds: Vec<RoleApplicationScopeKind>,
+    pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
+    pub applications: Vec<RoleApplicationScopeItem>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeKind {
+    pub kind: domain::ApplicationKind,
+    pub application_type: domain::ApplicationType,
+    pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
+    pub label: String,
+}
+
+impl RoleApplicationScopeKind {
+    pub fn for_locale(locale: &str) -> Vec<Self> {
+        use domain::ApplicationKind::*;
+        domain::ApplicationKind::ALL
+            .into_iter()
+            .map(|kind| {
+                let (en, zh) = match kind {
+                    AgentFlow => ("Agent application", "Agent 应用"),
+                    WorkflowExtension => ("Workflow extension", "扩展工作流"),
+                    WorkflowSchedule => ("Scheduled workflow", "定时工作流"),
+                    WorkflowEvent => ("Event workflow", "事件工作流"),
+                    AgentLogs => ("Agent logs", "Agent 日志"),
+                };
+                Self {
+                    kind,
+                    application_type: kind.application_type(),
+                    workflow_trigger_type: kind.workflow_trigger_type(),
+                    label: if locale == "zh_Hans" { zh } else { en }.to_owned(),
+                }
+            })
+            .collect()
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct ReplaceRoleApplicationKindScopeRule {
+    pub kind: domain::ApplicationKind,
     pub mode: domain::RoleApplicationScopeMode,
     pub application_ids: Vec<Uuid>,
-    pub applications: Vec<RoleApplicationScopeItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeItem {
     pub id: Uuid,
+    pub kind: domain::ApplicationKind,
     pub name: String,
     pub description: String,
     pub application_type: domain::ApplicationType,
     pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
+    pub api_enabled: bool,
+    pub extension_method: Option<String>,
+    pub extension_slug: Option<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -473,8 +516,8 @@ pub struct ReplaceRoleApplicationScopeInput {
     pub actor_user_id: Uuid,
     pub workspace_id: Uuid,
     pub role_code: String,
-    pub mode: domain::RoleApplicationScopeMode,
-    pub application_ids: Vec<Uuid>,
+    pub locale: String,
+    pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
 }
 
 #[derive(Debug, Clone)]
@@ -713,6 +756,7 @@ pub trait RoleRepository: Send + Sync {
         &self,
         workspace_id: Uuid,
         role_code: &str,
+        locale: &str,
     ) -> anyhow::Result<RoleApplicationScopeView>;
     async fn replace_role_application_scope(
         &self,

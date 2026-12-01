@@ -36,9 +36,9 @@ const INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "roles.application_scope.view",
         "View role application scope",
-        "Read the role's application scope mode, selected application IDs and application details in the current workspace.",
+        "Read the role's per-kind application scope rules and all application details in the current workspace.",
         "查看角色应用范围",
-        "读取当前工作区中角色的应用范围模式、选中的应用 ID 和应用详情。",
+        "读取当前工作区中角色按类型配置的应用范围规则和所有应用详情。",
     ),
     (
         "roles.application_scope.replace",
@@ -121,6 +121,13 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "zh_Hans",
     )
     .await;
+    let target = policy_operation(&fallback_policy, "invoke_workflow_extension");
+    assert_eq!(target["summary"], "调用工作流扩展");
+    assert_eq!(
+        target["description"],
+        "在角色的工作流扩展范围内调用已发布的 HTTP 扩展。"
+    );
+    assert_eq!(target["route"]["path"], "/api/ex/{slug}");
     for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&fallback_policy, operation_id);
         assert_eq!(operation["summary"], *summary);
@@ -223,6 +230,16 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "en_US",
     )
     .await;
+    let target = policy_operation(&english_policy, "invoke_workflow_extension");
+    assert_eq!(target["summary"], "Invoke a workflow extension");
+    assert_eq!(
+        target["description"],
+        "Invoke a published workflow HTTP extension within the role's workflow extension scope."
+    );
+    assert_eq!(
+        target["full_profile"],
+        serde_json::json!({"kind":"simple","enabled":true})
+    );
     for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&english_policy, operation_id);
         assert_eq!(operation["summary"], *summary);

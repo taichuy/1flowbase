@@ -113,13 +113,10 @@ impl InterfaceContract for RoleAccessInput {
                 ("role_code", mp::text_schema()),
                 (
                     "body",
-                    mp::object_schema([
-                        ("mode", mp::text_schema()),
-                        (
-                            "application_ids",
-                            mp::object_schema([("item_count", mp::count_schema())]),
-                        ),
-                    ]),
+                    mp::object_schema([(
+                        "rules",
+                        mp::object_schema([("item_count", mp::count_schema())]),
+                    )]),
                 ),
             ]),
             mp::object_schema([
@@ -382,25 +379,21 @@ impl InterfaceContract for RoleAccessInput {
                     )]),
                 ),
             ]),
-            Self::GetRoleApplicationScope { role_code } => mp::object_value([
+            Self::GetRoleApplicationScope { role_code, .. } => mp::object_value([
                 ("variant", serde_json::json!("GetRoleApplicationScope")),
                 ("role_code", mp::text(role_code)?),
             ]),
-            Self::ReplaceRoleApplicationScope { role_code, body } => mp::object_value([
+            Self::ReplaceRoleApplicationScope {
+                role_code, body, ..
+            } => mp::object_value([
                 ("variant", serde_json::json!("ReplaceRoleApplicationScope")),
                 ("role_code", mp::text(role_code)?),
                 (
                     "body",
-                    mp::object_value([
-                        ("mode", serde_json::json!(body.mode)),
-                        (
-                            "application_ids",
-                            mp::object_value([(
-                                "item_count",
-                                serde_json::json!(body.application_ids.len()),
-                            )]),
-                        ),
-                    ]),
+                    mp::object_value([(
+                        "rules",
+                        mp::object_value([("item_count", serde_json::json!(body.rules.len()))]),
+                    )]),
                 ),
             ]),
             Self::GetRoleFrontstageRoutes {

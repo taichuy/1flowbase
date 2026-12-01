@@ -243,11 +243,17 @@ async fn list_applications_scopes_rows_by_workspace_and_owner() {
         &store,
         workspace_id,
         actor_user_id,
-        domain::ApplicationVisibilityPlan::Scoped {
-            unrestricted_own: true,
-            any_owner_ids: Default::default(),
-            own_only_ids: Default::default(),
-        },
+        domain::ApplicationVisibilityPlan(
+            [(
+                domain::ApplicationKind::AgentFlow,
+                domain::KindVisibilityPlan::Scoped {
+                    unrestricted_own: true,
+                    any_owner_ids: Default::default(),
+                    own_only_ids: Default::default(),
+                },
+            )]
+            .into(),
+        ),
     )
     .await
     .unwrap();
@@ -255,7 +261,7 @@ async fn list_applications_scopes_rows_by_workspace_and_owner() {
         &store,
         workspace_id,
         actor_user_id,
-        domain::ApplicationVisibilityPlan::All,
+        domain::ApplicationVisibilityPlan::all(),
     )
     .await
     .unwrap();

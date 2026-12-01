@@ -11,14 +11,26 @@ async fn key_and_orchestration_services_never_combine_two_roles_grants() {
     harness.set_application_policies(vec![
         (
             application_console_policy(vec![application_row_operation("save_draft", ScopeAll)]),
-            RoleApplicationScope::Allowlist([a.id].into()),
+            RoleApplicationScope(
+                [(
+                    domain::ApplicationKind::AgentFlow,
+                    domain::RoleApplicationKindScope::Allowlist([a.id].into()),
+                )]
+                .into(),
+            ),
         ),
         (
             application_console_policy(vec![application_row_operation(
                 "create_application_api_key",
                 ScopeAll,
             )]),
-            RoleApplicationScope::Allowlist([b.id].into()),
+            RoleApplicationScope(
+                [(
+                    domain::ApplicationKind::AgentFlow,
+                    domain::RoleApplicationKindScope::Allowlist([b.id].into()),
+                )]
+                .into(),
+            ),
         ),
     ]);
     let repo = harness.repository();

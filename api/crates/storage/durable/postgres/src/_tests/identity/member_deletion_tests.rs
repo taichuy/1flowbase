@@ -80,7 +80,7 @@ async fn member_deletion_preserves_history_and_cleans_identity() {
         .list_application_management(
             workspace,
             root,
-            domain::ApplicationVisibilityPlan::All,
+            domain::ApplicationVisibilityPlan::all(),
             &ApplicationManagementQuery {
                 filter: ResourceFilterExpr::All(vec![]),
                 sort_field: ApplicationManagementSortField::UpdatedAt,

@@ -1,15 +1,15 @@
 use std::sync::Arc;
 
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::HeaderMap,
     Json,
 };
 use control_plane::{
-    ports::RoleApplicationScopeView,
+    ports::{ReplaceRoleApplicationKindScopeRule, RoleApplicationScopeView},
     role::{ROLE_APPLICATION_SCOPE_REPLACE, ROLE_APPLICATION_SCOPE_VIEW},
 };
-use domain::{ApplicationType, RoleApplicationScopeMode, WorkflowTriggerType};
+use domain::{ApplicationKind, ApplicationType, RoleApplicationScopeMode, WorkflowTriggerType};
 use serde::{Deserialize, Serialize};
 use utoipa::{
     openapi::schema::{Object, ObjectBuilder, SchemaType, Type},
@@ -27,17 +27,6 @@ use crate::{
         role_access_interface::{RoleAccessInput, RoleAccessOutput},
     },
 };
-
-// Keep the wire codec in the domain; the HTTP owner supplies the corresponding OpenAPI enum.
-fn mode_schema() -> Object {
-    ObjectBuilder::new()
-        .schema_type(Type::String)
-        .enum_values(Some([
-            RoleApplicationScopeMode::Unrestricted.as_str(),
-            RoleApplicationScopeMode::Allowlist.as_str(),
-        ]))
-        .build()
-}
 
 fn application_type_schema() -> Object {
     ObjectBuilder::new()
@@ -62,26 +51,75 @@ fn workflow_trigger_schema() -> Object {
         .build()
 }
 
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema)]
+pub enum ApplicationScopeLocale {
+    #[serde(rename = "en_US")]
+    EnUs,
+    #[serde(rename = "zh_Hans")]
+    ZhHans,
+}
+#[derive(Debug, Default, Deserialize, Serialize)]
+pub struct RoleApplicationScopeQuery {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub locale: Option<ApplicationScopeLocale>,
+}
+impl RoleApplicationScopeQuery {
+    pub fn locale(&self) -> &'static str {
+        match self.locale {
+            Some(ApplicationScopeLocale::ZhHans) => "zh_Hans",
+            _ => "en_US",
+        }
+    }
+}
+
 #[derive(Debug, Deserialize, Serialize, ToSchema)]
 #[serde(deny_unknown_fields)]
-pub struct ReplaceRoleApplicationScopeBody {
-    #[schema(required = true, schema_with = mode_schema)]
+pub struct RoleApplicationScopeRule {
+    pub kind: ApplicationKind,
     pub mode: RoleApplicationScopeMode,
     pub application_ids: Vec<Uuid>,
 }
+impl From<RoleApplicationScopeRule> for ReplaceRoleApplicationKindScopeRule {
+    fn from(rule: RoleApplicationScopeRule) -> Self {
+        Self {
+            kind: rule.kind,
+            mode: rule.mode,
+            application_ids: rule.application_ids,
+        }
+    }
+}
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ReplaceRoleApplicationScopeBody {
+    pub rules: Vec<RoleApplicationScopeRule>,
+}
 
+#[derive(Debug, Serialize, ToSchema)]
+pub struct RoleApplicationScopeKindResponse {
+    pub kind: ApplicationKind,
+    #[schema(required = true, schema_with = application_type_schema)]
+    pub application_type: &'static str,
+    #[schema(required = true, schema_with = workflow_trigger_schema)]
+    pub workflow_trigger_type: Option<&'static str>,
+    pub label: String,
+}
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeResponse {
     pub role_code: String,
-    #[schema(required = true, schema_with = mode_schema)]
-    pub mode: RoleApplicationScopeMode,
-    pub application_ids: Vec<Uuid>,
+    pub kinds: Vec<RoleApplicationScopeKindResponse>,
+    pub rules: Vec<RoleApplicationScopeRule>,
     pub applications: Vec<RoleApplicationScopeItemResponse>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeItemResponse {
     pub id: Uuid,
+    pub kind: ApplicationKind,
+    pub api_enabled: bool,
+    #[schema(required = true)]
+    pub extension_method: Option<String>,
+    #[schema(required = true)]
+    pub extension_slug: Option<String>,
     pub name: String,
     pub description: String,
     #[schema(required = true, schema_with = application_type_schema)]
@@ -95,13 +133,34 @@ impl From<RoleApplicationScopeView> for RoleApplicationScopeResponse {
     fn from(view: RoleApplicationScopeView) -> Self {
         Self {
             role_code: view.role_code,
-            mode: view.mode,
-            application_ids: view.application_ids,
+            kinds: view
+                .kinds
+                .into_iter()
+                .map(|k| RoleApplicationScopeKindResponse {
+                    kind: k.kind,
+                    application_type: k.application_type.as_str(),
+                    workflow_trigger_type: k.workflow_trigger_type.map(WorkflowTriggerType::as_str),
+                    label: k.label,
+                })
+                .collect(),
+            rules: view
+                .rules
+                .into_iter()
+                .map(|r| RoleApplicationScopeRule {
+                    kind: r.kind,
+                    mode: r.mode,
+                    application_ids: r.application_ids,
+                })
+                .collect(),
             applications: view
                 .applications
                 .into_iter()
                 .map(|item| RoleApplicationScopeItemResponse {
                     id: item.id,
+                    kind: item.kind,
+                    api_enabled: item.api_enabled,
+                    extension_method: item.extension_method,
+                    extension_slug: item.extension_slug,
                     name: item.name,
                     description: item.description,
                     application_type: item.application_type.as_str(),
@@ -129,11 +188,11 @@ fn scope_response(
     operation_id = "roles.application_scope.view",
     tag = "Settings",
     summary = "View role application scope",
-    description = "Read the role's application scope mode, selected application IDs and application details in the current workspace.",
+    description = "Read the role's per-kind application scope rules and all application details in the current workspace.",
     security(("sessionCookie" = []), ("patBearer" = [])),
-    params(("id" = String, Path, description = "Role code")),
+    params(("id" = String, Path, description = "Role code"), ("locale" = Option<ApplicationScopeLocale>, Query, description = "Kind label locale (default en_US)")),
     responses(
-        (status = 200, body = RoleApplicationScopeResponse),
+        (status = 200, body = ApiSuccess<RoleApplicationScopeResponse>),
         (status = 401, body = crate::error_response::ErrorBody),
         (status = 403, body = crate::error_response::ErrorBody),
         (status = 404, body = crate::error_response::ErrorBody)
@@ -143,12 +202,13 @@ pub async fn get_role_application_scope(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Path(role_code): Path<String>,
+    Query(query): Query<RoleApplicationScopeQuery>,
 ) -> Result<Json<ApiSuccess<RoleApplicationScopeResponse>>, ApiError> {
     let output = invoke_non_create(
         Arc::clone(&state),
         "http.console.roles.application-scope.view.v1",
         ConsoleAuthenticationCredential::Protocol { state, headers },
-        RoleAccessInput::GetRoleApplicationScope { role_code },
+        RoleAccessInput::GetRoleApplicationScope { role_code, query },
     )
     .await?;
     scope_response(output)
@@ -162,10 +222,10 @@ pub async fn get_role_application_scope(
     summary = "Replace role application scope",
     description = "Replace an editable role's application scope in the current workspace and return the saved policy and application details.",
     security(("sessionCookie" = [], "csrfHeader" = []), ("patBearer" = [])),
-    params(("id" = String, Path, description = "Role code")),
+    params(("id" = String, Path, description = "Role code"), ("locale" = Option<ApplicationScopeLocale>, Query, description = "Kind label locale (default en_US)")),
     request_body = ReplaceRoleApplicationScopeBody,
     responses(
-        (status = 200, body = RoleApplicationScopeResponse),
+        (status = 200, body = ApiSuccess<RoleApplicationScopeResponse>),
         (status = 400, body = crate::error_response::ErrorBody),
         (status = 401, body = crate::error_response::ErrorBody),
         (status = 403, body = crate::error_response::ErrorBody),
@@ -177,13 +237,18 @@ pub async fn replace_role_application_scope(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Path(role_code): Path<String>,
+    Query(query): Query<RoleApplicationScopeQuery>,
     Json(body): Json<ReplaceRoleApplicationScopeBody>,
 ) -> Result<Json<ApiSuccess<RoleApplicationScopeResponse>>, ApiError> {
     let output = invoke_non_create(
         Arc::clone(&state),
         "http.console.roles.application-scope.replace.v1",
         ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
-        RoleAccessInput::ReplaceRoleApplicationScope { role_code, body },
+        RoleAccessInput::ReplaceRoleApplicationScope {
+            role_code,
+            query,
+            body,
+        },
     )
     .await?;
     scope_response(output)

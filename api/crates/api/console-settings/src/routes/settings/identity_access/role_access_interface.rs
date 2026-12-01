@@ -69,10 +69,12 @@ pub enum RoleAccessInput {
         body: roles::ReplaceRolePermissionsBody,
     },
     GetRoleApplicationScope {
+        query: roles::application_scope::RoleApplicationScopeQuery,
         #[serde(rename = "id")]
         role_code: String,
     },
     ReplaceRoleApplicationScope {
+        query: roles::application_scope::RoleApplicationScopeQuery,
         #[serde(rename = "id")]
         role_code: String,
         body: roles::application_scope::ReplaceRoleApplicationScopeBody,
@@ -364,20 +366,24 @@ impl RoleAccessAdapter {
                     .await?;
                 Ok(RoleAccessOutput::NoContent)
             }
-            RoleAccessInput::GetRoleApplicationScope { role_code } => {
+            RoleAccessInput::GetRoleApplicationScope { role_code, query } => {
                 let view = RoleService::new(self.store.for_actor(actor.clone()))
-                    .get_role_application_scope(actor.user_id, &role_code)
+                    .get_role_application_scope(actor.user_id, &role_code, query.locale())
                     .await?;
                 Ok(RoleAccessOutput::RoleApplicationScope(view.into()))
             }
-            RoleAccessInput::ReplaceRoleApplicationScope { role_code, body } => {
+            RoleAccessInput::ReplaceRoleApplicationScope {
+                role_code,
+                query,
+                body,
+            } => {
                 let view = RoleService::new(self.store.for_actor(actor.clone()))
                     .with_navigation_cache(self.navigation_cache.clone())
                     .replace_role_application_scope(ReplaceRoleApplicationScopeCommand {
                         actor_user_id: actor.user_id,
                         role_code,
-                        mode: body.mode,
-                        application_ids: body.application_ids,
+                        locale: query.locale().into(),
+                        rules: body.rules.into_iter().map(Into::into).collect(),
                     })
                     .await?;
                 Ok(RoleAccessOutput::RoleApplicationScope(view.into()))

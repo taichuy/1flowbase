@@ -83,7 +83,7 @@ impl ManagedPrivacyMaskingService {
                     .list_applications(
                         workspace_id,
                         actor_user_id,
-                        domain::ApplicationVisibilityPlan::All,
+                        domain::ApplicationVisibilityPlan::all(),
                     )
                     .await
                     .map_err(map_storage_error)?;

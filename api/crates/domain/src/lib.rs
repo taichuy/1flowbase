@@ -41,7 +41,7 @@ pub mod ui_management;
 
 pub use ai_native_operation::{AiNativeCompactProfile, AiNativeGenerateProfile, AiNativeOperation};
 pub use application::{
-    ApplicationApiSection, ApplicationEnvironmentVariable, ApplicationLogsSection,
+    ApplicationApiSection, ApplicationEnvironmentVariable, ApplicationKind, ApplicationLogsSection,
     ApplicationMonitoringSection, ApplicationOrchestrationSection, ApplicationPublicationStatus,
     ApplicationRecord, ApplicationSections, ApplicationTag, ApplicationTagCatalogEntry,
     ApplicationType, WorkflowTriggerType,
@@ -67,8 +67,9 @@ pub use console_policy::{
     evaluate_application_row_access_plan, evaluate_application_simple_access_plan,
     ApplicationVisibilityPlan, ConsoleOperationId, ConsoleOperationPolicy,
     ConsoleOperationRowScope, ConsolePolicyGroup, ConsolePolicyGroupId, ConsolePolicyGroupKind,
-    ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy, RoleApplicationScope,
-    RoleApplicationScopeMode, RoleConsoleGroupPolicy, RoleConsolePolicy,
+    ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy, KindVisibilityPlan,
+    RoleApplicationKindScope, RoleApplicationScope, RoleApplicationScopeMode,
+    RoleConsoleGroupPolicy, RoleConsolePolicy,
 };
 pub use data_source::{
     data_source_secret_ref, DataSourceCatalogCacheRecord, DataSourceCatalogRefreshStatus,

@@ -436,7 +436,7 @@ impl ApplicationService<InMemoryApplicationRepository> {
             permissions,
             policies
                 .into_iter()
-                .map(|p| (p, domain::RoleApplicationScope::Unrestricted))
+                .map(|p| (p, domain::RoleApplicationScope::default()))
                 .collect(),
         )
     }

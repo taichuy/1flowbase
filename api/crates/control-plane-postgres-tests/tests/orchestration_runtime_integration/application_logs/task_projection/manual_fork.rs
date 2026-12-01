@@ -127,7 +127,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         .query_application_log_conversations(
             seeded.workspace_id,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[seeded.application_id]),
             &all,
         )
@@ -163,7 +163,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
             .query_application_log_conversations(
                 seeded.workspace_id,
                 seeded.actor_user_id,
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[seeded.application_id]),
                 &query(filter),
             )
@@ -177,7 +177,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
             .query_application_log_conversations(
                 seeded.workspace_id,
                 seeded.actor_user_id,
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[seeded.application_id]),
                 &query(field("id", domain::ResourceFilterOperator::Eq, json!(id))),
             )
@@ -239,7 +239,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         .query_application_log_conversations(
             Uuid::now_v7(),
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[seeded.application_id]),
             &all
         )
@@ -251,7 +251,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
         .query_application_log_conversations(
             seeded.workspace_id,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[Uuid::now_v7()]),
             &all
         )
@@ -389,7 +389,7 @@ async fn manual_fork_parent_resolution_keeps_caller_application_and_scope_bounda
             .query_application_log_conversations(
                 scope,
                 seeded.actor_user_id,
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[application]),
                 &all
             )

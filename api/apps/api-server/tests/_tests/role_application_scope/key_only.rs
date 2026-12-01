@@ -66,17 +66,17 @@ async fn key_only_role_can_manage_keys_only_on_a_and_cannot_read_or_edit_its_flo
         Method::PUT,
         &scope_path(TARGET),
         Some(&f.root),
-        Some(scope_body("allowlist", &[a])),
+        Some(scope_body("agent_flow", "allowlist", &[a])),
         StatusCode::OK,
     )
     .await;
     assert_eq!(scope["data"]["role_code"], TARGET);
-    assert_eq!(scope["data"]["mode"], "allowlist");
-    assert_eq!(scope["data"]["application_ids"], json!([a]));
+    assert_eq!(scope["data"]["rules"][0]["mode"], "allowlist");
+    assert_eq!(scope["data"]["rules"][0]["application_ids"], json!([a]));
     let scope_apps = scope["data"]["applications"].as_array().unwrap();
     assert_eq!(scope_apps.len(), 2);
     assert!(scope_apps.contains(&json!({
-        "id":a, "name":"Key A", "description":"Key A description",
+        "id":a, "name":"Key A", "description":"Key A description", "kind":"agent_flow","api_enabled":false,"extension_method":null,"extension_slug":null,
         "application_type":"agent_flow", "workflow_trigger_type":null
     })));
 

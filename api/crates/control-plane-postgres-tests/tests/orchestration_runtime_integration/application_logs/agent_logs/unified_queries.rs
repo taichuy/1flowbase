@@ -100,7 +100,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &ApplicationLogRecordsQuery {
                 limit: 20,
@@ -159,7 +159,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             mixed_scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[seeded.application_id, imported_app.id]),
             &ApplicationLogRecordsQuery {
                 limit: 20,
@@ -221,7 +221,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &query,
         )
@@ -234,7 +234,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &query,
         )
@@ -247,7 +247,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &query
         )
@@ -258,7 +258,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[]),
             &query
         )
@@ -268,7 +268,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             Uuid::now_v7(),
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &query
         )
@@ -279,7 +279,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             scope,
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[]),
             &bad
         )
@@ -289,7 +289,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
         .query_application_log_records(
             Uuid::now_v7(),
             seeded.actor_user_id,
-            &ApplicationVisibilityPlan::All,
+            &ApplicationVisibilityPlan::all(),
             Some(&[app]),
             &records(F::All(vec![]))
         )
@@ -304,7 +304,7 @@ async fn agent_logs_unified_query_mixed_sources_typed_filters_and_null_last_curs
             .query_application_log_records(
                 scope,
                 seeded.actor_user_id,
-                &ApplicationVisibilityPlan::All,
+                &ApplicationVisibilityPlan::all(),
                 Some(&[app]),
                 &query,
             )

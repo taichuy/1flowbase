@@ -1,7 +1,7 @@
 //! Concrete configurable endpoints in `system.applications`. The api-server inventory test
 //! checks both the identity and the grant kind against the frozen route assembly.
 macro_rules! operations {
-    (view { $($view:ident => $view_id:literal),* $(,)? } write { $($write:ident => $write_id:literal),* $(,)? } simple { $($simple:ident => $simple_id:literal),* $(,)? }) => {
+    (view { $($view:ident => $view_id:literal),* $(,)? } write { $($write:ident => $write_id:literal),* $(,)? } simple { $($simple:ident => $simple_id:expr),* $(,)? }) => {
         #[derive(Debug, Clone, Copy, PartialEq, Eq)]
         pub enum ApplicationOperation { $($view,)* $($write,)* $($simple,)* }
         impl ApplicationOperation {
@@ -114,6 +114,7 @@ operations! {
         ExportApplicationRunsZip => "export_application_runs_zip",
         GetApplicationCatalog => "get_application_catalog",
         GetRunArchiveImportJob => "get_run_archive_import_job",
+        InvokeWorkflowExtension => access_control::WorkflowExtensionTarget::ID,
         PublishApplicationApi => "publish_application_api",
         ResumeFlowRun => "resume_flow_run",
         SettingsFeatureAccessSystemApplications => "settings_feature.access.system.applications",

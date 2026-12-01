@@ -1,5 +1,4 @@
 use anyhow::Result;
-use domain::RoleApplicationScopeMode;
 use uuid::Uuid;
 
 use super::RoleService;
@@ -7,8 +6,8 @@ use crate::{
     audit::audit_log,
     errors::ControlPlaneError,
     ports::{
-        ReplaceRoleApplicationScopeInput, RoleApplicationScopeView, RoleConsolePolicyReader,
-        RoleRepository,
+        ReplaceRoleApplicationKindScopeRule, ReplaceRoleApplicationScopeInput,
+        RoleApplicationScopeView, RoleConsolePolicyReader, RoleRepository,
     },
 };
 
@@ -18,8 +17,8 @@ pub const ROLE_APPLICATION_SCOPE_REPLACE: &str = "roles.application_scope.replac
 pub struct ReplaceRoleApplicationScopeCommand {
     pub actor_user_id: Uuid,
     pub role_code: String,
-    pub mode: RoleApplicationScopeMode,
-    pub application_ids: Vec<Uuid>,
+    pub locale: String,
+    pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
 }
 
 impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
@@ -27,6 +26,7 @@ impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
         &self,
         actor_user_id: Uuid,
         role_code: &str,
+        locale: &str,
     ) -> Result<RoleApplicationScopeView> {
         let actor = self
             .repository
@@ -35,7 +35,7 @@ impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
         self.ensure_console_operation(&actor, ROLE_APPLICATION_SCOPE_VIEW)
             .await?;
         self.repository
-            .get_role_application_scope(actor.current_workspace_id, role_code)
+            .get_role_application_scope(actor.current_workspace_id, role_code, locale)
             .await
     }
 
@@ -71,8 +71,8 @@ impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
                 actor_user_id: command.actor_user_id,
                 workspace_id: actor.current_workspace_id,
                 role_code: command.role_code,
-                mode: command.mode,
-                application_ids: command.application_ids,
+                locale: command.locale,
+                rules: command.rules,
             })
             .await?;
         self.invalidate_console_routes(actor.current_workspace_id)
@@ -86,8 +86,7 @@ impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
                 "role.application_scope_replaced",
                 serde_json::json!({
                     "code": view.role_code,
-                    "mode": view.mode,
-                    "application_ids": view.application_ids,
+                    "rules": view.rules,
                 }),
             ))
             .await?;

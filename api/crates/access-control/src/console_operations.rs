@@ -1,3 +1,6 @@
+mod workflow_extension_target;
+pub use workflow_extension_target::WorkflowExtensionTarget;
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     error::Error,
@@ -955,6 +958,10 @@ fn compile_console_locale_catalog(
 
     let mut referenced_other_groups = BTreeSet::new();
     for operation in &inventory.operations {
+        if operation.operation_id == WorkflowExtensionTarget::ID {
+            required_references
+                .extend(WorkflowExtensionTarget::TEXTS.map(|(reference, _)| reference.to_owned()));
+        }
         if matches!(
             operation.policy_group,
             ConsolePolicyGroup::Other(_) | ConsolePolicyGroup::Plugin(_)

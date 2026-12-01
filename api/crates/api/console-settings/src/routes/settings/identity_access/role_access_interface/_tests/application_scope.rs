@@ -1,6 +1,6 @@
 use super::*;
 use control_plane::ports::{RoleApplicationScopeItem, RoleApplicationScopeView};
-use domain::{ApplicationType, RoleApplicationScopeMode, WorkflowTriggerType};
+use domain::{ApplicationKind, ApplicationType, RoleApplicationScopeMode, WorkflowTriggerType};
 use roles::application_scope::{
     ReplaceRoleApplicationScopeBody, RoleApplicationScopeItemResponse, RoleApplicationScopeResponse,
 };
@@ -19,18 +19,21 @@ fn operation(method: &str, operation_id: &str) -> ApiOperationContext {
 fn application_scope_inputs_preserve_the_wire_contract_and_only_writes_refresh_subscriptions() {
     let read = RoleAccessInput::GetRoleApplicationScope {
         role_code: "viewer".into(),
+        query: Default::default(),
     };
     assert!(!affects_event_subscriptions(&read));
     assert_eq!(
         read.project_document_input(&operation("GET", "roles.application_scope.view"))
             .unwrap(),
-        json!({"path":{"id":"viewer"}})
+        json!({"path":{"id":"viewer"}, "query":{}})
     );
 
     let ids = (1..=40).map(Uuid::from_u128).collect::<Vec<_>>();
-    let body = json!({"mode":"allowlist", "application_ids":ids});
+    let body =
+        json!({"rules":[{"kind":"agent_flow","mode":"own_plus_allowlist", "application_ids":ids}]});
     let write = RoleAccessInput::ReplaceRoleApplicationScope {
         role_code: "viewer".into(),
+        query: serde_json::from_value(json!({"locale":"zh_Hans"})).unwrap(),
         body: serde_json::from_value(body.clone()).unwrap(),
     };
     assert!(affects_event_subscriptions(&write));
@@ -38,16 +41,16 @@ fn application_scope_inputs_preserve_the_wire_contract_and_only_writes_refresh_s
         write
             .project_document_input(&operation("PUT", "roles.application_scope.replace"))
             .unwrap(),
-        json!({"path":{"id":"viewer"},"body":body})
+        json!({"path":{"id":"viewer"},"query":{"locale":"zh_Hans"},"body":body})
     );
     assert_eq!(
-        write.project_for_managed_hook().unwrap()["body"]["application_ids"],
-        json!({"item_count":40})
+        write.project_for_managed_hook().unwrap()["body"]["rules"],
+        json!({"item_count":1})
     );
     for malformed in [
-        json!({"mode":"Allowlist","application_ids":[]}),
+        json!({"rules":[{"kind":"workflow","mode":"allowlist","application_ids":[]}]}),
         json!({"mode":"allowlist"}),
-        json!({"mode":"allowlist","application_ids":["not-a-uuid"]}),
+        json!({"rules":[{"kind":"agent_flow","mode":"allowlist","application_ids":["not-a-uuid"]}]}),
         json!({"mode":"allowlist","application_ids":[],"workspace_id":Uuid::nil()}),
     ] {
         assert!(serde_json::from_value::<ReplaceRoleApplicationScopeBody>(malformed).is_err());
@@ -59,11 +62,19 @@ fn application_scope_output_preserves_ids_and_application_details_without_enum_o
     let (flow, workflow) = (Uuid::from_u128(9), Uuid::from_u128(3));
     let view = RoleApplicationScopeView {
         role_code: "viewer".into(),
-        mode: RoleApplicationScopeMode::Allowlist,
-        application_ids: vec![flow, workflow],
+        kinds: control_plane::ports::RoleApplicationScopeKind::for_locale("zh_Hans"),
+        rules: vec![control_plane::ports::ReplaceRoleApplicationKindScopeRule {
+            kind: ApplicationKind::AgentFlow,
+            mode: RoleApplicationScopeMode::OwnPlusAllowlist,
+            application_ids: vec![flow],
+        }],
         applications: vec![
             RoleApplicationScopeItem {
                 id: flow,
+                kind: ApplicationKind::AgentFlow,
+                api_enabled: false,
+                extension_method: None,
+                extension_slug: None,
                 name: "Agent".into(),
                 description: "Agent flow".into(),
                 application_type: ApplicationType::AgentFlow,
@@ -71,6 +82,10 @@ fn application_scope_output_preserves_ids_and_application_details_without_enum_o
             },
             RoleApplicationScopeItem {
                 id: workflow,
+                kind: ApplicationKind::WorkflowEvent,
+                api_enabled: true,
+                extension_method: None,
+                extension_slug: None,
                 name: "Events".into(),
                 description: "Event workflow".into(),
                 application_type: ApplicationType::Workflow,
@@ -78,20 +93,29 @@ fn application_scope_output_preserves_ids_and_application_details_without_enum_o
             },
         ],
     };
-    let expected = json!({"role_code":"viewer","mode":"allowlist","application_ids":[flow,workflow],"applications":[
-        {"id":flow,"name":"Agent","description":"Agent flow","application_type":"agent_flow","workflow_trigger_type":null},
-        {"id":workflow,"name":"Events","description":"Event workflow","application_type":"workflow","workflow_trigger_type":"event"}
-    ]});
     let output = RoleAccessOutput::RoleApplicationScope(view.into());
     for (method, id) in [
         ("GET", "roles.application_scope.view"),
         ("PUT", "roles.application_scope.replace"),
     ] {
+        let result = output
+            .project_document_output(&operation(method, id))
+            .unwrap();
+        assert_eq!(result["role_code"], "viewer");
         assert_eq!(
-            output
-                .project_document_output(&operation(method, id))
-                .unwrap(),
-            expected
+            result["kinds"][0],
+            json!({"kind":"agent_flow","label":"Agent 应用","application_type":"agent_flow","workflow_trigger_type":null})
+        );
+        assert_eq!(
+            result["rules"],
+            json!([{"kind":"agent_flow","mode":"own_plus_allowlist","application_ids":[flow]}])
+        );
+        assert_eq!(
+            result["applications"],
+            json!([
+                {"id":flow,"kind":"agent_flow","name":"Agent","description":"Agent flow","application_type":"agent_flow","workflow_trigger_type":null,"api_enabled":false,"extension_method":null,"extension_slug":null},
+                {"id":workflow,"kind":"workflow_event","name":"Events","description":"Event workflow","application_type":"workflow","workflow_trigger_type":"event","api_enabled":true,"extension_method":null,"extension_slug":null}
+            ])
         );
     }
     let hook = output.project_for_managed_hook().unwrap();
@@ -112,9 +136,12 @@ fn application_scope_openapi_matches_the_role_catalog_and_wire_schemas() {
     ] {
         let op = &document["paths"][path][method];
         assert_eq!(op["operationId"], id);
-        let [role] = op["parameters"].as_array().unwrap().as_slice() else {
-            panic!("{id} must take exactly one path parameter");
+        let [role, locale] = op["parameters"].as_array().unwrap().as_slice() else {
+            panic!("{id} must take a role path parameter and optional locale query");
         };
+        assert_eq!(locale["in"], "query");
+        assert_eq!(locale["name"], "locale");
+        assert_ne!(locale["required"], true);
         assert_eq!(role["in"], "path");
         assert_eq!(role["name"], "id");
         assert_eq!(role["description"], "Role code");
@@ -127,20 +154,28 @@ fn application_scope_openapi_matches_the_role_catalog_and_wire_schemas() {
         for key in [summary, description] {
             domain::CatalogMessageIdentity::new(key).unwrap();
         }
+        let reference = op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"]
+            .as_str()
+            .unwrap();
+        let envelope = document
+            .pointer(reference.strip_prefix('#').unwrap())
+            .unwrap();
         assert_eq!(
-            op["responses"]["200"]["content"]["application/json"]["schema"]["$ref"],
-            "#/components/schemas/RoleApplicationScopeResponse"
+            envelope["properties"]["data"],
+            document["components"]["schemas"]["RoleApplicationScopeResponse"],
+            "{reference}: {envelope}"
         );
+        assert!(envelope["required"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("meta")));
     }
     let schema = |s| serde_json::to_value(s).unwrap();
     for (s, fields) in [
-        (
-            ReplaceRoleApplicationScopeBody::schema(),
-            &["mode", "application_ids"][..],
-        ),
+        (ReplaceRoleApplicationScopeBody::schema(), &["rules"][..]),
         (
             RoleApplicationScopeResponse::schema(),
-            &["role_code", "mode", "application_ids", "applications"][..],
+            &["role_code", "kinds", "rules", "applications"][..],
         ),
     ] {
         let wire = schema(s);
@@ -151,11 +186,21 @@ fn application_scope_openapi_matches_the_role_catalog_and_wire_schemas() {
         for &field in fields {
             assert!(properties.contains_key(field) && required.contains(&json!(field)));
         }
-        assert_eq!(
-            wire["properties"]["mode"]["enum"],
-            json!(["unrestricted", "allowlist"])
-        );
     }
+    assert_eq!(
+        schema(RoleApplicationScopeMode::schema())["enum"],
+        json!(["unrestricted", "own_plus_allowlist", "allowlist"])
+    );
+    assert_eq!(
+        schema(ApplicationKind::schema())["enum"],
+        json!([
+            "agent_flow",
+            "workflow_extension",
+            "workflow_schedule",
+            "workflow_event",
+            "agent_logs"
+        ])
+    );
     let item = schema(RoleApplicationScopeItemResponse::schema());
     assert_eq!(
         item["properties"]["application_type"]["enum"],

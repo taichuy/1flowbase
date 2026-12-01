@@ -125,8 +125,8 @@ pub(super) fn scope_path(role: &str) -> String {
     format!("/api/console/settings/roles/{role}/application-scope")
 }
 
-pub(super) fn scope_body(mode: &str, ids: &[Uuid]) -> Value {
-    json!({"mode":mode, "application_ids":ids})
+pub(super) fn scope_body(kind: &str, mode: &str, ids: &[Uuid]) -> Value {
+    json!({"rules":[{"kind":kind,"mode":mode, "application_ids":ids}]})
 }
 
 /// Exercise the composed router, including session, CSRF, binding and policy middleware.

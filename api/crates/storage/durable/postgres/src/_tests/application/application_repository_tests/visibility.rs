@@ -49,25 +49,37 @@ async fn list_management_pages_and_tag_counts_use_the_same_application_visibilit
     }
 
     for (plan, expected) in [
-        (ApplicationVisibilityPlan::None, vec![]),
+        (ApplicationVisibilityPlan::default(), vec![]),
         (
-            ApplicationVisibilityPlan::All,
+            ApplicationVisibilityPlan::all(),
             vec![other_owner, own, own_extra, any_owner],
         ),
         (
-            ApplicationVisibilityPlan::Scoped {
-                unrestricted_own: false,
-                any_owner_ids: [any_owner, foreign].into(),
-                own_only_ids: [own, other_owner].into(),
-            },
+            ApplicationVisibilityPlan(
+                [(
+                    domain::ApplicationKind::AgentFlow,
+                    domain::KindVisibilityPlan::Scoped {
+                        unrestricted_own: false,
+                        any_owner_ids: [any_owner, foreign].into(),
+                        own_only_ids: [own, other_owner].into(),
+                    },
+                )]
+                .into(),
+            ),
             vec![own, any_owner],
         ),
         (
-            ApplicationVisibilityPlan::Scoped {
-                unrestricted_own: true,
-                any_owner_ids: [any_owner].into(),
-                own_only_ids: Default::default(),
-            },
+            ApplicationVisibilityPlan(
+                [(
+                    domain::ApplicationKind::AgentFlow,
+                    domain::KindVisibilityPlan::Scoped {
+                        unrestricted_own: true,
+                        any_owner_ids: [any_owner].into(),
+                        own_only_ids: Default::default(),
+                    },
+                )]
+                .into(),
+            ),
             vec![own, own_extra, any_owner],
         ),
     ] {

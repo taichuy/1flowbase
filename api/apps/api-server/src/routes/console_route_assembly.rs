@@ -381,6 +381,10 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         })
         .collect::<Vec<_>>();
     let mut registrations = expand_core_interface_registrations(registrations)?;
+    registrations.push(access_control::WorkflowExtensionTarget::registration(
+        core_owner.clone(),
+        CORE_CONSOLE_OPERATION_SPECS.len() as i32,
+    ));
     let applications_resource = ResourceAccessRegistration {
         resource_code: APPLICATIONS_RESOURCE_CODE.to_string(),
         owner: core_owner.clone(),

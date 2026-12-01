@@ -186,6 +186,7 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
             "applications.logs.delete.jobs.get",
             "applications.logs.delete.jobs.latest",
             "applications.logs.delete.jobs.stop",
+            access_control::WorkflowExtensionTarget::ID,
             "applications.logs.export",
             "applications.logs.import",
             "applications.logs.otlp.export",
@@ -664,6 +665,8 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     "applications.logs.delete.jobs.get",
     "applications.logs.delete.jobs.latest",
     "applications.logs.delete.jobs.stop",
+    // Direct invocation is not inherited from a historical application read/run permission.
+    access_control::WorkflowExtensionTarget::ID,
     // Source exchange is independently granted, never inferred from historic CRUD/archive grants.
     "applications.logs.otlp.export",
     "applications.logs.otlp.import",

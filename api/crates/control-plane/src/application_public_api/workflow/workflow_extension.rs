@@ -230,27 +230,14 @@ where
             .await
             .map_err(WorkflowExtensionRunError::Internal)?
             .ok_or(WorkflowExtensionRunError::ExtensionNotFound)?;
-        let role_can_invoke = operation
-            .publication
-            .mapping_snapshot
-            .extension
-            .as_ref()
-            .is_some_and(|extension| {
-                extension
-                    .invoke_role_codes
-                    .contains(&actor.effective_display_role)
-            });
-        // An explicit role on the published extension grants invocation independently of console access.
-        if !role_can_invoke {
-            authorize_application_operation(
-                &self.repository,
-                actor,
-                &application,
-                ApplicationOperation::GetApplication,
-            )
-            .await
-            .map_err(map_authorization_error)?;
-        }
+        authorize_application_operation(
+            &self.repository,
+            actor,
+            &application,
+            ApplicationOperation::InvokeWorkflowExtension,
+        )
+        .await
+        .map_err(map_authorization_error)?;
         if application.workflow_trigger_type != Some(domain::WorkflowTriggerType::Extension) {
             return Err(WorkflowExtensionRunError::TriggerTypeMismatch);
         }
@@ -349,8 +336,6 @@ where
 fn map_authorization_error(error: anyhow::Error) -> WorkflowExtensionRunError {
     use crate::errors::ControlPlaneError;
     match error.downcast_ref::<ControlPlaneError>() {
-        // An Own-only console read conceals a peer's application. This published operation
-        // was already resolved, so declining its view fallback is an invocation denial.
         Some(
             ControlPlaneError::PermissionDenied(_) | ControlPlaneError::NotFound("application"),
         ) => WorkflowExtensionRunError::Forbidden,

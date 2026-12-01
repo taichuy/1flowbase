@@ -52,17 +52,37 @@ pub(crate) fn append_application_visibility(
     actor_user_id: Uuid,
     visibility: &domain::ApplicationVisibilityPlan,
 ) {
-    use domain::ApplicationVisibilityPlan::{All, None, Scoped};
-    match visibility {
-        All => (),
-        None => {
-            sql.push(" and false");
+    use domain::{ApplicationKind, KindVisibilityPlan};
+    if visibility.is_all() {
+        return;
+    }
+    if visibility.is_none() {
+        sql.push(" and false");
+        return;
+    }
+    sql.push(" and (");
+    let mut separator = "";
+    for kind in ApplicationKind::ALL {
+        let predicate = visibility.for_kind(kind);
+        if predicate == &KindVisibilityPlan::None {
+            continue;
         }
-        Scoped {
+        sql.push(separator)
+            .push("(a.application_type = ")
+            .push_bind(kind.application_type().as_str());
+        separator = " or ";
+        if let Some(trigger) = kind.workflow_trigger_type() {
+            sql.push(" and a.workflow_trigger_type = ")
+                .push_bind(trigger.as_str());
+        } else {
+            sql.push(" and a.workflow_trigger_type is null");
+        }
+        if let KindVisibilityPlan::Scoped {
             unrestricted_own,
             any_owner_ids,
             own_only_ids,
-        } => {
+        } = predicate
+        {
             sql.push(" and (a.id = any(")
                 .push_bind(any_owner_ids.iter().copied().collect::<Vec<_>>())
                 .push(") or (a.created_by = ")
@@ -73,7 +93,9 @@ pub(crate) fn append_application_visibility(
                 .push_bind(own_only_ids.iter().copied().collect::<Vec<_>>())
                 .push("))))");
         }
+        sql.push(")");
     }
+    sql.push(")");
 }
 
 async fn find_application(
