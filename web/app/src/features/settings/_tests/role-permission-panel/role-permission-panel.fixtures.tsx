@@ -37,7 +37,15 @@ const rolesApi = vi.hoisted(() => ({
   fetchSettingsRoleFrontstageRoutes: vi.fn(),
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
-  replaceSettingsRoleDataPolicy: vi.fn()
+  replaceSettingsRoleDataPolicy: vi.fn(),
+  settingsRoleApplicationScopeQueryKey: vi.fn((roleCode: string) => [
+    'settings',
+    'roles',
+    roleCode,
+    'application-scope'
+  ]),
+  fetchSettingsRoleApplicationScope: vi.fn(),
+  replaceSettingsRoleApplicationScope: vi.fn()
 }));
 
 const permissionsApi = vi.hoisted(() => ({
@@ -147,6 +155,20 @@ beforeEach(async () => {
   });
   rolesApi.updateSettingsRole.mockResolvedValue(undefined);
   rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue(defaultDataPolicy);
+  rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
+    role_code: 'member',
+    mode: 'unrestricted',
+    application_ids: [],
+    applications: []
+  });
+  rolesApi.replaceSettingsRoleApplicationScope.mockImplementation(
+    async (role_code, input) => ({
+      role_code,
+      mode: input.mode,
+      application_ids: input.application_ids,
+      applications: []
+    })
+  );
   rolesApi.replaceSettingsRoleDataPolicy.mockImplementation(
     async (role_code, input) => ({ role_code, ...input })
   );

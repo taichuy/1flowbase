@@ -808,6 +808,14 @@ const settingsRolesConsolePolicyRoute = createRoute({
   component: () => renderSettingsRoute('roles', undefined, 'console-policy')
 });
 
+const settingsRolesApplicationAllowlistRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings/roles/application-allowlist',
+  notFoundComponent: NotFoundPage,
+  component: () =>
+    renderSettingsRoute('roles', undefined, 'application-allowlist')
+});
+
 const settingsRolesPluginPolicyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings/roles/plugin-policy',
@@ -1015,6 +1023,7 @@ const shellChildRoutes = [
   settingsRolesTableGeneralPolicyRoute,
   settingsRolesTableSinglePolicyRoute,
   settingsRolesConsolePolicyRoute,
+  settingsRolesApplicationAllowlistRoute,
   settingsRolesPluginPolicyRoute,
   settingsRolesOtherPolicyRoute,
   settingsDynamicRoute,

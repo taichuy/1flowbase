@@ -4,6 +4,7 @@ import * as transport from '../../../transport';
 import {
   createConsoleRole,
   deleteConsoleRole,
+  fetchConsoleRoleApplicationScope,
   fetchConsoleRoleDataPolicy,
   fetchConsoleRoleConsolePolicy,
   fetchConsoleRoleConsolePolicyCatalog,
@@ -11,11 +12,13 @@ import {
   fetchConsoleRolePermissions,
   listConsoleRoles,
   replaceConsoleRoleConsolePolicy,
+  replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   replaceConsoleRoleFrontstageRoutes,
   replaceConsoleRolePermissions,
   updateConsoleRole,
   type ConsolePolicyCatalog,
+  type ReplaceConsoleRoleApplicationScopeInput,
   type ReplaceConsoleRoleDataPolicyInput
 } from '../../../console/identity/roles';
 
@@ -188,6 +191,34 @@ describe('console roles client', () => {
       path: '/api/console/settings/roles/member/data-policy',
       method: 'PUT',
       csrfToken: 'csrf-123',
+      body: input,
+      baseUrl: undefined
+    });
+  });
+
+  test('fetches and replaces role application scope', async () => {
+    await expect(fetchConsoleRoleApplicationScope('member')).resolves.toMatchObject({
+      path: '/api/console/settings/roles/member/application-scope'
+    });
+
+    const input: ReplaceConsoleRoleApplicationScopeInput = {
+      mode: 'allowlist',
+      application_ids: ['app-claude']
+    };
+    const savedScope = {
+      role_code: 'member',
+      mode: 'allowlist' as const,
+      application_ids: ['app-claude'],
+      applications: []
+    };
+    vi.mocked(transport.apiFetch).mockResolvedValueOnce(savedScope);
+    await expect(
+      replaceConsoleRoleApplicationScope('member', input, 'csrf-456')
+    ).resolves.toBe(savedScope);
+    expect(transport.apiFetch).toHaveBeenLastCalledWith({
+      path: '/api/console/settings/roles/member/application-scope',
+      method: 'PUT',
+      csrfToken: 'csrf-456',
       body: input,
       baseUrl: undefined
     });

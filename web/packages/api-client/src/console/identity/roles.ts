@@ -199,6 +199,38 @@ export interface ReplaceConsoleRoleDataPolicyInput {
   model_policies: ConsoleRoleModelDataPolicy[];
 }
 
+export type ConsoleRoleApplicationScopeMode = 'unrestricted' | 'allowlist';
+
+export type ConsoleRoleApplicationType =
+  | 'agent_flow'
+  | 'workflow'
+  | 'agent_logs';
+
+export type ConsoleRoleWorkflowTriggerType =
+  | 'extension'
+  | 'schedule'
+  | 'event';
+
+export interface ConsoleRoleApplicationScopeItem {
+  id: string;
+  name: string;
+  description: string;
+  application_type: ConsoleRoleApplicationType;
+  workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
+}
+
+export interface ConsoleRoleApplicationScope {
+  role_code: string;
+  mode: ConsoleRoleApplicationScopeMode;
+  application_ids: string[];
+  applications: ConsoleRoleApplicationScopeItem[];
+}
+
+export interface ReplaceConsoleRoleApplicationScopeInput {
+  mode: ConsoleRoleApplicationScopeMode;
+  application_ids: string[];
+}
+
 export interface CreateConsoleRoleInput {
   code: string;
   name: string;
@@ -395,6 +427,31 @@ export function replaceConsoleRoleDataPolicy(
 ): Promise<ConsoleRoleDataPolicy> {
   return apiFetch<ConsoleRoleDataPolicy>({
     path: `/api/console/settings/roles/${roleCode}/data-policy`,
+    method: 'PUT',
+    body: input,
+    csrfToken,
+    baseUrl
+  });
+}
+
+export function fetchConsoleRoleApplicationScope(
+  roleCode: string,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScope> {
+  return apiFetch<ConsoleRoleApplicationScope>({
+    path: `/api/console/settings/roles/${roleCode}/application-scope`,
+    baseUrl
+  });
+}
+
+export function replaceConsoleRoleApplicationScope(
+  roleCode: string,
+  input: ReplaceConsoleRoleApplicationScopeInput,
+  csrfToken: string,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScope> {
+  return apiFetch<ConsoleRoleApplicationScope>({
+    path: `/api/console/settings/roles/${roleCode}/application-scope`,
     method: 'PUT',
     body: input,
     csrfToken,

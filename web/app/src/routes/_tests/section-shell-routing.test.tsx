@@ -62,6 +62,14 @@ const rolesApi = vi.hoisted(() => ({
   fetchSettingsRoleFrontstageRoutes: vi.fn(),
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
+  settingsRoleApplicationScopeQueryKey: vi.fn((roleCode: string) => [
+    'settings',
+    'roles',
+    roleCode,
+    'application-scope'
+  ]),
+  fetchSettingsRoleApplicationScope: vi.fn(),
+  replaceSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleDataPolicy: vi.fn()
 }));
 
@@ -398,6 +406,12 @@ describe('section shell routing', () => {
     rolesApi.fetchSettingsRoleConsolePolicy.mockResolvedValue({
       role_code: 'member',
       groups: []
+    });
+    rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
+      role_code: 'member',
+      mode: 'unrestricted',
+      application_ids: [],
+      applications: []
     });
     rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue({
       role_code: 'member',
@@ -872,6 +886,7 @@ describe('section shell routing', () => {
         ['动态路由', 'dynamic-routes'],
         ['表-单独配置', 'table-single-policy'],
         ['后台设置', 'console-policy'],
+        ['应用白名单', 'application-allowlist'],
         ['插件', 'plugin-policy'],
         ['其他', 'other-policy']
       ] as const;

@@ -1,12 +1,18 @@
 import {
+  fetchConsoleRoleApplicationScope,
   fetchConsoleRoleDataPolicy,
   listConsoleRoles,
+  replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   type ConsoleRole,
+  type ConsoleRoleApplicationScope,
+  type ConsoleRoleApplicationScopeItem,
+  type ConsoleRoleApplicationScopeMode,
   type ConsoleRoleConsolePolicy,
   type ConsoleRoleDataPolicyScope,
   type ConsoleRolePermissions,
   type ConsoleRoleFrontstageRoutes,
+  type ReplaceConsoleRoleApplicationScopeInput,
   type ReplaceConsoleRoleConsolePolicyInput
 } from '@1flowbase/api-client';
 
@@ -28,6 +34,11 @@ export type ReplaceSettingsRoleConsolePolicyInput =
   ReplaceConsoleRoleConsolePolicyInput;
 export type SettingsRolePermissions = ConsoleRolePermissions;
 export type SettingsRoleFrontstageRoutes = ConsoleRoleFrontstageRoutes;
+export type SettingsRoleApplicationScopeMode = ConsoleRoleApplicationScopeMode;
+export type SettingsRoleApplicationScopeItem = ConsoleRoleApplicationScopeItem;
+export type SettingsRoleApplicationScope = ConsoleRoleApplicationScope;
+export type ReplaceSettingsRoleApplicationScopeInput =
+  ReplaceConsoleRoleApplicationScopeInput;
 export type SettingsRoleDataPolicyScope = ConsoleRoleDataPolicyScope;
 export type SettingsRoleDataPolicyWriteScope = Exclude<
   SettingsRoleDataPolicyScope,
@@ -74,6 +85,8 @@ export const settingsRoleFrontstageRoutesQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'frontstage-routes'] as const;
 export const settingsRoleDataPolicyQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'data-policy'] as const;
+export const settingsRoleApplicationScopeQueryKey = (roleCode: string) =>
+  ['settings', 'roles', roleCode, 'application-scope'] as const;
 
 export function fetchSettingsRoles(): Promise<SettingsRole[]> {
   return listConsoleRoles();
@@ -97,4 +110,18 @@ export function replaceSettingsRoleDataPolicy(
     input,
     csrfToken
   );
+}
+
+export function fetchSettingsRoleApplicationScope(
+  roleCode: string
+): Promise<SettingsRoleApplicationScope> {
+  return fetchConsoleRoleApplicationScope(roleCode);
+}
+
+export function replaceSettingsRoleApplicationScope(
+  roleCode: string,
+  input: ReplaceSettingsRoleApplicationScopeInput,
+  csrfToken: string
+): Promise<SettingsRoleApplicationScope> {
+  return replaceConsoleRoleApplicationScope(roleCode, input, csrfToken);
 }

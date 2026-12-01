@@ -33,6 +33,7 @@ import {
   FALLBACK_APP_LOCALE,
   toAppLocale
 } from '../../../../shared/i18n/locales';
+import { RoleApplicationScopeSection } from './RoleApplicationScopeSection';
 import { RoleDataPolicySection } from './RoleDataPolicySection';
 import { renderConsolePolicyCatalogTable } from './console-policy-catalog-table';
 import {
@@ -596,6 +597,35 @@ export function useRolePermissionController({
           )
         }
       : null;
+    const applicationsPolicyGroup = consolePolicyGroups.find(
+      (group) =>
+        group.kind === 'settings_feature' &&
+        group.group_id === 'system.applications'
+    );
+    const hasCreateApplicationGrant = Boolean(
+      applicationsPolicyGroup?.enabled &&
+        (applicationsPolicyGroup.strategy === 'full' ||
+          applicationsPolicyGroup.operations.some(
+            (operation) =>
+              operation.kind === 'simple' &&
+              operation.enabled &&
+              (operation.operation_id === 'create_application' ||
+                operation.operation_id === 'applications.create')
+          ))
+    );
+    const applicationAllowlistTab = selectedRole
+      ? {
+          key: ROLE_APPLICATION_ALLOWLIST_TAB,
+          label: i18nText('settings', 'application_allowlist.tab'),
+          children: (
+            <RoleApplicationScopeSection
+              canEdit={canManageRoles && selectedRole.is_editable}
+              hasCreateApplicationGrant={hasCreateApplicationGrant}
+              roleCode={selectedRole.code}
+            />
+          )
+        }
+      : null;
     const pluginPolicyTab = pluginGroups.length
       ? {
           key: PLUGIN_POLICY_TAB,
@@ -619,6 +649,7 @@ export function useRolePermissionController({
       ...(defaultDataPolicyTab ? [defaultDataPolicyTab] : []),
       ...(singleModelPolicyTab ? [singleModelPolicyTab] : []),
       ...(backendSettingsTab ? [backendSettingsTab] : []),
+      ...(applicationAllowlistTab ? [applicationAllowlistTab] : []),
       ...(pluginPolicyTab ? [pluginPolicyTab] : []),
       ...(otherPolicyTab ? [otherPolicyTab] : [])
     ];
@@ -722,6 +753,7 @@ import {
   OTHER_POLICY_TAB,
   PLUGIN_POLICY_TAB,
   DYNAMIC_ROUTE_TAB,
+  ROLE_APPLICATION_ALLOWLIST_TAB,
   ROLE_TABLE_GENERAL_TAB,
   ROLE_TABLE_SINGLE_TAB,
   type RolePermissionTab
