@@ -16,6 +16,7 @@ const {
   main: runGrowthTableReport,
 } = require("../growth-table-report/core.js");
 const { main: runHotspotReview } = require("../hotspot-review/core.js");
+const { main: runPaginationHygiene } = require("../pagination-hygiene/core.js");
 const { main: runI18nHygiene } = require("../i18n-hygiene/core.js");
 const {
   main: runLogQueryContractReport,
@@ -60,6 +61,7 @@ const TOOLING_COMMANDS = new Set([
   "log-query-contract-report",
   "mock-ui-sync",
   "page-debug",
+  "pagination-hygiene",
   "raw-jsonb-report",
   "rebuild-run-log-projection",
   "repo-hygiene",
@@ -137,7 +139,7 @@ function parseToolingCliArgs(argv) {
 
 function usage(writeStdout = (text) => process.stdout.write(text)) {
   writeStdout(
-    "Usage: node scripts/node/tooling <api-debug|capacity-report|data-contracts|check-rust-backend|check-style-boundary|claude-skill-sync|dev-experience|foundation-contracts|frontstage-governance-hygiene|gate-router|growth-table-report|hotspot-review|i18n-hygiene|log-query-contract-report|mock-ui-sync|page-debug|raw-jsonb-report|rebuild-run-log-projection|repo-hygiene|runtime-gate|schema-hygiene|security-risk|settings-registry|vite-lazy-deps-gate> [args]\n",
+    "Usage: node scripts/node/tooling <api-debug|capacity-report|data-contracts|check-rust-backend|check-style-boundary|claude-skill-sync|dev-experience|foundation-contracts|frontstage-governance-hygiene|gate-router|growth-table-report|hotspot-review|i18n-hygiene|log-query-contract-report|mock-ui-sync|page-debug|pagination-hygiene|raw-jsonb-report|rebuild-run-log-projection|repo-hygiene|runtime-gate|schema-hygiene|security-risk|settings-registry|vite-lazy-deps-gate> [args]\n",
   );
 }
 
@@ -222,6 +224,10 @@ async function main(argv = [], deps = {}) {
 
   if (options.command === "hotspot-review") {
     return (deps.runHotspotReviewImpl || runHotspotReview)(options.rest, deps);
+  }
+
+  if (options.command === "pagination-hygiene") {
+    return (deps.runPaginationHygieneImpl || runPaginationHygiene)(options.rest, deps);
   }
 
   if (options.command === "i18n-hygiene") {

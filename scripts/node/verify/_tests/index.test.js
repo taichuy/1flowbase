@@ -123,6 +123,7 @@ test('three tiers reuse the existing scoped and release commands without layerin
   const options = { repoRoot: '/repo-root', env: { PATH: process.env.PATH } };
   const fast = buildRepoCommands({ ...options, target: 'level1' });
   assert.deepEqual(fast.map(({ label }) => label), ['repo-gate-router', 'repo-hygiene', 'repo-i18n-hygiene',
+    'repo-pagination-hygiene',
     'repo-vite-lazy-deps-gate', 'repo-backend-static', 'repo-backend-fmt', 'repo-fast-script-tests']);
   const pr = buildRepoCommands({ ...options, target: 'level2', plan: buildPrVerifyPlan({ changedFiles: ['web/app/src/shared/layout.tsx'] }) });
   assert.deepEqual(pr.map(({ label }) => label), ['repo-dev-experience', 'repo-vite-lazy-deps-gate', 'repo-frontend-pr']);

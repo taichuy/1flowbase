@@ -48,6 +48,12 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
       cwd: repoRoot,
     },
     {
+      label: 'repo-pagination-hygiene',
+      command: nodeBinary,
+      args: [resolveScriptsNodeCliEntry(repoRoot, 'tooling'), 'pagination-hygiene'],
+      cwd: repoRoot,
+    },
+    {
       label: 'repo-data-contracts',
       command: nodeBinary,
       args: [resolveScriptsNodeCliEntry(repoRoot, 'tooling'), 'data-contracts'],
@@ -124,7 +130,7 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
 
   if (target === 'level1') {
     return [
-      ...toolingCommands.slice(0, 3),
+      ...toolingCommands.slice(0, 4),
       viteLazyDepsCommand,
       nodeCommand('repo-backend-static', 'tooling', 'check-rust-backend'),
       nodeCommand('repo-backend-fmt', 'verify', 'backend', 'fmt'),

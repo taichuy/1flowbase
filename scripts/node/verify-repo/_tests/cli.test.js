@@ -30,6 +30,7 @@ test('buildCommands can select repository gate slices for parallel CI jobs', () 
       'repo-gate-router',
       'repo-hygiene',
       'repo-i18n-hygiene',
+      'repo-pagination-hygiene',
       'repo-data-contracts',
       'repo-frontstage-governance-hygiene',
       'repo-security-risk',
@@ -71,13 +72,14 @@ test('main runs repository full gate in order and captures advisory output', asy
   });
 
   assert.equal(status, 0);
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 13);
   assert.deepEqual(
     calls.map((call) => call.args),
     [
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'gate-router'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'repo-hygiene'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'i18n-hygiene'],
+      [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'pagination-hygiene'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'data-contracts'],
       [
         path.join(repoRoot, 'scripts', 'node', 'tooling.js'),
@@ -170,7 +172,7 @@ test('main passes the inherited lock token through every repository gate command
   });
 
   assert.equal(status, 0);
-  assert.equal(calls.length, 12);
+  assert.equal(calls.length, 13);
   assert.equal(
     calls.every((call) => call.options.env.ONEFLOWBASE_VERIFY_LOCK_TOKEN === 'chain-token'),
     true
