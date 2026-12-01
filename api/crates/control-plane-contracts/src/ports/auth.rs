@@ -454,40 +454,43 @@ pub struct RoleDataPolicyView {
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeView {
     pub role_code: String,
-    pub kinds: Vec<RoleApplicationScopeKind>,
+    pub kind_tree: Vec<RoleApplicationScopeKind>,
     pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
-    pub applications: Vec<RoleApplicationScopeItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeKind {
-    pub kind: domain::ApplicationKind,
+    pub key: &'static str,
+    pub kind: Option<domain::ApplicationKind>,
     pub application_type: domain::ApplicationType,
     pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
-    pub label: String,
+    pub label: &'static str,
+    pub children: Vec<Self>,
 }
 
 impl RoleApplicationScopeKind {
     pub fn for_locale(locale: &str) -> Vec<Self> {
-        use domain::ApplicationKind::*;
-        domain::ApplicationKind::ALL
-            .into_iter()
-            .map(|kind| {
-                let (en, zh) = match kind {
-                    AgentFlow => ("Agent application", "Agent 应用"),
-                    WorkflowExtension => ("Workflow extension", "扩展工作流"),
-                    WorkflowSchedule => ("Scheduled workflow", "定时工作流"),
-                    WorkflowEvent => ("Event workflow", "事件工作流"),
-                    AgentLogs => ("Agent logs", "Agent 日志"),
-                };
-                Self {
-                    kind,
-                    application_type: kind.application_type(),
-                    workflow_trigger_type: kind.workflow_trigger_type(),
-                    label: if locale == "zh_Hans" { zh } else { en }.to_owned(),
-                }
-            })
-            .collect()
+        fn project(
+            nodes: &[domain::application::ApplicationKindNode],
+            locale: &str,
+        ) -> Vec<RoleApplicationScopeKind> {
+            nodes
+                .iter()
+                .map(|n| RoleApplicationScopeKind {
+                    key: n.key,
+                    kind: n.kind,
+                    application_type: n.application_type,
+                    workflow_trigger_type: n.workflow_trigger_type,
+                    label: if locale == "zh_Hans" {
+                        n.zh_hans
+                    } else {
+                        n.en_us
+                    },
+                    children: project(n.children, locale),
+                })
+                .collect()
+        }
+        project(domain::APPLICATION_KIND_TREE, locale)
     }
 }
 
@@ -500,6 +503,8 @@ pub struct ReplaceRoleApplicationKindScopeRule {
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeItem {
+    pub updated_at: time::OffsetDateTime,
+    pub selected: bool,
     pub id: Uuid,
     pub kind: domain::ApplicationKind,
     pub name: String,
@@ -509,6 +514,37 @@ pub struct RoleApplicationScopeItem {
     pub api_enabled: bool,
     pub extension_method: Option<String>,
     pub extension_slug: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct RoleApplicationScopePageQuery {
+    pub kind: domain::ApplicationKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected_only: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_size: Option<u32>,
+}
+impl RoleApplicationScopePageQuery {
+    pub fn page(&self) -> u32 {
+        self.page.unwrap_or(1).max(1)
+    }
+    pub fn page_size(&self) -> u32 {
+        self.page_size.unwrap_or(10).clamp(1, 50)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct RoleApplicationScopeApplicationsPage {
+    pub role_code: String,
+    pub kind: domain::ApplicationKind,
+    pub page: u32,
+    pub page_size: u32,
+    pub has_more: bool,
+    pub items: Vec<RoleApplicationScopeItem>,
 }
 
 #[derive(Debug, Clone)]
@@ -752,6 +788,12 @@ pub trait RoleRepository: Send + Sync {
         &self,
         input: &ReplaceRoleConsolePolicyInput,
     ) -> anyhow::Result<domain::RoleConsolePolicy>;
+    async fn list_role_application_scope_applications(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        query: &RoleApplicationScopePageQuery,
+    ) -> anyhow::Result<RoleApplicationScopeApplicationsPage>;
     async fn get_role_application_scope(
         &self,
         workspace_id: Uuid,

@@ -106,21 +106,24 @@ impl InterfaceContract for RoleAccessOutput {
                 ),
             ]),
             mp::object_schema([
+                (
+                    "variant",
+                    mp::tag_schema("RoleApplicationScopeApplicationsPage"),
+                ),
+                ("item_count", mp::count_schema()),
+            ]),
+            mp::object_schema([
                 ("variant", mp::tag_schema("RoleApplicationScope")),
                 (
                     "0",
                     mp::object_schema([
                         ("role_code", mp::text_schema()),
                         (
-                            "kinds",
+                            "kind_tree",
                             mp::object_schema([("item_count", mp::count_schema())]),
                         ),
                         (
                             "rules",
-                            mp::object_schema([("item_count", mp::count_schema())]),
-                        ),
-                        (
-                            "applications",
                             mp::object_schema([("item_count", mp::count_schema())]),
                         ),
                     ]),
@@ -462,6 +465,13 @@ impl InterfaceContract for RoleAccessOutput {
                     ]),
                 ),
             ]),
+            Self::RoleApplicationScopeApplicationsPage(page) => mp::object_value([
+                (
+                    "variant",
+                    serde_json::json!("RoleApplicationScopeApplicationsPage"),
+                ),
+                ("item_count", serde_json::json!(page.items.len())),
+            ]),
             Self::RoleApplicationScope(scope) => mp::object_value([
                 ("variant", serde_json::json!("RoleApplicationScope")),
                 (
@@ -469,10 +479,10 @@ impl InterfaceContract for RoleAccessOutput {
                     mp::object_value([
                         ("role_code", mp::text(&scope.role_code)?),
                         (
-                            "kinds",
+                            "kind_tree",
                             mp::object_value([(
                                 "item_count",
-                                serde_json::json!(scope.kinds.len()),
+                                serde_json::json!(scope.kind_tree.len()),
                             )]),
                         ),
                         (
@@ -480,13 +490,6 @@ impl InterfaceContract for RoleAccessOutput {
                             mp::object_value([(
                                 "item_count",
                                 serde_json::json!(scope.rules.len()),
-                            )]),
-                        ),
-                        (
-                            "applications",
-                            mp::object_value([(
-                                "item_count",
-                                serde_json::json!(scope.applications.len()),
                             )]),
                         ),
                     ]),

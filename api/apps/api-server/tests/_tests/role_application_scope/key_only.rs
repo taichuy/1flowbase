@@ -73,12 +73,20 @@ async fn key_only_role_can_manage_keys_only_on_a_and_cannot_read_or_edit_its_flo
     assert_eq!(scope["data"]["role_code"], TARGET);
     assert_eq!(scope["data"]["rules"][0]["mode"], "allowlist");
     assert_eq!(scope["data"]["rules"][0]["application_ids"], json!([a]));
-    let scope_apps = scope["data"]["applications"].as_array().unwrap();
+    let page = super::fixture::page(&f, TARGET, "agent_flow").await;
+    let scope_apps = page["data"]["items"].as_array().unwrap();
     assert_eq!(scope_apps.len(), 2);
-    assert!(scope_apps.contains(&json!({
-        "id":a, "name":"Key A", "description":"Key A description", "kind":"agent_flow","api_enabled":false,"extension_method":null,"extension_slug":null,
-        "application_type":"agent_flow", "workflow_trigger_type":null
-    })));
+    let item = scope_apps
+        .iter()
+        .find(|item| item["id"] == json!(a))
+        .unwrap();
+    assert_eq!(
+        item,
+        &json!({"updated_at":item["updated_at"],"selected":true,
+            "id":a, "name":"Key A", "description":"Key A description", "kind":"agent_flow","api_enabled":false,"extension_method":null,"extension_slug":null,
+            "application_type":"agent_flow", "workflow_trigger_type":null
+        })
+    );
 
     // Create alone does not grant listing or revocation, even for the member's own key on A.
     let issued = as_member(Method::POST, &keys_a, new_key(), StatusCode::CREATED).await;

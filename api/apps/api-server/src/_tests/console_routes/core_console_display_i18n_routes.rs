@@ -36,16 +36,16 @@ const INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "roles.application_scope.view",
         "View role application scope",
-        "Read the role's per-kind application scope rules and all application details in the current workspace.",
+        "Read the role's per-kind application scope rules and registered kind tree in the current workspace.",
         "查看角色应用范围",
-        "读取当前工作区中角色按类型配置的应用范围规则和所有应用详情。",
+        "读取当前工作区中角色按类型配置的应用范围规则和已注册类型树。",
     ),
     (
         "roles.application_scope.replace",
         "Replace role application scope",
-        "Replace an editable role's application scope in the current workspace and return the saved policy and application details.",
+        "Replace an editable role's application scope in the current workspace and return the saved rules and registered kind tree.",
         "替换角色应用范围",
-        "替换当前工作区中可编辑角色的应用范围，并返回已保存的策略和应用详情。",
+        "替换当前工作区中可编辑角色的应用范围，并返回已保存的规则和已注册类型树。",
     ),
     (
         "list_user_api_keys",

@@ -68,6 +68,11 @@ pub enum RoleAccessInput {
         role_code: String,
         body: roles::ReplaceRolePermissionsBody,
     },
+    ListRoleApplicationScopeApplications {
+        query: control_plane::ports::RoleApplicationScopePageQuery,
+        #[serde(rename = "id")]
+        role_code: String,
+    },
     GetRoleApplicationScope {
         query: roles::application_scope::RoleApplicationScopeQuery,
         #[serde(rename = "id")]
@@ -109,6 +114,9 @@ pub enum RoleAccessOutput {
     Roles(Vec<roles::RoleResponse>),
     Role(roles::RoleResponse),
     RolePermissions(roles::RolePermissionsResponse),
+    RoleApplicationScopeApplicationsPage(
+        roles::application_scope::RoleApplicationScopeApplicationsPageResponse,
+    ),
     RoleApplicationScope(roles::application_scope::RoleApplicationScopeResponse),
     RoleFrontstageRoutes(roles::RoleFrontstageRoutesResponse),
     RoleDataPolicy(roles::RoleDataPolicyResponse),
@@ -132,6 +140,7 @@ fn affects_event_subscriptions(input: &RoleAccessInput) -> bool {
         | RoleAccessInput::GetRoleConsolePolicy { .. }
         | RoleAccessInput::ListRoles
         | RoleAccessInput::GetRolePermissions { .. }
+        | RoleAccessInput::ListRoleApplicationScopeApplications { .. }
         | RoleAccessInput::GetRoleApplicationScope { .. }
         | RoleAccessInput::GetRoleFrontstageRoutes { .. }
         | RoleAccessInput::ReplaceRoleFrontstageRoutes { .. }
@@ -366,6 +375,14 @@ impl RoleAccessAdapter {
                     .await?;
                 Ok(RoleAccessOutput::NoContent)
             }
+            RoleAccessInput::ListRoleApplicationScopeApplications { role_code, query } => {
+                let page = RoleService::new(self.store.for_actor(actor.clone()))
+                    .list_role_application_scope_applications(actor.user_id, &role_code, &query)
+                    .await?;
+                Ok(RoleAccessOutput::RoleApplicationScopeApplicationsPage(
+                    page.into(),
+                ))
+            }
             RoleAccessInput::GetRoleApplicationScope { role_code, query } => {
                 let view = RoleService::new(self.store.for_actor(actor.clone()))
                     .get_role_application_scope(actor.user_id, &role_code, query.locale())
@@ -546,6 +563,13 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         method: "PUT",
         path: "/api/console/settings/roles/:id/permissions",
         mutating: true,
+    },
+    ConsoleInterfaceDeclaration {
+        interface_id: control_plane::role::ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST,
+        binding_id: "http.console.roles.application-scope.applications.list.v1",
+        method: "GET",
+        path: "/api/console/settings/roles/:id/application-scope/applications",
+        mutating: false,
     },
     ConsoleInterfaceDeclaration {
         interface_id: control_plane::role::ROLE_APPLICATION_SCOPE_VIEW,

@@ -172,3 +172,15 @@ pub(super) async fn request(
         serde_json::from_slice(&bytes).unwrap()
     }
 }
+
+pub(super) async fn page(f: &Fixture, role: &str, kind: &str) -> Value {
+    request(
+        &f.app,
+        Method::GET,
+        &format!("{}/applications?kind={kind}", scope_path(role)),
+        Some(&f.root),
+        None,
+        StatusCode::OK,
+    )
+    .await
+}

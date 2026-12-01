@@ -22,6 +22,18 @@ use domain::{ConsoleOperationRowScope as Row, RoleApplicationScopeMode};
 use fixture::Fixture;
 use uuid::Uuid;
 
+fn page_query(
+    kind: domain::ApplicationKind,
+) -> control_plane::ports::RoleApplicationScopePageQuery {
+    control_plane::ports::RoleApplicationScopePageQuery {
+        kind,
+        q: None,
+        selected_only: None,
+        page: None,
+        page_size: None,
+    }
+}
+
 fn key(user: Uuid, application_id: Uuid) -> CreateApplicationApiKeyCommand {
     CreateApplicationApiKeyCommand {
         actor_user_id: user,
@@ -302,8 +314,14 @@ async fn deleting_the_last_selected_app_keeps_existing_and_new_apps_denied() -> 
     assert_eq!(scope.rules[0].mode, RoleApplicationScopeMode::Allowlist);
     assert!(scope.rules[0].application_ids.is_empty());
     assert_eq!(
-        scope
-            .applications
+        f.store
+            .list_role_application_scope_applications(
+                f.workspace,
+                "key_issuer",
+                &page_query(domain::ApplicationKind::AgentFlow)
+            )
+            .await?
+            .items
             .iter()
             .map(|a| a.id)
             .collect::<BTreeSet<_>>(),

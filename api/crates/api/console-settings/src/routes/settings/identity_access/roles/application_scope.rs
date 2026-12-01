@@ -6,8 +6,14 @@ use axum::{
     Json,
 };
 use control_plane::{
-    ports::{ReplaceRoleApplicationKindScopeRule, RoleApplicationScopeView},
-    role::{ROLE_APPLICATION_SCOPE_REPLACE, ROLE_APPLICATION_SCOPE_VIEW},
+    ports::{
+        ReplaceRoleApplicationKindScopeRule, RoleApplicationScopeApplicationsPage,
+        RoleApplicationScopeKind, RoleApplicationScopePageQuery, RoleApplicationScopeView,
+    },
+    role::{
+        ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST, ROLE_APPLICATION_SCOPE_REPLACE,
+        ROLE_APPLICATION_SCOPE_VIEW,
+    },
 };
 use domain::{ApplicationKind, ApplicationType, RoleApplicationScopeMode, WorkflowTriggerType};
 use serde::{Deserialize, Serialize};
@@ -96,23 +102,40 @@ pub struct ReplaceRoleApplicationScopeBody {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeKindResponse {
-    pub kind: ApplicationKind,
+    pub key: &'static str,
+    #[schema(required = true)]
+    pub kind: Option<ApplicationKind>,
+    #[schema(no_recursion)]
+    pub children: Vec<RoleApplicationScopeKindResponse>,
     #[schema(required = true, schema_with = application_type_schema)]
     pub application_type: &'static str,
     #[schema(required = true, schema_with = workflow_trigger_schema)]
     pub workflow_trigger_type: Option<&'static str>,
-    pub label: String,
+    pub label: &'static str,
 }
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeResponse {
     pub role_code: String,
-    pub kinds: Vec<RoleApplicationScopeKindResponse>,
+    pub kind_tree: Vec<RoleApplicationScopeKindResponse>,
     pub rules: Vec<RoleApplicationScopeRule>,
-    pub applications: Vec<RoleApplicationScopeItemResponse>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct RoleApplicationScopeApplicationsPageResponse {
+    pub role_code: String,
+    pub kind: ApplicationKind,
+    pub page: u32,
+    pub page_size: u32,
+    pub has_more: bool,
+    pub items: Vec<RoleApplicationScopeItemResponse>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct RoleApplicationScopeItemResponse {
+    pub selected: bool,
+    #[serde(with = "time::serde::rfc3339")]
+    #[schema(value_type = String, format = DateTime)]
+    pub updated_at: time::OffsetDateTime,
     pub id: Uuid,
     pub kind: ApplicationKind,
     pub api_enabled: bool,
@@ -133,16 +156,7 @@ impl From<RoleApplicationScopeView> for RoleApplicationScopeResponse {
     fn from(view: RoleApplicationScopeView) -> Self {
         Self {
             role_code: view.role_code,
-            kinds: view
-                .kinds
-                .into_iter()
-                .map(|k| RoleApplicationScopeKindResponse {
-                    kind: k.kind,
-                    application_type: k.application_type.as_str(),
-                    workflow_trigger_type: k.workflow_trigger_type.map(WorkflowTriggerType::as_str),
-                    label: k.label,
-                })
-                .collect(),
+            kind_tree: view.kind_tree.into_iter().map(Into::into).collect(),
             rules: view
                 .rules
                 .into_iter()
@@ -152,10 +166,37 @@ impl From<RoleApplicationScopeView> for RoleApplicationScopeResponse {
                     application_ids: r.application_ids,
                 })
                 .collect(),
-            applications: view
-                .applications
+        }
+    }
+}
+
+impl From<RoleApplicationScopeKind> for RoleApplicationScopeKindResponse {
+    fn from(node: RoleApplicationScopeKind) -> Self {
+        Self {
+            key: node.key,
+            kind: node.kind,
+            application_type: node.application_type.as_str(),
+            workflow_trigger_type: node.workflow_trigger_type.map(WorkflowTriggerType::as_str),
+            label: node.label,
+            children: node.children.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<RoleApplicationScopeApplicationsPage> for RoleApplicationScopeApplicationsPageResponse {
+    fn from(page: RoleApplicationScopeApplicationsPage) -> Self {
+        Self {
+            role_code: page.role_code,
+            kind: page.kind,
+            page: page.page,
+            page_size: page.page_size,
+            has_more: page.has_more,
+            items: page
+                .items
                 .into_iter()
                 .map(|item| RoleApplicationScopeItemResponse {
+                    selected: item.selected,
+                    updated_at: item.updated_at,
                     id: item.id,
                     kind: item.kind,
                     api_enabled: item.api_enabled,
@@ -188,7 +229,7 @@ fn scope_response(
     operation_id = "roles.application_scope.view",
     tag = "Settings",
     summary = "View role application scope",
-    description = "Read the role's per-kind application scope rules and all application details in the current workspace.",
+    description = "Read the role's per-kind application scope rules and registered kind tree in the current workspace.",
     security(("sessionCookie" = []), ("patBearer" = [])),
     params(("id" = String, Path, description = "Role code"), ("locale" = Option<ApplicationScopeLocale>, Query, description = "Kind label locale (default en_US)")),
     responses(
@@ -220,7 +261,7 @@ pub async fn get_role_application_scope(
     operation_id = "roles.application_scope.replace",
     tag = "Settings",
     summary = "Replace role application scope",
-    description = "Replace an editable role's application scope in the current workspace and return the saved policy and application details.",
+    description = "Replace an editable role's application scope in the current workspace and return the saved rules and registered kind tree.",
     security(("sessionCookie" = [], "csrfHeader" = []), ("patBearer" = [])),
     params(("id" = String, Path, description = "Role code"), ("locale" = Option<ApplicationScopeLocale>, Query, description = "Kind label locale (default en_US)")),
     request_body = ReplaceRoleApplicationScopeBody,
@@ -254,9 +295,55 @@ pub async fn replace_role_application_scope(
     scope_response(output)
 }
 
+#[utoipa::path(
+    get,
+    path = "/api/console/settings/roles/{id}/application-scope/applications",
+    operation_id = "roles.application_scope.applications.list",
+    tag = "Settings",
+    summary = "List role scope applications",
+    description = "Page through applications of one kind for role allowlist selection. Requires role application scope view access.",
+    security(("sessionCookie" = []), ("patBearer" = [])),
+    params(
+        ("id" = String, Path, description = "Role code"),
+        ("kind" = ApplicationKind, Query),
+        ("q" = Option<String>, Query, description = "Case-insensitive substring of name, description, or active extension slug"),
+        ("selected_only" = Option<bool>, Query, description = "Only persisted selections (default false)"),
+        ("page" = Option<u32>, Query, description = "One-based page (default and minimum 1)"),
+        ("page_size" = Option<u32>, Query, description = "Rows per page (default 10, clamped to 1–50)")
+    ),
+    responses(
+        (status = 200, body = ApiSuccess<RoleApplicationScopeApplicationsPageResponse>),
+        (status = 400, description = "Invalid query"),
+        (status = 401, body = crate::error_response::ErrorBody),
+        (status = 403, body = crate::error_response::ErrorBody),
+        (status = 404, body = crate::error_response::ErrorBody)
+    )
+)]
+pub async fn list_role_application_scope_applications(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(role_code): Path<String>,
+    Query(query): Query<RoleApplicationScopePageQuery>,
+) -> Result<Json<ApiSuccess<RoleApplicationScopeApplicationsPageResponse>>, ApiError> {
+    let output = invoke_non_create(
+        Arc::clone(&state),
+        "http.console.roles.application-scope.applications.list.v1",
+        ConsoleAuthenticationCredential::Protocol { state, headers },
+        RoleAccessInput::ListRoleApplicationScopeApplications { role_code, query },
+    )
+    .await?;
+    let RoleAccessOutput::RoleApplicationScopeApplicationsPage(page) = output else {
+        return Err(anyhow::anyhow!("role application page output contract mismatch").into());
+    };
+    Ok(Json(ApiSuccess::new(page)))
+}
+
 /// The role catalog localizes the same API-owned English text as OpenAPI.
 pub fn metadata(interface_id: &str) -> Option<(String, String)> {
     let operation = match interface_id {
+        ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST => {
+            <__path_list_role_application_scope_applications as utoipa::Path>::operation()
+        }
         ROLE_APPLICATION_SCOPE_VIEW => {
             <__path_get_role_application_scope as utoipa::Path>::operation()
         }

@@ -2,7 +2,8 @@ use anyhow::{anyhow, Result};
 use control_plane_contracts::{
     ports::{
         ReplaceRoleApplicationKindScopeRule, ReplaceRoleApplicationScopeInput,
-        RoleApplicationScopeItem, RoleApplicationScopeKind, RoleApplicationScopeView,
+        RoleApplicationScopeApplicationsPage, RoleApplicationScopeItem, RoleApplicationScopeKind,
+        RoleApplicationScopePageQuery, RoleApplicationScopeView,
     },
     ControlPlaneContractError as Error,
 };
@@ -28,48 +29,110 @@ fn stored_kind(value: &str) -> Result<ApplicationKind> {
     ApplicationKind::parse(value).ok_or_else(|| anyhow!("invalid stored application kind: {value}"))
 }
 
-/// The role anchors one statement snapshot, including empty kinds, empty workspaces,
-/// and applications without a publication. Only the *active* mapping supplies routing data.
+/// Anchor on the workspace role so a missing role differs from an unconfigured one.
 pub(super) async fn read_view<'e>(
     executor: impl Executor<'e, Database = Postgres>,
     workspace_id: Uuid,
     role_code: &str,
     locale: &str,
 ) -> Result<RoleApplicationScopeView> {
-    let rows = sqlx::query(r#"
-        select k.kind, coalesce(s.mode, 'unrestricted') as mode,
-            a.id, a.name, a.description, a.api_enabled, (item.application_id is not null) as selected,
-            p.mapping_snapshot #>> '{extension,method}' as extension_method, p.extension_slug
-        from roles r cross join unnest($3::text[]) k(kind)
+    let rows = sqlx::query(
+        r#"
+        select k.kind, coalesce(s.mode, 'unrestricted') as mode, array(
+            select i.application_id from role_application_scope_items i
+            where i.role_id = s.role_id and i.application_kind = k.kind and s.mode <> 'unrestricted'
+            order by i.application_id
+        ) as ids
+        from roles r cross join unnest($3::text[]) with ordinality k(kind, ord)
         left join role_application_scopes s on s.role_id = r.id and s.application_kind = k.kind
-        left join applications a on a.workspace_id = r.workspace_id and k.kind =
-            case when a.application_type = 'workflow' then 'workflow_' || a.workflow_trigger_type else a.application_type end
-        left join role_application_scope_items item on item.role_id = s.role_id
-            and item.application_kind = s.application_kind and item.application_id = a.id and s.mode <> 'unrestricted'
-        left join application_publication_versions p on k.kind = 'workflow_extension' and p.application_id = a.id and p.active
-        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.code = $2
-        order by a.name, a.id
-        "#).bind(workspace_id).bind(role_code).bind(ApplicationKind::ALL.map(ApplicationKind::as_str).to_vec()).fetch_all(executor).await?;
+        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.code = $2 order by k.ord
+    "#,
+    )
+    .bind(workspace_id)
+    .bind(role_code)
+    .bind(ApplicationKind::ALL.map(ApplicationKind::as_str).to_vec())
+    .fetch_all(executor)
+    .await?;
     if rows.is_empty() {
         return Err(Error::NotFound("role").into());
     }
-    let mut rules = BTreeMap::new();
-    let mut applications = Vec::new();
-    for row in rows {
-        let kind = stored_kind(row.try_get("kind")?)?;
-        let mode = stored_mode(row.try_get("mode")?)?;
-        let rule = rules
-            .entry(kind)
-            .or_insert_with(|| ReplaceRoleApplicationKindScopeRule {
-                kind,
-                mode,
-                application_ids: Vec::new(),
-            });
+    let rules = rows
+        .iter()
+        .map(|row| {
+            Ok(ReplaceRoleApplicationKindScopeRule {
+                kind: stored_kind(row.try_get("kind")?)?,
+                mode: stored_mode(row.try_get("mode")?)?,
+                application_ids: row.try_get("ids")?,
+            })
+        })
+        .collect::<Result<_>>()?;
+    Ok(RoleApplicationScopeView {
+        role_code: role_code.into(),
+        kind_tree: RoleApplicationScopeKind::for_locale(locale),
+        rules,
+    })
+}
+
+pub(super) async fn list_applications(
+    pool: &PgPool,
+    workspace_id: Uuid,
+    role_code: &str,
+    query: &RoleApplicationScopePageQuery,
+) -> Result<RoleApplicationScopeApplicationsPage> {
+    let kind = query.kind;
+    let page = query.page();
+    let page_size = query.page_size();
+    let offset = i64::from(page - 1) * i64::from(page_size);
+    // A left lateral page preserves the role even for an empty or out-of-range page.
+    let rows = sqlx::query(
+        r#"
+        select page.* from roles r
+        left join lateral (
+            select a.id, a.name, a.description, a.api_enabled, a.updated_at,
+                   i.application_id is not null as selected,
+                   p.mapping_snapshot #>> '{extension,method}' as extension_method, p.extension_slug
+            from applications a
+            left join role_application_scopes s on s.role_id = r.id
+                and s.application_kind = $3 and s.mode <> 'unrestricted'
+            left join role_application_scope_items i on i.role_id = s.role_id
+                and i.application_kind = s.application_kind and i.application_id = a.id
+            left join application_publication_versions p on $3 = 'workflow_extension'
+                and p.application_id = a.id and p.active
+            where a.workspace_id = r.workspace_id and a.application_type = $4
+              and a.workflow_trigger_type is not distinct from $5
+              and (not $6 or i.application_id is not null)
+              and ($7::text is null
+                   or strpos(lower(a.name), lower($7)) > 0
+                   or strpos(lower(a.description), lower($7)) > 0
+                   or strpos(lower(p.extension_slug), lower($7)) > 0)
+            order by a.updated_at desc, a.name asc, a.id asc limit $8 offset $9
+        ) page on true
+        where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.code = $2
+        order by page.updated_at desc, page.name asc, page.id asc
+        "#,
+    )
+    .bind(workspace_id)
+    .bind(role_code)
+    .bind(kind.as_str())
+    .bind(kind.application_type().as_str())
+    .bind(
+        kind.workflow_trigger_type()
+            .map(domain::WorkflowTriggerType::as_str),
+    )
+    .bind(query.selected_only.unwrap_or(false))
+    .bind(query.q.as_deref().map(str::trim).filter(|q| !q.is_empty()))
+    .bind(i64::from(page_size) + 1)
+    .bind(offset)
+    .fetch_all(pool)
+    .await?;
+    if rows.is_empty() {
+        return Err(Error::NotFound("role").into());
+    }
+    let has_more = rows.len() > page_size as usize;
+    let mut items = Vec::new();
+    for row in rows.into_iter().take(page_size as usize) {
         if let Some(id) = row.try_get::<Option<Uuid>, _>("id")? {
-            if row.try_get::<bool, _>("selected")? {
-                rule.application_ids.push(id);
-            }
-            applications.push(RoleApplicationScopeItem {
+            items.push(RoleApplicationScopeItem {
                 id,
                 kind,
                 application_type: kind.application_type(),
@@ -79,17 +142,18 @@ pub(super) async fn read_view<'e>(
                 api_enabled: row.try_get("api_enabled")?,
                 extension_method: row.try_get("extension_method")?,
                 extension_slug: row.try_get("extension_slug")?,
+                updated_at: row.try_get("updated_at")?,
+                selected: row.try_get("selected")?,
             });
         }
     }
-    for rule in rules.values_mut() {
-        rule.application_ids.sort_unstable();
-    }
-    Ok(RoleApplicationScopeView {
+    Ok(RoleApplicationScopeApplicationsPage {
         role_code: role_code.into(),
-        kinds: RoleApplicationScopeKind::for_locale(locale),
-        rules: rules.into_values().collect(),
-        applications,
+        kind,
+        page,
+        page_size,
+        has_more,
+        items,
     })
 }
 

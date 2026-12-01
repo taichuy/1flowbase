@@ -1,5 +1,5 @@
 mod kind;
-pub use kind::ApplicationKind;
+pub use kind::{ApplicationKind, ApplicationKindNode, APPLICATION_KIND_TREE};
 
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;

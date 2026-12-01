@@ -172,8 +172,10 @@ async fn workflow_extension_direct_invocation_requires_operation_and_selected_ex
     )
     .await;
     assert_denied().await;
-    let view = set_scope("own_plus_allowlist", json!([id])).await;
-    let item = view["data"]["applications"]
+    set_scope("own_plus_allowlist", json!([id])).await;
+    let (status,view) = request(&app,"GET","/api/console/settings/roles/workflow_invoker/application-scope/applications?kind=workflow_extension&selected_only=true",&root_cookie,&root_csrf,Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let item = view["data"]["items"]
         .as_array()
         .unwrap()
         .iter()

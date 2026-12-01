@@ -428,6 +428,21 @@ impl RoleRepository for MemoryRoleRepository {
         Ok(policy)
     }
 
+    async fn list_role_application_scope_applications(
+        &self,
+        _workspace_id: Uuid,
+        role_code: &str,
+        query: &crate::ports::RoleApplicationScopePageQuery,
+    ) -> anyhow::Result<crate::ports::RoleApplicationScopeApplicationsPage> {
+        Ok(crate::ports::RoleApplicationScopeApplicationsPage {
+            role_code: role_code.into(),
+            kind: query.kind,
+            page: query.page(),
+            page_size: query.page_size(),
+            has_more: false,
+            items: vec![],
+        })
+    }
     async fn get_role_application_scope(
         &self,
         workspace_id: Uuid,
@@ -442,9 +457,8 @@ impl RoleRepository for MemoryRoleRepository {
             .cloned()
             .unwrap_or_else(|| crate::ports::RoleApplicationScopeView {
                 role_code: role_code.to_string(),
-                kinds: crate::ports::RoleApplicationScopeKind::for_locale(locale),
+                kind_tree: crate::ports::RoleApplicationScopeKind::for_locale(locale),
                 rules: vec![],
-                applications: vec![],
             }))
     }
 
@@ -458,9 +472,8 @@ impl RoleRepository for MemoryRoleRepository {
         }
         let view = crate::ports::RoleApplicationScopeView {
             role_code: input.role_code.clone(),
-            kinds: crate::ports::RoleApplicationScopeKind::for_locale(&input.locale),
+            kind_tree: crate::ports::RoleApplicationScopeKind::for_locale(&input.locale),
             rules: input.rules.clone(),
-            applications: vec![],
         };
         self.application_scopes
             .write()

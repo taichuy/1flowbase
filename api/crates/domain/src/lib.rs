@@ -44,7 +44,7 @@ pub use application::{
     ApplicationApiSection, ApplicationEnvironmentVariable, ApplicationKind, ApplicationLogsSection,
     ApplicationMonitoringSection, ApplicationOrchestrationSection, ApplicationPublicationStatus,
     ApplicationRecord, ApplicationSections, ApplicationTag, ApplicationTagCatalogEntry,
-    ApplicationType, WorkflowTriggerType,
+    ApplicationType, WorkflowTriggerType, APPLICATION_KIND_TREE,
 };
 pub use audit::AuditLogRecord;
 pub use auth::{

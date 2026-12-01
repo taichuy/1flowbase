@@ -48,6 +48,18 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
     repository.seed_role(target("reader", true)).await;
     let service = RoleService::new(repository.clone());
 
+    let query = crate::ports::RoleApplicationScopePageQuery {
+        kind: domain::ApplicationKind::AgentFlow,
+        q: None,
+        selected_only: None,
+        page: Some(0),
+        page_size: Some(51),
+    };
+    let page = async || {
+        service
+            .list_role_application_scope_applications(actor.user_id, "reader", &query)
+            .await
+    };
     // Neither legacy feature access nor the existing console policy operations grant scope access.
     repository
         .set_actor_console_policies(vec![roles_policy(&[
@@ -70,6 +82,7 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
         "permission_denied",
     );
 
+    assert_denied(page().await.unwrap_err(), "permission_denied");
     repository
         .set_actor_console_policies(vec![roles_policy(&["roles.application_scope.view"])])
         .await;
@@ -84,6 +97,8 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
             .unwrap_err(),
         "permission_denied",
     );
+    let result = page().await.unwrap();
+    assert_eq!((result.page, result.page_size), (1, 50));
     assert!(repository.audit_events().is_empty());
 
     repository

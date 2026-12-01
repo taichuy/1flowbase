@@ -762,5 +762,7 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("system_backups.verify", "system.backups"),
     other("workspace.update", "other.workspace"),
     settings("roles.application_scope.view", "system.roles"),
+    // The service enforces the existing view grant; do not expose a second grant.
+    CoreConsoleOperationSpec { authorization: CoreConsoleAuthorizationSpec::Authenticated, ..settings("roles.application_scope.applications.list", "system.roles") },
     settings("roles.application_scope.replace", "system.roles"),
 ];

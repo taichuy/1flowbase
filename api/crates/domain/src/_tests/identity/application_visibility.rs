@@ -174,3 +174,40 @@ fn operations_and_allowlists_cannot_be_borrowed_from_different_roles() {
         assert!(!plan.allows_application(Uuid::nil(), Uuid::from_u128(denied), Uuid::nil(), k));
     }
 }
+
+#[test]
+fn application_registry_partitions_all_kinds() {
+    let tree = crate::APPLICATION_KIND_TREE;
+    assert_eq!(
+        tree.iter().map(|n| n.key).collect::<Vec<_>>(),
+        ["agent_flow", "agent_logs", "workflow"]
+    );
+    assert_eq!(
+        tree[2]
+            .children
+            .iter()
+            .map(|n| n.kind.unwrap())
+            .collect::<Vec<_>>(),
+        [K::WorkflowExtension, K::WorkflowEvent, K::WorkflowSchedule]
+    );
+    let mut kinds = BTreeSet::new();
+    for root in tree {
+        assert_eq!(root.kind.is_some(), root.children.is_empty());
+        assert!(root.workflow_trigger_type.is_none());
+        for leaf in std::iter::once(root)
+            .chain(root.children)
+            .filter(|node| node.kind.is_some())
+        {
+            let kind = leaf.kind.unwrap();
+            assert!(kinds.insert(kind));
+            assert!(leaf.children.is_empty());
+            assert_eq!(leaf.application_type, root.application_type);
+            assert_eq!(leaf.key, kind.as_str());
+            assert_eq!(
+                K::from_parts(leaf.application_type, leaf.workflow_trigger_type),
+                Some(kind)
+            );
+        }
+    }
+    assert_eq!(kinds, K::ALL.into());
+}

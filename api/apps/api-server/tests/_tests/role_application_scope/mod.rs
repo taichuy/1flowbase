@@ -15,14 +15,10 @@ use uuid::Uuid;
 const TARGET: &str = "scope_subject";
 
 fn empty_view(role: &str, mode: &str) -> Value {
-    let kinds = json!([
-        {"kind":"agent_flow","application_type":"agent_flow","workflow_trigger_type":null,"label":"Agent application"},
-        {"kind":"workflow_extension","application_type":"workflow","workflow_trigger_type":"extension","label":"Workflow extension"},
-        {"kind":"workflow_schedule","application_type":"workflow","workflow_trigger_type":"schedule","label":"Scheduled workflow"},
-        {"kind":"workflow_event","application_type":"workflow","workflow_trigger_type":"event","label":"Event workflow"},
-        {"kind":"agent_logs","application_type":"agent_logs","workflow_trigger_type":null,"label":"Agent logs"}]);
-    let rules:Vec<_> = kinds.as_array().unwrap().iter().map(|k| json!({"kind":k["kind"],"mode":if k["kind"]=="agent_flow" {mode} else {"unrestricted"},"application_ids":[]})).collect();
-    json!({"data":{"role_code":role,"kinds":kinds,"rules":rules,"applications":[]},"meta":null})
+    let leaf = |kind: &str, ty: &str, trigger: Option<&str>, label: &str| json!({"key":kind,"kind":kind,"application_type":ty,"workflow_trigger_type":trigger,"label":label,"children":[]});
+    let tree = json!([leaf("agent_flow","agent_flow",None,"Agent Flow"),leaf("agent_logs","agent_logs",None,"Agent Logs"),{"key":"workflow","kind":null,"application_type":"workflow","workflow_trigger_type":null,"label":"Workflow","children":[leaf("workflow_extension","workflow",Some("extension"),"API Extension"),leaf("workflow_event","workflow",Some("event"),"Event"),leaf("workflow_schedule","workflow",Some("schedule"),"Schedule")]}]);
+    let rules: Vec<_> = domain::ApplicationKind::ALL.into_iter().map(|k| json!({"kind":k,"mode":if k==domain::ApplicationKind::AgentFlow {mode} else {"unrestricted"},"application_ids":[]})).collect();
+    json!({"data":{"role_code":role,"kind_tree":tree,"rules":rules},"meta":null})
 }
 
 #[tokio::test]
@@ -49,7 +45,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     assert_eq!(initial["data"]["role_code"], TARGET);
     assert_eq!(initial["data"]["rules"][0]["mode"], "unrestricted");
     assert_eq!(initial["data"]["rules"][0]["application_ids"], json!([]));
-    assert_eq!(initial["data"]["applications"].as_array().unwrap().len(), 2);
+    assert_eq!(initial, empty_view(TARGET, "unrestricted"));
     let saved_envelope = put(json!({"rules":[{"kind":"agent_logs","mode":"own_plus_allowlist","application_ids":[b,b]},{"kind":"agent_flow","mode":"allowlist","application_ids":[a]}]}), StatusCode::OK).await;
     assert_eq!(saved_envelope["meta"], Value::Null);
     let saved = &saved_envelope["data"];
@@ -61,7 +57,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
         .collect();
     assert_eq!(
         fields,
-        BTreeSet::from(["role_code", "kinds", "rules", "applications"]),
+        BTreeSet::from(["role_code", "kind_tree", "rules"]),
         "scope GET/PUT return exact RoleApplicationScopeResponse inside ApiSuccess data envelope"
     );
     assert_eq!(saved["role_code"], TARGET);
@@ -69,14 +65,21 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     expected[0]["application_ids"] = json!([a]);
     expected[4] = json!({"kind":"agent_logs","mode":"own_plus_allowlist","application_ids":[b]});
     assert_eq!(saved["rules"], expected);
-    let summaries = saved["applications"].as_array().unwrap();
-    assert_eq!(summaries.len(), 2);
     for (id, name, kind) in [(a, "Alpha", "agent_flow"), (b, "Beta", "agent_logs")] {
-        let item = json!({
-            "id": id, "name": name, "description": format!("{name} description"),
-            "kind":kind, "api_enabled":kind=="agent_logs","extension_method":null,"extension_slug":null,"application_type": kind, "workflow_trigger_type": null
-        });
-        assert!(summaries.contains(&item), "missing summary {item}: {saved}");
+        let page = fixture::page(&f, TARGET, kind).await;
+        let mut items = page["data"]["items"].as_array().unwrap().clone();
+        assert_eq!(items.len(), 1);
+        let item = items[0].as_object_mut().unwrap();
+        let updated_at = item.remove("updated_at").unwrap();
+        time::OffsetDateTime::parse(
+            updated_at.as_str().unwrap(),
+            &time::format_description::well_known::Rfc3339,
+        )
+        .unwrap();
+        assert_eq!(
+            items[0],
+            json!({"id":id,"name":name,"description":format!("{name} description"),"kind":kind,"application_type":kind,"workflow_trigger_type":null,"api_enabled":kind=="agent_logs","extension_method":null,"extension_slug":null,"selected":true})
+        );
     }
     assert_eq!(get().await, saved_envelope);
 
@@ -112,7 +115,7 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
     for method in [Method::PUT, Method::GET] {
         let body = (method == Method::PUT).then(|| json!({"rules":saved["rules"]}));
         let localized = request(&f.app, method, &localized_path, root, body, StatusCode::OK).await;
-        assert_eq!(localized["data"]["kinds"][0]["label"], "Agent 应用");
+        assert_eq!(localized["data"]["kind_tree"][0]["label"], "Agent 应用");
         assert_eq!(localized["data"]["rules"], saved["rules"]);
     }
     // A workspace role can be non-editable without having the special system code "root".
@@ -203,6 +206,13 @@ async fn settings_scope_get_and_put_require_their_own_operations_and_a_valid_ses
     f.role("scope_manager").await;
     let manager = f.member("scope-manager", "scope_manager").await;
     let path = scope_path(TARGET);
+    let page_path = format!("{path}/applications?kind=agent_flow");
+    for (session, status) in [
+        (None, StatusCode::UNAUTHORIZED),
+        (Some(&manager), StatusCode::FORBIDDEN),
+    ] {
+        request(&f.app, Method::GET, &page_path, session, None, status).await;
+    }
     let body = || scope_body("agent_flow", "allowlist", &[]);
     for (method, input) in [(Method::GET, None), (Method::PUT, Some(body()))] {
         request(
@@ -255,6 +265,19 @@ async fn settings_scope_get_and_put_require_their_own_operations_and_a_valid_ses
         StatusCode::OK,
     )
     .await;
+    let page = request(
+        &f.app,
+        Method::GET,
+        &page_path,
+        Some(&manager),
+        None,
+        StatusCode::OK,
+    )
+    .await;
+    assert_eq!(
+        page["data"],
+        json!({"role_code": TARGET,"kind":"agent_flow","page":1,"page_size":10,"has_more":false,"items":[]})
+    );
     assert_eq!(view, empty_view(TARGET, "unrestricted"));
     request(
         &f.app,

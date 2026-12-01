@@ -105,6 +105,13 @@ impl InterfaceContract for RoleAccessInput {
                 ),
             ]),
             mp::object_schema([
+                (
+                    "variant",
+                    mp::tag_schema("ListRoleApplicationScopeApplications"),
+                ),
+                ("role_code", mp::text_schema()),
+            ]),
+            mp::object_schema([
                 ("variant", mp::tag_schema("GetRoleApplicationScope")),
                 ("role_code", mp::text_schema()),
             ]),
@@ -378,6 +385,13 @@ impl InterfaceContract for RoleAccessInput {
                         )]),
                     )]),
                 ),
+            ]),
+            Self::ListRoleApplicationScopeApplications { role_code, .. } => mp::object_value([
+                (
+                    "variant",
+                    serde_json::json!("ListRoleApplicationScopeApplications"),
+                ),
+                ("role_code", mp::text(role_code)?),
             ]),
             Self::GetRoleApplicationScope { role_code, .. } => mp::object_value([
                 ("variant", serde_json::json!("GetRoleApplicationScope")),

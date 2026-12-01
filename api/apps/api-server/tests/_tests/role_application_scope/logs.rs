@@ -168,12 +168,20 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
     assert_eq!(selected["data"]["role_code"], TARGET);
     assert_eq!(selected["data"]["rules"][4]["mode"], "allowlist");
     assert_eq!(selected["data"]["rules"][4]["application_ids"], json!([a]));
-    let selected_apps = selected["data"]["applications"].as_array().unwrap();
+    let page = super::fixture::page(&f, TARGET, "agent_logs").await;
+    let selected_apps = page["data"]["items"].as_array().unwrap();
     assert_eq!(selected_apps.len(), 2);
-    assert!(selected_apps.contains(&json!({
-        "id": a, "name": "Log A", "description": "Log A description", "kind":"agent_logs","api_enabled":true,"extension_method":null,"extension_slug":null,
-        "application_type": "agent_logs", "workflow_trigger_type": null
-    })));
+    let item = selected_apps
+        .iter()
+        .find(|item| item["id"] == json!(a))
+        .unwrap();
+    assert_eq!(
+        item,
+        &json!({"updated_at":item["updated_at"],"selected":true,
+            "id": a, "name": "Log A", "description": "Log A description", "kind":"agent_logs","api_enabled":true,"extension_method":null,"extension_slug":null,
+            "application_type": "agent_logs", "workflow_trigger_type": null
+        })
+    );
     assert_implicit_pages(&f, &member, &[row_a]).await;
     assert_eq!(
         records(&query(json!({"application_ids":[a]})).await),
@@ -204,7 +212,7 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
     assert_eq!(empty["data"]["role_code"], TARGET);
     assert_eq!(empty["data"]["rules"][4]["mode"], "allowlist");
     assert_eq!(empty["data"]["rules"][4]["application_ids"], json!([]));
-    assert_eq!(empty["data"]["applications"].as_array().unwrap().len(), 2);
+    assert!(empty["data"].get("applications").is_none());
     assert_eq!(
         console_cache_probe(&f, fresh).await,
         fresh,
@@ -230,12 +238,12 @@ async fn log_pages_and_warm_cache_follow_replacement_on_the_same_session() {
         unrestricted["data"]["rules"][4]["application_ids"],
         json!([])
     );
-    assert_eq!(
-        unrestricted["data"]["applications"]
+    assert!(
+        super::fixture::page(&f, TARGET, "agent_logs").await["data"]["items"]
             .as_array()
             .unwrap()
-            .len(),
-        2
+            .iter()
+            .all(|i| i["selected"] == false)
     );
     let read = request(
         &f.app,

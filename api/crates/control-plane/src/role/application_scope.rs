@@ -11,6 +11,8 @@ use crate::{
     },
 };
 
+pub const ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST: &str =
+    "roles.application_scope.applications.list";
 pub const ROLE_APPLICATION_SCOPE_VIEW: &str = "roles.application_scope.view";
 pub const ROLE_APPLICATION_SCOPE_REPLACE: &str = "roles.application_scope.replace";
 
@@ -22,6 +24,23 @@ pub struct ReplaceRoleApplicationScopeCommand {
 }
 
 impl<R: RoleRepository + RoleConsolePolicyReader> RoleService<R> {
+    pub async fn list_role_application_scope_applications(
+        &self,
+        actor_user_id: Uuid,
+        role_code: &str,
+        query: &crate::ports::RoleApplicationScopePageQuery,
+    ) -> Result<crate::ports::RoleApplicationScopeApplicationsPage> {
+        let actor = self
+            .repository
+            .load_actor_context_for_user(actor_user_id)
+            .await?;
+        self.ensure_console_operation(&actor, ROLE_APPLICATION_SCOPE_VIEW)
+            .await?;
+        self.repository
+            .list_role_application_scope_applications(actor.current_workspace_id, role_code, query)
+            .await
+    }
+
     pub async fn get_role_application_scope(
         &self,
         actor_user_id: Uuid,

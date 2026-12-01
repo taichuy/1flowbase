@@ -67,3 +67,67 @@ impl ApplicationRecord {
         ApplicationKind::from_parts(self.application_type, self.workflow_trigger_type)
     }
 }
+
+/// A registered application type or workflow subtype. Catalog order and message identity
+/// preserve the public catalog contract independently of the scope picker's display order.
+pub struct ApplicationKindNode {
+    pub key: &'static str,
+    pub application_type: ApplicationType,
+    pub workflow_trigger_type: Option<WorkflowTriggerType>,
+    pub kind: Option<ApplicationKind>,
+    pub en_us: &'static str,
+    pub zh_hans: &'static str,
+    pub catalog_order: usize,
+    pub children: &'static [Self],
+}
+
+impl ApplicationKindNode {
+    const fn leaf(
+        kind: ApplicationKind,
+        en_us: &'static str,
+        zh_hans: &'static str,
+        catalog_order: usize,
+    ) -> Self {
+        Self {
+            key: kind.as_str(),
+            kind: Some(kind),
+            application_type: kind.application_type(),
+            workflow_trigger_type: kind.workflow_trigger_type(),
+            en_us,
+            zh_hans,
+            catalog_order,
+            children: &[],
+        }
+    }
+    pub fn catalog_message(&self) -> &'static str {
+        if self.kind == Some(ApplicationKind::WorkflowExtension) {
+            "Extension"
+        } else {
+            self.en_us
+        }
+    }
+}
+
+pub const APPLICATION_KIND_TREE: &[ApplicationKindNode] = &[
+    ApplicationKindNode::leaf(ApplicationKind::AgentFlow, "Agent Flow", "Agent 应用", 0),
+    ApplicationKindNode::leaf(ApplicationKind::AgentLogs, "Agent Logs", "Agent 日志", 2),
+    ApplicationKindNode {
+        key: "workflow",
+        application_type: ApplicationType::Workflow,
+        workflow_trigger_type: None,
+        kind: None,
+        en_us: "Workflow",
+        zh_hans: "工作流",
+        catalog_order: 1,
+        children: &[
+            ApplicationKindNode::leaf(
+                ApplicationKind::WorkflowExtension,
+                "API Extension",
+                "API 扩展",
+                1,
+            ),
+            ApplicationKindNode::leaf(ApplicationKind::WorkflowEvent, "Event", "事件", 0),
+            ApplicationKindNode::leaf(ApplicationKind::WorkflowSchedule, "Schedule", "定时任务", 2),
+        ],
+    },
+];

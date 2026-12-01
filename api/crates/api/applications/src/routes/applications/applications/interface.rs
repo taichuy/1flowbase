@@ -417,26 +417,22 @@ async fn application_type_catalog(
     bootstrap_workspace_id: Uuid,
     locale: &domain::CatalogLocale,
 ) -> Result<Vec<ApplicationTypeOptionResponse>, ApiError> {
-    let agent_flow =
-        resolve_request_text_with(store, bootstrap_workspace_id, locale, "Agent Flow").await?;
-    let workflow =
-        resolve_request_text_with(store, bootstrap_workspace_id, locale, "Workflow").await?;
-    let agent_logs =
-        resolve_request_text_with(store, bootstrap_workspace_id, locale, "Agent Logs").await?;
-    Ok(vec![
-        ApplicationTypeOptionResponse {
-            value: ApplicationTypeDto::AgentFlow,
-            label: agent_flow,
-        },
-        ApplicationTypeOptionResponse {
-            value: ApplicationTypeDto::Workflow,
-            label: workflow,
-        },
-        ApplicationTypeOptionResponse {
-            value: ApplicationTypeDto::AgentLogs,
-            label: agent_logs,
-        },
-    ])
+    let mut nodes: Vec<_> = domain::APPLICATION_KIND_TREE.iter().collect();
+    nodes.sort_by_key(|node| node.catalog_order);
+    let mut options = Vec::new();
+    for node in nodes {
+        options.push(ApplicationTypeOptionResponse {
+            value: node.application_type.into(),
+            label: resolve_request_text_with(
+                store,
+                bootstrap_workspace_id,
+                locale,
+                node.catalog_message(),
+            )
+            .await?,
+        });
+    }
+    Ok(options)
 }
 
 async fn workflow_trigger_type_catalog(
@@ -444,25 +440,26 @@ async fn workflow_trigger_type_catalog(
     bootstrap_workspace_id: Uuid,
     locale: &domain::CatalogLocale,
 ) -> Result<Vec<WorkflowTriggerTypeOptionResponse>, ApiError> {
-    let extension =
-        resolve_request_text_with(store, bootstrap_workspace_id, locale, "Extension").await?;
-    let schedule =
-        resolve_request_text_with(store, bootstrap_workspace_id, locale, "Schedule").await?;
-    let event = resolve_request_text_with(store, bootstrap_workspace_id, locale, "Event").await?;
-    Ok(vec![
-        WorkflowTriggerTypeOptionResponse {
-            value: WorkflowTriggerTypeDto::Event,
-            label: event,
-        },
-        WorkflowTriggerTypeOptionResponse {
-            value: WorkflowTriggerTypeDto::Extension,
-            label: extension,
-        },
-        WorkflowTriggerTypeOptionResponse {
-            value: WorkflowTriggerTypeDto::Schedule,
-            label: schedule,
-        },
-    ])
+    let mut triggers: Vec<_> = domain::APPLICATION_KIND_TREE
+        .iter()
+        .flat_map(|root| root.children)
+        .filter_map(|node| Some((node.workflow_trigger_type?, node)))
+        .collect();
+    triggers.sort_by_key(|(_, node)| node.catalog_order);
+    let mut options = Vec::new();
+    for (trigger, node) in triggers {
+        options.push(WorkflowTriggerTypeOptionResponse {
+            value: trigger.into(),
+            label: resolve_request_text_with(
+                store,
+                bootstrap_workspace_id,
+                locale,
+                node.catalog_message(),
+            )
+            .await?,
+        });
+    }
+    Ok(options)
 }
 
 fn parse_create_workflow_trigger_config(

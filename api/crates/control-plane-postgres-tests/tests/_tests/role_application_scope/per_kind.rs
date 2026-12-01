@@ -156,26 +156,44 @@ async fn published_extension_invoke_uses_direct_acl_and_active_mapping() -> Resu
     )
     .await?;
     f.bind(&["invoker"]).await?;
+    // The active slug is not present in the application name or description.
+    sqlx::query("update applications set name = 'Published integration' where id = $1")
+        .bind(app)
+        .execute(f.store.pool())
+        .await?;
+    let mut by_slug = page_query(K::WorkflowExtension);
+    by_slug.q = Some("  SCOPE-REP ".into());
+    assert_eq!(
+        f.store
+            .list_role_application_scope_applications(f.workspace, "invoker", &by_slug)
+            .await?
+            .items[0]
+            .id,
+        app
+    );
     let actor = f.actor("invoker").await?;
     let service = WorkflowExtensionRunService::new(f.store.for_actor(actor.clone()));
     for (selected, granted) in [(unrelated, false), (app, true)] {
-        let view = f
-            .store
+        f.store
             .replace_role_application_scope(&replace(
                 &f,
                 "invoker",
                 vec![rule(K::WorkflowExtension, Mode::Allowlist, &[selected])],
             ))
             .await?;
-        let active = view.applications.iter().find(|a| a.id == app).unwrap();
+        let view = f
+            .store
+            .list_role_application_scope_applications(
+                f.workspace,
+                "invoker",
+                &page_query(K::WorkflowExtension),
+            )
+            .await?;
+        let active = view.items.iter().find(|a| a.id == app).unwrap();
         assert!(active.api_enabled);
         assert_eq!(active.extension_method.as_deref(), Some("GET"));
         assert_eq!(active.extension_slug.as_deref(), Some("scope-report"));
-        let inactive = view
-            .applications
-            .iter()
-            .find(|a| a.id == unrelated)
-            .unwrap();
+        let inactive = view.items.iter().find(|a| a.id == unrelated).unwrap();
         assert_eq!(
             (&inactive.extension_method, &inactive.extension_slug),
             (&None, &None)
@@ -195,15 +213,103 @@ async fn published_extension_invoke_uses_direct_acl_and_active_mapping() -> Resu
             application_id: app,
         })
         .await?;
+    assert!(f
+        .store
+        .list_role_application_scope_applications(f.workspace, "invoker", &by_slug)
+        .await?
+        .items
+        .is_empty());
     let withdrawn = f
         .store
-        .get_role_application_scope(f.workspace, "invoker", "en_US")
+        .list_role_application_scope_applications(
+            f.workspace,
+            "invoker",
+            &page_query(K::WorkflowExtension),
+        )
         .await?;
-    let item = withdrawn.applications.iter().find(|a| a.id == app).unwrap();
+    let item = withdrawn.items.iter().find(|a| a.id == app).unwrap();
     assert_eq!(
         (&item.extension_method, &item.extension_slug),
         (&None, &None),
         "an inactive publication is not a callable mapping"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn scope_picker_pages_filter_before_paging_and_distinguish_missing_roles() -> Result<()> {
+    let f = Fixture::new().await?;
+    let a = f.application(f.root, "Alpha").await?;
+    let b = f.application(f.root, "Beta").await?;
+    let c = f.application(f.root, "Gamma").await?;
+    create(&f, K::AgentLogs, f.root, "Other kind").await?;
+    f.role("picker", &[Op::ListApplications], Row::ScopeAll, &[b])
+        .await?;
+    sqlx::query("update applications set updated_at = '2026-01-01' where workspace_id = $1")
+        .bind(f.workspace)
+        .execute(f.store.pool())
+        .await?;
+    sqlx::query("update applications set updated_at = '2026-02-01', description = 'Unique_100% description' where id = $1").bind(c).execute(f.store.pool()).await?;
+    let read = async |q: &control_plane::ports::RoleApplicationScopePageQuery| {
+        f.store
+            .list_role_application_scope_applications(f.workspace, "picker", q)
+            .await
+    };
+    let mut q = page_query(K::AgentFlow);
+    q.page = Some(0);
+    q.page_size = Some(2);
+    let page = read(&q).await?;
+    assert_eq!((page.page, page.page_size, page.has_more), (1, 2, true));
+    assert_eq!(page.items.iter().map(|i| i.id).collect::<Vec<_>>(), [c, a]);
+    assert!(page.items.iter().all(|i| !i.selected));
+    q.page = Some(2);
+    let last = read(&q).await?;
+    assert!(!last.has_more);
+    assert_eq!(last.items.len(), 1);
+    assert_eq!(last.items[0].id, b);
+    assert!(last.items[0].selected);
+    q.page = Some(u32::MAX);
+    q.page_size = Some(u32::MAX);
+    let empty = read(&q).await?;
+    assert_eq!(empty.page_size, 50);
+    assert!(!empty.has_more && empty.items.is_empty());
+    q.page = None;
+    q.page_size = Some(0);
+    q.selected_only = Some(true);
+    let selected = read(&q).await?;
+    assert_eq!(selected.page_size, 1);
+    assert!(!selected.has_more && selected.items.len() == 1 && selected.items[0].id == b);
+    q.selected_only = None;
+    for (search, expected) in [("  LPh  ", a), ("  e_100%  ", c), ("CRIPT", c)] {
+        q.q = Some(search.into());
+        let page = read(&q).await?;
+        assert!(!page.has_more);
+        assert_eq!(
+            page.items.iter().map(|i| i.id).collect::<Vec<_>>(),
+            [expected]
+        );
+    }
+    q.selected_only = Some(true);
+    q.q = Some("  ".into());
+    let view = f
+        .store
+        .replace_role_application_scope(&replace(
+            &f,
+            "picker",
+            vec![rule(K::AgentFlow, Mode::Unrestricted, &[b])],
+        ))
+        .await?;
+    assert_eq!(view.kind_tree.len(), 3);
+    assert!(view.rules[0].application_ids.is_empty());
+    assert!(read(&q).await?.items.is_empty());
+    let missing = f
+        .store
+        .list_role_application_scope_applications(f.workspace, "no-such-role", &q)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        missing.downcast_ref::<ControlPlaneError>(),
+        Some(&ControlPlaneError::NotFound("role"))
     );
     Ok(())
 }

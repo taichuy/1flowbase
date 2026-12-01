@@ -73,35 +73,15 @@ where
 
 #[test]
 fn role_application_scope_view_preserves_typed_application_metadata() {
-    use crate::{RoleApplicationScopeItem, RoleApplicationScopeView};
-    let id = uuid::Uuid::from_u128(7);
-    let view = RoleApplicationScopeView {
-        role_code: "reporter".into(),
-        kinds: vec![],
-        rules: vec![crate::ReplaceRoleApplicationKindScopeRule {
-            kind: domain::ApplicationKind::WorkflowSchedule,
-            mode: domain::RoleApplicationScopeMode::OwnPlusAllowlist,
-            application_ids: vec![id],
-        }],
-        applications: vec![RoleApplicationScopeItem {
-            id,
-            kind: domain::ApplicationKind::WorkflowSchedule,
-            api_enabled: false,
-            extension_method: None,
-            extension_slug: None,
-            name: "Report".into(),
-            description: "Scheduled report".into(),
-            application_type: domain::ApplicationType::Workflow,
-            workflow_trigger_type: Some(domain::WorkflowTriggerType::Schedule),
-        }],
-    };
+    let tree = crate::RoleApplicationScopeKind::for_locale("zh_Hans");
+    assert_eq!(tree[2].label, "工作流");
+    assert_eq!(tree[2].kind, None);
+    let child = &tree[2].children[0];
+    assert_eq!(child.label, "API 扩展");
+    assert_eq!(child.kind, Some(domain::ApplicationKind::WorkflowExtension));
+    assert_eq!(child.application_type, domain::ApplicationType::Workflow);
     assert_eq!(
-        serde_json::to_value(view).unwrap(),
-        serde_json::json!({
-            "role_code":"reporter", "kinds":[],"rules":[{"kind":"workflow_schedule","mode":"own_plus_allowlist","application_ids":[id]}],
-            "applications": [{ "id": id,"kind":"workflow_schedule","api_enabled":false,"extension_method":null,"extension_slug":null, "name": "Report", "description": "Scheduled report",
-                "application_type": domain::ApplicationType::Workflow,
-                "workflow_trigger_type": domain::WorkflowTriggerType::Schedule }],
-        })
+        child.workflow_trigger_type,
+        Some(domain::WorkflowTriggerType::Extension)
     );
 }

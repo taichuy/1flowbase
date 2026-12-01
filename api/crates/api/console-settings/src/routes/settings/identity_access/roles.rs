@@ -397,6 +397,15 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             ),
         )
         .route(
+            "/settings/roles/:id/application-scope/applications",
+            console_get(
+                application_scope::list_role_application_scope_applications,
+                ConsoleOperation(
+                    control_plane::role::ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST.to_owned(),
+                ),
+            ),
+        )
+        .route(
             "/settings/roles/:id/application-scope",
             console_get(
                 application_scope::get_role_application_scope,
