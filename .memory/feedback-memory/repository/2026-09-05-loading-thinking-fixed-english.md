@@ -12,12 +12,13 @@ match_when:
   - 修改通用 LoadingState、bootstrap loader 或阻塞首载反馈
   - 判断 loading 文案是否需要本地化
 created_at: 2026-09-05 22
-updated_at: 2026-09-05 22
+updated_at: 2026-12-01 11
 last_verified_at: 2026-09-05 22
 decision_policy: direct_reference
 scope:
   - web/app/src/shared/ui/loading-state
   - web/app/index.html
+  - web/packages/ui
 ---
 
 # 通用 Loading 文案固定英文
@@ -38,3 +39,5 @@ scope:
 
 共享 `LoadingState`、React 挂载前 bootstrap loader，以及采用该共享视觉的所有阻塞首次加载边界。
 
+
+2026-12-01 11：页面、区块和表格采用默认加载提示时，要复用原组件的整体呈现（圆弧大小、文字、颜色与间距），不能只换图标。验证至少对照一个实际业务区块，避免其局部文案或尺寸仍覆盖统一效果。

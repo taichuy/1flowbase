@@ -109,6 +109,7 @@
     "backend_setting": "Backend settings",
     "authorization_policy": "Authorization policy",
     "permission_policy_details": "Configure {{value1}}",
+    "policy_description": "Description",
     "permission_policy_details_text": "Details",
     "permission_policy_detail_title": "{{value1}} details",
     "resize_permission_policy_drawer": "Resize permission details drawer",

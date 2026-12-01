@@ -61,6 +61,28 @@
   overflow-y: auto;
 }
 
+.role-permission-catalog {
+  container-type: inline-size;
+}
+
+.role-permission-catalog__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.role-permission-catalog__description {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.role-permission-catalog .role-permission-catalog__details {
+  height: auto;
+  padding-inline: 0;
+  white-space: normal;
+}
+
 .role-permission-detail-toolbar {
   display: flex;
   flex-wrap: wrap;

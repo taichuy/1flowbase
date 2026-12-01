@@ -1,4 +1,9 @@
 use super::*;
+use control_plane::{i18n_catalog::CatalogResolver, ports::CatalogResolutionRepository};
+
+#[cfg(test)]
+#[path = "_tests/operation_display.rs"]
+mod operation_display_tests;
 
 pub(super) fn to_console_policy_group_kind_body(
     kind: domain::ConsolePolicyGroupKind,
@@ -126,6 +131,19 @@ pub(crate) fn to_console_policy_catalog_response(
     }
 }
 
+// Operation metadata is display text, not necessarily a translatable catalog key.
+async fn resolve_operation_display<R: CatalogResolutionRepository>(
+    resolver: &CatalogResolver<R>,
+    workspace: Uuid,
+    locale: &domain::CatalogLocale,
+    text: &mut String,
+) -> Result<(), ApiError> {
+    if let Ok(identity) = domain::CatalogMessageIdentity::new(text.as_str()) {
+        *text = resolver.resolve(workspace, &identity, locale).await?.value;
+    }
+    Ok(())
+}
+
 pub(crate) async fn resolve_console_policy_catalog_display_with(
     store: &storage_durable_postgres::MainDurableStore,
     bootstrap_workspace_id: Uuid,
@@ -150,6 +168,7 @@ pub(crate) async fn resolve_console_policy_catalog_display_with(
             )
             .await?;
     }
+    let resolver = CatalogResolver::new(store.clone(), bootstrap_workspace_id);
     for group in &mut catalog.groups {
         group.label = super::super::super::core_console_i18n::resolve_core_console_display_with(
             store,
@@ -167,20 +186,9 @@ pub(crate) async fn resolve_console_policy_catalog_display_with(
             )
             .await?;
         for operation in &mut group.operations {
-            operation.summary = crate::app_state::resolve_request_text_with(
-                store,
-                bootstrap_workspace_id,
-                locale,
-                &operation.summary,
-            )
-            .await?;
-            operation.description = crate::app_state::resolve_request_text_with(
-                store,
-                bootstrap_workspace_id,
-                locale,
-                &operation.description,
-            )
-            .await?;
+            for text in [&mut operation.summary, &mut operation.description] {
+                resolve_operation_display(&resolver, bootstrap_workspace_id, locale, text).await?;
+            }
             for option in &mut operation.allowed_row_scopes {
                 option.label =
                     super::super::super::core_console_i18n::resolve_core_console_display_with(

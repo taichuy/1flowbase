@@ -109,6 +109,7 @@
     "backend_setting": "后台设置",
     "authorization_policy": "授权策略",
     "permission_policy_details": "详细配置 {{value1}}",
+    "policy_description": "介绍",
     "permission_policy_details_text": "详细配置",
     "permission_policy_detail_title": "{{value1}} 详细配置",
     "resize_permission_policy_drawer": "调整权限详情抽屉宽度",
