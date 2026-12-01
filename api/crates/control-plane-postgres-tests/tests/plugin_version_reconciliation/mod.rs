@@ -5,6 +5,7 @@ mod concurrency_fences;
 mod fixture;
 mod managed;
 mod reference_fences;
+mod request_workspace;
 
 use control_plane::{i18n::RequestedLocales, plugin_management::*};
 use control_plane_contracts::ports::*;

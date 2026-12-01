@@ -99,7 +99,7 @@ impl ProviderRuntimePort for Runtime {
     }
 }
 
-struct NoDownload;
+pub(super) struct NoDownload;
 #[async_trait::async_trait]
 impl OfficialPluginSourcePort for NoDownload {
     async fn list_official_catalog(&self) -> Result<OfficialPluginCatalogSnapshot> {
