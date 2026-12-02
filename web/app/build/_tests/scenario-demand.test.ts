@@ -99,19 +99,62 @@ test('Settings closures allow lazy studios and billing but reject compiler-owned
   })).toThrow(/settingsMembers eagerly includes.*billing/);
 });
 
+test('Settings reports the first normalized module leak unless the chunk name is forbidden', () => {
+  const sceneLeak = String.raw`C:\src\settings\components\ui-management\Panel.tsx`;
+  const editorLeak = '/repo/node_modules/monaco-editor/esm/vs/editor.js';
+  const collect = (name: string, first: string, second: string) => collectScenarioDemandManifest({
+    'settings.js': chunk('settings.js', settingsPage, ['shared.js']),
+    'shared.js': { ...chunk('shared.js', '/src/allowed.ts'), name, modules: {
+      '/src/allowed.ts': {}, [first]: {}, [second]: {}
+    } }
+  });
+
+  expect(() => collect('shared', sceneLeak, editorLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes C:/src/settings/components/ui-management/Panel.tsx in shared.js'
+  ));
+  expect(() => collect('shared', editorLeak, sceneLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes /repo/node_modules/monaco-editor/esm/vs/editor.js in shared.js'
+  ));
+  expect(() => collect('native-host~2', sceneLeak, editorLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes native-host~2 in shared.js'
+  ));
+});
+
 test('protected startup scenes reject Settings grouping and Splitter even via shared chunks', () => {
   const startup = '/src/app/bootstrap/AuthenticatedStartup.tsx';
-  for (const dependency of [
-    { ...chunk('shared.js', '/shared/settings-primitive.ts'), name: 'settings-shared~2' },
-    chunk('shared.js', '/repo/node_modules/antd/es/splitter/hooks/useResize.js')
-  ]) {
+  const splitter = '/repo/node_modules/antd/es/splitter/hooks/useResize.js';
+  for (const [dependency, expected] of [
+    [{ ...chunk('shared.js', '/shared/settings-primitive.ts'), name: 'settings-shared~2' }, 'settings-shared~2'],
+    [chunk('shared.js', splitter), splitter]
+  ] as const) {
     expect(() => collectScenarioDemandManifest({
       'startup.js': chunk('startup.js', startup, ['shared.js']),
       'shared.js': dependency
-    })).toThrow(/authenticatedStartup eagerly includes/);
+    })).toThrow(new Error(`[scenario-demand] authenticatedStartup eagerly includes ${expected} in shared.js`));
   }
 });
 
+
+test('protected startup reports the first normalized Splitter match even in a forbidden Settings chunk', () => {
+  const libSplitter = String.raw`C:\repo\node_modules\antd\lib\splitter\index.js`;
+  const esSplitter = '/repo/node_modules/antd/es/splitter/hooks/useResize.js';
+  const collect = (name: string, first: string, second: string) => collectScenarioDemandManifest({
+    'startup.js': chunk('startup.js', '/src/app/bootstrap/AuthenticatedStartup.tsx', ['shared.js']),
+    'shared.js': { ...chunk('shared.js', '/src/allowed.ts'), name, modules: {
+      '/src/allowed.ts': {}, [first]: {}, [second]: {}
+    } }
+  });
+
+  expect(() => collect('shared', libSplitter, esSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes C:/repo/node_modules/antd/lib/splitter/index.js in shared.js'
+  ));
+  expect(() => collect('shared', esSplitter, libSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes /repo/node_modules/antd/es/splitter/hooks/useResize.js in shared.js'
+  ));
+  expect(() => collect('settings-shared~2', libSplitter, esSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes C:/repo/node_modules/antd/lib/splitter/index.js in shared.js'
+  ));
+});
 
 test.each([
   ['settingsShell', settingsPage, '/src/FrontstageNativeTrustedBlockPortalHost.tsx'],

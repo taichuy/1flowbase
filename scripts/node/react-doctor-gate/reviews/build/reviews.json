@@ -242,7 +242,19 @@
       "evidence": [
         {
           "file": "web/app/build/_tests/scenario-demand.test.ts",
-          "sha256": "e5b22e323231d373c2e1bf85bbff912d16ce2fbe919d46d14f0adc5f56e1786f"
+          "sha256": "339eaea68c5abf838d603b42a0cf6cafb89bcbb1b1bf9df53aebbfd324423ed2"
+        }
+      ]
+    },
+    {
+      "file": "web/app/build/scenario-demand/manifest.ts",
+      "rule": "react-doctor/js-index-maps",
+      "sourceSha256": "09276cd745da23e5f3792096ef95b2ab5028be371d454a58e80b5b18c475d88f",
+      "reason": "The two build-only find predicates match regexes over ordered, normalized Rollup module IDs, not exact keys. In settingsShell, a Windows-style ui-management ID before a Monaco ID reports the normalized ui-management ID; reversing the IDs reports Monaco, but native-host~2 rejects by chunk name before either. In authenticatedStartup, both antd lib and es Splitter IDs match; their order selects the reported normalized ID, including when the chunk is also named settings-shared~2. An exact-key index, a last-match index, or a shared chunk-name precedence changes these diagnostics. A predicate-specific index would still have to classify IDs and retain their order, with no demonstrated benefit over these short-circuit build checks.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/scenario-demand.test.ts",
+          "sha256": "339eaea68c5abf838d603b42a0cf6cafb89bcbb1b1bf9df53aebbfd324423ed2"
         }
       ]
     },
