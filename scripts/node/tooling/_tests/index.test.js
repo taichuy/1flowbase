@@ -317,3 +317,12 @@ test("gate planning does not initialize unrelated command owners", () => {
     })();
   `]);
 });
+
+test("every advertised command loads its real owner in the tooling gate", async () => {
+  const { resolveToolingCommand } = require("../index.js");
+  let help;
+  await main(["--help"], { writeStdout(text) { help = text; } });
+  for (const command of help.match(/<([^>]+)>/u)[1].split("|")) {
+    assert.equal(typeof resolveToolingCommand(command), "function", command);
+  }
+});
