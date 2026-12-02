@@ -43,7 +43,6 @@ import {
   type SettingsDataModelScopeGrant,
   type SettingsDataSource,
   type SettingsRuntimeExtensionDataSource,
-  type SettingsDataSourcePreview,
   type SettingsDataSourceRemoteResource,
   type UpdateSettingsDataModelFieldInput,
   type UpdateSettingsDataModelInput,
@@ -106,11 +105,6 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     pageSize: 20,
     keyword: ''
   });
-  const [resourcePreview, setResourcePreview] = useState<{
-    resource: SettingsDataSourceRemoteResource;
-    preview: SettingsDataSourcePreview;
-  } | null>(null);
-
   const dataSourcesQuery = useQuery({
     queryKey: settingsDataSourcesQueryKey,
     queryFn: fetchSettingsDataSources
@@ -197,7 +191,6 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     ) {
       setSelectedModelId(null);
       setEditingModelId(null);
-      setResourcePreview(null);
       setModelPagination((current) => ({ ...current, sourceId: effectiveSourceId, page: 1, keyword: '' }));
     }
   }, [effectiveSourceId]);
@@ -231,7 +224,6 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     setSelectedSourceId(null);
     setSelectedModelId(null);
     setEditingModelId(null);
-    setResourcePreview(null);
     writeSourceIdToLocation(null);
   };
 
@@ -280,28 +272,41 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     }
   });
 
+  const previewSourceId = selectedRuntimeExtensionDataSource?.id ?? null;
+  const previewActorId = useAuthStore((state) => state.actor?.id);
+  const previewWorkspaceId = useAuthStore((state) => state.actor?.current_workspace_id);
+  const [previewVisit, setPreviewVisit] = useState({
+    sourceId: previewSourceId, actorId: previewActorId, workspaceId: previewWorkspaceId, csrfToken
+  });
+  if (
+    previewVisit.sourceId !== previewSourceId ||
+    previewVisit.actorId !== previewActorId ||
+    previewVisit.workspaceId !== previewWorkspaceId ||
+    previewVisit.csrfToken !== csrfToken
+  ) {
+    // A return to the same source still starts a new visit. Retire the
+    // previous identity in render, before publishing any status for it.
+    setPreviewVisit({ sourceId: previewSourceId, actorId: previewActorId, workspaceId: previewWorkspaceId, csrfToken });
+  }
   const previewResourceMutation = useMutation({
-    onMutate: () => setResourcePreview(null),
-    mutationFn: ({
-      dataSource,
-      resource
-    }: {
-      dataSource: SettingsRuntimeExtensionDataSource;
+    mutationFn: ({ visit, resource }: {
+      visit: typeof previewVisit;
       resource: SettingsDataSourceRemoteResource;
     }) => {
-      if (!csrfToken) {
+      if (!visit.csrfToken) {
         throw new Error('missing csrf token');
       }
-      return previewSettingsDataSourceResource(
-        dataSource.id,
-        resource.resource_key,
-        csrfToken
-      );
-    },
-    onSuccess: (preview, { resource }) => {
-      setResourcePreview({ resource, preview });
+      if (!visit.sourceId) {
+        throw new Error('missing preview source');
+      }
+      return previewSettingsDataSourceResource(visit.sourceId, resource.resource_key, visit.csrfToken);
     }
   });
+  // The mutation observer already tracks only the latest call. Do not copy
+  // its results into local state from a callback on each completed request.
+  const currentPreview = previewResourceMutation.variables?.visit === previewVisit
+    ? previewResourceMutation
+    : null;
 
   const mapResourceMutation = useMutation({
     mutationFn: ({
@@ -527,7 +532,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     getErrorMessage(saveGrantMutation.error) ??
     getErrorMessage(validateDataSourceMutation.error) ??
     getErrorMessage(discoverResourcesMutation.error) ??
-    getErrorMessage(previewResourceMutation.error) ??
+    getErrorMessage(currentPreview?.error) ??
     getErrorMessage(mapResourceMutation.error);
 
   return (
@@ -621,9 +626,8 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 validating={validateDataSourceMutation.isPending}
                 discovering={discoverResourcesMutation.isPending}
                 previewingResourceKey={
-                  previewResourceMutation.isPending
-                    ? (previewResourceMutation.variables?.resource
-                        .resource_key ?? null)
+                  currentPreview?.isPending
+                    ? currentPreview.variables.resource.resource_key
                     : null
                 }
                 mappingResourceKey={
@@ -644,7 +648,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 }
                 onPreview={(resource) =>
                   previewResourceMutation.mutate({
-                    dataSource: selectedRuntimeExtensionDataSource,
+                    visit: previewVisit,
                     resource
                   })
                 }
@@ -657,12 +661,12 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 }
               />
             ) : null}
-            {selectedRuntimeExtensionDataSource && resourcePreview ? (
+            {selectedRuntimeExtensionDataSource && currentPreview?.isSuccess ? (
               <DataSourceResourcePreviewDrawer
                 dataSource={selectedRuntimeExtensionDataSource}
-                resource={resourcePreview.resource}
-                preview={resourcePreview.preview}
-                onClose={() => setResourcePreview(null)}
+                resource={currentPreview.variables.resource}
+                preview={currentPreview.data}
+                onClose={previewResourceMutation.reset}
               />
             ) : null}
             <DataModelTable
