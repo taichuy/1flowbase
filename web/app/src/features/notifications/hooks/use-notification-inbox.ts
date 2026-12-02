@@ -28,15 +28,24 @@ const writeOperations = {
 
 type CursorState = { cursor?: string; previous: Array<string | undefined> };
 const firstPage = (): CursorState => ({ previous: [] });
-type InboxState = {
+type InboxLifecycle = {
   scope: string;
+  authenticated: boolean;
+  activeBackground: boolean;
+  client: ReturnType<typeof useQueryClient>;
+  resetWrite: () => void;
+};
+type InboxState = {
+  lifecycle: InboxLifecycle;
+  connected: boolean;
   selected?: NotificationChannel;
   read_status: NotificationReadStatus;
   channels: CursorState;
   messages: CursorState;
 };
-const initialState = (scope: string): InboxState => ({
-  scope,
+const initialState = (lifecycle: InboxLifecycle): InboxState => ({
+  lifecycle,
+  connected: false,
   read_status: 'all',
   channels: firstPage(),
   messages: firstPage()
@@ -54,14 +63,6 @@ export function useNotificationInbox(open: boolean) {
   const canMarkRead = authenticated;
   const csrfToken = useAuthStore((state) => state.csrfToken) ?? '';
   const client = useQueryClient();
-  const [stored, setStored] = useState(() => initialState(scope));
-  // Gate selection synchronously: no render may request a previous workspace channel.
-  const state = stored.scope === scope ? stored : initialState(scope);
-  const update = (change: (current: InboxState) => InboxState) =>
-    setStored((current) =>
-      change(current.scope === scope ? current : initialState(scope))
-    );
-  const [connection, setConnection] = useState({ scope, connected: false });
   const [backgroundReady, setBackgroundReady] = useState(() =>
     Boolean(import.meta.env.VITEST)
   );
@@ -71,6 +72,60 @@ export function useNotificationInbox(open: boolean) {
     return () => clearTimeout(timer);
   }, [backgroundReady]);
   const activeBackground = open || backgroundReady;
+  const write = useMutation({
+    mutationFn: async ({
+      id,
+      operation,
+      requestScope
+    }: {
+      id: string;
+      operation: 'read' | 'unread' | 'channel';
+      requestScope: string;
+    }) => {
+      const auth = useAuthStore.getState();
+      if (
+        auth.sessionStatus !== 'authenticated' ||
+        (operation !== 'read' && !(await ensureConsoleOperationAccess([writeOperations[operation]]))[writeOperations[operation]])
+      )
+        throw new Error('operation access denied');
+      if (operation === 'read') await markNotificationRead(id, csrfToken);
+      else if (operation === 'unread')
+        await markNotificationUnread(id, csrfToken);
+      else await markNotificationChannelRead(id, csrfToken);
+      return requestScope;
+    },
+    onSuccess: (requestScope) =>
+      client.invalidateQueries({ queryKey: notificationQueryKey(requestScope) })
+  });
+  const resetWrite = write.reset;
+  const [stored, setStored] = useState(() =>
+    initialState({ scope, authenticated, activeBackground, client, resetWrite })
+  );
+  let state = stored;
+  const previous = stored.lifecycle;
+  // Reset before queries observe old selection or cursors. Keep the same reset
+  // boundary as the subscription, even when auth changes without a new scope.
+  if (
+    previous.scope !== scope ||
+    previous.authenticated !== authenticated ||
+    previous.activeBackground !== activeBackground ||
+    previous.client !== client ||
+    previous.resetWrite !== resetWrite
+  ) {
+    state = initialState({
+      scope,
+      authenticated,
+      activeBackground,
+      client,
+      resetWrite
+    });
+    setStored(state);
+  }
+  const { lifecycle } = state;
+  const update = (change: (current: InboxState) => InboxState) =>
+    setStored((current) =>
+      current.lifecycle === lifecycle ? change(current) : current
+    );
   const refresh = () =>
     client.invalidateQueries({ queryKey: notificationQueryKey(scope) });
   const unread = useQuery({
@@ -106,35 +161,8 @@ export function useNotificationInbox(open: boolean) {
     channelsData?.items.find(
       (item) => item.instance_id === state.selected?.instance_id
     ) ?? state.selected;
-  const write = useMutation({
-    mutationFn: async ({
-      id,
-      operation,
-      requestScope
-    }: {
-      id: string;
-      operation: 'read' | 'unread' | 'channel';
-      requestScope: string;
-    }) => {
-      const auth = useAuthStore.getState();
-      if (
-        auth.sessionStatus !== 'authenticated' ||
-        (operation !== 'read' && !(await ensureConsoleOperationAccess([writeOperations[operation]]))[writeOperations[operation]])
-      )
-        throw new Error('operation access denied');
-      if (operation === 'read') await markNotificationRead(id, csrfToken);
-      else if (operation === 'unread')
-        await markNotificationUnread(id, csrfToken);
-      else await markNotificationChannelRead(id, csrfToken);
-      return requestScope;
-    },
-    onSuccess: (requestScope) =>
-      client.invalidateQueries({ queryKey: notificationQueryKey(requestScope) })
-  });
-  const resetWrite = write.reset;
   useEffect(() => {
-    setStored(initialState(scope));
-    setConnection({ scope, connected: false });
+    const { activeBackground, authenticated, client, scope } = lifecycle;
     resetWrite();
     if (!authenticated || !activeBackground) return;
     return subscribeNotificationChanges(
@@ -142,9 +170,14 @@ export function useNotificationInbox(open: boolean) {
         void client.invalidateQueries({
           queryKey: notificationQueryKey(scope)
         }),
-      (connected) => setConnection({ scope, connected })
+      (connected) =>
+        setStored((current) =>
+          current.lifecycle === lifecycle && current.connected !== connected
+            ? { ...current, connected }
+            : current
+        )
     );
-  }, [activeBackground, authenticated, client, resetWrite, scope]);
+  }, [lifecycle, resetWrite]);
   const paginate = (
     section: 'channels' | 'messages',
     direction: 'next' | 'previous'
@@ -189,7 +222,7 @@ export function useNotificationInbox(open: boolean) {
     selected,
     write,
     refresh,
-    connected: connection.scope === scope && connection.connected,
+    connected: state.connected,
     read_status: state.read_status,
     setReadStatus: (read_status: NotificationReadStatus) => {
       resetWrite();
