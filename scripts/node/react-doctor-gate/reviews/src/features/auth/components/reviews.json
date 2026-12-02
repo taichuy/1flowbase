@@ -161,7 +161,7 @@
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
-          "sha256": "264701f02de11857baffc7d716bbf751a096bbf8d118aee84bb224ead300d560"
+          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
         }
       ]
     },
@@ -177,7 +177,7 @@
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
-          "sha256": "264701f02de11857baffc7d716bbf751a096bbf8d118aee84bb224ead300d560"
+          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
         }
       ]
     },
