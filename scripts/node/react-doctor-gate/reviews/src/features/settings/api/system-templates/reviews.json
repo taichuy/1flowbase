@@ -5,15 +5,23 @@
       "file": "web/app/src/features/settings/api/system-templates/useSystemTemplates.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "dd95e8c3d80f986dff98b1ffc2422cf574c02b9001b0be5c746822be17b48caf",
-      "reason": "The three flagged mutations produce an archive, download an exact catalog/version package, or preview its contents; none installs it. ZIP export verifies returned bytes/name; exact-previewed-version and download-failure scenarios verify preview/install separation and forbid installation on failed download. The unflagged install success invalidates the shared template prefix. No preview/export invalidation is required.",
+      "reason": "The canonical handlers distinguish archive export, exact catalog/version download, and preview from installation. The provider-owned cache witness asserts those three operations leave both catalog keys fresh and installation invalidates just the template prefix; removing the install invalidation fails the same test. UI witnesses independently protect returned archive bytes, exact reference and download failure.",
       "evidence": [
         {
+          "file": "web/app/src/features/settings/api/system-templates/_tests/useSystemTemplates.test.tsx",
+          "sha256": "232b7d49eb8a115cfa0a5511f3e60af47b25fa4a8344fe042d538ccf66fc1e61"
+        },
+        {
           "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
-          "sha256": "b3443fa37bce29caae6baca54a72ff3f43460bb304cbabd4a96e0eb9839fdddc"
+          "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f"
         },
         {
           "file": "web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx",
-          "sha256": "1709d7c3ae15f72a99e9cdfff4f417e0edfe6f41a1b4fbefe59f606edec8983f"
+          "sha256": "0ceefce9b56bdd89076a0cc019b52a5f220f6750d17b5e67290685df9b65c31f"
+        },
+        {
+          "file": "api/crates/api/console-settings/src/routes/settings/system_templates/interface.rs",
+          "sha256": "8e244c3f0d02776db2008480c06c33a674596d84015ffa6730e56cac0ce804ec"
         }
       ]
     }
