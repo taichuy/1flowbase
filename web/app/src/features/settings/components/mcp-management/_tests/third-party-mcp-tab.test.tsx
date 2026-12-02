@@ -3,6 +3,7 @@ import '../../../../../test/fixtures/rc-util-unique-ids';
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -174,12 +175,15 @@ describe('ThirdPartyMcpTab', () => {
     ).toBeInTheDocument();
   });
 
-  test('AC-1993-004 uses the shared loading state for the initial connection request', () => {
+  test('AC-1993-004 uses the shared loading state for the initial connection request', async () => {
     upstreamApi.fetchSettingsMcpUpstreamConnections.mockImplementation(
       () => new Promise(() => undefined)
     );
 
-    renderTab();
+    // Flush the mount-time access checks while the connection query stays pending.
+    await act(async () => {
+      renderTab();
+    });
 
     expect(
       screen.getByRole('status', {
