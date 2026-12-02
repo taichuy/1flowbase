@@ -109,6 +109,11 @@ test('published source renders in shadow after the preparation loader has been r
     await styleLoader.mock.results[0].value;
   });
   expect(shadow?.textContent).toContain('Published overlay');
+  const paragraph = shadow?.querySelector('p');
+  expect(paragraph).not.toBeNull();
+  view.rerender(<PublishedShellSurface surface={{ ...doc }} />);
+  expect(shadow?.querySelector('p')).toBe(paragraph);
+  expect(fetchConsoleShellSurfaceDocument).toHaveBeenCalledTimes(1);
   view.unmount();
   expect(released).toHaveBeenCalledTimes(1);
 });

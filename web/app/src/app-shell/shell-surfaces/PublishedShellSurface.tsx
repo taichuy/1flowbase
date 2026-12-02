@@ -14,6 +14,13 @@ import { FrontstageNativeTrustedBlockPortalHost } from '../../features/frontstag
 import { createFrontstageUnavailableBlockContext } from '../../features/frontstage/lib/native-trusted-block/unavailable-context';
 import { createShellSurfaceModuleRegistry } from '../../features/frontstage/lib/native-modules/shell-surfaces/registry';
 
+// Keep the portal's host context out of the published shell component's ABI.
+function prepareShellEntry(Published: ComponentType) {
+  return function ShellEntry() {
+    return <Published />;
+  };
+}
+
 export default function PublishedShellSurface({
   surface
 }: {
@@ -25,6 +32,7 @@ export default function PublishedShellSurface({
   const [failed, setFailed] = useState(false);
   const [prepared, setPrepared] = useState<{
     plan: NativeTrustedBlockPreparePlan;
+    component: ReturnType<typeof prepareShellEntry>;
     result: Extract<NativeReactSourcePreparationResult, { ok: true }>;
   } | null>(null);
   useEffect(() => {
@@ -67,6 +75,7 @@ export default function PublishedShellSurface({
       });
       if (flight.signal.aborted || !result.ok) return;
       setPrepared({
+        component: prepareShellEntry(result.component as ComponentType),
         result,
         plan: {
           runtime: 'native_trusted_block',
@@ -95,17 +104,8 @@ export default function PublishedShellSurface({
     () => prepared && createFrontstageUnavailableBlockContext(prepared.plan),
     [prepared]
   );
-  // The portal needs its host context, but shell source must not receive the
-  // page block ctx.root, asset loader, portalContainment or other host props.
-  const Surface = useMemo(() => {
-    if (!prepared) return null;
-    const Published = prepared.result.component as ComponentType;
-    return function ShellEntry() {
-      return <Published />;
-    };
-  }, [prepared]);
-  if (failed || !prepared || !ctx || !Surface) return null;
-  const { result, plan } = prepared;
+  if (failed || !prepared || !ctx) return null;
+  const { result, plan, component } = prepared;
   return (
     <>
       <div ref={setRoot} />
@@ -115,7 +115,7 @@ export default function PublishedShellSurface({
           renderEpoch={epoch}
           plan={plan}
           ctx={ctx}
-          component={Surface}
+          component={component}
           moduleAssets={result.moduleAssets}
           moduleSources={result.artifact.program.injectedModules.map(
             ({ source }) => source
