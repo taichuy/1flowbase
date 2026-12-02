@@ -3,7 +3,6 @@ import '../../../../../test/fixtures/rc-util-unique-ids';
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
-  act,
   fireEvent,
   render,
   screen,
@@ -180,16 +179,12 @@ describe('ThirdPartyMcpTab', () => {
       () => new Promise(() => undefined)
     );
 
-    // Flush the mount-time access checks while the connection query stays pending.
-    await act(async () => {
-      renderTab();
+    renderTab();
+    // Observe the pending connection query, not an earlier access-loading state.
+    await waitFor(() => {
+      expect(upstreamApi.fetchSettingsMcpUpstreamConnections).toHaveBeenCalled();
+      expect(screen.getByRole('status', { name: 'thinking' })).toBeVisible();
     });
-
-    expect(
-      screen.getByRole('status', {
-        name: 'thinking'
-      })
-    ).toBeVisible();
   });
 
   test('AC-004 keeps the connection list as the tab view and creates in a modal', async () => {
