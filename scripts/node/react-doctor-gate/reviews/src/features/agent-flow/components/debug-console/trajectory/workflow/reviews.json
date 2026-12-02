@@ -73,7 +73,7 @@
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
-        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"
+        "sha256": "0921bb588f232c14ff500e9dea50c8c299946a688a40274e1f6777a4a80efc07"
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
@@ -81,7 +81,7 @@
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
-        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"
+        "sha256": "5a0d669741ed1580921f2e0a433e1126fe30de3cb44be5d53cc09a301c1975ee"
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/subagents.test.tsx",

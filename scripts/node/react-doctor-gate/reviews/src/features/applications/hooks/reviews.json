@@ -1,15 +1,14 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"},{"file":"web/app/src/features/applications/api/trajectory.ts","sha256":"3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"}],
-    [{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a"},{"file":"web/app/src/features/applications/api/trajectory.ts","sha256":"3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"}]
+    [{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a"},{"file":"web/app/src/features/applications/api/trajectory.ts","sha256":"3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"5a0d669741ed1580921f2e0a433e1126fe30de3cb44be5d53cc09a301c1975ee"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"0921bb588f232c14ff500e9dea50c8c299946a688a40274e1f6777a4a80efc07"}]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
-      "reason": "RunConversation is keyed by application and selected record/run. Its mount initializes the conversation generation and resets paging receipts; stale continuations are fenced on unmount. Clearing forwardFailed starts a new cursor catch-up attempt, not a mirror of a prop.",
+      "reason": "RunConversation is keyed by application and record/run, and the hook additionally resets its paging receipts on identity changes. Rerendering a single hook proves late older and forward pages cannot change or unlock another record’s in-flight load. Clearing forwardFailed belongs to a retry from the last committed cursor, not a mirror of incoming props.",
       "evidenceSet": 0
     },
     {
@@ -17,14 +16,14 @@
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
       "reason": "The first effect resets one conversation generation. The second responds to polled pages, merging receipts and starting at most one forward catch-up. These are related updates in the same effect, not a chain of user actions. The deferred-forward test polls while an after request is pending and checks that pages drain without parallel requests.",
-      "evidenceSet": 1
+      "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
       "reason": "A latest-page refresh cannot reconstruct prepended history, the original history anchor, or forward pages received since it. record-history retains loaded turns across a failed older-page request; imported-forward drains later pages from committed cursors.",
-      "evidenceSet": 1
+      "evidenceSet": 0
     }
   ]
 }
