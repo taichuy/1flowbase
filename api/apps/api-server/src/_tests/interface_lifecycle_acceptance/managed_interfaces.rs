@@ -168,6 +168,19 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "console.identity.access.evaluate",
             "http.console.identity.access.evaluate.v1",
         ),
+        // b39c135f3: declarative system shell surface read routes.
+        (
+            "console.shell_surfaces.list",
+            "http.console.shell-surfaces.list.get.v1",
+        ),
+        (
+            "console.shell_surfaces.document",
+            "http.console.shell-surfaces.document.get.v1",
+        ),
+        (
+            "console.shell_surfaces.module_asset",
+            "http.console.shell-surfaces.module-asset.get.v1",
+        ),
         (
             "console.workspaces.invitations.redeem",
             "http.console.workspaces.invitations.redeem.v1",
