@@ -69,7 +69,14 @@ fast-suite exclusions; name-only selections retain that suite. Each selection
 validates its own native Vitest JSON report for actual passing tests, so an
 all-skipped run cannot succeed. Resource budgets still apply.
 Full CI executes a real scoped Rust command and a scoped
-frontend command in their existing owner jobs.
+frontend command in their existing owner jobs. The Rust witness disables its own
+static scan only in this workflow: the independent `repo-backend-static` result
+is still required for the same candidate. The normal scoped command still runs
+its static gate by default.
+
+Level 1 and the staged hook retain change-based gate suggestions. The automated
+PR planner still computes its impact plan; tooling and full verification do not
+repeat the non-blocking suggestions.
 
 Protocol conformance owns official provider tests, plugin packaging and real wire
 and runtime contracts. Repository Rust behavior belongs to the ordinary/coverage

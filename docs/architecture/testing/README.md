@@ -34,7 +34,9 @@ React Doctor 的 source/rule 审阅仍逐项绑定源码哈希、理由与全部
 
 同一候选的全库 static 可独立结算；源码、扫描器与 review 证据未变时可复用有效报告。历史未改命中单独报告，不将失败的整体门禁记为 PASS，也不自动扩展到修复旧业务；本次新增或触发的问题及最终质量要求仍须验证。
 
-前端定向入口为 `test-frontend.js fast [--] <file> [-t <pattern>]`。显式文件不继承快速套件排除名单，未指定文件仍保留该范围；定向执行通过独占的原生 Vitest JSON 报告核验非零通过，不能把全部 skipped 当成功。资源预算继续生效；完整 CI 在既有 owner 中实际运行一条 Rust 和一条前端定向命令。
+前端定向入口为 `test-frontend.js fast [--] <file> [-t <pattern>]`。显式文件不继承快速套件排除名单，未指定文件仍保留该范围；定向执行通过独占的原生 Vitest JSON 报告核验非零通过，不能把全部 skipped 当成功。资源预算继续生效；完整 CI 在既有 owner 中实际运行一条 Rust 和一条前端定向命令。 Rust 定向见证只在该 workflow 内跳过自身的静态扫描，同一候选仍必须提交独立的 `repo-backend-static` 结果；普通定向命令默认仍运行静态门禁。
+
+Level 1 和 staged hook 保留基于变更的门禁建议，自动 PR planner 仍计算影响范围；tooling 与完整验收不重复输出非阻断建议。
 
 协议专项只拥有官方供应商测试、插件打包和真实 wire/runtime 契约。仓库 Rust 行为测试交给上述普通/coverage owner，Node 工具测试交给 `repo-tooling`，不在协议任务重复编译执行。完整 CI 仍必须同时取得这些 owner 的候选收据；单独协议绿灯不代表全仓验收。供应商独有测试、非零执行校验、真实协议错误/传输 oracle 和源码/产物配对保持有效。
 
