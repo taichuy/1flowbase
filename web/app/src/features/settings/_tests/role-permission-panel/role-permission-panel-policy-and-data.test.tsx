@@ -490,7 +490,8 @@ describe('RolePermissionPanel', () => {
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       '动态路由',
       '表-通用配置',
-      '表-单独配置'
+      '表-单独配置',
+      '应用白名单'
     ]);
     expect(screen.getAllByRole('tablist')).toHaveLength(1);
     expect(screen.queryByText('Data Model 数据权限')).not.toBeInTheDocument();

@@ -250,11 +250,12 @@ describe('RolePermissionPanel', () => {
       '表-通用配置',
       '表-单独配置',
       '后台设置',
+      '应用白名单',
       '其他'
     ]);
 
     expect(
-      screen.getByRole('columnheader', { name: '后台设置' })
+      screen.getByRole('columnheader', { name: '名称' })
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('columnheader', { name: '开放权限' })
@@ -273,7 +274,7 @@ describe('RolePermissionPanel', () => {
     expect(screen.queryByText(/\{.*operation_id/)).not.toBeInTheDocument();
     expect(container.innerHTML).not.toContain('settings.applications');
     expect(container.innerHTML).not.toContain('applications.read');
-    expect(container.innerHTML).not.toContain('application');
+    expect(screen.getByRole('table').innerHTML).not.toContain('application');
 
     await selectPolicyCombobox(
       document.body,
