@@ -325,10 +325,12 @@ describe('Settings data models page', () => {
       fireEvent.click(deleteButton);
       await screen.findByText('确认删除字段');
       expect(dataModelsApi.deleteSettingsDataModelField).not.toHaveBeenCalled();
-      const confirm = screen.getAllByRole('button', { name: '删除' })
-        .find((button) => !editorDialog.contains(button));
-      expect(confirm).toBeDefined();
-      fireEvent.click(confirm!);
+      const confirmButtons = screen.getAllByRole('button', { name: '删除' })
+        .filter((button) => !editorDialog.contains(button));
+      expect(confirmButtons).toHaveLength(1);
+      const [confirm] = confirmButtons;
+      expect(confirm).toBeEnabled();
+      fireEvent.click(confirm);
 
       await waitFor(() =>
         expect(dataModelsApi.deleteSettingsDataModelField).toHaveBeenCalledWith(

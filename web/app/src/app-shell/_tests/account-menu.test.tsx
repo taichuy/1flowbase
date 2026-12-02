@@ -192,29 +192,20 @@ describe('createAccountMenuItems', () => {
     const workspaceSubmenu = multiChildren.find(
       (item) => item?.key === 'active-workspace'
     );
-    expect(workspaceSubmenu).toBeDefined();
-    const workspaceOptions = Reflect.get(
-      workspaceSubmenu ?? {},
-      'children'
-    ) as Array<Record<string, unknown>>;
-    expect(
-      workspaceOptions.map((option) => ({
-        key: option.key,
-        label: option.label,
-        disabled: option.disabled
-      }))
-    ).toEqual([
-      {
-        key: 'workspace:workspace-1',
-        label: 'Alpha Workspace',
-        disabled: true
-      },
-      {
-        key: 'workspace:workspace-2',
-        label: 'Beta Workspace',
-        disabled: false
-      }
-    ]);
+    expect(workspaceSubmenu).toMatchObject({
+      children: [
+        {
+          key: 'workspace:workspace-1',
+          label: 'Alpha Workspace',
+          disabled: true
+        },
+        {
+          key: 'workspace:workspace-2',
+          label: 'Beta Workspace',
+          disabled: false
+        }
+      ]
+    });
   });
 });
 
