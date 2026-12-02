@@ -164,12 +164,19 @@ export function RenamedPanel({ save }) {
 semanticTest('projects the actual five diagnostics with source receipts and unchanged raw inventory', (t) => {
   const repository = path.resolve(__dirname, '../../../..');
   const data = 'web/app/src/features/frontstage/api/data-blocks.ts';
-  const blocks = 'web/app/src/features/settings/components/ui-management/RegisteredBlocksTab.tsx';
+  const ui = 'web/app/src/features/settings/components/ui-management';
+  const blocks = `${ui}/RegisteredBlocksTab.tsx`;
+  const studio = `${ui}/UiCodeTemplateStudio.tsx`;
   const f = fixture(t, fs.readFileSync(path.join(repository, data), 'utf8'), data);
-  f.write(blocks, fs.readFileSync(path.join(repository, blocks), 'utf8'));
+  for (const file of [blocks, studio]) {
+    f.write(file, fs.readFileSync(path.join(repository, file), 'utf8'));
+  }
   const diagnostics = [f.add(), f.add('useMutation({', 1), f.add('useMutation({', 2),
     f.add('useMutation({', 0, blocks), f.add('useMutation({', 1, blocks)];
-  assertProof(f, f.evaluate(), diagnostics);
+  const result = f.evaluate();
+  assertProof(f, result, diagnostics);
+  assert.equal(result.upstreamCorrections.filter(({ evidence }) =>
+    evidence.some(({ file }) => file === studio)).length, 2, 'both block writes must bind the actual lazy target');
 });
 
 // Every counterexample still writes server state. A helper name or a cache-like
