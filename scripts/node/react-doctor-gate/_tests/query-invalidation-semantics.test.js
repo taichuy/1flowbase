@@ -138,6 +138,15 @@ semanticTest('follows awaited useCallback helper after a UI-only branch', (t) =>
   assertProof(f, f.evaluate(), [diagnostic], ['useCallback(', 'await synchronize()', invalidate]);
 });
 
+semanticTest('follows awaited invalidation from an onSuccess method', (t) => {
+  const f = fixture(t, owner(`${helper}
+    const write = useMutation({ mutationFn: save, async onSuccess() {
+      await synchronize();
+    } });`));
+  const diagnostic = f.add();
+  assertProof(f, f.evaluate(), [diagnostic], ['await synchronize()', invalidate]);
+});
+
 semanticTest('retains an unconditional target update alongside optional source invalidation', (t) => {
   const f = fixture(t, owner(`const synchronize = async () => {
       await Promise.all([${invalidate}, ...(sourceKey ? [client.invalidateQueries({ queryKey: sourceKey })] : [])]);
@@ -203,6 +212,12 @@ for (const [name, body] of [
   ['uninvoked Promise array callback', `const synchronize = async () => { await Promise.all([() => ${invalidate}]); }; useMutation({ mutationFn: save, onSuccess: synchronize });`],
   ['shadowed Promise', `const Promise = { all() {} }; const synchronize = async () => { await Promise.all([() => ${invalidate}]); }; useMutation({ mutationFn: save, onSuccess: synchronize });`],
   ['overridden success callback', `${helper} useMutation({ mutationFn: save, onSuccess: synchronize, ...shouldRefresh });`],
+  ['conditional success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { if (shouldRefresh) await synchronize(); } });`],
+  ['deferred success method', `${helper} useMutation({ mutationFn: save, onSuccess() { queueMicrotask(synchronize); } });`],
+  ['computed success method', `${helper} useMutation({ mutationFn: save, async ['onSuccess']() { await synchronize(); } });`],
+  ['overridden success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { await synchronize(); }, ...sourceKey });`],
+  ['duplicate success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { await synchronize(); }, onSuccess() {} });`],
+  ['shadowed client inside success method', `useMutation({ mutationFn: save, onSuccess() { const client = { invalidateQueries() {} }; return ${invalidate}; } });`],
   ['duplicate success callback', `${helper} useMutation({ mutationFn: save, onSuccess: synchronize, onSuccess: () => {} });`],
 ]) {
   semanticTest(`keeps genuine stale path unresolved: ${name}`, (t) => {
