@@ -79,6 +79,18 @@
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "6a271ccdd85191761b1d42072951f9028dbf5367cdb0bf78e303bd4b7170284c",
+      "reason": "Query cancellation retires a pre-write credential read. The same-session check after awaiting cancellation is necessary: a receipt must not re-create an old cache after sign-out or a workspace/role transition during the await. The deferred cancellation test removes the prior cache, completes its suspended callback, and checks that no submitted credential is published. Moving the guard before the await would not check the completion owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-client-credential-owner.test.tsx",
+          "sha256": "2924f24ac74560f384352204b0333343aedd211d82d8ed9632f41823fc84e9d7"
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
       "reason": "Closing clears the local credential, saved flag and client tab. Opening an instance observes an instance-keyed async credential; receiving a saved key initializes an editable input. The tests restore, clear and save a key; they do not measure transient paints.",

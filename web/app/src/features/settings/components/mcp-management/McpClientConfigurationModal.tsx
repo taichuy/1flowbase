@@ -21,7 +21,7 @@ import {
   Tabs,
   Typography
 } from 'antd';
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { ConsoleMcpInstance } from '@1flowbase/api-client';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -30,6 +30,7 @@ import { JsonPreviewBlock } from '../../../../shared/ui/json-preview/JsonPreview
 import { PersonalAccessTokenCreateModal } from '../PersonalAccessTokenCreateModal';
 import type { ClientCommand } from './McpCommandPreview';
 import { useAuthStore } from '../../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import {
   deleteSettingsMcpClientCredential,
   fetchSettingsMcpClientCredential,
@@ -188,69 +189,93 @@ export function McpClientConfigurationModal({
   instance: ConsoleMcpInstance | null;
   onClose: () => void;
 }) {
+  const owner = useAuthStore(selectNavigationQueryScope);
+  return instance ? (
+    <McpClientConfigurationVisit
+      key={JSON.stringify([owner, instance.instance_id])}
+      owner={owner}
+      instance={instance}
+      onClose={onClose}
+    />
+  ) : null;
+}
+
+type CredentialDraft = { value: string };
+type CredentialChange =
+  | { kind: 'save'; apiKey: string; csrfToken: string }
+  | { kind: 'delete'; draft: CredentialDraft | undefined; csrfToken: string };
+
+function McpClientConfigurationVisit({
+  instance,
+  owner,
+  onClose
+}: {
+  instance: ConsoleMcpInstance;
+  owner: string;
+  onClose: () => void;
+}) {
   const can = useConsoleOperationAccess();
   const csrfToken = useAuthStore((state) => state.csrfToken ?? '');
+  const authenticated = useAuthStore((state) => state.sessionStatus === 'authenticated');
   const { message } = App.useApp();
   const queryClient = useQueryClient();
-  const [apiKey, setApiKey] = useState('');
-  const [saved, setSaved] = useState(false);
+  const [draft, setDraft] = useState<CredentialDraft>();
   const [clientTab, setClientTab] = useState('common');
   const [creatingKey, setCreatingKey] = useState(false);
+  const liveVisit = useRef(false);
+  useLayoutEffect(() => {
+    liveVisit.current = true;
+    return () => {
+      liveVisit.current = false;
+    };
+  }, []);
+  const editKey = (value: string) => setDraft({ value });
+  const instanceId = instance.instance_id;
   const credentialQueryKey = [
-    'settings',
-    'mcp-management',
-    'client-credential',
-    instance?.instance_id
+    'settings', 'mcp-management', 'client-credential', instanceId, owner
   ] as const;
-  const credentialQuery = useQuery({
+  const { data: credential } = useQuery({
     queryKey: credentialQueryKey,
-    queryFn: () => fetchSettingsMcpClientCredential(instance!.instance_id),
-    enabled: Boolean(instance)
+    queryFn: () => fetchSettingsMcpClientCredential(instanceId),
+    enabled: authenticated
   });
+  const saved = credential?.saved === true;
+  const apiKey = draft?.value ?? (saved ? credential.api_key ?? '' : '');
 
-  useEffect(() => {
-    if (!instance) {
-      setApiKey('');
-      setSaved(false);
-      setClientTab('common');
-      setCreatingKey(false);
-      return;
-    }
-    if (credentialQuery.data?.saved && credentialQuery.data.api_key) {
-      setApiKey(credentialQuery.data.api_key);
-      setSaved(true);
-    }
-  }, [credentialQuery.data, instance]);
-
-  const saveMutation = useMutation({
-    mutationFn: () =>
-      saveSettingsMcpClientCredential(instance!.instance_id, apiKey, csrfToken),
-    onSuccess: () => {
-      queryClient.setQueryData(credentialQueryKey, {
-        saved: true,
-        api_key: apiKey
-      });
-      setSaved(true);
-      message.success(i18nText('settingsMcpManagement', 'auto.api_key_saved'));
-    }
-  });
-  const deleteMutation = useMutation({
-    mutationFn: () =>
-      deleteSettingsMcpClientCredential(instance!.instance_id, csrfToken),
-    onSuccess: () => {
-      queryClient.setQueryData(credentialQueryKey, { saved: false });
-      setApiKey('');
-      setSaved(false);
-      message.success(
-        i18nText('settingsMcpManagement', 'auto.saved_api_key_deleted')
-      );
+  const isCurrentSession = (token: string) => {
+    const auth = useAuthStore.getState();
+    return auth.sessionStatus === 'authenticated' &&
+      auth.csrfToken === token && selectNavigationQueryScope(auth) === owner;
+  };
+  const credentialMutation = useMutation({
+    scope: { id: JSON.stringify(credentialQueryKey) },
+    mutationFn: async (change: CredentialChange) => {
+      if (!isCurrentSession(change.csrfToken)) throw new Error('MCP credential session changed');
+      if (change.kind === 'save') {
+        await saveSettingsMcpClientCredential(instanceId, change.apiKey, change.csrfToken);
+      } else {
+        await deleteSettingsMcpClientCredential(instanceId, change.csrfToken);
+      }
+    },
+    onSuccess: async (_receipt, change) => {
+      if (!isCurrentSession(change.csrfToken)) return;
+      // A pre-write read must not replace the successful write receipt.
+      await queryClient.cancelQueries({ queryKey: credentialQueryKey, exact: true });
+      if (!isCurrentSession(change.csrfToken)) return;
+      queryClient.setQueryData(credentialQueryKey, change.kind === 'save'
+        ? { saved: true, api_key: change.apiKey }
+        : { saved: false });
+      if (!liveVisit.current) return;
+      if (change.kind === 'delete') {
+        setDraft((current) => current === change.draft ? undefined : current);
+      }
+      message.success(i18nText('settingsMcpManagement', change.kind === 'save'
+        ? 'auto.api_key_saved'
+        : 'auto.saved_api_key_deleted'));
     }
   });
 
-  const instanceId = instance?.instance_id;
-  const endpoint = instanceId
-    ? `${window.location.origin}/api/mcp/${encodeURIComponent(instanceId)}`
-    : '';
+  const endpoint = `${window.location.origin}/api/mcp/${encodeURIComponent(instanceId)}`;
   const configuration = useMemo(
     () =>
       instanceId
@@ -268,10 +293,6 @@ export function McpClientConfigurationModal({
     [apiKey, endpoint, instanceId]
   );
   const commandTabs = useMemo(() => {
-    if (!instance) {
-      return null;
-    }
-
     const installEnabled = Boolean(apiKey.trim());
     return {
       codex: {
@@ -294,10 +315,7 @@ export function McpClientConfigurationModal({
       }
     };
   }, [apiKey, endpoint, instance]);
-  const closeModal = () => {
-    setApiKey('');
-    onClose();
-  };
+
   return (
     <>
       <FixedHeightModal
@@ -305,10 +323,10 @@ export function McpClientConfigurationModal({
           'settingsMcpManagement',
           'auto.client_configuration_title'
         )}
-        open={Boolean(instance)}
-        onCancel={closeModal}
+        open
+        onCancel={onClose}
         footer={[
-          <Button key="close" onClick={closeModal}>
+          <Button key="close" onClick={onClose}>
             {i18nText('settings', 'auto.off')}
           </Button>,
           ...(clientTab === 'oauth'
@@ -318,10 +336,10 @@ export function McpClientConfigurationModal({
                   key="delete"
                   danger
                   icon={<DeleteOutlined />}
-                  disabled={!saved || !can('mcp.client_credential.delete')}
+                  disabled={credentialMutation.isPending || !saved || !can('mcp.client_credential.delete')}
                   hidden={clientTab === 'chatgpt'}
-                  loading={deleteMutation.isPending}
-                  onClick={() => deleteMutation.mutate()}
+                  loading={credentialMutation.isPending && credentialMutation.variables.kind === 'delete'}
+                  onClick={() => credentialMutation.mutate({ kind: 'delete', draft, csrfToken })}
                 >
                   {i18nText('settingsMcpManagement', 'auto.clear_credential')}
                 </Button>,
@@ -330,11 +348,11 @@ export function McpClientConfigurationModal({
                   type="primary"
                   icon={<SaveOutlined />}
                   disabled={
-                    !apiKey.trim() || !can('mcp.client_credential.save')
+                    credentialMutation.isPending || !apiKey.trim() || !can('mcp.client_credential.save')
                   }
                   hidden={clientTab === 'chatgpt'}
-                  loading={saveMutation.isPending}
-                  onClick={() => saveMutation.mutate()}
+                  loading={credentialMutation.isPending && credentialMutation.variables.kind === 'save'}
+                  onClick={() => credentialMutation.mutate({ kind: 'save', apiKey, csrfToken })}
                 >
                   {i18nText('settingsMcpManagement', 'auto.save_api_key')}
                 </Button>
@@ -355,7 +373,7 @@ export function McpClientConfigurationModal({
                 <Input.Password
                   aria-label={i18nText('settingsMcpManagement', 'auto.api_key')}
                   value={apiKey}
-                  onChange={(event) => setApiKey(event.target.value)}
+                  onChange={(event) => editKey(event.target.value)}
                   autoComplete="off"
                 />
                 <Button
@@ -432,7 +450,7 @@ export function McpClientConfigurationModal({
         <PersonalAccessTokenCreateModal
           open
           onClose={() => setCreatingKey(false)}
-          onFill={setApiKey}
+          onFill={editKey}
         />
       )}
     </>
