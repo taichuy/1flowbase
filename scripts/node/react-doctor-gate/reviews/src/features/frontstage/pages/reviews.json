@@ -101,7 +101,7 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+      "sourceSha256": "6ab9d1efb1d63c98a580ad68c21bc44e7a8fdbcfefcfd58183361fc329c00c83",
       "reason": "The single lazy workspace actions menu binds rename to the currently selected page and invokes refresh only on selection. It is not a hot list of memoized rows, and using a stale callback could edit the wrong page.",
       "evidenceSet": 3
     }

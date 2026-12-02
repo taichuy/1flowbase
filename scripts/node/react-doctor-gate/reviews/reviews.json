@@ -48,12 +48,12 @@
     {
       "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41",
-      "reason": "This Vitest-only fixture defines stable local harness components together with the mock controls and custom helpers used by the adjacent scenario modules. It is not reachable through the production app graph or used as a Fast Refresh boundary. Testing Library utilities, production components and other imported runtime symbols are now imported directly by the scenario modules; the remaining mixed exports are locally owned harness/mock bindings whose identities must be shared by these assertions. Unused fixture exports and the two broad unused-vars suppressions were removed. P21 reassessed 2026-11-17: The package source changes only version 0.6.2 to 0.6.4; is-mobile 5.0.0 remains directly declared and consumed by DEV_CRITICAL_INTEROP_SPECIFIERS and the existing DRS-001 config contract test. LLM fixture source only adds analysis to seed state; its stable harness/mock exports remain test-only. Design-control fixture consumers now select a specific catalog entry before the existing create assertions.",
+      "sourceSha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a",
+      "reason": "This Vitest-only fixture exports locally owned harness components and mock controls. Both design-control suites import the same fixture; there is no production importer or Fast Refresh boundary. The authenticated access fixture now seeds exact grants without changing those exports or their reuse by the two suites.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
-          "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"
+          "sha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a"
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",

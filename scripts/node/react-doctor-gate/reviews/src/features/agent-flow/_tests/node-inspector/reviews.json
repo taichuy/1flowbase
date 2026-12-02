@@ -24,7 +24,56 @@
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df",
       "reason": "support.tsx is a Vitest fixture, not an application Fast Refresh boundary. Its direct consumers are inspector scenario files, their test fixture, and containers/panels.test.tsx; all are under _tests. The mixed exports each have a test contract: 59 primaryProviderOption supplies the provider code and label to the core model-summary scenario; 61 primaryProviderFirstModel supplies the model ID and label to that same scenario; 62 fetchModelProviderOptionsSpy supplies the model-options contract response in the core summary scenario; 66 fetchDataModelOptionsSpy proves the feature API is called by the Data Model options scenario; 70 resolveAgentFlowNodeSchemaSpy proves the core config scenario resolves the LLM registry entry; 74 createAgentFlowNodeSchemaAdapterSpy checks the same config scenario goes through the schema adapter; 98 createInitialState seeds a fresh draft and analysis envelope, used by core SQL, fields, notification and tools scenarios; 104 createInitialStateWithCodeNode seeds a Code node for fields and the specialized Code fixtures; 112 createInitialStateWithProtocolContextCodeNode wires Start through Code to LLM and declares the typed outputs for the protocol-context scenario; 150 createInitialStateWithCustomCodeNode seeds source, a named input and riskScore output for the code-schema edit scenario; 181 createInitialStateWithStructuredCodeNode seeds a nested array/object output schema for the structured code-schema cases; 213 createInitialStateWithLoopNode seeds the loop used by branch scenarios; 221 createInitialStateWithIfElseNode seeds the If/Else node used by branch scenarios; 231 createInitialStateWithDataModelNode seeds the requested Data Model node type and Start edge for list and write-operation scenarios; 252 createInitialStateWithHttpRequestNode seeds the HTTP Request node and Start edge for field and undeclared-output cases; 316 renderWithProviders mounts real AppProviders and waits for the Ant application child before scenarios interact; 329 getLlmNodeConfig reads the actual LLM config from the observed document for core, tools and protocol-context assertions; 341 getDataModelNode returns the observed Data Model node for metadata and query persistence assertions; 355 getCodeNode returns the observed Code node for source, bindings and output-schema assertions; 367 openSelect opens the accessible combobox with mouse and keyboard events in inspector and container-panel scenarios; 376 selectOption clicks the last matching title in those menu scenarios; 383 selectDataModelOption clicks the value-keyed option in the Data Model scenarios; 389 setupNodeInspectorTest sets the locale before render and resets provider, Data Model and schema spies for scenario isolation.",
-      "evidenceSet": 0
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+        },
+        {
+          "file": "web/app/src/shared/i18n/app-i18n.ts",
+          "sha256": "6aeb6004954535c9b4e1afab369197d6072a68280ab2f35638b565f4cd201132"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/store/editor/selectors.ts",
+          "sha256": "adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
