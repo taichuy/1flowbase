@@ -26,7 +26,7 @@
     [
       {
         "file": "web/app/src/features/settings/components/system-backups/_tests/SystemBackupsPanel.test.tsx",
-        "sha256": "90f76f369b1777e9a25b2874b10a7642354979edc5a191cfb8400fd662a31f25"
+        "sha256": "61fb98d485bc2c770048c31d74b3b70fcd255cdfaf3f6e52ab90fe54cd83734a"
       }
     ]
   ],
@@ -35,7 +35,7 @@
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
-      "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. Tests assert refresh on completed queued backup and intent/journal behavior.",
+      "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. The tests distinguish inventory reads before preflight, after queued completion, after synchronous recovery, and while the offline journal is preparing.",
       "evidenceSet": 1
     },
     {
@@ -56,7 +56,7 @@
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
-      "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. Tests assert refresh on completed queued backup and intent/journal behavior.",
+      "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. The tests distinguish inventory reads before preflight, after queued completion, after synchronous recovery, and while the offline journal is preparing.",
       "evidenceSet": 1
     }
   ]

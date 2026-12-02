@@ -568,6 +568,7 @@ describe('SystemBackupsPanel', () => {
     expect(
       screen.getByText('2 tables and 37 records will be imported.')
     ).toBeInTheDocument();
+    expect(api.listSystemBackups).toHaveBeenCalledTimes(1);
     await domEvents.change(screen.getByPlaceholderText('Current password'), {
       target: { value: 'password' }
     });
@@ -582,10 +583,23 @@ describe('SystemBackupsPanel', () => {
     await domEvents.click(screen.getByRole('checkbox', {
         name: /I understand these plugins are missing/
       }));
+    const refreshedBackupId = '0198f8e1-21e0-7000-8000-000000000002';
+    api.listSystemBackups.mockResolvedValue({
+      items: [
+        backup,
+        {
+          ...backup,
+          backup_set_id: refreshedBackupId,
+          exact_backup_name: refreshedBackupId
+        }
+      ]
+    });
+    expect(screen.queryByText(refreshedBackupId)).not.toBeInTheDocument();
     await domEvents.click(confirm);
     expect(
       await screen.findByText('Records restored successfully')
     ).toBeInTheDocument();
+    expect(await screen.findByText(refreshedBackupId)).toBeInTheDocument();
     expect(api.createSystemRecoveryIntent).toHaveBeenCalledWith(
       backup.backup_set_id,
       expect.objectContaining({
@@ -663,6 +677,7 @@ describe('SystemBackupsPanel', () => {
     await domEvents.click(await screen.findByText('Restore'));
     expect(await screen.findByText('Preflight passed')).toBeInTheDocument();
     expect(screen.getByText('Replace database')).toBeInTheDocument();
+    expect(api.listSystemBackups).toHaveBeenCalledTimes(1);
 
     await domEvents.change(screen.getByPlaceholderText('Current password'), {
       target: { value: 'change-me' }
@@ -681,6 +696,13 @@ describe('SystemBackupsPanel', () => {
     );
     expect(await screen.findByText('restoring')).toBeInTheDocument();
     expect(screen.getByText('safe-1')).toBeInTheDocument();
+    expect(
+      screen.getByText('Recovery was handed to the offline recovery workflow')
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText('Records restored successfully')
+    ).not.toBeInTheDocument();
+    expect(api.listSystemBackups).toHaveBeenCalledTimes(1);
   });
   test('read grants retain details and download without enabling backup mutations', async () => {
     setOperations(['system_backups.list', 'system_backups.detail', 'system_backups.download', 'system_templates.export']);
