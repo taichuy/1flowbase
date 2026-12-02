@@ -137,6 +137,10 @@ explicitly trusts publishers authorized by `system.branding.save`; its review bi
 both write authorization and verbatim rendering evidence. This does not authorize
 arbitrary untrusted HTML.
 
+Semantic inspectors share parsed source units only within one synchronous
+diagnostic inventory. Each new review reads fresh source. Parse reuse neither
+changes review order and evidence checks nor removes any raw diagnostic.
+
 ## Execution evidence and log resources
 
 Ordinary libtest shards require executed passing tests and zero failures, just like protected selections. Completion validation can stop the command sequence immediately; the original nonzero child exit code takes precedence. Nextest retains its native `--no-tests=fail`; coverage retains the existing empty-doctest contract and cleanup behavior. Cargo summaries normalize ANSI once before scanning, reducing O(K×L) repeated normalization to O(L+K).

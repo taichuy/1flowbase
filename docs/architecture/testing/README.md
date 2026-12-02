@@ -112,6 +112,8 @@ Rust 文件按领域职责收纳物理子目录时，Cargo package identity、�
 
 源码变化使 digest 失效；同文件新增 rule、工具版本不匹配、缺少理由或有效证据均需重新审查或修复。缺 diagnostics、总数不匹配、工具 error 或无效诊断身份不能形成完整 inventory。wrapper 对工具失败、未解决诊断、不完整报告以及配置中的任意 rule/file/override suppression 返回失败；缺失或无法解析配置也不能作为零 suppression。审查完整且无 suppression 是接受证据的前提，不能通过隐藏诊断使子进程 exit 0 等同门禁通过。
 
+一次诊断库存中的同步源码检查器复用同一路径的解析树；库存结束即丢弃缓存，下一次评估重新读源码。解析复用不改变原始诊断、证据散列、检查顺序或 fail-closed 条件。
+
 ## 持久化与 wire 契约
 
 本次三类 0.5 前格式已经明确退出支持。MCP bundle 仅接受 `1flowbase.mcp.bundle/v2`，Tool 必须使用 `execution_target`，顶层 `interface_id` 拒绝反序列化；SQL 节点只使用 `bindings.sql`，编译器对仍含 `config.sql` 的文档明确报错，编辑器不读取旧字段。
