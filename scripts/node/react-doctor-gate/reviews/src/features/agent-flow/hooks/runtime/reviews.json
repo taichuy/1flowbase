@@ -8,7 +8,7 @@
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
+      "sourceSha256": "e82cc370ebca2561da3928334789e85ee11ac12281c950eb472940d0822d7793",
       "reason": "Each flagged await precedes a freshness check about what happened during that await, not a preflight guard. Hydration, stream completion, completed-run snapshot, fallback start and cancel each use their result or completion order only for the still-current generation. In particular cancel credentials/status are already checked before the request; moving the post-cancel check before the request would admit stale completions.",
       "evidenceSet": 1
     },

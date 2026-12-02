@@ -134,13 +134,13 @@ export function useAgentFlowDebugSession({
   }, [applicationId, debugSessionScope, draftId]);
 
   useEffect(() => {
+    const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
+    previousDraftScopeRef.current = debugSessionScope;
+
     setRunContext((currentRunContext) => {
-      const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
       const nextValues = isSameDraft
         ? getRunContextValues(currentRunContext)
         : null;
-
-      previousDraftScopeRef.current = debugSessionScope;
 
       const nextRunContext = buildRunContextFromDocument(document, nextValues);
 
