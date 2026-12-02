@@ -30,10 +30,10 @@ pub(super) fn parse_with_declarative_defaults(
         doc["runtime"] = runtime.clone();
         changed = true;
     }
-    for binding in doc["managed"]["execution_bindings"]
-        .as_sequence_mut()
-        .unwrap()
-    {
+    let Some(bindings) = doc["managed"]["execution_bindings"].as_sequence_mut() else {
+        return Err(original);
+    };
+    for binding in bindings {
         if binding.get("runtime").is_none() {
             binding["runtime"] = runtime.clone();
             changed = true;
