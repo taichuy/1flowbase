@@ -523,6 +523,7 @@ jobs:
         run: echo "QUALITY_GATE_TARGET_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       # async-trait >=0.1.92 supports current stable Clippy; keep -D warnings.
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'repo-backend-static' }}
         with:
           toolchain: stable
           components: clippy, rustfmt
@@ -541,6 +542,7 @@ jobs:
           echo "cache_arch=$cache_arch" >> "$GITHUB_OUTPUT"
       - name: Restore release-seeded Cargo downloads
         id: release_seed_api
+        if: ${{ steps.release_seed_arch.outputs.cache_arch != '' }}
         uses: actions/cache/restore@v5
         with:
           path: |

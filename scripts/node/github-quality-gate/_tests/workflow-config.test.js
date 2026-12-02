@@ -68,6 +68,22 @@ function readMiddlewareCompose() {
   );
 }
 
+test('source-only Rust matrix scope does not provision Cargo or restore Cargo downloads', () => {
+  const { buildBackendCommands } = require('../../verify/backend.js');
+  for (const workflow of [readVerifyWorkflow(), readQualityGateWorkflow()]) {
+    const matrixJob = workflow.match(/^  repo-backend-gate:\n(?:^    .*\n|^\n)*/mu)?.[0];
+    assert.ok(matrixJob);
+    assert.match(matrixJob, /uses: dtolnay\/rust-toolchain@stable\n +if: \$\{\{ matrix\.scope != 'repo-backend-static' \}\}/u);
+    assert.match(matrixJob, /scope: \$\{\{ matrix\.scope \}\}/u);
+    assert.match(matrixJob, /name: test-governance-\$\{\{ matrix\.scope \}\}/u);
+  }
+  assert.match(readQualityGateWorkflow(), /id: release_seed_api\n +if: \$\{\{ steps\.release_seed_arch\.outputs\.cache_arch != '' \}\}\n +uses: actions\/cache\/restore@v5/u);
+  const [scanner, ...other] = buildBackendCommands({ repoRoot, target: 'static' });
+  assert.deepEqual(other, []);
+  assert.match(scanner.args[0], /tooling\.js$/u);
+  assert.deepEqual(scanner.args.slice(1), ['check-rust-backend']);
+});
+
 test('full CI checks types through Clippy while the lighter PR lane retains cargo check', () => {
   const { BACKEND_SHARDS } = require('../../verify/backend-targets.js');
   const { buildBackendCommands } = require('../../verify/backend.js');

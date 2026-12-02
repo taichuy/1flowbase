@@ -177,6 +177,7 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.main_source_sha || github.sha }}
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'repo-backend-static' }}
       - uses: ./.github/actions/quality-gate
         env:
           GITHUB_SHA: ${{ env.QUALITY_GATE_TARGET_SHA }}
