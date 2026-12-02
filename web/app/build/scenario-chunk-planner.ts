@@ -256,9 +256,12 @@ export function scenarioChunkManifestPlugin(): Plugin {
             (file) => file.endsWith('.js') && !signInSet.has(file)
           )
         );
-        const shellI18nFiles = manifest.chunks
-          .map((chunk) => chunk.file)
-          .filter((file) => /\/i18n-shell-(?:zh|en)-[^/]+\.js$/u.test(`/${file}`));
+        const shellI18nFiles: string[] = [];
+        for (const { file } of manifest.chunks) {
+          if (/\/i18n-shell-(?:zh|en)-[^/]+\.js$/u.test(`/${file}`)) {
+            shellI18nFiles.push(file);
+          }
+        }
         const shellTierSet = new Set(
           [
             ...(manifest.scenes.shell?.staticClosure ?? []),
