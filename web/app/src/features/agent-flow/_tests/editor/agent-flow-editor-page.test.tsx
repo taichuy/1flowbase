@@ -1134,7 +1134,7 @@ describe('AgentFlowEditorShell', () => {
     expect(screen.getByLabelText('模型')).not.toBeVisible();
   }, 20_000);
 
-  test('resizes the docked node detail panel by dragging its resize handle', async () => {
+  test('resizes the docked node detail panel with the keyboard and mouse', async () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
       () =>
         ({
@@ -1163,10 +1163,17 @@ describe('AgentFlowEditorShell', () => {
     expect(detailDock).toHaveStyle(`width: ${NODE_DETAIL_DEFAULT_WIDTH}px`);
     expect(detailDock).toHaveAttribute('data-layout', 'regular');
 
-    fireEvent.mouseDown(
-      screen.getByRole('separator', { name: '调整节点详情宽度' }),
-      { clientX: 860 }
-    );
+    const handle = screen.getByRole('separator', { name: '调整节点详情宽度' });
+    expect(handle).toHaveAttribute('aria-orientation', 'vertical');
+    handle.focus();
+    expect(handle).toHaveFocus();
+
+    fireEvent.keyDown(handle, { key: 'ArrowLeft' });
+    expect(detailDock).toHaveStyle(`width: ${NODE_DETAIL_DEFAULT_WIDTH + 24}px`);
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(detailDock).toHaveStyle(`width: ${NODE_DETAIL_DEFAULT_WIDTH}px`);
+
+    fireEvent.mouseDown(handle, { clientX: 860 });
     fireEvent.mouseMove(window, { clientX: 960 });
     fireEvent.mouseUp(window);
 

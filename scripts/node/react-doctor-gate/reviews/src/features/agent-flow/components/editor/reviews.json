@@ -76,16 +76,46 @@
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "CanvasFrame owns page composition; dock resize and layout are owned by useCanvasDockLayout, node preview planning and receipt handling by useCanvasNodePreview, and node catalog reconciliation by useNodeVariableCatalog. Saved diagnostics are projected from the editor store rather than a second frame-owned analysis snapshot. The composed page witness verifies that selecting/editing does not request analysis and that a save receipt updates issues and the publish gate. Declaration length alone does not show that these owners need to move.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-node-preview.ts",
+          "sha256": "89990aabf1d941735c31baa45c33065d859d04234cd17c26d59c054fa38e969e"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/api/analysis/use-node-variable-catalog.ts",
+          "sha256": "bb79440eff4539d5e2824b365bcfc0a36ac364aaa8abbd4606a297f4b186b357"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "This vertical separator is the focusable Inspector splitter, not a static rule. Its ArrowLeft and ArrowRight handlers change the actual dock width and its mouse handler retains drag resizing. A static hr without these custom widget semantics fails the composed resize witness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/detail-panel-width.ts",
+          "sha256": "f8b49912583421831070ea3a449eea2bf80b7a5c66946ad2aac5a5c6da0b8084"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
