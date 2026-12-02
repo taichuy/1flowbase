@@ -1,15 +1,11 @@
 {
   "toolPackage": "react-doctor@0.2.16",
-  "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-fixture.tsx","sha256":"f126d80efbb1a546411c281908a66ab0e5c6d1f9fc7c22406d1bab842d5ceb90"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx","sha256":"8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/assistant-conversation-presentation.tsx","sha256":"101bd9950459ec9cf5791cb89ab3c63b2d244f3fde1f0a9c2729ec41766b28ce"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/AssistantConversationSubtitle.tsx","sha256":"7622500c5a5e126181cf9f424c337616d51c073ae627c5850867b89177718ac8"},{"file":"web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts","sha256":"54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx","sha256":"05591c29fb0d89f3e33ba6157f5b3b29e8edcd63c01e611b2f49eb2c0dd538c4"}]
-  ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-      "reason": "History restore awaits the selected conversation or legacy snapshot endpoint, then compares the session generation before applying history. This completion fence must run after the fetch: cancellation or a new session can occur while it is pending. Other generation-fenced operations in this hook retain their existing semantic corrections.",
+      "reason": "At 525 the chosen history endpoint suspends after capturing streamGenerationRef. The line 534 comparison must re-read that mutable generation after either endpoint returns: cancelActiveStream increments it and reset/session changes can happen while the read is pending. Hoisting would admit the obsolete receipt. The other four raw awaits are handled by independent upstream completion-fence proofs.",
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
@@ -17,7 +13,7 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16"
+          "sha256": "eed4555e0b8e9aaa62b2c340bed88bb831114dbfe48ee5c502e9ac4a04fbbc41"
         }
       ]
     },
@@ -25,11 +21,11 @@
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-      "reason": "The effect owns a session lifetime keyed by applicationId; its other callback dependencies are stable. Reset aborts and invalidates the active stream and clears conversation/run refs and messages. Neither the socket cleanup nor its accumulated history can be derived from applicationId during render.",
+      "reason": "At 261–263 resetSession reacts to the application-keyed callback identity. The command aborts and invalidates the hook-owned stream, clears refs and resets accumulated server/user session state (217–259); none of those external operations or messages is a render expression of applicationId.",
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16"
+          "sha256": "eed4555e0b8e9aaa62b2c340bed88bb831114dbfe48ee5c502e9ac4a04fbbc41"
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
@@ -39,37 +35,25 @@
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "0244c62584d3d53422e5849fc4fec0678b2bea650aa8e7428b5c6e8e8a167a5a",
-      "reason": "Workspace replacement is a lifetime boundary for settings fetched asynchronously. setSettings(null) also increments the read generation and clears the prior error; merely deriving displayed settings from workspaceId would not fence pending writes. The deferred-response test verifies the old workspace response cannot replace the new one.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
-          "sha256": "e8ddbc3de561441299a3f41697e4b7d1e573d2acdecd53759cc6b701be754dc4"
-        }
-      ]
-    },
-    {
-      "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "0244c62584d3d53422e5849fc4fec0678b2bea650aa8e7428b5c6e8e8a167a5a",
-      "reason": "WorkspaceId cannot derive the server settings value. The hook retains the last network or locally saved receipt and resets it on workspace replacement; opening/focus fetches the next receipt. The tests exercise fetch on reopen, stale read after save, and replacement with late former data.",
+      "sourceSha256": "c57c5612d3c1d32647f149a1fe201be4211847c1c219f0f4c88b54617dd2935e",
+      "reason": "At 21–29 render already masks the receipt if its workspace does not match. At 40–49 setSettings(null) checks the live auth owner, advances the asynchronous read generation, clears the old receipt and resets the old error. The auth-switch fixture changes the authenticated actor before rerendering with the new workspace and resolves the old request after the new one. A workspace ID cannot derive API settings or retire an in-flight read during render.",
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
-          "sha256": "e8ddbc3de561441299a3f41697e4b7d1e573d2acdecd53759cc6b701be754dc4"
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2"
         }
       ]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "0244c62584d3d53422e5849fc4fec0678b2bea650aa8e7428b5c6e8e8a167a5a",
-      "reason": "Workspace replacement retires the previous asynchronous settings generation, besides clearing a retained receipt; a render-time settings value alone does not retire the read. The focused workspace change resolves the old request after the new settings and checks that it cannot replace them.",
+      "sourceSha256": "c57c5612d3c1d32647f149a1fe201be4211847c1c219f0f4c88b54617dd2935e",
+      "reason": "At 21–29 render already masks the receipt if its workspace does not match. At 40–49 setSettings(null) checks the live auth owner, advances the asynchronous read generation, clears the old receipt and resets the old error. The auth-switch fixture changes the authenticated actor before rerendering with the new workspace and resolves the old request after the new one. A workspace ID cannot derive API settings or retire an in-flight read during render.",
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
-          "sha256": "e8ddbc3de561441299a3f41697e4b7d1e573d2acdecd53759cc6b701be754dc4"
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2"
         }
       ]
     }
