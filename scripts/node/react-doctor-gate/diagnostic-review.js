@@ -75,6 +75,27 @@ function loadReviews(repoRoot, toolPackage) {
   }
 }
 
+function reviewMismatches(review, digestFile) {
+  const mismatches = [];
+  const source = digestFile(review.file);
+  if (source !== review.sourceSha256) {
+    mismatches.push({ kind: 'source', file: review.file, expected: review.sourceSha256, actual: source });
+  }
+  for (const [index, entry] of review.evidence.entries()) {
+    if (!entry || typeof entry.file !== 'string' || typeof entry.sha256 !== 'string'
+        || path.posix.normalize(entry.file) !== entry.file || entry.file.startsWith('../')
+        || path.isAbsolute(entry.file)) {
+      mismatches.push({ kind: 'invalid-evidence', index });
+      continue;
+    }
+    const actual = digestFile(entry.file);
+    if (actual !== entry.sha256) {
+      mismatches.push({ kind: 'evidence', file: entry.file, expected: entry.sha256, actual });
+    }
+  }
+  return mismatches;
+}
+
 // Keep every upstream diagnostic. A source-bound counterexample is review evidence,
 // never an instruction to hide the rule or ignore future changes in that file.
 function evaluateDiagnosticReviews(input) {
@@ -133,6 +154,7 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
       inspectEffect, inspectAsync, inspectRender, inspectQuery, inspectComposition,
       inspectResource, inspectHistory, inspectNativeContent, inspectDraft, inspectMarker) : null;
     let reason;
+    let mismatches;
     if (!validSource) {
       reason = 'diagnostic path is outside the reviewed application source boundary';
     } else if (correction) {
@@ -140,18 +162,14 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
     } else if (!review || typeof review.reason !== 'string' || !review.reason.trim() || !Array.isArray(review.evidence) || review.evidence.length === 0) {
       reason = 'diagnostic has no explicit source and contract review';
     } else {
-      if (digestFile(file) !== review.sourceSha256) {
+      mismatches = reviewMismatches(review, digestFile);
+      if (mismatches[0]?.kind === 'source') {
         reason = 'source changed after review; reassess the counterexample or repair';
-      } else if (!review.evidence.every((entry) => {
-        if (!entry || typeof entry.file !== 'string' || typeof entry.sha256 !== 'string') return false;
-        const normalized = path.posix.normalize(entry.file);
-        return normalized === entry.file && !entry.file.startsWith('../') && !path.isAbsolute(entry.file)
-          && digestFile(entry.file) === entry.sha256;
-      })) {
+      } else if (mismatches.length) {
         reason = 'review evidence changed, disappeared, or references an invalid repository file';
       }
     }
-    if (reason) findings.push({ file, rule, line: diagnostic.line, reason });
+    if (reason) findings.push({ file, rule, line: diagnostic.line, reason, ...(mismatches && { mismatches }) });
   }
   return {
     status: findings.length ? 'requires-review' : 'reviewed',

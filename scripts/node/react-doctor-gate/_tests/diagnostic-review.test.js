@@ -42,6 +42,34 @@ test('a source change invalidates the review even when rule and location remain 
   assert.match(f.evaluate().findings[0].reason, /source changed/u);
 });
 
+test('source drift reports every stale contract witness in the same failed review', (t) => {
+  const f = fixture(t);
+  const review = f.manifest.reviews[0];
+  const changed = 'web/app/src/changed.test.tsx';
+  const missing = 'web/app/src/deleted.test.tsx';
+  const oldProof = sourceDigest('old witness');
+  const source = 'export const newOwner = () => null;\n';
+  fs.writeFileSync(path.join(f.repoRoot, f.file), source);
+  fs.writeFileSync(path.join(f.repoRoot, changed), 'new witness');
+  review.evidence = [
+    { file: changed, sha256: oldProof },
+    { file: missing, sha256: oldProof },
+    { file: '../outside.txt', sha256: oldProof },
+  ];
+  f.writeManifest();
+  const result = f.evaluate();
+  assert.equal(result.status, 'requires-review');
+  assert.equal(result.reviewed, 0);
+  assert.match(result.findings[0].reason, /source changed/u);
+  assert.deepEqual(result.findings[0].mismatches, [
+    { kind: 'source', file: f.file, expected: review.sourceSha256, actual: sourceDigest(source) },
+    { kind: 'evidence', file: changed, expected: oldProof, actual: sourceDigest('new witness') },
+    { kind: 'evidence', file: missing, expected: oldProof, actual: null },
+    { kind: 'invalid-evidence', index: 2 },
+  ]);
+  assert.deepEqual(f.doctorReport.diagnostics, [f.diagnostic]);
+});
+
 test('a new rule in an unchanged file is not authorized by another reviewed rule', (t) => {
   const f = fixture(t);
   f.diagnostic.rule = 'no-adjust-state-on-prop-change';
