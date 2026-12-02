@@ -403,8 +403,8 @@ test('localized surface item follows current role and triggers the exact contrib
   </App></QueryClientProvider>);
   fireEvent.mouseEnter(screen.getByLabelText('Root User'));
   const action = await screen.findByText('测试入口');
-  expect(screen.getByText('当前角色').compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(action.compareDocumentPosition(screen.getByText('退出登录')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByText('当前角色').compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(action.compareDocumentPosition(screen.getByText('退出登录')) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   fireEvent.click(action);
   expect(trigger).toHaveBeenCalledWith('example:overlay');
 });
