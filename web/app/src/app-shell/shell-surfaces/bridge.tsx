@@ -1,11 +1,17 @@
 import { createContext } from 'react';
 
-export interface ShellSpotlightSpec {
+export interface ShellSpotlightTargetQuery {
   targetId?: string;
   selector?: string;
   textIncludes?: string;
+  textExact?: string;
   textAnyOf?: readonly string[];
+  ariaLabel?: string;
   highlightAncestor?: string;
+  within?: ShellSpotlightTargetQuery;
+}
+
+export interface ShellSpotlightSpec extends ShellSpotlightTargetQuery {
   backdrop?: boolean;
   padding?: number;
   radius?: number;
@@ -47,6 +53,9 @@ export interface ShellSurfaceBridge {
   subscribeTrigger(surfaceId: string, handler: () => void): () => void;
   setSpotlightTarget(targetId: string | null): void;
   setSpotlight(spec: ShellSpotlightSpec | null): void;
+  clickSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
+  hoverSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
+  hasSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
   spotlightState: ShellSpotlightState;
 }
 

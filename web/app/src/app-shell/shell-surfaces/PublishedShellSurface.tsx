@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ComponentType } from 'react';
+import { hideManualPopover, MANUAL_POPOVER_LAYER_STYLE, promoteManualPopover } from './top-layer';
 import {
   fetchConsoleShellSurfaceDocument,
   fetchConsoleShellSurfaceModuleAsset,
@@ -104,11 +105,21 @@ export default function PublishedShellSurface({
       return <Published />;
     };
   }, [prepared]);
+  useLayoutEffect(() => {
+    if (!root) return;
+    promoteManualPopover(root);
+    return () => hideManualPopover(root);
+  }, [root]);
   if (failed || !prepared || !ctx || !Surface) return null;
   const { result, plan } = prepared;
   return (
     <>
-      <div ref={setRoot} data-shell-surface-root="true" />
+      <div
+        ref={setRoot}
+        data-shell-surface-root="true"
+        popover="manual"
+        style={{ ...MANUAL_POPOVER_LAYER_STYLE, zIndex: 2147483644 }}
+      />
       {root && (
         <FrontstageNativeTrustedBlockPortalHost
           root={root}

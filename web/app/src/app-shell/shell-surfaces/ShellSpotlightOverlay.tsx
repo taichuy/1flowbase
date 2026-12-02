@@ -1,84 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ShellSpotlightRect, ShellSpotlightSpec } from './bridge';
+import { isProgrammaticSpotlightClick, resolveSpotlightTarget } from './spotlight-query';
+import {
+  hideManualPopover,
+  MANUAL_POPOVER_LAYER_STYLE,
+  promoteManualPopover,
+  promoteShellSurfacePopovers
+} from './top-layer';
 import './shell-spotlight.css';
-
-function normalizeText(value: string | null | undefined): string {
-  return (value ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
-}
-
-function isVisibleElement(el: Element): boolean {
-  const rect = el.getBoundingClientRect();
-  return rect.width > 0 && rect.height > 0;
-}
-
-function queryDeepAll(root: ParentNode, selector: string): Element[] {
-  const results: Element[] = [];
-  const visit = (node: ParentNode) => {
-    try {
-      const matched = node.querySelectorAll(selector);
-      for (const el of matched) {
-        if (!el.closest('[data-shell-surface-root="true"]')) {
-          results.push(el);
-        }
-      }
-    } catch {
-      return;
-    }
-    const all = node.querySelectorAll('*');
-    for (const el of all) {
-      if (el.getAttribute('data-shell-surface-root') === 'true') continue;
-      if (el.shadowRoot) visit(el.shadowRoot);
-    }
-  };
-  visit(root);
-  return results;
-}
-
-function resolveSpotlightElement(spec: ShellSpotlightSpec): Element | null {
-  const selector = spec.targetId?.trim()
-    ? `[data-guide-target="${CSS.escape(spec.targetId.trim())}"]`
-    : spec.selector?.trim();
-  if (!selector) return null;
-
-  const candidates = queryDeepAll(document, selector).filter(isVisibleElement);
-  if (candidates.length === 0) return null;
-
-  const needles = [
-    ...(spec.textIncludes?.trim() ? [spec.textIncludes.trim()] : []),
-    ...(spec.textAnyOf ?? []).map((item) => item.trim()).filter(Boolean)
-  ].map((item) => item.toLowerCase());
-
-  if (needles.length === 0) return candidates[0];
-
-  let best: { el: Element; score: number } | null = null;
-  for (const el of candidates) {
-    const text = normalizeText(el.textContent);
-    const compact = text.replace(/\s+/g, '');
-    if (!text) continue;
-    for (const needle of needles) {
-      const compactNeedle = needle.replace(/\s+/g, '');
-      const matched = text.includes(needle) || compact.includes(compactNeedle);
-      if (!matched) continue;
-      const exact = text === needle || compact === compactNeedle;
-      // Prefer exact match, then shortest text so a leaf button/item wins over a parent container.
-      const score = (exact ? 0 : 1000) + text.length;
-      if (!best || score < best.score) {
-        best = { el, score };
-      }
-    }
-  }
-  const matched = best?.el ?? null;
-  if (!matched) return null;
-  if (spec.highlightAncestor?.trim()) {
-    try {
-      return matched.closest(spec.highlightAncestor.trim()) ?? matched;
-    } catch {
-      return matched;
-    }
-  }
-  return matched;
-}
 
 function sameRect(a: ShellSpotlightRect | null, b: ShellSpotlightRect | null): boolean {
   if (a === b) return true;
@@ -111,6 +41,7 @@ export function ShellSpotlightOverlay({
   const spec: ShellSpotlightSpec | null =
     rawSpec ?? (targetId ? { targetId } : null);
   const specKey = spec ? JSON.stringify(spec) : null;
+  const layerRef = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const targetRef = useRef<Element | null>(null);
   const lastRectRef = useRef<ShellSpotlightRect | null>(null);
@@ -140,6 +71,7 @@ export function ShellSpotlightOverlay({
     const padding = activeSpec.backdrop ? (activeSpec.padding ?? 6) : 0;
     const observedShadows = new Set<ShadowRoot>();
     let scrolledTarget: Element | null = null;
+    let lastScrollAt = 0;
 
     const sizes = new ResizeObserver(() => update());
     const changes = new MutationObserver((records) => {
@@ -167,7 +99,7 @@ export function ShellSpotlightOverlay({
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['data-guide-target']
+            attributeFilter: ['data-guide-target', 'data-flowbase-native-overlay-state']
           });
         }
       }
@@ -176,26 +108,31 @@ export function ShellSpotlightOverlay({
     function update() {
       const vw = window.innerWidth || 1280;
       const vh = window.innerHeight || 800;
-      const next = resolveSpotlightElement(activeSpec);
+      const next = resolveSpotlightTarget(activeSpec);
+      const targetChanged = next !== targetRef.current;
       if (next !== targetRef.current) {
         if (targetRef.current) sizes.unobserve(targetRef.current);
         targetRef.current = next;
+        scrolledTarget = null;
         if (next) {
           sizes.observe(next);
-          if (activeSpec.backdrop && next !== scrolledTarget) {
-            const raw = next.getBoundingClientRect();
-            if (raw.top < 56 || raw.bottom > vh - 56) {
-              scrolledTarget = next;
-              try {
-                next.scrollIntoView({
-                  behavior: 'smooth',
-                  block: 'center',
-                  inline: 'nearest'
-                });
-              } catch {
-                // Ignore unsupported smooth scroll in jsdom.
-              }
-            }
+        }
+      }
+      if (next && activeSpec.backdrop) {
+        const raw = next.getBoundingClientRect();
+        const outOfView = raw.height > 0 && raw.height < vh * 0.65 && (raw.top < 48 || raw.bottom > vh - 36);
+        const now = Date.now();
+        if (outOfView && (next !== scrolledTarget || now - lastScrollAt > 180)) {
+          scrolledTarget = next;
+          lastScrollAt = now;
+          try {
+            next.scrollIntoView({
+              behavior: 'auto',
+              block: 'center',
+              inline: 'nearest'
+            });
+          } catch {
+            // Ignore unsupported scrollIntoView in jsdom.
           }
         }
       }
@@ -245,6 +182,10 @@ export function ShellSpotlightOverlay({
         lastViewportRef.current.width !== vw ||
         lastViewportRef.current.height !== vh;
       const rectChanged = !sameRect(lastRectRef.current, nextRect);
+      if (targetChanged || rectChanged) {
+        promoteManualPopover(layerRef.current);
+        promoteShellSurfacePopovers();
+      }
       if (vpChanged || rectChanged) {
         lastRectRef.current = nextRect;
         lastViewportRef.current = { width: vw, height: vh };
@@ -261,6 +202,8 @@ export function ShellSpotlightOverlay({
       attributeFilter: ['data-guide-target']
     });
     attachShadowObservers();
+    promoteManualPopover(layerRef.current);
+    promoteShellSurfacePopovers();
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);
     update();
@@ -268,7 +211,7 @@ export function ShellSpotlightOverlay({
     const poll = window.setInterval(() => {
       attachShadowObservers();
       update();
-    }, 280);
+    }, 160);
 
     return () => {
       window.clearInterval(poll);
@@ -276,6 +219,7 @@ export function ShellSpotlightOverlay({
       sizes.disconnect();
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
+      hideManualPopover(layerRef.current);
     };
   }, [specKey]);
 
@@ -283,6 +227,7 @@ export function ShellSpotlightOverlay({
   useEffect(() => {
     if (!spec) return;
     const handleClick = (event: MouseEvent) => {
+      if (isProgrammaticSpotlightClick()) return;
       const target = targetRef.current;
       if (!target) return;
       const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
@@ -301,7 +246,12 @@ export function ShellSpotlightOverlay({
   const handleBackdropClick = () => onBackdropClickRef.current?.();
 
   return createPortal(
-    <>
+    <div
+      ref={layerRef}
+      popover="manual"
+      data-shell-spotlight-el="true"
+      style={{ ...MANUAL_POPOVER_LAYER_STYLE, zIndex: 2147483640 }}
+    >
       {showBackdrop && cutout ? (
         <>
           <div
@@ -387,7 +337,7 @@ export function ShellSpotlightOverlay({
         }
         aria-hidden="true"
       />
-    </>,
+    </div>,
     document.body
   );
 }

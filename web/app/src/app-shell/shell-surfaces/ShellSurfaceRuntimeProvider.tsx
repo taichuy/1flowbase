@@ -29,6 +29,7 @@ import {
 import { SurfaceMenuContext } from './menu-context';
 import { createTriggerChannel } from './trigger-channel';
 import { PluginShellSurfacesHost } from './PluginShellSurfacesHost';
+import { clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget } from './spotlight-query';
 import { ShellSpotlightOverlay } from './ShellSpotlightOverlay';
 
 const empty: readonly ConsoleShellSurfaceSummary[] = [];
@@ -143,7 +144,7 @@ function MountedSurfaces({
     }));
   }, []);
   const commands = useMemo(
-    () => ({ navigate, setSpotlightTarget, setSpotlight }),
+    () => ({ navigate, setSpotlightTarget, setSpotlight, clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget }),
     [navigate, setSpotlightTarget, setSpotlight]
   );
   const bridge = useMemo(

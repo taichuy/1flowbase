@@ -1,5 +1,6 @@
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
+import { resolveSpotlightTarget } from '../spotlight-query';
 import { ShellSpotlightOverlay } from '../ShellSpotlightOverlay';
 
 test('tracks a late-mounted target, updates viewport coordinates on scroll, clears on removal', async () => {
@@ -68,4 +69,32 @@ test('supports backdrop 4-panel cutout, shadow DOM piercing, geometry reporting 
     host.remove();
     view.unmount();
   }
+});
+
+test('resolves nested scopes through the scoped host and selects an exact row', () => {
+  const host = document.createElement('section');
+  host.id = 'query-host';
+  const shadow = host.attachShadow({ mode: 'open' });
+  shadow.innerHTML = `<table><tbody>${['1flowbase_zh_hans', '1flowbase'].map(name =>
+    `<tr><td>${name}</td><td><button aria-label=" Edit "></button></td></tr>`
+  ).join('')}</tbody></table>`;
+  document.body.append(host);
+  const within = { within: { selector: '#query-host' }, selector: 'td', textExact: ' 1flowbase ', highlightAncestor: 'tr' };
+  try {
+    expect(resolveSpotlightTarget({ within, ariaLabel: 'Edit' })).toBe(shadow.querySelector('tr:last-child button'));
+    expect(resolveSpotlightTarget({ within: { ...within, textExact: 'missing' }, ariaLabel: 'Edit' })).toBeNull();
+  } finally {
+    host.remove();
+  }
+});
+
+test('prefers a measured candidate, falling back only to non-hidden matches', () => {
+  const root = document.createElement('div');
+  root.innerHTML = '<button hidden></button><button aria-hidden="true"></button><button style="display:none"></button><button style="visibility:hidden"></button><button></button><button></button>';
+  const measured = root.lastElementChild!;
+  measured.getBoundingClientRect = () => ({ width: 12, height: 4 }) as DOMRect;
+  expect(resolveSpotlightTarget({ selector: 'button' }, root)).toBe(measured);
+  const fallback = measured.previousElementSibling;
+  measured.remove();
+  expect(resolveSpotlightTarget({ selector: 'button' }, root)).toBe(fallback);
 });
