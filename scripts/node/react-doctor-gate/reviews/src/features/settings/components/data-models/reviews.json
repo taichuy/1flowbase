@@ -238,15 +238,25 @@
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
-      "reason": "Selected template and storage are editable choices; a new compatible-template input seeds the create form, while the independent arrival of storage options does not reset the draft fields. The test submits both the explicit storage and default-following outcomes under exact operation grants.",
-      "evidenceSet": 2
+      "reason": "Selected storage is user input, not derived from the compatible templates or storage catalog. The authenticated-member fixture verifies default-following versus explicit storage ID, and delayed storage completion preserves the entered name and code.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
+          "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
-      "reason": "The drawer owns one create/edit draft. Reusable schema rendering, template projection and storage reads are separate interfaces. The authenticated form tests cover required draft identity and both default and explicit storage submission without needing a separate modal per step.",
-      "evidenceSet": 2
+      "reason": "The drawer owns one create/edit draft. Separate schema form and storage APIs keep projection and transport out of this composition. The authenticated file-template fixture exercises required draft identity, default-following and explicit storage without splitting one user task across modals.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
+          "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelPermissionsTab.tsx",
@@ -312,8 +322,13 @@
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "reason": "This specific reset at the unavailable-catalog branch protects an independently editable selection, not a render snapshot. The refetch fixture starts from a valid selected template, then proves stale choice cannot submit during pending and after failure, empty or incompatible results.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/external-template-refetch.test.tsx",
+          "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
@@ -326,15 +341,25 @@
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
-      "reason": "The state retains draft/history/resource information beyond the latest input projection. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "reason": "The compatible catalog guards an independently editable template choice, which cannot be inferred from the catalog. The refetch fixture verifies the stale user choice becomes invalid during a pending request and is not accepted after incompatible results.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/external-template-refetch.test.tsx",
+          "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
-      "reason": "The effect synchronizes a resource or independently editable draft with its external owner. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "reason": "The observed reset responds to a pending or unavailable external catalog, not a pure render projection. The refetch fixture starts with a valid user choice and checks that it can no longer submit until a new compatible choice is made.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/external-template-refetch.test.tsx",
+          "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e"
+        }
+      ]
     }
   ]
 }
