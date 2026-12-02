@@ -724,19 +724,25 @@ async fn assistant_conversation_list_filters_user_workspace_application_and_run_
     .await
     .unwrap();
 
-    let page = <PgControlPlaneStore as ApplicationPublishedFlowRunRepository>::list_assistant_conversations(
-        &store,
-        &ListAssistantConversationsInput {
-            workspace_id: seeded.workspace_id,
-            application_id: seeded.application_id,
-            actor_user_id: seeded.actor_user_id,
-            page: 1,
-            page_size: 20,
-        },
-    )
-    .await
-    .unwrap();
+    let input = ListAssistantConversationsInput {
+        workspace_id: seeded.workspace_id,
+        application_id: seeded.application_id,
+        actor_user_id: seeded.actor_user_id,
+        page: 1,
+        page_size: 20,
+    };
+    let page = store.list_assistant_conversations(&input).await.unwrap();
     assert_eq!(page.total, 2);
+    let second_page = store
+        .list_assistant_conversations(&ListAssistantConversationsInput {
+            page: 2,
+            page_size: 1,
+            ..input
+        })
+        .await
+        .unwrap();
+    assert_eq!(second_page.total, 2);
+    assert_eq!(second_page.items.as_slice(), &page.items[1..2]);
     assert!(page.items.iter().any(|item| {
         item.conversation_id == Some(own_conversation.conversation_id)
             && item.legacy_flow_run_id.is_none()

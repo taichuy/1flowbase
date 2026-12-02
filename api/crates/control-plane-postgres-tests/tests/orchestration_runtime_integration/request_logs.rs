@@ -297,9 +297,10 @@ async fn provider_request_logs_scope_filters_and_paginates_flat_records() {
     let scope = Uuid::now_v7();
     let other = Uuid::now_v7();
     let at = datetime!(2026-07-11 11:00:00 UTC);
+    let first_attempt_id = Uuid::now_v7();
     store
         .insert_model_provider_request_logs_batch(&[
-            request_log(scope, Uuid::now_v7(), at, "succeeded", Some(8)),
+            request_log(scope, first_attempt_id, at, "succeeded", Some(8)),
             request_log(
                 scope,
                 Uuid::now_v7(),
@@ -317,8 +318,13 @@ async fn provider_request_logs_scope_filters_and_paginates_flat_records() {
         ])
         .await
         .unwrap();
-    let page=<PgControlPlaneStore as OrchestrationRuntimeRepository>::list_model_provider_request_logs_page(&store,query(scope,2,1)).await.unwrap();
+    let page = store
+        .list_model_provider_request_logs_page(query(scope, 2, 1))
+        .await
+        .unwrap();
     assert_eq!(page.total_count, 2);
+    assert_eq!(page.items.len(), 1);
+    assert_eq!(page.items[0].attempt_id, first_attempt_id);
     assert_eq!(page.items[0].status, "succeeded");
 }
 
