@@ -450,18 +450,18 @@ function useAssistantRunActivity({
     load: loadDurableActivity
   });
 
-  const durableWatermark = (durable?.items ?? []).reduce(
-    (watermark, item) => Math.max(watermark, item.sequence_end),
-    -1
-  );
-  const liveItems = (message.activityEvents ?? [])
-    .map(liveActivityItem)
-    .filter((item): item is ConsoleAssistantRunActivityItem => item !== null)
-    .filter((item) => item.sequence_end > durableWatermark);
+  let durableWatermark = -1;
   const itemById = new Map<string, ConsoleAssistantRunActivityItem>();
-  [...(durable?.items ?? []), ...liveItems].forEach((item) => {
+  for (const item of durable?.items ?? []) {
+    durableWatermark = Math.max(durableWatermark, item.sequence_end);
     itemById.set(item.event_id, item);
-  });
+  }
+  for (const event of message.activityEvents ?? []) {
+    const item = liveActivityItem(event);
+    if (item !== null && item.sequence_end > durableWatermark) {
+      itemById.set(item.event_id, item);
+    }
+  }
 
   const traceById = new Map<string, ConsoleFlowDebugStreamEvent>();
   [...(durable?.traceEvents ?? []), ...(message.activityEvents ?? [])].forEach(

@@ -20,7 +20,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
+      "sourceSha256": "d5e2db3a51d15c47b9c9071a747e163a5f041fe0186f02518af50ba8429b5a88",
       "reason": "At 333–352 the streamed active reasoning key advances defaults, but reasoningExpanded also stores manual overrides from Think.onExpand at 388–392; it cannot be derived from current entries/terminal alone. AC-009 checks a manual collapse survives new deltas for the same segment.",
       "evidence": [
         {
@@ -32,7 +32,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
+      "sourceSha256": "d5e2db3a51d15c47b9c9071a747e163a5f041fe0186f02518af50ba8429b5a88",
       "reason": "Both warnings at 325 trace the active reasoning key to entries/terminal. Durable history and live stream can move that key without a user event; Think.onExpand separately owns clicks. AC-009 drives deltas and verifies automatic expansion and manual collapse.",
       "evidence": [
         {
@@ -44,7 +44,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
+      "sourceSha256": "d5e2db3a51d15c47b9c9071a747e163a5f041fe0186f02518af50ba8429b5a88",
       "reason": "The state declared at 329 is read by Think.expanded at 385, including after manual onExpand at 388–392; replacing it with a ref would not update the visible panel. AC-009 checks this visible collapse.",
       "evidence": [
         {
