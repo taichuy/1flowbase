@@ -1,4 +1,4 @@
-import { useMutation, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Dispatch, SetStateAction } from 'react';
 
 import {
@@ -50,7 +50,6 @@ import { frontstageBlockCatalogQueryKeyPrefix } from '../../../../frontstage/api
 
 export function useModelProviderMutations({
   csrfToken,
-  queryClient,
   setDrawerState,
   setInstanceModalState,
   setOfficialInstallState,
@@ -60,7 +59,6 @@ export function useModelProviderMutations({
   setRecentVersionSwitchNotice
 }: {
   csrfToken: string | null;
-  queryClient: QueryClient;
   setDrawerState: Dispatch<SetStateAction<ModelProviderDrawerState>>;
   setInstanceModalState: Dispatch<
     SetStateAction<ModelProviderInstanceModalState>
@@ -73,6 +71,8 @@ export function useModelProviderMutations({
     SetStateAction<RecentVersionSwitchNotice>
   >;
 }) {
+  const queryClient = useQueryClient();
+
   async function invalidateModelProviderQueries() {
     await Promise.all([
       queryClient.invalidateQueries({

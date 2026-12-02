@@ -80,11 +80,11 @@
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "dde0fdc4291d9a0bc5ed464a77dab2707865643ceb6736de5bcfb62de2393acf"
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
-        "sha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"
+        "sha256": "4e184ea787513d76a8a2a804f7201234bcda47dc921b49c5af3c8669498244a3"
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",

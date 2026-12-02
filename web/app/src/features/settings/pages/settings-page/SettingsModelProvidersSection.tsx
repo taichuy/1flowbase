@@ -323,7 +323,6 @@ export function SettingsModelProvidersSection(_props: { canManage?: boolean } = 
     versionMutation
   } = useModelProviderMutations({
     csrfToken,
-    queryClient,
     setDrawerState,
     setInstanceModalState,
     setOfficialInstallState,
