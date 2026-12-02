@@ -6,6 +6,7 @@ export interface PortableTemplateSelection {
   page_ids: string[];
   application_ids: string[];
   data_model_ids: string[];
+  theme_preset_ids: string[];
   mcp_instance_ids: string[];
   i18n_keys: string[];
 }
@@ -49,6 +50,7 @@ export interface PortableTemplateCatalog {
   pages: PortableCatalogItem[];
   applications: PortableCatalogItem[];
   data_models: PortableCatalogItem[];
+  theme_presets: PortableCatalogItem[];
   mcp_instances: { id: string; name: string }[];
   i18n_entries: { key: string }[];
 }
@@ -58,6 +60,7 @@ export interface PortableTemplatePreview {
     pages: number;
     applications: number;
     data_models: number;
+    theme_presets: number;
     mcp_instances: number;
     i18n_entries: number;
   };

@@ -113,6 +113,7 @@ impl PortableTemplateReadRepository for PgControlPlaneStore {
         )
         .await?;
         let mut package = PortableTemplatePackage {
+            theme_presets: Vec::new(),
             i18n_entries: Vec::new(),
             release: None,
             schema_version: PORTABLE_TEMPLATE_SCHEMA_VERSION.into(),
@@ -312,6 +313,21 @@ impl PortableTemplateReadRepository for PgControlPlaneStore {
                 checksum: plugin.expected_checksum,
                 contribution_code: None,
             });
+        }
+        for preset in SystemThemeRepository::list_system_theme_presets(self).await? {
+            package.theme_presets.push(PortableThemePreset {
+                id: preset.id.parse()?,
+                name: preset.name,
+                description: preset.description,
+                primary_color: preset.primary_color,
+                accent_color: preset.accent_color,
+                surface_tint_mode: preset.surface_tint_mode,
+                bg_page: preset.bg_page,
+                button_style: preset.button_style,
+            });
+        }
+        if !package.theme_presets.is_empty() {
+            package.schema_version = PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION.into();
         }
         Ok(package)
     }

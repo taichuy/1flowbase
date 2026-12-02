@@ -7,6 +7,7 @@ use uuid::Uuid;
 pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<String> {
     let mut failures = super::identity::validate_identity_namespace(package);
     if package.schema_version != PORTABLE_TEMPLATE_SCHEMA_VERSION
+        && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
     {
         failures.push("portable_template_schema_version".into());
@@ -15,6 +16,7 @@ pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<Stri
         + package.applications.len()
         + package.data_models.len()
         + package.i18n_entries.len()
+        + package.theme_presets.len()
         == 0
         && package
             .mcp_bundle
@@ -24,9 +26,23 @@ pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<Stri
         failures.push("portable_template_empty".into());
     }
     if !package.i18n_entries.is_empty()
+        && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
         && package.schema_version != PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
     {
         failures.push("portable_template_i18n_requires_v2".into());
+    }
+    if !package.theme_presets.is_empty()
+        && package.schema_version != PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
+    {
+        failures.push("portable_template_theme_presets_require_v3".into());
+    }
+    for theme in &package.theme_presets {
+        if let Err(error) = crate::system_theme::normalize_portable_theme_preset(theme) {
+            failures.push(format!(
+                "portable_template_invalid_theme_preset:{}:{error}",
+                theme.id
+            ));
+        }
     }
     let mut translation_ids = BTreeSet::new();
     for entry in &package.i18n_entries {
@@ -44,6 +60,7 @@ pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<Stri
         .map(|p| p.id)
         .chain(package.applications.iter().map(|a| a.id))
         .chain(package.data_models.iter().map(|m| m.id))
+        .chain(package.theme_presets.iter().map(|t| t.id))
     {
         if id.is_nil() || !ids.insert(id) {
             failures.push(format!("portable_template_duplicate_or_nil_id:{id}"));
@@ -329,8 +346,12 @@ pub fn validate_portable_template(package: &PortableTemplatePackage) -> Vec<Stri
         }
     }
     let mut strings = Vec::new();
-    if let Ok(value) = serde_json::to_value(package) {
-        string_values(&value, &mut strings);
+    if let Ok(serde_json::Value::Object(mut fields)) = serde_json::to_value(package) {
+        // A theme's name and description are display text, not executable references.
+        fields.remove("theme_presets");
+        for value in fields.values() {
+            string_values(value, &mut strings);
+        }
     }
     for text in strings {
         for code in route_references(&text, "/api/runtime/models/") {
@@ -445,6 +466,21 @@ fn preview_portable_template_skipping(
             .and_then(|id| Uuid::parse_str(id).ok())
             .unwrap_or(source)
     };
+    for theme in &package.theme_presets {
+        let source_id = theme.id.to_string();
+        if skip("theme_preset", source_id.clone()) {
+            continue;
+        }
+        let target_id = mapped(theme.id);
+        let matched = target.theme_presets.iter().any(|item| item.id == target_id);
+        effects.push(PortableTemplateEffect {
+            kind: "theme_preset".into(),
+            source_id,
+            target_id: matched.then(|| target_id.to_string()),
+            action: if matched { "update" } else { "create" }.into(),
+            reason: None,
+        });
+    }
     for m in &package.data_models {
         if !m.builtin && skip("data_model", m.id.to_string()) {
             continue;
@@ -731,6 +767,7 @@ fn preview_portable_template_skipping(
     PortableTemplatePreview {
         valid: failures.is_empty(),
         counts: PortableTemplateCounts {
+            theme_presets: package.theme_presets.len(),
             i18n_entries: package.i18n_entries.len(),
             pages: package.pages.len(),
             applications: package.applications.len(),

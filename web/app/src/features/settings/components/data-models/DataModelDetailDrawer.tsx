@@ -5,16 +5,15 @@ import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/Resizabl
 const DEFAULT_DETAIL_DRAWER_WIDTH = 980;
 const MIN_DETAIL_DRAWER_WIDTH = 720;
 const MAX_DETAIL_DRAWER_WIDTH = 1280;
-const DETAIL_DRAWER_VIEWPORT_GUTTER = 48;
 
 export function DataModelDetailDrawer({
   children,
-  open,
+  footer,
   title,
   onClose
 }: {
   children: ReactNode;
-  open: boolean;
+  footer: ReactNode;
   title: ReactNode;
   onClose: () => void;
 }) {
@@ -23,9 +22,9 @@ export function DataModelDetailDrawer({
       defaultWidth={DEFAULT_DETAIL_DRAWER_WIDTH}
       minWidth={MIN_DETAIL_DRAWER_WIDTH}
       maxWidth={MAX_DETAIL_DRAWER_WIDTH}
-      open={open}
+      open
       title={title}
-      viewportGutter={DETAIL_DRAWER_VIEWPORT_GUTTER}
+      footer={footer}
       destroyOnClose
       rootClassName="data-model-panel__detail-drawer"
       resizeLabel="调整 Data Model 详情宽度"

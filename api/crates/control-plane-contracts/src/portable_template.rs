@@ -5,12 +5,14 @@ use serde_json::Value;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-/// Packages containing translations require v2; readers must reject unsupported versions.
+pub const PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION: &str = "1flowbase.portable-template/v3";
 pub const PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION: &str = "1flowbase.portable-template/v2";
 pub const PORTABLE_TEMPLATE_SCHEMA_VERSION: &str = "1flowbase.portable-template/v1";
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PortableTemplateSelection {
+    #[serde(default)]
+    pub theme_preset_ids: Vec<Uuid>,
     #[serde(default)]
     pub i18n_keys: Vec<String>,
     #[serde(default)]
@@ -35,6 +37,8 @@ pub struct PortableTemplateRelease {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PortableTemplatePackage {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub theme_presets: Vec<PortableThemePreset>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub i18n_entries: Vec<PortableI18nEntry>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -184,6 +188,8 @@ pub struct PortablePluginDependency {
 }
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PortableTemplateCatalog {
+    #[serde(default)]
+    pub theme_presets: Vec<PortableCatalogItem>,
     pub i18n_entries: Vec<PortableI18nCatalogItem>,
     pub pages: Vec<PortableCatalogItem>,
     pub applications: Vec<PortableCatalogItem>,
@@ -204,6 +210,8 @@ pub struct PortableCatalogItem {
 }
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PortableTemplateCounts {
+    #[serde(default)]
+    pub theme_presets: usize,
     pub i18n_entries: usize,
     pub pages: usize,
     pub applications: usize,
@@ -235,6 +243,18 @@ pub struct PortableTemplateEffect {
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
+pub struct PortableThemePreset {
+    pub id: Uuid,
+    pub name: String,
+    pub description: String,
+    pub primary_color: String,
+    pub accent_color: String,
+    pub surface_tint_mode: crate::ports::ThemeSurfaceTintMode,
+    pub bg_page: Option<String>,
+    pub button_style: crate::ports::ThemeButtonStyle,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct PortableI18nEntry {
     pub key: String,
     pub locale: String,
@@ -260,3 +280,7 @@ mod projection;
 mod references;
 pub use projection::project_template_resources;
 pub use references::{rewrite_template_text, rewrite_template_value};
+
+#[cfg(test)]
+#[path = "portable_template/_tests/themes.rs"]
+mod theme_tests;

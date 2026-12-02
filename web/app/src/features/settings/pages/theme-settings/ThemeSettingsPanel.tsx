@@ -55,7 +55,7 @@ function ThemePresetActions({
           ? { ...action, onClick: () => setConfirming(true) }
           : action
       )}
-      moreAriaLabel={t('theme_settings.more')}
+      moreAriaLabel={t('auto.more')}
     />
   );
 

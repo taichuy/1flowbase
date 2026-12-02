@@ -634,6 +634,26 @@ export function fetchConsoleDataModels(
   });
 }
 
+export interface ConsoleDataModelsPage {
+  items: ConsoleDataModel[];
+  total_count: number;
+}
+
+export function fetchConsoleDataModelsPage(
+  input: { data_source_id: string; page: number; page_size: number; filter?: Record<string, unknown> },
+  baseUrl?: string
+) {
+  return apiFetch<ConsoleDataModelsPage>({
+    path: appendQuery('/api/console/settings/data-models/model-definitions', {
+      data_source_id: input.data_source_id,
+      page: String(input.page),
+      page_size: String(input.page_size),
+      filter: input.filter ? JSON.stringify(input.filter) : undefined
+    }),
+    baseUrl
+  });
+}
+
 export function fetchConsoleAgentFlowDataModelOptions(baseUrl?: string) {
   return apiFetch<ConsoleAgentFlowDataModelOption[]>({
     path: '/api/console/models/agent-flow-options',

@@ -76,7 +76,10 @@ describe('Data model exact operation controls', () => {
     const modelRow = screen.getAllByRole('row').find((row) => within(row).queryByText('Contacts') && within(row).queryByRole('button', { name: '查看' }))!;
     fireEvent.click(within(modelRow).getByRole('button', { name: '查看' }));
     const detail = await screen.findByRole('region', { name: 'Data Model 详情' });
-    expect(within(detail).getByRole('button', { name: /新增字段/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /新增字段/ })).toBeDisabled();
+    expect(within(detail).getByLabelText(/标题/)).toBeDisabled();
+    const emailRow = within(detail).getByRole('row', { name: /Email/ });
+    expect(within(emailRow).getByRole('button', { name: '删除' })).toBeDisabled();
     fireEvent.click(within(detail).getByRole('button', { name: 'Email' }));
     expect(await screen.findByRole('button', { name: '保存字段' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '删除字段' })).toBeDisabled();

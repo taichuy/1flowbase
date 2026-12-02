@@ -107,6 +107,7 @@ describe('portable template flow', () => {
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: []
     });
@@ -117,6 +118,7 @@ describe('portable template flow', () => {
         applications: 1,
         data_models: 2,
         mcp_instances: 0,
+        theme_presets: 0,
         i18n_entries: 0
       },
       failures: [],
@@ -220,6 +222,7 @@ describe('portable template flow', () => {
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: [{ id: 'agent-tools', name: 'Agent tools' }]
     });
@@ -232,12 +235,16 @@ describe('portable template flow', () => {
     fireEvent.click(await screen.findByText('Agent tools'));
     expect(screen.getByRole('button', { name: 'Download ZIP' })).toBeEnabled();
   });
-  test('exports explicitly selected translation keys without selecting other objects', async () => {
+  test.each([
+    ['Translations', 'gateway.title', 'gateway.title', 'i18n_keys'],
+    ['Theme presets', 'Ocean', 'ocean-id', 'theme_preset_ids']
+  ])('exports %s without selecting other objects', async (label, option, id, field) => {
     setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [{ id: 'ocean-id', name: 'Ocean', parent_id: null, code: null }],
       mcp_instances: [],
       i18n_entries: [{ key: 'gateway.title' }, { key: 'gateway.description' }]
     });
@@ -246,12 +253,12 @@ describe('portable template flow', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Export template' }));
     fireEvent.mouseDown(
-      await screen.findByRole('combobox', { name: 'Translations' })
+      await screen.findByRole('combobox', { name: label })
     );
     // Virtual Select mirrors the label in an accessibility-only option.
     // Click the rendered choice, not that duplicate text node.
     fireEvent.click(
-      await screen.findByText('gateway.title', {
+      await screen.findByText(option, {
         selector: '.ant-select-item-option-content'
       })
     );
@@ -262,8 +269,10 @@ describe('portable template flow', () => {
           page_ids: [],
           application_ids: [],
           data_model_ids: [],
+          theme_preset_ids: [],
           mcp_instance_ids: [],
-          i18n_keys: ['gateway.title']
+          i18n_keys: [],
+          [field]: [id]
         },
         'csrf-token'
       )
@@ -304,6 +313,7 @@ describe('portable template flow', () => {
         applications: 1,
         data_models: 1,
         mcp_instances: 0,
+        theme_presets: 7,
         i18n_entries: 2
       },
       failures: [],
@@ -348,6 +358,7 @@ describe('portable template flow', () => {
         'A previous write has an unconfirmed outcome. This resource was skipped; check its state before retrying.'
       )
     ).toBeInTheDocument();
+    expect(screen.getByText('Theme presets').closest('td')).toHaveTextContent('Theme presets7');
     expect(screen.queryByText('pending_write')).not.toBeInTheDocument();
     expect(screen.getAllByText('Skip and preserve')).toHaveLength(4);
     expect(screen.queryByText('user_modified')).not.toBeInTheDocument();
@@ -411,6 +422,7 @@ describe('portable template flow', () => {
         applications: 0,
         data_models: 0,
         mcp_instances: 0,
+        theme_presets: 0,
         i18n_entries: 0
       },
       failures: ['Route already exists'],
@@ -477,6 +489,7 @@ describe('portable template flow', () => {
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: [{ id: 'agent-tools', name: 'Agent tools' }]
     });
@@ -513,6 +526,7 @@ describe('portable template flow', () => {
         page_ids: [],
         application_ids: [],
         data_model_ids: [],
+        theme_preset_ids: [],
         mcp_instance_ids: ['agent-tools'],
         i18n_keys: []
       },

@@ -56,6 +56,16 @@ impl<
             Err(error) => return Err(error),
         };
         Ok(PortableTemplateCatalog {
+            theme_presets: all
+                .theme_presets
+                .iter()
+                .map(|theme| PortableCatalogItem {
+                    id: theme.id,
+                    name: theme.name.clone(),
+                    parent_id: None,
+                    code: None,
+                })
+                .collect(),
             i18n_entries: Vec::new(),
             mcp_instances: mcp_instances
                 .into_iter()
@@ -206,7 +216,8 @@ impl<
         for baseline in &baselines {
             if matches!(
                 baseline.key.kind.as_str(),
-                "page"
+                "theme_preset"
+                    | "page"
                     | "tab"
                     | "tab_document"
                     | "block"
@@ -302,7 +313,15 @@ pub fn export_selected_template(
     let i18n_keys: BTreeSet<_> = selection.i18n_keys.into_iter().collect();
     all.i18n_entries
         .retain(|entry| i18n_keys.contains(&entry.key));
-    all.schema_version = if all.i18n_entries.is_empty() {
+    let selected_themes: BTreeSet<_> = selection.theme_preset_ids.into_iter().collect();
+    all.theme_presets
+        .retain(|theme| selected_themes.contains(&theme.id));
+    if all.theme_presets.len() != selected_themes.len() {
+        bail!("portable_template_selection_missing_or_external_source");
+    }
+    all.schema_version = if !all.theme_presets.is_empty() {
+        PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
+    } else if all.i18n_entries.is_empty() {
         PORTABLE_TEMPLATE_SCHEMA_VERSION
     } else {
         PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
@@ -321,6 +340,7 @@ pub fn export_selected_template(
         && apps.is_empty()
         && models.is_empty()
         && selection.mcp_instance_ids.is_empty()
+        && selected_themes.is_empty()
         && i18n_keys.is_empty()
     {
         bail!("portable_template_empty_selection");

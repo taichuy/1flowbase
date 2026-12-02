@@ -241,7 +241,7 @@ describe('Settings data models page', () => {
   }, 20_000);
 
   test(
-    'manages Data Model fields through the field drawer with delete confirmation',
+    'applies field edits and confirmed row deletion independently of the model form',
     async () => {
       renderApp('/settings/data-models?source=source-1');
 
@@ -249,9 +249,13 @@ describe('Settings data models page', () => {
       expect(
         within(editorDialog).getByText('Primary contact email')
       ).toBeInTheDocument();
-      fireEvent.click(
-        within(editorDialog).getByRole('button', { name: '新增字段' })
-      );
+      const modelTitle = within(editorDialog).getByRole('textbox', { name: /标题/ });
+      fireEvent.change(modelTitle, { target: { value: 'Pending title' } });
+      const addField = screen.getByRole('button', { name: '新增字段' });
+      const saveModel = screen.getByRole('button', { name: '保存' });
+      expect(addField.parentElement).toBe(saveModel.parentElement);
+      expect(editorDialog).not.toContainElement(addField);
+      fireEvent.click(addField);
       expect(await screen.findByLabelText('字段 Code')).toBeInTheDocument();
       fireEvent.change(screen.getByLabelText('字段 Code'), {
         target: { value: 'company_name' }
@@ -259,7 +263,7 @@ describe('Settings data models page', () => {
       fireEvent.change(screen.getByLabelText('字段标题'), {
         target: { value: 'Company Name' }
       });
-      fireEvent.change(screen.getByLabelText('说明'), {
+      fireEvent.change(within(screen.getByLabelText('字段 Code').closest('form')!).getByLabelText('说明'), {
         target: { value: 'Company name from CRM' }
       });
       fireEvent.change(screen.getByLabelText('外部字段映射 Key'), {
@@ -294,7 +298,7 @@ describe('Settings data models page', () => {
       fireEvent.change(screen.getByLabelText('字段标题'), {
         target: { value: 'Primary Email' }
       });
-      fireEvent.change(screen.getByLabelText('说明'), {
+      fireEvent.change(within(screen.getByLabelText('字段 Code').closest('form')!).getByLabelText('说明'), {
         target: { value: 'Primary login email' }
       });
       fireEvent.click(screen.getByRole('button', { name: '保存字段' }));
@@ -316,10 +320,15 @@ describe('Settings data models page', () => {
         )
       );
 
-      fireEvent.click(await screen.findByText('Email'));
-      fireEvent.click(screen.getByRole('button', { name: '删除字段' }));
-      expect(await screen.findByText('确认删除字段')).toBeInTheDocument();
-      fireEvent.click(screen.getByRole('button', { name: '删除' }));
+      const emailRow = within(editorDialog).getByRole('row', { name: /Email/ });
+      const deleteButton = within(emailRow).getByRole('button', { name: '删除' });
+      fireEvent.click(deleteButton);
+      await screen.findByText('确认删除字段');
+      expect(dataModelsApi.deleteSettingsDataModelField).not.toHaveBeenCalled();
+      const confirm = screen.getAllByRole('button', { name: '删除' })
+        .find((button) => !editorDialog.contains(button));
+      expect(confirm).toBeDefined();
+      fireEvent.click(confirm!);
 
       await waitFor(() =>
         expect(dataModelsApi.deleteSettingsDataModelField).toHaveBeenCalledWith(
@@ -328,6 +337,8 @@ describe('Settings data models page', () => {
           'csrf-123'
         )
       );
+      expect(modelTitle).toHaveValue('Pending title');
+      expect(dataModelsApi.updateSettingsDataModel).not.toHaveBeenCalled();
     },
     SLOW_SETTINGS_PAGE_TEST_TIMEOUT * 2
   );
@@ -345,7 +356,7 @@ describe('Settings data models page', () => {
 
       expect(await screen.findByText('编辑字段')).toBeInTheDocument();
       expect(screen.getByLabelText('字段标题')).toBeEnabled();
-      expect(screen.getByLabelText('说明')).toBeEnabled();
+      expect(within(screen.getByLabelText('字段 Code').closest('form')!).getByLabelText('说明')).toBeEnabled();
       expect(screen.getByLabelText('字段 Code')).toBeDisabled();
       expect(screen.getByLabelText('字段类型')).toBeDisabled();
       expect(screen.getByRole('checkbox', { name: '必填' })).toBeDisabled();
@@ -356,7 +367,7 @@ describe('Settings data models page', () => {
       fireEvent.click(screen.getByRole('button', { name: '高级显示设置' }));
       expect(screen.getByLabelText('显示控件')).toBeEnabled();
       expect(screen.getByLabelText('显示控件配置 JSON')).toBeEnabled();
-      fireEvent.change(screen.getByLabelText('说明'), {
+      fireEvent.change(within(screen.getByLabelText('字段 Code').closest('form')!).getByLabelText('说明'), {
         target: { value: '用户可见的附件文件名' }
       });
       fireEvent.click(screen.getByRole('button', { name: '保存字段' }));
@@ -384,10 +395,8 @@ describe('Settings data models page', () => {
   test('keeps main source field creation focused on basic field settings', async () => {
     renderApp('/settings/data-models?source=main');
 
-    const editorDialog = await openDataModelEditorByTitle('Attachments');
-    fireEvent.click(
-      within(editorDialog).getByRole('button', { name: '新增字段' })
-    );
+    await openDataModelEditorByTitle('Attachments');
+    fireEvent.click(screen.getByRole('button', { name: '新增字段' }));
 
     expect(await screen.findByLabelText('字段标题')).toBeInTheDocument();
     expect(screen.getByLabelText('字段 Code')).toBeInTheDocument();
@@ -430,10 +439,8 @@ describe('Settings data models page', () => {
   test('reveals enum, relation, external, and advanced field settings only when relevant', async () => {
     renderApp('/settings/data-models?source=source-1');
 
-    const editorDialog = await openContactsDataModelEditor();
-    fireEvent.click(
-      within(editorDialog).getByRole('button', { name: '新增字段' })
-    );
+    await openContactsDataModelEditor();
+    fireEvent.click(screen.getByRole('button', { name: '新增字段' }));
 
     expect(
       await screen.findByLabelText('外部字段映射 Key')
@@ -471,10 +478,8 @@ describe('Settings data models page', () => {
     async () => {
       renderApp('/settings/data-models?source=source-1');
 
-      const editorDialog = await openContactsDataModelEditor();
-      fireEvent.click(
-        within(editorDialog).getByRole('button', { name: '新增字段' })
-      );
+      await openContactsDataModelEditor();
+      fireEvent.click(screen.getByRole('button', { name: '新增字段' }));
 
       fireEvent.change(await screen.findByLabelText('字段标题'), {
         target: { value: '状态' }

@@ -13,6 +13,7 @@ vi.mock('@1flowbase/api-client', () => ({
   fetchConsoleDataModelScopeGrants: vi.fn(),
   fetchConsoleCompatibleDataModelTemplates: vi.fn().mockResolvedValue([]),
   fetchConsoleDataModels: vi.fn().mockResolvedValue([]),
+  fetchConsoleDataModelsPage: vi.fn().mockResolvedValue({ items: [], total_count: 0 }),
   fetchConsoleDataSources: vi.fn().mockResolvedValue([]),
   fetchConsoleDataSourceCatalog: vi.fn().mockResolvedValue({ entries: [] }),
   fetchConsoleDataSourceResources: vi.fn(),
@@ -29,11 +30,13 @@ vi.mock('@1flowbase/api-client', () => ({
 
 import {
   fetchConsoleDataModels,
+  fetchConsoleDataModelsPage,
   fetchConsoleCompatibleDataModelTemplates,
   fetchConsoleDataSources
 } from '@1flowbase/api-client';
 import {
   fetchSettingsDataModels,
+  fetchSettingsDataModelsPage,
   fetchSettingsCompatibleDataModelTemplates,
   settingsCompatibleDataModelTemplatesQueryKey,
   fetchSettingsDataSources,
@@ -102,6 +105,13 @@ describe('settings data models API wrappers', () => {
   test('delegates source and model reads to the API client', async () => {
     await fetchSettingsDataSources();
     expect(fetchConsoleDataSources).toHaveBeenCalled();
+
+    await fetchSettingsDataModelsPage('source-1', 2, 20);
+    expect(fetchConsoleDataModelsPage).toHaveBeenCalledWith({
+      data_source_id: 'source-1',
+      page: 2,
+      page_size: 20
+    });
 
     await fetchSettingsDataModels('source-1');
     expect(fetchConsoleDataModels).toHaveBeenCalledWith({

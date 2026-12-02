@@ -12,6 +12,7 @@ Create a selection file:
   "application_ids": ["APPLICATION_UUID"],
   "data_model_ids": [],
   "mcp_instance_ids": ["1flowbase"],
+  "theme_preset_ids": [],
   "i18n_keys": ["Reports", "Daily reports"]
 }
 ```
@@ -30,7 +31,7 @@ The first export saves the selection, source URL, name, and stable template iden
 
 `i18n_keys` selects source-message keys from the global translation catalog and exports their language entries. Translation-only selections are supported. Omitting this field does not select the entire catalog. Keys built dynamically in block code must be selected explicitly. The application-template installer decides whether each target entry can be updated or must preserve local changes.
 
-Packages with translations use `1flowbase.portable-template/v2`; packages without translations retain v1. The file/checksum archive envelope remains `1flowbase.application-template-archive/v1`. Existing archives remain readable; unsupported package versions are rejected instead of silently dropping translations.
+`theme_preset_ids` selects custom theme presets by UUID. Presets can be exported on their own; the active theme preference is not included. Packages with presets use `1flowbase.portable-template/v3`; otherwise, packages with translations use v2 and those with neither use v1. The file/checksum archive envelope remains `1flowbase.application-template-archive/v1`. Existing archives remain readable; unsupported package versions are rejected instead of silently dropping translations.
 
 The CLI uses a temporary owner session and always releases it. Credentials come from the private main-repository `.env` and are never saved in the template. An isolated worktree can pass `--repo-root /home/taichuy/git/1flowbase` to use that repository's authentication configuration.
 

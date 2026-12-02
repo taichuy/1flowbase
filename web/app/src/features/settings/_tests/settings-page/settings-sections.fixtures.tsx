@@ -322,6 +322,7 @@ const dataModelsApi = vi.hoisted(() => ({
   mapSettingsDataSourceResourceToModel: vi.fn(),
   updateSettingsDataSourceDefaults: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   createSettingsDataModel: vi.fn(),
   updateSettingsDataModel: vi.fn(),
   deleteSettingsDataModel: vi.fn(),
@@ -955,6 +956,7 @@ beforeEach(() => {
     entries: []
   });
   dataModelsApi.fetchSettingsDataModels.mockResolvedValue([]);
+  dataModelsApi.fetchSettingsDataModelsPage.mockResolvedValue({ items: [], total_count: 0 });
   dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([]);
   dataModelsApi.fetchSettingsDataModelAdvisorFindings.mockResolvedValue([]);
   dataModelsApi.fetchSettingsDataModelRecordPreview.mockResolvedValue(null);

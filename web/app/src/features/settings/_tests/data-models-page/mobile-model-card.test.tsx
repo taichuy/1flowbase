@@ -17,6 +17,10 @@ test('mobile card keyboard selection stays separate from the nested edit action 
         models={[contactsModel]}
         selectedSource={null}
         selectedModelId={null}
+        page={1}
+        pageSize={20}
+        total={1}
+        onPageChange={vi.fn()}
         loading={false}
         saving={false}
         onSelectModel={select}

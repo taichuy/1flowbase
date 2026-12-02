@@ -226,6 +226,7 @@ const dataModelsApi = vi.hoisted(() => ({
   mapSettingsDataSourceResourceToModel: vi.fn(),
   updateSettingsDataSourceDefaults: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   createSettingsDataModel: vi.fn(),
   updateSettingsDataModel: vi.fn(),
   deleteSettingsDataModel: vi.fn(),
@@ -908,6 +909,12 @@ export function setupDataModelsPageTest() {
           ? mainSourceModels
           : [contactsModel, draftOrdersModel]
       )
+  );
+  dataModelsApi.fetchSettingsDataModelsPage.mockImplementation(
+    async (dataSourceId: string, page: number, pageSize: number) => {
+      const rows = dataSourceId === 'main' ? mainSourceModels : [contactsModel, draftOrdersModel];
+      return { items: rows.slice((page - 1) * pageSize, page * pageSize), total_count: rows.length };
+    }
   );
   dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([
     {

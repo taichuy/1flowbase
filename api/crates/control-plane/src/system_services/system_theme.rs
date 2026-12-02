@@ -101,6 +101,25 @@ fn custom_id(theme_id: &str) -> Result<Uuid, ControlPlaneContractError> {
     Uuid::parse_str(theme_id).map_err(|_| InvalidInput("invalid_theme_id"))
 }
 
+/// Shared by portable-template preview and install. A portable definition must not
+/// carry an explicit background that the Auto mode would silently discard.
+pub(crate) fn normalize_portable_theme_preset(
+    preset: &control_plane_contracts::portable_template::PortableThemePreset,
+) -> Result<SystemThemePresetInput, ControlPlaneContractError> {
+    if preset.surface_tint_mode == ThemeSurfaceTintMode::Auto && preset.bg_page.is_some() {
+        return Err(InvalidInput("invalid_theme_bg_page"));
+    }
+    validate(SystemThemePresetInput {
+        name: preset.name.clone(),
+        description: preset.description.clone(),
+        primary_color: preset.primary_color.clone(),
+        accent_color: preset.accent_color.clone(),
+        surface_tint_mode: preset.surface_tint_mode,
+        bg_page: preset.bg_page.clone(),
+        button_style: preset.button_style,
+    })
+}
+
 fn validate(
     mut input: SystemThemePresetInput,
 ) -> Result<SystemThemePresetInput, ControlPlaneContractError> {

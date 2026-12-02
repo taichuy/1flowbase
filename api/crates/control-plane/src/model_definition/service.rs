@@ -480,6 +480,23 @@ where
         Ok(models)
     }
 
+    pub async fn list_models_page(
+        &self,
+        actor_user_id: Uuid,
+        source: Option<control_plane_contracts::ports::ModelDefinitionListSource>,
+        offset: i64,
+        limit: i64,
+    ) -> Result<(Vec<domain::ModelDefinitionRecord>, i64)> {
+        let actor = self
+            .repository
+            .load_actor_context_for_user(actor_user_id)
+            .await?;
+        self.ensure_state_model_action(&actor, "view").await?;
+        self.repository
+            .list_model_definitions_page(actor.current_workspace_id, source, offset, limit)
+            .await
+    }
+
     pub async fn list_role_settings_data_model_options(
         &self,
         actor_user_id: Uuid,

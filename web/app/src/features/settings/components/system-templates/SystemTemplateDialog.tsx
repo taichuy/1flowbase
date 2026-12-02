@@ -27,6 +27,7 @@ const emptySelection = (): PortableTemplateSelection => ({
   page_ids: [],
   application_ids: [],
   data_model_ids: [],
+  theme_preset_ids: [],
   mcp_instance_ids: [],
   i18n_keys: []
 });
@@ -237,6 +238,11 @@ export function SystemTemplateDialog({
                       key: 'data_models',
                       label: t('data_models'),
                       children: preview.counts.data_models
+                    },
+                    {
+                      key: 'theme_presets',
+                      label: t('theme_presets'),
+                      children: preview.counts.theme_presets
                     },
                     {
                       key: 'mcp_instances',
@@ -510,6 +516,22 @@ export function SystemTemplateDialog({
               value={selection.data_model_ids}
               onChange={(data_model_ids: string[]) =>
                 setSelection((current) => ({ ...current, data_model_ids }))
+              }
+            />
+          </Form.Item>
+          <Form.Item label={t('theme_presets')}>
+            <Select
+              aria-label={t('theme_presets')}
+              mode="multiple"
+              optionFilterProp="label"
+              loading={catalog.isLoading}
+              options={catalog.data?.theme_presets.map((item) => ({
+                value: item.id,
+                label: item.name
+              }))}
+              value={selection.theme_preset_ids}
+              onChange={(theme_preset_ids: string[]) =>
+                setSelection((current) => ({ ...current, theme_preset_ids }))
               }
             />
           </Form.Item>

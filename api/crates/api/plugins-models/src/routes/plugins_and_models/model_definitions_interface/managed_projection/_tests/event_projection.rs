@@ -63,6 +63,8 @@ fn model_delete_returns_real_deleted_json_and_optional_query_fields_are_absent()
         query: ListModelsQuery {
             data_source_id: None,
             filter: None,
+            page: None,
+            page_size: None,
         },
         locale: ConsoleLocaleHints::from_headers(&axum::http::HeaderMap::new()),
     };

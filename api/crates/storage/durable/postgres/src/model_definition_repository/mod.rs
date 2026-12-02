@@ -5,21 +5,21 @@ mod file_template;
 mod model_queries;
 mod naming;
 
+pub use naming::RuntimeTableNamePolicy;
 #[cfg(test)]
 pub(crate) use naming::sample_hir as sample_hir_for_test;
-pub use naming::RuntimeTableNamePolicy;
 
 use anyhow::Result;
 use async_trait::async_trait;
 use control_plane_contracts::{
+    ControlPlaneContractError as ControlPlaneError,
     ports::{
         AddModelFieldInput, AuthRepository, CreateModelDefinitionInput,
-        CreateScopeDataModelGrantInput, ModelDefinitionRepository,
+        CreateScopeDataModelGrantInput, ModelDefinitionListSource, ModelDefinitionRepository,
         ReconcileSystemModelDefinitionInput, ReconcileSystemModelFieldInput,
         UpdateModelDefinitionInput, UpdateModelDefinitionStatusInput, UpdateModelFieldInput,
         UpdateScopeDataModelGrantInput,
     },
-    ControlPlaneContractError as ControlPlaneError,
 };
 use sqlx::Row;
 use uuid::Uuid;
@@ -30,11 +30,11 @@ use crate::{
         add_fk_column_and_constraint, add_scalar_column, create_join_table, drop_join_table,
         drop_runtime_column, drop_runtime_model_table, is_platform_runtime_column, join_table_name,
     },
-    repositories::{tenant_id_for_workspace, workspace_id_for_user, PgControlPlaneStore},
+    repositories::{PgControlPlaneStore, tenant_id_for_workspace, workspace_id_for_user},
 };
 
 use self::{
-    change_log::{append_change_log, append_change_log_tx, ChangeLogEntry},
+    change_log::{ChangeLogEntry, append_change_log, append_change_log_tx},
     field_queries::{
         insert_model_field, insert_model_field_after_failure, load_fields_by_model_id,
         load_fields_for_model, load_join_tables_for_model, load_model_field_for_update,
@@ -88,30 +88,16 @@ fn platform_runtime_field_records(
     fields
 }
 
-#[async_trait]
-impl ModelDefinitionRepository for PgControlPlaneStore {
-    async fn runtime_bootstrap_workspace_id(&self) -> Result<Uuid> {
-        crate::workspace_repository::bootstrap_workspace_id(self.pool()).await
-    }
-
-    async fn load_actor_context_for_user(
-        &self,
-        actor_user_id: Uuid,
-    ) -> Result<domain::ActorContext> {
-        if let Some(actor) = self.request_actor_for_user(actor_user_id)? {
-            return Ok(actor);
-        }
-        let workspace_id = workspace_id_for_user(self.pool(), actor_user_id).await?;
-        let tenant_id = tenant_id_for_workspace(self.pool(), workspace_id).await?;
-        AuthRepository::load_actor_context(self, actor_user_id, tenant_id, workspace_id, None).await
-    }
-
-    async fn list_model_definitions(
-        &self,
-        workspace_id: Uuid,
-    ) -> Result<Vec<domain::ModelDefinitionRecord>> {
-        let rows = sqlx::query(
-            r#"
+async fn list_model_rows(
+    pool: &sqlx::PgPool,
+    workspace_id: Uuid,
+    source_kind: Option<&str>,
+    source_id: Option<Uuid>,
+    limit: Option<i64>,
+    offset: i64,
+) -> Result<Vec<domain::ModelDefinitionRecord>> {
+    let rows = sqlx::query(
+        r#"
             select
                 id,
                 scope_kind,
@@ -136,29 +122,92 @@ impl ModelDefinitionRepository for PgControlPlaneStore {
                 owner_id,
                 is_protected
             from model_definitions
-            where $1 = '00000000-0000-0000-0000-000000000000'::uuid
+            where ($1 = '00000000-0000-0000-0000-000000000000'::uuid
                or scope_kind <> 'workspace'
-               or scope_id = $1
-            order by created_at asc
+               or scope_id = $1)
+              and ($2::text is null or source_kind = $2)
+              and ($2::text is null or data_source_instance_id is not distinct from $3::uuid)
+            order by created_at asc, id asc
+            limit $4 offset $5
+            "#,
+    )
+    .bind(workspace_id)
+    .bind(source_kind)
+    .bind(source_id)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(pool)
+    .await?;
+
+    let model_ids = rows.iter().map(|row| row.get("id")).collect::<Vec<Uuid>>();
+    let mut fields_by_model_id = load_fields_by_model_id(pool, &model_ids).await?;
+
+    Ok(rows
+        .into_iter()
+        .map(|row| {
+            let model_id = row.get("id");
+            PgModelDefinitionMapper::from_pg_row(
+                row,
+                fields_by_model_id.remove(&model_id).unwrap_or_default(),
+            )
+        })
+        .collect())
+}
+
+#[async_trait]
+impl ModelDefinitionRepository for PgControlPlaneStore {
+    async fn runtime_bootstrap_workspace_id(&self) -> Result<Uuid> {
+        crate::workspace_repository::bootstrap_workspace_id(self.pool()).await
+    }
+
+    async fn load_actor_context_for_user(
+        &self,
+        actor_user_id: Uuid,
+    ) -> Result<domain::ActorContext> {
+        if let Some(actor) = self.request_actor_for_user(actor_user_id)? {
+            return Ok(actor);
+        }
+        let workspace_id = workspace_id_for_user(self.pool(), actor_user_id).await?;
+        let tenant_id = tenant_id_for_workspace(self.pool(), workspace_id).await?;
+        AuthRepository::load_actor_context(self, actor_user_id, tenant_id, workspace_id, None).await
+    }
+
+    async fn list_model_definitions(
+        &self,
+        workspace_id: Uuid,
+    ) -> Result<Vec<domain::ModelDefinitionRecord>> {
+        list_model_rows(self.pool(), workspace_id, None, None, None, 0).await
+    }
+
+    async fn list_model_definitions_page(
+        &self,
+        workspace_id: Uuid,
+        source: Option<ModelDefinitionListSource>,
+        offset: i64,
+        limit: i64,
+    ) -> Result<(Vec<domain::ModelDefinitionRecord>, i64)> {
+        let (kind, id) = match source {
+            None => (None, None),
+            Some(ModelDefinitionListSource::Main) => (Some("main_source"), None),
+            Some(ModelDefinitionListSource::External(id)) => (Some("external_source"), Some(id)),
+        };
+        let total = sqlx::query_scalar(
+            r#"
+            select count(*) from model_definitions
+            where ($1 = '00000000-0000-0000-0000-000000000000'::uuid
+               or scope_kind <> 'workspace' or scope_id = $1)
+              and ($2::text is null or source_kind = $2)
+              and ($2::text is null or data_source_instance_id is not distinct from $3::uuid)
             "#,
         )
         .bind(workspace_id)
-        .fetch_all(self.pool())
+        .bind(kind)
+        .bind(id)
+        .fetch_one(self.pool())
         .await?;
-
-        let model_ids = rows.iter().map(|row| row.get("id")).collect::<Vec<Uuid>>();
-        let mut fields_by_model_id = load_fields_by_model_id(self.pool(), &model_ids).await?;
-
-        Ok(rows
-            .into_iter()
-            .map(|row| {
-                let model_id = row.get("id");
-                PgModelDefinitionMapper::from_pg_row(
-                    row,
-                    fields_by_model_id.remove(&model_id).unwrap_or_default(),
-                )
-            })
-            .collect())
+        let models =
+            list_model_rows(self.pool(), workspace_id, kind, id, Some(limit), offset).await?;
+        Ok((models, total))
     }
 
     async fn get_model_definition(

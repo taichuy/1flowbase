@@ -7,6 +7,7 @@ pub mod managed_hooks;
 
 use std::sync::Arc;
 
+use control_plane_contracts::ports::ModelDefinitionListSource;
 use interface_runtime::{InterfaceContract, UserPrincipal};
 use storage_durable_postgres::MainDurableStore;
 use uuid::Uuid;
@@ -92,6 +93,7 @@ test_support_item! { pub(crate), [#[derive(serde::Serialize)]
 ]
 enum ModelDefinitionsOutput {
     Models(Vec<ModelDefinitionResponse>),
+    ModelsPage(ListModelsPageResponse),
     Templates(Vec<CompatibleTemplateCatalogEntryResponse>),
     AgentFlowOptions(Vec<AgentFlowDataModelOptionResponse>),
     Model(ModelDefinitionResponse),
@@ -214,26 +216,64 @@ impl ModelDefinitionsAdapter {
         let user_id = actor.user_id;
         match input {
             ModelDefinitionsInput::List { query, locale } => {
-                let mut models = self
-                    .settings_service(actor, access_control::MODEL_DEFINITIONS_LIST_OPERATION_ID)
-                    .list_models(user_id)
-                    .await?;
-                if let Some(data_source_id) = query.data_source_id.as_deref() {
-                    if data_source_id == "main" {
-                        models.retain(|model| {
-                            model.source_kind == domain::DataModelSourceKind::MainSource
-                                && model.data_source_instance_id.is_none()
-                        });
-                    } else {
-                        let data_source_id = helpers::parse_uuid(data_source_id, "data_source_id")?;
-                        models.retain(|model| {
-                            model.source_kind == domain::DataModelSourceKind::ExternalSource
-                                && model.data_source_instance_id == Some(data_source_id)
-                        });
-                    }
-                }
+                let source = match query.data_source_id.as_deref() {
+                    None => None,
+                    Some("main") => Some(ModelDefinitionListSource::Main),
+                    Some(id) => Some(ModelDefinitionListSource::External(helpers::parse_uuid(
+                        id,
+                        "data_source_id",
+                    )?)),
+                };
                 let filter = parse_resource_filter(query.filter.as_deref())?;
-                models = filter_resource_records(models, filter.as_ref())?;
+                let page = if query.page.is_some() || query.page_size.is_some() {
+                    let page = query.page.unwrap_or(1);
+                    let size = query.page_size.unwrap_or(20);
+                    if page == 0 {
+                        return Err(
+                            control_plane::errors::ControlPlaneError::InvalidInput("page").into(),
+                        );
+                    }
+                    if !(1..=100).contains(&size) {
+                        return Err(control_plane::errors::ControlPlaneError::InvalidInput(
+                            "page_size",
+                        )
+                        .into());
+                    }
+                    let size = i64::from(size);
+                    Some(((i64::from(page) - 1) * size, size))
+                } else {
+                    None
+                };
+                let service = self
+                    .settings_service(actor, access_control::MODEL_DEFINITIONS_LIST_OPERATION_ID);
+                let (mut models, total_count) = match (page, filter.as_ref()) {
+                    (Some((offset, limit)), None) => {
+                        let (rows, total) = service
+                            .list_models_page(user_id, source, offset, limit)
+                            .await?;
+                        (rows, Some(total))
+                    }
+                    (page, filter) => {
+                        let mut rows = service.list_models(user_id).await?;
+                        if let Some(source) = source {
+                            rows.retain(|model| source.matches(model));
+                        }
+                        let rows = filter_resource_records(rows, filter)?;
+                        match page {
+                            Some((offset, limit)) => {
+                                let total = rows.len() as i64;
+                                (
+                                    rows.into_iter()
+                                        .skip(offset as usize)
+                                        .take(limit as usize)
+                                        .collect(),
+                                    Some(total),
+                                )
+                            }
+                            None => (rows, None),
+                        }
+                    }
+                };
                 let preferred_locale = self
                     .dependencies
                     .store
@@ -262,17 +302,24 @@ impl ModelDefinitionsAdapter {
                     )
                     .await?;
                 }
-                Ok(ModelDefinitionsOutput::Models(
-                    models
-                        .into_iter()
-                        .map(|model| {
-                            to_model_definition_response(
-                                model,
-                                self.dependencies.runtime_engine.template_catalog(),
-                            )
+                let items = models
+                    .into_iter()
+                    .map(|model| {
+                        to_model_definition_response(
+                            model,
+                            self.dependencies.runtime_engine.template_catalog(),
+                        )
+                    })
+                    .collect();
+                Ok(match total_count {
+                    Some(total_count) => {
+                        ModelDefinitionsOutput::ModelsPage(ListModelsPageResponse {
+                            items,
+                            total_count,
                         })
-                        .collect(),
-                ))
+                    }
+                    None => ModelDefinitionsOutput::Models(items),
+                })
             }
             ModelDefinitionsInput::ListCompatibleTemplates(query) => {
                 let templates = if query.data_source_id == "main" {
