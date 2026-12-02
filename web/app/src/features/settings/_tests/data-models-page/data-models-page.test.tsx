@@ -37,7 +37,7 @@ describe('Settings data models page', () => {
     )).toBeVisible();
     expect(screen.getByRole('columnheader', { name: '表名' })).toBeVisible();
     expect(screen.getByRole('columnheader', { name: 'Code' })).toBeVisible();
-    const titleCell = screen.getByRole('cell', { name: 'Contacts', exact: true });
+    const titleCell = screen.getByRole('cell', { name: /^Contacts$/u });
     const codeCell = screen.getByText('contacts', { selector: 'code', exact: true }).closest('td');
     expect(codeCell).toBe(titleCell.nextElementSibling);
     expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenCalledWith('main', 1, 20, undefined);
