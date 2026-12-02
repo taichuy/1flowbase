@@ -13,7 +13,7 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "eed4555e0b8e9aaa62b2c340bed88bb831114dbfe48ee5c502e9ac4a04fbbc41"
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3"
         }
       ]
     },
@@ -25,7 +25,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "eed4555e0b8e9aaa62b2c340bed88bb831114dbfe48ee5c502e9ac4a04fbbc41"
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3"
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",

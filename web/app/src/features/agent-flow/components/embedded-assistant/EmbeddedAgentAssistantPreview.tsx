@@ -102,6 +102,11 @@ const ASSISTANT_HISTORY_RESIZE_WIDTH = 12;
 
 type AssistantHistoryExpansionSide = 'left' | 'right';
 
+type AssistantHistoryVisit = {
+  owner: { applicationId: string; workspaceId: string | undefined };
+  csrfToken: string;
+};
+
 export function EmbeddedAgentAssistantPreview({
   open,
   pageKey,
@@ -143,7 +148,6 @@ export function EmbeddedAgentAssistantPreview({
   const [isResizingHistory, setIsResizingHistory] = useState(false);
   const [historyFullView, setHistoryFullView] = useState(false);
   const historyResizeCleanupRef = useRef<(() => void) | null>(null);
-  const historySubscriptionRef = useRef<AbortController | null>(null);
   const historyExpansionSideRef = useRef<AssistantHistoryExpansionSide | null>(
     null
   );
@@ -269,18 +273,26 @@ export function EmbeddedAgentAssistantPreview({
     () => applicationId ? { applicationId, workspaceId } : null,
     [applicationId, workspaceId]
   );
-  const liveHistoryOwner = useRef<typeof historyOwner>(null);
+  const historyActive = open && historyOpen;
+  const historyVisitRef = useRef<AssistantHistoryVisit | null>(null);
   useLayoutEffect(() => {
-    liveHistoryOwner.current = historyOwner;
+    const visit = historyActive && historyOwner && csrfToken
+      ? { owner: historyOwner, csrfToken }
+      : null;
+    // Retire the visit at commit, before passive socket cleanup can run.
+    historyVisitRef.current = visit;
     setHistoryPage(null);
-    setHistoryLoading(false);
-    return () => { liveHistoryOwner.current = null; };
-  }, [historyOwner]);
-  const ownsHistory = useCallback(() =>
-    historyOwner !== null &&
-    liveHistoryOwner.current === historyOwner &&
-    useAuthStore.getState().actor?.current_workspace_id === historyOwner.workspaceId,
-  [historyOwner]);
+    setHistoryLoading(visit !== null);
+    return () => {
+      if (historyVisitRef.current === visit) historyVisitRef.current = null;
+    };
+  }, [csrfToken, historyActive, historyOwner]);
+  const ownsHistoryVisit = useCallback((visit: AssistantHistoryVisit) => {
+    if (historyVisitRef.current !== visit) return false;
+    const auth = useAuthStore.getState();
+    return auth.actor?.current_workspace_id === visit.owner.workspaceId &&
+      auth.csrfToken === visit.csrfToken;
+  }, []);
   const renderAssistantMessageMain = useCallback(
     (message: AgentFlowDebugMessage) =>
       applicationId && message.presentation === 'answer' ? (
@@ -295,58 +307,53 @@ export function EmbeddedAgentAssistantPreview({
   );
 
   const loadHistory = useCallback(
-    async (page = 1) => {
-      if (!historyOwner || !ownsHistory()) return;
+    async (visit: AssistantHistoryVisit, page: number) => {
+      if (!ownsHistoryVisit(visit)) return;
       setHistoryLoading(true);
       try {
-        const next = await listConsoleAssistantConversations(historyOwner.applicationId, {
+        const next = await listConsoleAssistantConversations(visit.owner.applicationId, {
           page,
           pageSize: 20
         });
-        if (!ownsHistory()) return;
+        if (!ownsHistoryVisit(visit)) return;
         setHistoryPage((current) =>
           page === 1
             ? next
-            : {
-                ...next,
-                items: [...(current?.items ?? []), ...next.items]
-              }
+            : { ...next, items: [...(current?.items ?? []), ...next.items] }
         );
+      } catch {
+        // Keep the current page on failure so load-more can be retried.
+        // A retired failure has no visible effect.
       } finally {
-        if (ownsHistory()) setHistoryLoading(false);
+        if (ownsHistoryVisit(visit)) setHistoryLoading(false);
       }
     },
-    [historyOwner, ownsHistory]
+    [ownsHistoryVisit]
   );
 
   useEffect(() => {
-    historySubscriptionRef.current?.abort();
-    historySubscriptionRef.current = null;
-    if (!historyOpen || !historyOwner || !ownsHistory() || !csrfToken) {
-      return;
-    }
-    setHistoryPage(null);
-    setHistoryLoading(true);
-    let disposed = false;
+    const visit = historyVisitRef.current;
+    if (!visit || !ownsHistoryVisit(visit)) return;
+    let controller: AbortController | undefined;
     void subscribeConsoleAssistantConversationsWebSocket(
-      historyOwner.applicationId,
-      csrfToken,
+      visit.owner.applicationId,
+      visit.csrfToken,
       {
-        getAbortController: (controller) => {
-          if (disposed || !ownsHistory()) {
-            controller.abort();
+        getAbortController: (nextController) => {
+          if (!ownsHistoryVisit(visit)) {
+            nextController.abort();
             return;
           }
-          historySubscriptionRef.current = controller;
+          controller = nextController;
         },
         onSnapshot: (page) => {
-          if (!disposed && ownsHistory()) {
+          if (ownsHistoryVisit(visit)) {
             setHistoryPage(page);
             setHistoryLoading(false);
           }
         },
         onConversation: (item, eventType) => {
-          if (!disposed && ownsHistory()) {
+          if (ownsHistoryVisit(visit)) {
             setHistoryPage((current) =>
               current
                 ? upsertAssistantConversation(current, item, eventType)
@@ -355,18 +362,9 @@ export function EmbeddedAgentAssistantPreview({
           }
         }
       }
-    ).catch(() => {
-      if (!disposed && ownsHistory()) {
-        setHistoryLoading(false);
-        void loadHistory(1);
-      }
-    });
-    return () => {
-      disposed = true;
-      historySubscriptionRef.current?.abort();
-      historySubscriptionRef.current = null;
-    };
-  }, [csrfToken, historyOpen, historyOwner, loadHistory, ownsHistory]);
+    ).catch(() => loadHistory(visit, 1));
+    return () => controller?.abort();
+  }, [csrfToken, historyActive, historyOwner, loadHistory, ownsHistoryVisit]);
   const windowEntry = windowWorkspaceState.windows.find(
     (entry) => entry.id === ASSISTANT_WINDOW_ID
   );
@@ -849,9 +847,10 @@ export function EmbeddedAgentAssistantPreview({
                           <Button
                             block
                             disabled={historyLoading}
-                            onClick={() =>
-                              void loadHistory(historyPage.page + 1)
-                            }
+                            onClick={() => {
+                              const visit = historyVisitRef.current;
+                              if (visit) void loadHistory(visit, historyPage.page + 1);
+                            }}
                           >
                             {i18nText('appShell', 'auto.assistant_load_more')}
                           </Button>
