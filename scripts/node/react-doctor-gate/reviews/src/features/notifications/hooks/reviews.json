@@ -15,16 +15,16 @@
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "useSnapshot stores only defined successful data for the current scope/filter identity. This intentionally retains the last successful response when a later fetch fails; current query data alone would lose that retained snapshot. The inbox fixture retains failed-fetch display and workspace selection fencing assertions. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
+      "reason": "At useSnapshot, current query data cannot reconstruct the previous successful page when the next cursor request fails. Store only defined data and fall back to it only for the same scope and filter (and selected channel for messages); the cursor is intentionally excluded. The inbox fixture verifies a failed next-page request keeps the previous message and a workspace switch hides it.",
+      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
-      "reason": "useSnapshot receives asynchronous query results and retains defined successful data by scope/filter identity; the subscription also receives external reconnect and notification signals. A click handler cannot observe every successful background response or session replacement. The inbox fixture retains signal/refetch, unmount cleanup, failed-fetch snapshot and workspace switch assertions. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
+      "reason": "At useSnapshot, successful HTTP data can arrive after an external signal or reconnect invalidates the query, without any inbox click. The effect records the last defined data for that snapshot identity, not a user action. The inbox fixture verifies signal/reconnect refetch and retention after a failed subsequent page request.",
+      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",

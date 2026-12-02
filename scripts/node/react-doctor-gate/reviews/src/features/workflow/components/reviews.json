@@ -7,15 +7,15 @@
     {
       "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf",
-      "reason": "The named vertical separator is a focusable splitter, not a decorative thematic break. Both mouse dragging and ArrowLeft/ArrowRight update the shared, clamped node-detail width. A replacement justified only by the implicit separator role of hr does not preserve that interactive contract. The run-transition fixture exercises a real ArrowLeft resize on the named separator; the LoadingState Suspense fallback does not own the splitter or its handlers.",
-      "evidence": [{"file":"web/app/src/features/workflow/_tests/workflow-editor.test.tsx","sha256":"5eadbb22044d8e0ecb9e07007891ccc449158fa55d2d826be7c1d30a79383878"},{"file":"web/app/src/features/workflow/_tests/workflow-frame-run-transition.test.tsx","sha256":"aa370057a269105c73e08259bef513cba5da4c7a83438b04e32eea3bcb6e524a"}]
+      "sourceSha256": "20c7e0d89de57cc464f21d1af43434f8961da5954ae840b17dac7dbdeabb6de8",
+      "reason": "The named, focusable vertical separator is an interactive splitter, not an hr thematic break. Mouse dragging and ArrowLeft/ArrowRight update the clamped node-detail width. The run-transition fixture drives ArrowLeft on the actual named separator and observes the detail panel re-render without changing its selected tab.",
+      "evidence": [{"file":"web/app/src/features/workflow/_tests/workflow-frame-run-transition.test.tsx","sha256":"fdc4c1efbbaac3a5f838d8d551c1cc43375cd725a38ba203cc5f6a262b213cbf"}]
     },
     {
       "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf",
-      "reason": "Both publishMutation and revertToDraftMutation call invalidatePublication on success. That helper invalidates the same applicationApiPublicationQueryKey(applicationId) read by publicationQuery and also applicationDetailQueryKey(applicationId). Publication status is derived from that query; neither success path relies on a toast or optimistic status flag to refresh it. The LoadingState Suspense fallback does not participate in either cache path.",
+      "sourceSha256": "20c7e0d89de57cc464f21d1af43434f8961da5954ae840b17dac7dbdeabb6de8",
+      "reason": "Both publishMutation and revertToDraftMutation call invalidatePublication on success. The helper invalidates the same applicationApiPublicationQueryKey(applicationId) used by publicationQuery and also applicationDetailQueryKey(applicationId). The overlay derives its published flag from publicationQuery, not from the success toast.",
       "evidence": [{"file":"web/app/src/features/applications/api/applications.ts","sha256":"490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7"},{"file":"web/app/src/features/applications/api/public-api.ts","sha256":"15389c4416a2b3cc1b9996e2ceb11f4b3c9b7ac6d27a7e04df89502880459215"}]
     },
     {
