@@ -1,10 +1,53 @@
 import { createContext } from 'react';
 
+export interface ShellSpotlightSpec {
+  targetId?: string;
+  selector?: string;
+  textIncludes?: string;
+  textAnyOf?: readonly string[];
+  highlightAncestor?: string;
+  backdrop?: boolean;
+  padding?: number;
+  radius?: number;
+  interactive?: boolean;
+}
+
+export interface ShellSpotlightRect {
+  top: number;
+  left: number;
+  width: number;
+  height: number;
+  right: number;
+  bottom: number;
+}
+
+export interface ShellSpotlightState {
+  active: boolean;
+  found: boolean;
+  backdrop: boolean;
+  rect: ShellSpotlightRect | null;
+  viewport: { width: number; height: number };
+  targetClickSeq: number;
+  backdropClickSeq: number;
+}
+
+export const EMPTY_SPOTLIGHT_STATE: ShellSpotlightState = Object.freeze({
+  active: false,
+  found: false,
+  backdrop: false,
+  rect: null,
+  viewport: { width: 1280, height: 800 },
+  targetClickSeq: 0,
+  backdropClickSeq: 0
+});
+
 export interface ShellSurfaceBridge {
   location: { pathname: string; search: string };
   navigate(to: string): Promise<void>;
   subscribeTrigger(surfaceId: string, handler: () => void): () => void;
   setSpotlightTarget(targetId: string | null): void;
+  setSpotlight(spec: ShellSpotlightSpec | null): void;
+  spotlightState: ShellSpotlightState;
 }
 
 export const ShellSurfaceBridgeContext =

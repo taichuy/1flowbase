@@ -33,6 +33,7 @@ const shellExports = [
   'useShellUiMode',
   'useShellPreferences',
   'useShellAccess',
+  'useShellSpotlight',
   'spotlight'
 ];
 

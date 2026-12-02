@@ -33,3 +33,39 @@ test('tracks a late-mounted target, updates viewport coordinates on scroll, clea
     vi.unstubAllGlobals();
   }
 });
+
+test('supports backdrop 4-panel cutout, shadow DOM piercing, geometry reporting and target click callback', async () => {
+  const host = document.createElement('div');
+  const shadow = host.attachShadow({ mode: 'open' });
+  const btn = document.createElement('button');
+  btn.textContent = '创建应用';
+  btn.getBoundingClientRect = () =>
+    ({ left: 100, top: 80, width: 120, height: 36, right: 220, bottom: 116 }) as DOMRect;
+  shadow.appendChild(btn);
+  document.body.appendChild(host);
+
+  const onGeometry = vi.fn();
+  const onTargetClick = vi.fn();
+  const view = render(
+    <ShellSpotlightOverlay
+      spec={{ selector: 'button', textIncludes: '创建应用', backdrop: true, padding: 6 }}
+      onGeometryChange={onGeometry}
+      onTargetClick={onTargetClick}
+    />
+  );
+  try {
+    await waitFor(() =>
+      expect(document.querySelectorAll('.shell-surface-spotlight-backdrop').length).toBe(4)
+    );
+    expect(onGeometry).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ left: 94, top: 74, width: 132, height: 48 }),
+      expect.any(Object)
+    );
+    fireEvent.click(btn);
+    expect(onTargetClick).toHaveBeenCalledTimes(1);
+  } finally {
+    host.remove();
+    view.unmount();
+  }
+});

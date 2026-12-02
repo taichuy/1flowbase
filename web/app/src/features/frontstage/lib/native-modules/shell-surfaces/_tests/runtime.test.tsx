@@ -4,6 +4,7 @@ import type { PropsWithChildren } from 'react';
 
 import {
   bindShellSurfaceCommands,
+  EMPTY_SPOTLIGHT_STATE,
   ShellSurfaceBridgeContext
 } from '../../../../../../app-shell/shell-surfaces/bridge';
 import {
@@ -17,6 +18,7 @@ import {
   spotlight,
   useShellLocation,
   useShellPreferences,
+  useShellSpotlight,
   useShellTrigger,
   useShellAccess,
   useShellUiMode
@@ -36,14 +38,16 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     location: { pathname: '/me', search: '?tab=x' },
     navigate: vi.fn(async () => {}),
     subscribeTrigger: vi.fn(() => unsubscribe),
-    setSpotlightTarget: vi.fn()
+    setSpotlightTarget: vi.fn(),
+    setSpotlight: vi.fn(),
+    spotlightState: EMPTY_SPOTLIGHT_STATE
   };
   const release = bindShellSurfaceCommands(bridge);
   const handler = vi.fn();
   const hook = renderHook(
     () => {
       useShellTrigger('p:s', handler);
-      return useShellLocation();
+      return { location: useShellLocation(), spot: useShellSpotlight() };
     },
     {
       wrapper: ({ children }: PropsWithChildren) => (
@@ -54,14 +58,19 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     }
   );
   try {
-    expect(hook.result.current).toEqual(bridge.location);
+    expect(hook.result.current.location).toEqual(bridge.location);
+    expect(hook.result.current.spot).toEqual(EMPTY_SPOTLIGHT_STATE);
     expect(bridge.subscribeTrigger).toHaveBeenCalledWith('p:s', handler);
     await expect(navigate('//evil.example')).rejects.toThrow();
     await navigate('/me#account');
     expect(bridge.navigate.mock.calls).toEqual([['/me#account']]);
     spotlight.highlight('topbar');
+    spotlight.focus({ selector: 'button', textIncludes: 'Create', backdrop: true });
     spotlight.clear();
     expect(bridge.setSpotlightTarget.mock.calls).toEqual([['topbar'], [null]]);
+    expect(bridge.setSpotlight.mock.calls).toEqual([
+      [{ selector: 'button', textIncludes: 'Create', backdrop: true }]
+    ]);
   } finally {
     hook.unmount();
     release();

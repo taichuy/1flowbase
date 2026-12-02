@@ -108,7 +108,7 @@ export default function PublishedShellSurface({
   const { result, plan } = prepared;
   return (
     <>
-      <div ref={setRoot} />
+      <div ref={setRoot} data-shell-surface-root="true" />
       {root && (
         <FrontstageNativeTrustedBlockPortalHost
           root={root}
