@@ -358,6 +358,18 @@
   ],
   "reviews": [
     {
+      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
+      "reason": "Dispatch already requires a visible selection and no active request. The guard after fetching is a different check: filtering or a committed destination change can retire this exact request during the await. React witnesses complete an old success with a newer insert pending, and reject an old same-operation request after a block round trip; only the current request can insert or release loading. Checking only before awaiting would admit the retired result.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a"
+        }
+      ]
+    },
+    {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
