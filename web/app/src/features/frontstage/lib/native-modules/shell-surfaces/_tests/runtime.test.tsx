@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { PropsWithChildren } from 'react';
 
@@ -26,6 +26,8 @@ vi.mock('../../../../../../shared/user-preferences/user-preferences', () => ({
   patchUserPreferences: vi.fn()
 }));
 afterEach(() => {
+  // Unsubscribe mounted hooks before resetting the external stores.
+  cleanup();
   resetAuthStore();
   vi.clearAllMocks();
 });

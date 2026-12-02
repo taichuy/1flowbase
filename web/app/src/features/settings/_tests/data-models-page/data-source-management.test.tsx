@@ -7,6 +7,14 @@ import { SLOW_SETTINGS_PAGE_TEST_TIMEOUT, cleanupDataModelsPageTest, dataModelsA
 beforeEach(setupDataModelsPageTest);
 afterEach(cleanupDataModelsPageTest);
 
+async function switchSourceThroughHistory(source: string) {
+  // The router observes replaceState before popstate and continues loading asynchronously.
+  await act(async () => {
+    window.history.replaceState({}, '', `/settings/data-models?source=${source}`);
+    fireEvent.popState(window);
+  });
+}
+
 describe('Settings data models page', () => {
   test('AC-002 presents main and other data sources in one table', async () => {
     renderApp('/settings/data-models');
@@ -157,13 +165,11 @@ describe('Settings data models page', () => {
     const preview = await screen.findByRole('dialog');
     expect(within(preview).getByText('history-contact')).toBeVisible();
 
-    window.history.replaceState({}, '', '/settings/data-models?source=main');
-    fireEvent.popState(window);
+    await switchSourceThroughHistory('main');
     expect(await screen.findByRole('cell', { name: 'Attachments' })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
-    window.history.replaceState({}, '', '/settings/data-models?source=source-1');
-    fireEvent.popState(window);
+    await switchSourceThroughHistory('source-1');
     expect(await screen.findByRole('heading', { name: '远端资源' })).toBeVisible();
     expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -207,14 +213,12 @@ describe('Settings data models page', () => {
     }));
     await waitFor(() => expect(dataModelsApi.previewSettingsDataSourceResource).toHaveBeenCalledWith('source-1', 'contacts', 'csrf-123'));
 
-    window.history.replaceState({}, '', '/settings/data-models?source=source-2');
-    fireEvent.popState(window);
+    await switchSourceThroughHistory('source-2');
     expect(await screen.findByText('Second Contacts')).toBeVisible();
     const secondSourcePreview = screen.getByRole('button', { name: /预览/ });
     const sharedKeyInheritsSpinner = secondSourcePreview.classList.contains('ant-btn-loading');
     if (returnToOrigin) {
-      window.history.replaceState({}, '', '/settings/data-models?source=source-1');
-      fireEvent.popState(window);
+      await switchSourceThroughHistory('source-1');
       expect(await screen.findByRole('heading', { name: 'HubSpot' })).toBeVisible();
       expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
     }
