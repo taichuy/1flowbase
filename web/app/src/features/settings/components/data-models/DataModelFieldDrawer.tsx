@@ -252,16 +252,13 @@ function readEnumOptions(displayOptions: Record<string, unknown>) {
 }
 
 function parseEnumOptions(options: FieldFormValues['enum_options']) {
-  return (options ?? [])
-    .map((option) => ({
-      label: option.label?.trim() ?? '',
-      value: option.value?.trim() ?? ''
-    }))
-    .filter((option) => option.label || option.value)
-    .map((option) => ({
-      label: option.label || option.value,
-      value: option.value || option.label
-    }));
+  return (options ?? []).flatMap((option) => {
+    const label = option.label?.trim() ?? '';
+    const value = option.value?.trim() ?? '';
+    return label || value
+      ? [{ label: label || value, value: value || label }]
+      : [];
+  });
 }
 
 function normalizeEnumDisplayFormat(value: string | null | undefined): string {

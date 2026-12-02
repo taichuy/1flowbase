@@ -72,8 +72,12 @@ describe('plugin policy catalog projections', () => {
     ]);
     expect(within(settings).getAllByRole('button', { name: /排序/ })).toHaveLength(2);
     expect(within(settings).getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
-    expect(within(settings).getByText('原生设置')).toBeInTheDocument();
-    expect(within(settings).getByText('日历插件')).toBeInTheDocument();
+    const settingsRows = within(settings).getAllByRole('row').slice(1);
+    expect(settingsRows).toHaveLength(2);
+    expect(settingsRows[0]).toHaveTextContent('日历插件');
+    expect(settingsRows[0]).toHaveAttribute('data-row-key', '0');
+    expect(settingsRows[1]).toHaveTextContent('原生设置');
+    expect(settingsRows[1]).toHaveAttribute('data-row-key', '1');
     expect(within(settings).queryByText('任务插件')).not.toBeInTheDocument();
     const plugins = await activePanel('插件');
     expect(within(plugins).getByRole('columnheader', { name: '名称' })).toBeInTheDocument();

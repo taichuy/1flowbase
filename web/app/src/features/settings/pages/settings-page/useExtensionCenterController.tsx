@@ -324,9 +324,9 @@ export function useExtensionCenterController({
     },
     onSuccess: async ({ challenge, operation, result, i18nActivation }) => {
       if (challenge) {
-        const acknowledgedWarnings = challenge.warnings
-          .filter((warning) => warning.overridable)
-          .map((warning) => warning.code);
+        const acknowledgedWarnings = challenge.warnings.flatMap((warning) =>
+          warning.overridable ? [warning.code] : []
+        );
         Modal.confirm({
           title: t('auto.risk_warnings'),
           content: (

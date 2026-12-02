@@ -122,11 +122,11 @@ function toLoginEntryConfigFormValues(
     'self_registration_enabled'
   ]);
   const extension_config = Object.fromEntries(
-    row.config_schema
-      .filter(
-        (field) => !commonKeys.has(field.key) && values[field.key] !== undefined
-      )
-      .map((field) => [field.key, values[field.key]])
+    row.config_schema.flatMap<[string, unknown]>((field) => {
+      if (commonKeys.has(field.key)) return [];
+      const value = values[field.key];
+      return value === undefined ? [] : [[field.key, value]];
+    })
   );
   return {
     title: String(values.title ?? ''),

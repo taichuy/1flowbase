@@ -27,19 +27,24 @@ export function renderConsolePolicyCatalogTable(
     consoleSettingsOrder
   }: ConsolePolicyCatalogTableContext
 ) {
-  const policyTableRows = (kind: ConsolePolicyCatalogGroup['kind']) =>
-    catalogGroups
-      .filter((catalogGroup) => kind === 'settings_feature'
-        ? isConsoleSettingsCatalogGroup(catalogGroup)
-        : catalogGroup.kind === kind)
-      .map((catalogGroup, displayKey) => ({
-        display_key: displayKey,
+  const rows: {
+    display_key: number;
+    catalogGroup: ConsolePolicyCatalogGroup;
+    policyGroup: ConsolePolicyGroup;
+  }[] = [];
+  catalogGroups.forEach((catalogGroup) => {
+    const matchesKind = kind === 'settings_feature'
+      ? isConsoleSettingsCatalogGroup(catalogGroup)
+      : catalogGroup.kind === kind;
+    if (matchesKind) {
+      rows.push({
+        display_key: rows.length,
         catalogGroup,
         policyGroup: policyGroupForCatalogGroup(catalogGroup)
-      }));
+      });
+    }
+  });
 
-
-  const rows = policyTableRows(kind);
   const table = (
     <Table
       rowKey="display_key"
@@ -79,7 +84,7 @@ export function renderConsolePolicyCatalogTable(
           width: 64,
           render: (
             _: unknown,
-            row: ReturnType<typeof policyTableRows>[number]
+            row: (typeof rows)[number]
           ) => (
             <Switch
               aria-label={`${row.catalogGroup.label} ${i18nText('settings', 'auto.enabled')}`}
@@ -106,7 +111,7 @@ export function renderConsolePolicyCatalogTable(
           width: 'min(152px, 24cqi)',
           render: (
             _: unknown,
-            row: ReturnType<typeof policyTableRows>[number]
+            row: (typeof rows)[number]
           ) => (
             <Select
               aria-label={`${row.catalogGroup.label} ${i18nText(
@@ -147,7 +152,7 @@ export function renderConsolePolicyCatalogTable(
           width: 'min(88px, 15cqi)',
           render: (
             _: unknown,
-            row: ReturnType<typeof policyTableRows>[number]
+            row: (typeof rows)[number]
           ) => {
             return (
               <Button
