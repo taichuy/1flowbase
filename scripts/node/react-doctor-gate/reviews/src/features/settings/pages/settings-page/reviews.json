@@ -155,22 +155,8 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
-      "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
-    },
-    {
-      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
-      "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "f63186156b9384e027699acfd61ebb50442eee83da54a70da0d8ed9206340b1c",
-      "reason": "The request scope depends on browser history and on the asynchronously resolved data-source list, not only on a click. Tests drive popstate with an active search, delay the authoritative source list to prove the unknown URL remains unchanged until settlement, and check no model/resource request can escape that scope.",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The source transition effect clears selection, editor and source-scoped pagination in response to external history or a newly resolved source; it does not observe the states it writes. Route fixtures assert reset after history navigation. Preview results now use the current scoped mutation observer instead of a second effect-driven state slot. No render count is inferred.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
@@ -178,7 +164,39 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
-          "sha256": "3d3c145278ee5b0e148aa957932065c1cbfaaa153fe94a1c88c5c70392cb127b"
+          "sha256": "23eabd9a0d8916b45916a2bfd245200ae4a06895c2edb11e736ef9e5258eece8"
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/no-chain-state-updates",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "On an effective source change selection and edit state clear together with the page and search. Clearing an unknown URL source waits for catalog settlement; these writes do not drive their own input dependencies. Route fixtures assert selection/editor do not revive after history navigation and an unknown source leaves other URL state unchanged.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "23eabd9a0d8916b45916a2bfd245200ae4a06895c2edb11e736ef9e5258eece8"
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/no-event-handler",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "These effects synchronize query scope and URL with browser history and the resolved source list, which can change without a click. Route fixtures exercise history with a submitted search and delay the authoritative source list; there is no request under the unknown source.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "23eabd9a0d8916b45916a2bfd245200ae4a06895c2edb11e736ef9e5258eece8"
         },
         {
           "file": "web/app/src/features/settings/api/data-models.ts",
@@ -196,9 +214,26 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "Preview reads the selected external resource and creates a short-lived preview session and audit entry; it does not modify the sources, resources or model lists watched by this section. The route fixture verifies the exact scoped request, unchanged mounted list request counts, dismissal, failure, source-visit and latest-request result ownership. This does not describe mapping or discovery writes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "23eabd9a0d8916b45916a2bfd245200ae4a06895c2edb11e736ef9e5258eece8"
+        },
+        {
+          "file": "web/app/src/features/settings/api/data-models.ts",
+          "sha256": "d8d8e1fe10a4e0619370c53bad4486b55717914478efdbb5a2607557096cb1a3"
+        },
+        {
+          "file": "api/crates/api/plugins-models/src/routes/plugins_and_models/data_sources.rs",
+          "sha256": "87796232226abbe3996c8432b3c8deea72b0cc26d02f289d60ea7ea2baa5b42a"
+        },
+        {
+          "file": "api/crates/control-plane/src/data_source/mod.rs",
+          "sha256": "323ee95bce8c02c1fb6a23e70ce158cb501fc1cb3e76591da6958ba925b9571c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
