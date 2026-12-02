@@ -379,23 +379,62 @@
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "This state retains user input/selection/history or an external resource receipt rather than merely caching a render calculation. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "The dynamic-route and console-policy drafts intentionally diverge while a write is pending. Read receipt and failed write are different events: the former uses dataUpdatedAt even for structurally shared data, and the latter restores the persisted groups without another read. The warning at the URL repair does not perform either draft write: it replaces an unavailable tab after query and permission readiness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/console-policy-rollback.test.tsx",
+          "sha256": "0528e8b6d18a00b2296f5f6c4935edb7acb34b732fe3f48868627b094579bf77"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The guarded correction responds to an external catalog/permission/viewport change; it is not a derivation chain which can be removed without retaining an invalid selection. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "When roles first arrive, selection initializes only from null and subsequent choices are retained; the selected role drives the subsequent role-specific external queries. This is not an effect chain calculating equivalent values from the same inputs. The delayed role-switch fixture holds the next role receipt while checking that the previous role draft is not submitted.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "This exact branch is a query/read-model/availability or resource synchronization expression, not a callback that can move solely into a click handler. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "Route and console-policy drafts are reconciled on read receipt, not solely on the input click. Initial role selection runs when roles arrive; the role rail owns subsequent choices. The role lookup and policy group lookup only project values. Catalog/role readiness and available-tab context change independently of user navigation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/console-policy-rollback.test.tsx",
+          "sha256": "0528e8b6d18a00b2296f5f6c4935edb7acb34b732fe3f48868627b094579bf77"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
