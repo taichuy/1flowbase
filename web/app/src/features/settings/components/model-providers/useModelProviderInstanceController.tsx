@@ -1,5 +1,13 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
+import { useAuthStore } from '../../../../state/auth-store';
 
 import { Button, Form, Input, Select, Space } from 'antd';
 
@@ -33,15 +41,15 @@ export function useModelProviderInstanceController({
   onRefreshUsage,
 }: ModelProviderInstanceDrawerProps) {
   const can = useConsoleOperationAccess();
+  const actorId = useAuthStore((state) => state.actor?.id);
+  const workspaceId = useAuthStore(
+    (state) => state.actor?.current_workspace_id
+  );
   const [form] = Form.useForm<{
     display_name: string;
     included_in_main: boolean;
     config: Record<string, ModelProviderFormValue>;
   }>();
-  const [secretDrafts, setSecretDrafts] = useState<Record<string, string>>({});
-  const [revealedSecretKeys, setRevealedSecretKeys] = useState<
-    Record<string, boolean>
-  >({});
   const [revealingSecretKey, setRevealingSecretKey] = useState<string | null>(
     null
   );
@@ -78,8 +86,84 @@ export function useModelProviderInstanceController({
     ? can('model_providers.instances.validate') && supportsConfigurationValidation && Boolean(onValidate)
     : can('model_providers.preview.view') && supportsModelListing;
   const [callbackValue, setCallbackValue] = useState('');
-  const initializedDrawerRef = useRef<string | null>(null);
-  const drawerIdentity = `${mode}:${catalogEntry?.installation_id ?? ''}:${instance?.id ?? ''}`;
+  const installationId = catalogEntry?.installation_id;
+  const instanceId = instance?.id;
+  // Reference identity fences A → B → A without treating a same-ID DTO refresh as a switch.
+  const scope = useMemo(
+    () => ({ actorId, workspaceId, mode, installationId }),
+    [actorId, workspaceId, mode, installationId]
+  );
+  const target = useMemo(() => ({ scope, instanceId }), [scope, instanceId]);
+  const liveTargetRef = useRef<typeof target | null>(null);
+  const initializedDrawerRef = useRef<typeof target | null>(null);
+  const draftHandoffRef = useRef<{
+    from: typeof target;
+    to: typeof target;
+  } | null>(null);
+  const authenticationRequestRef = useRef<object | null>(null);
+  const previewRequestRef = useRef<object | null>(null);
+  const revealRequestsRef = useRef(new Map<string, object>());
+  const revealSpinnerRef = useRef<object | null>(null);
+  const canReveal =
+    mode === 'edit' &&
+    Boolean(instanceId) &&
+    can('model_providers.instances.secrets.reveal');
+  const revealAccess = useMemo(
+    () => ({ target, canReveal }),
+    [target, canReveal]
+  );
+  const liveRevealAccessRef = useRef<typeof revealAccess | null>(null);
+  // Keep fetched plaintext out of both the replacement draft and the first render of a new target.
+  const [secretEdits, setSecretEdits] = useState<{
+    target: typeof target;
+    values: Record<string, string>;
+  } | null>(null);
+  const [revealedSecrets, setRevealedSecrets] = useState<{
+    access: typeof revealAccess;
+    values: Record<string, string>;
+    visible: Record<string, boolean>;
+  } | null>(null);
+  const secretDrafts =
+    secretEdits?.target === target ? secretEdits.values : undefined;
+  const currentReveals =
+    canReveal && revealedSecrets?.access === revealAccess
+      ? revealedSecrets
+      : null;
+  const revealedSecretValues = currentReveals?.values;
+
+  useLayoutEffect(() => {
+    liveTargetRef.current = open ? target : null;
+    return () => {
+      liveTargetRef.current = null;
+    };
+  }, [open, target]);
+
+  const ownsTarget = useCallback((candidate: typeof target) => {
+    const actor = useAuthStore.getState().actor;
+    return (
+      liveTargetRef.current === candidate &&
+      actor?.id === candidate.scope.actorId &&
+      actor?.current_workspace_id === candidate.scope.workspaceId
+    );
+  }, []);
+  const ownsRevealAccess = useCallback(
+    () =>
+      ownsTarget(target) &&
+      liveRevealAccessRef.current === revealAccess &&
+      can('model_providers.instances.secrets.reveal'),
+    [target, revealAccess, ownsTarget, can]
+  );
+
+  useLayoutEffect(() => {
+    liveRevealAccessRef.current = open && canReveal ? revealAccess : null;
+    revealRequestsRef.current.clear();
+    revealSpinnerRef.current = null;
+    setRevealedSecrets(null);
+    setRevealingSecretKey(null);
+    return () => {
+      liveRevealAccessRef.current = null;
+    };
+  }, [open, canReveal, revealAccess]);
 
   const nextConfiguredModelKey = useCallback(() => {
     const key = `configured-model-${configuredModelKeyRef.current}`;
@@ -116,13 +200,14 @@ export function useModelProviderInstanceController({
     }));
   }, [instance, nextConfiguredModelKey]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) {
       initializedDrawerRef.current = null;
+      draftHandoffRef.current = null;
+      authenticationRequestRef.current = null;
+      previewRequestRef.current = null;
       form.resetFields();
-      setSecretDrafts({});
-      setRevealedSecretKeys({});
-      setRevealingSecretKey(null);
+      setSecretEdits(null);
       setPreviewModels([]);
       configuredModelKeyRef.current = 0;
       setConfiguredModels([]);
@@ -138,11 +223,23 @@ export function useModelProviderInstanceController({
       return;
     }
 
-    if (initializedDrawerRef.current === drawerIdentity) {
-      return;
-    }
-    initializedDrawerRef.current = drawerIdentity;
+    const previousTarget = initializedDrawerRef.current;
+    if (previousTarget === target) return;
+    initializedDrawerRef.current = target;
+    const draftHydration =
+      previousTarget &&
+      previousTarget.scope === scope &&
+      mode === 'create' &&
+      !previousTarget.instanceId &&
+      instanceId;
+    draftHandoffRef.current =
+      draftHydration && previousTarget
+        ? { from: previousTarget, to: target }
+        : null;
+    if (!draftHydration) authenticationRequestRef.current = null;
+    previewRequestRef.current = null;
 
+    form.resetFields();
     form.setFieldsValue({
       display_name: instance?.display_name ?? catalogEntry?.display_name ?? '',
       included_in_main: instance?.included_in_main ?? defaultIncludedInMain,
@@ -151,14 +248,14 @@ export function useModelProviderInstanceController({
     setPreviewModels([]);
     setConfiguredModels(buildInitialConfiguredModels());
     setSelectedCachedModelId(undefined);
-    setSecretDrafts({});
-    setRevealedSecretKeys({});
-    setRevealingSecretKey(null);
+    setSecretEdits(null);
     setPreviewToken(undefined);
     setPreviewingModels(false);
     setUsageSnapshot(null);
     setConfiguredModelEditor(null);
-    setAuthenticationResult(null);
+    setAuthenticationResult((receipt) =>
+      draftHydration && receipt?.instance.id === instanceId ? receipt : null
+    );
     setAuthenticationError(null);
     setAuthenticationRequestPending(false);
     setCallbackValue('');
@@ -170,7 +267,9 @@ export function useModelProviderInstanceController({
     instance,
     mode,
     open,
-    drawerIdentity
+    instanceId,
+    scope,
+    target
   ]);
 
   useEffect(() => {
@@ -182,6 +281,8 @@ export function useModelProviderInstanceController({
   }, [cachedModelCatalog, instance, open, previewModels.length]);
 
   function clearPreviewState() {
+    previewRequestRef.current = null;
+    setPreviewingModels(false);
     setPreviewModels([]);
     setPreviewToken(undefined);
     setSelectedCachedModelId(undefined);
@@ -296,25 +397,50 @@ export function useModelProviderInstanceController({
     setSelectedCachedModelId(modelId ?? undefined);
   }
 
+  function updateSecretDraft(fieldKey: string, value: string) {
+    if (!ownsTarget(target)) return;
+    setSecretEdits((current) => ({
+      target,
+      values: {
+        ...(current?.target === target ? current.values : undefined),
+        [fieldKey]: value
+      }
+    }));
+    clearPreviewState();
+  }
+
   async function handleRevealSecret(fieldKey: string) {
-    if (!can('model_providers.instances.secrets.reveal')) return;
+    if (!ownsRevealAccess()) return;
+    const request = {};
+    revealRequestsRef.current.set(fieldKey, request);
+    revealSpinnerRef.current = request;
     setRevealingSecretKey(fieldKey);
 
     try {
       const value = await onRevealSecret(fieldKey);
-      setSecretDrafts((current) => ({
-        ...current,
-        [fieldKey]: value
-      }));
+      if (
+        !ownsRevealAccess() ||
+        revealRequestsRef.current.get(fieldKey) !== request
+      )
+        return;
+      setRevealedSecrets((current) => {
+        const previous = current?.access === revealAccess ? current : null;
+        return {
+          access: revealAccess,
+          values: { ...previous?.values, [fieldKey]: value },
+          visible: { ...previous?.visible, [fieldKey]: true }
+        };
+      });
       clearPreviewState();
-      setRevealedSecretKeys((current) => ({
-        ...current,
-        [fieldKey]: true
-      }));
     } finally {
-      setRevealingSecretKey((current) =>
-        current === fieldKey ? null : current
-      );
+      if (ownsRevealAccess()) {
+        if (revealRequestsRef.current.get(fieldKey) === request)
+          revealRequestsRef.current.delete(fieldKey);
+        if (revealSpinnerRef.current === request) {
+          revealSpinnerRef.current = null;
+          setRevealingSecretKey(null);
+        }
+      }
     }
   }
 
@@ -362,7 +488,11 @@ export function useModelProviderInstanceController({
           }
 
           delete config[field.key];
-          const nextSecret = secretDrafts[field.key];
+          const nextSecret =
+            secretDrafts?.[field.key] ??
+            (ownsRevealAccess()
+              ? revealedSecretValues?.[field.key]
+              : undefined);
           if (typeof nextSecret === 'string' && nextSecret.length > 0) {
             config[field.key] = nextSecret;
           }
@@ -370,43 +500,67 @@ export function useModelProviderInstanceController({
       }
       return config;
     },
-    [editableConfigFields, mode, catalogEntry, secretDrafts]
+    [
+      editableConfigFields,
+      mode,
+      catalogEntry,
+      secretDrafts,
+      revealedSecretValues,
+      ownsRevealAccess
+    ]
   );
 
   const runAuthenticationOperation = useCallback(
     async (operation: SettingsModelProviderAuthOperation) => {
-      if (!can('model_providers.instances.authenticate') || (!instance && !can('model_providers.instances.create'))) return;
+      const canAuthenticate = () =>
+        can('model_providers.instances.authenticate') &&
+        (Boolean(instance) || can('model_providers.instances.create'));
+      if (!ownsTarget(target) || !canAuthenticate()) return;
+      const request = {};
+      authenticationRequestRef.current = request;
+      const ownsRequest = () => authenticationRequestRef.current === request;
       setAuthenticationRequestPending(true);
       setAuthenticationError(null);
 
       try {
-        const result =
-          operation.type === 'begin' && !instance && onCreateDraft
-            ? await (async () => {
-                const values = await form.validateFields([
-                  ['display_name'],
-                  ['included_in_main'],
-                  ...configFieldNames
-                ]);
-                return onCreateDraft({
-                  display_name: values.display_name,
-                  included_in_main: values.included_in_main,
-                  config: buildDraftConfig(
-                    (values.config ?? {}) as Record<
-                      string,
-                      ModelProviderFormValue
-                    >
-                  ),
-                  operation
-                });
-              })()
-            : await onAuthenticate(operation);
-        setAuthenticationResult(result);
-        if (result.status !== 'pending') {
-          setCallbackValue('');
+        let result: AuthenticationResult;
+        const createDraft =
+          operation.type === 'begin' && !instance ? onCreateDraft : undefined;
+        if (createDraft && operation.type === 'begin') {
+          const values = await form.validateFields([
+            ['display_name'],
+            ['included_in_main'],
+            ...configFieldNames
+          ]);
+          if (!ownsTarget(target) || !ownsRequest() || !canAuthenticate())
+            return;
+          result = await createDraft({
+            display_name: values.display_name,
+            included_in_main: values.included_in_main,
+            config: buildDraftConfig(values.config ?? {}),
+            operation
+          });
+        } else {
+          result = await onAuthenticate(operation);
         }
+        // Only the exact draft named by the create/begin receipt can receive it.
+        const handoff = draftHandoffRef.current;
+        const adopted =
+          createDraft &&
+          handoff?.from === target &&
+          handoff.to.instanceId === result.instance.id &&
+          ownsTarget(handoff.to);
+        if (
+          (!ownsTarget(target) && !adopted) ||
+          !ownsRequest() ||
+          !canAuthenticate()
+        )
+          return;
+        setAuthenticationResult(result);
+        if (result.status !== 'pending') setCallbackValue('');
         return result;
       } catch (error) {
+        if (!ownsTarget(target) || !ownsRequest() || !canAuthenticate()) return;
         setAuthenticationError(
           error instanceof Error
             ? error.message
@@ -414,7 +568,10 @@ export function useModelProviderInstanceController({
         );
         throw error;
       } finally {
-        setAuthenticationRequestPending(false);
+        if (ownsTarget(target) && ownsRequest()) {
+          authenticationRequestRef.current = null;
+          setAuthenticationRequestPending(false);
+        }
       }
     },
     [
@@ -424,7 +581,9 @@ export function useModelProviderInstanceController({
       form,
       instance,
       onAuthenticate,
-      onCreateDraft
+      onCreateDraft,
+      ownsTarget,
+      target
     ]
   );
 
@@ -506,7 +665,14 @@ export function useModelProviderInstanceController({
   }
 
   async function handlePreviewModels() {
-    if (!can(instance ? 'model_providers.instances.validate' : 'model_providers.preview.view')) return;
+    const permission = instance
+      ? 'model_providers.instances.validate'
+      : 'model_providers.preview.view';
+    if (!ownsTarget(target) || !can(permission)) return;
+    const request = {};
+    previewRequestRef.current = request;
+    const ownsRequest = () =>
+      ownsTarget(target) && previewRequestRef.current === request;
     setPreviewingModels(true);
 
     try {
@@ -516,26 +682,40 @@ export function useModelProviderInstanceController({
       }
 
       const values = await form.validateFields(configFieldNames);
+      if (!ownsRequest() || !can(permission)) return;
       const preview = await onPreviewModels(
-        buildDraftConfig(
-          (values.config ?? {}) as Record<string, ModelProviderFormValue>
-        )
+        buildDraftConfig(values.config ?? {})
       );
+      if (!ownsRequest() || !can(permission)) return;
       setPreviewModels(preview.models);
       setSelectedCachedModelId(undefined);
       setPreviewToken(preview.preview_token);
+    } catch (error) {
+      if (ownsRequest() && can(permission)) throw error;
     } finally {
-      setPreviewingModels(false);
+      if (ownsRequest()) {
+        previewRequestRef.current = null;
+        setPreviewingModels(false);
+      }
     }
   }
 
   async function handleSubmit() {
-    if (!can(mode === 'create' ? 'model_providers.instances.create' : 'model_providers.instances.update')) return;
-    const values = await form.validateFields([
+    const permission =
+      mode === 'create'
+        ? 'model_providers.instances.create'
+        : 'model_providers.instances.update';
+    if (!ownsTarget(target) || !can(permission)) return;
+    const fields = [
       ['display_name'],
       ['included_in_main'],
       ...configFieldNames
-    ]);
+    ];
+    const values = await form.validateFields(fields).catch((error: unknown) => {
+      if (ownsTarget(target) && can(permission)) throw error;
+      return undefined;
+    });
+    if (!values || !ownsTarget(target) || !can(permission)) return;
     const normalizedConfiguredModels =
       normalizeConfiguredModels(configuredModels);
     if (normalizedConfiguredModels.hasValidationError) {
@@ -545,9 +725,7 @@ export function useModelProviderInstanceController({
     await onSubmit({
       display_name: values.display_name,
       included_in_main: values.included_in_main,
-      config: buildDraftConfig(
-        (values.config ?? {}) as Record<string, ModelProviderFormValue>
-      ),
+      config: buildDraftConfig(values.config ?? {}),
       configured_models: normalizedConfiguredModels.rows,
       preview_token: previewToken
     });
@@ -586,21 +764,17 @@ export function useModelProviderInstanceController({
               placeholder={
                 field.placeholder ?? i18nText('settings', 'auto.please_enter')
               }
-              value={secretDrafts[field.key] ?? ''}
+              value={secretDrafts?.[field.key] ?? ''}
               onChange={(event) => {
-                const value = event.target.value;
-                setSecretDrafts((current) => ({
-                  ...current,
-                  [field.key]: value
-                }));
-                clearPreviewState();
+                updateSecretDraft(field.key, event.target.value);
               }}
             />
           </Form.Item>
         );
       }
 
-      const previewSource = secretDrafts[field.key] ?? String(configuredSecret);
+      const previewSource =
+        secretDrafts?.[field.key] ?? String(configuredSecret);
       const previewValue = previewSource
         ? previewSource.includes('****')
           ? previewSource
@@ -616,28 +790,33 @@ export function useModelProviderInstanceController({
             'auto.leave_blank_retain_key_click_show_view_modify_value'
           )}
         >
-          {revealedSecretKeys[field.key] ? (
+          {currentReveals?.visible[field.key] ? (
             <Space.Compact block>
               <Input
                 aria-label={label}
                 autoComplete="off"
-                value={secretDrafts[field.key] ?? ''}
+                value={
+                  secretDrafts?.[field.key] ??
+                  revealedSecretValues?.[field.key] ??
+                  ''
+                }
                 onChange={(event) => {
-                  const value = event.target.value;
-                  setSecretDrafts((current) => ({
-                    ...current,
-                    [field.key]: value
-                  }));
-                  clearPreviewState();
+                  if (ownsRevealAccess())
+                    updateSecretDraft(field.key, event.target.value);
                 }}
               />
               <Button
                 onClick={() => {
+                  if (!ownsRevealAccess()) return;
                   clearPreviewState();
-                  setRevealedSecretKeys((current) => ({
-                    ...current,
-                    [field.key]: false
-                  }));
+                  setRevealedSecrets((current) =>
+                    current?.access === revealAccess
+                      ? {
+                          ...current,
+                          visible: { ...current.visible, [field.key]: false }
+                        }
+                      : current
+                  );
                 }}
               >
                 {i18nText('settings', 'auto.hide')} {label}
@@ -647,8 +826,8 @@ export function useModelProviderInstanceController({
             <Space.Compact block>
               <Input aria-label={label} readOnly value={previewValue} />
               <Button
-                disabled={!can('model_providers.instances.secrets.reveal')}
-                loading={revealingSecretKey === field.key}
+                disabled={!canReveal}
+                loading={canReveal && revealingSecretKey === field.key}
                 onClick={() => {
                   void handleRevealSecret(field.key).catch(() => undefined);
                 }}
