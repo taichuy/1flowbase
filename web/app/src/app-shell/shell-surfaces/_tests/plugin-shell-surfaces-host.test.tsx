@@ -39,5 +39,5 @@ test('loads only on demand and isolates a failed surface from the shell and its 
   );
   expect(screen.getByText('Shell')).toBeVisible();
   view.rerender(frame([]));
-  expect(screen.queryByText('Healthy overlay')).toBeNull();
+  expect(screen.queryByText('Healthy overlay')).not.toBeInTheDocument();
 });

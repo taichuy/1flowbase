@@ -53,7 +53,7 @@ test('fetches only when authenticated; a role switch removes the previous list b
     act(() => setPreferenceActor({ role: 'admin', permissions: [] }));
     expect(await screen.findByText('fixture:one')).toBeVisible();
     act(() => setPreferenceActor({ role: 'member', permissions: [] }));
-    expect(screen.queryByText('fixture:one')).toBeNull();
+    expect(screen.queryByText('fixture:one')).not.toBeInTheDocument();
     await waitFor(() =>
       expect(fetchConsoleShellSurfaces).toHaveBeenCalledTimes(2)
     );
@@ -83,7 +83,7 @@ test('extension lifecycle invalidation removes a disabled contribution without w
     await act(() =>
       client.invalidateQueries({ queryKey: shellSurfacesQueryKey })
     );
-    await waitFor(() => expect(screen.queryByText('fixture:one')).toBeNull());
+    await waitFor(() => expect(screen.queryByText('fixture:one')).not.toBeInTheDocument());
     expect(fetchConsoleShellSurfaces).toHaveBeenCalledTimes(2);
   } finally {
     view.unmount();

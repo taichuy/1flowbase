@@ -40,7 +40,7 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
   };
   const release = bindShellSurfaceCommands(bridge);
   const handler = vi.fn();
-  const hook = renderHook(
+  const { result, unmount } = renderHook(
     () => {
       useShellTrigger('p:s', handler);
       return useShellLocation();
@@ -54,7 +54,7 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     }
   );
   try {
-    expect(hook.result.current).toEqual(bridge.location);
+    expect(result.current).toEqual(bridge.location);
     expect(bridge.subscribeTrigger).toHaveBeenCalledWith('p:s', handler);
     await expect(navigate('//evil.example')).rejects.toThrow();
     await navigate('/me#account');
@@ -63,7 +63,7 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     spotlight.clear();
     expect(bridge.setSpotlightTarget.mock.calls).toEqual([['topbar'], [null]]);
   } finally {
-    hook.unmount();
+    unmount();
     release();
   }
   expect(unsubscribe).toHaveBeenCalledTimes(1);

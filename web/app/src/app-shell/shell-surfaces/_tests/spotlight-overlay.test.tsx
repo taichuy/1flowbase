@@ -19,10 +19,10 @@ test('tracks a late-mounted target, updates viewport coordinates on scroll, clea
     )!;
     await waitFor(() => expect(ring).toBeVisible());
     expect(escape).toHaveBeenCalledWith(targetId);
-    expect(ring.style.left).toBe('11px');
+    expect(ring).toHaveStyle({ left: '11px' });
     left = 42;
     fireEvent.scroll(window);
-    expect(ring.style.left).toBe('42px');
+    expect(ring).toHaveStyle({ left: '42px' });
     target.remove();
     await waitFor(() => expect(ring).not.toBeVisible());
     view.rerender(<ShellSpotlightOverlay targetId={null} />);
