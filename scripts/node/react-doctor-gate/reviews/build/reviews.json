@@ -27,12 +27,6 @@
     ],
     [
       {
-        "file": "web/app/build/_tests/scenario-demand.test.ts",
-        "sha256": "ed6a6c955e8249366bd7732adf3e50fcf715a4ef011f2eeb32da1287f30ef2a1"
-      }
-    ],
-    [
-      {
         "file": "web/app/build/_tests/sign-in-resource-hints.test.ts",
         "sha256": "01e7eab3f05ea1a8ac0b8c48fdece9b48c463cc91afee7022d4b0b81b49bf407"
       }
@@ -242,20 +236,13 @@
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "The emitted inventory first selects scenario-owned chunks or typed bundle assets, then maps filenames and sorts them. The static closure must exclude merely lazy resources, while recording the actual emitted assets deterministically.",
-      "evidenceSet": 4
-    },
-    {
-      "file": "web/app/build/scenario-demand/manifest.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "b9a078febfcf183370c5f61f3122dd195bbefde7b3042c2ccf586c3098b3032e",
+      "sourceSha256": "09276cd745da23e5f3792096ef95b2ab5028be371d454a58e80b5b18c475d88f",
       "reason": "Here includes is String.prototype.includes on an individual Rollup module ID, not a membership lookup in an array. A NUL-prefixed declaration virtual ID must still be detected as a build-time authoring leak on browse. Exact Set membership of the bare virtual specifier lets that input pass.",
       "evidence": [
         {
           "file": "web/app/build/_tests/scenario-demand.test.ts",
-          "sha256": "6129da521867eb88ab4537feb313507ccb199c992da787815860a0b122a62a76"
+          "sha256": "e5b22e323231d373c2e1bf85bbff912d16ce2fbe919d46d14f0adc5f56e1786f"
         }
       ]
     },
@@ -271,14 +258,14 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "d30a0629bda97d1e5172de6633d52d6243c0db14619f483db96294835488e453",
       "reason": "The output hook scans emitted chunks once for the fallback hero root then extracts those filenames. Discovery hints must not pull the full authenticated or motion document runtime onto the fallback path.",
-      "evidenceSet": 5
+      "evidenceSet": 4
     },
     {
       "file": "web/app/build/native-module-declarations/_tests/index-plugin.test.ts",
       "rule": "react-doctor/no-eval",
       "sourceSha256": "5def2cd467b19de474e0acb2d1ded4664651e957036e921f459c3923c3dbe554",
       "reason": "The test evaluates the checked-in generator’s own synthetic output after replacing indexed Rollup placeholders with fixture URLs. This executes neither product input nor remotely supplied code; it verifies the emitted index contract.",
-      "evidenceSet": 6
+      "evidenceSet": 5
     },
     {
       "file": "web/app/build/native-module-declarations/_tests/index.test.ts",
@@ -292,7 +279,7 @@
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "1feb5b02c9653c0ab046a868bf967a0467ec74029cbcfc7da32daf93822d2dca",
       "reason": "Serial traversal and sidecar compression cap outstanding buffers and maximum-quality Brotli jobs during a build. Parallelizing across output files would increase peak memory without changing the emitted sidecar contract.",
-      "evidenceSet": 7
+      "evidenceSet": 6
     },
     {
       "file": "web/app/build/scenario-chunk-planner.ts",
@@ -311,21 +298,21 @@
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "HTML hints can include a base prefix, so the lookup resolves a bundle filename by pathname suffix. Indexing by the full URL would miss prefixed document assets; the one-time build check validates their byte cost.",
-      "evidenceSet": 8
+      "evidenceSet": 7
     },
     {
       "file": "web/app/build/sign-in-visual-boundary.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "The build checker selects static sign-in roots before projecting filenames, and the failure path selects chunks before formatting contributors. Neither operates in a browser render path.",
-      "evidenceSet": 8
+      "evidenceSet": 7
     },
     {
       "file": "web/app/build/sign-in-visual-boundary.ts",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "The resource collection is a Set of required and speculatively discovered files; the spread materializes it for deterministic ordering. Switching to toSorted would still require materialization.",
-      "evidenceSet": 8
+      "evidenceSet": 7
     }
   ]
 }

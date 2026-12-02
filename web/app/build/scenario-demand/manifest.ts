@@ -55,18 +55,27 @@ export function staticChunkClosure(
 }
 
 export function collectScenarioDemandManifest(bundle: Bundle) {
-  const chunks = Object.values(bundle).filter(
-    (item): item is Chunk => item.type === 'chunk'
-  );
+  const chunks: Chunk[] = [];
+  // Worker outputs and hashed declaration resources are emitted assets rather
+  // than ordinary static imports. Runtime network capture resolves their demand.
+  const assets: string[] = [];
+  for (const item of Object.values(bundle)) {
+    if (item.type === 'chunk') chunks.push(item);
+    else assets.push(item.fileName);
+  }
   const byFile = new Map(chunks.map((chunk) => [chunk.fileName, chunk]));
   const owners = new Map(chunks.map((chunk) => [
     chunk.fileName,
     Object.keys(chunk.modules).map((id) => id.replaceAll('\\', '/'))
   ]));
   const scenes = Object.fromEntries(Object.entries(sceneOwners).map(([scene, suffixes]) => {
-    const roots = chunks.filter((chunk) => owners.get(chunk.fileName)!.some(
-      (id) => suffixes.some((suffix) => id.endsWith(suffix))
-    )).map((chunk) => chunk.fileName).sort();
+    const roots: string[] = [];
+    for (const chunk of chunks) {
+      if (owners.get(chunk.fileName)!.some((id) => suffixes.some((suffix) => id.endsWith(suffix)))) {
+        roots.push(chunk.fileName);
+      }
+    }
+    roots.sort();
     return [scene, { roots, staticClosure: staticChunkClosure(byFile, roots) }];
   }));
 
@@ -181,9 +190,6 @@ export function collectScenarioDemandManifest(bundle: Bundle) {
       isEntry: Boolean(chunk.isEntry),
       isDynamicEntry: Boolean(chunk.isDynamicEntry)
     })).sort((a, b) => a.file.localeCompare(b.file)),
-    // Worker outputs and hashed declaration resources are emitted assets rather
-    // than ordinary static imports. Runtime network capture resolves their demand.
-    assets: Object.values(bundle).filter((item) => item.type === 'asset')
-      .map((item) => item.fileName).sort()
+    assets: assets.sort()
   };
 }

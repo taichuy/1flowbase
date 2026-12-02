@@ -21,7 +21,14 @@ describe('compiler scenario demand graph', () => {
     expect(manifest.scenes.browse.staticClosure).toEqual(['page.js', 'runtime.js']);
     expect(manifest.chunks).toHaveLength(3);
     expect(manifest.chunks.find((c) => c.file === 'page.js')?.css).toEqual(['page.css']);
-    expect(manifest.assets).toContain('declarations-hash.json');
+    expect(manifest.assets).toEqual(['declarations-hash.json', 'runtime-worker.js']);
+  });
+  test('sorts scene roots by emitted filename rather than insertion order or bundle key', () => {
+    const manifest = collectScenarioDemandManifest({
+      'first-key': chunk('z-browse.js', page),
+      'last-key': chunk('a-browse.js', page)
+    });
+    expect(manifest.scenes.browse.roots).toEqual(['a-browse.js', 'z-browse.js']);
   });
   test('rejects reintroducing Studio through a shared vendor on the browse path', () => {
     expect(() => collectScenarioDemandManifest({
