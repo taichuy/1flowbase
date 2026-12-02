@@ -78,7 +78,7 @@ Cargo summary 解析先调用 Node 原生 `stripVTControlCharacters` 规范化�
 
 [repo-hygiene](../../../scripts/node/repo-hygiene/core.js) 对第一方生产代码与测试采用相同结构边界：单文件超过 1500 行、单目录超过 15 个代码文件是 error；1200–1500 行仍为 warning，保留时须说明内聚职责、owner 和验证证据，不能靠截断、压行或挪动无关片段消除压力。计数针对扫描器定义的代码文件，不把全部资源文件数混作目录 finding。
 
-vendor 的规模 finding 仅在精确 `api/vendor/` 边界降为 warning，仍保留 inventory；`api/crates/vendor_named/` 等第一方路径不因此豁免。`api/plugins/installed/` 的安装副本按其可证明的来源排除文件规模检查，普通 plugin 源码继续受检。`warningFiles` 是日志文件数，不是 finding 数，也不能把含 vendor 的报告总数称为第一方问题数。
+vendor 的规模 finding 仅在精确 `api/vendor/` 边界降为 warning，仍保留 inventory；`api/crates/vendor_named/` 等第一方路径不因此豁免。`api/plugins/installed/` 的安装副本按其可证明的来源排除文件规模检查，普通 plugin 源码继续受检。该路径下只有确认未被 Git 跟踪的安装副本不报 `source-debt-marker`；跟踪状态未知时仍报告，契约和其他检查不变。`warningFiles` 是日志文件数，不是 finding 数，也不能把含 vendor 的报告总数称为第一方问题数。
 
 Rust 文件按领域职责收纳物理子目录时，Cargo package identity、逻辑 module 路径与既有导出保持稳定；不能以目录移动暗改 crate 依赖方向或业务所有权。例如 `domain/src/lib.rs` 将 extension/modeling 类型映射到子目录，`control-plane/src/lib.rs` 将扩展、网络与展示服务映射到职责目录，`storage/durable/postgres/src/lib.rs` 将 repository 映射到子目录，仍通过 `#[path]` 保留原模块入口。窄 Port 定义、业务状态写入与事务 owner 继续遵守 [crate 职责表](../../../api/crates/AGENTS.md)，不因物理拆分转移到调用方或 mapper。拆分测试保留真实场景、断言、mock 注册时序和资源回收边界。
 
