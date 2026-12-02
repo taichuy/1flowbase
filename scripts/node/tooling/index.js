@@ -2,75 +2,65 @@
 
 const path = require("node:path");
 
-const { main: runDataContracts } = require("../capacity-report/data-contracts.js");
-const { main: runCapacityReport } = require("../capacity-report/core.js");
-const {
-  main: runCheckStyleBoundary,
-} = require("../check-style-boundary/core.js");
-const { main: runCheckRustBackend } = require("../check-rust-backend/core.js");
-const { main: runGateRouter } = require("../gate-router/core.js");
-const {
-  main: runFoundationContracts,
-} = require("../foundation-contracts/core.js");
-const {
-  main: runGrowthTableReport,
-} = require("../growth-table-report/core.js");
-const { main: runHotspotReview } = require("../hotspot-review/core.js");
-const { main: runPaginationHygiene } = require("../pagination-hygiene/core.js");
-const { main: runI18nHygiene } = require("../i18n-hygiene/core.js");
-const {
-  main: runLogQueryContractReport,
-} = require("../log-query-contract-report/core.js");
-const { main: runRepoHygiene } = require("../repo-hygiene/core.js");
-const {
-  main: runFrontstageGovernanceHygiene,
-} = require("../frontstage-governance-hygiene/core.js");
-const { main: runSchemaHygiene } = require("../schema-hygiene/core.js");
-const { main: runSecurityRisk } = require("../security-risk/core.js");
-const { main: runSettingsRegistry } = require("../settings-registry/core.js");
-const { main: runViteLazyDepsGate } = require("../vite-lazy-deps-gate/core.js");
-const { main: runDevExperience } = require("../dev-experience/core.js");
-const { main: runPageDebug } = require("../page-debug/core.js");
-const { main: runApiDebug } = require("../api-debug/core.js");
-const { main: runMockUiSync } = require("../mock-ui-sync/core.js");
-const { main: runRawJsonbReport } = require("../raw-jsonb-report/core.js");
-const {
-  main: runRebuildRunLogProjection,
-} = require("../rebuild-run-log-projection/core.js");
-const { main: runClaudeSkillSync } = require("../claude-skill-sync/core.js");
 const {
   getRepoRoot,
   runCommandSequence,
 } = require("../testing/warning-capture.js");
 const { resolveNodeBinaryFromPath } = require("../testing/node-runtime.js");
 
-const TOOLING_COMMANDS = new Set([
-  "check-style-boundary",
-  "api-debug",
-  "capacity-report",
-  "data-contracts",
-  "check-rust-backend",
-  "claude-skill-sync",
-  "dev-experience",
-  "frontstage-governance-hygiene",
-  "foundation-contracts",
-  "gate-router",
-  "growth-table-report",
-  "hotspot-review",
-  "i18n-hygiene",
-  "log-query-contract-report",
-  "mock-ui-sync",
-  "page-debug",
-  "pagination-hygiene",
-  "raw-jsonb-report",
-  "rebuild-run-log-projection",
-  "repo-hygiene",
-  "runtime-gate",
-  "schema-hygiene",
-  "security-risk",
-  "settings-registry",
-  "vite-lazy-deps-gate",
-]);
+// The help text and dispatcher share one registry. Load only the requested owner.
+const commands = {
+  "api-debug": (argv, deps) =>
+    (deps.runApiDebugImpl || require("../api-debug/core.js").main)(argv),
+  "capacity-report": (argv, deps) =>
+    (deps.runCapacityReportImpl || require("../capacity-report/core.js").main)(argv, deps),
+  "data-contracts": (argv, deps) =>
+    require("../capacity-report/data-contracts.js").main(argv, deps),
+  "check-rust-backend": (argv, deps) =>
+    (deps.runCheckRustBackendImpl || require("../check-rust-backend/core.js").main)(argv, deps),
+  "check-style-boundary": (argv, deps) =>
+    (deps.runCheckStyleBoundaryImpl || require("../check-style-boundary/core.js").main)(argv),
+  "claude-skill-sync": (argv, deps) =>
+    (deps.runClaudeSkillSyncImpl || require("../claude-skill-sync/core.js").main)(argv),
+  "dev-experience": (argv, deps) =>
+    (deps.runDevExperienceImpl || require("../dev-experience/core.js").main)(argv, deps),
+  "foundation-contracts": (argv, deps) =>
+    (deps.runFoundationContractsImpl || require("../foundation-contracts/core.js").main)(argv, deps),
+  "frontstage-governance-hygiene": (argv, deps) =>
+    (deps.runFrontstageGovernanceHygieneImpl || require("../frontstage-governance-hygiene/core.js").main)(argv, deps),
+  "gate-router": (argv, deps) =>
+    (deps.runGateRouterImpl || require("../gate-router/core.js").main)(argv, deps),
+  "growth-table-report": (argv, deps) =>
+    (deps.runGrowthTableReportImpl || require("../growth-table-report/core.js").main)(argv, deps),
+  "hotspot-review": (argv, deps) =>
+    (deps.runHotspotReviewImpl || require("../hotspot-review/core.js").main)(argv, deps),
+  "i18n-hygiene": (argv, deps) =>
+    (deps.runI18nHygieneImpl || require("../i18n-hygiene/core.js").main)(argv, deps),
+  "log-query-contract-report": (argv, deps) =>
+    (deps.runLogQueryContractReportImpl || require("../log-query-contract-report/core.js").main)(argv, deps),
+  "mock-ui-sync": (argv, deps) =>
+    (deps.runMockUiSyncImpl || require("../mock-ui-sync/core.js").main)(argv),
+  "page-debug": (argv, deps) =>
+    (deps.runPageDebugImpl || require("../page-debug/core.js").main)(argv),
+  "pagination-hygiene": (argv, deps) =>
+    (deps.runPaginationHygieneImpl || require("../pagination-hygiene/core.js").main)(argv, deps),
+  "raw-jsonb-report": (argv, deps) =>
+    (deps.runRawJsonbReportImpl || require("../raw-jsonb-report/core.js").main)(argv, deps),
+  "rebuild-run-log-projection": (argv, deps) =>
+    (deps.runRebuildRunLogProjectionImpl || require("../rebuild-run-log-projection/core.js").main)(argv, deps),
+  "repo-hygiene": (argv, deps) =>
+    (deps.runRepoHygieneImpl || require("../repo-hygiene/core.js").main)(argv, deps),
+  "runtime-gate": (argv, deps) =>
+    (deps.runRuntimeGateImpl || runRuntimeGate)(argv, deps),
+  "schema-hygiene": (argv, deps) =>
+    (deps.runSchemaHygieneImpl || require("../schema-hygiene/core.js").main)(argv, deps),
+  "security-risk": (argv, deps) =>
+    (deps.runSecurityRiskImpl || require("../security-risk/core.js").main)(argv, deps),
+  "settings-registry": (argv, deps) =>
+    (deps.runSettingsRegistryImpl || require("../settings-registry/core.js").main)(argv, deps),
+  "vite-lazy-deps-gate": (argv, deps) =>
+    (deps.runViteLazyDepsGateImpl || require("../vite-lazy-deps-gate/core.js").main)(argv, deps),
+};
 
 function resolveScriptsNodeEntry(repoRoot, entryName) {
   return path.join(repoRoot, "scripts", "node", entryName);
@@ -139,7 +129,7 @@ function parseToolingCliArgs(argv) {
 
 function usage(writeStdout = (text) => process.stdout.write(text)) {
   writeStdout(
-    "Usage: node scripts/node/tooling <api-debug|capacity-report|data-contracts|check-rust-backend|check-style-boundary|claude-skill-sync|dev-experience|foundation-contracts|frontstage-governance-hygiene|gate-router|growth-table-report|hotspot-review|i18n-hygiene|log-query-contract-report|mock-ui-sync|page-debug|pagination-hygiene|raw-jsonb-report|rebuild-run-log-projection|repo-hygiene|runtime-gate|schema-hygiene|security-risk|settings-registry|vite-lazy-deps-gate> [args]\n",
+    `Usage: node scripts/node/tooling <${Object.keys(commands).join("|")}> [args]\n`,
   );
 }
 
@@ -151,138 +141,10 @@ async function main(argv = [], deps = {}) {
     return 0;
   }
 
-  if (!TOOLING_COMMANDS.has(options.command)) {
+  if (!Object.hasOwn(commands, options.command)) {
     throw new Error(`Unknown tooling command: ${options.command}`);
   }
-
-  if (options.command === "settings-registry") {
-    return (deps.runSettingsRegistryImpl || runSettingsRegistry)(options.rest, deps);
-  }
-
-  if (options.command === "check-style-boundary") {
-    return (deps.runCheckStyleBoundaryImpl || runCheckStyleBoundary)(
-      options.rest,
-    );
-  }
-
-  if (options.command === "api-debug") {
-    return (deps.runApiDebugImpl || runApiDebug)(options.rest);
-  }
-
-  if (options.command === "data-contracts") {
-    return runDataContracts(options.rest, deps);
-  }
-
-  if (options.command === "capacity-report") {
-    return (deps.runCapacityReportImpl || runCapacityReport)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "check-rust-backend") {
-    return (deps.runCheckRustBackendImpl || runCheckRustBackend)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "claude-skill-sync") {
-    return (deps.runClaudeSkillSyncImpl || runClaudeSkillSync)(options.rest);
-  }
-
-  if (options.command === "frontstage-governance-hygiene") {
-    return (
-      deps.runFrontstageGovernanceHygieneImpl || runFrontstageGovernanceHygiene
-    )(options.rest, deps);
-  }
-
-  if (options.command === "dev-experience") {
-    return (deps.runDevExperienceImpl || runDevExperience)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "foundation-contracts") {
-    return (deps.runFoundationContractsImpl || runFoundationContracts)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "gate-router") {
-    return (deps.runGateRouterImpl || runGateRouter)(options.rest, deps);
-  }
-
-  if (options.command === "growth-table-report") {
-    return (deps.runGrowthTableReportImpl || runGrowthTableReport)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "hotspot-review") {
-    return (deps.runHotspotReviewImpl || runHotspotReview)(options.rest, deps);
-  }
-
-  if (options.command === "pagination-hygiene") {
-    return (deps.runPaginationHygieneImpl || runPaginationHygiene)(options.rest, deps);
-  }
-
-  if (options.command === "i18n-hygiene") {
-    return (deps.runI18nHygieneImpl || runI18nHygiene)(options.rest, deps);
-  }
-
-  if (options.command === "log-query-contract-report") {
-    return (deps.runLogQueryContractReportImpl || runLogQueryContractReport)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "mock-ui-sync") {
-    return (deps.runMockUiSyncImpl || runMockUiSync)(options.rest);
-  }
-
-  if (options.command === "page-debug") {
-    return (deps.runPageDebugImpl || runPageDebug)(options.rest);
-  }
-
-  if (options.command === "rebuild-run-log-projection") {
-    return (deps.runRebuildRunLogProjectionImpl || runRebuildRunLogProjection)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "raw-jsonb-report") {
-    return (deps.runRawJsonbReportImpl || runRawJsonbReport)(
-      options.rest,
-      deps,
-    );
-  }
-
-  if (options.command === "repo-hygiene") {
-    return (deps.runRepoHygieneImpl || runRepoHygiene)(options.rest, deps);
-  }
-
-  if (options.command === "schema-hygiene") {
-    return (deps.runSchemaHygieneImpl || runSchemaHygiene)(options.rest, deps);
-  }
-
-  if (options.command === "security-risk") {
-    return (deps.runSecurityRiskImpl || runSecurityRisk)(options.rest, deps);
-  }
-
-  if (options.command === "vite-lazy-deps-gate") {
-    return (deps.runViteLazyDepsGateImpl || runViteLazyDepsGate)(
-      options.rest,
-      deps,
-    );
-  }
-
-  return (deps.runRuntimeGateImpl || runRuntimeGate)(options.rest, deps);
+  return commands[options.command](options.rest, deps);
 }
 
 module.exports = {
