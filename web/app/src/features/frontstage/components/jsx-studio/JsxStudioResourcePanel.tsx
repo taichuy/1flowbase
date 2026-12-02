@@ -15,7 +15,7 @@ import {
   App
 } from 'antd';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { BlockStudioSection } from '../../../../shared/code-block/BlockStudioWorkspace';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -90,7 +90,9 @@ export function JsxStudioResourcePanel({
   if (section === 'interfaces') {
     return (
       <InterfaceConnectorPanel
+        blockId={currentBlockId ?? block.id}
         codeSource={codeSource}
+        pageId={pageId}
         pathPrefixes={interfacePathPrefixes}
         workspaceId={workspaceId}
         onInsertCode={onInsertCode}
@@ -156,21 +158,26 @@ export function JsxStudioResourcePanel({
 }
 
 function InterfaceConnectorPanel({
+  blockId,
   codeSource,
+  pageId,
   pathPrefixes,
   workspaceId,
   onInsertCode
 }: {
+  blockId: string;
   codeSource: string;
+  pageId?: string;
   pathPrefixes?: readonly string[];
   workspaceId: string;
   onInsertCode: (insertion: FrontstageJsxInsertion) => void;
 }) {
   const { message } = App.useApp();
   const pageSize = 10;
-  const [pendingInterfaceId, setPendingInterfaceId] = useState<string | null>(
-    null
-  );
+  const pending = useRef<{ interfaceId: string } | null>(null);
+  const [inserting, setInserting] = useState(false);
+  const insertionTarget = useRef({ codeSource, onInsertCode });
+  const insertionOwner = useRef<string | undefined>(undefined);
   const [selectedOperationId, setSelectedOperationId] = useState<string>();
   const [pathInput, setPathInput] = useState('');
   const [pathQuery, setPathQuery] = useState('');
@@ -196,41 +203,72 @@ function InterfaceConnectorPanel({
     return () => window.clearTimeout(timeout);
   }, [pathInput]);
 
+  const visibleSelection = interfaceCapabilities.some(
+    (operation) => operation.interface_id === selectedOperationId
+  ) ? selectedOperationId : undefined;
+
+  const owner = JSON.stringify([workspaceId, pageId, blockId, visibleSelection]);
+  useLayoutEffect(() => {
+    if (insertionOwner.current !== owner) {
+      insertionOwner.current = owner;
+      if (pending.current) {
+        pending.current = null;
+        setInserting(false);
+      }
+    }
+    insertionTarget.current = { codeSource, onInsertCode };
+  }, [codeSource, onInsertCode, owner]);
+
+  useLayoutEffect(() => () => { pending.current = null; }, []);
+
   useEffect(() => {
-    if (
-      selectedOperationId &&
-      !interfaceCapabilities.some(
-        (operation) => operation.interface_id === selectedOperationId
-      )
-    ) {
+    if (selectedOperationId !== visibleSelection) {
       setSelectedOperationId(undefined);
     }
-  }, [interfaceCapabilities, selectedOperationId]);
+  }, [selectedOperationId, visibleSelection]);
 
-  const insertCapability = async (interfaceId: string) => {
-    setPendingInterfaceId(interfaceId);
+  function selectOperation(interfaceId: string | undefined) {
+    if (interfaceId !== visibleSelection && pending.current) {
+      pending.current = null;
+      setInserting(false);
+    }
+    setSelectedOperationId(interfaceId);
+  }
+
+  async function insertCapability() {
+    if (!visibleSelection || pending.current) return;
+    const request = { interfaceId: visibleSelection };
+    pending.current = request;
+    setInserting(true);
     try {
       const operation = await fetchFrontstageInterfaceCapability(
         workspaceId,
-        interfaceId
+        request.interfaceId
       );
+      if (pending.current !== request) return;
+      const target = insertionTarget.current;
       const generated = generateFrontstageInterfaceSource(
         operation,
-        codeSource
+        target.codeSource
       );
-      onInsertCode({ kind: 'source', ...generated });
+      target.onInsertCode({ kind: 'source', ...generated });
       setSelectedOperationId(undefined);
       void message.success(
         i18nText('frontstage', 'auto.interface_code_inserted')
       );
     } catch {
-      void message.error(
-        i18nText('frontstage', 'auto.capability_catalog_load_failed')
-      );
+      if (pending.current === request) {
+        void message.error(
+          i18nText('frontstage', 'auto.capability_catalog_load_failed')
+        );
+      }
     } finally {
-      setPendingInterfaceId(null);
+      if (pending.current === request) {
+        pending.current = null;
+        setInserting(false);
+      }
     }
-  };
+  }
 
   return (
     <div className="frontstage-jsx-studio__resource-scroll">
@@ -298,11 +336,9 @@ function InterfaceConnectorPanel({
         ) : null}
         <Button
           type="primary"
-          disabled={!selectedOperationId}
-          loading={pendingInterfaceId === selectedOperationId}
-          onClick={() => {
-            if (selectedOperationId) void insertCapability(selectedOperationId);
-          }}
+          disabled={!visibleSelection}
+          loading={inserting}
+          onClick={() => void insertCapability()}
         >
           {i18nText('frontstage', 'auto.insert_code')}
         </Button>
@@ -328,14 +364,14 @@ function InterfaceConnectorPanel({
           }}
           rowSelection={{
             type: 'radio',
-            selectedRowKeys: selectedOperationId ? [selectedOperationId] : [],
+            selectedRowKeys: visibleSelection ? [visibleSelection] : [],
             onChange: (keys) =>
-              setSelectedOperationId(
+              selectOperation(
                 keys[0] === undefined ? undefined : String(keys[0])
               )
           }}
           onRow={(operation) => ({
-            onClick: () => setSelectedOperationId(operation.interface_id)
+            onClick: () => selectOperation(operation.interface_id)
           })}
           pagination={false}
         />

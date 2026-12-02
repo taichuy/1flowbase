@@ -413,7 +413,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-          "sha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647"
+          "sha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba"
         }
       ]
     },
@@ -436,19 +436,23 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
           "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations. The sibling assignments share one transition and no downstream effect depends on those draft fields.",
       "evidence": [
         {
@@ -460,19 +464,23 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership. Clearing this detail ID does not change the list query inputs.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
           "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
       "evidence": [
         {
@@ -484,7 +492,7 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
       "evidence": [
         {
@@ -496,26 +504,39 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "The flagged record/request expressions feed the connector query; they are not event handlers. The cancellable timeout commits a normalized input and resets its offset after 300 ms, rather than making a request on each input event; the separate selected-ID guard must react to changed server results without a click.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
           "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a"
         }
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
+      "reason": "The finding is on VariablesPanel, not InterfaceConnectorPanel. VariablesPanel owns the variable/port surface: one table renderer serves flat and registered context, and port edits submit a new ports value via onSaveBlock. The registered-group and typed-output save tests witness those boundaries. The pagination change does not touch this component. Line count alone is not evidence of a broken boundary or behavior; this does not rule out later extraction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "renderVariablesTable is an ordinary function returning an element tree, not a newly defined component type; localized variable groups and the flat view use the same renderer. The resource suite exercises context variable insertion.",
       "evidence": [
         {
@@ -527,7 +548,7 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
-      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
       "reason": "The two group keys are constant, but their labels are translated at render time. Hoisting the complete translated rows would freeze labels in the module-load locale.",
       "evidence": [
         {
@@ -546,9 +567,14 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/rerender-lazy-state-init",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 readString 对一个 description 类型检查并返回字符串，常数开销，无 storage/外部读取或大对象计算。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
+      "reason": "The diagnostic correctly identifies an eager call: ConfigurationPanel evaluates readString(block.props.description) on re-render. readString performs one typeof check and returns the existing string or an empty string. There is no parsing, allocation of an object, I/O, or traversal to defer. The configuration save witnesses cover title and fixed-height editing, not timing or a claim that prop resets or connector races are safe.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
