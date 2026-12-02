@@ -90,7 +90,7 @@ impl JsonApiInput for Input {
 }
 pub(super) enum Output {
     List(ShellSurfaceList),
-    Document(ShellSurfaceDocument),
+    Document(Box<ShellSurfaceDocument>),
     Asset { media_type: String, bytes: Vec<u8> },
 }
 impl InterfaceContract for Output {
@@ -142,7 +142,7 @@ impl ApiOutput for Output {
     ) -> Result<serde_json::Value, Arc<str>> {
         match self {
             Self::List(v) => to_value(v),
-            Self::Document(v) => to_value(v),
+            Self::Document(v) => to_value(v.as_ref()),
             Self::Asset { .. } => Err("binary-response".into()),
         }
     }
@@ -203,12 +203,12 @@ impl Adapter {
             }
             Input::Document(q) => {
                 let s = self.find(actor, &q.surface_id).await?;
-                Ok(Output::Document(ShellSurfaceDocument {
+                Ok(Output::Document(Box::new(ShellSurfaceDocument {
                     summary: s.into(),
                     source: s.source.clone(),
                     language: s.language.clone(),
                     code_modules: s.code_modules.clone(),
-                }))
+                })))
             }
             Input::Asset(q) => {
                 let s = self.find(actor, &q.surface_id).await?;

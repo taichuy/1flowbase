@@ -131,7 +131,7 @@ pub async fn get_shell_surface_document(
     else {
         unreachable!()
     };
-    Ok(Json(ApiSuccess::new(value)))
+    Ok(Json(ApiSuccess::new(*value)))
 }
 #[utoipa::path(get,path="/api/console/shell-surfaces/module-asset",operation_id="console.shell_surfaces.module_asset",summary=ASSET_SUMMARY,description=ASSET_DESCRIPTION,params(("surface_id"=String,Query),("plugin_version"=String,Query),("sha256"=String,Query)),responses((status=200,description="Verified module asset bytes",body=crate::openapi::OpenApiBinaryBody,content_type="*/*"),(status=404,body=crate::error_response::ErrorBody),(status=409,body=crate::error_response::ErrorBody)))]
 pub async fn get_shell_surface_module_asset(
