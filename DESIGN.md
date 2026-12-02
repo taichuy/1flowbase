@@ -179,6 +179,12 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 
 后台排版紧凑、清楚，不使用营销式大标题。Brand Layer 可使用响应式展示字号，但不能挤压主要表单或操作。
 
+排版纪律：
+
+- 常规正文页面收敛为 3 档字号（标题、正文、辅助说明；密集表格/监控台最多叠加 Metric 或 Code 为第 4 档），优先用字重（`400 / 500 / 600`）与中性文字色阶拉开主次，不随意发明中间字号。
+- 表格数值、计数、耗时、金额等统一使用 `font-variant-numeric: tabular-nums` 对齐，不在普通正文区为了数字对齐引入第三套等宽字体。
+- 段落说明与提示文案控制可读行宽（`<= 65ch`），正文与列表正文保持一致字号，不把说明文字压成难以辨认的超小字。
+
 ### 4.2 间距
 
 基础节奏为 `4px`，常用序列为 `4 / 8 / 12 / 16 / 20 / 24 / 32px`。
@@ -209,6 +215,12 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 - Drawer、Popover、下拉菜单和浮动窗口使用 `shadow-float`。
 - 半透明与 `backdrop-filter` 只用于顶栏、品牌入口和确实悬浮的表面。
 - Brand Layer 允许柔光；Product Layer 不允许整页发光；Tool Layer 只对焦点或活动控制使用局部 halo。
+
+### 4.5 动效与过渡
+
+- 后台工作区、表格、筛选区与导航列表保持原生直接滚动，不叠加滚动画效或视差。
+- 交互过渡时长保持克制（`140–240ms`，使用平滑 `ease-out` 如 `cubic-bezier(0.22, 1, 0.36, 1)`），明确声明过渡属性（如 `color / background-color / border-color / opacity / transform`），禁止使用 `transition: all`。
+- 尊重 `@media (prefers-reduced-motion: reduce)`；禁止无业务语义的常驻呼吸、弹跳或闪烁动画。
 
 ---
 
@@ -248,6 +260,13 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 
 创建、确认、批量配置等必须阻断当前任务的操作可使用 Modal，但不能用 Modal 代替同类对象的常规详情路径。
 
+### 5.4 信息分层与交互文案分离
+
+- **槽位分离**：页头、区块头、工具栏、表格行与表单项必须将「标题 / 简短说明 / 状态事实 / 操作动作」分槽排布；禁止把长解释文案、多个 Tag 与多组按钮挤在同一行。
+- **单一主 CTA 与控件选型**：同一区块或操作组最多保留 1 个主 CTA；模式切换、视图切换、筛选条件与开关选择使用 `Segmented`、`Tabs`、`Radio`、`Switch`、`Select` 等非按钮选择控件，禁止用一排带框按钮拼成按钮墙。
+- **零装饰噪音**：区块直接以标题开头，不加眉标（eyebrow/kicker）、无顺序意义的装饰编号（`01 / 02`）、假遥测（`LIVE` 红点）或无交互装饰性胶囊/边框 Tag；分类与元信息用排版层级或中性文本表达，状态 Tag 仅用于系统真实状态。
+- **直白克制文案**：标题和按钮直接表达用户动作或业务对象，不堆砌空洞修饰词；补充说明下沉到次级行、表单 `extra`、Tooltip 或 Drawer 详情区，不与主操作争抢同一行空间。
+
 ---
 
 ## 6. 共享组件选择指南
@@ -257,15 +276,18 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 | 场景 | 优先组件 | 视觉责任 |
 | --- | --- | --- |
 | 设置或应用分区页 | `SectionPageLayout` | 侧栏、内容宽度、viewport 与移动降级 |
-| 管理型数据列表 | `DataTable` | 滚动、固定表头、列宽、分页、列选择 |
+| 管理型数据列表 | `DataTable` / `DataTableRowActions` / `DataTableMobileList` | 滚动、固定表头、列宽、分页、列选择与行操作收敛 |
 | 查询条件 + 数据列表 | `DataTableLayout` | 筛选表面与表格主区的层级关系 |
+| 自适应宽度下拉选择 | `AutosizeSelect` | 紧凑工具条与筛选栏按内容自适应宽度 |
 | 对象属性摘要 | `Descriptions` | 标签和值的稳定对齐 |
 | 简单对象集合 | Structured List pattern / `.structured-list` | 轻量结构行，不升级成卡片墙 |
 | 可展开配置组 | `CollapseShell` | 结构边界、激活标题和密度变体 |
 | 辅助详情或编辑 | `ResizableDrawer` | 可调整宽度的深层任务 |
 | 阻断式复杂操作 | `FixedHeightModal` | 固定可用高度和内部滚动 |
 | 长内容区域 | `ScrollableSurface` | 明确滚动 owner |
-| JSON / 工程内容 | `JsonPreviewBlock` | 工程信息、折叠、复制与编辑承载 |
+| 加载态与权限拒绝态 | `LoadingState` / `PermissionDeniedState` | 统一加载反馈与无权限空态，不各写一套 |
+| JSON / API 文档 / Markdown | `JsonPreviewBlock` / `ApiDocsExplorer` / `MarkdownIrEditor` | 工程信息、接口契约与富文本编辑承载 |
+| 趋势图与复制辅助 | `TokenTrendChart` / `clipboard` | 统一用量趋势展示与剪贴板反馈 |
 | 浮动工作区 | `WindowWorkspace` | 拖动、调整尺寸和边界控制 |
 | Canvas 对象详情 | Editor Inspector / Panel | 保留画布上下文 |
 
@@ -425,6 +447,8 @@ Theme Token
 - 不把所有选中态强行统一为同一种绿色。
 - 不用状态色表达类型、品牌装饰或分类。
 - 不把管理页面做成 Card 套 Card 或卡片墙。
+- 不把长解释文案、装饰性非交互胶囊 Tag 和多组按钮怼在同一行或拼成按钮墙。
+- 不使用 `transition: all` 或无业务语义的装饰编号、眉标与假状态指示。
 - 不在同类组件中无理由混用圆角、阴影和密度。
 - 不从单个业务页面的硬编码样式反推全局规则。
 - 不为了实现一张参考图破坏现有共享组件和页面语法。
@@ -439,9 +463,10 @@ Theme Token
 1. 当前页面属于 Brand、Product 还是 Tool Layer？
 2. 当前颜色表达品牌、交互、选中还是系统状态？
 3. 是否已有 `shared/ui` 或 Ant Design 组件承担这个结构？
-4. 主内容是什么，辅助内容是否反客为主？
-5. 详情应该使用 Drawer、Inspector 还是阻断式 Modal？
-6. 样式应落在 theme token、first-party wrapper 还是明确 slot？
-7. 移动端是否做了诚实降级？
+4. 主内容是什么，辅助内容与说明文案是否和主操作挤在同一槽位？
+5. 模式/筛选是否选用了合适的非按钮控件，是否避免了按钮墙和装饰性 Tag？
+6. 详情应该使用 Drawer、Inspector 还是阻断式 Modal？
+7. 样式应落在 theme token、first-party wrapper 还是明确 slot？
+8. 移动端是否做了诚实降级？
 
 无法回答时先停止视觉抛光，回到页面任务和组件责任。
