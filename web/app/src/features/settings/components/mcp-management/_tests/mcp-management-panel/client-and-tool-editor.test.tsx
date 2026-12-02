@@ -96,8 +96,9 @@ describe('McpManagementPanel', () => {
       expect(code).toHaveTextContent('test-secret-key');
     }
     const cmd = codexInstallPreview.querySelector('code.language-bat')?.textContent;
-    const encoded = cmd?.match(/^powershell -NoProfile -EncodedCommand ([\w+/=]+)\s*$/u)?.[1];
-    expect(encoded).toBeDefined();
+    const commandPattern = /^powershell -NoProfile -EncodedCommand ([\w+/=]+)\s*$/u;
+    expect(cmd).toMatch(commandPattern);
+    const encoded = cmd!.match(commandPattern)![1];
     expect(Buffer.from(encoded!, 'base64').toString('utf16le')).toBe(
       codexInstallPreview.querySelector('code.language-powershell')?.textContent?.trim()
     );

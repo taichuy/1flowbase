@@ -1065,7 +1065,7 @@ test.each([
       )
     });
     await waitFor(() =>
-      expect(result.current.channels.data?.items[0]).toBeDefined()
+      expect(result.current.channels.data?.items[0]?.instance_id).toBe('instance-1')
     );
     await act(async () => {
       result.current.select(result.current.channels.data!.items[0]);

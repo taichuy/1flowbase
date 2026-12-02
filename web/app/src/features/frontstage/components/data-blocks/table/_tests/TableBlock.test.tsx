@@ -178,7 +178,7 @@ describe('TableBlock runtime boundaries', () => {
     expect(
       size.compareDocumentPosition(within(controls).getByText('1')) &
         Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('uses cursor history to navigate external records in both directions', () => {

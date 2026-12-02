@@ -198,10 +198,10 @@ test('viewer opens the record conversation and places a status between unanswere
   expect(
     screen.getByText('Earlier question').compareDocumentPosition(status) &
       Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   expect(
     status.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
-  ).toBeTruthy();
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   expect(
     document.querySelectorAll('.agent-flow-editor__debug-message--status')
   ).toHaveLength(1);

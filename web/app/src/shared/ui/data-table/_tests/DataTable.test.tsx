@@ -70,7 +70,7 @@ describe('DataTable', () => {
     expect(
       size.compareDocumentPosition(within(controls).getByText('2')) &
         Node.DOCUMENT_POSITION_FOLLOWING
-    ).toBeTruthy();
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     fireEvent.mouseDown(size);
     fireEvent.click(await screen.findByText('10 条/页'));
     expect(onPageChange).toHaveBeenCalledWith(1, 10);

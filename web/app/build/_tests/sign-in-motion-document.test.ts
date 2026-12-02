@@ -49,7 +49,7 @@ test('paints only a matching cached server theme before the application module',
   const script = html
     .split('</head>')[0]
     .match(/<script>([\s\S]*?)<\/script>/)?.[1];
-  expect(script).toBeDefined();
+  expect(script).toContain('1flowbase.ui.active_theme');
   const vars = { '--color-primary': '#7c3aed', '--bg-page': '#f5f7ff' };
   const seed = JSON.stringify({ id: 'violet' });
   const storage = new Map([
