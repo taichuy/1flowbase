@@ -121,9 +121,18 @@
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "This operation is read/export-only or delegates success to the concrete query-owner callback documented below; the source call chain is attached. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "The permission-checked export requests an archive and downloads the returned bytes; it does not update an application or cache-backed catalog. The editor fixture asserts the exact archive request and browser download. The backend archive handler establishes the read-only contract; a POST method is not proof of a write.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2"
+        },
+        {
+          "file": "api/crates/api/applications/src/routes/applications/application_orchestration.rs",
+          "sha256": "186482592edfb1971fb5a825eb182269a0e13c63cf54a388a71ab35c2993dacc"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",

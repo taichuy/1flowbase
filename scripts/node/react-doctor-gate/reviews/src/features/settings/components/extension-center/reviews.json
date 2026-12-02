@@ -154,7 +154,7 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-          "sha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90"
+          "sha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d"
         }
       ]
     }
