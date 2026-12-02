@@ -56,16 +56,34 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "The external owner/identity changed, so previous draft/error/resource state is explicitly invalidated; the nearest fixture/source demonstrates that lifecycle. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "Page/tab changes invalidate stale edit intent; availability loss closes the current Studio. The visible open prop is already guarded synchronously by actionable selection, runtime and permitted design mode. The rerender test retains the same selection when its root remains and closes it when that root is removed.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "These setters apply the same external lifecycle transition to separate state axes; there is no self-triggering feedback loop. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "The page/tab effect retires prior scope across saved payload, save error and Studio intent. All setters write owned local state and neither the payload nor Studio intent feeds the scope dependencies. Root reconciliation combines selection and close in one updater; current, missing and removed roots are covered separately by the same-mounted Studio witness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
+          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
@@ -77,36 +95,80 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "This state retains user input/selection/history or an external resource receipt rather than merely caching a render calculation. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "The Studio pair retains user selection and prior open intent. Canonical root refresh cannot derive either from root membership alone; the pure updater preserves the pair if valid and clears it only when invalid without assembly. The same-mounted rerender test exercises both paths.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "The effect synchronizes an externally changed page/tab/query owner with retained editable state. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "The page/tab transition discards old unsaved UI intent and save/error receipts, not a calculation reconstructed from new inputs. The same-mounted Studio test shows new content that still contains the selected root preserves open intent, whereas removing the root clears it.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
+          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "This exact branch is a query/read-model/availability or resource synchronization expression, not a callback that can move solely into a click handler. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "The flagged declarations take externally driven workspace, tab, availability and canonical root models. Own clicks cannot replace those inputs or effects: the rerender fixture changes root membership without another click and must close the current Studio. The edit action remains a separate explicit callback.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
+          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "6ab9d1efb1d63c98a580ad68c21bc44e7a8fdbcfefcfd58183361fc329c00c83",
-      "reason": "This body composes a stable base canvas, runtime route layers and design affordances; persistence and page refresh keep their own transaction owners. The retained-canvas and nested-primary-canvas scenarios exercise the composition boundary rather than asserting that the file is short.",
-      "evidenceSet": 4
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "FrontStagePageBody composes the scoped persistent canvas, assembly overlays and separately lazy Studio. Persistence and refresh have dedicated controllers; retained canvas and nested overlay tests exercise the composition. This review is about ownership, not a claim that the component is short.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+          "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
+          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
+          "sha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-many-boolean-props",
-      "sourceSha256": "6ab9d1efb1d63c98a580ad68c21bc44e7a8fdbcfefcfd58183361fc329c00c83",
-      "reason": "The inputs distinguish independent content/root loading and failures from runtime activity and route shape. Retained-canvas, retained nested validation and loading/error cases exercise different simultaneous facts. Combining them into a visual variant would not express those independent inputs.",
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "Page-content load, block-root load, retained runtime activity and nested route membership can be true independently. The runtime-canvas tests exercise retained runtime amid loading/validation; a single visual mode would not express the independent inputs.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
@@ -117,15 +179,20 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-      "reason": "The callback synchronizes a real external owner after async input changes; an event-only call would miss externally removed/loaded state. FrontStagePageBody is the runtime/design composition owner. useFrontstageDesignPersistence owns saved content/error/native setters and write transactions; useFrontstagePageRefresh owns generation fencing. The page retains page/tab selection, root/assembly read models and lazy drawer/canvas composition. Input flags are distinct query failure/loading, route and runtime activity capabilities, not mutually exclusive visual variants. P21 reassessed 2026-11-17: The page source adds selected catalog/data-block creation, a DataBlockPageProvider, shared signals for assembly blocks and drag-aware overlay sizing/Escape handling. The design-persistence delta accepts and validates the chosen catalog entry and sends data props/ports through the same awaited create transaction. Page/tab/permission replacement still invalidates selected block, Studio and saved receipt state; refresh generation and write owners remain extracted. Render helpers still return existing Canvas/Drawer/Modal types by ordinary calls. Reassessed: The lazy design controls preserve active page/tab selection and independent assembly layers. The updated overlay regression still verifies the base canvas, nested activity and actual per-block editing and menu actions.",
-      "evidenceSet": 0
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "The reported calls are setSavedPageContent/setBlockSaveError returned directly from a local persistence hook, not props or parent callbacks. The hook declares both via useState and reports neither reset to its callers as a side channel.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-design-persistence.ts",
+          "sha256": "76645c37179031610e691cd5e1de38ca73f7a7b4e5a9ff8d8caef3081dd52fa0"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "6ab9d1efb1d63c98a580ad68c21bc44e7a8fdbcfefcfd58183361fc329c00c83",
-      "reason": "The recursive overlay helper builds elements of existing canvas/overlay component types with stable identities. It is called as a function, not mounted as a component type. The retained base and nested overlay tests cover composition and preserving DOM through validation.",
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "renderAssemblyOverlays() is an ordinary function call returning imported canvas/component element types. The base and nested runtime fixture exercise persistent canvas state across composition and validation; the helper is not used as a JSX component type.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
@@ -166,9 +233,18 @@
     {
       "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "6ab9d1efb1d63c98a580ad68c21bc44e7a8fdbcfefcfd58183361fc329c00c83",
-      "reason": "The single lazy workspace actions menu binds rename to the currently selected page and invokes refresh only on selection. It is not a hot list of memoized rows, and using a stale callback could edit the wrong page.",
-      "evidenceSet": 3
+      "sourceSha256": "7fedc7b8cdd83fb60732f9a2161fbcda3b04cda42b983a643eb165417fe90738",
+      "reason": "One workspace action menu binds rename to current selectedPageNode; refresh is only invoked on activation. This is not a list of memoized rows. The action callback must route to the current page rather than capture a stale selection.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/PageWorkspaceActionMenu.test.tsx",
+          "sha256": "518723780958304f4e51bd722594fbef6afaa97acbb038d590627c532bd14402"
+        }
+      ]
     }
   ]
 }

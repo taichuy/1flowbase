@@ -57,7 +57,7 @@
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
-          "sha256": "f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"
+          "sha256": "2d2153c886cf9145b5b4b8b85d4ba8bee4c654d6d346dbcaf011fb71c04efe31"
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
