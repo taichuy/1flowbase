@@ -125,7 +125,7 @@
       "file": "web/app/build/page-tree-icon-assets.ts",
       "rule": "react-doctor/no-dynamic-import-path",
       "sourceSha256": "f4de156064378d2c2b1ca9826e9cfaa9c87de11c2d9cf7d5569b0d3e4065183e",
-      "reason": "The Node build/dev plugin loads only the files from its validated installed @ant-design/icons-svg inventory using createRequire. The browser loader is generated separately with literal import specifiers. Fusing inventory loops does not move the Node require into the browser. Reassessed: The icon inventory now defers the dev lookup; createRequire still reads only the installed, validated SVG inventory, while the generated browser import specifiers remain literal.",
+      "reason": "createPreviewSprite runs in the Node Vite build hook or the dev preview middleware and reads concrete files from the installed icons-svg/lib/asn inventory. A single literal require cannot resolve each pack member. The browser runtime virtual module instead imports the literal native icon-loader domain; its selected leaf comes from the separately generated allowlist, not from Node require.",
       "evidence": [
         {
           "file": "web/app/build/_tests/page-tree-icon-assets.test.ts",
@@ -133,7 +133,11 @@
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099"
+        },
+        {
+          "file": "web/app/build/native-ant-design-icons-modules.ts",
+          "sha256": "6b2d48e439da5b0f24f76959dbfc7d861185d71808951cb05cb43ca2ceeaca00"
         }
       ]
     },
@@ -220,9 +224,14 @@
     {
       "file": "web/app/build/native-antd-es-modules.ts",
       "rule": "react-doctor/js-tosorted-immutable",
-      "sourceSha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
-      "reason": "The entries iterator is materialized for sort; it is not an existing array for which toSorted would avoid a copy. The sorted export map makes the generated module deterministic.",
-      "evidenceSet": 2
+      "sourceSha256": "bbf11a09eae4829d8ac5c3087821bf2ade6eff3a76289358121de802ff2f903a",
+      "reason": "The reported receiver is a fresh array materialized from Map.entries(), not an existing array. Sorting the fresh array already leaves the map untouched; entries().toSorted() is not an iterator method, and spreading before toSorted() would add an array copy. The export paths must be emitted deterministically independent of map iteration order.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/native-antd-product-imports.test.ts",
+          "sha256": "f32110a73c8901348351a8f72d434311f260e78185b407c87d32b23800e71885"
+        }
+      ]
     },
     {
       "file": "web/app/build/sign-in-motion-document.tsx",
@@ -241,9 +250,14 @@
     {
       "file": "web/app/build/scenario-demand/manifest.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "id.includes tests whether a single Rollup module ID contains the native declarations virtual ID; equality against a Set cannot replace the substring check.",
-      "evidenceSet": 4
+      "sourceSha256": "b9a078febfcf183370c5f61f3122dd195bbefde7b3042c2ccf586c3098b3032e",
+      "reason": "Here includes is String.prototype.includes on an individual Rollup module ID, not a membership lookup in an array. A NUL-prefixed declaration virtual ID must still be detected as a build-time authoring leak on browse. Exact Set membership of the bare virtual specifier lets that input pass.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/scenario-demand.test.ts",
+          "sha256": "6129da521867eb88ab4537feb313507ccb199c992da787815860a0b122a62a76"
+        }
+      ]
     },
     {
       "file": "web/app/build/native-demand-resolved-modules.ts",

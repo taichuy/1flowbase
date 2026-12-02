@@ -11,8 +11,8 @@
     {
       "file": "web/app/src/app/bootstrap/frontstage-startup-prefetch.ts",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "1e23ebbfc744022f49a6c58796b41b250308c3b4a72ba5d61b43058486c10b3d",
-      "reason": "The guards after page-tree and tabs requests check the current actor/workspace flight after each suspension. Moving these checks ahead would miss supersession while a network request is pending.",
+      "sourceSha256": "448768b482a644c7f5cd1a2cffd9674bdb29c88ae2471c22d3e9e64accbd46bb",
+      "reason": "These two early returns are post-request freshness checks, not invariant skip predicates. A startup generation or actor/workspace can be superseded during the page-tree or tabs request. Hoisting the tree check starts stale tabs work and changes the fallback target; hoisting the tabs check allows stale execution to reach content preparation.",
       "evidenceSet": 1
     },
     {
@@ -33,7 +33,7 @@
     [
       {
         "file": "web/app/src/app/bootstrap/_tests/frontstage-startup-prefetch.test.ts",
-        "sha256": "1b069d679ce7c12cfe180a34c2281679ae40c78b7571642ea41592c63c3b7521"
+        "sha256": "e48932a6185d25f2a46f18d7ff0e44ce3fdca0cfea33ccde081e1ba4b69ecb4b"
       }
     ],
     [
