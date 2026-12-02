@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use access_control::ConsoleRouteOwnership::ConsoleOperation;
 use axum::{
+    Json, Router,
     extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
-    Json, Router,
 };
 use control_plane::model_definition::{
     AddModelFieldCommand, BatchDeleteModelDefinitionsCommand, CreateModelDefinitionCommand,
@@ -13,7 +13,7 @@ use control_plane::model_definition::{
     UpdateModelFieldCommand, UpdateScopeDataModelGrantCommand,
 };
 use control_plane::resource_crud::{
-    filter_resource_records, parse_resource_filter, select_batch_ids, ResourceBatchSelection,
+    ResourceBatchSelection, filter_resource_records, parse_resource_filter, select_batch_ids,
 };
 use control_plane::runtime_registry_sync::ModelDefinitionMutationService;
 use control_plane::{
@@ -29,7 +29,7 @@ use crate::{
     error_response::ApiError,
     response::ApiSuccess,
     routes::{
-        console_route_assembly::{console_get, ConsoleRouteAssembly},
+        console_route_assembly::{ConsoleRouteAssembly, console_get},
         helpers,
     },
     runtime_registry_sync::ApiRuntimeRegistrySync,
@@ -134,6 +134,23 @@ pub struct ListModelsQuery {
     pub data_source_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub filter: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_size: Option<u32>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ListModelsPageResponse {
+    pub items: Vec<ModelDefinitionResponse>,
+    pub total_count: i64,
+}
+
+#[derive(Serialize, ToSchema)]
+#[serde(untagged)]
+pub enum ListModelsResponse {
+    Items(Vec<ModelDefinitionResponse>),
+    Page(ListModelsPageResponse),
 }
 
 #[derive(Debug, Deserialize, utoipa::IntoParams, Serialize)]
@@ -638,13 +655,13 @@ fn parse_field_kind(raw: &str) -> Result<domain::ModelFieldKind, ApiError> {
     get,
     path = "/api/console/settings/data-models/model-definitions",
     params(ListModelsQuery),
-    responses((status = 200, body = [ModelDefinitionResponse]), (status = 401, body = crate::error_response::ErrorBody))
+    responses((status = 200, body = ListModelsResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_models(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
     Query(query): Query<ListModelsQuery>,
-) -> Result<helpers::ApiJson<Vec<ModelDefinitionResponse>>, ApiError> {
+) -> Result<helpers::ApiJson<ListModelsResponse>, ApiError> {
     let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers);
     let output = crate::routes::console_interface::invoke(
         Arc::clone(&state),
@@ -653,10 +670,12 @@ pub async fn list_models(
         interface::ModelDefinitionsInput::List { query, locale },
     )
     .await?;
-    let interface::ModelDefinitionsOutput::Models(models) = output else {
-        unreachable!("model definitions list binding returned a different output")
+    let response = match output {
+        interface::ModelDefinitionsOutput::Models(models) => ListModelsResponse::Items(models),
+        interface::ModelDefinitionsOutput::ModelsPage(page) => ListModelsResponse::Page(page),
+        _ => unreachable!("model definitions list binding returned a different output"),
     };
-    Ok(helpers::ok(models))
+    Ok(helpers::ok(response))
 }
 
 #[utoipa::path(

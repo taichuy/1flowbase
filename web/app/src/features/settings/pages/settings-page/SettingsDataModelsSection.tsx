@@ -17,7 +17,7 @@ import {
   deleteSettingsDataModelField,
   fetchSettingsDataModelAdvisorFindings,
   fetchSettingsDataModelScopeGrants,
-  fetchSettingsDataModels,
+  fetchSettingsDataModelsPage,
   fetchSettingsDataSourceCatalog,
   fetchSettingsDataSources,
   fetchSettingsDataSourceResources,
@@ -50,7 +50,6 @@ import {
   type UpdateSettingsDataModelScopeGrantInput
 } from '../../api/data-models';
 import { DataModelDetail } from '../../components/data-models/DataModelDetail';
-import { DataModelDetailDrawer } from '../../components/data-models/DataModelDetailDrawer';
 import { DataModelTable } from '../../components/data-models/DataModelTable';
 import { DataSourcePanel } from '../../components/data-models/DataSourcePanel';
 import { DataSourceResourcePreviewDrawer } from '../../components/data-models/DataSourceResourcePreviewDrawer';
@@ -101,6 +100,12 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
   );
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [editingModelId, setEditingModelId] = useState<string | null>(null);
+  const [modelPagination, setModelPagination] = useState({
+    sourceId: selectedSourceId,
+    page: 1,
+    pageSize: 20,
+    keyword: ''
+  });
   const [resourcePreview, setResourcePreview] = useState<{
     resource: SettingsDataSourceRemoteResource;
     preview: SettingsDataSourcePreview;
@@ -122,11 +127,40 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
   );
   const effectiveSourceId = selectedSource?.id ?? null;
 
+  const modelPage = modelPagination.sourceId === effectiveSourceId ? modelPagination.page : 1;
+  const modelPageSize = modelPagination.pageSize;
+  const modelKeyword = modelPagination.sourceId === effectiveSourceId ? modelPagination.keyword : '';
   const modelsQuery = useQuery({
-    queryKey: settingsDataModelsQueryKey(effectiveSourceId ?? ''),
-    queryFn: () => fetchSettingsDataModels(effectiveSourceId ?? ''),
-    enabled: Boolean(selectedSource)
+    queryKey: [...settingsDataModelsQueryKey(effectiveSourceId ?? ''), modelPage, modelPageSize, modelKeyword],
+    queryFn: () => fetchSettingsDataModelsPage(
+      effectiveSourceId ?? '',
+      modelPage,
+      modelPageSize,
+      modelKeyword ? {
+        $or: [
+          { title: { $includes: modelKeyword } },
+          { code: { $includes: modelKeyword } }
+        ]
+      } : undefined
+    ),
+    enabled: Boolean(selectedSource),
+    placeholderData: (previous, query) =>
+      query?.queryKey[3] === effectiveSourceId && query.queryKey.at(-1) === modelKeyword ? previous : undefined
   });
+  const totalModels = modelsQuery.data?.total_count ?? 0;
+  const changeModelPage = (page: number, pageSize: number, keyword = modelKeyword) => {
+    setModelPagination({ sourceId: effectiveSourceId, page, pageSize, keyword });
+    setSelectedModelId(null);
+    setEditingModelId(null);
+  };
+
+  useEffect(() => {
+    if (!modelsQuery.data || modelsQuery.isPlaceholderData) return;
+    const lastPage = Math.max(1, Math.ceil(totalModels / modelPageSize));
+    if (modelPage > lastPage) {
+      setModelPagination({ sourceId: effectiveSourceId, page: lastPage, pageSize: modelPageSize, keyword: modelKeyword });
+    }
+  }, [effectiveSourceId, modelKeyword, modelPage, modelPageSize, modelsQuery.data, modelsQuery.isPlaceholderData, totalModels]);
 
   const selectedRuntimeExtensionDataSource = isRuntimeExtensionDataSource(
     selectedSource
@@ -146,7 +180,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
         .can_discover_resources === true
   });
 
-  const models = modelsQuery.data ?? emptyModels;
+  const models = modelsQuery.isPlaceholderData ? emptyModels : modelsQuery.data?.items ?? emptyModels;
   const editingModel = useMemo(
     () => models.find((model) => model.id === editingModelId) ?? null,
     [editingModelId, models]
@@ -164,6 +198,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
       setSelectedModelId(null);
       setEditingModelId(null);
       setResourcePreview(null);
+      setModelPagination((current) => ({ ...current, sourceId: effectiveSourceId, page: 1, keyword: '' }));
     }
   }, [effectiveSourceId]);
 
@@ -483,7 +518,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     getErrorMessage(modelsQuery.error) ??
     getErrorMessage(scopeGrantsQuery.error) ??
     getErrorMessage(advisorQuery.error) ??
-    getErrorMessage(updateModelMutation.error) ??
+    (editingModel ? null : getErrorMessage(updateModelMutation.error)) ??
     getErrorMessage(createModelMutation.error) ??
     getErrorMessage(deleteModelMutation.error) ??
     getErrorMessage(createFieldMutation.error) ??
@@ -506,7 +541,11 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     >
       <div className="data-model-panel">
         {selectedSource ? (
-          <Flex vertical gap={16} className="data-model-panel__models">
+          <Flex
+            vertical
+            gap={16}
+            className={`data-model-panel__models${selectedSource.id === 'main' ? ' data-model-panel__models--main' : ''}`}
+          >
             <div className="data-model-panel__manager-head">
               <Breadcrumb
                 items={[
@@ -630,7 +669,12 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
               models={models}
               selectedSource={selectedSource}
               selectedModelId={selectedModelId}
-              loading={modelsQuery.isLoading}
+              loading={modelsQuery.isFetching}
+              page={modelPage}
+              pageSize={modelPageSize}
+              total={totalModels}
+              onPageChange={changeModelPage}
+              onSearch={(value) => changeModelPage(1, modelPageSize, value.trim())}
               saving={
                 createModelMutation.isPending ||
                 updateModelMutation.isPending ||
@@ -648,54 +692,50 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
               }
             />
 
-            <DataModelDetailDrawer
-              title={
-                editingModel
-                  ? can('model_definitions.update')
-                    ? i18nText('settings', 'auto.edit_item', { value1: editingModel.title })
-                    : `${i18nText('settings', 'auto.view')} ${editingModel.title}`
-                  : i18nText('settings', 'auto.edit_data_model')
-              }
-              open={Boolean(editingModel)}
-              onClose={() => setEditingModelId(null)}
-            >
-              {editingModel ? (
-                <DataModelDetail
-                  model={editingModel}
-                  allModels={models}
-                  grants={scopeGrantsQuery.data ?? []}
-                  grantsLoading={scopeGrantsQuery.isLoading}
-                  grantsSaving={saveGrantMutation.isPending}
-                  advisorFindings={advisorQuery.data ?? []}
-                  advisorLoading={advisorQuery.isLoading}
-                  modelSaving={updateModelMutation.isPending}
-                  fieldSaving={
-                    createFieldMutation.isPending ||
-                    updateFieldMutation.isPending ||
-                    deleteFieldMutation.isPending
-                  }
-                  onUpdateModel={(input) =>
-                    updateModelMutation.mutate({ model: editingModel, input })
-                  }
-                  onCreateField={(input) =>
-                    createFieldMutation.mutate({ model: editingModel, input })
-                  }
-                  onUpdateField={(field, input) =>
-                    updateFieldMutation.mutate({
-                      model: editingModel,
-                      field,
-                      input
-                    })
-                  }
-                  onDeleteField={(field) =>
-                    deleteFieldMutation.mutate({ model: editingModel, field })
-                  }
-                  onSaveGrant={(grant, input) =>
-                    saveGrantMutation.mutate({ grant, input })
-                  }
-                />
-              ) : null}
-            </DataModelDetailDrawer>
+            {editingModel && (
+              <DataModelDetail
+                key={editingModel.id}
+                model={editingModel}
+                grants={scopeGrantsQuery.data ?? []}
+                grantsLoading={scopeGrantsQuery.isLoading}
+                grantsSaving={saveGrantMutation.isPending}
+                advisorFindings={advisorQuery.data ?? []}
+                advisorLoading={advisorQuery.isLoading}
+                modelSaving={updateModelMutation.isPending}
+                modelSaveError={getErrorMessage(updateModelMutation.error)}
+                fieldSaving={
+                  createFieldMutation.isPending ||
+                  updateFieldMutation.isPending ||
+                  deleteFieldMutation.isPending
+                }
+                onClose={() => {
+                  updateModelMutation.reset();
+                  setEditingModelId(null);
+                }}
+                onUpdateModel={(input) =>
+                  updateModelMutation.mutate(
+                    { model: editingModel, input },
+                    { onSuccess: () => setEditingModelId(null) }
+                  )
+                }
+                onCreateField={(input) =>
+                  createFieldMutation.mutate({ model: editingModel, input })
+                }
+                onUpdateField={(field, input) =>
+                  updateFieldMutation.mutate({
+                    model: editingModel,
+                    field,
+                    input
+                  })
+                }
+                onDeleteField={(field) =>
+                  deleteFieldMutation.mutate({ model: editingModel, field })
+                }
+                onSaveGrant={(grant, input) =>
+                  saveGrantMutation.mutate({ grant, input })
+                }
+              />
+            )}
           </Flex>
         ) : (
           <DataSourcePanel

@@ -24,12 +24,50 @@ import {
 import { i18nText } from '../../../../shared/i18n/text';
 
 describe('Settings data models page', () => {
+  test('queries pages from the shared table and restarts at page one for a search', async () => {
+    const secondPageModel = { ...contactsModel, id: 'model-page-two', title: 'Page two model' };
+    dataModelsApi.fetchSettingsDataModelsPage.mockImplementation(async (_source, page, _pageSize, filter) => ({
+      items: filter || page === 2 ? [secondPageModel] : [contactsModel],
+      total_count: filter ? 1 : 21
+    }));
+    renderApp('/settings/data-models?source=main');
+
+    expect(await screen.findByText(
+      'Contacts', {}, { timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT }
+    )).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: '表名' })).toBeVisible();
+    expect(screen.getByRole('columnheader', { name: 'Code' })).toBeVisible();
+    const titleCell = screen.getByRole('cell', { name: 'Contacts', exact: true });
+    const codeCell = screen.getByText('contacts', { selector: 'code', exact: true }).closest('td');
+    expect(codeCell).toBe(titleCell.nextElementSibling);
+    expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenCalledWith('main', 1, 20, undefined);
+    expect(screen.queryByText('Page two model')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('2', { selector: 'li[title="2"] > a' }));
+    expect(await screen.findByText('Page two model')).toBeVisible();
+    expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenCalledWith('main', 2, 20, undefined);
+    expect(screen.queryByText('Contacts')).not.toBeInTheDocument();
+    const search = screen.getByRole('searchbox', { name: '搜索表名或 Code' });
+    fireEvent.change(search, { target: { value: ' Page two ' } });
+    fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenLastCalledWith(
+      'main', 1, 20, {
+        $or: [
+          { title: { $includes: 'Page two' } },
+          { code: { $includes: 'Page two' } }
+        ]
+      }
+    ));
+    expect(await screen.findByText('Page two model')).toBeVisible();
+    expect(dataModelsApi.fetchSettingsDataModels).not.toHaveBeenCalled();
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
   test('hides selected data source implementation metadata in model management', async () => {
     render(createAppView('/settings/data-models?source=main'));
 
     await findDataModelsNavigation();
     await waitFor(() =>
-      expect(dataModelsApi.fetchSettingsDataModels).toHaveBeenCalledWith('main')
+      expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenCalledWith('main', 1, 20, undefined)
     );
 
     expect(
@@ -98,7 +136,7 @@ describe('Settings data models page', () => {
 
       const editorDialog = await openDataModelEditorByTitle('Runtime Logs');
       expect(
-        within(editorDialog).getByRole('button', { name: '新增字段' })
+        screen.getByRole('button', { name: '新增字段' })
       ).toBeDisabled();
       expect(within(editorDialog).getByText('Level')).toBeInTheDocument();
       const levelRow = within(editorDialog)
@@ -113,7 +151,7 @@ describe('Settings data models page', () => {
       );
       expect(await screen.findByText('编辑字段')).toBeInTheDocument();
       expect(screen.getByLabelText('字段标题')).toBeEnabled();
-      expect(screen.getByLabelText('说明')).toBeEnabled();
+      expect(within(screen.getByLabelText('字段 Code').closest('form')!).getByLabelText('说明')).toBeEnabled();
       expect(screen.getByLabelText('字段 Code')).toBeDisabled();
       expect(screen.getByLabelText('字段类型')).toBeDisabled();
       expect(screen.getByRole('button', { name: '删除字段' })).toBeDisabled();
@@ -130,77 +168,26 @@ describe('Settings data models page', () => {
       expect(
         await screen.findByRole('tab', { name: '字段' })
       ).toBeInTheDocument();
-      expect(
-        within(editorDialog).getByTestId('data-model-detail-summary')
-      ).toBeInTheDocument();
+      const technicalDetails = within(editorDialog).getByRole('button', { name: '更多' });
+      expect(technicalDetails).toHaveAttribute('aria-expanded', 'false');
+      expect(within(editorDialog).queryByTestId('data-model-detail-summary')).not.toBeInTheDocument();
+      fireEvent.click(technicalDetails);
+      expect(technicalDetails).toHaveAttribute('aria-expanded', 'true');
       const detailSummary = within(editorDialog).getByTestId(
         'data-model-detail-summary'
       );
-      expect(within(detailSummary).getByText('标题：')).toBeInTheDocument();
-      expect(within(detailSummary).getByText('Code：')).toBeInTheDocument();
-      expect(within(detailSummary).getByText('Contacts')).toBeInTheDocument();
-      expect(within(detailSummary).getAllByText('contacts')).not.toHaveLength(
-        0
-      );
-      const summaryRows = within(detailSummary).getAllByTestId(
-        'data-model-summary-row'
-      );
-      expect(summaryRows).toHaveLength(5);
-      expect(within(summaryRows[0]).getByText('标题：')).toBeInTheDocument();
-      expect(within(summaryRows[0]).getByText('来源：')).toBeInTheDocument();
-      expect(within(summaryRows[1]).getByText('Code：')).toBeInTheDocument();
-      expect(
-        within(summaryRows[1]).getByText('开放 API：')
-      ).toBeInTheDocument();
-      expect(within(summaryRows[1]).getByText('开放')).toBeInTheDocument();
-      expect(
-        within(summaryRows[2]).getByText('分类表类型：')
-      ).toBeInTheDocument();
-      expect(within(summaryRows[3]).getByText('数据源：')).toBeInTheDocument();
-      expect(within(summaryRows[4]).getByText('说明：')).toBeInTheDocument();
-      expect(
-        within(summaryRows[4]).getByText('CRM contact records')
-      ).toBeInTheDocument();
-      expect(
-        within(summaryRows[4]).getByTestId('data-model-summary-item')
-      ).toHaveClass('data-model-panel__meta-card--full-row');
-      expect(
-        within(detailSummary).queryByText('状态：')
-      ).not.toBeInTheDocument();
-      expect(
-        within(summaryRows[4]).queryByText('published')
-      ).not.toBeInTheDocument();
+      expect(within(detailSummary).getByText('Code')).toBeInTheDocument();
+      expect(within(detailSummary).getAllByText('contacts').length).toBeGreaterThan(0);
+      expect(within(detailSummary).getByText('来源')).toBeInTheDocument();
+      expect(within(detailSummary).getByText('分类表类型')).toBeInTheDocument();
+      expect(within(detailSummary).getByText('数据源')).toBeInTheDocument();
       expect(within(detailSummary).getByText('available')).toBeInTheDocument();
-      expect(
-        within(detailSummary).getByText('远端资源标识：')
-      ).toBeInTheDocument();
-      const detailActions = within(editorDialog).getByTestId(
-        'data-model-detail-actions'
-      );
-      const tabs = within(editorDialog).getByRole('tab', { name: '字段' });
-      expect(detailActions).toBeInTheDocument();
-      expect(
-        detailActions.compareDocumentPosition(tabs) &
-          Node.DOCUMENT_POSITION_FOLLOWING
-      ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      expect(
-        within(detailActions).getByRole('button', {
-          name: /编\s*辑/
-        })
-      ).toBeInTheDocument();
-      expect(
-        within(detailActions).queryByRole('combobox', {
-          name: /状态/
-        })
-      ).not.toBeInTheDocument();
-      expect(
-        within(detailActions).queryByText('状态：')
-      ).not.toBeInTheDocument();
-      expect(
-        within(editorDialog).queryByRole('combobox', {
-          name: /状态/
-        })
-      ).not.toBeInTheDocument();
+      expect(within(detailSummary).getByText('远端资源标识')).toBeInTheDocument();
+      fireEvent.click(technicalDetails);
+      expect(technicalDetails).toHaveAttribute('aria-expanded', 'false');
+      expect(within(editorDialog).getByRole('textbox', { name: /标题/ })).toHaveValue('Contacts');
+      expect(within(editorDialog).getByRole('textbox', { name: '说明' })).toHaveValue('CRM contact records');
+      expect(within(editorDialog).getByRole('switch', { name: '开放 API' })).toBeChecked();
       expect(screen.getByRole('tab', { name: '关系' })).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: '权限' })).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: 'API' })).toBeInTheDocument();
@@ -210,6 +197,7 @@ describe('Settings data models page', () => {
       expect(screen.getByRole('tab', { name: '风险提示' })).toBeInTheDocument();
 
       fireEvent.click(screen.getByRole('tab', { name: 'API' }));
+      expect(screen.queryByRole('button', { name: '新增字段' })).not.toBeInTheDocument();
       expect(
         within(editorDialog).queryByTestId('data-model-api-exposure-status')
       ).not.toBeInTheDocument();
@@ -349,8 +337,7 @@ describe('Settings data models page', () => {
       expect(drawerWrapper).toBeInstanceOf(HTMLElement);
       expect(drawerWrapper).toHaveStyle({ width: '980px' });
       expect(drawerWrapper).toHaveStyle({
-        minWidth: 'min(720px, calc(100vw - 48px))',
-        maxWidth: 'calc(100vw - 48px)'
+        minWidth: 'min(720px, 100vw)'
       });
       expect(nativeResizeHandle).toBeInstanceOf(HTMLElement);
       expect(keyboardResizeHandle).toHaveAttribute('aria-valuemin', '720');
@@ -488,55 +475,41 @@ describe('Settings data models page', () => {
     ).not.toBeInTheDocument();
   }, 20_000);
 
-  test('exposes Data Model editing from the detail drawer', async () => {
+  test('cancels metadata changes and retries a failed save in the same drawer', async () => {
+    dataModelsApi.updateSettingsDataModel.mockRejectedValueOnce(new Error('Update failed'));
     renderApp('/settings/data-models?source=source-1');
 
-    await screen.findAllByText(
-      'Contacts',
-      {},
-      { timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT }
-    );
-    const contactsRow = screen
-      .getAllByRole('row')
-      .find(
-        (row) =>
-          within(row).queryByText('Contacts') &&
-          within(row).queryByRole('button', { name: '编辑' })
-      );
-    expect(contactsRow).toBeInstanceOf(HTMLElement);
-
-    fireEvent.click(
-      within(contactsRow as HTMLElement).getByRole('button', { name: '编辑' })
-    );
-    expect(await screen.findByText('编辑 Contacts')).toBeInTheDocument();
-    const editorDialog = await screen.findByRole('region', {
-      name: 'Data Model 详情'
+    await openContactsDataModelEditor();
+    let drawer = screen.getByRole('dialog', { name: '编辑 Contacts' });
+    fireEvent.change(within(drawer).getByRole('textbox', { name: /标题/ }), {
+      target: { value: 'Discard this' }
     });
-    const detailActions = within(editorDialog).getByTestId(
-      'data-model-detail-actions'
+    fireEvent.click(within(drawer).getByRole('button', { name: '取消' }));
+    expect(dataModelsApi.updateSettingsDataModel).not.toHaveBeenCalled();
+
+    await openContactsDataModelEditor();
+    drawer = screen.getByRole('dialog', { name: '编辑 Contacts' });
+    const title = within(drawer).getByRole('textbox', { name: /标题/ });
+    expect(title).toHaveValue('Contacts');
+    fireEvent.change(title, { target: { value: 'Customers' } });
+    fireEvent.change(within(drawer).getByRole('textbox', { name: '说明' }), {
+      target: { value: 'Customer records' }
+    });
+    fireEvent.click(within(drawer).getByRole('switch', { name: '开放 API' }));
+    fireEvent.click(within(drawer).getByRole('button', { name: '保存' }));
+    expect(await within(drawer).findByText('Update failed')).toBeVisible();
+    expect(title).toHaveValue('Customers');
+
+    fireEvent.click(within(drawer).getByRole('button', { name: '保存' }));
+    await waitFor(() => expect(drawer).not.toBeInTheDocument());
+    expect(dataModelsApi.updateSettingsDataModel).toHaveBeenCalledTimes(2);
+    expect(dataModelsApi.updateSettingsDataModel).toHaveBeenLastCalledWith(
+      'model-1',
+      { title: 'Customers', description: 'Customer records', status: 'draft' },
+      'csrf-123'
     );
-    expect(
-      within(editorDialog).getByRole('tab', { name: '字段' })
-    ).toBeInTheDocument();
-    expect(within(editorDialog).getByText('分类表类型：')).toBeInTheDocument();
-    expect(within(editorDialog).getByText('General data model')).toBeVisible();
-    expect(
-      within(editorDialog).queryByText('模板提供方：')
-    ).not.toBeInTheDocument();
-    expect(
-      within(editorDialog).queryByText('模板代码：')
-    ).not.toBeInTheDocument();
-    expect(
-      within(editorDialog).queryByText('模板版本：')
-    ).not.toBeInTheDocument();
-    expect(within(editorDialog).getAllByText('contacts')).not.toHaveLength(0);
-    fireEvent.click(
-      within(detailActions).getByRole('button', { name: /编\s*辑/ })
-    );
-    expect(await screen.findByDisplayValue('Contacts')).toBeInTheDocument();
-    expect(screen.getByLabelText('Code')).toBeDisabled();
-    expect(screen.queryByLabelText('Data Model 模板')).not.toBeInTheDocument();
-  }, 20_000);
+    expect(dataModelsApi.updateSettingsDataModelField).not.toHaveBeenCalled();
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
 
   test('submits Data Model edits from the form drawer', async () => {
     const onUpdate = vi.fn();

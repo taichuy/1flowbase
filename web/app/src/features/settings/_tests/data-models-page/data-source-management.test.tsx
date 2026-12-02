@@ -525,26 +525,12 @@ describe('Settings data models page', () => {
       expect(
         within(editorDialog).getByText('默认成员角色')
       ).toBeInTheDocument();
-      const summaryRows = within(editorDialog).getAllByTestId(
-        'data-model-summary-row'
-      );
-      expect(
-        within(summaryRows[2]).getByText('分类表类型：')
-      ).toBeInTheDocument();
-      expect(within(summaryRows[3]).getByText('物理表：')).toBeInTheDocument();
-      expect(within(summaryRows[4]).getByText('说明：')).toBeInTheDocument();
-      expect(
-        within(summaryRows[4]).getByTestId('data-model-summary-item')
-      ).toHaveClass('data-model-panel__meta-card--full-row');
+      fireEvent.click(within(editorDialog).getByRole('button', { name: '更多' }));
+      const summary = within(editorDialog).getByTestId('data-model-detail-summary');
+      expect(within(summary).getByText('分类表类型')).toBeInTheDocument();
+      expect(within(summary).getByText('物理表')).toBeInTheDocument();
 
-      const detailActions = within(editorDialog).getByTestId(
-        'data-model-detail-actions'
-      );
-      fireEvent.click(
-        within(detailActions).getByRole('button', { name: /编\s*辑/ })
-      );
-      expect(await screen.findByText('编辑 Data Model')).toBeInTheDocument();
-      const apiSwitch = screen.getByRole('switch', { name: '开放 API' });
+      const apiSwitch = within(editorDialog).getByRole('switch', { name: '开放 API' });
       expect(apiSwitch).toBeEnabled();
       expect(apiSwitch).toBeChecked();
       expect(screen.getByLabelText('标题')).toBeEnabled();

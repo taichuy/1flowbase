@@ -181,6 +181,7 @@ const dataModelsApi = vi.hoisted(() => ({
   fetchSettingsDataSourceInstances: vi.fn(),
   fetchSettingsAllDataModels: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   fetchSettingsDataModelScopeGrants: vi.fn(),
   fetchSettingsDataModelAdvisorFindings: vi.fn(),
   fetchSettingsDataModelRecordPreview: vi.fn(),
@@ -532,6 +533,7 @@ describe('section shell routing', () => {
     dataModelsApi.fetchSettingsDataSourceInstances.mockResolvedValue([]);
     dataModelsApi.fetchSettingsAllDataModels.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModels.mockResolvedValue([]);
+    dataModelsApi.fetchSettingsDataModelsPage.mockResolvedValue({ items: [], total_count: 0 });
     dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModelAdvisorFindings.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModelRecordPreview.mockResolvedValue({

@@ -1,6 +1,7 @@
 import {
   fetchConsoleCompatibleDataModelTemplates,
   fetchConsoleDataModels,
+  fetchConsoleDataModelsPage,
   fetchConsoleDataSourceCatalog,
   fetchConsoleDataSources,
   previewConsoleDataSourceResource,
@@ -197,6 +198,20 @@ export function fetchSettingsDataModels(
       ? { data_source_id: dataSourceId }
       : { data_source_id: dataSourceId, filter }
   );
+}
+
+export function fetchSettingsDataModelsPage(
+  sourceId: string,
+  page: number,
+  pageSize: number,
+  filter?: Record<string, unknown>
+) {
+  return fetchConsoleDataModelsPage({
+    data_source_id: sourceId,
+    page,
+    page_size: pageSize,
+    ...(filter ? { filter } : {})
+  });
 }
 
 export function fetchSettingsAllDataModels() {

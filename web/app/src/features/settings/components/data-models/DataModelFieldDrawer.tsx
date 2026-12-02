@@ -1,5 +1,6 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
@@ -19,10 +20,10 @@ import {
 
 import type {
   CreateSettingsDataModelFieldInput,
-  SettingsDataModel,
   SettingsDataModelField,
   UpdateSettingsDataModelFieldInput
 } from '../../api/data-models';
+import { fetchSettingsDataModels, settingsDataModelsQueryKey } from '../../api/data-models';
 import { DataModelHelpTooltip } from './DataModelHelpTooltip';
 import { i18nText } from '../../../../shared/i18n/text';
 
@@ -280,7 +281,7 @@ export function DataModelFieldDrawer({
   mode,
   field,
   isExternalModel,
-  modelOptions,
+  dataSourceId,
   saving,
   onClose,
   onCreate,
@@ -291,7 +292,7 @@ export function DataModelFieldDrawer({
   mode: 'create' | 'edit';
   field: SettingsDataModelField | null;
   isExternalModel: boolean;
-  modelOptions: SettingsDataModel[];
+  dataSourceId: string;
   saving: boolean;
   canManage?: boolean;
   onClose: () => void;
@@ -497,7 +498,12 @@ export function DataModelFieldDrawer({
     setDeleteConfirmOpen(true);
   };
 
-  const relationTargetOptions = modelOptions.map((model) => ({
+  const relationModels = useQuery({
+    queryKey: settingsDataModelsQueryKey(dataSourceId),
+    queryFn: () => fetchSettingsDataModels(dataSourceId),
+    enabled: open && isRelationFieldKind(selectedFieldKind)
+  });
+  const relationTargetOptions = (relationModels.data ?? []).map((model) => ({
     label: `${model.title} (${model.code})`,
     value: model.id
   }));
@@ -923,6 +929,7 @@ export function DataModelFieldDrawer({
                 <Select
                   allowClear
                   disabled={mode === 'edit' || !canUpdatePhysical}
+                  loading={relationModels.isFetching}
                   options={relationTargetOptions}
                 />
               </Form.Item>

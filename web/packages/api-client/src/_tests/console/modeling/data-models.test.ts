@@ -22,6 +22,7 @@ import {
   fetchConsoleDataModelScopeGrants,
   fetchConsoleAgentFlowDataModelOptions,
   fetchConsoleDataModels,
+  fetchConsoleDataModelsPage,
   fetchConsoleRuntimeModelRecord,
   fetchConsoleRuntimeModelRecords,
   mapConsoleDataSourceResourceToModel,
@@ -169,6 +170,25 @@ describe('console-data-models client', () => {
         }),
       expected: {
         path: '/api/console/settings/data-models/model-definitions?data_source_id=main&filter=%7B%22code%22%3A%7B%22%24includes%22%3A%22customer+profile%22%7D%7D'
+      }
+    },
+    {
+      name: 'paged model collection',
+      request: () => fetchConsoleDataModelsPage({ data_source_id: 'main', page: 2, page_size: 20 }),
+      expected: {
+        path: '/api/console/settings/data-models/model-definitions?data_source_id=main&page=2&page_size=20'
+      }
+    },
+    {
+      name: 'filtered paged model collection',
+      request: () => fetchConsoleDataModelsPage({
+        data_source_id: 'main',
+        page: 1,
+        page_size: 20,
+        filter: { code: { $includes: 'users' } }
+      }),
+      expected: {
+        path: '/api/console/settings/data-models/model-definitions?data_source_id=main&page=1&page_size=20&filter=%7B%22code%22%3A%7B%22%24includes%22%3A%22users%22%7D%7D'
       }
     },
     {
