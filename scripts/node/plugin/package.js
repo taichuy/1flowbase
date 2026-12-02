@@ -246,10 +246,12 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
   const runtimeCoreBinaryFile = options.runtimeCoreBinaryFile
     ? path.resolve(options.runtimeCoreBinaryFile)
     : null;
-  if (!runtimeBinaryFile) {
+  const mode = readManifestField(resolvedPluginPath, 'execution_mode', '');
+  const declarative = /^(?:declarative_only|"declarative_only"|'declarative_only')(?:\s+#.*)?$/.test(mode);
+  if (!declarative && !runtimeBinaryFile) {
     throw new Error('package 需要 --runtime-binary 指向已编译 provider 可执行文件');
   }
-  if (!options.targetTriple) {
+  if (!declarative && !options.targetTriple) {
     throw new Error('package 需要 --target 指定 rust target triple');
   }
   const hasSigningKeyPemFile = Boolean(options.signingKeyPemFile);
@@ -262,8 +264,12 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
   if (hasSigningKeyPemFile !== hasSigningKeyId) {
     throw new Error('package 使用签名时需要同时提供 signing key PEM 与 signing key id');
   }
-  const target = parseRustTargetTriple(options.targetTriple);
-  const stagedRoot = createPackageArtifactRoot(resolvedPluginPath);
+  if (declarative && (runtimeBinaryFile || hasRuntimeCoreReceipt)) {
+    throw new Error('declarative_only 包不接受 runtime binary');
+  }
+  const target = declarative
+    ? { assetSuffix: 'noarch', os: null, arch: null, libc: null, rustTargetTriple: null }
+    : parseRustTargetTriple(options.targetTriple);
   const pluginCode = assertSupportedPackageIdentity(readPluginCode(resolvedPluginPath));
   const version = readManifestField(resolvedPluginPath, 'version', '0.1.0');
   const manifestPluginId = readManifestField(
@@ -277,35 +283,25 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
     'contract_version',
     '1flowbase.provider/v2'
   );
-  const runtimeEntry = assertSupportedRuntimeEntry(
-    readRuntimeEntry(path.join(resolvedPluginPath, 'manifest.yaml'))
-  );
-  const stagedRuntimeEntry = runtimeEntryForTarget(runtimeEntry, target);
-
-  if (!fs.existsSync(runtimeBinaryFile)) {
-    throw new Error(`runtime binary 不存在：${runtimeBinaryFile}`);
-  }
-
   fs.mkdirSync(resolvedOutputDir, { recursive: true });
-
-  if (stagedRuntimeEntry !== runtimeEntry) {
-    writeStagedRuntimeEntry(
-      path.join(stagedRoot, 'manifest.yaml'),
-      stagedRuntimeEntry
-    );
-  }
-
-  const stagedBinaryPath = path.join(stagedRoot, ...stagedRuntimeEntry.split('/'));
-  fs.mkdirSync(path.dirname(stagedBinaryPath), { recursive: true });
-  fs.copyFileSync(runtimeBinaryFile, stagedBinaryPath);
-  fs.chmodSync(stagedBinaryPath, 0o755);
-
+  const stagedRoot = createPackageArtifactRoot(resolvedPluginPath);
   const pendingFile = path.join(
     resolvedOutputDir,
     `${vendor}@${pluginCode}@${version}@${target.assetSuffix}@pending.1flowbasepkg`
   );
 
   try {
+    if (!declarative) {
+      const manifestPath = path.join(stagedRoot, 'manifest.yaml');
+      const runtimeEntry = assertSupportedRuntimeEntry(readRuntimeEntry(manifestPath));
+      const stagedRuntimeEntry = runtimeEntryForTarget(runtimeEntry, target);
+      if (!fs.existsSync(runtimeBinaryFile)) throw new Error(`runtime binary 不存在：${runtimeBinaryFile}`);
+      if (stagedRuntimeEntry !== runtimeEntry) writeStagedRuntimeEntry(manifestPath, stagedRuntimeEntry);
+      const stagedBinaryPath = path.join(stagedRoot, ...stagedRuntimeEntry.split('/'));
+      fs.mkdirSync(path.dirname(stagedBinaryPath), { recursive: true });
+      fs.copyFileSync(runtimeBinaryFile, stagedBinaryPath);
+      fs.chmodSync(stagedBinaryPath, 0o755);
+    }
     let signatureMetadata = null;
     let runtimeCore = null;
     if (hasRuntimeCoreReceipt) {
@@ -364,10 +360,11 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
     const checksum = hashFile(pendingFile);
     const finalFile = path.join(
       resolvedOutputDir,
-      `${vendor}@${pluginCode}@${version}@${target.assetSuffix}.1flowbasepkg`
+      `${vendor}@${pluginCode}@${version}@${target.assetSuffix}.${declarative ? 'tar.gz' : '1flowbasepkg'}`
     );
     removeDirIfExists(finalFile);
     fs.renameSync(pendingFile, finalFile);
+    if (declarative) fs.writeFileSync(`${finalFile}.sha256`, `${checksum}  ${path.basename(finalFile)}\n`);
 
     return {
       pluginPath: resolvedPluginPath,

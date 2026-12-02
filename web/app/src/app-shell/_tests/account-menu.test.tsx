@@ -7,6 +7,7 @@ import type { ConsoleMe, ConsoleSessionActor } from '@1flowbase/api-client';
 
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
 import { AccountMenu } from '../AccountMenu';
+import { SurfaceMenuContext } from '../shell-surfaces/menu-context';
 import {
   createAccountMenuClickHandler,
   selectAccountLabel
@@ -388,4 +389,22 @@ describe('AccountMenuBase', () => {
     });
     expect(queryClient.getQueryData(['stale-workspace-data'])).toBeUndefined();
   });
+});
+
+
+test('localized surface item follows current role and triggers the exact contribution', async () => {
+  const trigger = vi.fn();
+  const surface = { surface_id: 'example:overlay', plugin_code: 'example', contribution_code: 'overlay',
+    title: 'Overlay', plugin_version: '1', slot: 'global_overlay' as const, source_sha256: 'fixture',
+    menu_entry: { slot: 'account_menu' as const, label: 'Contribution', label_zh: '测试入口', icon: 'book' as const } };
+  useAuthStore.getState().setAuthenticated({ csrfToken: 'csrf', actor, me: buildMe() });
+  render(<QueryClientProvider client={new QueryClient()}><App>
+    <SurfaceMenuContext.Provider value={{ surfaces: [surface], trigger }}><AccountMenu /></SurfaceMenuContext.Provider>
+  </App></QueryClientProvider>);
+  fireEvent.mouseEnter(screen.getByLabelText('Root User'));
+  const action = await screen.findByText('测试入口');
+  expect(screen.getByText('当前角色').compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(action.compareDocumentPosition(screen.getByText('退出登录')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(action);
+  expect(trigger).toHaveBeenCalledWith('example:overlay');
 });

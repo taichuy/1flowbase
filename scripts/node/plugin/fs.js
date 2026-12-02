@@ -121,9 +121,9 @@ function createPackageArtifactRoot(pluginPath) {
       'provider',
       'readme',
       'ui',
-      'LICENSE',
-      'README.md',
-      'README.en.md',
+      ...fs.readdirSync(pluginPath, { withFileTypes: true })
+        .filter(entry => entry.isFile() && /^(?:README.*\.md|LICENSE.*)$/.test(entry.name))
+        .map(entry => entry.name),
     ],
   });
 }

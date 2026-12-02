@@ -39,6 +39,7 @@ pub fn migrated_assembly_contains_every_console_router_owner_assembly() {
         .merge(crate::routes::me_authentication_methods::route_assembly())
         .merge(crate::routes::assistant::route_assembly())
         .merge(crate::routes::navigation::route_assembly())
+        .merge(crate::routes::shell_surfaces::route_assembly())
         .merge(crate::routes::application_management::route_assembly())
         .merge(crate::routes::applications::route_assembly())
         .merge(crate::routes::application_api::route_assembly())

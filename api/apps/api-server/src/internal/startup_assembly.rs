@@ -396,9 +396,9 @@ pub(super) async fn app_and_runtime_host_from_config(
         .interface_registry()
         .ok_or_else(|| anyhow::anyhow!("interface registry is absent at production boot"))?
         .snapshot();
-    let managed_services = crate::managed_services::load(&store, &config.api_node_id).await?;
+    let contributions = crate::managed_services::load(&store, &config.api_node_id).await?;
     let mut docs_document = serde_json::to_value(openapi::ApiDoc::openapi())?;
-    crate::managed_services::append_openapi(&mut docs_document, &managed_services);
+    crate::managed_services::append_openapi(&mut docs_document, &contributions.services);
     let api_docs = Arc::new(
         openapi_docs::build_api_docs_registry_with_cookie_name(docs_document, &config.cookie_name)?
             .with_default_cache()?,
@@ -407,7 +407,7 @@ pub(super) async fn app_and_runtime_host_from_config(
         console_host_extensions,
         Some(interface_snapshot.as_ref()),
         config.plugin_upload_max_bytes,
-        managed_services,
+        contributions.services,
     )?;
     control_plane::role::sync_console_permission_catalog(
         &store,
@@ -419,6 +419,7 @@ pub(super) async fn app_and_runtime_host_from_config(
             .console_surface_registry
             .as_ref()
             .clone()
+            .with_shell_surfaces(contributions.shell_surfaces)?
             .with_native_targets(prepared_host_extensions.native_targets()),
     );
     prepared_host_extensions

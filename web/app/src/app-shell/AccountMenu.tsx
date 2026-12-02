@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { useSurfaceMenu } from './shell-surfaces/menu-context';
+import { surfaceMenuItems } from './shell-surfaces/shell-menu';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { App, Menu } from 'antd';
@@ -25,6 +28,8 @@ interface AccountMenuBaseProps {
 }
 
 function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
+  const { i18n } = useTranslation('appShell');
+  const { surfaces, trigger } = useSurfaceMenu();
   const queryClient = useQueryClient();
   const { message } = App.useApp();
   const [switchingRoleCode, setSwitchingRoleCode] = useState<string | null>(
@@ -60,6 +65,10 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
   });
 
   const handleMenuClick: NonNullable<MenuProps['onClick']> = (event) => {
+    if (event.key.startsWith('surface:')) {
+      trigger(event.key.slice('surface:'.length));
+      return;
+    }
     if (event.key.startsWith('workspace:')) {
       const workspaceId = event.key.slice('workspace:'.length);
       if (!csrfToken || workspaceId === actor?.current_workspace_id) return;
@@ -122,6 +131,7 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
 
   return (
     <Menu
+      data-guide-target="topbar-account-menu"
       className="app-shell-account-menu"
       mode="horizontal"
       selectable={false}
@@ -132,7 +142,8 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
         switchingRoleCode,
         workspacesQuery.data ?? [],
         actor?.current_workspace_id,
-        switchingWorkspaceId
+        switchingWorkspaceId,
+        surfaceMenuItems(surfaces, i18n.resolvedLanguage ?? i18n.language)
       )}
       onClick={handleMenuClick}
       disabledOverflow

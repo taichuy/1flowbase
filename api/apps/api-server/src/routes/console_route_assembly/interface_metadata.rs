@@ -619,16 +619,17 @@ pub(super) fn compile_console_interface_metadata(
                 metadata.method.eq_ignore_ascii_case(&binding.route.method)
                     && metadata.path == binding.route.path
             });
-        let methods_metadata = super::super::me_authentication_methods::interface::metadata(
+        let owner_metadata = super::super::me_authentication_methods::interface::metadata(
             &binding.route.method,
             &binding.route.path,
-        );
+        )
+        .or_else(|| super::super::shell_surfaces::metadata(&interface_id));
         let role_metadata = super::super::roles::application_scope::metadata(&interface_id)
             .or_else(|| crate::managed_services::record_permissions::metadata(&interface_id));
         interfaces.push(ConsoleInterfaceRegistration {
             interface_id,
             route: binding.route.clone(),
-            description: methods_metadata
+            description: owner_metadata
                 .map(|(_, description)| description.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.description.to_owned()))
                 .or_else(|| {
@@ -637,7 +638,7 @@ pub(super) fn compile_console_interface_metadata(
                         .map(|(_, description)| description.clone())
                 })
                 .unwrap_or(description),
-            summary: methods_metadata
+            summary: owner_metadata
                 .map(|(summary, _)| summary.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.summary.to_owned()))
                 .or_else(|| role_metadata.as_ref().map(|(summary, _)| summary.clone()))

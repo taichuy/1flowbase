@@ -43,6 +43,7 @@ export function McpManagementPanel(_props: { canManage?: boolean } = {}) {
   return (
     <Tabs
       activeKey={activeTab}
+      data-guide-target="mcp-management-panel"
       className="mcp-management"
       tabBarExtraContent={<McpBundleActions />}
       items={[

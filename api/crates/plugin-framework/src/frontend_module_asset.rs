@@ -11,17 +11,11 @@ pub fn validate_frontend_module_assets(
     package_root: &Path,
     manifest: &PluginManifestV1,
 ) -> FrameworkResult<()> {
-    for module in manifest
-        .block_contributions
-        .iter()
-        .flat_map(|entry| &entry.code_modules)
-        .chain(
-            manifest
-                .settings_pages
-                .iter()
-                .flat_map(|entry| &entry.code_modules),
-        )
-    {
+    for surface in &manifest.shell_surfaces {
+        crate::read_plugin_shell_surface_source(package_root, surface)?;
+        crate::resolve_frontend_code_modules(package_root, &mut surface.code_modules.clone())?;
+    }
+    for module in manifest.frontend_code_modules() {
         for asset in &module.assets {
             load_frontend_module_asset(package_root, asset)?;
         }

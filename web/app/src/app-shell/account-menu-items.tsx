@@ -17,7 +17,8 @@ export function createAccountMenuItems(
   switchingRoleCode?: string | null,
   workspaces: ConsoleWorkspaceSummary[] = [],
   currentWorkspaceId?: string,
-  switchingWorkspaceId?: string | null
+  switchingWorkspaceId?: string | null,
+  surfaceItems: NonNullable<MenuProps['items']> = []
 ): MenuProps['items'] {
   const workspaceItem =
     workspaces.length > 1
@@ -74,6 +75,7 @@ export function createAccountMenuItems(
               role.code === activeRoleCode || role.code === switchingRoleCode
           }))
         },
+        ...surfaceItems,
         {
           key: 'sign-out',
           label: i18nText('appShell', 'auto.logout'),

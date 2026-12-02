@@ -30,6 +30,7 @@ vi.mock('@1flowbase/api-client', async (importOriginal) => {
   return {
     ...actual,
     getConsoleNavigation,
+    fetchConsoleShellSurfaces: vi.fn().mockResolvedValue({ items: [] }),
     getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 }),
     subscribeNotificationChanges: vi.fn(() => () => {})
   };

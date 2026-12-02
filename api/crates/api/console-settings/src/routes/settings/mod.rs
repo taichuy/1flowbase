@@ -28,6 +28,7 @@ pub mod release_status;
 pub mod role_access_interface;
 #[path = "identity_access/roles.rs"]
 pub mod roles;
+pub mod shell_surfaces;
 #[path = "runtime_status/system.rs"]
 pub mod system;
 pub mod system_backups;

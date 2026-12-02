@@ -66,6 +66,7 @@ pub(crate) fn to_session_response(
         actor: serde_json::json!({
             "id": actor.user_id,
             "account": user.account,
+            "is_root": actor.is_root,
             "effective_display_role": actor.effective_display_role,
             "current_workspace_id": actor.current_workspace_id,
         }),

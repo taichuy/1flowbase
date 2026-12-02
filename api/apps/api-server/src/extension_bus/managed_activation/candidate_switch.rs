@@ -106,17 +106,17 @@ impl ManagedExtensionComposition {
             self.prepare_package(target_installation, target_authority)
                 .await?,
         );
-        let services = if self.publisher().is_some() {
-            self.candidate_services(
+        let contributions = if self.publisher().is_some() {
+            self.candidate_console_contributions(
                 (workspace_id == domain::SYSTEM_SCOPE_ID).then_some(packages.as_slice()),
             )
             .await?
         } else {
-            Vec::new()
+            Default::default()
         };
         let interface_module = self
             .publisher()
-            .map(|publisher| publisher.interface_module(&services))
+            .map(|publisher| publisher.interface_module(&contributions.services))
             .transpose()?;
         let mut handles = Vec::new();
         let switched = async {
@@ -139,7 +139,7 @@ impl ManagedExtensionComposition {
             let mut generation_snapshots = self.current_snapshots().await;
             generation_snapshots.insert(workspace_id, candidate.clone());
             let prepared_host = self
-                .prepare_host_generation(services, generation_snapshots)
+                .prepare_host_generation(contributions, generation_snapshots)
                 .await?;
             let event_catalog = prepared_host
                 .as_ref()

@@ -16,6 +16,9 @@ pub mod data_model_template_contract;
 pub mod data_source_contract;
 pub mod error;
 pub mod extension_bus;
+pub const SHELL_SURFACE_POINT: &str = "1flowbase.ui.shell-surface";
+pub const SHELL_SURFACE_MOUNT_PERMISSION: &str = "shell_surface.ui.mount";
+pub const SHELL_SURFACE_CONTRACT_V1: &str = "1flowbase.ui.shell-surface/v1";
 #[path = "managed_contributions/lifecycle_contract.rs"]
 pub mod lifecycle_contract;
 #[path = "managed_contributions/managed_event_contract.rs"]

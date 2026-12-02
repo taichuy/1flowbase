@@ -529,6 +529,19 @@ pub(crate) fn production_interface_contributions(
             crate::routes::membership_interface::compile_registry(console_membership)?,
         ),
         InterfaceRegistryContribution::new(
+            "api-server.console-shell-surfaces",
+            &[
+                "console.shell_surfaces.list",
+                "console.shell_surfaces.document",
+                "console.shell_surfaces.module_asset",
+            ],
+            &["api-server.console-shell-surfaces"],
+            crate::routes::shell_surfaces::compile_registry(
+                state.store.clone(),
+                Arc::clone(&state.console_surface_registry),
+            )?,
+        ),
+        InterfaceRegistryContribution::new(
             "api-server.console-navigation",
             &["console.navigation.view"],
             &["api-server.console-navigation"],

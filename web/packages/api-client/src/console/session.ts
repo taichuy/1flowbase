@@ -1,6 +1,7 @@
 import { apiFetch, apiFetchVoid } from '../transport/json';
 
 export interface ConsoleSessionActor {
+  is_root?: boolean;
   id: string;
   account: string;
   effective_display_role: string;

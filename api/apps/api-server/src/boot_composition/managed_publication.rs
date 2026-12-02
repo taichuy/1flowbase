@@ -22,7 +22,7 @@ use crate::{
     host_extensions::console::{
         linked_host_console_route_sources, resolve_linked_host_extension_console_contribution,
     },
-    managed_services::ManagedServiceRegistration,
+    managed_services::{ManagedConsoleContributions, ManagedServiceRegistration},
 };
 
 pub(crate) struct PreparedGeneration {
@@ -69,6 +69,12 @@ impl ManagedGenerationPublisher {
         let mut template = state.as_ref().clone();
         // Every candidate rebuilds docs before wiring its handlers. Do not pin the initial
         // canonical document or its cache after the last old-generation request finishes.
+        // Keep only restart-scoped native targets; shell sources and managed services belong
+        // to the selected generation and must not be retained by the rebuild template.
+        template.console_surface_registry = Arc::new(
+            crate::console_surface_registry::ConsoleSurfaceRegistry::default()
+                .with_native_targets(state.console_surface_registry.native_targets().to_vec()),
+        );
         template.api_docs = Arc::new(crate::openapi_docs::ApiDocsRegistry::empty());
         template.extension_boot_snapshot = Some(Arc::new(boot.fork_generation(BTreeMap::new())?));
         let managed_interfaces = state
@@ -165,9 +171,25 @@ impl ManagedGenerationPublisher {
         }))
     }
 
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) async fn prepare(
         &self,
         registrations: Vec<ManagedServiceRegistration>,
+        snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
+    ) -> anyhow::Result<PreparedGeneration> {
+        self.prepare_contributions(
+            ManagedConsoleContributions {
+                services: registrations,
+                ..Default::default()
+            },
+            snapshots,
+        )
+        .await
+    }
+
+    pub(crate) async fn prepare_contributions(
+        &self,
+        registrations: ManagedConsoleContributions,
         snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
     ) -> anyhow::Result<PreparedGeneration> {
         // Axum rejects overlapping route declarations with a panic. Treat that as candidate
@@ -180,7 +202,7 @@ impl ManagedGenerationPublisher {
 
     async fn prepare_inner(
         &self,
-        registrations: Vec<ManagedServiceRegistration>,
+        registrations: ManagedConsoleContributions,
         snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
     ) -> anyhow::Result<PreparedGeneration> {
         let boot = Arc::new(
@@ -209,7 +231,7 @@ impl ManagedGenerationPublisher {
             host_extensions,
             Some(registry.as_ref()),
             self.config.plugin_upload_max_bytes,
-            registrations,
+            registrations.services,
         )?;
         let mut state = self.template.clone();
         state.settings_feature_registry = plan.settings_feature_registry;
@@ -218,6 +240,7 @@ impl ManagedGenerationPublisher {
             plan.console_surface_registry
                 .as_ref()
                 .clone()
+                .with_shell_surfaces(registrations.shell_surfaces)?
                 .with_native_targets(
                     self.template
                         .console_surface_registry

@@ -146,6 +146,7 @@ export function DataSourcePanel({
             {i18nText('settings', 'auto.refresh')}
           </Button>
           <Button
+            data-guide-target="data-source-create-button"
             type="primary"
             icon={<PlusOutlined aria-hidden="true" />}
             disabled={!can('data_sources.create') || catalog.length === 0}

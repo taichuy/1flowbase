@@ -25,7 +25,7 @@ function usage() {
     启动目标插件目录下 demo/ 的本地静态服务。
 
   package <plugin-path> --out <output-dir>
-    生成只包含运行时资源与 bin/ 可执行文件的 .1flowbasepkg 安装产物，并返回 sha256 元数据。
+    生成安装包及 sha256 元数据。声明式插件生成不含二进制的 noarch.tar.gz。
     可选传入官方签名参数，将 _meta/official-release.json 与 .sig 一并写入包内。
 
 选项：
@@ -187,12 +187,6 @@ function parseCliArgs(argv) {
 
     if (!options.outputDir) {
       throw new Error('package 需要提供 --out <output-dir>');
-    }
-    if (!options.runtimeBinaryFile) {
-      throw new Error('package 需要 --runtime-binary 指向已编译 provider 可执行文件');
-    }
-    if (!options.targetTriple) {
-      throw new Error('package 需要 --target 指定 rust target triple');
     }
     if (options.signingKeyPemFile && !options.signingKeyId) {
       throw new Error('package 使用签名时需要提供 --signing-key-id');

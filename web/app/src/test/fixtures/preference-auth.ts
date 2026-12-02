@@ -22,7 +22,7 @@ export function setPreferenceActor(actor: PreferenceActor | null) {
   useAuthStore.getState().setAuthenticated({
     csrfToken: 'preference-csrf',
     actor: {
-      id: 'preference-user', account: actor.role,
+      id: 'preference-user', account: actor.role, is_root: actor.role === 'root',
       effective_display_role: actor.role, current_workspace_id: 'workspace-1'
     },
     me: {
