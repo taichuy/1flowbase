@@ -8,16 +8,26 @@ import {
 import { OAuthConfiguration } from './client-configuration/OAuthConfiguration';
 import { ChatGptConfiguration } from './client-configuration/ChatGptConfiguration';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
-import KeyOutlined from '@ant-design/icons/es/icons/KeyOutlined';
 import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, App, Button, Form, Input, Space, Tabs, Typography } from 'antd';
+import {
+  Alert,
+  App,
+  Button,
+  Flex,
+  Form,
+  Input,
+  Space,
+  Tabs,
+  Typography
+} from 'antd';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 
 import type { ConsoleMcpInstance } from '@1flowbase/api-client';
 import { i18nText } from '../../../../shared/i18n/text';
 import { FixedHeightModal } from '../../../../shared/ui/fixed-height-modal/FixedHeightModal';
 import { JsonPreviewBlock } from '../../../../shared/ui/json-preview/JsonPreviewBlock';
+import { PersonalAccessTokenCreateModal } from '../PersonalAccessTokenCreateModal';
 import type { ClientCommand } from './McpCommandPreview';
 import { useAuthStore } from '../../../../state/auth-store';
 import {
@@ -185,6 +195,7 @@ export function McpClientConfigurationModal({
   const [apiKey, setApiKey] = useState('');
   const [saved, setSaved] = useState(false);
   const [clientTab, setClientTab] = useState('common');
+  const [creatingKey, setCreatingKey] = useState(false);
   const credentialQueryKey = [
     'settings',
     'mcp-management',
@@ -202,6 +213,7 @@ export function McpClientConfigurationModal({
       setApiKey('');
       setSaved(false);
       setClientTab('common');
+      setCreatingKey(false);
       return;
     }
     if (credentialQuery.data?.saved && credentialQuery.data.api_key) {
@@ -245,7 +257,7 @@ export function McpClientConfigurationModal({
         ? {
             mcpServers: {
               [instanceId]: {
-                serverUrl: endpoint,
+                url: endpoint,
                 headers: {
                   Authorization: `Bearer ${apiKey.trim() ? apiKey : 'YOUR_API_TOKEN'}`
                 }
@@ -287,142 +299,142 @@ export function McpClientConfigurationModal({
     onClose();
   };
   return (
-    <FixedHeightModal
-      title={i18nText(
-        'settingsMcpManagement',
-        'auto.client_configuration_title'
-      )}
-      open={Boolean(instance)}
-      onCancel={closeModal}
-      footer={[
-        <Button key="close" onClick={closeModal}>
-          {i18nText('settings', 'auto.off')}
-        </Button>,
-        ...(clientTab === 'oauth'
-          ? []
-          : [
-              <Button
-                key="delete"
-                danger
-                icon={<DeleteOutlined />}
-                disabled={!saved || !can('mcp.client_credential.delete')}
-                hidden={clientTab === 'chatgpt'}
-                loading={deleteMutation.isPending}
-                onClick={() => deleteMutation.mutate()}
-              >
-                {i18nText('settingsMcpManagement', 'auto.clear_credential')}
-              </Button>,
-              <Button
-                key="save"
-                type="primary"
-                icon={<SaveOutlined />}
-                disabled={!apiKey.trim() || !can('mcp.client_credential.save')}
-                hidden={clientTab === 'chatgpt'}
-                loading={saveMutation.isPending}
-                onClick={() => saveMutation.mutate()}
-              >
-                {i18nText('settingsMcpManagement', 'auto.save_api_key')}
-              </Button>
-            ])
-      ]}
-      className="mcp-management__client-configuration-modal"
-      scrollBodyClassName="mcp-management__client-configuration-scroll-body"
-      width={720}
-      destroyOnHidden
-    >
-      <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
-        <Alert
-          type="info"
-          showIcon
-          title={i18nText(
-            'settingsMcpManagement',
-            'auto.api_key_encrypted_storage_notice'
-          )}
-          action={
-            <Button
-              href="/settings/api-key-authentication"
-              icon={<KeyOutlined />}
+    <>
+      <FixedHeightModal
+        title={i18nText(
+          'settingsMcpManagement',
+          'auto.client_configuration_title'
+        )}
+        open={Boolean(instance)}
+        onCancel={closeModal}
+        footer={[
+          <Button key="close" onClick={closeModal}>
+            {i18nText('settings', 'auto.off')}
+          </Button>,
+          ...(clientTab === 'oauth'
+            ? []
+            : [
+                <Button
+                  key="delete"
+                  danger
+                  icon={<DeleteOutlined />}
+                  disabled={!saved || !can('mcp.client_credential.delete')}
+                  hidden={clientTab === 'chatgpt'}
+                  loading={deleteMutation.isPending}
+                  onClick={() => deleteMutation.mutate()}
+                >
+                  {i18nText('settingsMcpManagement', 'auto.clear_credential')}
+                </Button>,
+                <Button
+                  key="save"
+                  type="primary"
+                  icon={<SaveOutlined />}
+                  disabled={
+                    !apiKey.trim() || !can('mcp.client_credential.save')
+                  }
+                  hidden={clientTab === 'chatgpt'}
+                  loading={saveMutation.isPending}
+                  onClick={() => saveMutation.mutate()}
+                >
+                  {i18nText('settingsMcpManagement', 'auto.save_api_key')}
+                </Button>
+              ])
+        ]}
+        className="mcp-management__client-configuration-modal"
+        scrollBodyClassName="mcp-management__client-configuration-scroll-body"
+        width={720}
+        destroyOnHidden
+      >
+        <Space orientation="vertical" size="middle" style={{ width: '100%' }}>
+          <Form layout="vertical">
+            <Form.Item
+              label={i18nText('settingsMcpManagement', 'auto.api_key')}
+              style={{ marginBottom: 0 }}
             >
-              {i18nText('settingsMcpManagement', 'auto.generate_api_key')}
-            </Button>
-          }
-        />
-        <Form layout="vertical">
-          <Form.Item label={i18nText('settingsMcpManagement', 'auto.api_key')}>
-            <Input.Password
-              aria-label={i18nText('settingsMcpManagement', 'auto.api_key')}
-              value={apiKey}
-              onChange={(event) => setApiKey(event.target.value)}
-              autoComplete="off"
-            />
-          </Form.Item>
-        </Form>
-        <Alert
-          type="warning"
-          showIcon
-          title={i18nText(
-            'settingsMcpManagement',
-            'auto.client_config_plaintext_notice'
-          )}
-        />
-        <Tabs
-          activeKey={clientTab}
-          onChange={setClientTab}
-          items={[
-            {
-              key: 'common',
-              label: i18nText('settingsMcpManagement', 'auto.common'),
-              children: (
-                <JsonPreviewBlock
-                  collapsible={false}
-                  copyAriaLabel={i18nText(
-                    'settingsMcpManagement',
-                    'auto.copy_complete_json_configuration'
-                  )}
-                  fullscreenAriaLabel={i18nText(
-                    'settingsMcpManagement',
-                    'auto.enlarge_complete_json_configuration'
-                  )}
-                  title={i18nText(
-                    'settingsMcpManagement',
-                    'auto.complete_json_configuration'
-                  )}
-                  value={configuration}
+              <Flex gap="small">
+                <Input.Password
+                  aria-label={i18nText('settingsMcpManagement', 'auto.api_key')}
+                  value={apiKey}
+                  onChange={(event) => setApiKey(event.target.value)}
+                  autoComplete="off"
                 />
-              )
-            },
-            {
-              key: 'chatgpt',
-              label: 'ChatGPT',
-              children: instance ? (
-                <ChatGptConfiguration instanceId={instance.instance_id} />
-              ) : null
-            },
-            {
-              key: 'oauth',
-              label: 'OAuth',
-              children: instance ? (
-                <OAuthConfiguration instanceId={instance.instance_id} />
-              ) : null
-            },
-            {
-              key: 'codex',
-              label: 'Codex',
-              children: renderAgentCommands(commandTabs?.codex)
-            },
-            {
-              key: 'claude-code',
-              label: 'Claude Code',
-              children: renderAgentCommands(commandTabs?.claudeCode)
-            },
-            {
-              key: 'opencode',
-              label: 'OpenCode',
-              children: renderAgentCommands(commandTabs?.openCode)
-            }
-          ]}
+                <Button
+                  aria-haspopup="dialog"
+                  disabled={!can('create_user_api_key')}
+                  onClick={() => setCreatingKey(true)}
+                  autoInsertSpace={false}
+                >
+                  {i18nText('settingsMcpManagement', 'auto.create_api_key')}
+                </Button>
+              </Flex>
+            </Form.Item>
+          </Form>
+          <Tabs
+            activeKey={clientTab}
+            onChange={setClientTab}
+            items={[
+              {
+                key: 'common',
+                label: i18nText('settingsMcpManagement', 'auto.common'),
+                children: (
+                  <JsonPreviewBlock
+                    collapsible={false}
+                    copyAriaLabel={i18nText(
+                      'settingsMcpManagement',
+                      'auto.copy_complete_json_configuration'
+                    )}
+                    fullscreenAriaLabel={i18nText(
+                      'settingsMcpManagement',
+                      'auto.enlarge_complete_json_configuration'
+                    )}
+                    title={i18nText(
+                      'settingsMcpManagement',
+                      'auto.complete_json_configuration'
+                    )}
+                    value={configuration}
+                  />
+                )
+              },
+              {
+                key: 'chatgpt',
+                label: 'ChatGPT',
+                children: instance ? (
+                  <ChatGptConfiguration instanceId={instance.instance_id} />
+                ) : null
+              },
+              {
+                key: 'oauth',
+                label: 'OAuth',
+                children: instance ? (
+                  <OAuthConfiguration instanceId={instance.instance_id} />
+                ) : null
+              },
+              {
+                key: 'codex',
+                label: 'Codex',
+                children: renderAgentCommands(commandTabs?.codex)
+              },
+              {
+                key: 'claude-code',
+                label: 'Claude Code',
+                children: renderAgentCommands(commandTabs?.claudeCode)
+              },
+              {
+                key: 'opencode',
+                label: 'OpenCode',
+                children: renderAgentCommands(commandTabs?.openCode)
+              }
+            ]}
+          />
+        </Space>
+      </FixedHeightModal>
+      {instance && creatingKey && (
+        <PersonalAccessTokenCreateModal
+          open
+          onClose={() => setCreatingKey(false)}
+          onFill={setApiKey}
         />
-      </Space>
-    </FixedHeightModal>
+      )}
+    </>
   );
 }

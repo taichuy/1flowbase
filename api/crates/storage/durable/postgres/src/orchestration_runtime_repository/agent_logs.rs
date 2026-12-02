@@ -198,31 +198,23 @@ async fn refresh_task(
     let mut parent = None;
     let mut model_id = None;
     let mut reasoning_effort = None;
-    let mut system_contents = Vec::new();
-    let mut system_sequence = None;
     let mut usage_groups: BTreeMap<String, Vec<&AgentLogUsage>> = BTreeMap::new();
     for item in &events {
         let e = &item.0;
         if e.parent_source_task_id.is_some() {
             parent = e.parent_source_task_id.clone();
         }
-        if e.inherited && e.kind != AgentLogEventKind::System {
+        if e.inherited {
             continue;
         }
-        if !e.inherited {
-            if e.model_id.is_some() {
-                model_id = e.model_id.clone();
-            }
-            if e.reasoning_effort.is_some() {
-                reasoning_effort = e.reasoning_effort.clone();
-            }
+        if e.model_id.is_some() {
+            model_id = e.model_id.clone();
+        }
+        if e.reasoning_effort.is_some() {
+            reasoning_effort = e.reasoning_effort.clone();
         }
         if let Some(content) = &e.content {
             match e.kind {
-                AgentLogEventKind::System => {
-                    system_sequence.get_or_insert(e.sequence);
-                    system_contents.push(content.as_str());
-                }
                 AgentLogEventKind::User => {
                     user = Some(content.clone());
                 }
@@ -238,9 +230,6 @@ async fn refresh_task(
             terminal = Some((e.phase.as_deref(), e.occurred_at.as_str()));
         }
         if let Some(u) = &e.usage {
-            if e.inherited {
-                continue;
-            }
             if u.basis == AgentLogUsageBasis::Cumulative
                 && u.response_id.as_deref().is_none_or(|id| id.is_empty())
             {
@@ -251,13 +240,6 @@ async fn refresh_task(
                 .or_default()
                 .push(u);
         }
-    }
-    if let Some(sequence) = system_sequence {
-        messages.push(AgentLogMessage {
-            role: "system".into(),
-            content: system_contents.join("\n\n"),
-            sequence,
-        });
     }
     if let Some(e) = events
         .iter()

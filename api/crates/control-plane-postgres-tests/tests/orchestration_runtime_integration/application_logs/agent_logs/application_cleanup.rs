@@ -66,7 +66,7 @@ async fn agent_logs_application_delete_cascades_owned_facts_and_preserves_foreig
         .unwrap()
         .record_ids[0];
     assert_ne!(id, foreign_id);
-    let expected = vec![1, 0, 0, 1, 3, 1, 4, 12, 4, 4, 4];
+    let expected = vec![1, 0, 0, 1, 2, 1, 4, 12, 4, 4, 4];
     assert_eq!(owned_log_counts(&store, app, &[id], &[]).await, expected);
     let foreign_before = owned_log_counts(&store, foreign_app.id, &[foreign_id], &[]).await;
     assert_eq!(foreign_before, expected);
@@ -111,7 +111,7 @@ async fn agent_logs_application_delete_cascades_owned_facts_and_preserves_foreig
         .await
         .unwrap()
         .unwrap();
-    assert_eq!(foreign.messages.len(), 3);
+    assert_eq!(foreign.messages.len(), 2);
     assert_eq!(foreign.messages.last().unwrap().content, "declared final");
     let page = store
         .record_client_trajectory_page(foreign_app.id, foreign_id, None, 8)
