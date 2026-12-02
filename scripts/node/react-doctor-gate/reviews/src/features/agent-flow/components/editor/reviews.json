@@ -13,29 +13,65 @@
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "AgentFlowCanvas keeps ZoomToolbar, ViewportObserver, PendingLocateNodeEffect, the inner canvas and the ReactFlowProvider wrapper at module scope. These component types remain stable across renders; element projection and ReactFlow synchronization belong to useAgentFlowCanvasElements. P116 reassessed 2026-11-17: the complete P115 Workflow witness diff only moves canonical transient cleanup into the validated synchronous run-start callback and revises its adjacent detail comment. Canvas source, helper bodies and its Workflow JSX are byte-identical. P114 restricts setSelection to six selection fields; neither change creates render-local component definitions or changes provider/helper ownership.",
-      "evidenceSet": 0
+      "reason": "The outer canvas owns ReactFlowProvider; the inner canvas and ViewportObserver need that provider to consume XYFlow context. These are module-level types, not nested unstable component identities. The assembly/canvas witness exercises the exported canvas across this provider boundary.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+          "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+          "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "ViewportObserver observes the external ReactFlow provider viewport and sends x/y/zoom snapshots to the existing parent refs used by save/restore. Its effect depends on the viewport primitives and callback, and the Workflow callback only assigns viewportSnapshotRef.current. P116 reassessed 2026-11-17: P115 moves canonical transient cleanup to validated run start; the full old/new Frame diff leaves both viewport callbacks and the save/restore ref consumers unchanged. Canvas source and observer effects are byte-identical. P114 narrows setSelection without changing viewport ownership. The callback synchronizes an external viewport snapshot and does not establish parent React state derived from child state.",
-      "evidenceSet": 0
+      "reason": "ViewportObserver mirrors x/y/zoom from the XYFlow provider subscription into CanvasFrame.viewportSnapshotRef, not lifted render state. This is input to the existing draft save pipeline; viewport changes can originate inside XYFlow without a parent click.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
+          "sha256": "c4d3ee4d77101b17962293388aa6360795812b873a4cf30cc45307a8caaef8bf"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "ViewportObserver registers the mounted ReactFlow provider getter with onViewportGetterReady and releases it with null in cleanup. Its separate viewport effect reports external x/y/zoom snapshots; existing consumers store the getter and snapshots in refs used by save/restore. P116 reassessed 2026-11-17: P115 only moves canonical transient cleanup to validated run start; the full old/new Workflow diff preserves both viewport callback bodies. Canvas source and observer dependencies remain unchanged. P114 changes selection projection only. These effects maintain an external-provider registration/snapshot lifecycle rather than mirroring local child React state into parent React state.",
-      "evidenceSet": 0
+      "reason": "ViewportObserver registers the mounted provider getter and clears it on cleanup. Its other callback copies the provider viewport into an imperative ref in CanvasFrame; neither callback writes React state. Manual save consumes the latest getter and detached provider lifetime must not leak a getter.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
+          "sha256": "c4d3ee4d77101b17962293388aa6360795812b873a4cf30cc45307a8caaef8bf"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "This existing handler is a live controller callback, not a component type. It updates selectedVariable only when key matches and invokes debugSession.setVariableCacheValue; no child effect or memo compares this callback to own a native lifetime. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "The selected-value handler is passed to a plain, non-memoized cache panel and forwarded to a plain, non-memoized DebugVariablesPane. It is invoked only on blur or explicit full-value loading and is not a dependency of an effect or subscription. Its identity does not invalidate a memoized render or reconnect an external resource.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
+          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
+          "sha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
@@ -62,8 +98,17 @@
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
       "rule": "react-doctor/no-barrel-import",
       "sourceSha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
-      "reason": "AgentFlowEditorAssembly imports FlowEditorKernel through the public flow-editor facade required by the kernel-import-boundary; a deep import would cross that owner. The separate omitted-default counterexample was false and is not approved by this import-boundary review. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 5
+      "reason": "AgentFlow adopts the shared FlowEditorKernel through the flow-editor feature public entry, which re-exports the named kernel; importing its private implementation would break the feature boundary. The assembly test exercises the real kernel’s public slot composition.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/flow-editor/index.ts",
+          "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+          "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
@@ -83,15 +128,33 @@
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowSideDock.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "863cb08481f576f4eb22f5d91876c4185665fc9bd7557a8092e5023407a6e475",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx","sha256":"f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowSideDock.tsx","sha256":"863cb08481f576f4eb22f5d91876c4185665fc9bd7557a8092e5023407a6e475"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}]
+      "reason": "This focusable separator resizes its adjacent pane with pointer and keyboard handlers, exposes current width/min/max, and is absent for non-resizable docks. A bare hr represents a static divider, not this interactive splitter. The test verifies focus across owner width changes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx",
+          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/resize-handlers.ts",
+          "sha256": "e09efbe8bef84cecd6caba5b15dc9c26354b2c619598697fc1406b5b5cb7b9a7"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx","sha256":"5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"}]
+      "reason": "The horizontal separator is the keyboard and pointer height control for the variable cache, exposing height and bounds. It is not a static hr: CanvasFrame supplies both resize handlers from the dock layout owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx",

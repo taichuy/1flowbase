@@ -1,15 +1,61 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/api/network-center.ts","sha256":"1bf88f8a3a894a38c77db35a9f3804b04d3cae81dc60b2802a311fb489dc46eb"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"},{"file":"web/app/src/features/settings/network-center/pools/_tests/NetworkEgressPoolsPanel.test.tsx","sha256":"88bde9b78cb72d2c52475ab8a5f67e48610b7dfd6a0d2735e87756fea8121695"},{"file":"web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx","sha256":"c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f"},{"file":"web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx","sha256":"87ec4a907263f452b194762dbae96fb344e78d51172d90a8d844e0416faadcef"},{"file":"web/app/src/features/settings/network-center/routes/_tests/NetworkEgressRoutesPanel.test.tsx","sha256":"4c6a4b3bd53f91134571b22d80b48e9e74041f5cd454a6695e5fb381fa6a3762"},{"file":"web/app/src/features/settings/pages/network-center/NetworkCenterSection.tsx","sha256":"2e558a46c30a6651f8eae70e4a08abfa7cd77791052283ad6c9ab3fdb1972c7a"},{"file":"web/app/src/shared/i18n/locales.ts","sha256":"2aeff626a4b42b65358d935a892c904389a0681ce0fb94ec6c518171ac6fa62e"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+    [
+      {
+        "file": "web/app/src/features/settings/api/network-center.ts",
+        "sha256": "1bf88f8a3a894a38c77db35a9f3804b04d3cae81dc60b2802a311fb489dc46eb"
+      },
+      {
+        "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+      },
+      {
+        "file": "web/app/src/features/settings/network-center/pools/_tests/NetworkEgressPoolsPanel.test.tsx",
+        "sha256": "88bde9b78cb72d2c52475ab8a5f67e48610b7dfd6a0d2735e87756fea8121695"
+      },
+      {
+        "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
+        "sha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f"
+      },
+      {
+        "file": "web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx",
+        "sha256": "87ec4a907263f452b194762dbae96fb344e78d51172d90a8d844e0416faadcef"
+      },
+      {
+        "file": "web/app/src/features/settings/network-center/routes/_tests/NetworkEgressRoutesPanel.test.tsx",
+        "sha256": "4c6a4b3bd53f91134571b22d80b48e9e74041f5cd454a6695e5fb381fa6a3762"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/network-center/NetworkCenterSection.tsx",
+        "sha256": "2e558a46c30a6651f8eae70e4a08abfa7cd77791052283ad6c9ab3fdb1972c7a"
+      },
+      {
+        "file": "web/app/src/shared/i18n/locales.ts",
+        "sha256": "2aeff626a4b42b65358d935a892c904389a0681ce0fb94ec6c518171ac6fa62e"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
       "rule": "react-doctor/design-no-em-dash-in-jsx-text",
       "sourceSha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f",
-      "reason": "The em dash is the explicit missing-family value placeholder in a compact table cell, not an editorial prose dash. Replacing it would change the established empty-value presentation without addressing a behavior defect. Reassessed 2026-11-03: Provider install/upload/switch/uninstall now consume separate operations. refreshTypes still invalidates provider types, official catalog and families; display-only empty values remain unchanged.",
-      "evidenceSet": 0
+      "reason": "The two diagnostics are one-character placeholders in version/action cells when the provider has no matching extension family, not an em dash embedded in prose. They distinguish unavailable metadata/actions from the available family branch.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx",
+          "sha256": "c1975497df81a3245d549a85caf097dcb4ef56f79cc65aa1d0cc6986621486e3"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",

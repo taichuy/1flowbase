@@ -71,8 +71,13 @@
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "4ec4c98c40d5514f0962c9a796b2904dd9d5130a3913379bc130b1e40f2e3b89",
-      "reason": "PricingCatalogPanel.tsx:245–284,342–351 把筛选 form 放入 DataTableLayout.filters、把远程目录错误/空内容放入 DataTable.emptyText，接收方定义并渲染的是 ReactNode 命名区域，不是新组件 type。DataTableLayout.test.tsx AC-001 断言筛选 form 与 table 区域，AC-002 断言展开区域和 submit/reset；billing-panels.test.tsx 的 catalog filters 与 first rule page fails 分别断言提交载荷及错误不冒充空目录。改成普通 children 会改变区域合同，现有测试不冒充重渲染性能测量。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state conditionally renders remote-catalog-error versus normal empty descriptions.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+          "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",

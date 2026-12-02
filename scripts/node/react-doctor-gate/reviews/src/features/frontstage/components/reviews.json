@@ -291,22 +291,41 @@
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "This component owns one tab collection and the associated settings, ordering, and active-content container. The tab tests exercise URL selection, content ownership, last-tab protection and CRUD separately. The size warning identifies no failing transition or conflicting owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create modal, rename draft, mutation error and drop target do not share a single lifetime. The tab tests separately constrain settings while one tab remains, CRUD and drag/reorder. No claim is made here about the handler-only drag-session state.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create handler calls mutateAsync inside runMutation, which awaits invalidation of the same workspace/page tab key after a successful operation. The tab CRUD test observes the created tab appearing; there is no missing cache update just because the helper is outside useMutation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f"
+        },
+        {
+          "file": "web/app/src/features/frontstage/api/page-tabs.ts",
+          "sha256": "4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
@@ -319,8 +338,21 @@
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/exhaustive-deps",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "signalSession lifetime is page id. The constructor reads no reactive data; page id is an intentional lifecycle invalidation key even though absent from the factory body. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. The coordinator lifetime is tab/page/sharedCoordinator/signalSession; a following updateBlocks effect reconciles changing runtime blocks. Adding block array identity would dispose live signal epochs on ordinary updates. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The empty signal-session factory is keyed by page identity intentionally. The local coordinator is keyed by page/tab/session and only exists without a supplied coordinator; block-array updates reconcile via updateBlocks, rather than replacing the active signal lifecycle.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/signal-runtime.ts",
+          "sha256": "f2c49362bc1c64453fbbbae17f9e4df89faf092dc1c5125c827df2d11e9521a0"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
@@ -333,43 +365,101 @@
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Auto rows and allocated heights are observed measurements. Page identity change must clear stale measurements and create a fresh batch rather than carry geometry to another page. Width measurement is owned by a separate canvas lifecycle.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The effect reconciles the existing coordinator when canonical blocks change. Those updates come from query/render inputs, not solely a button event. Coordinator disposal is a separate lifecycle effect and a supplied coordinator is not written here.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/signal-runtime.ts",
+          "sha256": "f2c49362bc1c64453fbbbae17f9e4df89faf092dc1c5125c827df2d11e9521a0"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The canvas owns grid, host measurement and session composition while delegating slots, width measurement and signal coordination. Tests exercise host retention through the first block and later width changes; declaration length alone identifies no broken contract.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-many-boolean-props",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "The booleans are separate capabilities/activity conditions from their backend or runtime owners, rather than mutually exclusive variants. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Canvas design mode, demand loading, error, and retained content are distinct input facts rather than a single exclusive UI variant. Loading alongside retained content and the same canvas during first block creation are legal combinations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "Only the explicitly changed owner state is reset; remounting the whole component would also dispose retained native/editor/session resources. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Changing page resets the auto-height refs, batch and observed row/height measurements only. It does not unmount the measured host or reset the whole canvas subtree; a keyed remount would discard the retained host.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
-      "evidenceSet": 3
+      "sourceSha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+      "reason": "runtimeError records a failed isolated execution, not a value computed from props. A different contribution or program source must be allowed to execute without inheriting that error. The isolated canvas tests exercise isolated slot resolution and failure handling.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+          "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
@@ -381,9 +471,14 @@
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "The flagged render-prefixed function is invoked normally; React does not treat that call as a new component type. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
-      "evidenceSet": 3
+      "sourceSha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+      "reason": "renderBlockContent is invoked as a helper and returns elements of module-defined types, not a nested component type. The canvas covers pending and resolved runtime content in those slots.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/form/FormDesignControls.tsx",
@@ -396,8 +491,13 @@
       "file": "web/app/src/features/frontstage/components/data-blocks/table/TableSettings.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "03bd77185610fd6790af985bff766f7de10c902ccbeceaf1672c0099b8cc7692",
-      "reason": "The settings, column and action editors own unsaved form values while open. They start from committed settings but apply edits only through the save paths; live prop projection would overwrite staged values.",
-      "evidenceSet": 5
+      "reason": "The settings, column and action editors initialize editable local drafts from their committed records. Inputs update these values independently and only apply them on the save paths; deriving their current values from props would overwrite edits. The table owner test mounts the persisted column and action configuration.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx",
+          "sha256": "71a46e72ba7434134a68ed43ada1489cfbda88edd4318ff96ffc91ecde25cfed"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/CreateDataBlockMenu.tsx",

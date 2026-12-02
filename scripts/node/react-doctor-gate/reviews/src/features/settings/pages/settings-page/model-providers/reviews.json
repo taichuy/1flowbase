@@ -76,6 +76,20 @@
         "file": "web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx",
         "sha256": "6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
+        "sha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"
+      }
     ]
   ],
   "reviews": [
@@ -90,15 +104,15 @@
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
-      "reason": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts:72（react-doctor/no-adjust-state-on-prop-change）：officialInstallState 是远程异步安装任务的 lifecycle，task 终态时清 taskId 停止轮询并通知 onSettled；不是 pluginTaskQuery.data 的恒等副本。必须在响应完成后处理，不能提前放安装按钮事件。",
-      "evidenceSet": 0
+      "reason": "At line 71 the effect consumes a terminal response for the tracked task, keeps pluginId, clears taskId to disable the task query, and calls onSettled with the outcome. This is a remote completion transition, not a prop-change reset or a transition the install click can perform. The official-install polling scenario witnesses the running-to-success UI transition.",
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
-      "reason": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts:72（react-doctor/no-derived-state）：officialInstallState 是远程异步安装任务的 lifecycle，task 终态时清 taskId 停止轮询并通知 onSettled；不是 pluginTaskQuery.data 的恒等副本。必须在响应完成后处理，不能提前放安装按钮事件。",
-      "evidenceSet": 0
+      "reason": "Line 71 records a terminal status that survives clearing taskId, which is itself the task query key and enablement input. officialInstallState is also written by the install mutation; it is not a display-only projection of query data. The official-install polling scenario witnesses pending and installed UI, not exactly-once settlement or timing after completion.",
+      "evidenceSet": 2
     }
   ]
 }

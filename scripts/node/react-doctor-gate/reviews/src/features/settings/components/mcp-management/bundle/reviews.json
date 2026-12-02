@@ -1,9 +1,34 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"},{"file":"web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx","sha256":"d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx","sha256":"21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx","sha256":"ccd9b00d6fcbcdb66175b8d5c3cbf21f5bb0e01efdd121579d1435e49dda4c9e"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx",
+        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx",
+        "sha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx",
+        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx",
+        "sha256": "ccd9b00d6fcbcdb66175b8d5c3cbf21f5bb0e01efdd121579d1435e49dda4c9e"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx",
+        "sha256": "9095cc785e39929513319fde134054f0fe1496dba0e7a39161564de910c5e193"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -38,22 +63,22 @@
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "selectedKey is user selection. Once the fetched catalog exists, an absent selected bundle invalidates that key so it cannot silently reappear as selected in a later catalog. The tests exercise refreshed catalog and import selection; the missing-key guard is source evidence.",
-      "evidenceSet": 2
+      "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "selected is a lookup of selectedKey in libraryQuery.data, not another effect-produced state. Clearing a missing key converges to null; it does not enqueue a selection chain. The refreshed-index scenario supplies the real external data transition.",
-      "evidenceSet": 2
+      "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
-      "reason": "Query completion and removal of a previously selected key are not tied to one UI event. The query is also declaratively gated by enabled; remote synchronization itself is an explicit action. The library tests check no remote refresh on initial load and a request after clicking Refresh.",
-      "evidenceSet": 2
+      "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",

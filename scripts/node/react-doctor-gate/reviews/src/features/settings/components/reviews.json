@@ -78,6 +78,12 @@
         "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
         "sha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+        "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d"
+      }
     ]
   ],
   "reviews": [
@@ -271,9 +277,9 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "History retains a rolling window across query samples; the current profile cannot recreate prior points. The topology effect reconciles user-expanded keys and selected PID while retaining valid choices; those are editable UI history, not a pure profile projection. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "History retains prior timestamped poll samples, deduplicates the latest timestamp and evicts age/cap overflows; the current monitored target cannot reconstruct that sequence. Process-tree synchronization preserves the current selected PID if still present and is keyed by topology rather than metrics; the process snapshot cannot reconstruct prior user selection. Runtime witnesses exercise live chart updates without remounting and compare metric refresh with topology change.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -285,9 +291,9 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-initialize-state",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "narrow uses lazy useState reading matchMedia. The mount effect closes the gap before subscription and registers/cleans up change events; it does not initialize an empty narrow value. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The media-query state is initialized before the first browser render by the lazy useState initializer. The effect connects the external resize subscription and calls its same-value updater once to close the interval between the render snapshot and subscription; this is not initialization from an empty value.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -327,9 +333,14 @@
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "create/update/delete success awaits invalidateRoles(), which invalidates settingsRolesQueryKey; the helper is declared in the same controller. Related per-role route/policy mutations have their own scoped invalidation. The flagged mutation is not missing list invalidation. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "All three flagged role CRUD onSuccess callbacks await invalidateRoles, which invalidates the canonical settingsRolesQueryKey; React Doctor does not follow that named helper. The panel consumes the selected role and options from that same query.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+          "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",

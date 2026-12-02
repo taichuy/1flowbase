@@ -29,30 +29,62 @@
     {
       "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3",
-      "reason": "draftValue buffers local Lexical edits and commits after the debounce delay; external value replacement cancels pending work and resynchronizes. Rendering the prop directly would remove the delayed editor draft contract. P21b reassessed 2026-11-17: Binding consumer fixtures migrate to the analysis-aware test provider and seed backend analysis, including selector origin and explicit run context. SelectorField no longer infers validation from frontend catalog state. VariableGroupsField removes local mismatch text but retains candidateIds as sortable row identities: external length changes append/truncate ids, and local move/delete update ids with candidate values. The relevant setCandidateIds updater is local React state, not a parent callback. Text fields still retain debounced editable Lexical drafts; render-prefixed bindings helpers are invoked directly. These counterexamples do not approve separate editable index-key concerns.",
-      "evidenceSet": 0
+      "sourceSha256": "e3e00abe893a7aad1d134c730430fb57296268523b2991b2938cc1374e7367e3",
+      "reason": "The prop is a committed value, not the current editor draft. scheduleDraftCommit updates draftValue immediately but defers the external callback; the prop effect ignores the local commit echo and cancels/replaces the pending draft on a genuine external replacement. Rendering the prop instead loses the tested pre-commit text.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+          "sha256": "8fe7c4176b6b57ee03be85ef2e6e97a9b6b16b5d64c88f5f8936af0b1783c13b"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3",
-      "reason": "draftValue buffers local Lexical edits and commits after the debounce delay; external value replacement cancels pending work and resynchronizes. Rendering the prop directly would remove the delayed editor draft contract. P21b reassessed 2026-11-17: Binding consumer fixtures migrate to the analysis-aware test provider and seed backend analysis, including selector origin and explicit run context. SelectorField no longer infers validation from frontend catalog state. VariableGroupsField removes local mismatch text but retains candidateIds as sortable row identities: external length changes append/truncate ids, and local move/delete update ids with candidate values. The relevant setCandidateIds updater is local React state, not a parent callback. Text fields still retain debounced editable Lexical drafts; render-prefixed bindings helpers are invoked directly. These counterexamples do not approve separate editable index-key concerns.",
-      "evidenceSet": 0
+      "sourceSha256": "e3e00abe893a7aad1d134c730430fb57296268523b2991b2938cc1374e7367e3",
+      "reason": "The prop is a committed value, not the current editor draft. scheduleDraftCommit updates draftValue immediately but defers the external callback; the prop effect ignores the local commit echo and cancels/replaces the pending draft on a genuine external replacement. Rendering the prop instead loses the tested pre-commit text.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+          "sha256": "8fe7c4176b6b57ee03be85ef2e6e97a9b6b16b5d64c88f5f8936af0b1783c13b"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
       "rule": "react-doctor/no-static-element-interactions",
-      "sourceSha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3",
-      "reason": "The frame mousedown handler forwards pointer focus to its editable child and ignores native action descendants. This is a focus affordance around a real keyboard-editable control, not a separate clickable action needing duplicate button semantics. P21b reassessed 2026-11-17: Binding consumer fixtures migrate to the analysis-aware test provider and seed backend analysis, including selector origin and explicit run context. SelectorField no longer infers validation from frontend catalog state. VariableGroupsField removes local mismatch text but retains candidateIds as sortable row identities: external length changes append/truncate ids, and local move/delete update ids with candidate values. The relevant setCandidateIds updater is local React state, not a parent callback. Text fields still retain debounced editable Lexical drafts; render-prefixed bindings helpers are invoked directly. These counterexamples do not approve separate editable index-key concerns.",
-      "evidenceSet": 0
+      "sourceSha256": "e3e00abe893a7aad1d134c730430fb57296268523b2991b2938cc1374e7367e3",
+      "reason": "Input-frame mousedown only forwards pointer focus to the existing contenteditable and skips native action descendants. No command is attached to the wrapper; the actual editor and toolbar button keep their own focus and keyboard actions.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx",
+          "sha256": "de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d",
-      "reason": "The named render helper is called as an ordinary function returning ReactNode, not instantiated as a new component type. It has no nested hook owner and therefore does not remount a subtree on each parent render. P21b reassessed 2026-11-17: Binding consumer fixtures migrate to the analysis-aware test provider and seed backend analysis, including selector origin and explicit run context. SelectorField no longer infers validation from frontend catalog state. VariableGroupsField removes local mismatch text but retains candidateIds as sortable row identities: external length changes append/truncate ids, and local move/delete update ids with candidate values. The relevant setCandidateIds updater is local React state, not a parent callback. Text fields still retain debounced editable Lexical drafts; render-prefixed bindings helpers are invoked directly. These counterexamples do not approve separate editable index-key concerns.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/llm/start-model-list-field.test.tsx","sha256":"4d90b11253226e6452d7d5f4cea463cc5be67dfe2538899601af9306323cc0fd"},{"file":"web/app/src/features/agent-flow/_tests/variable-aggregator/variable-groups-field.test.tsx","sha256":"6b33767d851bc882c8f133b0c460efe59fa2f04d42be82c16ba6e58badf5f579"},{"file":"web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx","sha256":"4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168"},{"file":"web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx","sha256":"da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3"},{"file":"web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx","sha256":"95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d"},{"file":"web/app/src/features/agent-flow/lib/selector-options.ts","sha256":"e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806"},{"file":"web/app/src/features/agent-flow/lib/template-binding.ts","sha256":"f37a47b1e8d3ac46698ba56376eac4f4df2b9364e84e4fde005fcbed5f810b47"},{"file":"web/app/src/features/agent-flow/lib/variables/conversation-variables.ts","sha256":"2ede163cc7039e5c6bde43db741f31740308e261a3da543702c52a84f18dacfe"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx","sha256":"8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "reason": "renderValueEditor is invoked as a function that returns existing field elements. Its closure binds the row and mode; it is not used as a JSX component type and has no hooks. Deleting an earlier row is explicitly tested to keep the surviving editor mounted.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx",
+          "sha256": "4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/VariableGroupsField.tsx",

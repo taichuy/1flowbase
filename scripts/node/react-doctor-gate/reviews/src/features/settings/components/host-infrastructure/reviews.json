@@ -1,7 +1,20 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/api/host-infrastructure.ts","sha256":"dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"},{"file":"web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx","sha256":"d686d7a761bc4f95378322960e566ced493d33a2fecedd6a89b444b686ad316e"},{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx","sha256":"e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"}]
+    [
+      {
+        "file": "web/app/src/features/settings/api/host-infrastructure.ts",
+        "sha256": "dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"
+      },
+      {
+        "file": "web/app/src/features/settings/components/host-infrastructure/host-infrastructure-memory-tree.tsx",
+        "sha256": "d686d7a761bc4f95378322960e566ced493d33a2fecedd6a89b444b686ad316e"
+      },
+      {
+        "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryStatsOverviewPane.tsx",
+        "sha256": "e2362d1ab357bc16284a52427b28daa5c47a00c122bc20055d9611fcf2048861"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -44,14 +57,24 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
       "reason": "memory tree/detail divider有真实sidebarWidth state、mouse resize、ArrowLeft/Right/Home/End与aria-valuenow/min/max；交互分隔条不是静态hr，保留separator是正确的可调整区域合同。",
-      "evidence": [{"file":"web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx","sha256":"6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
+          "sha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-use-effect-event",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 contractCode/autoRefresh 改变时需要清理和重建 interval，依赖定义真实订阅身份。",
-      "evidenceSet": 0
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "The interval is keyed by its resource owner, not by an incidental callback identity: switching the active memory contract or auto-refresh mode disposes the timer and starts a new schedule. Reading the latest contract through an Effect Event would preserve the old timer phase and allow refresh immediately after switching owners.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/host-infrastructure.ts",
+          "sha256": "dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -63,9 +86,18 @@
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。",
-      "evidenceSet": 0
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "The reveal call returns a permission-gated preview/full disclosure for one entry and only writes transient reveal UI state; it does not mutate the entries/overview read models. Refreshing their queries on reveal is not required.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/host-infrastructure.ts",
+          "sha256": "dc17e6fbcc6cd1bcf39984ceed711766fef7e8216a64c16ae989eb44cfdae6db"
+        },
+        {
+          "file": "web/app/src/features/settings/api/_tests/settings-api/settings-api.test.ts",
+          "sha256": "a4607e146b7f325efa5877da36400e66e68ccebbfc5a4bec864504b858fda940"
+        }
+      ]
     }
   ]
 }

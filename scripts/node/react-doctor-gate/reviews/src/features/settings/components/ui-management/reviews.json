@@ -42,6 +42,12 @@
         "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
         "sha256": "72d78805f3668e8cbcd404befdc8e6b58d4df8d600918c9d8b940d8f4c655b04"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+        "sha256": "390196343fc3fb7f58748825b5e2f600d0587821c12e84683c691c827c0d02d1"
+      }
     ]
   ],
   "reviews": [
@@ -166,35 +172,35 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 1
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 1
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "Autocomplete filters existing path/slug records before mapping survivors to value/label options. The tree and authoritative node order are retained separately; search neither filters the navigation Tree nor mutates backend records. The search scenario asserts locating descendants without removing/reordering other nodes. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 1
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/no-noninteractive-tabindex",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "The readonly visibility icon is intentionally focusable so keyboard users can open its Tooltip and read the visibility explanation. It exposes role=img with an aria-label, has no click/mutation action and does not claim button semantics. The readonly scenario asserts an indicator without a mutation operation. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 1
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "role=status announces an ongoing save using translated text; role=img labels a composite Ant Design SVG visibility icon. The span wraps an aria-hidden child SVG and a Tooltip; it is not an external image resource that can be replaced with img src. No form calculation result is being rendered. The readonly route scenario protects its non-actionable status contract. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 1
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx",

@@ -361,36 +361,61 @@
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "editorNotice is a conditional ReactNode slot, not a newly defined component type; the shared workspace places it next to the editor. The permission decision is outside this review.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
+          "sha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The effect resets only the run revision when the active block changes or the Drawer opens; it does not reset the draft or remount the editor. The runtime test asserts that running a draft does not save it.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/rerender-memo-with-default-value",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 缺省数组只作读取/渲染/透传，不在相关 effect/memo 身份依赖中触发副作用；没有凭默认数组创建资源身份。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The page settings menu expectation adds the title toggle; existing design-control assertions remain. The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree. P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Move fixtures now carry backend placement and expect topbar placement for root moves; existing move, permission and pending assertions remain. Title-bearing route fixture explicitly sets backend show_title=true; route fallback and runtime assertions remain. Assertions are source evidence; centralized QA owns execution results. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 0
+      "reason": "The optional empty pageBlocks array is only passed through to the resource panel, not used as a memo or effect dependency in the Drawer. The consumer reads the list for variable sources.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+          "sha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioPreviewConsole.tsx",
@@ -411,44 +436,74 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations. The sibling assignments share one transition and no downstream effect depends on those draft fields.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership. Clearing this detail ID does not change the list query inputs.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "The flagged record/request expressions feed the connector query; they are not event handlers. The cancellable timeout commits a normalized input and resets its offset after 300 ms, rather than making a request on each input event; the separate selected-ID guard must react to changed server results without a click.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
@@ -460,16 +515,26 @@
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 helper 仅返回 JSX，不声明新 React 组件类型、不直接调用含 Hooks 组件，真实子组件类型稳定，无因此 remount。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "renderVariablesTable is an ordinary function returning an element tree, not a newly defined component type; localized variable groups and the flat view use the same renderer. The resource suite exercises context variable insertion.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 groups 包含 i18nText 的当前语言 label，模块级静态值会冻结语言切换前文本。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "ecff08a73f9259b27a144a2d5d5955309a18aaa734a266a65c18067065a06647",
+      "reason": "The two group keys are constant, but their labels are translated at render time. Hoisting the complete translated rows would freeze labels in the module-load locale.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",

@@ -71,8 +71,17 @@
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "真实消费者VariableCachePanel→CanvasFrame→useCanvasDockLayout提供sidebar键盘与鼠标resize，当前pane暴露当前宽度和min/max；这不是静态分割线，不应以hr取消调整能力。 P21 reassessed 2026-11-17: The frame witness now consumes backend analysis and the three test fixtures add the analysis envelope. The variable pane still reconciles selection after externally streamed groups change, retains a blur-committed text draft and reports selected data through VariableCachePanel to CanvasFrame.setSelectedVariable. Resize callbacks still come from the dock controller. Unchanged pane tests retain duplicate-path selection and explicit full-artifact loading; they do not prove every asynchronous race.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx","sha256":"755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx","sha256":"5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}]
+      "reason": "VariableCachePanel supplies keyboard and pointer handlers for the width splitter, not a static divider. The accessibility witness checks the focusable separator’s width/bounds and that its resize key is dispatched.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
+          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx",
+          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61"
+        }
+      ]
     }
   ]
 }

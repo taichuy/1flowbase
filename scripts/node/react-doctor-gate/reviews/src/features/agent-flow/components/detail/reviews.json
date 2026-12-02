@@ -1,36 +1,7 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/FloatingSettingsPanel.tsx",
-        "sha256": "54054591d760633b9470446b24f744c254fa60959d4b49c627a97a4e034f6c46"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx",
-        "sha256": "72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmToolRegistrationsField.tsx",
-        "sha256": "61fdb7fb42e0471ff1c6cc9093e657e384570734cfdd7858bfda9e30707ae80f"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/fields/StartInputFieldSettingsPanel.tsx",
-        "sha256": "2bd0bdf68dc00d007fd8167136afcde0d6f3f9980483b0c44b722f245531475c"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx",
-        "sha256": "226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
-        "sha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/components/detail/_tests/floating-settings-keyboard.test.tsx",
-        "sha256": "be86d296ea7b9501c175c6d9c1f161fd761aa12dc7eaaf463dda1126bf5bc2ec"
-      }
-    ]
+    [{"file":"web/app/src/features/agent-flow/components/detail/FloatingSettingsPanel.tsx","sha256":"54054591d760633b9470446b24f744c254fa60959d4b49c627a97a4e034f6c46"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx","sha256":"72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmToolRegistrationsField.tsx","sha256":"61fdb7fb42e0471ff1c6cc9093e657e384570734cfdd7858bfda9e30707ae80f"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartInputFieldSettingsPanel.tsx","sha256":"2bd0bdf68dc00d007fd8167136afcde0d6f3f9980483b0c44b722f245531475c"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx","sha256":"226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx","sha256":"bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d"},{"file":"web/app/src/features/agent-flow/components/detail/_tests/floating-settings-keyboard.test.tsx","sha256":"be86d296ea7b9501c175c6d9c1f161fd761aa12dc7eaaf463dda1126bf5bc2ec"}]
   ],
   "reviews": [
     {
@@ -93,15 +64,11 @@
       "file": "web/app/src/features/agent-flow/components/detail/NodePreviewVariablesModal.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "87d7dcd8e672cf1391cdcfad451772f1a67c5f0017c9aa0b80ac465043b700e0",
-      "reason": "web/app/src/features/agent-flow/components/detail/NodePreviewVariablesModal.tsx:149（react-doctor/no-render-in-render）：命中点是普通 render helper 的直接函数调用，返回现有组件/原生 JSX element；不是 `<LocalComponent />` 形式的新函数组件类型。React 根据返回元素的 type/key 对账，不会因为 helper 的调用本身重挂载。循环行保留既有 key；真实的 index-key 问题另记 F7。 P21f reassessed 2026-11-17: Only CanvasFrame witness changes: backend analysis and current-run interaction gates are consumed, while NodePreviewVariablesModal itself remains unchanged. renderField is a direct helper call returning existing Input/Select elements, not a new component type. Other FloatingSettingsPanel records already match current inputs and are not refreshed; their earlier broader claims are not extended by this helper counterexample.",
+      "reason": "renderField is a module-level function invoked directly by the Form.Item children expression, returning existing Ant Design controls. It is neither instantiated as a JSX type nor a hook owner. CanvasFrame mounts NodePreviewVariablesModal itself, not the helper.",
       "evidence": [
         {
-          "file": "web/app/src/features/agent-flow/components/detail/NodePreviewVariablesModal.tsx",
-          "sha256": "87d7dcd8e672cf1391cdcfad451772f1a67c5f0017c9aa0b80ac465043b700e0"
-        },
-        {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
         }
       ]
     }

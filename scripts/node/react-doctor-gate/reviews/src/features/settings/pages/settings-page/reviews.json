@@ -1,26 +1,121 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"}],
-    [{"file":"web/app/src/features/settings/_tests/auth-center-drawer-layout.test.ts","sha256":"760f646a545f674bbb8119e897f3fec17d03fa7eb19fb42d3f07eebbd284f176"},{"file":"web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx","sha256":"0087d042e06b62bea717375d6fe9586fc91240f610c27ea5785c764e598875ac"},{"file":"web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx","sha256":"4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx","sha256":"b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209"}],
-    [{"file":"web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx","sha256":"a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec"},{"file":"web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx","sha256":"71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0"},{"file":"web/app/src/features/settings/api/data-models.ts","sha256":"98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"}],
-    [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx","sha256":"3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"}],
-    [{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx","sha256":"3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+        "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/auth-center-drawer-layout.test.ts",
+        "sha256": "760f646a545f674bbb8119e897f3fec17d03fa7eb19fb42d3f07eebbd284f176"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx",
+        "sha256": "0087d042e06b62bea717375d6fe9586fc91240f610c27ea5785c764e598875ac"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
+        "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
+        "sha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0"
+      },
+      {
+        "file": "web/app/src/features/settings/api/data-models.ts",
+        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"
+      },
+      {
+        "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+        "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
+        "sha256": "3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+        "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+        "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+        "sha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
+        "sha256": "d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+        "sha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+        "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
+        "sha256": "3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+        "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+        "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
+        "sha256": "d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+        "sha256": "7eb656c1e3d2a3900307d13b289b544f8c642c9e2e10030f0e702c73faf77158"
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidenceSet": 0
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidenceSet": 0
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
@@ -96,43 +191,113 @@
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
-      "reason": "DataTable.emptyText and toolbar are ReactNode slots, not component constructors. The section places Empty and the search controls into those slots. The section test submits padded analytics through the toolbar, verifies trimmed q and cleared cursor, and checks the installed tab omits the remote search control.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"}]
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state belongs to the extension table; the search toolbar is also a node slot.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+          "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
       "reason": "GenericExtensionCenterSection composes one category inventory, its selection drawer and operation controls. Query/mutation ownership is in useExtensionCenterController; version switching and application flows have child owners. Section tests distinguish installed inventory from remote search and lifecycle tests operate the selected version from its drawer. Length alone does not establish a competing owner.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+          "sha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
       "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsModelProvidersSection composes catalog/main-instance management with existing use-model-provider-data/use-model-provider-mutations and dedicated instance/configuration modals. Section reducer chooses the active catalog and draft editor; query/mutation controllers already hold backend state ownership. Reassessed 2026-11-03: The section no longer distributes broad manage access. Draft drawer cleanup authenticates/deletes only with corresponding operations; dedicated query/mutation controllers and modals still own backend state. Reassessed: Pricing is paginated inside its picker; the outer provider-catalog section still composes query and modal owners without taking over their transaction state.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx","sha256":"a0c2a48471fb8f95b761c6a0b852c8f80ed85adee57eb88ac65d6906849ad62a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/layout-style.test.tsx","sha256":"114f9232b3237753c6412b5c2195beb8fa17b6d20d05815efdffa7a48d9235ba"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"04d27394827e2472c1f422379405893d8d037048a9ea6eaf9ef0f71b32f174b2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx",
+          "sha256": "a0c2a48471fb8f95b761c6a0b852c8f80ed85adee57eb88ac65d6906849ad62a"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
+          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+          "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/layout-style.test.tsx",
+          "sha256": "114f9232b3237753c6412b5c2195beb8fa17b6d20d05815efdffa7a48d9235ba"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
+          "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+          "sha256": "04d27394827e2472c1f422379405893d8d037048a9ea6eaf9ef0f71b32f174b2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "selected is a user-opened detail and updateStates contains asynchronous row receipts; neither is computable from category/cursor/q. The route effect clears the old selection and receipts while advancing the generation checked by update completion. Lifecycle tests open the drawer; section tests assert pending check completion updates a row and a cursor change fetches the new catalog.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "A single route-boundary effect advances the outstanding check generation, clears detail and row receipts, and initializes searchText. None of its setters changes the effect dependencies. The section tests show a new cursor fetch without a duplicate local inventory check, and a separately submitted search draft.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "q is the committed URL query; searchText is an editable draft reset on navigation. The section test starts with postgres/cursor-2, types padded analytics, and asserts navigation to analytics with no cursor while the original catalog query used postgres.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+          "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
@@ -146,14 +311,28 @@
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "A challenge returns before commit; confirmed install retries with overrides. The normal success path awaits invalidateExtensionApplicationState, now including instance and tool query prefixes. The lifecycle test asserts the exact retry payload; the version-switch test exercises those two invalidations through the same helper, not the install branch.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx","sha256":"0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
+          "sha256": "0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "The challenge dialog lists all warnings but the retry payload must contain only overridable codes. filter then map builds that ordered subset without mutating the receipt. The lifecycle test displays both signature_invalid and policy_locked messages yet expects only signature_invalid in acknowledged_warnings.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+        }
+      ]
     }
   ]
 }

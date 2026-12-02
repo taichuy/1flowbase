@@ -1,0 +1,17 @@
+{
+  "toolPackage": "react-doctor@0.2.16",
+  "reviews": [
+    {
+      "file": "web/app/src/features/settings/pages/theme-settings/ThemeSettingsPanel.tsx",
+      "rule": "react-doctor/query-mutation-missing-invalidation",
+      "sourceSha256": "9c24c46370014531e332ac9018cb3b118c999f12556612a6ca91771be19fe68d",
+      "reason": "Save, activate and remove all await refreshPresets, which invalidates systemThemesQueryKey. Activation and active-preset editing also call commitTheme to synchronize the appearance store and update and invalidate the metadata query. The real ColorPicker suite verifies activation refreshes the list and that metadata and applied appearance reflect activation and later edits.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
+          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611"
+        }
+      ]
+    }
+  ]
+}

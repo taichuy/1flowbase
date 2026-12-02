@@ -8,22 +8,37 @@
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:111（react-doctor/js-index-maps）：assets.findIndex 在该模块 lazy load 中只执行一次，定位 Promise.all bytes 与唯一 browser_module 的对应下标。不存在对每个 asset 重新扫描 assets 的嵌套循环；此前已验证 exactly one browser asset，索引保持字节/role 对齐。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "Exactly one browser_module is required during registration. A single findIndex per load correlates the verified Promise.all bytes with the browser asset while preserving array order; no nested or repeated scan would be eliminated by building a map. The registry suite exercises JS plus CSS in one owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+        }
+      ]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-set-map-lookups",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:82（react-doctor/js-set-map-lookups）：asset.path.includes 检查的是单个路径字符串里的反斜线，不是数组 membership；role 检查的是固定3个合法枚举值，O(3) 上界不随资产数量增长。为每次验证创建 Set 不能消除字符串检查，也不是渐进性能改善。 web/app/src/shared/code-block/fetched-modules/registry.ts:88（react-doctor/js-set-map-lookups）：asset.path.includes 检查的是单个路径字符串里的反斜线，不是数组 membership；role 检查的是固定3个合法枚举值，O(3) 上界不随资产数量增长。为每次验证创建 Set 不能消除字符串检查，也不是渐进性能改善。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "The first includes is a substring check on a path string; the second checks a fixed three-role enum, not a list growing with asset count. Variable-length path membership already uses a Set. The malformed-declaration test exercises path and manifest validation.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+        }
+      ]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/no-dynamic-import-path",
       "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "web/app/src/shared/code-block/fetched-modules/registry.ts:15（react-doctor/no-dynamic-import-path）：默认 importModule(url) 明确使用 @vite-ignore，在完整 fetch+sha256 验证后导入运行时创建的 Blob URL，并在 finally revoke；模块字节由后端资产动态提供，不属于构建期可枚举 chunk。改 literal import 会破坏 fetched 插件装载 contract。 Reassessed 2026-11-03: Verified fetched modules can call a factory with only declared frozen host exports, scoped per module owner; host shadow CSS is propagated. SHA checks precede import/factory, URLs revoke in finally, and browser asset index remains one lookup per module load. Reassessed: The declaration sidecar no longer rides the runtime catalog, but runtime assets remain constrained by owner and verified bytes before Blob import. Registry tests still exercise dependency export isolation and tampered bytes.",
-      "evidenceSet": 0
+      "reason": "The browser module URL denotes the Blob created from verified bytes, not an app chunk discoverable at build time. The owner suite tests actual ESM evaluation after integrity verification and refuses executable bytes that fail integrity; a literal import cannot represent this runtime asset.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+        }
+      ]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",

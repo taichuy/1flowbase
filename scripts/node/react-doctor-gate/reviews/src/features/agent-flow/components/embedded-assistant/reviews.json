@@ -1,66 +1,10 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
-        "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/api/runtime.ts",
-        "sha256": "6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/lib/debug-console/assistant-content.ts",
-        "sha256": "f628f9a6e4c541782c99726f950f7184bc780cfe9cc7cebab500ea8728f7c88f"
-      }
-    ],
-    [
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx",
-        "sha256": "0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx",
-        "sha256": "bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx",
-        "sha256": "eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-        "sha256": "d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"
-      },
-      {
-        "file": "web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx",
-        "sha256": "5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"
-      }
-    ],
-    [
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/page-reference-selection.test.tsx",
-        "sha256": "5de140d4e796ab2954eb2ba87f7bfce87ce5c45e7a1772ac4ba388fa4cb9eb27"
-      }
-    ],
-    [
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx",
-        "sha256": "0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx",
-        "sha256": "bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx",
-        "sha256": "89e8a1a05ba8878662c86e7e5a77b02059ea0f483adda93d0caa7eb15156dc67"
-      },
-      {
-        "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-        "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
-      }
-    ]
+    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx","sha256":"7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/lib/debug-console/assistant-content.ts","sha256":"f628f9a6e4c541782c99726f950f7184bc780cfe9cc7cebab500ea8728f7c88f"}],
+    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"},{"file":"web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx","sha256":"5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"}],
+    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/page-reference-selection.test.tsx","sha256":"5de140d4e796ab2954eb2ba87f7bfce87ce5c45e7a1772ac4ba388fa4cb9eb27"}],
+    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"89e8a1a05ba8878662c86e7e5a77b02059ea0f483adda93d0caa7eb15156dc67"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"}]
   ],
   "reviews": [
     {
@@ -150,9 +94,18 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
-      "evidenceSet": 1
+      "sourceSha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16",
+      "reason": "The mobile/windowEntry effect adjusts the workspace window once on a narrow viewport if it is not already maximized. Both the viewport resize and workspace entry update can happen independently of a click; an event handler for only the open button would miss that order.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceProvider.tsx",
+          "sha256": "2fb47e872bed1e4a4607c1f5f93a5ab4a8e71fa10f93187b59f6b7fd3605ed0d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -164,30 +117,50 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-initialize-state",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The initial value depends on measured DOM/viewport data and is refreshed by its subscribed browser resource; it cannot be read reliably during server/render initialization. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
-      "evidenceSet": 1
+      "sourceSha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16",
+      "reason": "updateMobile reads the browser viewport after commit and is registered to resize; the hook removes that same browser listener on cleanup. It is an out-of-React geometry subscription, not computing an initial value from React inputs. The narrow-resize test verifies behavior after mount.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
-      "evidenceSet": 1
+      "sourceSha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16",
+      "reason": "The callbacks flagged in the open-transition effect are local hook commands, not component props: resumeActiveRun attaches the local transport for the existing run, while disconnectSession cancels that transport. The commands do not deliver live data to a parent, and the open prop can change externally.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
+          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
-      "evidenceSet": 1
+      "sourceSha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16",
+      "reason": "The callbacks flagged in the open-transition effect are local hook commands, not component props: resumeActiveRun attaches the local transport for the existing run, while disconnectSession cancels that transport. The commands do not deliver live data to a parent, and the open prop can change externally.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
+          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
-      "reason": "This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. EmbeddedAgentAssistantPreview owns the assistant window session and side-panel geometry, while useEmbeddedAgentAssistantSession, AssistantPanelPlugin and window-workspace own transport/rendering/window resources. Settings/history/activity, viewport mode and persisted width are independent state axes. Effects synchronize external session, workspace, WebSocket and viewport lifecycles rather than simulate user handlers. Reassessed 2026-11-03: assistant_update_settings gates preference saves/correction, while patch_me_meta gates persisted window size and is checked at write time. Session, settings, side-pane geometry and transport retain their separate owners.",
-      "evidenceSet": 1
+      "sourceSha256": "e4988bde529223bff0aa641a5fd79d863e6fda15c3ca57984268413d5fb01d16",
+      "reason": "The history separator is a bounded, keyboard-operable vertical splitter with a labeled width value, a drag handler and narrow-mode hiding. A static divider is not this control. The layout/run test checks the different resize edges are assigned to their respective panes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",

@@ -8,15 +8,33 @@
       "file": "web/app/src/features/frontstage/components/files/FileTableView.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "dc36acacfc98a79315a308c189e2decf0dfb83e985b522dc7c6a938e2926e78f",
-      "reason": "Table/workspace identity scopes the page, search and share target. A workspace switch can happen without a table event. Rendering checks the target identity and the sharing scenario ignores an old pending result after the switch.",
-      "evidenceSet": 0
+      "reason": "Table or workspace replacement must clear the old page, search input, committed filename and share target; a workspace can change without a local table action. The late-share regression switches workspace while the request is pending and rejects the previous workspace result.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx",
+          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/files/FileTableView.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "dc36acacfc98a79315a308c189e2decf0dfb83e985b522dc7c6a938e2926e78f",
-      "reason": "The debounce now schedules only a changed normalized filename. Its callback commits that server filter and page 1 together; separate table/workspace identity changes clear scope-local state. The regression holds the page-2 request across the debounce boundary and requires a page-1 request and newest row after upload.",
-      "evidenceSet": 0
+      "reason": "A changed debounced filename and page 1 form one filter transition; the timer cleans up on supersession. Workspace/table replacement is a separate scope reset. The upload regression holds the page-2 query across the debounce boundary, then requires the page-1 query and newly uploaded record.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx",
+          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+        }
+      ]
     }
   ]
 }

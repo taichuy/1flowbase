@@ -1,0 +1,21 @@
+{
+  "toolPackage": "react-doctor@0.2.16",
+  "reviews": [
+    {
+      "file": "web/app/src/features/agent-flow/api/analysis/use-node-variable-catalog.ts",
+      "rule": "react-doctor/no-cascading-set-state",
+      "sourceSha256": "bb79440eff4539d5e2824b365bcfc0a36ac364aaa8abbd4606a297f4b186b357",
+      "reason": "The layout effect gates an external analysis request/cache by committed application and topology, comparing previous and saved topology and retaining referential equality when nothing was evicted. It is not render-only state derived from one snapshot: stale authoritative results must be withdrawn before presentation, while a separate effect owns the debounce and abort. Tests distinguish topology changes and stale responses from typing and selection-only changes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/api/analysis/_tests/use-node-variable-catalog.test.tsx",
+          "sha256": "c3f6c7651fdde2bb95e7d4a00f3c668bb445f8715a35b5638cd5d75bed5fd3a9"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        }
+      ]
+    }
+  ]
+}

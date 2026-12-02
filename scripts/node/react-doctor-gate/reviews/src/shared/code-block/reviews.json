@@ -12,9 +12,14 @@
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "b61d619601fe19d6f86b3e1a5c98dee85d0a5fecb1f30044db6c60e6e484136e",
-      "reason": "The effect invokes the local registerDiagnostics callback only when the editor and Monaco refs exist. It writes diagnostics to the active Monaco model under a path-scoped marker owner and clears the old owner on model/path changes; cleanup releases the remaining markers. The marker test verifies projection and clearing after a diagnostics rerender. Parent onMount is invoked by the real Editor onMount callback, not by this effect; the LoadingState Suspense fallback has no marker or callback ownership. Reassessed: The Monaco declaration loader is lazy; the diagnostic/source callback still reports document-scoped editor state to the Studio owner even when changes originate outside a single event handler.",
-      "evidence": [{"file":"web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx","sha256":"18591f4780868773a843497b38c3bf0bccd0cc89090cb8f0a027bdd0441d5ef4"}]
+      "sourceSha256": "baf9a768bba06ab89c0e7dffb6e28dab449a58924f6ade2d5d737737cc3cf7bd",
+      "reason": "registerDiagnostics is a local callback that writes Monaco markers for the active model and path-scoped owner, not a parent prop. The marker regression rerenders with empty diagnostics and observes that the markers clear; the source onMount notification occurs only in the editor mount path.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
+          "sha256": "474005443ae4e84fbdd5727e29eba43373746b812ccbfe9d44a03c139095590a"
+        }
+      ]
     },
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
@@ -103,9 +108,14 @@
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "b61d619601fe19d6f86b3e1a5c98dee85d0a5fecb1f30044db6c60e6e484136e",
-      "reason": "Incrementing declarationRetry intentionally reruns demand loading after a retry even when Monaco and document path are unchanged. A ref alone would not restart asynchronous declaration registration.",
-      "evidenceSet": 4
+      "sourceSha256": "baf9a768bba06ab89c0e7dffb6e28dab449a58924f6ade2d5d737737cc3cf7bd",
+      "reason": "languageError is rendered in the editor and set by the rejected language-loading Promise; declarationRetry is consumed by both async effects to restart loading even when document and editor identities do not change. Ref replacement would neither render the failure nor trigger retry. The Monaco owner suite exercises late language and declaration hydration.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
+          "sha256": "474005443ae4e84fbdd5727e29eba43373746b812ccbfe9d44a03c139095590a"
+        }
+      ]
     }
   ]
 }

@@ -54,6 +54,26 @@
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
         "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx",
+        "sha256": "4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
+        "sha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+        "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+      }
     ]
   ],
   "reviews": [
@@ -111,23 +131,23 @@
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
+      "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
+      "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
-      "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
-      "reason": "Reporting validity on externally loaded state is required in addition to user event updates; calling only from local edit handlers misses that path. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
+      "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
@@ -147,8 +167,13 @@
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
-      "reason": "renderFieldInput returns existing input types under a keyed Form.Item; it is called directly and is not a JSX component type. The scenario edits appId and checks the corresponding request. It does not assert focus or remount counts.",
-      "evidenceSet": 2
+      "reason": "renderFieldInput is called directly with the mapped field, returns elements with stable native/shared component types, and is not rendered as a component type. The per-field Form.Item key belongs to the mapping pair. The editor witness exercises editable nested arguments and can observe losing their values before debug execution.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
+          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
@@ -174,78 +199,35 @@
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.fixtures.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "46723339f7c9009e744a88c7a25dede74432b23def1868c48391e74b89b1fec8",
-      "reason": "ObservePanelQueries is internal to the test provider and only registers its QueryClient for request settling/teardown. Tests import the fixture render and interaction helpers. This is not a browser Fast Refresh entry; exporting the observer is unnecessary.",
+      "sourceSha256": "b2667395781b15f408adde88588bec775426d407a9b12e19778cfe27a4c8cb14",
+      "reason": "ObservePanelQueries is a private Vitest render-fixture component, mounted only through renderSettled; it captures the fixture QueryClient and renders null. The consumer imports fixture helpers, not a runtime Fast Refresh component boundary.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
-          "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-          "sha256": "c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"
+          "sha256": "9e060f8a4e9b341426cfbc72758b161a4d8f3e6f4e88fbbe6eea0bd38f718a86"
         }
       ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "The useQuery queryFn reads the server page selected by its cache key, not a simulated UI event. A returned total can shrink without a pagination click. Only a completed page whose number exceeds ceil(total / pageSize) (minimum 1) repairs the panel position. The tab-switch test verifies the server page/size contract; the shrink guard is source evidence.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
-          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
-          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
-          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
-        }
-      ]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
+      "evidenceSet": 6
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "The panel, not the unmounted tab, owns pagination across tab switches. The child passes no rows or local draft upstream: it corrects the parent’s requested position only when the server total rules it out, preserving pageSize. Deriving a display page only in the table would leave the query key on the invalid page.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
-          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
-          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
-          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
-        }
-      ]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
+      "evidenceSet": 6
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "setPosition is the stable useState dispatcher from the panel’s useMcpTablePagination, not a notification on every child change. No dispatch precedes returned page data or occurs for a valid page. An out-of-range position changes the request key to the last valid page; the extra fetch in that case is intentional.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
-          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
-          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
-        },
-        {
-          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
-          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
-        }
-      ]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
+      "evidenceSet": 6
     }
   ]
 }

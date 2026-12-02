@@ -89,71 +89,11 @@
       "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-isolated-preparations.ts",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "c8d12ee0023f1b30791ae5b51839262737833dd83690cea47a29b3059c442083",
-      "reason": "isolated preparations 对 actor/workspace/catalog/requests 用 AbortController 管理异步准备，owner 标记阻止旧结果向新请求投影。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21b reassessed 2026-11-17: Catalog hook adds optional registrationTarget to both query key and backend fetch. Permission fingerprint still sorts a copied permission array; actor/workspace/permission scope and anonymous-query cleanup are unchanged. Creation persistence forwards selected catalog/data props through the same awaited transaction. Tree mutations still reach query invalidation helpers; isolated/native preparation owners retain abort/generation fencing, source-change subscriptions and external visibility scheduler synchronization. Registry additions do not turn scheduler callbacks into parent React-state lifting.",
+      "reason": "The effect publishes a request-owner-tagged initial result before waiting for isolated assets. Old preparations must not remain visible after a scope or capability change. Abort and owner checks protect against superseded completion; the dedicated hook test verifies cancellation and exact catalog binding.",
       "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
-          "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
-          "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
-          "sha256": "f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
-          "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
-          "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
-          "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
-          "sha256": "ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
-        },
         {
           "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/use-frontstage-page-canvas-isolated-preparations.test.tsx",
           "sha256": "b48e9a2e7184c4439c90881b78b1aebab816495f4cda86505c3d9473212fcf0b"
-        },
-        {
-          "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-isolated-preparations.ts",
-          "sha256": "c8d12ee0023f1b30791ae5b51839262737833dd83690cea47a29b3059c442083"
-        },
-        {
-          "file": "web/app/src/features/frontstage/lib/block-catalog.ts",
-          "sha256": "4bd682afab528e3f2673f43bc1413ca7335027b31dffb1db07d09be2b2817edb"
-        },
-        {
-          "file": "web/app/src/features/frontstage/lib/isolated-frontend-block-contribution.ts",
-          "sha256": "1304f783b5800f9ace84b05308a1c0f0599f0890872f8c7f94afc3cfe00a256e"
-        },
-        {
-          "file": "web/app/src/features/frontstage/lib/page-canvas/render-plan.ts",
-          "sha256": "2bab9d1d6af4838fd8e36b1684b5a5af27b09079e51956aaa66df566ea987f9e"
-        },
-        {
-          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
-          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
-        },
-        {
-          "file": "web/app/src/shared/i18n/text.ts",
-          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
         }
       ]
     },
