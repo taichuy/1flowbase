@@ -9,6 +9,7 @@ import {
 import { beforeEach, expect, test, vi } from 'vitest';
 import { appI18n } from '../../../../../../shared/i18n/app-i18n';
 import { useAuthStore } from '../../../../../../state/auth-store';
+import { seedConsoleOperationAccessForTests } from '../../../../../../state/console-operation-access';
 import { ApiClientError } from '@1flowbase/api-client';
 import { AgentLogsExchange } from '../AgentLogsExchange';
 const api = vi.hoisted(() => ({
@@ -24,14 +25,20 @@ beforeEach(async () => {
   for (const fn of Object.values(api)) fn.mockReset();
   save.mockReset();
   await appI18n.changeLanguage('zh_Hans');
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
     csrfToken: 'fixture-csrf',
     actor: {
       id: 'root-1',
       account: 'root',
       effective_display_role: 'root',
       current_workspace_id: 'workspace-1'
-    }
+    },
+    me: null
+  });
+  seedConsoleOperationAccessForTests({
+    'applications.logs.otlp.export': true,
+    'applications.logs.otlp.import': true,
+    export_application_runs_zip: true
   });
 });
 function open(

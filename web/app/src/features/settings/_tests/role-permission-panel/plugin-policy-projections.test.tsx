@@ -71,12 +71,12 @@ describe('plugin policy catalog projections', () => {
       '动态路由', '表-通用配置', '表-单独配置', '后台设置', '应用白名单', '插件', '其他'
     ]);
     expect(within(settings).getAllByRole('button', { name: /排序/ })).toHaveLength(2);
-    expect(within(settings).getByRole('columnheader', { name: '后台设置' })).toBeInTheDocument();
+    expect(within(settings).getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
     expect(within(settings).getByText('原生设置')).toBeInTheDocument();
     expect(within(settings).getByText('日历插件')).toBeInTheDocument();
     expect(within(settings).queryByText('任务插件')).not.toBeInTheDocument();
     const plugins = await activePanel('插件');
-    expect(within(plugins).getByRole('columnheader', { name: '插件' })).toBeInTheDocument();
+    expect(within(plugins).getByRole('columnheader', { name: '名称' })).toBeInTheDocument();
     expect(within(plugins).getByText('日历插件')).toBeInTheDocument();
     expect(within(plugins).getByText('任务插件')).toBeInTheDocument();
     expect(within(plugins).queryByText('原生设置')).not.toBeInTheDocument();

@@ -9,6 +9,7 @@ import CloseCircleFilled from '@ant-design/icons-svg/es/asn/CloseCircleFilled';
 import LoadingOutlined from '@ant-design/icons-svg/es/asn/LoadingOutlined';
 import { expect, test } from 'vitest';
 import { emeraldLightTheme } from '../../../../../../../packages/ui/src/theme';
+import { deriveSystemTheme } from '../../../../../../../packages/ui/src/theme-derivation';
 
 // These are filesystem fixtures, not Vite's new URL browser asset imports.
 const componentDirectory = path.resolve(
@@ -24,6 +25,7 @@ const primitives = readFileSync(
   'utf8'
 );
 const token = getDesignToken(emeraldLightTheme);
+const themeVars = deriveSystemTheme().cssVars;
 function declaration(selector: string, property: string) {
   const start = css.indexOf(`${selector} {`);
   expect(start, selector).toBeGreaterThanOrEqual(0);
@@ -34,7 +36,7 @@ function rule(suffix: string, property: string) {
   return declaration(
     `.auth-default-password .auth-password-${suffix}`,
     property
-  );
+  )?.replace(/var\((--[\w-]+)(?:, (?:[^()]|\([^()]*\))*)?\)(?=\s|[),]|$)/gu, (reference, key: string) => themeVars[key] ?? reference);
 }
 
 test('the scoped primitive metrics/colors follow the installed Emerald Antd token values (not a visual assertion)', () => {
