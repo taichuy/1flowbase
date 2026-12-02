@@ -391,7 +391,7 @@ describe('FrontStagePage - design controls', () => {
       runtime: { kind: 'native_react', entry: 'index.js', hint: 'native_react' }
     };
 
-    render(
+    const renderContent = (blocks: Array<typeof blockPayload>) => (
       <AppProviders>
         <FrontStagePageHarness
           pageId="page-1"
@@ -399,18 +399,13 @@ describe('FrontStagePage - design controls', () => {
           onNavigateTab={vi.fn()}
           initialPageTree={[createBackendPage('page-1')]}
           pageContent={createPageContent({
-            schema: {
-              rootUid: 'root-1',
-              payload: { blocks: [blockPayload] }
-            },
-            root: {
-              uid: 'root-1',
-              payload: { blocks: [blockPayload] }
-            }
+            schema: { rootUid: 'root-1', payload: { blocks } },
+            root: { uid: 'root-1', payload: { blocks } }
           })}
         />
       </AppProviders>
     );
+    const { rerender } = render(renderContent([blockPayload]));
 
     activateDesignMode();
     const blockSlot = await screen.findByRole('button', {
@@ -444,5 +439,14 @@ describe('FrontStagePage - design controls', () => {
     expect(
       screen.queryByRole('dialog', { name: '区块配置' })
     ).not.toBeInTheDocument();
+
+    rerender(renderContent([{ ...blockPayload, props: { title: 'Updated Orders' } }]));
+    expect(screen.getByRole('dialog', { name: 'TSX 编辑器' })).toBeVisible();
+
+    rerender(renderContent([]));
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'TSX 编辑器' })).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('button', { name: '区块 orders-block' })).not.toBeInTheDocument();
   });
 });

@@ -13,7 +13,7 @@ import type { NormalizedFrontstageBlockCatalogEntry } from '../lib/block-catalog
 import { useFrontstageDesignPersistence } from './frontstage-page/controllers/use-frontstage-design-persistence';
 import { useFrontstagePageRefresh } from './frontstage-page/controllers/use-frontstage-page-refresh';
 import { Alert, Button, Divider, Drawer, Empty, Modal, Typography } from 'antd';
-import type { CSSProperties, FC, ReactNode } from 'react';
+import type { CSSProperties, FC, ReactNode, SetStateAction } from 'react';
 import {
   lazy,
   Suspense,
@@ -176,8 +176,21 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     handlePageTabsEnabledChange,
     handlePageTitleChange
   } = useFrontstageWorkspace(pageId);
-  const [selectedBlockId, setSelectedBlockId] = useState<string | null>(null);
-  const [isJsxStudioOpen, setIsJsxStudioOpen] = useState(false);
+  const [{ selectedBlockId, isJsxStudioOpen }, setStudioSelection] = useState<{
+    selectedBlockId: string | null;
+    isJsxStudioOpen: boolean;
+  }>({ selectedBlockId: null, isJsxStudioOpen: false });
+  const setSelectedBlockId = useCallback((update: SetStateAction<string | null>) => {
+    setStudioSelection((current) => {
+      const nextId = typeof update === 'function' ? update(current.selectedBlockId) : update;
+      return nextId === current.selectedBlockId ? current : { ...current, selectedBlockId: nextId };
+    });
+  }, []);
+  const setIsJsxStudioOpen = useCallback((open: boolean) => {
+    setStudioSelection((current) => current.isJsxStudioOpen === open
+      ? current
+      : { ...current, isJsxStudioOpen: open });
+  }, []);
   const [hasActivatedJsxStudio, setHasActivatedJsxStudio] = useState(false);
   const [draggingBlockIds, setDraggingBlockIds] = useState<ReadonlySet<string>>(
     () => new Set()
@@ -591,26 +604,17 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     setSelectedBlockId(null);
     setIsJsxStudioOpen(false);
     setBlockSaveError(null);
-  }, [selectedPageId, tabId, setSavedPageContent, setBlockSaveError]);
+  }, [selectedPageId, tabId, setSavedPageContent, setBlockSaveError, setSelectedBlockId, setIsJsxStudioOpen]);
 
   useEffect(() => {
     setSavedPageContent(null);
-    setSelectedBlockId((currentBlockId) => {
-      if (assemblyTargetId) {
-        return currentBlockId;
+    setStudioSelection((current) => {
+      if (assemblyTargetId || rootBlocks.some((block) => block.id === current.selectedBlockId)) {
+        return current;
       }
-      if (!currentBlockId) {
-        setIsJsxStudioOpen(false);
-        return null;
-      }
-      const hasCurrentBlock = rootBlocks.some(
-        (block) => block.id === currentBlockId
-      );
-      if (!hasCurrentBlock) {
-        setIsJsxStudioOpen(false);
-      }
-
-      return hasCurrentBlock ? currentBlockId : null;
+      return current.selectedBlockId === null && !current.isJsxStudioOpen
+        ? current
+        : { selectedBlockId: null, isJsxStudioOpen: false };
     });
   }, [assemblyTargetId, rootBlocks, setSavedPageContent]);
 
@@ -618,7 +622,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     if (!canShowSelectedBlockActions) {
       setIsJsxStudioOpen(false);
     }
-  }, [canShowSelectedBlockActions]);
+  }, [canShowSelectedBlockActions, setIsJsxStudioOpen]);
 
   useEffect(() => {
     if (
@@ -640,7 +644,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
       setSelectedBlockId(null);
       setIsJsxStudioOpen(false);
     }
-  }, [designAccess, isDesignMode]);
+  }, [designAccess, isDesignMode, setSelectedBlockId, setIsJsxStudioOpen]);
 
   const selectedPageDisplayTitle = getPageDisplayTitle(
     pageTree,
