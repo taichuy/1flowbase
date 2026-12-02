@@ -53,13 +53,20 @@ function Runtime({
     scope,
     surfaces.map((s) => [s.surface_id, s.plugin_version, s.source_sha256])
   ]);
-  const channel = useMemo(createTriggerChannel, [epoch]);
+  const channel = useMemo(
+    () => ({ epoch, ...createTriggerChannel() }),
+    [epoch]
+  );
+  const menu = useMemo(
+    () => ({ surfaces, trigger: channel.trigger }),
+    [surfaces, channel]
+  );
   return (
-    <SurfaceMenuContext.Provider value={{ surfaces, trigger: channel.trigger }}>
+    <SurfaceMenuContext.Provider value={menu}>
       {children}
       {surfaces.length > 0 && (
         <MountedSurfaces
-          key={epoch}
+          key={channel.epoch}
           surfaces={surfaces}
           subscribeTrigger={channel.subscribe}
           pathname={pathname}
