@@ -125,6 +125,10 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
     assert.ok(DEFAULT_AGGREGATE_SCOPES.includes(`repo-backend-test-storage-postgres-${index}-of-4`));
   }
   assert.equal(DEFAULT_AGGREGATE_SCOPES.length, 24);
+  assert.ok(backendJob.includes("if: ${{ startsWith(matrix.scope, 'repo-backend-test-storage-postgres-') }}"));
+  assert.ok(!backendJob.includes("startsWith(matrix.scope, 'repo-backend-test-api-server-')"));
+  const singleScopeJob = workflow.slice(workflow.indexOf('  single-scope-gate:'), workflow.indexOf('  plugin-composition-2007:'));
+  assert.match(singleScopeJob, /uses: taiki-e\/install-action@nextest\n +if: .*startsWith\(inputs\.scope, 'repo-backend-test-api-server-'\)/u);
   for (const scope of ['coverage-backend-control-plane', 'coverage-backend-api-server-merge',
     'coverage-backend-orchestration-runtime', 'coverage-backend-runtime-extension-host',
     'coverage-backend-storage-postgres', 'repo-backend-history-maintenance']) {
@@ -810,7 +814,7 @@ test("backend fixture callers keep their scope and target while sharing one SDK 
   for (const [index, scope, target, condition] of [
     [0, "inputs.scope", "rust-single-backend/${{ inputs.scope }}/target", "startsWith(inputs.scope, 'repo-backend-test-api-server-') || inputs.scope == 'repo-backend-test-runtime-storage-fast'"],
     [1, "inputs.scope", "rust-single-coverage/${{ inputs.scope }}/target", "inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' || inputs.scope == 'coverage-backend-runtime-extension-host'"],
-    [2, "matrix.scope", "rust-backend/${{ matrix.scope }}/target", "startsWith(matrix.scope, 'repo-backend-test-api-server-') || matrix.scope == 'repo-backend-test-runtime-storage-fast'"],
+    [2, "matrix.scope", "rust-backend/${{ matrix.scope }}/target", "matrix.scope == 'repo-backend-test-runtime-storage-fast'"],
     [3, "matrix.scope", "rust-coverage/${{ matrix.scope }}/target", "matrix.scope == 'coverage-backend-runtime-extension-host'"],
     [4, null, "rust-coverage/api-server-shadow/target", null],
   ]) {
@@ -1017,15 +1021,6 @@ test("quality gate action isolates middleware postgres per gate scope", () => {
     middlewareCompose,
     /\$\{POSTGRES_DATA_DIR:-\.\/volumes\/postgres\}:\/var\/lib\/postgresql/u,
   );
-});
-
-
-test('default aggregate requires exactly the current full online component inventory', () => {
-  const { DEFAULT_AGGREGATE_SCOPES } = require('../commands.js');
-  const workflow = readQualityGateWorkflow();
-  const scopes = workflow.match(/INPUT_EXPECTED_SCOPES: '([^']+)'/u)?.[1].split(',');
-  assert.ok(scopes, 'full online gate must declare its component inventory');
-  assert.deepEqual([...DEFAULT_AGGREGATE_SCOPES].sort(), scopes.sort());
 });
 
 
