@@ -225,8 +225,8 @@ describe('McpManagementPanel', () => {
         screen.queryByText('pat_generated_secret', { exact: true })
       ).not.toBeInTheDocument();
       expect(
-        screen.getByLabelText('完整 JSON 配置 JSON').textContent
-      ).toContain(`Bearer ${expectedKey}`);
+        screen.getByLabelText('完整 JSON 配置 JSON')
+      ).toHaveTextContent(`Bearer ${expectedKey}`);
       expect(
         mcpManagementApi.saveSettingsMcpClientCredential
       ).not.toHaveBeenCalled();
