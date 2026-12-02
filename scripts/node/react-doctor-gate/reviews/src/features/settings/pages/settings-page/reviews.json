@@ -169,9 +169,22 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "f63186156b9384e027699acfd61ebb50442eee83da54a70da0d8ed9206340b1c",
+      "reason": "The request scope depends on browser history and on the asynchronously resolved data-source list, not only on a click. Tests drive popstate with an active search, delay the authoritative source list to prove the unknown URL remains unchanged until settlement, and check no model/resource request can escape that scope.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "3d3c145278ee5b0e148aa957932065c1cbfaaa153fe94a1c88c5c70392cb127b"
+        },
+        {
+          "file": "web/app/src/features/settings/api/data-models.ts",
+          "sha256": "d8d8e1fe10a4e0619370c53bad4486b55717914478efdbb5a2607557096cb1a3"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",

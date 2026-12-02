@@ -15,6 +15,7 @@ import {
 } from './support';
 import { dataModelStatusHelp } from '../../components/data-models/data-model-help-text';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -60,6 +61,93 @@ describe('Settings data models page', () => {
     ));
     expect(await screen.findByText('Page two model')).toBeVisible();
     expect(dataModelsApi.fetchSettingsDataModels).not.toHaveBeenCalled();
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
+  test('uses the settled total to recover an out-of-range model page without showing placeholder rows', async () => {
+    let releaseLastPage!: () => void;
+    const lastPageGate = new Promise<void>((resolve) => { releaseLastPage = resolve; });
+    dataModelsApi.fetchSettingsDataModelsPage.mockImplementation(async (_source, page) => {
+      if (page === 3) {
+        await lastPageGate;
+        return { items: [], total_count: 21 };
+      }
+      return page === 1
+        ? { items: [{ ...contactsModel, title: 'Original page row' }], total_count: 41 }
+        : { items: [{ ...contactsModel, title: 'Recovered page row' }], total_count: 21 };
+    });
+    renderApp('/settings/data-models?source=main');
+
+    expect(await screen.findByRole('cell', { name: 'Original page row' }, {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    })).toBeVisible();
+    fireEvent.click(screen.getByText('3', { selector: 'li[title="3"] > a' }));
+    await waitFor(() => {
+      expect(dataModelsApi.fetchSettingsDataModelsPage.mock.calls).toEqual([
+        ['main', 1, 20, undefined],
+        ['main', 3, 20, undefined]
+      ]);
+      expect(screen.queryByRole('cell', { name: 'Original page row' })).not.toBeInTheDocument();
+    });
+
+    await act(async () => { releaseLastPage(); });
+    expect(await screen.findByRole('cell', { name: 'Recovered page row' })).toBeVisible();
+    expect(screen.getByText('2', { selector: 'li[title="2"].ant-pagination-item-active > a' })).toBeVisible();
+    expect(dataModelsApi.fetchSettingsDataModelsPage.mock.calls).toEqual([
+      ['main', 1, 20, undefined],
+      ['main', 3, 20, undefined],
+      ['main', 2, 20, undefined]
+    ]);
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
+  test('history source switches discard the previous search and do not reopen its editor on return', async () => {
+    const sourceSearch = {
+      $or: [{ title: { $includes: 'Contacts' } }, { code: { $includes: 'Contacts' } }]
+    };
+    const fetchPage = dataModelsApi.fetchSettingsDataModelsPage.getMockImplementation()!;
+    dataModelsApi.fetchSettingsDataModelsPage.mockImplementation(async (source, page, pageSize, filter) => {
+      if (source === 'main') {
+        return { items: [{ ...contactsModel, id: 'main-model', title: 'Main source row' }], total_count: 1 };
+      }
+      return filter
+        ? { items: [contactsModel], total_count: 1 }
+        : fetchPage(source, page, pageSize, filter);
+    });
+    renderApp('/settings/data-models?source=source-1');
+    expect(await screen.findByRole('cell', { name: 'Draft Orders' }, {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    })).toBeVisible();
+    const search = screen.getByRole('searchbox', { name: '搜索表名或 Code' });
+    fireEvent.change(search, { target: { value: 'Contacts' } });
+    fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenLastCalledWith(
+      'source-1', 1, 20, sourceSearch
+    ));
+    await waitFor(() => expect(screen.queryByRole('cell', { name: 'Draft Orders' })).not.toBeInTheDocument());
+    const contactSelection = () =>
+      within(screen.getByRole('cell', { name: 'Contacts' }).closest('tr')!).getByRole('radio');
+    fireEvent.click(contactSelection());
+    expect(contactSelection()).toBeChecked();
+    expect(await openContactsDataModelEditor()).toBeVisible();
+
+    window.history.replaceState({}, '', '/settings/data-models?source=main');
+    fireEvent.popState(window);
+    expect(await screen.findByRole('cell', { name: 'Main source row' })).toBeVisible();
+    expect(screen.queryByText('编辑 Contacts')).not.toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'Draft Orders' })).not.toBeInTheDocument();
+
+    window.history.replaceState({}, '', '/settings/data-models?source=source-1');
+    fireEvent.popState(window);
+    expect(await screen.findByRole('cell', { name: 'Contacts' })).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: '搜索表名或 Code' })).toHaveValue('');
+    expect(contactSelection()).not.toBeChecked();
+    expect(screen.queryByText('编辑 Contacts')).not.toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'Main source row' })).not.toBeInTheDocument();
+    await waitFor(() => expect(dataModelsApi.fetchSettingsDataModelsPage.mock.calls).toEqual([
+      ['source-1', 1, 20, undefined],
+      ['source-1', 1, 20, sourceSearch],
+      ['main', 1, 20, undefined],
+      ['source-1', 1, 20, undefined]
+    ]));
   }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
 
   test('hides selected data source implementation metadata in model management', async () => {
