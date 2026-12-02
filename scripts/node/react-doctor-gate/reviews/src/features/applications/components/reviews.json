@@ -8,8 +8,13 @@
       "file": "web/app/src/features/applications/components/ApplicationTemplateImportModal.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "3a5c7a7c3a843f47a4d4c75eda0ece762b925c90735464822b0b0d4125510ba9",
-      "reason": "The list is a read-only dependency preview snapshot containing stateless text/Space children. There is no row-local editable state, deletion or reorder UI; duplicate dependency labels are allowed and position distinguishes repeated preview entries. P21b reassessed 2026-11-17: ApplicationFormModal was canonically renamed to ApplicationFormDrawer by e4cc907f1 and current management consumers import Drawer, but the three old source identities and their original witness set stay unchanged. Remaining reviewed owners are unchanged: dependency preview is stateless read-only repeated text, and installed-flow import fences external installationId promises and retains render-captured import acknowledgement. Their fixtures add backend analysis/type DTO only; no captured-response or pending/import assertion was weakened.",
-      "evidence": [{"file":"web/app/src/features/applications/_tests/application-api-docs.test.tsx","sha256":"bf8962c6946b5157b4eaabf53921e200f3dc16c40c3c74a8d1280d9f2296a922"},{"file":"web/app/src/features/applications/_tests/application-create-modal.test.tsx","sha256":"357ed020a2c3e433690f1349995483e8e12b82263444524743109dd75a53f55f"},{"file":"web/app/src/features/applications/api/applications.ts","sha256":"490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7"},{"file":"web/app/src/features/applications/components/ApplicationTemplateImportModal.tsx","sha256":"3a5c7a7c3a843f47a4d4c75eda0ece762b925c90735464822b0b0d4125510ba9"},{"file":"web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx","sha256":"6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8"},{"file":"web/app/src/features/applications/components/logs/workspace/_tests/use-application-runs-query.test.tsx","sha256":"a608bced6e8a4851ec5eea1d0945a2a6e2a1ac2123815714a088f11a18acbffa"}]
+      "reason": "The position suffix disambiguates repeated dependency labels in the installed-template preview. A preview replacement may reuse a list item, but each item contains only current label and reason/status text; no input, row-local state or action is bound to the key. Name editing and import confirmation are separate scalar controls. The runs-query pager test does not exercise this list.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
+          "sha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",

@@ -8,15 +8,25 @@
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The loop intentionally serializes browser archive downloads and their per-owner success/failure progression. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "reason": "The export loop serializes browser saves and appends each owner receipt before advancing to the next owner; a failed owner is handled locally. Promise.all would change that observable progression. The multi-owner fixture still asserts owner request order and preservation of the successful download after the second owner rejects; its only change is authenticated operation setup. The serial-in-flight guarantee comes from the loop source, not that assertion alone.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The awaited result is consumed by the immediately following validation/preparation step; it is a data dependency. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "reason": "The no-file guard already precedes file.text(). A different file selection can supersede this attempt during the await, so the version check must still run after the read before committing the parsed object or setting an error; moving the await below that check would remove its protection. The import fixture still observes the parsed object reaching the API unchanged; it is not a file-race test.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
@@ -29,15 +39,29 @@
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "reason": "ExchangeModal owns one open-to-close exchange transaction: format choice and input validation feed one guarded execute action, with in-flight dismissal protection and per-owner receipts. Native save is delegated to onExportArchive and OTLP transport to the API helpers. The unchanged pending-dismissal, format-choice and receipt assertions cover that shared lifecycle; the fixture edit only establishes authenticated access for the three operation paths.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "reason": "Operation and target are form edits, while file payload/error resets are paired in the file-selection handler. Busy/receipts span actual awaited I/O: busy prevents dismissal while per-owner results can become visible one at a time. A reducer would not eliminate those async commits; same-handler setters do not establish independently committed renders. This review does not approve the target initializer on applicationId changes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
+          "sha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173"
+        },
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+        }
+      ]
     }
   ]
 }
