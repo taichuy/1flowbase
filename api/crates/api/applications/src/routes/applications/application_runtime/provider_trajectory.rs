@@ -220,7 +220,10 @@ pub struct RecordConversationQuery {
 }
 
 /// List source-neutral business turns around a selected log record.
-/// Returns projected system, user and final messages with opaque record cursors isolated to the application and source session. The initial page is the latest five main-session turns. Child anchors resolve to their canonical main conversation.
+/// Returns projected user and final assistant messages with opaque record cursors
+/// isolated to the application and source session. Native records can also include
+/// system context; imported summaries omit it. The initial page is the latest
+/// five main-session turns. Child anchors resolve to their canonical main conversation.
 #[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/conversation/messages",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("before"=Option<Uuid>,Query),("after"=Option<Uuid>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::RecordConversationPageSchema)))]
 pub async fn list_record_conversation_messages(
     State(state): State<Arc<ApiState>>,
@@ -249,7 +252,9 @@ pub async fn list_record_conversation_messages(
 }
 
 /// Get a source-neutral log record.
-/// Returns projected system prompt, current question and persisted final answer and explicit provisional output state for the authorized application.
+/// Returns the current question and persisted final answer for the authorized
+/// application. Native records can also include projected system context and
+/// provisional output state; imported summaries omit system context.
 #[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}",params(("id"=Uuid,Path),("record_id"=Uuid,Path)),responses((status=200,body=super::log_query::schemas::RecordOverviewSchema)))]
 pub async fn get_log_record(
     State(state): State<Arc<ApiState>>,
