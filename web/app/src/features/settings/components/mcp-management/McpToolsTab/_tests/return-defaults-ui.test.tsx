@@ -1,5 +1,6 @@
 import { useAuthStore } from '../../../../../../state/auth-store';
 import { i18nText } from '../../../../../../shared/i18n/text';
+import { seedAccessFixture } from '../../../../../../test/fixtures/console-access';
 import { App } from 'antd';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -24,6 +25,11 @@ const api = vi.hoisted(() => ({
 vi.mock('../../../../api/mcp-management', async (original) => ({
   ...(await original<typeof import('../../../../api/mcp-management')>()),
   ...api
+}));
+vi.mock('@1flowbase/api-client/auth', async (original) => ({
+  ...(await original<typeof import('@1flowbase/api-client/auth')>()),
+  // Operations not seeded for this scenario remain denied without a network call.
+  evaluateConsoleAccess: async () => ({ allowed: {}, policy_fingerprint: '' })
 }));
 vi.mock(
   '../../../../../../shared/ui/markdown-ir-editor/MarkdownIrEditor',
@@ -85,12 +91,14 @@ async function openEditor() {
       }
     >
       <App>
-        <McpToolsTab canManage />
+        <McpToolsTab />
       </App>
     </QueryClientProvider>
   );
   const row = await screen.findByRole('row', { name: /Read tab/ });
-  fireEvent.click(within(row).getAllByRole('button')[0]);
+  fireEvent.click(
+    within(row).getByRole('button', { name: i18nText('settings', 'auto.edit') })
+  );
   const dialog = await screen.findByRole('dialog');
   await within(dialog).findByRole('spinbutton', {
     name: '默认返回长度（字符）'
@@ -100,7 +108,17 @@ async function openEditor() {
 
 describe('MCP return default editor', () => {
   beforeEach(() => {
-    useAuthStore.setState({ csrfToken: 'csrf-123', actor: { id: 'root-1', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' } });
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf-123',
+      actor: {
+        id: 'member-1',
+        account: 'member',
+        effective_display_role: 'member',
+        current_workspace_id: 'workspace-1'
+      },
+      me: null
+    });
+    seedAccessFixture(['mcp.tools.update']);
     api.updateSettingsMcpTool.mockReset();
     api.updateSettingsMcpTool.mockResolvedValue(tool);
     window.history.replaceState(null, '', '/settings/mcp-management');
@@ -116,7 +134,7 @@ describe('MCP return default editor', () => {
           max_inline_chars: 1200,
           response_fields: ['/title']
         }),
-        expect.any(String)
+        'csrf-123'
       )
     );
   });
@@ -140,7 +158,7 @@ describe('MCP return default editor', () => {
           max_inline_chars: 80000,
           response_fields: []
         }),
-        expect.any(String)
+        'csrf-123'
       )
     );
   });
@@ -167,7 +185,7 @@ describe('MCP return default editor', () => {
           max_inline_chars: null,
           response_fields: null
         }),
-        expect.any(String)
+        'csrf-123'
       )
     );
   });

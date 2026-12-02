@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import {
   fireEvent,
   render,
@@ -162,7 +163,17 @@ describe('UiManagementPanel component records', () => {
   });
   beforeEach(() => {
     window.localStorage.removeItem('settings.ui_management.components');
-    useAuthStore.setState({ sessionStatus: 'authenticated', csrfToken: 'csrf', actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' } });
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf',
+      actor: {
+        id: 'member',
+        account: 'member',
+        effective_display_role: 'member',
+        current_workspace_id: 'workspace'
+      },
+      me: null
+    });
+    seedAccessFixture([]);
     vi.clearAllMocks();
     uiManagementApi.fetchSettingsUiComponents.mockResolvedValue([
       official,
@@ -213,6 +224,10 @@ describe('UiManagementPanel component records', () => {
       <AppProviders>
         <UiManagementPanel canManage />
       </AppProviders>
+    );
+    await waitFor(
+      () => expect(uiManagementApi.fetchSettingsUiComponents).toHaveBeenCalled(),
+      { timeout: 10_000 }
     );
     expect(await screen.findByRole('alert')).toHaveTextContent(
       '组件加载失败，请重试。'
@@ -291,6 +306,10 @@ describe('UiManagementPanel component records', () => {
   });
 
   test('WP-D2 opens official details read-only and exposes custom actions only', async () => {
+    seedAccessFixture([
+      'ui_management.components.update',
+      'ui_management.components.delete'
+    ]);
     render(
       <AppProviders>
         <UiManagementPanel canManage />
@@ -315,6 +334,10 @@ describe('UiManagementPanel component records', () => {
   });
 
   test('plugin-owned components are discoverable but cannot be edited or deleted', async () => {
+    seedAccessFixture([
+      'ui_management.components.update',
+      'ui_management.components.delete'
+    ]);
     const plugin = {
       ...official,
       origin: 'plugin' as const,
@@ -348,6 +371,7 @@ describe('UiManagementPanel component records', () => {
   });
 
   test('WP-D2 creates a custom record while keeping code fields opaque', async () => {
+    seedAccessFixture(['ui_management.components.create']);
     render(
       <AppProviders>
         <UiManagementPanel canManage />
@@ -403,6 +427,10 @@ describe('UiManagementPanel component records', () => {
   });
 
   test('WP-D2 updates and deletes custom records by stable id', async () => {
+    seedAccessFixture([
+      'ui_management.components.update',
+      'ui_management.components.delete'
+    ]);
     render(
       <AppProviders>
         <UiManagementPanel canManage />
@@ -432,6 +460,7 @@ describe('UiManagementPanel component records', () => {
   });
 
   test('WP-D3 browses the remote catalog as one table and updates a local record', async () => {
+    seedAccessFixture(['ui_management.catalog.download']);
     render(
       <AppProviders>
         <UiManagementPanel canManage />

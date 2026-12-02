@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
   act,
@@ -18,7 +19,17 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock('../../../api/extensions/extensions', () => api);
 beforeEach(() => {
-  useAuthStore.setState({ actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' } });
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
+    actor: {
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
+      current_workspace_id: 'workspace'
+    },
+    me: null
+  });
+  seedAccessFixture(['extension_center.install.upload']);
   vi.clearAllMocks();
   api.getSettingsExtensionRiskChallenge.mockReturnValue(null);
 });

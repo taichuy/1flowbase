@@ -34,6 +34,11 @@ test('only loads the selected Member tab and keeps URL and department permission
   );
   renderApp('/settings/members?tabs=members');
 
+  await screen.findByRole(
+    'tab',
+    { name: '用户管理', selected: true },
+    { timeout: 10_000 }
+  );
   await waitFor(() => {
     expect(membersApi.fetchSettingsMembers).toHaveBeenCalledTimes(1);
     expect(departmentsApi.fetchSettingsDepartmentAccess).toHaveBeenCalledTimes(

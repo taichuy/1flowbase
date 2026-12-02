@@ -64,16 +64,22 @@ async function openActions() {
   await domEvents.click(await screen.findByRole('button', { name: 'Actions' }));
 }
 
+const backupAndTemplateImportGrants = [
+  'system_backups.import',
+  'system_templates.preview',
+  'system_templates.install'
+];
+const backupRestoreGrants = [
+  'system_backups.recovery.preflight',
+  'system_backups.recovery.reauth',
+  'system_backups.recovery.intent'
+];
+
 describe('SystemBackupsPanel', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
     await appI18n.changeLanguage('en_US');
-    useAuthStore.setState({
-      sessionStatus: 'authenticated',
-      csrfToken: 'csrf-token',
-      actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
-      me: null
-    });
+    setOperations([]);
     api.getSystemBackupCatalog.mockResolvedValue({
       items: [
         {
@@ -155,6 +161,10 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('keeps templates in the existing backup actions with no standalone panel', async () => {
+    setOperations([
+      'system_backups.create',
+      'system_templates.export'
+    ]);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
@@ -179,6 +189,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('routes template JSON from Import backup to server preview without uploading a backup archive', async () => {
+    setOperations(backupAndTemplateImportGrants);
     api.previewSystemTemplate.mockResolvedValue({
       valid: true,
       counts: {
@@ -221,6 +232,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('routes template ZIP from the backup import entry to archive preview', async () => {
+    setOperations(backupAndTemplateImportGrants);
     api.previewSystemTemplate.mockResolvedValue({
       valid: true,
       counts: {
@@ -258,6 +270,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('keeps backup archive import and password confirmation in the same entry', async () => {
+    setOperations(['system_backups.import']);
     api.importSystemBackup.mockResolvedValue({});
     const { container } = await renderPanel();
     const file = new File(['archive'], 'settings.1fb-backup');
@@ -297,6 +310,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('uses direct authenticated download without Blob buffering', async () => {
+    setOperations(['system_backups.download']);
     const click = vi
       .spyOn(HTMLAnchorElement.prototype, 'click')
       .mockImplementation(() => {});
@@ -312,6 +326,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('collects an optional backup password before verification', async () => {
+    setOperations(['system_backups.verify']);
     api.verifySystemBackup.mockResolvedValue({
       backup_set_id: backup.backup_set_id,
       verified: true
@@ -335,6 +350,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('tracks a queued backup job through the server status contract', async () => {
+    setOperations(['system_backups.create']);
     api.createSystemBackup.mockResolvedValue({
       backup_job_id: 'backup-job-1',
       backup_set_id: backup.backup_set_id
@@ -366,6 +382,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('shows the server failure code for a failed backup job', async () => {
+    setOperations(['system_backups.create']);
     api.createSystemBackup.mockResolvedValue({
       backup_job_id: 'backup-job-2',
       backup_set_id: backup.backup_set_id
@@ -391,6 +408,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('refreshes the backup inventory after a backup job succeeds', async () => {
+    setOperations(['system_backups.create']);
     api.createSystemBackup.mockResolvedValue({
       backup_job_id: 'backup-job-3',
       backup_set_id: backup.backup_set_id
@@ -416,6 +434,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('defaults to no backup and switches exclusively between structure and structure with data', async () => {
+    setOperations(['system_backups.create']);
     api.createSystemBackup.mockResolvedValue({
       backup_job_id: 'selected-job',
       backup_set_id: backup.backup_set_id
@@ -483,6 +502,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('includes explicitly selected file bytes while retaining the backup password', async () => {
+    setOperations(['system_backups.create']);
     api.createSystemBackup.mockResolvedValue({
       backup_job_id: 'files-job',
       backup_set_id: backup.backup_set_id
@@ -518,6 +538,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('requires explicit missing-plugin confirmation and completes selective restoration without offline polling', async () => {
+    setOperations(backupRestoreGrants);
     const legacy = await api.preflightSystemRecovery();
     api.preflightSystemRecovery.mockResolvedValue({
       ...legacy,
@@ -579,6 +600,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('blocks selective schema failures even with password and exact name', async () => {
+    setOperations(backupRestoreGrants);
     const legacy = await api.preflightSystemRecovery();
     api.preflightSystemRecovery.mockResolvedValue({
       ...legacy,
@@ -608,6 +630,7 @@ describe('SystemBackupsPanel', () => {
   });
 
   test('keeps restore dangerous and projects server preflight and journal status', async () => {
+    setOperations(backupRestoreGrants);
     api.reauthenticateSystemRecovery.mockResolvedValue({
       challenge_token: 'challenge',
       expires_at: '2026-08-12T08:05:00Z'
@@ -721,8 +744,9 @@ afterEach(async () => {
   }
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-token',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
     me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });
