@@ -7,10 +7,16 @@ import {
 import PublishedShellSurface from '../PublishedShellSurface';
 import { loadAntdStyleModule } from '../../../features/frontstage/lib/native-modules/antd-style-runtime';
 
-const { released, allowStyleProvider } = vi.hoisted(() => ({
-  released: vi.fn(),
-  allowStyleProvider: Promise.withResolvers<void>()
-}));
+const { released, allowStyleProvider, deferred } = vi.hoisted(() => {
+  function deferred() {
+    let resolve!: () => void;
+    const promise = new Promise<void>((done) => {
+      resolve = done;
+    });
+    return { promise, resolve };
+  }
+  return { released: vi.fn(), allowStyleProvider: deferred(), deferred };
+});
 vi.mock(
   '../../../features/frontstage/lib/native-modules/antd-style-runtime',
   async (original) => {
@@ -85,7 +91,7 @@ test('published source renders in shadow after the preparation loader has been r
     language: 'jsx',
     code_modules: []
   };
-  const { promise: preparationReleased, resolve } = Promise.withResolvers<void>();
+  const { promise: preparationReleased, resolve } = deferred();
   released.mockImplementationOnce(resolve);
   vi.mocked(fetchConsoleShellSurfaceDocument).mockResolvedValue(doc);
   const view = render(<PublishedShellSurface surface={doc} />);
