@@ -1,0 +1,41 @@
+manifest_version: 2
+schema_version: 1flowbase.plugin.manifest/v2
+plugin_id: acme.shell-surface
+version: 1.0.0
+publisher_namespace: acme
+vendor: Acme
+display_name: Shell surface fixture
+description: Declarative overlay with no executable artifact.
+source_kind: uploaded
+trust_level: unverified
+consumption_kind: runtime_extension
+execution_mode: declarative_only
+slot_codes: []
+binding_targets: [system]
+selection_mode: assignment_then_select
+minimum_host_version: 0.1.0
+contract_version: 1flowbase.extension-bus/v1
+permissions: {network: none, secrets: none, storage: none, mcp: none, subprocess: deny}
+shell_surfaces:
+  - contribution_code: overlay
+    slot: global_overlay
+    title: Overlay
+    language: tsx
+    source_file: ui/overlay.tsx
+    menu_entry: {slot: account_menu, label: Overlay, icon: compass}
+managed:
+  module:
+    bus_version: v1
+    module_id: acme.shell-surface
+    module_version: 1.0.0
+    module_kind: runtime
+    contributions:
+      - contribution_id: acme.shell-surface.overlay
+        contributor_module_id: acme.shell-surface
+        point_id: 1flowbase.ui.shell-surface
+        contract_version: 1flowbase.ui.shell-surface/v1
+        mode: append
+  execution_bindings:
+    - contribution_id: acme.shell-surface.overlay
+      execution_mode: declarative_only
+      payload: {kind: shell_surface, contribution_code: overlay}

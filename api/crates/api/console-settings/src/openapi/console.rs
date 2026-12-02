@@ -145,6 +145,9 @@ struct Paths165;
     crate::routes::roles::get_console_policy_catalog,
     crate::routes::roles::replace_console_settings_order,
     crate::routes::navigation::get_console_navigation,
+    crate::routes::shell_surfaces::list_shell_surfaces,
+    crate::routes::shell_surfaces::get_shell_surface_document,
+    crate::routes::shell_surfaces::get_shell_surface_module_asset,
     crate::routes::permissions::list_permissions,
 ))]
 struct Paths241;
@@ -197,6 +200,10 @@ struct Schemas44;
 #[derive(OpenApi)]
 #[openapi(components(schemas(
     crate::routes::navigation::ConsoleNavigationItemResponse,
+    crate::routes::shell_surfaces::ShellSurfaceMenuEntry,
+    crate::routes::shell_surfaces::ShellSurfaceSummary,
+    crate::routes::shell_surfaces::ShellSurfaceList,
+    crate::routes::shell_surfaces::ShellSurfaceDocument,
     crate::routes::navigation::ConsoleNavigationResponse,
     crate::routes::navigation::ConsolePermissionBindingResponse,
     crate::routes::navigation::ConsoleRouteDefinitionResponse,

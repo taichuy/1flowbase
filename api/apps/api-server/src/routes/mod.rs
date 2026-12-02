@@ -20,6 +20,7 @@ mod plugins_and_models_group;
 pub mod runtime_i18n_catalog;
 #[path = "settings/mod.rs"]
 mod settings_group;
+pub use api_console_settings::routes::shell_surfaces;
 pub mod terminal;
 pub mod webmcp;
 

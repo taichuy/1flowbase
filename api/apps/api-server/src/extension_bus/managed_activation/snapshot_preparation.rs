@@ -109,22 +109,23 @@ impl ManagedExtensionComposition {
         for &workspace in &workspaces {
             packages_by_scope.insert(workspace, self.prepare_packages(workspace).await?);
         }
-        let services = if self.publisher().is_some() {
-            self.candidate_services(
+        let contributions = if self.publisher().is_some() {
+            self.candidate_console_contributions(
                 packages_by_scope
                     .get(&domain::SYSTEM_SCOPE_ID)
                     .map(Vec::as_slice),
             )
             .await?
         } else {
-            Vec::new()
+            Default::default()
         };
         let interface_module = self
             .publisher()
-            .map(|publisher| publisher.interface_module(&services))
+            .map(|publisher| publisher.interface_module(&contributions.services))
             .transpose()?;
         let template_ids = if packages_by_scope.contains_key(&domain::SYSTEM_SCOPE_ID) {
-            services
+            contributions
+                .services
                 .iter()
                 .map(|service| service.installation_id)
                 .collect()
@@ -162,7 +163,7 @@ impl ManagedExtensionComposition {
                     .map(|(workspace, candidate)| (*workspace, candidate.clone())),
             );
             let prepared_host = self
-                .prepare_host_generation(services, published.clone())
+                .prepare_host_generation(contributions, published.clone())
                 .await?;
             let event_catalog = match prepared_host.as_ref() {
                 Some((_, prepared)) => Some(prepared.event_catalog.clone()),

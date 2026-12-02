@@ -83,6 +83,7 @@ function FrontstageDesignModeActionBase() {
   return (
     <Tooltip title={label}>
       <Menu
+        data-guide-target="topbar-ui-mode"
         className="app-shell-design-menu"
         mode="horizontal"
         selectable={false}

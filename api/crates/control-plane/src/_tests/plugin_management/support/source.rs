@@ -11,11 +11,19 @@ struct ActivationFailure {
 pub(crate) struct MemoryProviderRuntime {
     loaded_installations: Arc<RwLock<Vec<Uuid>>>,
     unloaded_installations: Arc<RwLock<Vec<Uuid>>>,
+    allow_deactivated_removal: bool,
     worker_demands: Arc<RwLock<Vec<WorkerDemand>>>,
     activation_failure: Arc<RwLock<Option<ActivationFailure>>>,
 }
 
 impl MemoryProviderRuntime {
+    pub(crate) fn with_deactivated_removal() -> Self {
+        Self {
+            allow_deactivated_removal: true,
+            ..Self::default()
+        }
+    }
+
     pub(crate) async fn fail_activation(
         &self,
         concurrent_update: Option<(MemoryPluginManagementRepository, PluginDesiredState)>,
@@ -175,6 +183,22 @@ impl OfficialPluginSourcePort for MemoryOfficialPluginSource {
 
 #[async_trait]
 impl ProviderRuntimePort for MemoryProviderRuntime {
+    async fn prepare_managed_artifact_removal(
+        &self,
+        installation_ids: &[Uuid],
+    ) -> anyhow::Result<Box<dyn Send + Sync>> {
+        anyhow::ensure!(
+            self.allow_deactivated_removal,
+            "managed artifact removal preparation is not configured"
+        );
+        let unloaded = self.unloaded_installations.read().await;
+        anyhow::ensure!(
+            installation_ids.iter().all(|id| unloaded.contains(id)),
+            "managed fixture still active"
+        );
+        Ok(Box::new(()))
+    }
+
     async fn reconcile_provider_worker_demand(
         &self,
         installation: &domain::PluginInstallationRecord,

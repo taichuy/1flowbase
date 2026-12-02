@@ -475,7 +475,6 @@ pub async fn plugin_settings_module_asset(
     headers: HeaderMap,
     Query(query): Query<PluginSettingsModuleAssetQuery>,
 ) -> Result<axum::response::Response, ApiError> {
-    use axum::response::IntoResponse;
     let UiManagementOutput::PluginSettingsModuleAsset(asset) = invoke_ui_management(
         state,
         headers,
@@ -491,9 +490,17 @@ pub async fn plugin_settings_module_asset(
     else {
         unreachable!()
     };
-    Ok((
+    Ok(module_asset_response(asset.media_type, asset.bytes))
+}
+
+pub(super) fn module_asset_response(
+    media_type: String,
+    bytes: Vec<u8>,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    (
         [
-            (axum::http::header::CONTENT_TYPE, asset.media_type),
+            (axum::http::header::CONTENT_TYPE, media_type),
             (
                 axum::http::header::CACHE_CONTROL,
                 "private, no-store".to_string(),
@@ -503,9 +510,9 @@ pub async fn plugin_settings_module_asset(
                 "nosniff".to_string(),
             ),
         ],
-        asset.bytes,
+        bytes,
     )
-        .into_response())
+        .into_response()
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/templates", responses((status = 200, body = TemplateListResponse), (status = 403, body = crate::error_response::ErrorBody)))]

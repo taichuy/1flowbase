@@ -145,6 +145,8 @@ pub(super) fn load_plugin_manifest(path: impl AsRef<Path>) -> Result<PluginManif
         )
     })?;
     let manifest = parse_plugin_manifest(&raw).map_err(map_framework_error)?;
+    plugin_framework::validate_binaryless_entries(package_root, &manifest)
+        .map_err(map_framework_error)?;
     plugin_framework::validate_frontend_module_assets(package_root, &manifest)
         .map_err(map_framework_error)?;
     Ok(manifest)
@@ -286,6 +288,17 @@ fn prepare_installation_commit_blocking(
     if let Some(managed) = &manifest.managed {
         installation.metadata_json["managed"] = serde_json::to_value(managed)?;
     }
+    // Pin the source from the accepted package. A later generation must not publish
+    // changed JSX merely because the installed manifest and its marker still match.
+    for surface in &manifest.shell_surfaces {
+        let source = plugin_framework::read_plugin_shell_surface_source(package_root, surface)?;
+        installation.metadata_json["shell_surface_source_sha256"][&surface.contribution_code] =
+            format!(
+                "{:x}",
+                base16ct::HexDisplay(&Sha256::digest(source.as_bytes()))
+            )
+            .into();
+    }
     let settings_templates =
         plugin_settings_templates::prepare_settings_templates(package_root, manifest)?;
     // Resolve from the staged package, after comparing the original native declarations.
@@ -334,17 +347,7 @@ fn prepare_installation_commit_blocking(
     let js_dependencies = build_js_dependency_sync_input(&installation, manifest);
     let frontend_blocks = build_frontend_block_sync_input(&installation, manifest);
     let mut retained_frontend_module_assets = Vec::new();
-    for module in manifest
-        .block_contributions
-        .iter()
-        .flat_map(|entry| &entry.code_modules)
-        .chain(
-            manifest
-                .settings_pages
-                .iter()
-                .flat_map(|entry| &entry.code_modules),
-        )
-    {
+    for module in manifest.frontend_code_modules() {
         for asset in &module.assets {
             retained_frontend_module_assets.push(RetainedFrontendModuleAssetInput {
                 module_source: module.source.clone(),

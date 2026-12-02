@@ -41,6 +41,9 @@ pub use error::*;
 pub use extension_contracts::authentication_contract::*;
 pub use extension_contracts::notification_contract::*;
 pub use extension_contracts::plugin_resource_contract::*;
+pub use extension_contracts::{
+    SHELL_SURFACE_CONTRACT_V1, SHELL_SURFACE_MOUNT_PERMISSION, SHELL_SURFACE_POINT,
+};
 pub use extension_package_runtime::managed_manifest::{
     ManagedContributionExecutionBinding, ManagedContributionPayload, ManagedManifest,
 };
@@ -64,13 +67,15 @@ pub use host_extension_registry::{HostExtensionRegistry, RegisteredHostExtension
 pub use installation::*;
 pub use managed_schema::*;
 pub use manifest_v1::{
-    parse_legacy_installed_plugin_manifest, parse_plugin_manifest, resolve_frontend_code_modules,
+    parse_legacy_installed_plugin_manifest, parse_plugin_manifest,
+    read_plugin_shell_surface_source, resolve_frontend_code_modules,
     resolve_plugin_frontend_sources, FrontendBlockCodeModuleManifest,
     FrontendBlockContextContractManifest, FrontendBlockContributionManifest,
     FrontendBlockPermissionsManifest, FrontendModuleAssetManifest, FrontendModuleAssetRoleManifest,
     FrontendModuleBindingManifest, LegacyInstalledManifestEligibility,
     NodeContributionDependencyManifest, NodeContributionManifest, PluginExecutionMode,
     PluginManifestV1, PluginPermissionManifest, PluginRuntimeLimits, PluginRuntimeManifest,
+    PluginShellSurfaceManifest, PluginShellSurfaceMenuEntryManifest,
 };
 pub use network_egress_provider_contract::*;
 pub use network_egress_provider_package::{

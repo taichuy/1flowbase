@@ -1,0 +1,8 @@
+.shell-surface-spotlight {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483646;
+  border-radius: var(--ant-border-radius);
+  outline: 3px solid var(--ant-color-primary, Highlight);
+  outline-offset: 2px;
+}

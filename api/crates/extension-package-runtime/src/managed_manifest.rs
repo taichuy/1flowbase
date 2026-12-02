@@ -25,6 +25,7 @@ pub enum ManagedContributionPayload {
     FrontendBlock { contribution_code: String },
     JsDependency { alias: String },
     ProviderDistributionRule { rule_id: String },
+    ShellSurface { contribution_code: String },
     DataModels,
     NotificationType { type_code: String },
     NotificationReceive { type_code: String },
@@ -75,6 +76,19 @@ impl ManagedManifest {
 }
 
 impl PluginManifestV1 {
+    /// Only validated, entirely declarative v2 runtime packages have no executable artifact.
+    pub fn is_binaryless_managed_runtime(&self) -> bool {
+        self.manifest_version == 2
+            && self.consumption_kind == PluginConsumptionKind::RuntimeExtension
+            && self.execution_mode == PluginExecutionMode::DeclarativeOnly
+            && self.managed.as_ref().is_some_and(|managed| {
+                !managed.execution_bindings.is_empty()
+                    && managed.execution_bindings.iter().all(|binding| {
+                        binding.execution_mode == PluginExecutionMode::DeclarativeOnly
+                    })
+            })
+    }
+
     /// Governance derives from the package classification, never a contribution's point kind.
     pub fn module_kind(&self) -> ModuleKind {
         match self.consumption_kind {
@@ -239,6 +253,13 @@ pub(crate) fn validate_managed_manifest(manifest: &PluginManifestV1) -> Framewor
             return Err(invalid("duplicate managed node payload"));
         }
     }
+    for surface in &manifest.shell_surfaces {
+        if !payloads.insert(ManagedContributionPayload::ShellSurface {
+            contribution_code: surface.contribution_code.clone(),
+        }) {
+            return Err(invalid("duplicate shell surface contribution_code"));
+        }
+    }
     for block in &manifest.block_contributions {
         if !payloads.insert(ManagedContributionPayload::FrontendBlock {
             contribution_code: block.contribution_code.clone(),
@@ -286,6 +307,26 @@ pub(crate) fn validate_managed_manifest(manifest: &PluginManifestV1) -> Framewor
         {
             return Err(invalid(
                 "managed execution binding must reference a unique declared contribution_id",
+            ));
+        }
+        let surface_point = module.contributions.iter().find(|item| {
+            item.contribution_id == binding.contribution_id
+                && item.point_id.as_str() == extension_contracts::SHELL_SURFACE_POINT
+        });
+        let surface_payload = matches!(
+            binding.payload,
+            Some(ManagedContributionPayload::ShellSurface { .. })
+        );
+        if surface_point.is_some() != surface_payload
+            || surface_point.is_some_and(|point| {
+                point.mode != extension_contracts::ContributionMode::Append
+                    || point.contract_version.as_str()
+                        != extension_contracts::SHELL_SURFACE_CONTRACT_V1
+                    || binding.execution_mode != PluginExecutionMode::DeclarativeOnly
+            })
+        {
+            return Err(invalid(
+                "shell surface requires an append v1 point and a declarative shell_surface payload",
             ));
         }
         let is_notification = module.contributions.iter().any(|item| {

@@ -5,10 +5,16 @@ use plugin_framework::PluginManifestV1;
 use std::path::Path;
 use storage_durable_postgres::MainDurableStore;
 
-pub async fn load(
-    store: &MainDurableStore,
-    node_id: &str,
-) -> Result<Vec<ManagedServiceRegistration>> {
+use api_host_kernel::console_surface_registry::RegisteredShellSurface;
+use sha2::{Digest, Sha256};
+
+#[derive(Default)]
+pub struct ManagedConsoleContributions {
+    pub services: Vec<ManagedServiceRegistration>,
+    pub shell_surfaces: Vec<RegisteredShellSurface>,
+}
+
+pub async fn load(store: &MainDurableStore, node_id: &str) -> Result<ManagedConsoleContributions> {
     let installations = store
         .list_installations()
         .await?
@@ -20,7 +26,7 @@ pub async fn load(
         })
         .collect::<Vec<_>>();
     let registrations = load_installations(store, node_id, &installations).await?;
-    for registration in &registrations {
+    for registration in &registrations.services {
         store
             .apply_managed_plugin_settings_templates(registration.installation_id)
             .await?;
@@ -33,7 +39,7 @@ pub async fn load_installations(
     store: &MainDurableStore,
     node_id: &str,
     installations: &[domain::PluginInstallationRecord],
-) -> Result<Vec<ManagedServiceRegistration>> {
+) -> Result<ManagedConsoleContributions> {
     // The input is the complete unpublished system generation. A version switch may
     // still have a disabled target in storage; resolve against the projected generation,
     // never the superseded provider. Runtime admission rechecks durable enabled facts.
@@ -45,7 +51,7 @@ pub async fn load_installations(
             (installation.id, installation)
         })
         .collect::<std::collections::BTreeMap<_, _>>();
-    let mut registrations = Vec::new();
+    let mut registrations = ManagedConsoleContributions::default();
     let mut owners = std::collections::BTreeSet::new();
     for installation in installations {
         let local = control_plane::plugin_management::ready_current_node_plugin_installation(
@@ -96,6 +102,49 @@ pub async fn load_installations(
             "managed service installed identity mismatch"
         );
         // System scope also hosts other governed contributions, including authentication.
+        if manifest.managed_service.is_none() && manifest.shell_surfaces.is_empty() {
+            continue;
+        }
+        plugin_framework::validate_frontend_module_assets(root, &manifest)?;
+        plugin_framework::resolve_plugin_frontend_sources(root, &mut manifest)?;
+        anyhow::ensure!(
+            installation.scope_id == domain::SYSTEM_SCOPE_ID
+                && domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
+                    == domain::SYSTEM_SCOPE_ID,
+            "system contribution scope mismatch"
+        );
+        for surface in manifest.shell_surfaces {
+            let source = plugin_framework::read_plugin_shell_surface_source(root, &surface)?;
+            let source_sha256 = format!(
+                "{:x}",
+                base16ct::HexDisplay(&Sha256::digest(source.as_bytes()))
+            );
+            anyhow::ensure!(
+                installation.metadata_json["shell_surface_source_sha256"]
+                    [&surface.contribution_code]
+                    .as_str()
+                    == Some(source_sha256.as_str()),
+                "installed shell surface source digest mismatch"
+            );
+            registrations.shell_surfaces.push(RegisteredShellSurface {
+                installation_id: installation.id,
+                surface_id: format!("{code}:{}", surface.contribution_code),
+                plugin_code: code.clone(),
+                plugin_version: manifest.version.clone(),
+                contribution_code: surface.contribution_code,
+                slot: surface.slot,
+                title: surface.title,
+                title_zh: surface.title_zh,
+                menu_entry: surface.menu_entry,
+                required_roles: surface.required_roles,
+                required_permissions: surface.required_permissions,
+                source_sha256,
+                source,
+                language: surface.language,
+                code_modules: surface.code_modules,
+                package_root: root.to_owned(),
+            });
+        }
         if manifest.managed_service.is_none() {
             continue;
         }
@@ -103,8 +152,6 @@ pub async fn load_installations(
             owners.insert(code.clone()),
             "duplicate active managed service owner"
         );
-        plugin_framework::validate_frontend_module_assets(root, &manifest)?;
-        plugin_framework::resolve_plugin_frontend_sources(root, &mut manifest)?;
         for page in &manifest.settings_pages {
             plugin_framework::read_plugin_settings_page_source(root, page)?;
         }
@@ -144,7 +191,7 @@ pub async fn load_installations(
                 }
             }
         }
-        registrations.push(ManagedServiceRegistration {
+        registrations.services.push(ManagedServiceRegistration {
             root_workspace_only: service.root_workspace_only,
             resource_imports,
             installation_id: installation.id,

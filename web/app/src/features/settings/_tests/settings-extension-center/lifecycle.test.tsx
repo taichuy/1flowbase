@@ -14,6 +14,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { Modal } from 'antd';
 import type { ReactNode } from 'react';
+import { shellSurfacesQueryKey } from '../../../../shared/api/shell-surfaces';
 import { ApiClientError } from '@1flowbase/api-client';
 
 describe('SettingsExtensionCenterSection', () => {
@@ -80,7 +81,9 @@ describe('SettingsExtensionCenterSection', () => {
   });
 
   test('Root-AC-003 manages executable plugin activation from the installed table', async () => {
-    await renderSection('installed');
+    const { queryClient } = await renderSection('installed');
+    const surfaceKey = [...shellSurfacesQueryKey, 'fixture-scope'];
+    queryClient.setQueryData(surfaceKey, { items: [] });
 
     const row = await screen.findByRole('row', { name: /openai/ });
     const activation = within(row).getByRole('switch', {
@@ -94,6 +97,7 @@ describe('SettingsExtensionCenterSection', () => {
         extensionsApi.disableSettingsInstalledExtension
       ).toHaveBeenCalledWith('extension-installation-1', 'csrf-123');
     });
+    await waitFor(() => expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true));
   });
 
   test('AC-001 exposes direct uninstall for a runtime extension and hides legacy version deletion', async () => {

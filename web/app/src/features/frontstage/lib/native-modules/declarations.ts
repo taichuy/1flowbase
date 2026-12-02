@@ -172,6 +172,21 @@ export function createFrontendModuleExtraLib(
 }`
     };
   }
+  if (moduleSource === '@1flowbase/shell-extension') {
+    return {
+      source: moduleSource,
+      filePath: 'file:///node_modules/@1flowbase/shell-extension/index.d.ts',
+      content: `declare module '@1flowbase/shell-extension' {
+  export function useShellLocation(): { pathname: string; search: string };
+  export function navigate(to: string): Promise<void>;
+  export function useShellTrigger(surfaceId: string, handler: () => void): void;
+  export function useShellUiMode(): { isDesignMode: boolean; canUseDesignMode: boolean; setDesignMode(enabled: boolean): void };
+  export function useShellPreferences<T extends Record<string, unknown>>(namespace: string): { ready: boolean; value: T | null; patch(partial: Partial<T>): Promise<void> };
+  export function useShellAccess(): { userId: string | null; workspaceId: string | null; activeRole: string | null; isRoot: boolean; can(permission: string): boolean };
+  export const spotlight: { readonly highlight: (targetId: string) => void; readonly clear: () => void };
+}`
+    };
+  }
   if (moduleSource === '@1flowbase/plugin-settings') {
     return {
       source: moduleSource,

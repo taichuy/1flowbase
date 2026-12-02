@@ -1,7 +1,7 @@
 //! Connect validated runtime candidates to the host's single ingress publication owner.
 use super::*;
 use crate::managed_publication::{ManagedGenerationPublisher, PreparedGeneration};
-use crate::managed_services::ManagedServiceRegistration;
+use crate::managed_services::ManagedConsoleContributions;
 
 impl ManagedExtensionComposition {
     pub(crate) fn attach_generation_publisher(
@@ -116,10 +116,10 @@ impl ManagedExtensionComposition {
             .and_then(std::sync::Weak::upgrade)
     }
 
-    pub(super) async fn candidate_services(
+    pub(super) async fn candidate_console_contributions(
         &self,
         system_packages: Option<&[PreparedPackage]>,
-    ) -> Result<Vec<ManagedServiceRegistration>> {
+    ) -> Result<ManagedConsoleContributions> {
         let installations = match system_packages {
             Some(packages) => packages
                 .iter()
@@ -149,12 +149,14 @@ impl ManagedExtensionComposition {
 
     pub(super) async fn prepare_host_generation(
         &self,
-        registrations: Vec<ManagedServiceRegistration>,
+        registrations: ManagedConsoleContributions,
         snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
     ) -> Result<Option<(Arc<ManagedGenerationPublisher>, PreparedGeneration)>> {
         match self.publisher() {
             Some(publisher) => {
-                let prepared = publisher.prepare(registrations, snapshots).await?;
+                let prepared = publisher
+                    .prepare_contributions(registrations, snapshots)
+                    .await?;
                 Ok(Some((publisher, prepared)))
             }
             None => Ok(None), // Boot assembly and standalone execution fixtures have no ingress yet.

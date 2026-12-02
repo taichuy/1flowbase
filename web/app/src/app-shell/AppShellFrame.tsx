@@ -8,6 +8,7 @@ import { Space } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import { AccountMenu } from './AccountMenu';
+import { ShellSurfaceRuntimeProvider } from './shell-surfaces/ShellSurfaceRuntimeProvider';
 import { AssistantClientToolProvider } from './AssistantClientTools';
 import { useAssistantClientTools } from './assistant-client-tools/context';
 import { FrontstageDesignModeAction } from './FrontstageDesignModeAction';
@@ -119,7 +120,9 @@ export function AppShellFrame(
 ) {
   return (
     <AssistantClientToolProvider>
-      <AppShellFrameContent {...props} />
+      <ShellSurfaceRuntimeProvider routed={props.useRouterLinks}>
+        <AppShellFrameContent {...props} />
+      </ShellSurfaceRuntimeProvider>
     </AssistantClientToolProvider>
   );
 }

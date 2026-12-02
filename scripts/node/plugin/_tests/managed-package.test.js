@@ -58,3 +58,30 @@ managed:
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('CLI packages a static declarative extension as a checksummed noarch archive', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'static-package-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const plugin = path.join(root, 'fixture');
+  const out = path.join(root, 'out');
+  fs.cpSync(path.resolve(__dirname, '../../../../api/plugins/fixtures/acme.shell-surface'), plugin, { recursive: true });
+  for (const name of ['i18n/en.json', 'README.zh.md', 'LICENSE.txt']) {
+    fs.mkdirSync(path.dirname(path.join(plugin, name)), { recursive: true });
+    fs.writeFileSync(path.join(plugin, name), name);
+  }
+  const manifest = path.join(plugin, 'manifest.yaml');
+  fs.writeFileSync(manifest, fs.readFileSync(manifest, 'utf8')
+    .replace(/^execution_mode: declarative_only$/m, "execution_mode: 'declarative_only' # no native process"));
+  const run = spawnSync(process.execPath, [require.resolve('../cli'), 'package', plugin, '--out', out], { encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr);
+  const archive = fs.readdirSync(out).find(name => name.endsWith('@noarch.tar.gz'));
+  assert.ok(archive);
+  const digest = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(out, archive))).digest('hex');
+  assert.equal(fs.readFileSync(path.join(out, `${archive}.sha256`), 'utf8'), `${digest}  ${archive}\n`);
+  const entries = spawnSync('tar', ['-tzf', path.join(out, archive)], { encoding: 'utf8' });
+  assert.equal(entries.status, 0);
+  for (const name of ['manifest.yaml', 'ui/overlay.tsx', 'i18n/en.json', 'README.zh.md', 'LICENSE.txt']) {
+    assert.ok(entries.stdout.split('\n').includes(`./${name}`));
+  }
+  assert.doesNotMatch(entries.stdout, /\.\/bin\//);
+});

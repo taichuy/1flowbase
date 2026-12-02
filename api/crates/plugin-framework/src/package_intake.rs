@@ -85,10 +85,48 @@ pub struct PackageIntakeResult {
     pub signing_key_id: Option<String>,
 }
 
+/// Install and Runtime Host must resolve the same existing package-local binding file,
+/// even though its contents will never execute. Explicit entries are not optional files.
+pub fn validate_binaryless_entries(
+    root: &Path,
+    manifest: &PluginManifestV1,
+) -> Result<(), PluginFrameworkError> {
+    if !manifest.is_binaryless_managed_runtime() {
+        return Ok(());
+    }
+    let root = root
+        .canonicalize()
+        .map_err(|e| PluginFrameworkError::io(Some(root), e.to_string()))?;
+    for entry in std::iter::once(&manifest.runtime.entry).chain(
+        manifest
+            .managed
+            .iter()
+            .flat_map(|m| m.execution_bindings.iter().map(|b| &b.runtime.entry)),
+    ) {
+        let path = Path::new(entry);
+        if path
+            .components()
+            .any(|part| !matches!(part, Component::Normal(_)))
+            || !root
+                .join(path)
+                .canonicalize()
+                .is_ok_and(|p| p.starts_with(&root) && p.is_file())
+        {
+            return Err(PluginFrameworkError::invalid_provider_package(
+                "declarative runtime entry must be a file inside the package",
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub fn ensure_package_runtime_target_compatible(
     package_root: &Path,
     manifest: &PluginManifestV1,
 ) -> Result<(), PluginFrameworkError> {
+    if manifest.is_binaryless_managed_runtime() {
+        return validate_binaryless_entries(package_root, manifest);
+    }
     let runtime_entry = package_root.join(&manifest.runtime.entry);
     let mut header = Vec::with_capacity(64);
     fs::File::open(&runtime_entry)
@@ -178,6 +216,18 @@ pub async fn intake_package_bytes(
             return Err(error);
         }
     };
+    if let Err(error) = validate_binaryless_entries(&extracted.package_root, &manifest) {
+        let _ = fs::remove_dir_all(&extracted.temp_dir);
+        return Err(error);
+    }
+    if !manifest.shell_surfaces.is_empty() {
+        if let Err(error) =
+            crate::validate_frontend_module_assets(&extracted.package_root, &manifest)
+        {
+            let _ = fs::remove_dir_all(&extracted.temp_dir);
+            return Err(error);
+        }
+    }
     match ProviderPackage::load_from_dir(&extracted.package_root) {
         Ok(_) => {}
         Err(error) if manifest.contract_version == CURRENT_PROVIDER_CONTRACT => {

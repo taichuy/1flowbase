@@ -14,6 +14,7 @@ export * from './console/modeling/data-models';
 export * from './console/modeling/runtime-model-metadata';
 export * from './console/modeling/file-management';
 export * from './console/frontend-blocks';
+export * from './console/shell-surfaces';
 export * from './console/frontstage';
 export * from './console/frontstage-block-tree';
 export * from './console/extensions';

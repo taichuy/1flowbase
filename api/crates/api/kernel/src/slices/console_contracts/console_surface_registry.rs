@@ -1,3 +1,7 @@
+#[path = "shell_surface.rs"]
+mod shell_surface;
+pub use shell_surface::RegisteredShellSurface;
+
 use std::{
     collections::HashSet,
     error::Error,
@@ -25,6 +29,7 @@ use plugin_framework::{
 pub struct ConsoleSurfaceRegistry {
     contributions: Vec<ConsoleNavigation>,
     pages: Vec<NativeSettingsPage>,
+    shell_surfaces: Vec<RegisteredShellSurface>,
     native_features: Vec<(String, String, String)>,
     native_targets: Vec<domain::NativePluginTarget>,
     managed_services: Vec<crate::managed_services::ManagedServiceRegistration>,
@@ -105,11 +110,33 @@ impl ConsoleSurfaceRegistry {
 
         Ok(Self {
             contributions: compiled,
+            shell_surfaces: Vec::new(),
             pages,
             native_features,
             native_targets: Vec::new(),
             managed_services: Vec::new(),
         })
+    }
+
+    pub fn shell_surfaces(&self) -> &[RegisteredShellSurface] {
+        &self.shell_surfaces
+    }
+
+    pub fn with_shell_surfaces(
+        mut self,
+        mut surfaces: Vec<RegisteredShellSurface>,
+    ) -> Result<Self, ConsoleSurfaceRegistryError> {
+        surfaces.sort_by(|a, b| a.surface_id.cmp(&b.surface_id));
+        if surfaces
+            .windows(2)
+            .any(|w| w[0].surface_id == w[1].surface_id)
+        {
+            return Err(ConsoleSurfaceRegistryError::new(
+                "duplicate shell surface id",
+            ));
+        }
+        self.shell_surfaces = surfaces;
+        Ok(self)
     }
 
     pub fn managed_services(&self) -> &[crate::managed_services::ManagedServiceRegistration] {

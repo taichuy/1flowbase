@@ -62,6 +62,7 @@ pub(crate) fn migrated_core_console_route_assembly_with_interface_operations_and
         .merge(super::me_authentication_methods::route_assembly())
         .merge(super::assistant::route_assembly())
         .merge(super::navigation::route_assembly())
+        .merge(super::shell_surfaces::route_assembly())
         .merge(super::application_management::route_assembly())
         .merge(super::applications::route_assembly())
         .merge(super::application_api::route_assembly())
