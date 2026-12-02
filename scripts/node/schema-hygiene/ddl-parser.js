@@ -535,14 +535,18 @@ function parseCreateIndex(statement, context) {
     return;
   }
   const table = getOrCreateTable(context.tables, tableName, context.relativePath);
-  const columns = parseColumnList(match[5]);
+  // PostgreSQL permits redundant parentheses and whitespace around a constant.
+  // Match the entire key so quoted identifiers and composite keys stay distinct.
+  const literal = /^\s*((?:\(\s*)+)true((?:\s*\))+)\s*$/iu.exec(match[5]);
+  const constantTrue = literal && literal[1].replace(/\s/gu, '').length === literal[2].replace(/\s/gu, '').length;
+  const columns = constantTrue ? ['(true)'] : parseColumnList(match[5]);
   const index = {
     name: normalizeIdentifier(match[2]),
     unique: Boolean(match[1]),
     table: tableName,
     method: match[4] ? match[4].toLowerCase() : 'btree',
     columns,
-    ...(match[5].trim().startsWith('(') && { expressionKey: match[5].trim().toLowerCase() }),
+    ...(constantTrue && { expressionKey: '(true)' }),
     predicate: match[6] ? match[6].trim() : null,
     source: context.relativePath,
   };
