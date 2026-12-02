@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ShellSpotlightRect, ShellSpotlightSpec } from './bridge';
 import { isProgrammaticSpotlightClick, resolveSpotlightTarget } from './spotlight-query';
@@ -41,6 +41,8 @@ export function ShellSpotlightOverlay({
   const spec: ShellSpotlightSpec | null =
     rawSpec ?? (targetId ? { targetId } : null);
   const specKey = spec ? JSON.stringify(spec) : null;
+  // The key controls observation lifetime, but the resolver uses the original spec.
+  const readCommittedSpec = useEffectEvent(() => spec);
   const layerRef = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const targetRef = useRef<Element | null>(null);
@@ -60,14 +62,16 @@ export function ShellSpotlightOverlay({
   const [viewport, setViewport] = useState(lastViewportRef.current);
 
   useLayoutEffect(() => {
-    if (!spec) {
+    const committedSpec = readCommittedSpec();
+    if (!committedSpec) {
       targetRef.current = null;
       lastRectRef.current = null;
       setCutout(null);
       return;
     }
 
-    const activeSpec = spec;
+    const activeSpec = committedSpec;
+    const layer = layerRef.current;
     const padding = activeSpec.backdrop ? (activeSpec.padding ?? 6) : 0;
     const observedShadows = new Set<ShadowRoot>();
     let scrolledTarget: Element | null = null;
@@ -219,13 +223,13 @@ export function ShellSpotlightOverlay({
       sizes.disconnect();
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
-      hideManualPopover(layerRef.current);
+      hideManualPopover(layer);
     };
   }, [specKey]);
 
   // Capture clicks on the real highlighted target element so plugins can advance steps interactively.
   useEffect(() => {
-    if (!spec) return;
+    if (specKey === null) return;
     const handleClick = (event: MouseEvent) => {
       if (isProgrammaticSpotlightClick()) return;
       const target = targetRef.current;

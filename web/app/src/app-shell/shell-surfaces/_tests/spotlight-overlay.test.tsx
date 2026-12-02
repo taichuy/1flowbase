@@ -71,6 +71,55 @@ test('supports backdrop 4-panel cutout, shadow DOM piercing, geometry reporting 
   }
 });
 
+test('keeps observation for an equivalent spotlight query and uses the current click handler', () => {
+  const target = document.createElement('button');
+  target.dataset.guideTarget = 'stable-query';
+  document.body.appendChild(target);
+  const originalClick = vi.fn();
+  const currentClick = vi.fn();
+  const observe = vi.spyOn(window, 'addEventListener');
+  const view = render(
+    <ShellSpotlightOverlay spec={{ targetId: 'stable-query' }} onTargetClick={originalClick} />
+  );
+  try {
+    const resizeSubscriptions = () => observe.mock.calls.filter(([type]) => type === 'resize');
+    expect(resizeSubscriptions()).toHaveLength(1);
+    view.rerender(
+      <ShellSpotlightOverlay spec={{ targetId: 'stable-query' }} onTargetClick={currentClick} />
+    );
+    expect(resizeSubscriptions()).toHaveLength(1);
+    fireEvent.click(target);
+    expect(originalClick).not.toHaveBeenCalled();
+    expect(currentClick).toHaveBeenCalledOnce();
+    view.rerender(
+      <ShellSpotlightOverlay spec={{ targetId: 'missing' }} onTargetClick={currentClick} />
+    );
+    expect(resizeSubscriptions()).toHaveLength(2);
+    fireEvent.click(target);
+    expect(currentClick).toHaveBeenCalledOnce();
+  } finally {
+    view.unmount();
+    observe.mockRestore();
+    target.remove();
+  }
+});
+
+test('resolves the original spec rather than rebuilding it from its observation key', () => {
+  const target = document.createElement('button');
+  target.dataset.guideTarget = 'inherited-query';
+  document.body.appendChild(target);
+  const onTargetClick = vi.fn();
+  const spec = { get targetId() { return 'inherited-query'; }, toJSON: () => ({}) };
+  const view = render(<ShellSpotlightOverlay spec={spec} onTargetClick={onTargetClick} />);
+  try {
+    fireEvent.click(target);
+    expect(onTargetClick).toHaveBeenCalledOnce();
+  } finally {
+    view.unmount();
+    target.remove();
+  }
+});
+
 test('resolves nested scopes through the scoped host and selects an exact row', () => {
   const host = document.createElement('section');
   host.id = 'query-host';
