@@ -92,7 +92,8 @@ function buildProgressivePricingTargetsResponse(
 }
 
 beforeEach(() => {
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'provider-drawer-fixture-csrf',
     actor: {
       id: 'root',
       account: 'root',

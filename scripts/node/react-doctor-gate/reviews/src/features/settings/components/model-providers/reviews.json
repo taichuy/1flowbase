@@ -138,6 +138,20 @@
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
         "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+      }
     ]
   ],
   "reviews": [
@@ -145,8 +159,13 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "handleSave awaits AntD form.validateFields before checking selectedTarget. The diagnostic correctly observes that the missing-pricing early return does not consume values; the current ordering nevertheless publishes base-field validation feedback before pricing feedback. Moving the await below that guard changes the observable validation order instead of being a mechanical scheduling-only rewrite. Retain this source-bound UI-order preservation decision; it is not evidence that the pricing guard depends on the validated values or that a product failure exists. Reassessed: Pagination and search are scoped to the active pricing picker, separate from the configured-model form. The regression also preserves a saved selection and clears a foreign one only when the corresponding model scope changes.",
-      "evidenceSet": 0
+      "reason": "Line 276 validates model fields before the missing-pricing branch. This await is not movable without changing UI feedback: the validation witness submits a duplicate model ID and missing pricing together, sees only the model error, then corrects the ID and observes the missing-pricing message with no save.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderConfiguredModelModal.validation.test.tsx",
+          "sha256": "4b60f744cd65f3434f70a4705bd336a796b19c0b4263b044142e82c6a9a72315"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -159,22 +178,36 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "open/initialValue 初始化 AntD Form 和 pricingProvider/model 草稿；handleSave 必须 await validateFields 后才能读取校验结果并提交。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed: Pagination and search are scoped to the active pricing picker, separate from the configured-model form. The regression also preserves a saved selection and clears a foreign one only when the corresponding model scope changes.",
-      "evidenceSet": 0
+      "reason": "The drawer conditionally mounts this editor with its own initialValue. Lines 94–103 reset pricing errors, searches, pages, results, totals and the resolved target for that editor snapshot; lines 110 and 154 mark the start of provider and model requests, not copies of input props. The progressive-pricing drawer scenario witnesses request start on open and a new model request after selecting a provider.",
+      "evidenceSet": 5
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "open/initialValue 初始化 AntD Form 和 pricingProvider/model 草稿；handleSave 必须 await validateFields 后才能读取校验结果并提交。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed: Pagination and search are scoped to the active pricing picker, separate from the configured-model form. The regression also preserves a saved selection and clears a foreign one only when the corresponding model scope changes.",
-      "evidenceSet": 0
+      "reason": "Line 84 initializes one editor snapshot. Lines 106 and 150 start separate provider and model requests: each effect groups setters by request start, response or failure, and completion. The setter count does not count separate redraws. The progressive-pricing drawer scenario witnesses mounting the picker and loading the selected provider and model; it does not measure render counts, later pages or response ordering.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "open/initialValue 初始化 AntD Form 和 pricingProvider/model 草稿；handleSave 必须 await validateFields 后才能读取校验结果并提交。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed: Pagination and search are scoped to the active pricing picker, separate from the configured-model form. The regression also preserves a saved selection and clears a foreign one only when the corresponding model scope changes.",
-      "evidenceSet": 0
+      "reason": "Lines 92–93 seed the provider and model choices from initialValue. The select handlers edit those choices independently of initialValue, and save uses the chosen target. The progressive-pricing drawer scenario selects openai / gpt-4o from a zero / any start and observes that choice on the saved row.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
