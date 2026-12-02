@@ -341,7 +341,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "638528640b999841ca8e302c9857ab653c40fb0f54ee2cc8513e28a70c8ca55a"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
         },
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
