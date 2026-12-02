@@ -199,7 +199,7 @@ test('permission changes invalidate private caches; locale and permission orderi
       preferred_locale: 'zh_Hans'
     });
   expect(api.pages).toHaveBeenCalledTimes(1);
-  expect(client.getQueryData(oldKey)).toBeDefined();
+  expect(client.getQueryData(oldKey)).toEqual([{ id: 'page-a' }]);
   useAuthStore.getState().setMe({ ...me, policy_fingerprint: 'revoked-policy' });
   expect(client.getQueryData(oldKey)).toBeUndefined();
   expect(api.pages).toHaveBeenCalledTimes(2);

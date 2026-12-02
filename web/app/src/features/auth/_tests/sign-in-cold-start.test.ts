@@ -81,9 +81,15 @@ test('custom TSX blocks selectively load named antd and icon bindings without pu
       ]
     }
   ]);
-  expect(selective.antd?.Button).toBeDefined();
-  expect(selective.antd?.Input).toBeDefined();
-  expect(selective.antd?.Select).toBeDefined();
+  const [{ default: Button }, { default: Input }, { NativeBlockSelect }] =
+    await Promise.all([
+      import('antd/es/button'),
+      import('antd/es/input'),
+      import('../../frontstage/lib/native-modules/overlay/native-select-runtime')
+    ]);
+  expect(selective.antd?.Button).toBe(Button);
+  expect(selective.antd?.Input).toBe(Input);
+  expect(selective.antd?.Select).toBe(NativeBlockSelect);
   expect(selective.antd?.Table).toBeUndefined();
   expect(selective['@ant-design/icons']?.ArrowLeftOutlined).toBe(
     (await full.load('@ant-design/icons/ArrowLeftOutlined')).default
