@@ -18,10 +18,18 @@ import {
   selectNavigationQueryScope,
   navigationQueryStaleTime
 } from '../../state/navigation-query-scope';
-import { bindShellSurfaceCommands, ShellSurfaceBridgeContext } from './bridge';
+import {
+  bindShellSurfaceCommands,
+  EMPTY_SPOTLIGHT_STATE,
+  ShellSurfaceBridgeContext,
+  type ShellSpotlightRect,
+  type ShellSpotlightSpec,
+  type ShellSpotlightState
+} from './bridge';
 import { SurfaceMenuContext } from './menu-context';
 import { createTriggerChannel } from './trigger-channel';
 import { PluginShellSurfacesHost } from './PluginShellSurfacesHost';
+import { clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget } from './spotlight-query';
 import { ShellSpotlightOverlay } from './ShellSpotlightOverlay';
 
 const empty: readonly ConsoleShellSurfaceSummary[] = [];
@@ -88,20 +96,83 @@ function MountedSurfaces({
   surfaces: readonly ConsoleShellSurfaceSummary[];
   subscribeTrigger: ReturnType<typeof createTriggerChannel>['subscribe'];
 }) {
-  const [spotlightTargetId, setSpotlightTarget] = useState<string | null>(null);
+  const [spotlightSpec, setSpotlightSpec] = useState<ShellSpotlightSpec | null>(
+    null
+  );
+  const [spotlightState, setSpotlightState] = useState<ShellSpotlightState>(
+    EMPTY_SPOTLIGHT_STATE
+  );
+  const setSpotlight = useCallback((spec: ShellSpotlightSpec | null) => {
+    setSpotlightSpec(spec);
+    if (!spec) {
+      setSpotlightState((prev) =>
+        prev.active ? { ...EMPTY_SPOTLIGHT_STATE, viewport: prev.viewport } : prev
+      );
+    } else {
+      setSpotlightState((prev) => ({
+        ...prev,
+        active: true,
+        backdrop: spec.backdrop === true
+      }));
+    }
+  }, []);
+  const setSpotlightTarget = useCallback(
+    (targetId: string | null) => {
+      setSpotlight(targetId ? { targetId } : null);
+    },
+    [setSpotlight]
+  );
+  const handleGeometryChange = useCallback(
+    (
+      found: boolean,
+      rect: ShellSpotlightRect | null,
+      viewport: { width: number; height: number }
+    ) => {
+      setSpotlightState((prev) => ({
+        ...prev,
+        active: true,
+        found,
+        rect,
+        viewport
+      }));
+    },
+    []
+  );
+  const handleTargetClick = useCallback(() => {
+    setSpotlightState((prev) => ({
+      ...prev,
+      targetClickSeq: prev.targetClickSeq + 1
+    }));
+  }, []);
+  const handleBackdropClick = useCallback(() => {
+    setSpotlightState((prev) => ({
+      ...prev,
+      backdropClickSeq: prev.backdropClickSeq + 1
+    }));
+  }, []);
   const commands = useMemo(
-    () => ({ navigate, setSpotlightTarget }),
-    [navigate]
+    () => ({ navigate, setSpotlightTarget, setSpotlight, clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget }),
+    [navigate, setSpotlightTarget, setSpotlight]
   );
   const bridge = useMemo(
-    () => ({ ...commands, location: { pathname, search }, subscribeTrigger }),
-    [pathname, search, commands, subscribeTrigger]
+    () => ({
+      ...commands,
+      location: { pathname, search },
+      subscribeTrigger,
+      spotlightState
+    }),
+    [pathname, search, commands, subscribeTrigger, spotlightState]
   );
   useLayoutEffect(() => bindShellSurfaceCommands(bridge), [bridge]);
   return (
     <ShellSurfaceBridgeContext.Provider value={bridge}>
       <PluginShellSurfacesHost surfaces={surfaces} />
-      <ShellSpotlightOverlay targetId={spotlightTargetId} />
+      <ShellSpotlightOverlay
+        spec={spotlightSpec}
+        onGeometryChange={handleGeometryChange}
+        onTargetClick={handleTargetClick}
+        onBackdropClick={handleBackdropClick}
+      />
     </ShellSurfaceBridgeContext.Provider>
   );
 }
@@ -110,7 +181,17 @@ function RoutedRuntime({ children }: PropsWithChildren) {
   const location = useRouterState({ select: (s) => s.location });
   const routerNavigate = useNavigate();
   const navigate = useCallback(
-    (to: string) => routerNavigate({ href: to }),
+    (to: string) => {
+      const parsed = new URL(to, window.location.origin);
+      const searchEntries = Array.from(parsed.searchParams.entries());
+      const search =
+        searchEntries.length > 0 ? Object.fromEntries(searchEntries) : {};
+      return routerNavigate({
+        to: parsed.pathname,
+        search,
+        hash: parsed.hash ? parsed.hash.slice(1) : undefined
+      });
+    },
     [routerNavigate]
   );
   return (

@@ -177,13 +177,48 @@ export function createFrontendModuleExtraLib(
       source: moduleSource,
       filePath: 'file:///node_modules/@1flowbase/shell-extension/index.d.ts',
       content: `declare module '@1flowbase/shell-extension' {
+  export interface ShellSpotlightTargetQuery {
+    targetId?: string;
+    selector?: string;
+    textIncludes?: string;
+    textExact?: string;
+    textAnyOf?: readonly string[];
+    ariaLabel?: string;
+    highlightAncestor?: string;
+    within?: ShellSpotlightTargetQuery;
+  }
+
+  export interface ShellSpotlightSpec extends ShellSpotlightTargetQuery {
+    backdrop?: boolean;
+    padding?: number;
+    radius?: number;
+    interactive?: boolean;
+  }
+  export interface ShellSpotlightRect {
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    right: number;
+    bottom: number;
+  }
+  export interface ShellSpotlightState {
+    active: boolean;
+    found: boolean;
+    backdrop: boolean;
+    rect: ShellSpotlightRect | null;
+    viewport: { width: number; height: number };
+    targetClickSeq: number;
+    backdropClickSeq: number;
+  }
   export function useShellLocation(): { pathname: string; search: string };
   export function navigate(to: string): Promise<void>;
   export function useShellTrigger(surfaceId: string, handler: () => void): void;
   export function useShellUiMode(): { isDesignMode: boolean; canUseDesignMode: boolean; setDesignMode(enabled: boolean): void };
   export function useShellPreferences<T extends Record<string, unknown>>(namespace: string): { ready: boolean; value: T | null; patch(partial: Partial<T>): Promise<void> };
   export function useShellAccess(): { userId: string | null; workspaceId: string | null; activeRole: string | null; isRoot: boolean; can(permission: string): boolean };
-  export const spotlight: { readonly highlight: (targetId: string) => void; readonly clear: () => void };
+  export function useShellSpotlight(): ShellSpotlightState;
+  export const spotlight: { readonly highlight: (targetId: string) => void; readonly focus: (spec: ShellSpotlightSpec) => void; readonly clear: () => void; readonly click: (query: ShellSpotlightTargetQuery) => boolean; readonly hover: (query: ShellSpotlightTargetQuery) => boolean; readonly exists: (query: ShellSpotlightTargetQuery) => boolean };
 }`
     };
   }

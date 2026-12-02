@@ -4,8 +4,10 @@ import type { PropsWithChildren } from 'react';
 
 import {
   bindShellSurfaceCommands,
+  EMPTY_SPOTLIGHT_STATE,
   ShellSurfaceBridgeContext
 } from '../../../../../../app-shell/shell-surfaces/bridge';
+import { clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget } from '../../../../../../app-shell/shell-surfaces/spotlight-query';
 import {
   useAuthStore,
   resetAuthStore
@@ -17,6 +19,7 @@ import {
   spotlight,
   useShellLocation,
   useShellPreferences,
+  useShellSpotlight,
   useShellTrigger,
   useShellAccess,
   useShellUiMode
@@ -38,14 +41,19 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     location: { pathname: '/me', search: '?tab=x' },
     navigate: vi.fn(async () => {}),
     subscribeTrigger: vi.fn(() => unsubscribe),
-    setSpotlightTarget: vi.fn()
+    setSpotlightTarget: vi.fn(),
+    setSpotlight: vi.fn(),
+    clickSpotlightTarget,
+    hoverSpotlightTarget,
+    hasSpotlightTarget,
+    spotlightState: EMPTY_SPOTLIGHT_STATE
   };
   const release = bindShellSurfaceCommands(bridge);
   const handler = vi.fn();
   const { result, unmount } = renderHook(
     () => {
       useShellTrigger('p:s', handler);
-      return useShellLocation();
+      return { location: useShellLocation(), spot: useShellSpotlight() };
     },
     {
       wrapper: ({ children }: PropsWithChildren) => (
@@ -55,16 +63,40 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
       )
     }
   );
+  const fixture = document.createElement('div');
+  fixture.innerHTML = '<div data-shell-surface-root="true"><div></div></div><div data-shell-spotlight-el="true"><button></button></div><button></button>';
+  fixture.querySelector('div > div > div')!.attachShadow({ mode: 'open' }).innerHTML = '<button></button>';
+  document.body.append(fixture);
+  const button = fixture.lastElementChild!;
+  const events: string[] = [];
+  for (const type of ['click', 'pointerenter', 'pointerover', 'mouseenter', 'mouseover']) {
+    button.addEventListener(type, () => events.push(type));
+  }
+  const query = { selector: 'button' };
   try {
-    expect(result.current).toEqual(bridge.location);
+    expect(spotlight.exists(query)).toBe(true);
+    expect(spotlight.click(query)).toBe(true);
+    expect(spotlight.hover(query)).toBe(true);
+    expect(events).toEqual(['click', 'pointerenter', 'pointerover', 'mouseenter', 'mouseover']);
+    button.remove();
+    expect(spotlight.exists(query)).toBe(false);
+    expect(spotlight.click(query)).toBe(false);
+    expect(spotlight.hover(query)).toBe(false);
+    expect(result.current.location).toEqual(bridge.location);
+    expect(result.current.spot).toEqual(EMPTY_SPOTLIGHT_STATE);
     expect(bridge.subscribeTrigger).toHaveBeenCalledWith('p:s', handler);
     await expect(navigate('//evil.example')).rejects.toThrow();
     await navigate('/me#account');
     expect(bridge.navigate.mock.calls).toEqual([['/me#account']]);
     spotlight.highlight('topbar');
+    spotlight.focus({ selector: 'button', textIncludes: 'Create', backdrop: true });
     spotlight.clear();
     expect(bridge.setSpotlightTarget.mock.calls).toEqual([['topbar'], [null]]);
+    expect(bridge.setSpotlight.mock.calls).toEqual([
+      [{ selector: 'button', textIncludes: 'Create', backdrop: true }]
+    ]);
   } finally {
+    fixture.remove();
     unmount();
     release();
   }

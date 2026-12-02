@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState, type ComponentType } from 'react';
+import { hideManualPopover, MANUAL_POPOVER_LAYER_STYLE, promoteManualPopover } from './top-layer';
 import {
   fetchConsoleShellSurfaceDocument,
   fetchConsoleShellSurfaceModuleAsset,
@@ -104,11 +105,21 @@ export default function PublishedShellSurface({
     () => prepared && createFrontstageUnavailableBlockContext(prepared.plan),
     [prepared]
   );
+  useLayoutEffect(() => {
+    if (!root) return;
+    promoteManualPopover(root);
+    return () => hideManualPopover(root);
+  }, [root]);
   if (failed || !prepared || !ctx) return null;
   const { result, plan, component } = prepared;
   return (
     <>
-      <div ref={setRoot} />
+      <div
+        ref={setRoot}
+        data-shell-surface-root="true"
+        popover="manual"
+        style={{ ...MANUAL_POPOVER_LAYER_STYLE, zIndex: 2147483644 }}
+      />
       {root && (
         <FrontstageNativeTrustedBlockPortalHost
           root={root}

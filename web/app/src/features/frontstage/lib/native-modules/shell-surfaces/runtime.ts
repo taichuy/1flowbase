@@ -2,7 +2,9 @@ import { useContext, useEffect } from 'react';
 
 import {
   ShellSurfaceBridgeContext,
-  getShellSurfaceCommands
+  getShellSurfaceCommands,
+  type ShellSpotlightSpec,
+  type ShellSpotlightTargetQuery
 } from '../../../../../app-shell/shell-surfaces/bridge';
 import { useAuthStore } from '../../../../../state/auth-store';
 import {
@@ -68,11 +70,29 @@ export function useShellAccess() {
   };
 }
 
+export function useShellSpotlight() {
+  return useBridge().spotlightState;
+}
+
 export const spotlight = Object.freeze({
   highlight(targetId: string): void {
     if (typeof targetId !== 'string' || !targetId.trim())
       throw new TypeError('Expected a spotlight target ID');
     getShellSurfaceCommands().setSpotlightTarget(targetId);
+  },
+  focus(spec: ShellSpotlightSpec): void {
+    if (!spec || typeof spec !== 'object')
+      throw new TypeError('Expected a spotlight spec object');
+    getShellSurfaceCommands().setSpotlight(spec);
+  },
+  click(query: ShellSpotlightTargetQuery): boolean {
+    return getShellSurfaceCommands().clickSpotlightTarget(query);
+  },
+  hover(query: ShellSpotlightTargetQuery): boolean {
+    return getShellSurfaceCommands().hoverSpotlightTarget(query);
+  },
+  exists(query: ShellSpotlightTargetQuery): boolean {
+    return getShellSurfaceCommands().hasSpotlightTarget(query);
   },
   clear(): void {
     getShellSurfaceCommands().setSpotlightTarget(null);
