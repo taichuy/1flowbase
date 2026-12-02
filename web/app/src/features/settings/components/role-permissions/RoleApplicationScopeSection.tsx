@@ -22,7 +22,8 @@ import {
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { DataNode } from 'antd/es/tree';
-import { PlusOutlined, SaveOutlined } from '@ant-design/icons';
+import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
+import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
 
 import {
   FALLBACK_APP_LOCALE,
