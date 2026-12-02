@@ -264,15 +264,37 @@
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
-      "reason": "The sort is explicitly applied to [...filteredDetailOperations], a fresh copy. It cannot mutate the source collection; replacing with toSorted is an optional syntax/runtime-target choice, not an immutability repair. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 2
+      "reason": "The exact receiver [...filteredDetailOperations] is a newly allocated array, so sorting it cannot mutate the catalog or the filtered list. The displayed policy detail fixture exercises this table path; the non-mutation proof is the receiver expression, not the fixture.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 2
+      "reason": "The role panel composes policy tabs and detail forms. The allowlist is an independent RoleApplicationScopeSection owner, with its own requests and edit state; the exact tab inventory and single-tablist fixtures keep composition and embedded mode observable. This does not claim overall complexity is low.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+          "sha256": "eeb74233cdc6bf597b98d8ce8faf761f4ef77dd4ebf70e9c9c5db4fd685427e4"
+        },
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+          "sha256": "ac5eabf85244a2a3219fc05877e24bfe30634627df69cf80fac9d9c85cdbbcf1"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/plugin-policy-projections.test.tsx",
+          "sha256": "5a39a06891a5bf08d3d822ce866e4e5b790e4e8d64c736b2b818794a329ed83a"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -345,9 +367,14 @@
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "Batch editing first indexes only simple catalog operation IDs, then updates the intersection with selected IDs in the materialized draft. The exact save-payload fixture has two simple operations and a row scope; it distinguishes toggling an unselected operation or changing the row scope. The selection and projection are two linear passes, not a claim that fusion is impossible.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+          "sha256": "7d41d8cec74320042c486040b7184a9f40a708e751f24fc4011fcfe55effecc1"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
