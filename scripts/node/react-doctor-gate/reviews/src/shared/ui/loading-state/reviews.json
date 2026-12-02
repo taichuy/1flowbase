@@ -2,38 +2,26 @@
   "toolPackage": "react-doctor@0.2.16",
   "reviews": [
     {
-      "file": "web/app/src/shared/ui/loading-state/create-loading-state.tsx",
+      "file": "web/app/src/shared/ui/loading-state/LoadingState.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "c70c41f86889e7f02206d9202f2fb0903706bee83aaf0bba12fd37ee3172b3be",
-      "reason": "The status region contains the structured Ant Spin/skeleton block layout, not phrasing content or the result of a form calculation. Keep a named polite live region on the existing block element for both the server document and the interactive component.",
+      "sourceSha256": "35faa694ad4a3cc3b3f55e50a528166b4c3f4ec88fe45b991ab47604793f8d97",
+      "reason": "The corresponding native output only permits phrasing content. The actual ThinkingSpin branch renders a div skeleton inside this named polite live region, as verified against the installed Ant Design renderer. Retain the block live region; replacing the element or relocating the status would change its rendered content or accessibility contract.",
       "evidence": [
         {
           "file": "web/app/src/shared/ui/loading-state/_tests/LoadingState.test.tsx",
-          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d"
+          "sha256": "e3368657458cd4c4a1a917440cf1613ad071c26b012242b7ad0ac64471b704ea"
         },
         {
-          "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2"
-        }
-      ]
-    },
-    {
-      "file": "web/app/src/shared/ui/loading-state/create-loading-state.tsx",
-      "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "c70c41f86889e7f02206d9202f2fb0903706bee83aaf0bba12fd37ee3172b3be",
-      "reason": "The indicator React element is created once per component factory call, outside the returned component. The browser owner instantiates its factory at module scope; the build owner constructs it once for its static document render. Renders of LoadingState pass the same element reference regardless of layout props; this is the public ReactNode slot, not a render-local JSX allocation.",
-      "evidence": [
-        {
-          "file": "web/app/src/shared/ui/loading-state/LoadingState.tsx",
-          "sha256": "2e6327a6d4c41a8b3c3dc2f8340a40aa31ace5e75261e217969221dae742b662"
+          "file": "web/packages/ui/src/thinking-spin.tsx",
+          "sha256": "f69c2cbf31cb1a155c98caabca777656e612c870c32eff99411542d1cef6ed20"
         },
         {
-          "file": "web/app/src/shared/ui/loading-state/_tests/LoadingState.test.tsx",
-          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d"
+          "file": "web/packages/ui/package.json",
+          "sha256": "42b455d5411b03fcecb07a695097fbe4a5e804b188411b57185b71d8ab13a7ba"
         },
         {
-          "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "file": "web/app/package.json",
+          "sha256": "0a34af84815682a0cc1370ebb95578364c77a29cadd364d785b5b63490317a35"
         }
       ]
     }

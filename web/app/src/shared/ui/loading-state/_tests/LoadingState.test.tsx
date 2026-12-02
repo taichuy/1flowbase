@@ -21,6 +21,17 @@ describe('LoadingState', () => {
     expect(screen.getByText('thinking')).toBeInTheDocument();
   });
 
+  test('keeps the named polite status on a flow container for the rendered skeleton', () => {
+    render(<LoadingState />);
+
+    const status = screen.getByRole('status', { name: 'thinking' });
+    expect(status.tagName).toBe('DIV');
+    expect(status).toHaveAttribute('aria-live', 'polite');
+    const surface = status.querySelector('div.loading-state__surface');
+    expect(surface).toHaveAttribute('aria-hidden', 'true');
+    expect(surface?.querySelector('.ant-skeleton')).toBeInstanceOf(HTMLDivElement);
+  });
+
   test('uses the large circular loading indicator', () => {
     render(<LoadingState />);
 
