@@ -26,6 +26,8 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent
@@ -250,7 +252,6 @@ export function EmbeddedAgentAssistantPreview({
     historyExpansionSideRef.current = null;
     historyExpansionWidthRef.current = 0;
     historyLeftResizeWidthRef.current = 0;
-    setHistoryPage(null);
   }, [workspaceId]);
 
   useEffect(() => {
@@ -264,6 +265,22 @@ export function EmbeddedAgentAssistantPreview({
     (flow) => flow.application_id === settings.preference.application_id
   );
   const applicationId = settings?.preference.application_id ?? null;
+  const historyOwner = useMemo(
+    () => applicationId ? { applicationId, workspaceId } : null,
+    [applicationId, workspaceId]
+  );
+  const liveHistoryOwner = useRef<typeof historyOwner>(null);
+  useLayoutEffect(() => {
+    liveHistoryOwner.current = historyOwner;
+    setHistoryPage(null);
+    setHistoryLoading(false);
+    return () => { liveHistoryOwner.current = null; };
+  }, [historyOwner]);
+  const ownsHistory = useCallback(() =>
+    historyOwner !== null &&
+    liveHistoryOwner.current === historyOwner &&
+    useAuthStore.getState().actor?.current_workspace_id === historyOwner.workspaceId,
+  [historyOwner]);
   const renderAssistantMessageMain = useCallback(
     (message: AgentFlowDebugMessage) =>
       applicationId && message.presentation === 'answer' ? (
@@ -279,15 +296,14 @@ export function EmbeddedAgentAssistantPreview({
 
   const loadHistory = useCallback(
     async (page = 1) => {
-      if (!applicationId) {
-        return;
-      }
+      if (!historyOwner || !ownsHistory()) return;
       setHistoryLoading(true);
       try {
-        const next = await listConsoleAssistantConversations(applicationId, {
+        const next = await listConsoleAssistantConversations(historyOwner.applicationId, {
           page,
           pageSize: 20
         });
+        if (!ownsHistory()) return;
         setHistoryPage((current) =>
           page === 1
             ? next
@@ -297,40 +313,40 @@ export function EmbeddedAgentAssistantPreview({
               }
         );
       } finally {
-        setHistoryLoading(false);
+        if (ownsHistory()) setHistoryLoading(false);
       }
     },
-    [applicationId]
+    [historyOwner, ownsHistory]
   );
 
   useEffect(() => {
     historySubscriptionRef.current?.abort();
     historySubscriptionRef.current = null;
-    if (!historyOpen || !applicationId || !csrfToken) {
+    if (!historyOpen || !historyOwner || !ownsHistory() || !csrfToken) {
       return;
     }
     setHistoryPage(null);
     setHistoryLoading(true);
     let disposed = false;
     void subscribeConsoleAssistantConversationsWebSocket(
-      applicationId,
+      historyOwner.applicationId,
       csrfToken,
       {
         getAbortController: (controller) => {
-          if (disposed) {
+          if (disposed || !ownsHistory()) {
             controller.abort();
             return;
           }
           historySubscriptionRef.current = controller;
         },
         onSnapshot: (page) => {
-          if (!disposed) {
+          if (!disposed && ownsHistory()) {
             setHistoryPage(page);
             setHistoryLoading(false);
           }
         },
         onConversation: (item, eventType) => {
-          if (!disposed) {
+          if (!disposed && ownsHistory()) {
             setHistoryPage((current) =>
               current
                 ? upsertAssistantConversation(current, item, eventType)
@@ -340,7 +356,7 @@ export function EmbeddedAgentAssistantPreview({
         }
       }
     ).catch(() => {
-      if (!disposed) {
+      if (!disposed && ownsHistory()) {
         setHistoryLoading(false);
         void loadHistory(1);
       }
@@ -350,7 +366,7 @@ export function EmbeddedAgentAssistantPreview({
       historySubscriptionRef.current?.abort();
       historySubscriptionRef.current = null;
     };
-  }, [applicationId, csrfToken, historyOpen, loadHistory]);
+  }, [csrfToken, historyOpen, historyOwner, loadHistory, ownsHistory]);
   const windowEntry = windowWorkspaceState.windows.find(
     (entry) => entry.id === ASSISTANT_WINDOW_ID
   );

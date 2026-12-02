@@ -4,6 +4,7 @@ import {
   updateConsoleAssistantSettings,
   type ConsoleAssistantSettings
 } from '@1flowbase/api-client';
+import { useAuthStore } from '../../../state/auth-store';
 import { ensureConsoleOperationAccess } from '../../../state/console-operation-access';
 
 export function useEmbeddedAssistantSettings({
@@ -17,9 +18,15 @@ export function useEmbeddedAssistantSettings({
   saving: boolean;
   csrfToken: string | null;
 }) {
-  const [settings, updateSettings] = useState<ConsoleAssistantSettings | null>(
-    null
-  );
+  const [receipt, setReceipt] = useState<{
+    workspaceId: string | undefined;
+    settings: ConsoleAssistantSettings;
+  } | null>(null);
+  const settings = receipt?.workspaceId === workspaceId ? (receipt?.settings ?? null) : null;
+  const updateSettings = useCallback((settings: ConsoleAssistantSettings | null) => {
+    if (useAuthStore.getState().actor?.current_workspace_id !== workspaceId) return;
+    setReceipt(settings ? { workspaceId, settings } : null);
+  }, [workspaceId]);
   const [refreshError, setRefreshError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const refreshRef = useRef<() => Promise<void>>(async () => {});
@@ -31,10 +38,11 @@ export function useEmbeddedAssistantSettings({
     generation.current += 1;
   }, []);
   const setSettings = useCallback((next: ConsoleAssistantSettings | null) => {
+    if (useAuthStore.getState().actor?.current_workspace_id !== workspaceId) return;
     generation.current += 1;
     updateSettings(next);
     setRefreshError(false);
-  }, []);
+  }, [updateSettings, workspaceId]);
 
   useEffect(() => {
     setSettings(null);
@@ -129,7 +137,7 @@ export function useEmbeddedAssistantSettings({
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onFocus);
     };
-  }, [open, workspaceId, csrfToken]);
+  }, [open, workspaceId, csrfToken, updateSettings]);
 
   return {
     settings,
