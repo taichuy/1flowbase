@@ -41,14 +41,14 @@ function settings(model: string): ConsoleAssistantSettings {
     }
   };
 }
-function setAccess(role: string, permissions: string[]) {
+function setAccess(role: string, permissions: string[], workspaceId = 'workspace') {
   useAuthStore.setState({
     csrfToken: 'csrf',
     actor: {
       id: 'user-1',
       account: 'member',
       effective_display_role: role,
-      current_workspace_id: 'workspace'
+      current_workspace_id: workspaceId
     },
     me: {
       id: 'user-1',
@@ -157,6 +157,8 @@ describe('assistant published configuration refresh', () => {
       initialProps: props
     });
     getSettings.mockResolvedValue(settings('other-workspace'));
+    // The shell publishes the current actor before propagating the workspace prop.
+    setAccess('member', ['assistant_update_settings'], 'other');
     rerender({ ...props, workspaceId: 'other' });
     await waitFor(() =>
       expect(result.current.settings?.preference.model).toBe('other-workspace')
