@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
+const { withSourceUnitCache } = require('./source-unit.js');
 const { createEffectSemanticCorrections } = require('./effect-semantics.js');
 const { createAsyncSemanticCorrections } = require('./async-semantics.js');
 const { createRenderSemanticCorrections } = require('./render-semantics.js');
@@ -76,7 +77,11 @@ function loadReviews(repoRoot, toolPackage) {
 
 // Keep every upstream diagnostic. A source-bound counterexample is review evidence,
 // never an instruction to hide the rule or ignore future changes in that file.
-function evaluateDiagnosticReviews({ repoRoot, doctorReport, toolPackage }) {
+function evaluateDiagnosticReviews(input) {
+  return withSourceUnitCache(input.repoRoot, () => reviewInventory(input));
+}
+
+function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
   const diagnostics = doctorReport?.diagnostics;
   if (!Array.isArray(diagnostics)
       || doctorReport?.summary?.totalDiagnosticCount !== diagnostics.length

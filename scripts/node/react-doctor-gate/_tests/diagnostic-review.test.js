@@ -233,3 +233,24 @@ test('semantic corrections cannot authorize genuine or unknown diagnostics, tool
   f.diagnostic.filePath = '../../outside.tsx';
   assert.equal(f.evaluate().status, 'requires-review');
 });
+
+test('a semantic review shares parsed source only within one inventory', (t) => {
+  const f = fixture(t);
+  const { parseUnit, withSourceUnitCache } = require('../source-unit.js');
+  const absolute = path.join(f.repoRoot, f.file);
+  const first = withSourceUnitCache(f.repoRoot, () => {
+    const unit = parseUnit(f.repoRoot, f.file);
+    assert.ok(unit);
+    assert.equal(parseUnit(f.repoRoot, f.file), unit);
+    return unit;
+  });
+  fs.writeFileSync(absolute, 'export const changed = 42;\n');
+  withSourceUnitCache(f.repoRoot, () => {
+    const unit = parseUnit(f.repoRoot, f.file);
+    assert.notEqual(unit, first);
+    assert.match(unit.source, /changed/u);
+    assert.equal(parseUnit(f.repoRoot, f.file), unit);
+  });
+  assert.throws(() => withSourceUnitCache(f.repoRoot, () => { throw new Error('interrupted'); }), /interrupted/u);
+  assert.notEqual(parseUnit(f.repoRoot, f.file), parseUnit(f.repoRoot, f.file));
+});
