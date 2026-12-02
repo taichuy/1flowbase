@@ -37,7 +37,7 @@
       },
       {
         "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
-        "sha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2"
+        "sha256": "d5e2db3a51d15c47b9c9071a747e163a5f041fe0186f02518af50ba8429b5a88"
       },
       {
         "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
