@@ -1,10 +1,11 @@
-import { render, waitFor } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import {
   fetchConsoleShellSurfaceDocument,
   type ConsoleShellSurfaceDocument
 } from '@1flowbase/api-client';
 import PublishedShellSurface from '../PublishedShellSurface';
+import { loadAntdStyleModule } from '../../../features/frontstage/lib/native-modules/antd-style-runtime';
 
 const { released } = vi.hoisted(() => ({ released: vi.fn() }));
 vi.mock('@1flowbase/api-client', async (original) => ({
@@ -65,12 +66,18 @@ test('published source renders in shadow after the preparation loader has been r
     language: 'jsx',
     code_modules: []
   };
+  // Keep the real provider but await its cold dynamic import outside React's
+  // commit. Coverage instrumentation used to make the DOM polling race it.
+  await loadAntdStyleModule();
+  const { promise: preparationReleased, resolve } = Promise.withResolvers<void>();
+  released.mockImplementationOnce(resolve);
   vi.mocked(fetchConsoleShellSurfaceDocument).mockResolvedValue(doc);
   const view = render(<PublishedShellSurface surface={doc} />);
-  await waitFor(() =>
-    expect(view.container.firstElementChild?.shadowRoot?.textContent).toContain(
-      'Published overlay'
-    )
+  await act(async () => {
+    await preparationReleased;
+  });
+  expect(view.container.firstElementChild?.shadowRoot?.textContent).toContain(
+    'Published overlay'
   );
   expect(released).toHaveBeenCalledTimes(1);
   view.unmount();
