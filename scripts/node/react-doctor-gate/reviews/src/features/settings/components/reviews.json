@@ -154,30 +154,66 @@
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The effect synchronizes a resource or independently editable draft with its external owner. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The effect synchronizes a resource or independently editable draft with its external owner. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-effect-chain",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The second guarded effect reacts to a later server result and only corrects an out-of-range page; it is not a cycle. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The second guarded effect reacts to a later server result and only corrects an out-of-range page; it is not a cycle. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
@@ -217,9 +253,18 @@
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
