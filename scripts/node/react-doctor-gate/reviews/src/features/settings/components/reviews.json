@@ -182,8 +182,8 @@
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. MemberManagementPanel composes member table, department fields/tree and member/password/department editors. DepartmentEditorDrawer and MemberDepartmentFields own their form subtrees. Member/role/department permissions remain distinct backend capabilities and pagination/edit selection remain independent state axes.",
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The finding at 65:17 is a component-length heuristic. MemberManagementPanel still owns the member-management surface and composes OrganizationSelector, DepartmentEditorDrawer and MemberDepartmentFields; the drawer owns its parent draft and the member fields own assignment/primary editing. The pagination swap delegates controls without changing those owners. The linked drawer, member-field and tree tests exercise those boundaries; this review does not validate pagination transitions.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx",
@@ -210,8 +210,8 @@
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-many-boolean-props",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The booleans are separate capabilities/activity conditions from their backend or runtime owners, rather than mutually exclusive variants. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The five booleans at 65:17 are separate capabilities, not mutually exclusive visual variants. MemberSettingsTabs passes member management and the distinct can_assign_roles, can_list, can_create and can_replace_member_departments values. The linked test varies can_create while listing stays enabled and the other department grants stay off. The pagination swap does not change these props or their consumers.",
       "evidenceSet": 0
     },
     {
