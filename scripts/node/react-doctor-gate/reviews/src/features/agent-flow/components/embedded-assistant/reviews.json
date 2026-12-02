@@ -20,7 +20,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "55776661d67e7202c8af9ad11c25b12f4a0d2ed2d1a1784f2ef8f224cd626d48",
+      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
       "reason": "At 333–352 the streamed active reasoning key advances defaults, but reasoningExpanded also stores manual overrides from Think.onExpand at 388–392; it cannot be derived from current entries/terminal alone. AC-009 checks a manual collapse survives new deltas for the same segment.",
       "evidence": [
         {
@@ -32,7 +32,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "55776661d67e7202c8af9ad11c25b12f4a0d2ed2d1a1784f2ef8f224cd626d48",
+      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
       "reason": "Both warnings at 325 trace the active reasoning key to entries/terminal. Durable history and live stream can move that key without a user event; Think.onExpand separately owns clicks. AC-009 drives deltas and verifies automatic expansion and manual collapse.",
       "evidence": [
         {
@@ -44,7 +44,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "55776661d67e7202c8af9ad11c25b12f4a0d2ed2d1a1784f2ef8f224cd626d48",
+      "sourceSha256": "86fad430c044ba8520838783a8ec23fb7d04a4c41918850d5dd8a889f2fe92f2",
       "reason": "The state declared at 329 is read by Think.expanded at 385, including after manual onExpand at 388–392; replacing it with a ref would not update the visible panel. AC-009 checks this visible collapse.",
       "evidence": [
         {
@@ -174,6 +174,22 @@
         {
           "file": "web/app/src/main.tsx",
           "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7"
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/features/agent-flow/components/embedded-assistant/use-assistant-run-resource.ts",
+      "rule": "react-doctor/no-fetch-in-effect",
+      "sourceSha256": "bd8160712ffd151138a39a3057233bbd67bb4b9853b150e4e22caa0a6e6d0c81",
+      "reason": "This hook owns one disposable visit of a run, not a shared cache entry. Same-visit status refresh retains its own successful receipt, leaving and returning to the same API tuple must start a fresh visit, and disabled snapshot has no remote phase. The real React tests distinguish late A/B success and rejection, current refresh failure, and re-enable without reusing the old snapshot. A normal API-identity cache key would incorrectly replay or join retired requests. No fetch rule is disabled; a change to the hook or its witnesses invalidates this review.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/_tests/use-assistant-run-resource.test.tsx",
+          "sha256": "12da4a9b874fd4326716cfb01ccb0d52dc223cb5d9eeae21b32d51e0e4925a7b"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity-ownership.test.tsx",
+          "sha256": "57e68e24bd98f618344805b8444fbf398b66dcdf52aa02117265003daccea50c"
         }
       ]
     }

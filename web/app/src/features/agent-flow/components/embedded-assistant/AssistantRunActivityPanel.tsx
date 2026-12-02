@@ -27,6 +27,7 @@ import {
 import { mapRunDetailToTrace } from '../../lib/debug-console/run-detail-mapper';
 import { DebugMarkdownContent } from '../debug-console/conversation/DebugMarkdownContent';
 import { DebugWorkflowProcess } from '../debug-console/conversation/DebugWorkflowProcess';
+import { useAssistantRunResource } from './use-assistant-run-resource';
 
 interface ActivityEntry {
   key: string;
@@ -442,39 +443,12 @@ function useAssistantRunActivity({
   applicationId: string;
   message: AgentFlowDebugMessage;
 }) {
-  const [durable, setDurable] = useState<LoadedRunActivity | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const runId = message.detailRunId ?? message.runId;
-
-  useEffect(() => {
-    if (!runId) {
-      setDurable(null);
-      return;
-    }
-    let disposed = false;
-    setLoading(true);
-    setFailed(false);
-    void loadDurableActivity(applicationId, runId)
-      .then((activity) => {
-        if (!disposed) {
-          setDurable(activity);
-        }
-      })
-      .catch(() => {
-        if (!disposed) {
-          setFailed(true);
-        }
-      })
-      .finally(() => {
-        if (!disposed) {
-          setLoading(false);
-        }
-      });
-    return () => {
-      disposed = true;
-    };
-  }, [applicationId, message.status, runId]);
+  const { value: durable, loading, failed } = useAssistantRunResource({
+    applicationId,
+    runId: message.detailRunId ?? message.runId,
+    refresh: message.status,
+    load: loadDurableActivity
+  });
 
   const durableWatermark = (durable?.items ?? []).reduce(
     (watermark, item) => Math.max(watermark, item.sequence_end),
@@ -638,6 +612,12 @@ function projectNodeTrace(events: ConsoleFlowDebugStreamEvent[]) {
   );
 }
 
+async function loadRunSnapshot(applicationId: string, runId: string) {
+  return mapRunDetailToTrace(
+    await fetchApplicationRunDebugSnapshot(applicationId, runId)
+  );
+}
+
 export function AssistantRunNodePanel({
   applicationId,
   message
@@ -649,44 +629,16 @@ export function AssistantRunNodePanel({
     applicationId,
     message
   });
-  const runId = message.detailRunId ?? message.runId;
-  const [snapshotTrace, setSnapshotTrace] = useState<
-    AgentFlowTraceItem[] | null
-  >(null);
-  const [snapshotLoading, setSnapshotLoading] = useState(false);
-  const [snapshotFailed, setSnapshotFailed] = useState(false);
-  const terminal = terminalStatus(message.status);
-
-  useEffect(() => {
-    if (!runId || !terminal) {
-      setSnapshotTrace(null);
-      setSnapshotLoading(false);
-      setSnapshotFailed(false);
-      return;
-    }
-    let disposed = false;
-    setSnapshotLoading(true);
-    setSnapshotFailed(false);
-    void fetchApplicationRunDebugSnapshot(applicationId, runId)
-      .then((detail) => {
-        if (!disposed) {
-          setSnapshotTrace(mapRunDetailToTrace(detail));
-        }
-      })
-      .catch(() => {
-        if (!disposed) {
-          setSnapshotFailed(true);
-        }
-      })
-      .finally(() => {
-        if (!disposed) {
-          setSnapshotLoading(false);
-        }
-      });
-    return () => {
-      disposed = true;
-    };
-  }, [applicationId, runId, terminal]);
+  const {
+    value: snapshotTrace,
+    loading: snapshotLoading,
+    failed: snapshotFailed
+  } = useAssistantRunResource({
+    applicationId,
+    runId: message.detailRunId ?? message.runId,
+    enabled: terminalStatus(message.status),
+    load: loadRunSnapshot
+  });
   const durableTrace = useMemo(
     () => projectNodeTrace(traceEvents),
     [traceEvents]
