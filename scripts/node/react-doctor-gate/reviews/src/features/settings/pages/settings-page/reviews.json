@@ -357,12 +357,12 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "A challenge returns before commit; confirmed install retries with overrides. The normal success path awaits invalidateExtensionApplicationState, now including instance and tool query prefixes. The lifecycle test asserts the exact retry payload; the version-switch test exercises those two invalidations through the same helper, not the install branch.",
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "Risk challenge has not committed, and retry is still pending before the install promise resolves. Neither updates cached inventory. After a committed install the controller awaits invalidation of the actual installed, catalog and shell query keys. The lifecycle test also checks only the explicitly overridable warning is sent in the retry; the version-switch fixture exercises the shared invalidator on two MCP families.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
-          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+          "sha256": "510020e53d3b6731f8cde24d5f74d016eac33a887c7075606f27ed97165250b1"
         },
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
