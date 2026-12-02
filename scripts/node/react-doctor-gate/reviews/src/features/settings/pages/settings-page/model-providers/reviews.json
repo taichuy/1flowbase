@@ -88,7 +88,7 @@
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"
+        "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475"
       }
     ]
   ],
@@ -96,9 +96,38 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f",
-      "reason": "At lines 113, 146, 182, 205, 250, 289, 307 and 334 the success handlers call invalidateModelProviderQueries. At 345, 417, 440 and 454 they call invalidatePluginContributionQueries, which also invalidates the frontstage block catalog and removes inactive entries. At 229, 261, 266 and 320 the drawer consumes the preview, usage, count and reveal responses directly; the displayed results do not rely on a catalog refresh. At 271 the account card awaits credit consumption then requests usage and count again; the mutation does not retry. At 360 a terminal success in the install response uses the plugin helper; a pending task hands off its id to the polling hook, whose successful settlement invokes the section invalidations. The witnesses cover representative helper paths, direct results, consume/readback and the pending-to-success handoff, not every cache key on every branch or asynchronous draft freshness.",
-      "evidenceSet": 1
+      "sourceSha256": "4e184ea787513d76a8a2a804f7201234bcda47dc921b49c5af3c8669498244a3",
+      "reason": "Preview, credit usage/count and secret reveal return direct caller-owned results; none updates catalog cache. The account card awaits credit consumption and separately rereads usage/count, and the consume request is not retried. Terminal install success invalidates the plugin contribution family; pending hands its task ID to the polling owner. The active-query test proves provider and frontstage caches do not refresh for pending and do refresh after terminal success; the mutation test exercises the immediate success helper. Unrelated inactive keys are not evidence for all scopes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
+          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+          "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475"
+        },
+        {
+          "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx",
+          "sha256": "64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8"
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx",
+          "sha256": "8586b9ab7672c2228feb70e4bf69c6fd3483806cac59da1808eaf8b93ab16aa5"
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+          "sha256": "dde0fdc4291d9a0bc5ed464a77dab2707865643ceb6736de5bcfb62de2393acf"
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
+          "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
