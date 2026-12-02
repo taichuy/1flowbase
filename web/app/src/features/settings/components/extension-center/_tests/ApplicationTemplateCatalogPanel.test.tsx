@@ -48,6 +48,7 @@ const preview = {
     applications: 1,
     data_models: 2,
     mcp_instances: 0,
+    theme_presets: 0,
     i18n_entries: 0
   },
   failures: [],

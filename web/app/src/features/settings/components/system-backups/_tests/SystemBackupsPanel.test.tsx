@@ -159,6 +159,7 @@ describe('SystemBackupsPanel', () => {
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: []
     });
@@ -186,6 +187,7 @@ describe('SystemBackupsPanel', () => {
         applications: 0,
         data_models: 0,
         mcp_instances: 0,
+        theme_presets: 0,
         i18n_entries: 0
       },
       failures: [],
@@ -228,6 +230,7 @@ describe('SystemBackupsPanel', () => {
         applications: 0,
         data_models: 0,
         mcp_instances: 0,
+        theme_presets: 0,
         i18n_entries: 0
       },
       failures: [],

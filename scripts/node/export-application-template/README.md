@@ -12,6 +12,7 @@
   "application_ids": ["应用 UUID"],
   "data_model_ids": [],
   "mcp_instance_ids": ["1flowbase"],
+  "theme_preset_ids": [],
   "i18n_keys": ["Reports", "Daily reports"]
 }
 ```
@@ -41,4 +42,4 @@ node scripts/node/export-application-template/cli.js \
 
 `i18n_keys` 选择全局多语言目录中的原文 key，导出该 key 的语言条目；可单独导出翻译。省略该字段的旧配置仍可读取，不会主动选择整个全局目录。动态区块代码中的 key 不做推测，应明确加入选择。目标还原由应用模板接口按逐项基线规则决定更新或保留本地修改。
 
-包含翻译的可移植 package 使用 `1flowbase.portable-template/v2`；不含翻译时沿用 v1。归档封装仍是 `1flowbase.application-template-archive/v1`，旧归档保持可读。升级会拒绝不能识别的包版本，不静默丢失翻译。
+`theme_preset_ids` 按 UUID 选择自定义主题预设，可单独导出，不包含当前激活主题的偏好。包含主题预设的包使用 `1flowbase.portable-template/v3`；否则，有翻译条目时使用 v2，两者都没有时沿用 v1。归档封装仍是 `1flowbase.application-template-archive/v1`，旧归档保持可读。升级会拒绝不能识别的包版本，不静默丢失翻译。

@@ -45,6 +45,7 @@ fn project(bundle: &domain::McpBundlePackage) -> Result<Vec<ProjectedTemplateRes
             applications: vec![],
             data_models: vec![],
             plugins: vec![],
+            theme_presets: vec![],
             i18n_entries: vec![],
             mcp_bundle: Some(bundle.clone()),
         },

@@ -384,10 +384,12 @@ fn archive_roundtrip_translation_only_v2_and_legacy_checksum_compatibility() {
     let legacy = package();
     let serialized = serde_json::to_value(&legacy).unwrap();
     assert!(serialized.get("i18n_entries").is_none());
+    assert!(serialized.get("theme_presets").is_none());
     let legacy_files = archive::source_files(&legacy).unwrap();
     assert!(!legacy_files.keys().any(|path| path.starts_with("i18n/")));
     let mut explicit_empty = serialized.clone();
     explicit_empty["i18n_entries"] = json!([]);
+    explicit_empty["theme_presets"] = json!([]);
     let explicit_empty: PortableTemplatePackage = serde_json::from_value(explicit_empty).unwrap();
     assert_eq!(
         archive::encode(&legacy).unwrap(),
@@ -418,9 +420,48 @@ fn archive_roundtrip_translation_only_v2_and_legacy_checksum_compatibility() {
 }
 
 #[test]
+fn archive_roundtrip_v3_splits_each_theme_preset() {
+    let mut package = package();
+    package.data_models.clear();
+    package.schema_version = "1flowbase.portable-template/v3".into();
+    let ids = [
+        "019f0000-0000-7000-8000-000000000002",
+        "019f0000-0000-7000-8000-000000000003",
+    ];
+    for id in ids {
+        package.theme_presets.push(
+            serde_json::from_value(json!({
+                "id": id, "name": "Ocean", "description": "",
+                "primary_color": "#112233", "accent_color": "#334455",
+                "surface_tint_mode": "custom", "bg_page": "#ddeeff", "button_style": "soft"
+            }))
+            .unwrap(),
+        );
+    }
+    let files = archive::source_files(&package).unwrap();
+    let manifest = archive::read_manifest(&files["manifest.json"]).unwrap();
+    for (index, id) in ids.iter().enumerate() {
+        let path = format!("themes/{id}.json");
+        assert_eq!(
+            manifest.package["theme_presets"][index],
+            json!({"$file": path})
+        );
+        assert_eq!(
+            serde_json::from_slice::<Value>(&files[&path]).unwrap()["id"],
+            *id
+        );
+    }
+    let decoded = archive::decode(&archive::encode(&package).unwrap()).unwrap();
+    assert_eq!(
+        serde_json::to_value(decoded).unwrap(),
+        serde_json::to_value(package).unwrap()
+    );
+}
+
+#[test]
 fn archive_rejects_unsupported_package_schema() {
     let mut package = package();
-    package.schema_version = "1flowbase.portable-template/v3".into();
+    package.schema_version = "1flowbase.portable-template/v4".into();
     assert!(archive::decode(&archive::encode(&package).unwrap())
         .unwrap_err()
         .to_string()

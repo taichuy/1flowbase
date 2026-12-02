@@ -19,15 +19,17 @@ describe('portable template transport', () => {
       page_ids: ['page'],
       application_ids: [],
       data_model_ids: [],
+      theme_preset_ids: ['theme'],
       mcp_instance_ids: [],
       i18n_keys: ['gateway.title']
     };
     const body = {
-      schema_version: '1flowbase.portable-template/v2',
+      schema_version: '1flowbase.portable-template/v3',
       pages: [{ id: 'page', tabs: [{ source_code: 'full source' }] }],
       applications: [],
       data_models: [],
       plugins: [],
+      theme_presets: [{ id: 'theme', name: 'Ocean', description: '', primary_color: '#112233', accent_color: '#445566', surface_tint_mode: 'auto', bg_page: null, button_style: 'solid' }],
       i18n_entries: [
         { key: 'gateway.title', locale: 'en_US', translation: 'Gateway' }
       ]
@@ -94,6 +96,7 @@ describe('portable template transport', () => {
       page_ids: ['page'],
       application_ids: [],
       data_model_ids: [],
+      theme_preset_ids: ['theme'],
       mcp_instance_ids: [],
       i18n_keys: ['gateway.title']
     };

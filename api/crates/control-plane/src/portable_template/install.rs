@@ -9,6 +9,7 @@ mod applications;
 mod models;
 mod pages;
 mod safe;
+mod themes;
 mod visibility;
 pub use safe::{map_existing_template_identities, plan_native_template, template_baseline_scope};
 
@@ -63,6 +64,7 @@ impl PortableTemplateInstallResult {
 pub trait PortableTemplateInstallRepository:
     ApplicationRepository
     + PortableTemplateReadRepository
+    + control_plane_contracts::ports::SystemThemeRepository
     + PortableTemplateIdentityRepository
     + PortableTemplateBaselineRepository
     + PortableTemplateTransactionRepository
@@ -87,6 +89,7 @@ pub trait PortableTemplateInstallRepository:
 impl<T> PortableTemplateInstallRepository for T where
     T: ApplicationRepository
         + PortableTemplateReadRepository
+        + control_plane_contracts::ports::SystemThemeRepository
         + PortableTemplateIdentityRepository
         + PortableTemplateBaselineRepository
         + PortableTemplateTransactionRepository

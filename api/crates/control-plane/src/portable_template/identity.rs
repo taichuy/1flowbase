@@ -15,6 +15,9 @@ pub(super) fn validate_identity_namespace(package: &PortableTemplatePackage) -> 
             }
         }
     };
+    for theme in &package.theme_presets {
+        claim(theme.id.to_string(), format!("theme_preset:{}", theme.id));
+    }
     for model in &package.data_models {
         claim(model.id.to_string(), format!("model:{}", model.id));
         for field in &model.fields {

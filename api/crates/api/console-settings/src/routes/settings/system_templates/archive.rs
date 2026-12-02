@@ -142,6 +142,7 @@ fn materialize(
             package.schema_version.as_str(),
             control_plane_contracts::portable_template::PORTABLE_TEMPLATE_SCHEMA_VERSION
                 | control_plane_contracts::portable_template::PORTABLE_TEMPLATE_I18N_SCHEMA_VERSION
+                | control_plane_contracts::portable_template::PORTABLE_TEMPLATE_THEME_SCHEMA_VERSION
         ),
         "application_template_schema"
     );
@@ -296,6 +297,15 @@ pub(crate) fn source_files(package: &PortableTemplatePackage) -> Result<BTreeMap
                 _ => format!("{prefix}.json"),
             };
             *resource = put(&mut files, path, resource.take())?;
+        }
+    }
+    if let Some(presets) = skeleton
+        .get_mut("theme_presets")
+        .and_then(Value::as_array_mut)
+    {
+        for preset in presets {
+            let id = identity(preset, "id")?;
+            *preset = put(&mut files, format!("themes/{id}.json"), preset.take())?;
         }
     }
     if let Some(entries) = skeleton

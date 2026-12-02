@@ -3,7 +3,7 @@ const path = require('node:path');
 const { exportApplicationTemplate } = require('./core.js');
 const USAGE = `首次：node scripts/node/export-application-template/cli.js --target /absolute/applications-demo/@org/name --selection /path/selection.json --name "模板名称" [--api-base-url http://127.0.0.1:7800]
 更新：node scripts/node/export-application-template/cli.js --target /absolute/applications-demo/@org/name
-选择字段：page_ids、application_ids、data_model_ids、mcp_instance_ids。凭据读取当前仓库 api/apps/api-server/.env，不保存在导出记录。`;
+选择字段：page_ids、application_ids、data_model_ids、mcp_instance_ids、i18n_keys、theme_preset_ids。凭据读取当前仓库 api/apps/api-server/.env，不保存在导出记录。`;
 function argumentsOf(argv) {
   if (argv.includes('--help') || argv.includes('-h')) return { help: true };
   const allowed = new Set(['--target', '--selection', '--name', '--description', '--api-base-url', '--repo-root']);
