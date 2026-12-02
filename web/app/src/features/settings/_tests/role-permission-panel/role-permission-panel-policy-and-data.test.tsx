@@ -1,5 +1,17 @@
 import { describe, test, expect } from 'vitest';
 import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider
+} from '@tanstack/react-router';
+import { App } from 'antd';
+import type { ReactElement } from 'react';
+import { AppProviders } from '../../../../app/AppProviders';
+import type { RolePermissionTab } from '../../components/RolePermissionPanel';
+import { SettingsSectionBody } from '../../pages/settings-page/shell/SettingsSectionBody';
+import {
   permissionsApi,
   renderPanel,
   rolesApi
@@ -13,7 +25,24 @@ import {
   setPreferredLocale
 } from './fixtures';
 import { appI18n } from '../../../../shared/i18n/app-i18n';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react';
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((fulfill, fail) => {
+    resolve = fulfill;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
 
 describe('RolePermissionPanel', () => {
   test('AC-004 renders a catalog group absent from stored policy as disabled and enables it as full', async () => {
@@ -335,6 +364,98 @@ describe('RolePermissionPanel', () => {
     expect(container.innerHTML).not.toContain('limited_scope_resource');
   });
 
+  test.each([
+    {
+      initialTab: 'application-allowlist',
+      selectedLabel: '应用白名单',
+      replace: false
+    },
+    { initialTab: 'plugin-policy', selectedLabel: '其他', replace: true }
+  ])(
+    'reconciles the $initialTab history entry only after the catalog resolves',
+    async ({ initialTab, selectedLabel, replace }) => {
+      const catalog = deferred<ReturnType<typeof consolePolicyCatalog>>();
+      permissionsApi.fetchSettingsConsolePolicyCatalog.mockReturnValue(
+        catalog.promise
+      );
+      const initialPath = `/settings/roles/${initialTab}`;
+      const finalPath = replace ? '/settings/roles/other-policy' : initialPath;
+      const history = createMemoryHistory({
+        initialEntries: ['/previous', initialPath]
+      });
+      const entries: Array<{ action: string; pathname: string }> = [];
+      const unsubscribe = history.subscribe(({ action, location }) => {
+        entries.push({ action: action.type, pathname: location.pathname });
+      });
+      const root = createRootRoute();
+      const roleRoute = createRoute({
+        getParentRoute: () => root,
+        path: '/settings/roles/$tab',
+        component: function RoutedRolePermissions(): ReactElement {
+          const { tab } = roleRoute.useParams();
+          return (
+            <SettingsSectionBody
+              sectionKey="roles"
+              rolePermissionTab={tab as RolePermissionTab}
+              access={{
+                isRoot: true,
+                canManageMembers: false,
+                canManageRoles: true,
+                canManageHostInfrastructure: false
+              }}
+            />
+          );
+        }
+      });
+      const router = createRouter({
+        routeTree: root.addChildren([roleRoute]),
+        history
+      });
+
+      try {
+        render(
+          <AppProviders>
+            <App>
+              <RouterProvider router={router} />
+            </App>
+          </AppProviders>
+        );
+        await screen.findByText('加载权限数据中...');
+        expect(
+          permissionsApi.fetchSettingsConsolePolicyCatalog
+        ).toHaveBeenCalledTimes(1);
+        expect(history.location.pathname).toBe(initialPath);
+        expect(entries).toEqual([]);
+
+        await act(async () => {
+          catalog.resolve(
+            consolePolicyCatalog([
+              {
+                kind: 'other',
+                group_id: 'other.general',
+                settings_feature_id: null,
+                label: '其他操作',
+                description: '其他已注册操作',
+                operations: []
+              }
+            ])
+          );
+        });
+
+        expect(
+          await screen.findByRole('tab', { name: selectedLabel, selected: true })
+        ).toBeInTheDocument();
+        expect(history.location.pathname).toBe(finalPath);
+        expect(history.length).toBe(2);
+        expect(entries).toEqual(
+          replace ? [{ action: 'REPLACE', pathname: finalPath }] : []
+        );
+      } finally {
+        unsubscribe();
+      }
+    }
+  );
+
   test('AC-004 dynamic route save reloads persisted selection without persisting the group id', async () => {
     renderPanel();
 
@@ -393,21 +514,33 @@ describe('RolePermissionPanel', () => {
     expect(rolesApi.replaceSettingsRoleFrontstageRoutes).not.toHaveBeenCalled();
   });
 
-  test('AC-004 failed route save reloads and restores the persisted selection', async () => {
-    rolesApi.replaceSettingsRoleFrontstageRoutes.mockRejectedValue(
-      new Error('forbidden')
-    );
+  test('AC-004 failed route save rolls back the optimistic check to persisted selection', async () => {
+    const save = deferred<void>();
+    rolesApi.replaceSettingsRoleFrontstageRoutes.mockReturnValue(save.promise);
     renderPanel();
     fireEvent.click(await screen.findByRole('tab', { name: '动态路由' }));
+    const group = () => screen.getByRole('checkbox', { name: /工作台/ });
+    expect(group()).not.toBeChecked();
     rolesApi.fetchSettingsRoleFrontstageRoutes.mockClear();
-    fireEvent.click(screen.getByRole('checkbox', { name: /工作台/ }));
+
+    fireEvent.click(group());
+    await waitFor(() =>
+      expect(rolesApi.replaceSettingsRoleFrontstageRoutes.mock.calls).toEqual([
+        ['member', { page_ids: ['child-page'], tab_ids: ['child-tab'] }, 'csrf-123']
+      ])
+    );
+    expect(group()).toBeChecked();
+    expect(rolesApi.fetchSettingsRoleFrontstageRoutes).not.toHaveBeenCalled();
+
+    await act(async () => {
+      save.reject(new Error('forbidden'));
+    });
     await screen.findByText('权限配置更新失败');
-    await waitFor(() =>
-      expect(rolesApi.fetchSettingsRoleFrontstageRoutes).toHaveBeenCalled()
-    );
-    await waitFor(() =>
-      expect(screen.getByRole('checkbox', { name: /工作台/ })).not.toBeChecked()
-    );
+    await waitFor(() => expect(group()).not.toBeChecked());
+    expect(rolesApi.fetchSettingsRoleFrontstageRoutes.mock.calls).toEqual([
+      ['member']
+    ]);
+    expect(rolesApi.replaceSettingsRoleFrontstageRoutes).toHaveBeenCalledTimes(1);
   });
 
   test('submits auto_grant_new_permissions and is_default_member_role from the create and edit dialogs', async () => {
