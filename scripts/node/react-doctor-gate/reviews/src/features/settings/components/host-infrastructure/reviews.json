@@ -27,40 +27,40 @@
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "memory tree/detail divider有真实sidebarWidth state、mouse resize、ArrowLeft/Right/Home/End与aria-valuenow/min/max；交互分隔条不是静态hr，保留separator是正确的可调整区域合同。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "memory tree/detail divider有真实sidebarWidth state、mouse resize、ArrowLeft/Right/Home/End与aria-valuenow/min/max；交互分隔条不是静态hr，保留separator是正确的可调整区域合同。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-          "sha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922"
+          "sha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444"
         }
       ]
     },
@@ -79,8 +79,8 @@
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。",
+      "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
+      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0
     },
     {
