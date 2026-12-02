@@ -226,6 +226,20 @@
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
         "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+        "sha256": "27a7f5ea12fec5f2c22497732f6bab37b5e4c4053e88385b60e50abc2d63afd8"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+        "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e"
+      }
     ]
   ],
   "reviews": [
@@ -252,36 +266,22 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The drawer conditionally mounts this editor with its own initialValue. Lines 94–103 reset pricing errors, searches, pages, results, totals and the resolved target for that editor snapshot; lines 110 and 154 mark the start of provider and model requests, not copies of input props. The progressive-pricing drawer scenario witnesses request start on open and a new model request after selecting a provider.",
-      "evidenceSet": 5
+      "reason": "Opening a configured-model editor seeds a fresh draft and starts the pricing queries. The drawer scenarios check no pricing request before opening, a first-page request after changing provider, and a reopened add editor saving zero / any rather than the prior edited target. The request-start loading flags are not mirrored props.",
+      "evidenceSet": 11
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "Line 84 initializes one editor snapshot. Lines 106 and 150 start separate provider and model requests: each effect groups setters by request start, response or failure, and completion. The setter count does not count separate redraws. The progressive-pricing drawer scenario witnesses mounting the picker and loading the selected provider and model; it does not measure render counts, later pages or response ordering.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
-        }
-      ]
+      "reason": "Initialization seeds the form and the pricing draft together, while separate effects synchronize providers and models with request inputs. The drawer witness checks lazy request start on open and a new scoped request after choosing a provider. It does not measure React commit counts.",
+      "evidenceSet": 11
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "Lines 92–93 seed the provider and model choices from initialValue. The select handlers edit those choices independently of initialValue, and save uses the chosen target. The progressive-pricing drawer scenario selects openai / gpt-4o from a zero / any start and observes that choice on the saved row.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
-        }
-      ]
+      "reason": "The received pricing choice seeds an editable draft, not a derived value: the drawer witness starts at zero / any, selects openai / gpt-4o, and checks that the saved row uses the new pair.",
+      "evidenceSet": 11
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
@@ -423,22 +423,31 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 10
+      "reason": "The form and both scoped pricing pickers contribute to one configured-model transaction; pricing responses are not committed form values. The drawer witness commits an edited model and then reopens an independent add editor without carrying over the edited pricing pair.",
+      "evidenceSet": 11
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 10
+      "reason": "The model form draft and the two paged API streams have different lifetimes. The drawer witness commits an edited target then verifies an independent add transaction starts with the default target. The number of setters alone does not show a shared reducer transition.",
+      "evidenceSet": 11
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "Searches and counts drive the paged pricing-provider/model chooser and their request criteria, not event-only bookkeeping. Keeping them reactive preserves filter and pagination behavior while loading options.",
-      "evidenceSet": 10
+      "reason": "Search, totals and results are reactive inputs to the pricing picker. Both real Select instances must request page two at the scroll threshold and then restart at page one for a search, replacing their displayed choices.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderConfiguredModelModal.pagination.test.tsx",
+          "sha256": "1a5b2c07f15462764441ec0cb8beb37498320b64bccdaee0e78a9531e974a22d"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-test-fixtures.ts",
+          "sha256": "453527df5269b64cc4ef5cc0cc28e5e9d2cc41612c2c10b2497f16da507cd8d5"
+        }
+      ]
     }
   ]
 }
