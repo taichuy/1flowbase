@@ -28,13 +28,7 @@ function parseRepoCliArgs(argv) {
 function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, baseRef }) {
   const nodeBinary = resolveNodeBinaryFromPath(env);
 
-  const toolingCommands = [
-    {
-      label: 'repo-gate-router',
-      command: nodeBinary,
-      args: [resolveScriptsNodeCliEntry(repoRoot, 'tooling'), 'gate-router'],
-      cwd: repoRoot,
-    },
+  const fastToolingCommands = [
     {
       label: 'repo-hygiene',
       command: nodeBinary,
@@ -53,6 +47,9 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
       args: [resolveScriptsNodeCliEntry(repoRoot, 'tooling'), 'pagination-hygiene'],
       cwd: repoRoot,
     },
+  ];
+  const toolingCommands = [
+    ...fastToolingCommands,
     {
       label: 'repo-data-contracts',
       command: nodeBinary,
@@ -130,7 +127,8 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
 
   if (target === 'level1') {
     return [
-      ...toolingCommands.slice(0, 4),
+      nodeCommand('repo-gate-router', 'tooling', 'gate-router'),
+      ...fastToolingCommands,
       viteLazyDepsCommand,
       nodeCommand('repo-backend-static', 'tooling', 'check-rust-backend'),
       nodeCommand('repo-backend-fmt', 'verify', 'backend', 'fmt'),

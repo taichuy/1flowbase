@@ -125,6 +125,8 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
     assert.ok(DEFAULT_AGGREGATE_SCOPES.includes(`repo-backend-test-storage-postgres-${index}-of-4`));
   }
   assert.equal(DEFAULT_AGGREGATE_SCOPES.length, 24);
+  assert.ok(DEFAULT_AGGREGATE_SCOPES.includes('repo-backend-static'));
+  assert.match(backendJob, /node scripts\/node\/test-backend\.js --skip-static-gate --package runtime-profile --lib\n +--filter _tests::fingerprint_tests::host_fingerprint_hashes_sorted_fallback_identifiers --exact/u);
   assert.ok(backendJob.includes("if: ${{ startsWith(matrix.scope, 'repo-backend-test-storage-postgres-') }}"));
   assert.ok(!backendJob.includes("startsWith(matrix.scope, 'repo-backend-test-api-server-')"));
   const singleScopeJob = workflow.slice(workflow.indexOf('  single-scope-gate:'), workflow.indexOf('  plugin-composition-2007:'));

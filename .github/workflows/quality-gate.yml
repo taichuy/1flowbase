@@ -606,7 +606,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
           CARGO_TARGET_DIR: ../tmp/quality-gate-cache/rust-backend/${{ matrix.scope }}/target
         run: >-
-          node scripts/node/test-backend.js --package runtime-profile --lib
+          node scripts/node/test-backend.js --skip-static-gate --package runtime-profile --lib
           --filter _tests::fingerprint_tests::host_fingerprint_hashes_sorted_fallback_identifiers --exact
       - uses: ./.github/actions/quality-gate
         env:
