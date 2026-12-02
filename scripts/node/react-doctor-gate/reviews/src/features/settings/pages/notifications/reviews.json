@@ -64,7 +64,7 @@
     [
       {
         "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
-        "sha256": "78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"
+        "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d"
       },
       {
         "file": "web/app/src/features/notifications/api/queries.ts",
@@ -102,7 +102,7 @@
       },
       {
         "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
-        "sha256": "78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"
+        "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d"
       }
     ],
     [

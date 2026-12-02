@@ -495,7 +495,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx",
-          "sha256": "71a46e72ba7434134a68ed43ada1489cfbda88edd4318ff96ffc91ecde25cfed"
+          "sha256": "6baad15c7fa9d71e91642de13b0bca16518675e4ac30ba0cc72ca3c4a112179b"
         }
       ]
     },

@@ -204,7 +204,7 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
-          "sha256": "9e060f8a4e9b341426cfbc72758b161a4d8f3e6f4e88fbbe6eea0bd38f718a86"
+          "sha256": "1a190a26613d147fcb02480fbf6c0937d5c7dc46d804f6e63416fb1b112d167c"
         }
       ]
     },

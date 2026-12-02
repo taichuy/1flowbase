@@ -17,14 +17,24 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
       "reason": "At useSnapshot, current query data cannot reconstruct the previous successful page when the next cursor request fails. Store only defined data and fall back to it only for the same scope and filter (and selected channel for messages); the cursor is intentionally excluded. The inbox fixture verifies a failed next-page request keeps the previous message and a workspace switch hides it.",
-      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+          "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
       "reason": "At useSnapshot, successful HTTP data can arrive after an external signal or reconnect invalidates the query, without any inbox click. The effect records the last defined data for that snapshot identity, not a user action. The inbox fixture verifies signal/reconnect refetch and retention after a failed subsequent page request.",
-      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+          "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",

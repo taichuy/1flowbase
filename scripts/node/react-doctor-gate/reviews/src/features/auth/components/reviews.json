@@ -37,7 +37,7 @@
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "9bbfc6795c0c3f41d5290de282abfc0a0ce8ae8c0bc5db1cb2ef995c031c7405"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
         },
         {
           "file": "web/app/src/features/auth/components/HeroAnimation.tsx",
@@ -61,7 +61,7 @@
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "9bbfc6795c0c3f41d5290de282abfc0a0ce8ae8c0bc5db1cb2ef995c031c7405"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
         },
         {
           "file": "web/app/src/features/auth/components/HeroAnimation.tsx",
@@ -145,7 +145,7 @@
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "9bbfc6795c0c3f41d5290de282abfc0a0ce8ae8c0bc5db1cb2ef995c031c7405"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
         }
       ]
     },
