@@ -49,6 +49,40 @@ describe('DebugVariablesPane', () => {
     });
   });
 
+  test('publishes updated selection, falls back after removal, and commits edits only on blur', () => {
+    const a = { key: 'query', label: 'First', value: 'first' };
+    const b = { key: 'query', label: 'Second', value: 'second' };
+    const onSelectedChange = vi.fn();
+    const onSelectedValueChange = vi.fn();
+    const pane = (items: AgentFlowVariableGroup['items']) => (
+      <DebugVariablesPane
+        groups={items.length ? [{ title: 'Inputs', items }] : []}
+        onSelectedChange={onSelectedChange}
+        onSelectedValueChange={onSelectedValueChange}
+      />
+    );
+    const editor = () => screen.getByLabelText('变量值编辑框');
+    const { rerender } = render(pane([a, b]));
+    expect(editor()).toHaveValue('first');
+    fireEvent.click(screen.getByRole('button', { name: 'Second' }));
+    fireEvent.change(editor(), { target: { value: '{"draft":true}' } });
+    expect(onSelectedValueChange).not.toHaveBeenCalled();
+    expect(onSelectedChange).toHaveBeenLastCalledWith({ ...b, isReadOnly: undefined });
+    fireEvent.blur(editor());
+    expect(onSelectedValueChange).toHaveBeenCalledExactlyOnceWith('query', { draft: true });
+
+    const refreshed = { ...b, value: 'second from runtime' };
+    rerender(pane([a, refreshed]));
+    expect(editor()).toHaveValue(refreshed.value);
+    expect(onSelectedChange).toHaveBeenLastCalledWith({ ...refreshed, isReadOnly: undefined });
+    rerender(pane([a]));
+    expect(editor()).toHaveValue(a.value);
+    expect(onSelectedChange).toHaveBeenLastCalledWith({ ...a, isReadOnly: undefined });
+    rerender(pane([]));
+    expect(screen.queryByLabelText('变量值编辑框')).not.toBeInTheDocument();
+    expect(onSelectedChange).toHaveBeenLastCalledWith(null);
+  });
+
   test('loads full runtime artifact value on explicit action', async () => {
     const groups: AgentFlowVariableGroup[] = [
       {
