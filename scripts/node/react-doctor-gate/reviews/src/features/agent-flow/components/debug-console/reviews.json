@@ -170,7 +170,7 @@
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
-        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"
+        "sha256": "95be0daa4c357168935a24835a2f736cfc7f2641a0a55c23e6a53e826f04c340"
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
@@ -178,7 +178,7 @@
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
-        "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"
+        "sha256": "9bf6391807c86caf1d7c229c13e568fe07bd435d1de8452780e9d08f074d00d1"
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsWorkspace.tsx",

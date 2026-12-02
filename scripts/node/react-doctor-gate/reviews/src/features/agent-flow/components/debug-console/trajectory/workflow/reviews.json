@@ -89,7 +89,7 @@
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
-        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"
+        "sha256": "70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a"
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
