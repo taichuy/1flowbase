@@ -110,9 +110,14 @@
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
-      "reason": "The two passes are real, but bounded to one pass pair over the assembled message list per projection, not repeated for each message or related to query count. They index assistant run IDs via detailRunId/runId before the final order-preserving projection, so a real recorded answer wins over a synthesized status and prewarm bypasses all synthesis. The parent witness only changes archive-target persistence authorization; record and history witnesses still exercise the same projection.",
-      "evidenceSet": 1
+      "sourceSha256": "70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a",
+      "reason": "The native thread builder indexes assistant run IDs before projecting ordered messages. A later real assistant message replaces the running status for that run; an unanswered run keeps its status and does not acquire a synthetic answer. The native run detail fixture distinguishes both cases. This is a two-pass build of the transcript, not a claim that an equivalent single pass is impossible.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
+          "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
