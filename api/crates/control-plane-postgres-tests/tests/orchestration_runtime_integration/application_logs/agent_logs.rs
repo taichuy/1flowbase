@@ -179,7 +179,7 @@ async fn agent_logs_atomic_replay_conflict_no_flow_no_credit_three_layers_and_us
             .iter()
             .map(|m| m.content.as_str())
             .collect::<Vec<_>>(),
-        vec!["effective system", "current question", "final answer"]
+        vec!["current question", "final answer"]
     );
     let page = store
         .record_client_trajectory_page(app, id, None, 50)

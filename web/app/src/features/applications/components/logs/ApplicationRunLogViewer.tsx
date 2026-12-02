@@ -25,6 +25,7 @@ import { shadowViewerStyles } from './application-run-viewer-styles';
 export type ApplicationRunLogViewerProps = {
   applicationId: string;
   runId: string;
+  recordId?: string | null;
   view: 'detail' | 'trace';
   requested_model_id?: string | null;
   reasoning_effort?: string | null;
@@ -45,6 +46,7 @@ function initialRect() {
 export function ApplicationRunLogViewer({
   applicationId,
   runId,
+  recordId,
   view,
   requested_model_id,
   reasoning_effort,
@@ -84,6 +86,7 @@ export function ApplicationRunLogViewer({
             <ApplicationRunDetailPanel
               applicationId={applicationId}
               runId={runId}
+              recordId={recordId}
               requested_model_id={requested_model_id}
               reasoning_effort={reasoning_effort}
               traceLoader={traceLoader}
