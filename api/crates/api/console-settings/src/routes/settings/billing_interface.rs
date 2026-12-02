@@ -183,6 +183,8 @@ impl BillingAdapter {
             BillingInput::ListPricingRules(query) => {
                 let page = query.page.unwrap_or(1).max(1);
                 let page_size = query.page_size.unwrap_or(20).clamp(1, 100);
+                let offset = domain::pagination::checked_page_offset_i64(page, page_size)
+                    .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
                 let result = self
                     .0
                     .store
@@ -192,7 +194,7 @@ impl BillingAdapter {
                         enabled: query.enabled,
                         source_kind: query.source_kind,
                         page_size,
-                        offset: (page - 1) * page_size,
+                        offset,
                     })
                     .await?;
                 Ok(BillingOutput::PricingRules(PricingRulesPageResponse {
@@ -205,7 +207,8 @@ impl BillingAdapter {
             BillingInput::ListPricingTargets(query) => {
                 let page = query.page.unwrap_or(1).max(1);
                 let page_size = query.page_size.unwrap_or(20).clamp(1, 100);
-                let offset = (page - 1) * page_size;
+                let offset = domain::pagination::checked_page_offset_i64(page, page_size)
+                    .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
                 let now = time::OffsetDateTime::now_utc();
                 let provider_code = query
                     .provider_code

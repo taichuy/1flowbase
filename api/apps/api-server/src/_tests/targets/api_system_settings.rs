@@ -1,6 +1,8 @@
 pub(crate) mod support {
     pub use api_server::test_support::support::*;
 }
+#[path = "../system_settings/billing_pagination_routes.rs"]
+mod billing_pagination_routes;
 #[path = "../system_settings/data_sources_routes.rs"]
 mod data_sources_routes;
 #[path = "../system_settings/event_center_routes.rs"]

@@ -23,6 +23,19 @@ impl fmt::Display for PaginationError {
 
 impl std::error::Error for PaginationError {}
 
+/// Computes the offset for a positive page and page size after caller normalization.
+pub fn checked_page_offset_i64(page: i64, page_size: i64) -> Result<i64, PaginationError> {
+    if page < 1 {
+        return Err(PaginationError::InvalidPage);
+    }
+    if page_size < 1 {
+        return Err(PaginationError::InvalidPageSize);
+    }
+    (page - 1)
+        .checked_mul(page_size)
+        .ok_or(PaginationError::OffsetOverflow)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct PageRequest {
     pub page: u32,

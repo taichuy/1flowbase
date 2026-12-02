@@ -1,6 +1,46 @@
 use super::*;
 
 #[test]
+fn signed_offset_matches_i128_oracle_at_the_overflow_boundary() {
+    for size in [1, 2, 7, 20, 50, 100, i64::from(u32::MAX) + 1, i64::MAX] {
+        let last_valid_page = (i128::from(i64::MAX) / i128::from(size)) + 1;
+        for page in [
+            1,
+            i128::from(u32::MAX) + 1,
+            last_valid_page - 1,
+            last_valid_page,
+            last_valid_page + 1,
+            i128::from(i64::MAX),
+        ] {
+            let Ok(page) = i64::try_from(page) else {
+                continue;
+            };
+            let exact = (i128::from(page) - 1) * i128::from(size);
+            let expected = i64::try_from(exact).map_err(|_| PaginationError::OffsetOverflow);
+            assert_eq!(
+                checked_page_offset_i64(page, size),
+                expected,
+                "page={page}, size={size}"
+            );
+        }
+    }
+}
+
+#[test]
+fn signed_offset_requires_positive_page_and_size() {
+    for invalid in [i64::MIN, -1, 0] {
+        assert_eq!(
+            checked_page_offset_i64(invalid, 1),
+            Err(PaginationError::InvalidPage)
+        );
+        assert_eq!(
+            checked_page_offset_i64(1, invalid),
+            Err(PaginationError::InvalidPageSize)
+        );
+    }
+}
+
+#[test]
 fn bounds_and_arithmetic() {
     assert_eq!(PageRequest::new(0, 1, 2), Err(PaginationError::InvalidPage));
     for size in [0, 3] {
