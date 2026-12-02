@@ -329,7 +329,7 @@
         },
         {
           "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
-          "sha256": "ac5eabf85244a2a3219fc05877e24bfe30634627df69cf80fac9d9c85cdbbcf1"
+          "sha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1"
         },
         {
           "file": "web/app/src/features/settings/_tests/role-permission-panel/plugin-policy-projections.test.tsx",

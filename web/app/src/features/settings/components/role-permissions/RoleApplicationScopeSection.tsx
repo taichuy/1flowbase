@@ -789,27 +789,26 @@ function RoleApplicationScopeEditor({
       </div>
 
       <div className="role-application-scope__body">
-        <div
-          className="role-application-scope__kinds"
-          aria-label={i18nText(
-            'settings',
-            'application_allowlist.kinds_aria_label'
-          )}
-        >
+        <div className="role-application-scope__kinds">
           <Tree<TreeMetaNode>
+            aria-label={i18nText('settings', 'application_allowlist.kinds_aria_label')}
             blockNode
             showIcon={false}
             treeData={treeData}
             expandedKeys={expandedKeys}
             selectedKeys={activeLeaf ? [activeLeaf.key] : []}
             onExpand={handleTreeExpand}
-            onSelect={(_keys, info) => {
-              const target = info.node.node;
-              if (target.kind) {
-                handleSelectLeaf(target.kind);
-              } else {
-                handleToggleGroup(target.key);
+            onClick={(event, treeNode) => {
+              if (
+                !treeNode.node.kind &&
+                event.target instanceof Element &&
+                event.target.closest('.role-application-scope__tree-row--group')
+              ) {
+                handleToggleGroup(treeNode.node.key);
               }
+            }}
+            onSelect={(_keys, { node: { node } }) => {
+              if (node.kind) handleSelectLeaf(node.kind);
             }}
             titleRender={(treeNode) => {
               const { node } = treeNode;
@@ -821,7 +820,6 @@ function RoleApplicationScopeEditor({
                 return (
                   <div
                     className="role-application-scope__tree-row role-application-scope__tree-row--group"
-                    onClick={() => handleToggleGroup(node.key)}
                   >
                     <span className="role-application-scope__kind-label">
                       {node.label}

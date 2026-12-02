@@ -241,6 +241,35 @@ describe('RoleApplicationScopeSection', () => {
     );
   });
 
+  test('names the focusable type tree and toggles groups without changing the selected leaf', async () => {
+    renderSection();
+    const tree = await screen.findByRole('tree', { name: '应用类型树' });
+    const group = () => within(tree).getByRole('treeitem', { name: /工作流/ });
+    const selected = () => within(tree).getByRole('treeitem', { selected: true });
+    expect(selected()).toHaveTextContent('Agent 应用');
+    expect(group()).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(within(group()).getByText('工作流'));
+    expect(group()).toHaveAttribute('aria-expanded', 'false');
+    expect(selected()).toHaveTextContent('Agent 应用');
+    await waitFor(() => expect(within(tree).queryByText('API 扩展')).not.toBeInTheDocument());
+    fireEvent.focus(tree);
+    fireEvent.keyDown(tree, { key: 'Home' });
+    const count = within(tree).getAllByRole('treeitem').length;
+    for (let i = 0; i < count && tree.getAttribute('aria-activedescendant') !== group().id; i += 1) {
+      fireEvent.keyDown(tree, { key: 'ArrowDown' });
+    }
+    expect(tree).toHaveAttribute('aria-activedescendant', group().id);
+    fireEvent.keyDown(tree, { key: 'Enter' });
+    expect(group()).toHaveAttribute('aria-expanded', 'true');
+    expect(selected()).toHaveTextContent('Agent 应用');
+    await within(tree).findByText('API 扩展');
+
+    fireEvent.keyDown(tree, { key: 'ArrowDown' });
+    fireEvent.keyDown(tree, { key: ' ', code: 'Space' });
+    expect(selected()).toHaveTextContent('API 扩展');
+  });
+
   test('renders registered kind tree without total count, pages selections across pages, and saves per-kind rules', async () => {
     renderSection();
 
