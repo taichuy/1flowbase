@@ -1,9 +1,9 @@
+import { Buffer } from 'node:buffer';
 import { describe, test, expect, vi } from 'vitest';
 import {
   domEvents,
   mcpManagementApi,
-  renderPanelWithMountedTool,
-  vditorMock
+  renderPanelWithMountedTool
 } from './client-and-tool-editor.fixtures';
 import { screen, waitFor, within } from '@testing-library/react';
 
@@ -89,17 +89,18 @@ describe('McpManagementPanel', () => {
     expect(codexInstallPreview).not.toHaveTextContent('bearer-token-env-var');
     expect(codexRemovePreview).toHaveTextContent("codex mcp remove 'ops_mcp'");
     expect(codexRemovePreview).not.toHaveTextContent('test-secret-key');
-    expect(vditorMock.preview).toHaveBeenCalledWith(
-      codexInstallPreview,
-      expect.stringContaining('### macOS / Linux Shell'),
-      expect.objectContaining({ mode: 'light' })
+    expect(within(codexInstallPreview).getByRole('heading', { name: 'macOS / Linux Shell' })).toBeInTheDocument();
+    for (const language of ['bash', 'powershell']) {
+      const code = codexInstallPreview.querySelector(`pre code.language-${language}`);
+      expect(code?.textContent).toContain(endpoint);
+      expect(code).toHaveTextContent('test-secret-key');
+    }
+    const cmd = codexInstallPreview.querySelector('code.language-bat')?.textContent;
+    const encoded = cmd?.match(/^powershell -NoProfile -EncodedCommand ([\w+/=]+)\s*$/u)?.[1];
+    expect(encoded).toBeDefined();
+    expect(Buffer.from(encoded!, 'base64').toString('utf16le')).toBe(
+      codexInstallPreview.querySelector('code.language-powershell')?.textContent?.trim()
     );
-    const codexInstallMarkdown = vditorMock.preview.mock.calls.find(
-      ([previewElement]) => previewElement === codexInstallPreview
-    )?.[1];
-    expect(codexInstallMarkdown).toMatch(/```bash\n[^\n]+\n```/);
-    expect(codexInstallMarkdown).toMatch(/```powershell\n[^\n]+\n```/);
-    expect(codexInstallMarkdown).toMatch(/```bat\n[^\n]+\n```/);
 
     await domEvents.click(
       within(dialog).getByRole('tab', { name: 'Claude Code' })
@@ -183,15 +184,8 @@ describe('McpManagementPanel', () => {
     await domEvents.change(within(dialog).getByLabelText('API Key'), {
       target: { value: 'test-secret-key' }
     });
-    await waitFor(() => {
-      expect(vditorMock.preview).toHaveBeenCalledWith(
-        within(dialog).getByRole('region', {
-          name: '安装 / 更新命令预览'
-        }),
-        expect.stringContaining('```bash'),
-        expect.objectContaining({ mode: 'light' })
-      );
-    });
+    const installPreview = await within(dialog).findByRole('region', { name: '安装 / 更新命令预览' });
+    expect(installPreview.querySelector('pre code.language-bash')).toHaveTextContent('test-secret-key');
   });
 
   test('restores and clears a saved MCP client credential without a status badge', async () => {
