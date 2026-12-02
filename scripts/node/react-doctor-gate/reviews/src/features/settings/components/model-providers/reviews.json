@@ -152,6 +152,42 @@
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
         "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
       }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-data.ts",
+        "sha256": "92956f8ac7d6a7950d4b2f24385d1f7246c09e56335f5fb40c9c59b079230f33"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+      }
     ]
   ],
   "reviews": [
@@ -353,29 +389,47 @@
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "The initializer is guarded by initializedDrawerRef===drawerIdentity and does not run again for a refreshed object with the same mode/installation/instance. Close clears credential/auth/preview state; opening a new identity hydrates its own editable model/config snapshot. The cached-model effect only seeds an empty preview from asynchronously available persisted catalog; it does not continuously derive configured edits. ModelProviderInstanceDrawerContent retains editable config/secret/model/authentication drafts, with initializedDrawerRef guarded by mode/installation/instance drawerIdentity. It initializes once per identity and resets all credential/preview state when closed or switching owner; query object refresh for the same identity does not reset unsaved edits. Configured model rows and auth/cached catalog receipts remain separate state axes with dedicated child modals/cards. Reassessed at the migrated owner: initializedDrawerRef gates initialization by drawerIdentity (mode/installation/instance). Closing or switching that owner clears secret, preview, configured-model and authentication drafts together; a query refresh within the same identity retains unsaved edits. previewToken is an async server receipt bound to the current editable choices, not a render-derived value. clearPreviewState invalidates that receipt and selection together when the draft changes. Reassessed 2026-11-03: Reveal/authenticate/validate/preview/submit use precise grants, including create for draft authentication. initializedDrawerRef still prevents same-owner refresh from overwriting drafts and clears secrets on close/identity change.",
-      "evidenceSet": 2
+      "reason": "Line 119 counts both mutually exclusive lifecycle branches: the closed branch clears form and local state and returns; the open branch skips the identity already initialized, otherwise it seeds the form and resets session state. This is neither a chain of effects nor one redraw per setter. Drawer edit hydration and grouped-row submit witness the initialized draft; the reset does not cancel in-flight preview responses.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "The initializer is guarded by initializedDrawerRef===drawerIdentity and does not run again for a refreshed object with the same mode/installation/instance. Close clears credential/auth/preview state; opening a new identity hydrates its own editable model/config snapshot. The cached-model effect only seeds an empty preview from asynchronously available persisted catalog; it does not continuously derive configured edits. ModelProviderInstanceDrawerContent retains editable config/secret/model/authentication drafts, with initializedDrawerRef guarded by mode/installation/instance drawerIdentity. It initializes once per identity and resets all credential/preview state when closed or switching owner; query object refresh for the same identity does not reset unsaved edits. Configured model rows and auth/cached catalog receipts remain separate state axes with dedicated child modals/cards. Reassessed at the migrated owner: initializedDrawerRef gates initialization by drawerIdentity (mode/installation/instance). Closing or switching that owner clears secret, preview, configured-model and authentication drafts together; a query refresh within the same identity retains unsaved edits. previewToken is an async server receipt bound to the current editable choices, not a render-derived value. clearPreviewState invalidates that receipt and selection together when the draft changes. Reassessed 2026-11-03: Reveal/authenticate/validate/preview/submit use precise grants, including create for draft authentication. initializedDrawerRef still prevents same-owner refresh from overwriting drafts and clears secrets on close/identity change.",
-      "evidenceSet": 2
+      "reason": "Line 152 seeds configured rows that are then independently edited and submitted. Line 181 supplies the cached catalog only when the candidate list is empty; the preview action also writes that list, so it is not an unconditional copy of the catalog prop. The grouped-row submit and cached-model edit scenarios witness those roles, not freshness of an in-flight preview.",
+      "evidenceSet": 7
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "The initializer is guarded by initializedDrawerRef===drawerIdentity and does not run again for a refreshed object with the same mode/installation/instance. Close clears credential/auth/preview state; opening a new identity hydrates its own editable model/config snapshot. The cached-model effect only seeds an empty preview from asynchronously available persisted catalog; it does not continuously derive configured edits. ModelProviderInstanceDrawerContent retains editable config/secret/model/authentication drafts, with initializedDrawerRef guarded by mode/installation/instance drawerIdentity. It initializes once per identity and resets all credential/preview state when closed or switching owner; query object refresh for the same identity does not reset unsaved edits. Configured model rows and auth/cached catalog receipts remain separate state axes with dedicated child modals/cards. Reassessed at the migrated owner: initializedDrawerRef gates initialization by drawerIdentity (mode/installation/instance). Closing or switching that owner clears secret, preview, configured-model and authentication drafts together; a query refresh within the same identity retains unsaved edits. previewToken is an async server receipt bound to the current editable choices, not a render-derived value. clearPreviewState invalidates that receipt and selection together when the draft changes. Reassessed 2026-11-03: Reveal/authenticate/validate/preview/submit use precise grants, including create for draft authentication. initializedDrawerRef still prevents same-owner refresh from overwriting drafts and clears secrets on close/identity change.",
-      "evidenceSet": 2
+      "reason": "Line 120 inspects a controlled open value in the initialization effect; it is not dispatching a click or an onClose callback. In the current drawer owner, open=false actually unmounts the controller, while first open mounts and hydrates it. The edit-mode hydration scenario witnesses that entry path.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "The initializer is guarded by initializedDrawerRef===drawerIdentity and does not run again for a refreshed object with the same mode/installation/instance. Close clears credential/auth/preview state; opening a new identity hydrates its own editable model/config snapshot. The cached-model effect only seeds an empty preview from asynchronously available persisted catalog; it does not continuously derive configured edits. ModelProviderInstanceDrawerContent retains editable config/secret/model/authentication drafts, with initializedDrawerRef guarded by mode/installation/instance drawerIdentity. It initializes once per identity and resets all credential/preview state when closed or switching owner; query object refresh for the same identity does not reset unsaved edits. Configured model rows and auth/cached catalog receipts remain separate state axes with dedicated child modals/cards. Reassessed at the migrated owner: initializedDrawerRef gates initialization by drawerIdentity (mode/installation/instance). Closing or switching that owner clears secret, preview, configured-model and authentication drafts together; a query refresh within the same identity retains unsaved edits. previewToken is an async server receipt bound to the current editable choices, not a render-derived value. clearPreviewState invalidates that receipt and selection together when the draft changes. Reassessed 2026-11-03: Reveal/authenticate/validate/preview/submit use precise grants, including create for draft authentication. initializedDrawerRef still prevents same-owner refresh from overwriting drafts and clears secrets on close/identity change.",
-      "evidenceSet": 2
+      "reason": "Line 181 copies a fetched catalog into the empty candidate slot only for an open existing instance. A nonempty copy makes the length guard exit on the next effect; it does not start another state-update chain. The cached-model edit scenario witnesses the response populating the picker.",
+      "evidenceSet": 6
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
