@@ -1,6 +1,6 @@
 use crate::_tests::support::{
     create_member, create_role, login_and_capture_cookie, replace_member_roles,
-    replace_role_permissions, test_app, test_app_with_database_url,
+    replace_role_legacy_permissions_only, test_app, test_app_with_database_url,
 };
 use axum::{
     body::{to_bytes, Body},
@@ -97,7 +97,7 @@ async fn create_extension_workflow(app: &Router, cookie: &str, csrf: &str, name:
         .to_string()
 }
 
-async fn create_member_with_permissions(
+async fn create_member_with_legacy_permissions_only(
     app: &Router,
     root_cookie: &str,
     root_csrf: &str,
@@ -108,7 +108,8 @@ async fn create_member_with_permissions(
     let role_code = format!("app_api_role_{}", &suffix[16..32]);
     let member_id = create_member(app, root_cookie, root_csrf, &account, "temp-pass").await;
     create_role(app, root_cookie, root_csrf, &role_code).await;
-    replace_role_permissions(app, root_cookie, root_csrf, &role_code, permissions).await;
+    replace_role_legacy_permissions_only(app, root_cookie, root_csrf, &role_code, permissions)
+        .await;
     replace_member_roles(app, root_cookie, root_csrf, &member_id, &[&role_code]).await;
     login_and_capture_cookie(app, &account, "temp-pass").await
 }
@@ -303,7 +304,7 @@ async fn application_api_key_routes_create_list_hide_token_filter_and_revoke() {
 
     // The application API key routes are owned by the compiled console operations.
     // Legacy application permissions must fail closed at the route boundary.
-    let (legacy_member_cookie, legacy_member_csrf) = create_member_with_permissions(
+    let (legacy_member_cookie, legacy_member_csrf) = create_member_with_legacy_permissions_only(
         &app,
         &root_cookie,
         &root_csrf,
@@ -324,6 +325,10 @@ async fn application_api_key_routes_create_list_hide_token_filter_and_revoke() {
         .await
         .unwrap();
     assert_eq!(foreign_list.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        response_json(foreign_list).await["code"],
+        "console_operation_permission_denied"
+    );
 
     let foreign_revoke = app
         .clone()
@@ -341,6 +346,10 @@ async fn application_api_key_routes_create_list_hide_token_filter_and_revoke() {
         .await
         .unwrap();
     assert_eq!(foreign_revoke.status(), StatusCode::FORBIDDEN);
+    assert_eq!(
+        response_json(foreign_revoke).await["code"],
+        "console_operation_permission_denied"
+    );
 
     let revoke = app
         .clone()

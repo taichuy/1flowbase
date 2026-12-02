@@ -163,6 +163,11 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "billing.pricing_targets.list",
             "http.console.settings.billing.pricing-targets.list.v1",
         ),
+        // cc12e575a: on-demand console access evaluation.
+        (
+            "console.identity.access.evaluate",
+            "http.console.identity.access.evaluate.v1",
+        ),
         (
             "console.workspaces.invitations.redeem",
             "http.console.workspaces.invitations.redeem.v1",
@@ -171,8 +176,30 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "frontend_blocks.type_declarations.view",
             "http.console.frontend-blocks.type-declarations.get.v1",
         ),
+        // 03185d6db and aabfed224: role-local application scope and paged candidates.
+        (
+            "roles.application_scope.view",
+            "http.console.roles.application-scope.view.v1",
+        ),
+        (
+            "roles.application_scope.replace",
+            "http.console.roles.application-scope.replace.v1",
+        ),
+        (
+            "roles.application_scope.applications.list",
+            "http.console.roles.application-scope.applications.list.v1",
+        ),
+        // 90b6cca61: system theme presets.
+        ("system.theme.list", "http.console.system-theme.list.v1"),
+        ("system.theme.create", "http.console.system-theme.create.v1"),
+        ("system.theme.update", "http.console.system-theme.update.v1"),
+        ("system.theme.delete", "http.console.system-theme.delete.v1"),
+        (
+            "system.theme.activate",
+            "http.console.system-theme.activate.v1",
+        ),
     ];
-    let expected = |baseline: &str, added: &str, removed: &str, additions: [&str; 3]| {
+    let expected = |baseline: &str, added: &str, removed: &str, additions: &[&str]| {
         let mut ids = inventory[baseline]
             .as_array()
             .unwrap()
@@ -199,7 +226,7 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "definitions",
             "approvedAddedDefinitions",
             "approvedRemovedDefinitions",
-            console_additions.map(|(interface_id, _)| interface_id),
+            &console_additions.map(|(interface_id, _)| interface_id),
         )
     );
     assert_eq!(
@@ -211,7 +238,7 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "bindings",
             "approvedAddedBindings",
             "approvedRemovedBindings",
-            console_additions.map(|(_, binding_id)| binding_id),
+            &console_additions.map(|(_, binding_id)| binding_id),
         )
     );
     for (interface_id, binding_id) in console_additions {

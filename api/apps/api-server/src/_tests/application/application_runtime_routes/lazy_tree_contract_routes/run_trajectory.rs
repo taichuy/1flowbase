@@ -200,14 +200,17 @@ async fn application_runtime_run_trajectory_and_payload_sections_are_scoped_lazy
     let member = format!("trajectory-denied-{}", Uuid::now_v7().simple());
     let member_id =
         crate::_tests::support::create_member(&app, &cookie, &csrf, &member, "temp-pass").await;
-    crate::_tests::support::replace_member_roles(&app, &cookie, &csrf, &member_id, &[]).await;
+    // Keep an active role without console grants so these requests reach authorization.
+    let role = "trajectory_denied";
+    crate::_tests::support::create_role(&app, &cookie, &csrf, role).await;
+    crate::_tests::support::replace_member_roles(&app, &cookie, &csrf, &member_id, &[role]).await;
     let (member_cookie, _) = login_and_capture_cookie(&app, &member, "temp-pass").await;
     for suffix in ["trajectory", "payloads/input_payload"] {
+        let (status, denied) = get(&app, Some(&member_cookie), &format!("{base}/{suffix}")).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{suffix}: {denied}");
         assert_eq!(
-            get(&app, Some(&member_cookie), &format!("{base}/{suffix}"))
-                .await
-                .0,
-            StatusCode::FORBIDDEN
+            denied["code"], "console_operation_permission_denied",
+            "{suffix}: {denied}"
         );
     }
 

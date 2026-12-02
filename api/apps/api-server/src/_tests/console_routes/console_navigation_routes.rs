@@ -112,6 +112,7 @@ async fn console_navigation_route_returns_root_registry_with_separated_arrays() 
             "settings.memory-observation",
             "settings.i18n",
             "settings.system",
+            "settings.theme",
         ]
     );
 }
@@ -463,6 +464,17 @@ async fn mcp_role_permission_navigation_uses_canonical_readonly_policy_not_stale
                 && operation.lifecycle == access_control::SettingsFeatureLifecycle::Active
                 && operation.routes.iter().any(|route| route.method == "GET")
         })
+        .filter(|operation| {
+            // This GET reuses the scope-view grant in the service; there is no separate grant.
+            if operation.operation_id == "roles.application_scope.applications.list" {
+                assert_eq!(
+                    operation.authorization,
+                    access_control::ConsoleAuthorization::Authenticated
+                );
+                return false;
+            }
+            true
+        })
         .map(|operation| {
             assert_eq!(
                 operation.authorization,
@@ -544,6 +556,24 @@ async fn mcp_role_permission_navigation_uses_canonical_readonly_policy_not_stale
         .await
         .unwrap();
     assert_eq!(read.status(), StatusCode::OK);
+    let list_scope_candidates = || {
+        app.clone().oneshot(
+            Request::builder()
+                .uri(format!(
+                    "/api/console/settings/roles/{role}/application-scope/applications?kind=workflow_extension"
+                ))
+                .header("cookie", &cookie)
+                .body(Body::empty())
+                .unwrap(),
+        )
+    };
+    // The authenticated transport still requires the scope-view grant in the service.
+    let candidates = list_scope_candidates().await.unwrap();
+    assert_eq!(candidates.status(), StatusCode::OK);
+    let body = to_bytes(candidates.into_body(), usize::MAX).await.unwrap();
+    let candidates: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(candidates["data"]["role_code"], role);
+    assert!(candidates["data"]["items"].is_array());
 
     for (method, uri, body) in [
         (
@@ -638,6 +668,13 @@ async fn mcp_role_permission_navigation_uses_canonical_readonly_policy_not_stale
         .await
         .unwrap();
     assert_eq!(denied.status(), StatusCode::FORBIDDEN);
+    let candidates_denied = list_scope_candidates().await.unwrap();
+    assert_eq!(candidates_denied.status(), StatusCode::FORBIDDEN);
+    let body = to_bytes(candidates_denied.into_body(), usize::MAX)
+        .await
+        .unwrap();
+    let candidates_denied: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(candidates_denied["code"], "permission_denied");
 
     // The same session observes re-enabled canonical policy without a stale navigation cache.
     group["enabled"] = json!(true);
