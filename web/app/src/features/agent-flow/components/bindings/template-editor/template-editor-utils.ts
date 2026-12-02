@@ -74,6 +74,17 @@ function getCollapsedTextSelection() {
   };
 }
 
+function findLatestTrigger(text: string, triggers: ReadonlySet<string>) {
+  let latest: { trigger: string; index: number } | null = null;
+  for (const trigger of triggers) {
+    const index = text.lastIndexOf(trigger);
+    if (index >= 0 && (latest === null || index > latest.index)) {
+      latest = { trigger, index };
+    }
+  }
+  return latest;
+}
+
 export function getTriggerContext(triggers: ReadonlySet<string>) {
   const context = getCollapsedTextSelection();
 
@@ -83,24 +94,7 @@ export function getTriggerContext(triggers: ReadonlySet<string>) {
 
   const text = context.anchorNode.getTextContent();
   const prefix = text.slice(0, context.offset);
-  const triggerMatches = Array.from(triggers)
-    .map((trigger) => ({
-      trigger,
-      index: prefix.lastIndexOf(trigger)
-    }))
-    .filter((match) => match.index >= 0);
-
-  if (triggerMatches.length === 0) {
-    return null;
-  }
-
-  const latestTrigger = triggerMatches.reduce((latestMatch, match) => {
-    if (!latestMatch || match.index > latestMatch.index) {
-      return match;
-    }
-
-    return latestMatch;
-  }, null as { trigger: string; index: number } | null);
+  const latestTrigger = findLatestTrigger(prefix, triggers);
 
   if (!latestTrigger) {
     return null;
@@ -156,24 +150,7 @@ export function removeTriggerQueryAtDocumentEnd(triggers: ReadonlySet<string>) {
   }
 
   const text = lastNode.getTextContent();
-  const triggerMatches = Array.from(triggers)
-    .map((trigger) => ({
-      trigger,
-      index: text.lastIndexOf(trigger)
-    }))
-    .filter((match) => match.index >= 0);
-
-  if (triggerMatches.length === 0) {
-    return false;
-  }
-
-  const latestTrigger = triggerMatches.reduce((latestMatch, match) => {
-    if (!latestMatch || match.index > latestMatch.index) {
-      return match;
-    }
-
-    return latestMatch;
-  }, null as { trigger: string; index: number } | null);
+  const latestTrigger = findLatestTrigger(text, triggers);
 
   if (!latestTrigger) {
     return false;

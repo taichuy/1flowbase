@@ -60,12 +60,13 @@ function fieldOptions(
   fields: AgentFlowDataModelFieldOption[],
   types: Set<string>
 ) {
-  return fields
-    .filter((field) => types.has(field.valueType))
-    .map((field) => ({
-      value: field.code,
-      label: field.title || field.code
-    }));
+  const options: { value: string; label: string }[] = [];
+  fields.forEach((field) => {
+    if (types.has(field.valueType)) {
+      options.push({ value: field.code, label: field.title || field.code });
+    }
+  });
+  return options;
 }
 
 function operators(fields: AgentFlowDataModelFieldOption[], fieldCode: string) {
