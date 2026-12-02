@@ -136,12 +136,12 @@
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041",
-      "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. ApplicationRunLogViewer initializes panel, trace message and timelineRunId for one opened run view. The overlay permits local navigation after opening; these are initial inputs rather than controlled props, and the viewer instance is created per open request.",
+      "sourceSha256": "9bf6391807c86caf1d7c229c13e568fe07bd435d1de8452780e9d08f074d00d1",
+      "reason": "`view` initializes the panel, but the mounted viewer can navigate to trace or timeline without following later `view` props. Timeline navigation uses the selected message target rather than a later `runId` prop. The fixture drives both paths, rerenders the same viewer with changed inputs, and checks that a freshly mounted viewer starts at its opening detail. The added `recordId` passthrough changes neither state owner.",
       "evidence": [
         {
-          "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
-          "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"
+          "file": "web/app/src/features/applications/_tests/agent-logs/run-viewer-navigation.test.tsx",
+          "sha256": "655b48cc2496adfb57565074df775fdd3c6d9bc1451d01a97374d1a16bb3fc3f"
         }
       ]
     }
