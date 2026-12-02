@@ -128,8 +128,7 @@ fn root_activation_keeps_owned_data_read_and_write_grants_exact() {
     manifest.data_models.clear();
     let error = policy
         .declared_activation_grants(&installation, &manifest)
-        .err()
-        .expect("a read declaration without collections must not receive a broader grant");
+        .expect_err("a read declaration without collections must not receive a broader grant");
     assert!(matches!(
         error.downcast_ref::<ControlPlaneError>(),
         Some(ControlPlaneError::PermissionDenied(
