@@ -139,10 +139,11 @@ export const scenarioCodeSplitting = {
     },
     // Layer 1: Quotient equivalence class for authenticated startup + Topbar shell + route frame
     // Own the shared section layout here: Settings must not import the Frontstage workspace chunk for it.
+    // PublishedShellSurface stays at its lazy entry; only its catalog and slot host are shell code.
     // (priority 5.5 < antd-core 8 so shell-core never swallows AntD widget groups).
     {
       name: 'shell-core',
-      test: /[\\/]packages[\\/]ui[\\/]src[\\/]|[\\/]src[\\/](?:app[\\/](?:bootstrap[\\/]|AuthenticatedAppRuntime|AppProviders|AppI18nProvider|router)|app-shell[\\/](?!TopbarNavigationDesigner\.tsx$|_tests[\\/])|routes[\\/](?!LazyRouteResult\.tsx$|_tests[\\/])|state[\\/]navigation-query-scope\.ts$|features[\\/](?:auth[\\/](?:api[\\/]session-actions\.ts$|components[\\/]anonymous-loading[\\/]WorkspaceShellSkeleton\.tsx$)|frontstage[\\/](?:api[\\/]|(?:hooks|lib)[\\/]runtime-i18n[\\/])|settings[\\/]api[\\/]console-navigation\.ts$)|shared[\\/](?:api[\\/]system-metadata\.ts$|i18n[\\/](?:text|app-i18n|application-i18n-demand|application-i18n-resources|application-resource-loader)\.ts$|ui[\\/](?:section-page-layout[\\/](?!_tests)|window-workspace[\\/](?:WindowWorkspaceProvider|window-workspace-context))))/u,
+      test: /[\\/]packages[\\/]ui[\\/]src[\\/]|[\\/]src[\\/](?:app[\\/](?:bootstrap[\\/]|AuthenticatedAppRuntime|AppProviders|AppI18nProvider|router)|app-shell[\\/](?!TopbarNavigationDesigner\.tsx$|shell-surfaces[\\/]PublishedShellSurface\.tsx$|_tests[\\/])|routes[\\/](?!LazyRouteResult\.tsx$|_tests[\\/])|state[\\/]navigation-query-scope\.ts$|features[\\/](?:auth[\\/](?:api[\\/]session-actions\.ts$|components[\\/]anonymous-loading[\\/]WorkspaceShellSkeleton\.tsx$)|frontstage[\\/](?:api[\\/]|(?:hooks|lib)[\\/]runtime-i18n[\\/])|settings[\\/]api[\\/]console-navigation\.ts$)|shared[\\/](?:api[\\/]system-metadata\.ts$|i18n[\\/](?:text|app-i18n|application-i18n-demand|application-i18n-resources|application-resource-loader)\.ts$|ui[\\/](?:section-page-layout[\\/](?!_tests)|window-workspace[\\/](?:WindowWorkspaceProvider|window-workspace-context))))/u,
       priority: 5.5
     },
     // Layer 2: Quotient equivalence class for Frontstage Left Sidebar + Page Tree shell

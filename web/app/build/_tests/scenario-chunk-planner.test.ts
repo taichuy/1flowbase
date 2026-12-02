@@ -105,6 +105,21 @@ describe('scenario chunk planner', () => {
       )
     ).toBe(false);
     expect(
+      shellCore?.test(
+        '/repo/web/app/src/app-shell/shell-surfaces/PluginShellSurfacesHost.tsx'
+      )
+    ).toBe(true);
+    expect(
+      shellCore?.test(
+        '/repo/web/app/src/app-shell/shell-surfaces/PublishedShellSurface.tsx'
+      )
+    ).toBe(false);
+    expect(
+      shellCore?.test(
+        'C:\\repo\\web\\app\\src\\app-shell\\shell-surfaces\\PublishedShellSurface.tsx'
+      )
+    ).toBe(false);
+    expect(
       shellCore?.test('/repo/web/app/src/routes/LazyRouteResult.tsx')
     ).toBe(false);
     expect(
