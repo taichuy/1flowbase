@@ -7,7 +7,26 @@ import {
 import PublishedShellSurface from '../PublishedShellSurface';
 import { loadAntdStyleModule } from '../../../features/frontstage/lib/native-modules/antd-style-runtime';
 
-const { released } = vi.hoisted(() => ({ released: vi.fn() }));
+const { released, allowStyleProvider } = vi.hoisted(() => ({
+  released: vi.fn(),
+  allowStyleProvider: Promise.withResolvers<void>()
+}));
+vi.mock(
+  '../../../features/frontstage/lib/native-modules/antd-style-runtime',
+  async (original) => {
+    const runtime = await original<
+      typeof import('../../../features/frontstage/lib/native-modules/antd-style-runtime')
+    >();
+    return {
+      ...runtime,
+      loadAntdStyleModule: vi.fn(async () => {
+        const module = await runtime.loadAntdStyleModule();
+        await allowStyleProvider.promise;
+        return module;
+      })
+    };
+  }
+);
 vi.mock('@1flowbase/api-client', async (original) => ({
   ...(await original<typeof import('@1flowbase/api-client')>()),
   fetchConsoleShellSurfaceDocument: vi.fn()
@@ -66,9 +85,6 @@ test('published source renders in shadow after the preparation loader has been r
     language: 'jsx',
     code_modules: []
   };
-  // Keep the real provider but await its cold dynamic import outside React's
-  // commit. Coverage instrumentation used to make the DOM polling race it.
-  await loadAntdStyleModule();
   const { promise: preparationReleased, resolve } = Promise.withResolvers<void>();
   released.mockImplementationOnce(resolve);
   vi.mocked(fetchConsoleShellSurfaceDocument).mockResolvedValue(doc);
@@ -76,10 +92,17 @@ test('published source renders in shadow after the preparation loader has been r
   await act(async () => {
     await preparationReleased;
   });
-  expect(view.container.firstElementChild?.shadowRoot?.textContent).toContain(
-    'Published overlay'
-  );
+  const styleLoader = vi.mocked(loadAntdStyleModule);
+  expect(styleLoader).toHaveBeenCalledTimes(1);
   expect(released).toHaveBeenCalledTimes(1);
+  const shadow = view.container.firstElementChild?.shadowRoot;
+  expect(shadow).toBeInstanceOf(ShadowRoot);
+  expect(shadow?.textContent).not.toContain('Published overlay');
+  await act(async () => {
+    allowStyleProvider.resolve();
+    await styleLoader.mock.results[0].value;
+  });
+  expect(shadow?.textContent).toContain('Published overlay');
   view.unmount();
   expect(released).toHaveBeenCalledTimes(1);
 });
