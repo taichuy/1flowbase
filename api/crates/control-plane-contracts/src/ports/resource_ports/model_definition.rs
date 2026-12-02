@@ -238,7 +238,7 @@ pub trait ModelDefinitionRepository: Send + Sync {
         anyhow::bail!("update_model_definition_status is not implemented")
     }
     async fn add_model_field(&self, input: &AddModelFieldInput)
-    -> anyhow::Result<ModelFieldRecord>;
+        -> anyhow::Result<ModelFieldRecord>;
     async fn update_model_field(
         &self,
         input: &UpdateModelFieldInput,

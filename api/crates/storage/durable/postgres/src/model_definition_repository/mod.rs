@@ -5,14 +5,13 @@ mod file_template;
 mod model_queries;
 mod naming;
 
-pub use naming::RuntimeTableNamePolicy;
 #[cfg(test)]
 pub(crate) use naming::sample_hir as sample_hir_for_test;
+pub use naming::RuntimeTableNamePolicy;
 
 use anyhow::Result;
 use async_trait::async_trait;
 use control_plane_contracts::{
-    ControlPlaneContractError as ControlPlaneError,
     ports::{
         AddModelFieldInput, AuthRepository, CreateModelDefinitionInput,
         CreateScopeDataModelGrantInput, ModelDefinitionListSource, ModelDefinitionRepository,
@@ -20,6 +19,7 @@ use control_plane_contracts::{
         UpdateModelDefinitionInput, UpdateModelDefinitionStatusInput, UpdateModelFieldInput,
         UpdateScopeDataModelGrantInput,
     },
+    ControlPlaneContractError as ControlPlaneError,
 };
 use sqlx::Row;
 use uuid::Uuid;
@@ -30,11 +30,11 @@ use crate::{
         add_fk_column_and_constraint, add_scalar_column, create_join_table, drop_join_table,
         drop_runtime_column, drop_runtime_model_table, is_platform_runtime_column, join_table_name,
     },
-    repositories::{PgControlPlaneStore, tenant_id_for_workspace, workspace_id_for_user},
+    repositories::{tenant_id_for_workspace, workspace_id_for_user, PgControlPlaneStore},
 };
 
 use self::{
-    change_log::{ChangeLogEntry, append_change_log, append_change_log_tx},
+    change_log::{append_change_log, append_change_log_tx, ChangeLogEntry},
     field_queries::{
         insert_model_field, insert_model_field_after_failure, load_fields_by_model_id,
         load_fields_for_model, load_join_tables_for_model, load_model_field_for_update,
