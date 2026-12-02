@@ -90,10 +90,11 @@ impl ConsolePolicyProjector {
         };
         let mut allowed = std::collections::BTreeMap::new();
         for code in codes.into_iter().filter(|code| !code.trim().is_empty()) {
-            if !allowed.contains_key(&code) {
+            if let std::collections::btree_map::Entry::Vacant(entry) = allowed.entry(code) {
+                let code = entry.key();
                 let grant = !restricted.contains(code.as_str())
-                    && (actor.is_root || actor.permissions.contains(&code));
-                allowed.insert(code, grant);
+                    && (actor.is_root || actor.permissions.contains(code));
+                entry.insert(grant);
             }
         }
         allowed
