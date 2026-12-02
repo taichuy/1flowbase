@@ -21,7 +21,7 @@ beforeEach(() => {
   fetchConfig.mockReset();
 });
 
-test('requests configuration for the browser origin and shows the returned URL', async () => {
+test('ChatGPT MCP OAuth with DCR shows the server URL returned for the browser origin', async () => {
   fetchConfig.mockResolvedValue({
     enabled: true,
     server_url: 'https://trusted.example/api/mcp/demo',
@@ -37,7 +37,7 @@ test('requests configuration for the browser origin and shows the returned URL',
   expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
 });
 
-test('disabled deployment cannot present a guessed usable URL', async () => {
+test('disabled ChatGPT MCP OAuth setup hides the server URL', async () => {
   fetchConfig.mockResolvedValue({
     enabled: false,
     server_url: null,
@@ -51,7 +51,7 @@ test('disabled deployment cannot present a guessed usable URL', async () => {
   expect(screen.queryByText('服务器 URL')).not.toBeInTheDocument();
 });
 
-test('configuration failures stay distinct from disabled configuration', async () => {
+test('ChatGPT MCP OAuth config fetch failure offers retry without showing the disabled state', async () => {
   fetchConfig.mockRejectedValue(new Error('unavailable'));
   show();
   expect(
