@@ -1,50 +1,125 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmToolRegistrationsField.tsx","sha256":"61fdb7fb42e0471ff1c6cc9093e657e384570734cfdd7858bfda9e30707ae80f"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonProtocolInlineEditor.tsx","sha256":"a631a39114cdf8c4ba4619d10c0bad9516315ddbd3103f9f573938a6c8680617"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx","sha256":"b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5"},{"file":"web/app/src/features/agent-flow/components/detail/fields/notification/NotificationInputField.tsx","sha256":"45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19"},{"file":"web/app/src/features/agent-flow/components/detail/fields/output-contract/OutputContractDefinitionField.tsx","sha256":"2681d9427693cb7a92eba4f0f2b1d7df226fb98e7135b15904388c9ad437c481"},{"file":"web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx","sha256":"0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx","sha256":"19d0e737bd62630ec841fb1afb2258fdbae3b3cece1c5b9a2daa04cc37637a5a"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/_tests/return-defaults-ui.test.tsx","sha256":"fed877945ce33bd42139bd8fa3dd9159c3c722c0942efd94a6859356df9febbf"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx","sha256":"4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmToolRegistrationsField.tsx",
+        "sha256": "61fdb7fb42e0471ff1c6cc9093e657e384570734cfdd7858bfda9e30707ae80f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonProtocolInlineEditor.tsx",
+        "sha256": "a631a39114cdf8c4ba4619d10c0bad9516315ddbd3103f9f573938a6c8680617"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
+        "sha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/notification/NotificationInputField.tsx",
+        "sha256": "45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/output-contract/OutputContractDefinitionField.tsx",
+        "sha256": "2681d9427693cb7a92eba4f0f2b1d7df226fb98e7135b15904388c9ad437c481"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
+        "sha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
+        "sha256": "19d0e737bd62630ec841fb1afb2258fdbae3b3cece1c5b9a2daa04cc37637a5a"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/_tests/return-defaults-ui.test.tsx",
+        "sha256": "fed877945ce33bd42139bd8fa3dd9159c3c722c0942efd94a6859356df9febbf"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx",
+        "sha256": "4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943"
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "renderReadonlySchemaNodes excludes keys already rendered structurally before mapping the remaining entries to readonly nodes, in object-entry order. The session test finds exactly one disabled name input for each structural key (type, properties) and each extra (title, description). Two bounded linear passes do not imply repeated recursive rendering.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx",
+          "sha256": "a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "One active/resetKey-gated initialization loads the base, rows, root, text and tab for one session. Deriving them each render would overwrite in-progress edits. The session test distinguishes a same-key parent echo from a new session; the inspector test saves independently edited fields and JSON.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx",
+          "sha256": "a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "schemaBase and schemaRoot are editable session inputs for schemaFromRows, not a view of the latest prop. The session test renames a field, delivers different props under the same resetKey, and reads the draft through getSchema; a different resetKey loads the replacement.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx",
+          "sha256": "a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "The module-level forwardRef passes a handle, not a DOM ref: the panel calls getSchema on Save. The session test reads a renamed draft through this handle and the inspector test asserts the saved nested schema in the document. This is a working imperative contract, not a removed API.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx","sha256":"a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/_tests/schema-draft-session.test.tsx",
+          "sha256": "a25b83bde388d4f9d7196382814e3f1dd76a101deda086fe95006126d87e3c4c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "The reported calls invoke ordinary row/structure JSX helpers, not locally declared component types mounted as JSX. Nested inputs retain focus during a field rename; the inspector test also adds metadata.source and verifies its saved schema. This evidence does not review enum list keys.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",
       "rule": "react-doctor/prefer-module-scope-pure-function",
-      "sourceSha256": "b5f42d62237d6a403b76386dc5ce4e0d72264d01b5220b7c135e0a450d1ee5f5",
+      "sourceSha256": "bf88150e3469b4dd10c24ba9aab4801f4de905a3b3d0a50d358285e4375fe93d",
       "reason": "updateSchemaRowsAtPath, applySchemaRowPatch, createSchemaRow and renderReadonlySchemaRow are called for their return values, not passed to children as identity-sensitive props. The inspector test keeps focus while renaming and saves an added nested property. Hoisting is possible organization, not a demonstrated remount fix.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel.tsx",

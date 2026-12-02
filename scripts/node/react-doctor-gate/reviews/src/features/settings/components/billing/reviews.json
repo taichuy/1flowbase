@@ -1,7 +1,70 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/billing-panels.test.tsx","sha256":"9e9e67b73511502e889a73687ac39e0c6a082827d0a51a63bd4838a293dff16f"},{"file":"web/app/src/features/settings/api/billing.ts","sha256":"bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97"},{"file":"web/app/src/features/settings/components/billing/PricingRulesPanel.tsx","sha256":"f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445"},{"file":"web/app/src/features/settings/lib/pricing-format.ts","sha256":"533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415"},{"file":"web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx","sha256":"08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"},{"file":"web/app/src/shared/i18n/format.ts","sha256":"683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"},{"file":"web/app/src/shared/ui/data-table/DataTableLayout.tsx","sha256":"7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4"},{"file":"web/app/src/shared/ui/data-table/user-preference-data-table.ts","sha256":"fcbaa317628e3490cf3690f3723ece98d73136e84d6bd88980332b50c50cdb85"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"},{"file":"web/app/src/shared/ui/data-table/_tests/DataTableLayout.test.tsx","sha256":"5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+        "sha256": "9e9e67b73511502e889a73687ac39e0c6a082827d0a51a63bd4838a293dff16f"
+      },
+      {
+        "file": "web/app/src/features/settings/api/billing.ts",
+        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97"
+      },
+      {
+        "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
+        "sha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445"
+      },
+      {
+        "file": "web/app/src/features/settings/lib/pricing-format.ts",
+        "sha256": "533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
+        "sha256": "08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"
+      },
+      {
+        "file": "web/app/src/shared/i18n/format.ts",
+        "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+        "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/DataTableLayout.tsx",
+        "sha256": "7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4"
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/user-preference-data-table.ts",
+        "sha256": "fcbaa317628e3490cf3690f3723ece98d73136e84d6bd88980332b50c50cdb85"
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/_tests/DataTableLayout.test.tsx",
+        "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+        "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+      },
+      {
+        "file": "web/app/src/features/settings/api/billing.ts",
+        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
+        "sha256": "8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -15,22 +78,41 @@
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "4ec4c98c40d5514f0962c9a796b2904dd9d5130a3913379bc130b1e40f2e3b89",
-      "reason": "PricingCatalogPanel.tsx:34–106,184–403 组合的是同一远程官方目录的 metadata→rows 查询、分页/筛选草稿、失败保留快照和当前页安装/全量同步，复用 DataTable/DataTableLayout；当前没有 create/edit/remove dialogs 或独立 pricing form。billing-panels.test.tsx 的 loads, refreshes, and installs 场景断言精确当前页 ID 与筛选请求；loads totals before rows 场景断言失败保留及 refresh 恢复；first rule page fails 场景保留总数并禁止安装。该资源会话边界和真实行为合同是反例，长度本身不证明第二业务 owner。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "This panel owns one remote pricing catalog and delegates table layout and API calls. The catalog tests distinguish metadata and row reads, importing the visible page, and syncing all official pricing independent of visible filters; the permission test keeps import and sync grants separate.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
-      "reason": "PricingRulesPanel.tsx:95–102 仅为固定七个 weekday index 做 O(7) 的 filter→map：先按原始 bit index 选择，再用同一 index 计算距 Monday 的日期，保留周一到周日顺序，不扫描 pricing catalog 或重复副作用。billing-panels.test.tsx 的 weekday projection keeps sparse Monday-first order and resolves the current locale per render 对 mask 0b100_0101 精确断言 周一, 周三, 周日 及 Mon, Wed, Sun，覆盖原有全127 early-return 测试未进入的分支。此有限纯投影无需因两次遍历强制融合；没有声称 reduce/for-of 不可能等价，未做性能测量。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "formatWeekdayMask filters seven Monday-based bit positions, then formats only the selected dates from their original positions, not from their indices in the filtered array. The sparse-mask table test enables the actual weekday column: 0b100_0101 renders Monday, Wednesday and Sunday, not the first three days. Two bounded passes are real; this evidence addresses the indexing contract, not a claim that a correct single pass is impossible or slower.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/js-hoist-intl",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
-      "reason": "PricingRulesPanel.tsx:86–102 的 Intl.DateTimeFormat 以每次调用的 getCurrentIntlLocale() 格式化当前语言的 weekday；无 locale key 的模块单例会冻结首次语言。billing-panels.test.tsx 的 weekday projection keeps sparse Monday-first order and resolves the current locale per render 使用 mask 0b100_0101，先断言 周一, 周三, 周日，在同一已加载模块切换 en_US 并重新渲染后断言 Mon, Wed, Sun 且旧中文消失。这为当前 locale 合同提供实际锚点；并非声称按 locale 缓存 formatter 绝不能等价优化。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "The weekday column formats the same sparse mask in the locale returned by getCurrentIntlLocale at render time. With the same loaded module, the billing test renders zh_Hans, en_US, then zh_Hans and checks the three exact weekday labels each time. An unkeyed module-level formatter would keep the first locale; this does not rule out caching by locale.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        },
+        {
+          "file": "web/app/src/shared/i18n/format.ts",
+          "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
@@ -43,36 +125,56 @@
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
-      "reason": "PricingRulesPanel.tsx:105–230,433+ 是同一 pricing-rule 资源的列表、未提交筛选、编辑 Form 与写后 query invalidation owner，业务请求留在 feature API；当前没有由声明长度证明的第二事务 owner。billing-panels.test.tsx 的 AC5 edits and saves cache-write defaults and sparse rules 断言完整更新载荷，AC5 rejects non-array or malformed rules 断言非法输入不调用 update，submits pricing filters 断言 gpt-5/page:1/page_size:20。表格与 Antd Form 是已有组合边界，本条不借 weekday formatter 背景掩盖未审问题。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "ModelProviderSettingsTabs mounts this rules table and editor as one workspace. PricingRulesPanel delegates list and write operations to the billing API. The filter test checks the page-1 list request; the edit test checks an update for rule-1 with the modified cache-write price, retained unit size and edited conditional rules. Length alone does not identify a second transaction owner.",
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
-      "reason": "PricingRulesPanel.tsx:108–129,196–230 的 editing/open 描述编辑会话，page 与 provider/model/enabled/source 草稿及 appliedFilters 描述列表查询；Form 在 openEditor 初始化、提交时依据 editing 身份选择 create/update，不是八个互相复制的业务状态。billing-panels.test.tsx 的 AC5 edits and saves 场景断言 cache-write 与 sparse rules 精确更新载荷，AC5 rejects non-array or malformed rules 断言无效输入不调用 update；submits pricing filters 场景断言提交后查询 gpt-5/page:1/page_size:20。独立草稿/编辑/异步轴不因 setter 计数就需要一个 reducer，测试未测提交次数。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "Draft filter inputs are applied to the paged query on submit; the editor independently owns the selected rule and form inputs. The filter test submits gpt-5 with page 1 and page size 20. The editor tests submit a sparse-rule update for the selected ID and reject non-array/malformed JSON in the open dialog without calling update. The hook count is not a measured render count.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "4ec4c98c40d5514f0962c9a796b2904dd9d5130a3913379bc130b1e40f2e3b89",
-      "reason": "PricingCatalogPanel.tsx:38–70 的 page、providerCode/upstreamModelId 草稿、appliedFilters 和 lastSuccessful 分属分页、未提交输入、已提交查询与历史成功快照。applyFilters 仅提交时写 appliedFilters 并回到第1页，响应成功后才推进快照，不能由五个 useState 推断五次提交。billing-panels.test.tsx 的 loads, refreshes, and installs 断言编辑后提交 openai/gpt/page:1/page_size:20；loads totals before rows 断言 page2 等待/失败保留旧行、禁安装且刷新后替换。这里保留独立草稿和异步结果合同，未做 render-count 测试。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "Draft provider/model input, applied filters, page position and last successful server snapshot do not advance together. The filter test verifies committed requests; the page/refresh-failure test proves a request transition does not overwrite the surviving snapshot. These tests do not measure render count.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "4ec4c98c40d5514f0962c9a796b2904dd9d5130a3913379bc130b1e40f2e3b89",
-      "reason": "PricingCatalogPanel.tsx:59–78 的 lastSuccessful 保存此前成功响应及当时 appliedFilters；page2 当前 query 无 data 或失败时，不能从当前 catalog.data 重建 page1 的行与总数。billing-panels.test.tsx 的 loads totals before rows and retains the successful page through paging and refresh failures 明确断言 page2 pending/rejection 后仍有 zero 与 total 41、安装禁用，随后刷新得到 recovered-page-two；first rule page fails 另断言没有成功快照时只保留 metadata total 2442 并显示错误。该历史快照不是当前查询的冗余派生副本。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "lastSuccessful includes the data and filters from a prior successful query key. The totals-and-rows test asserts page 1 remains visible while page 2 is pending and after paging/refresh failures. The current query result alone cannot derive the preceding page.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "4ec4c98c40d5514f0962c9a796b2904dd9d5130a3913379bc130b1e40f2e3b89",
-      "reason": "PricingCatalogPanel.tsx:45–70 的 effect 在异步 catalog.data 成功到达时保存 lastSuccessful，依赖查询响应和 appliedFilters，不是延迟模拟一次筛选/翻页事件；初次响应或失败后恢复时，最初 click handler 尚无成功结果可保存。billing-panels.test.tsx 的 loads totals before rows 场景覆盖首次成功、page2 pending/rejection、refresh 失败保留及恢复为 recovered-page-two；first rule page fails 断言 metadata 总数与错误状态。这两个同 key 诊断共用该反例，未宣称测过所有 focus/background refetch。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "reason": "Metadata enables the rows query and the snapshot effect follows the eventual successful result, not a form or pagination event. The totals-before-rows test holds queries and exercises initial success, later page rejection and refresh failure; an earlier click cannot supply the later successful data or correct fallback.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        }
+      ]
     }
   ]
 }

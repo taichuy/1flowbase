@@ -1,9 +1,48 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx","sha256":"de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"},{"file":"web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx","sha256":"43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"},{"file":"web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx","sha256":"49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+        "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
+        "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"
+      },
+      {
+        "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
+        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"
+      },
+      {
+        "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
+        "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+        "sha256": "edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+        "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
+        "sha256": "4cf09f7d6437e5e5b668692a459972f83af1a74f8093e690336e82af5bc869ae"
+      },
+      {
+        "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
+        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"
+      },
+      {
+        "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
+        "sha256": "72d78805f3668e8cbcd404befdc8e6b58d4df8d600918c9d8b940d8f4c655b04"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -11,14 +50,59 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352",
       "reason": "CodeTemplatesTab 拥有模板表和代码 studio，studio session 捕获 starting revision，后台刷新不覆盖未保存 source。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx","sha256":"de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"},{"file":"web/app/src/features/settings/api/ui-management.ts","sha256":"cfed2305e5dde301d1f0f03ea1196ab0d04b80470a29d9113e5ab67ca033a250"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"},{"file":"web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx","sha256":"f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352"},{"file":"web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx","sha256":"51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440"},{"file":"web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx","sha256":"49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"},{"file":"web/app/src/shared/ui/data-table/data-table-state.ts","sha256":"54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+          "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
+          "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"
+        },
+        {
+          "file": "web/app/src/features/settings/api/ui-management.ts",
+          "sha256": "cfed2305e5dde301d1f0f03ea1196ab0d04b80470a29d9113e5ab67ca033a250"
+        },
+        {
+          "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+        },
+        {
+          "file": "web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx",
+          "sha256": "f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352"
+        },
+        {
+          "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
+          "sha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440"
+        },
+        {
+          "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
+          "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"
+        },
+        {
+          "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+          "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"
+        },
+        {
+          "file": "web/app/src/shared/ui/data-table/data-table-state.ts",
+          "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/js-flatmap-filter",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:77（react-doctor/js-flatmap-filter）：这里是单个输入的逗号列表/具名 import specifier 规范化：先做 string type guard（适用时）、trim，再去掉空字符串；并保留原有顺序/重复值合同。不是每次 JSX render 创建多重查询，也没有对整个文档重复扫描。各阶段有不同输入类型/语义，简单 flatMap 对非字符串输入调用 trim 会破坏该具体边界，不能机械替换。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 0
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
@@ -32,77 +116,101 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:84（react-doctor/no-giant-component）：ComponentRecordsTab 的 record 查询、筛选和编辑 dialog 状态在该组件资产 owner 内，持久状态通过对应 API/query；9个 useState 是多个输入/可见性控制，React 事件批处理不产生9次独立 render。未找到应迁到共享/global owner 的逻辑。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 0
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:84（react-doctor/prefer-useReducer）：ComponentRecordsTab 的 record 查询、筛选和编辑 dialog 状态在该组件资产 owner 内，持久状态通过对应 API/query；9个 useState 是多个输入/可见性控制，React 事件批处理不产生9次独立 render。未找到应迁到共享/global owner 的逻辑。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 0
+      "evidenceSet": 2
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. UiCodeTemplateStudio initializes independent unsaved draft and preview from the explicit studio initialValue. Parent CodeTemplatesTab creates that stable snapshot for opening an editor and destroys the studio on close; reset on open/snapshot change prevents another template inheriting draft state. P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held. Reassessed: The runtime catalog and authoring declaration list now load separately. The draft is still isolated from refreshes, with resets tied to the explicit template/version identity.",
-      "evidenceSet": 1
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. UiCodeTemplateStudio initializes independent unsaved draft and preview from the explicit studio initialValue. Parent CodeTemplatesTab creates that stable snapshot for opening an editor and destroys the studio on close; reset on open/snapshot change prevents another template inheriting draft state. P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held. Reassessed: The runtime catalog and authoring declaration list now load separately. The draft is still isolated from refreshes, with resets tied to the explicit template/version identity.",
-      "evidenceSet": 1
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440",
       "reason": "Only the explicitly changed owner state is reset; remounting the whole component would also dispose retained native/editor/session resources. UiCodeTemplateStudio initializes independent unsaved draft and preview from the explicit studio initialValue. Parent CodeTemplatesTab creates that stable snapshot for opening an editor and destroys the studio on close; reset on open/snapshot change prevents another template inheriting draft state. P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held. Reassessed: The runtime catalog and authoring declaration list now load separately. The draft is still isolated from refreshes, with resets tied to the explicit template/version identity.",
-      "evidenceSet": 1
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 2
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 2
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "Autocomplete filters existing path/slug records before mapping survivors to value/label options. The tree and authoritative node order are retained separately; search neither filters the navigation Tree nor mutates backend records. The search scenario asserts locating descendants without removing/reordering other nodes. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 2
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/no-noninteractive-tabindex",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "The readonly visibility icon is intentionally focusable so keyboard users can open its Tooltip and read the visibility explanation. It exposes role=img with an aria-label, has no click/mutation action and does not claim button semantics. The readonly scenario asserts an indicator without a mutation operation. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 2
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "role=status announces an ongoing save using translated text; role=img labels a composite Ant Design SVG visibility icon. The span wraps an aria-hidden child SVG and a Tooltip; it is not an external image resource that can be replaced with img src. No form calculation result is being rendered. The readonly route scenario protects its non-actionable status contract. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 2
+      "evidenceSet": 1
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352",
       "reason": "SettingsSectionSurface.status and toolbar are explicitly typed ReactNode and rendered directly in named layout regions. loadError is the intended Alert/retry content for the status slot, with its retry button bound to the current query. It is an element tree, not a render-local component type or an effect resource identity. The table retains cached templates during failed background refresh and is withheld for a first failed request; UI-management template tests assert failure versus empty data, retry recovery and retained cached rows. Reassessed 2026-11-03 against the receiver and actual call site.",
-      "evidence": [{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx","sha256":"2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
+          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+        }
+      ]
     }
   ]
 }

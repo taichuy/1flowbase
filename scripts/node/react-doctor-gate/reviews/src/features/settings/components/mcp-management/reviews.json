@@ -1,9 +1,60 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts","sha256":"cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}],
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts",
+        "sha256": "cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
+        "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
+        "sha256": "c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts",
+        "sha256": "2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts",
+        "sha256": "f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
+        "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts",
+        "sha256": "72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts",
+        "sha256": "78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx",
+        "sha256": "5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
+        "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -39,7 +90,16 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "8d694f03a8fdc6520683ae0ef296aec8b0515e42e5d7892ad1b4f8cebf6f01b7",
       "reason": "The installed vditor@3.11.2 dist/method.d.ts declares static preview(previewElement: HTMLDivElement, …). McpCommandMarkdownPreview passes its div ref directly; replacing it with section would violate that type. The client configuration test locates both named regions and asserts the install preview is the actual target passed with its Markdown.",
-      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"}]
+      "evidence": [
+        {
+          "file": "web/pnpm-lock.yaml",
+          "sha256": "c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
+          "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
@@ -72,9 +132,9 @@
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
-      "reason": "McpInstancesTab composes the active instance page and its directory, copy, configuration and edit dialogs. useMcpDirectoryEditor owns the staged graph and useMcpInstanceActions owns lifecycle mutations. DirectoryPagedSelect owns its own search/page; selecting an option does not commit a graph. The paged-browsing scenario follows a selected tool through the explicit mount save.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts","sha256":"2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb"},{"file":"web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts","sha256":"f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
+      "reason": "This tab coordinates the table and overlays. useMcpDirectoryEditor owns staged directory state, useMcpInstanceActions owns lifecycle mutations, and the policy modal body is now a lazy boundary. Paged browsing proves selecting a tool from the second picker page does not replace the directory before explicit save; instance-contract verifies the lazy policy targets the selected instance.",
+      "evidenceSet": 3
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
@@ -100,9 +160,9 @@
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "e0e0ae44514ce1101c24c7e5f82e857e7d26cb4d7ac8896f172d326f18ed1bdd",
-      "reason": "This is the composition point for a server-paged tool catalog and the selected tool editor. The catalog hook owns route/query and list actions; the editor hook owns detail, form session and save. The progressive-load and editor scenarios distinguish list mount, explicit detail loading and the actual save payload.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts","sha256":"72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370"},{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts","sha256":"78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx","sha256":"5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
+      "sourceSha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91",
+      "reason": "The route/query and editor session already have separate owners: useMcpToolsCatalog and useMcpToolEditor. This diff wraps rich text and schema editor leaves in lazy boundaries, not new workflows in the tab. Progressive loading checks summary-only mount and detail fetch on edit; the tool-editor scenario waits for the lazy schema control and follows the edited mapping into debug and save payloads.",
+      "evidenceSet": 4
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/mcp-input-mapping-model.ts",
@@ -116,28 +176,76 @@
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "46723339f7c9009e744a88c7a25dede74432b23def1868c48391e74b89b1fec8",
       "reason": "ObservePanelQueries is internal to the test provider and only registers its QueryClient for request settling/teardown. Tests import the fixture render and interaction helpers. This is not a browser Fast Refresh entry; exporting the observer is unnecessary.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx","sha256":"192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx","sha256":"c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
+          "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
+          "sha256": "c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
       "reason": "The useQuery queryFn reads the server page selected by its cache key, not a simulated UI event. A returned total can shrink without a pagination click. Only a completed page whose number exceeds ceil(total / pageSize) (minimum 1) repairs the panel position. The tab-switch test verifies the server page/size contract; the shrink guard is source evidence.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
+          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
       "reason": "The panel, not the unmounted tab, owns pagination across tab switches. The child passes no rows or local draft upstream: it corrects the parent’s requested position only when the server total rules it out, preserving pageSize. Deriving a display page only in the table would leave the query key on the invalid page.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
+          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "5390751342f16d2ad1bfd027982ce77b483102e29e9743e3da5a0c65f5a9f6ba",
       "reason": "setPosition is the stable useState dispatcher from the panel’s useMcpTablePagination, not a notification on every child change. No dispatch precedes returned page data or occurs for a valid page. An out-of-range position changes the request key to the last valid page; the extra fetch in that case is intentional.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx","sha256":"152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"},{"file":"web/app/src/features/settings/components/mcp-management/mcp-management-state.ts","sha256":"5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/mcp-management-state.ts",
+          "sha256": "5e7fa9b07d584c0642683bce63f3e6bdfc0a8babd546d69972937b763aa1aad7"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+        }
+      ]
     }
   ]
 }

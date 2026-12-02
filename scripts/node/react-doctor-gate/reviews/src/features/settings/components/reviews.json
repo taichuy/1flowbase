@@ -1,11 +1,84 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx","sha256":"5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"}],
-    [{"file":"web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx","sha256":"11fb7f46fc46a2b070a03ad86c61c893026270b444392bc60baeb52cd91bc7db"}],
-    [{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"},{"file":"web/app/src/features/settings/components/RolePermissionPanel.tsx","sha256":"cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"},{"file":"web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx","sha256":"76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"},{"file":"web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts","sha256":"a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"},{"file":"web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx","sha256":"9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"}],
-    [{"file":"web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx","sha256":"ba40b78071899bfae51333edbbc4d19b8c07a9a6728938c8c68b41f0993f1e3c"}],
-    [{"file":"web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx","sha256":"76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"},{"file":"web/app/src/features/settings/components/RolePermissionPanel.tsx","sha256":"cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"},{"file":"web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts","sha256":"a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"},{"file":"web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx","sha256":"9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+        "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+        "sha256": "11fb7f46fc46a2b070a03ad86c61c893026270b444392bc60baeb52cd91bc7db"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+        "sha256": "b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+        "sha256": "698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+        "sha256": "e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+        "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
+        "sha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+        "sha256": "a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
+        "sha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+        "sha256": "ba40b78071899bfae51333edbbc4d19b8c07a9a6728938c8c68b41f0993f1e3c"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
+        "sha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+        "sha256": "b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+        "sha256": "698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+        "sha256": "e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+        "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+        "sha256": "a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
+        "sha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -13,14 +86,64 @@
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "6f94bdb5590534febf3654275a2862c8f58793cb8485f8c5cbfda027c8213d7b",
       "reason": "FileStorageDrawer 的 record/mode/open 驱动 AntD Form 编辑/查看/创建生命周期，提交动作独立，字段保持 storage DTO。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Storage writes require root and the create/update operation; record/mode/open still hydrates the AntD form lifecycle and preserves DTO field names. Reassessed: The drawer authorization change does not make a clicked control the owner of open or resource lifecycle; an externally opened drawer still initializes from the active storage record.",
-      "evidence": [{"file":"web/app/src/features/settings/api/file-management.ts","sha256":"84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"},{"file":"web/app/src/features/settings/components/FileManagementPanel.tsx","sha256":"adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/file-management.ts",
+          "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileManagementPanel.tsx",
+          "sha256": "adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/FileTableDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a",
       "reason": "The effect initializes or resets the Antd form when open and the selected record/policy changes. These props can change while the component remains mounted, so the child cannot rely exclusively on an opener click handler. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/file-management-page.test.tsx","sha256":"dd2bf9aa34aab6f60f872b9b93cc73842c69f0e8b5bad4369037da834cf8c95a"},{"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87"},{"file":"web/app/src/features/settings/api/file-management.ts","sha256":"84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"},{"file":"web/app/src/features/settings/components/FileManagementPanel.tsx","sha256":"adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"},{"file":"web/app/src/features/settings/components/FileTableDrawer.tsx","sha256":"40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-instance-table.test.tsx","sha256":"ed89762d6a166fdcfe58b727cc3140d938c6965f3971ccdbced132ca40358774"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/file-management-page.test.tsx",
+          "sha256": "dd2bf9aa34aab6f60f872b9b93cc73842c69f0e8b5bad4369037da834cf8c95a"
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87"
+        },
+        {
+          "file": "web/app/src/features/settings/api/file-management.ts",
+          "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileManagementPanel.tsx",
+          "sha256": "adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileTableDrawer.tsx",
+          "sha256": "40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a"
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-instance-table.test.tsx",
+          "sha256": "ed89762d6a166fdcfe58b727cc3140d938c6965f3971ccdbced132ca40358774"
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
@@ -55,7 +178,28 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
       "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. MemberManagementPanel composes member table, department fields/tree and member/password/department editors. DepartmentEditorDrawer and MemberDepartmentFields own their form subtrees. Member/role/department permissions remain distinct backend capabilities and pagination/edit selection remain independent state axes.",
-      "evidence": [{"file":"web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx","sha256":"08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e"},{"file":"web/app/src/features/settings/components/organization/_tests/MemberDepartmentFields.test.tsx","sha256":"93efb973096505f71f85a9467970adbfe76dcdfbfa0f99455715f98f8a8f65af"},{"file":"web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx","sha256":"5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"},{"file":"web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx","sha256":"d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3"},{"file":"web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx","sha256":"6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx",
+          "sha256": "08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e"
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberDepartmentFields.test.tsx",
+          "sha256": "93efb973096505f71f85a9467970adbfe76dcdfbfa0f99455715f98f8a8f65af"
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx",
+          "sha256": "d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3"
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx",
+          "sha256": "6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
@@ -82,15 +226,33 @@
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "ac6db91e159ea57e0a73db160610a8b1503b9e691185ec7061d12491f8ca0c3f",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. PersonalAccessTokensPanel owns create/one-time-secret/copy/revoke states for the same credential lifecycle; DataTableLayout, filter form and modal fields are already separate components. A reducer or further split is not justified solely by declaration length; retained secret lifecycle and authorization owner must remain explicit. Reassessed 2026-11-03: Personal key creation/revocation have separate grants and callbacks. List filtering, create form, one-time secret and revoke receipt remain one credential lifecycle.",
-      "evidenceSet": 1
+      "reason": "PersonalAccessTokensPanel owns one personal-key lifecycle: filtering token metadata, opening the create form, retaining the secret from the create response until dismissed, and revoking a listed key. DataTableLayout, the filter form, and the modal primitives own their rendering contracts; create and revoke retain separate operation gates and mutations. The changed witness seeds console operation access instead of populating me.permissions and still asserts read-only, revoke-only, and creation response behavior.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+          "sha256": "ab9ad91a42b77a6220804be65cef531b0b608e5860be6b190b4e92501f72907e"
+        },
+        {
+          "file": "web/app/src/test/fixtures/console-access.ts",
+          "sha256": "5d806f05b5a59622e7e1bac0abcb1b0ea958789b15c7f9300b0395fce2165653"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "ac6db91e159ea57e0a73db160610a8b1503b9e691185ec7061d12491f8ca0c3f",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. PersonalAccessTokensPanel keeps creation draft, secret display, copy feedback and revoke confirmation independent. DataTableLayout.filters is a named JSX slot API; moving the JSX to children would occupy the table content instead of the filter region. Reassessed 2026-11-03: Personal key creation/revocation have separate grants and callbacks. List filtering, create form, one-time secret and revoke receipt remain one credential lifecycle.",
-      "evidenceSet": 1
+      "reason": "The five state slots are the create dialog flag, the retained create response, draft and applied status filters, and page. The response cannot be derived from list metadata; dismissing it does not reset filtering or paging. Filter submit/reset already updates the applicable filters and page in the same callback, while create success closes the form and retains its response. Revoke is a separate guarded mutation, not another mode of the create draft. The state count does not identify a missing shared transition.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+          "sha256": "ab9ad91a42b77a6220804be65cef531b0b608e5860be6b190b4e92501f72907e"
+        },
+        {
+          "file": "web/app/src/test/fixtures/console-access.ts",
+          "sha256": "5d806f05b5a59622e7e1bac0abcb1b0ea958789b15c7f9300b0395fce2165653"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",

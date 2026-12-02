@@ -70,24 +70,27 @@
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec",
       "reason": "authorize navigates the entire document to the returned authorization_url; the current account cache is not rendered after navigation. switchAccount delegates to the inline callback supplied by MePage, which logs out and invokes endSession: ['me'] queries are removed, the auth store becomes anonymous and navigation returns to sign-in. In contrast, unlink remains on this page and explicitly invalidates authenticationMethodsQueryKey on success and error. Authentication-methods tests retain CSRF-bound unlink/refresh and explicit account-switch assertions. The callback owner supplies the session/cache transition the local useMutation heuristic cannot see.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/me/components/AuthenticationMethodsPanel.tsx",
-          "sha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec"
-        },
-        {
-          "file": "web/app/src/features/me/pages/MePage.tsx",
-          "sha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9"
-        },
-        {
-          "file": "web/app/src/features/me/_tests/authentication-methods.test.tsx",
-          "sha256": "9c6d6123ec5e3c23a07f9508f1a358affa992c031af08f92d4a8008706f9ccd1"
-        },
-        {
-          "file": "web/app/src/features/me/_tests/me-page.test.tsx",
-          "sha256": "299309a1e6c82c6bfdf038dd2119845894ff7eb9b45194eb2d81e9b181d9875b"
-        }
-      ]
+      "evidenceSet": 0
     }
+  ],
+  "evidenceSets": [
+    [
+      {
+        "file": "web/app/src/features/me/components/AuthenticationMethodsPanel.tsx",
+        "sha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec"
+      },
+      {
+        "file": "web/app/src/features/me/pages/MePage.tsx",
+        "sha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9"
+      },
+      {
+        "file": "web/app/src/features/me/_tests/authentication-methods.test.tsx",
+        "sha256": "9c6d6123ec5e3c23a07f9508f1a358affa992c031af08f92d4a8008706f9ccd1"
+      },
+      {
+        "file": "web/app/src/features/me/_tests/me-page.test.tsx",
+        "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648"
+      }
+    ]
   ]
 }
