@@ -91,7 +91,7 @@ function writeSourceIdToLocation(sourceId: string | null) {
 }
 
 export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) {
-  const can = useConsoleOperationAccess();
+  useConsoleOperationAccess();
   const queryClient = useQueryClient();
   const { message: messageApi } = App.useApp();
   const csrfToken = useAuthStore((state) => state.csrfToken);
