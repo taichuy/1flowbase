@@ -4,12 +4,12 @@
     {
       "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
       "rule": "react-doctor/rendering-hydration-mismatch-time",
-      "sourceSha256": "b3443fa37bce29caae6baca54a72ff3f43460bb304cbabd4a96e0eb9839fdddc",
+      "sourceSha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f",
       "reason": "Both Date.now calls execute in explicit browser-only test event handlers (export click and file change), not during render or SSR. ZIP export exercises the first handler and verifies the backend bytes/name; opaque ZIP import exercises the second and verifies the same bytes reach preview and install. This test harness is never hydrated.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
-          "sha256": "b3443fa37bce29caae6baca54a72ff3f43460bb304cbabd4a96e0eb9839fdddc"
+          "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f"
         }
       ]
     }
