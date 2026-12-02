@@ -22,7 +22,7 @@
     [
       {
         "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-        "sha256": "340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2"
+        "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
       }
     ],
     [
@@ -231,7 +231,7 @@
       "file": "web/app/build/sign-in-motion-document.tsx",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document.",
+      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial.",
       "evidenceSet": 3
     },
     {

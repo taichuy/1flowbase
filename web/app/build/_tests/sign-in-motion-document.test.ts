@@ -6,12 +6,21 @@ import { motionDocument } from '../sign-in-motion-document';
 test('only the login document gets a self-starting animation before deferred runtime hints; no speculative form or visible tagline', async () => {
   const original = readFileSync('index.html', 'utf8').replace(
     '</head>',
-    '<link rel="stylesheet" crossorigin href="/assets/route.css"></head>'
+    [
+      '<style>.fixture-order { --proof-order: first; }</style>',
+      '<style>.fixture-order { --proof-order: second; }</style>',
+      '<link rel="stylesheet" crossorigin href="/assets/route.css"></head>'
+    ].join('')
   );
   const page = await motionDocument(original, process.cwd(), [
     '<link rel="modulepreload" href="/deferred.js">'
   ]);
-  expect(page.split('<body>')[0]).not.toContain('href="/assets/route.css"');
+  const [head] = page.split('<body>');
+  expect(head).not.toContain('href="/assets/route.css"');
+  expect(
+    [...head.matchAll(/<style>(\.fixture-order\{--proof-order:(\w+)\})<\/style>/gu)]
+      .map((match) => match[2])
+  ).toEqual(['first', 'second']);
   expect(page).not.toContain('<!--#');
   const opening = page.slice(
     page.indexOf('<body>'),
