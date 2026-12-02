@@ -8,7 +8,7 @@ import type { SettingsSectionKey } from '../../../lib/settings-sections';
 import type { SettingsExtensionCenterCategory } from '../../../api/extensions/extensions';
 import type { NetworkCenterPage } from '../../network-center/NetworkCenterSection';
 
-import { settingsSections } from './settings-section-loaders';
+import { settingsSections } from './settings-section-registry';
 
 const SystemSettingsPanel = lazy(settingsSections.system);
 const ThemeSettingsPanel = lazy(settingsSections.theme);

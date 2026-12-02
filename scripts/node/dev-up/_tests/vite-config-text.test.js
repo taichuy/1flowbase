@@ -388,6 +388,12 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     /import \{ SettingsRoutePage \} from ['"]\.\.\/features\/settings\/pages\/settings-page\/shell\/settings-section-loaders['"]/u,
   );
   assert.match(routerSource, /<SettingsRoutePage\b/u);
+  const settingsBody = "app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx";
+  const settingsBodyImports = parseWebModule(settingsBody, readWebSource(settingsBody)).body
+    .filter(isStaticRuntimeDependency).map(({ source }) => source.value);
+  assert.ok(settingsBodyImports.includes("./settings-section-registry"));
+  assert.ok(!settingsBodyImports.includes("./settings-section-loaders"),
+    "Settings page section body must not depend on its own lazy route entry");
   assert.match(
     readWebSource(settingsLoader),
     /export const SettingsRoutePage = lazy\(loadSettingsPage\)/u,
