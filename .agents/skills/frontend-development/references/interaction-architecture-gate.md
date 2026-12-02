@@ -8,7 +8,7 @@
 
 ## Interaction Evidence
 
-先复用已确认需求、[workspace-rules.md](workspace-rules.md) 与当前页面证据，只补会改变实现的缺口：
+先复用已确认需求、[visual-baseline.md](visual-baseline.md) 与当前页面证据，只补会改变实现的缺口：
 
 - 首屏主任务与 L0 概览边界。
 - L1 详情模型及适用对象：Shell 列表的 `Drawer`，Canvas 对象的 `Inspector`；inline 反馈不另算第三种详情模型。
