@@ -301,7 +301,12 @@ test('historical target and witness survive sibling edits, not body/assertion re
   fs.writeFileSync(path.join(f.repoRoot, proof), testCase.replace('toBe(1)', 'toBe(2)'));
   assert.match(f.evaluate().findings[0].reason, /evidence changed/);
   fs.writeFileSync(path.join(f.repoRoot, f.file), '\n\n' + source.replace('return 1', 'return 2'));
-  assert.match(f.evaluate().findings[0].reason, /source changed/);
+  const finding = f.evaluate().findings[0];
+  assert.match(finding.reason, /source changed/);
+  assert.deepEqual(finding.mismatches.map(({kind, file, expected}) => ({kind, file, expected})), [
+    { kind: 'target', file: f.file, expected: review.targets },
+    { kind: 'witnesses', file: proof, expected: review.evidence[0].witnesses },
+  ]);
 });
 
 test('explicit nested witness does not absorb siblings; original title, setup, imported helper and assertion remain bound', () => {
