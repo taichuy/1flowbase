@@ -6,6 +6,7 @@ import {
   waitFor
 } from '@testing-library/react';
 import { App } from 'antd';
+import { useLayoutEffect, useRef } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import type {
   NotificationAuthorizationView,
@@ -317,6 +318,133 @@ test('unmount stops polling and aborts the request without cancelling backend au
   expect(commands.some((command) => command.body.type === 'cancel')).toBe(
     false
   );
+});
+
+test.each(['backend snapshot', 'instance'] as const)(
+  'first replacement commit owns authorization after %s changes and ignores a late poll',
+  async (replacement) => {
+    vi.useFakeTimers();
+    let finish!: (view: NotificationAuthorizationView) => void;
+    poll = () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      });
+    const initial: NotificationAuthorizationView = { status: 'unauthorized' };
+    const next: NotificationAuthorizationView = { status: 'invalid' };
+    const commits: Array<{ status: string | undefined; hasQr: boolean }> = [];
+    const replacementChanged = vi.fn();
+    function Panel({ replaced = false }: { replaced?: boolean }) {
+      const panel = useRef<HTMLDivElement>(null);
+      useLayoutEffect(() => {
+        if (!replaced) return;
+        commits.push({
+          status:
+            panel.current?.querySelector('.notification-status')?.textContent ??
+            undefined,
+          hasQr: !!panel.current?.querySelector('canvas')
+        });
+      }, [replaced]);
+      return (
+        <div ref={panel}>
+          <NotificationAuthorization
+            instance_id={
+              replaced && replacement === 'instance'
+                ? 'instance-2'
+                : instance.id
+            }
+            descriptor={type.authorization!}
+            authorization={
+              replaced && replacement === 'backend snapshot' ? next : initial
+            }
+            beginOnMount
+            onChanged={replaced ? replacementChanged : saved}
+          />
+        </div>
+      );
+    }
+    const { rerender } = await renderSettled(<Panel />);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(
+      screen.getByRole('button', { name: '取消授权' })
+    ).toBeInTheDocument();
+    expect(saved).toHaveBeenCalledOnce();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+    const pollCommand = commands.find(({ body }) => body.type === 'poll');
+    expect(pollCommand?.signal?.aborted).toBe(false);
+
+    rerender(
+      <App>
+        <Panel replaced />
+      </App>
+    );
+    const status = replacement === 'backend snapshot' ? '授权已失效' : '未授权';
+    expect(commits).toEqual([{ status, hasQr: false }]);
+    expect(pollCommand?.signal?.aborted).toBe(true);
+    await act(async () => {
+      // This fetch double still responds even after the local signal was aborted.
+      finish({ status: 'authorized' });
+      await vi.advanceTimersByTimeAsync(15000);
+    });
+    expect(screen.getByText(status, { selector: 'span' })).toBeInTheDocument();
+    expect(screen.queryByText('已授权')).not.toBeInTheDocument();
+    expect(saved).toHaveBeenCalledOnce();
+    expect(replacementChanged).not.toHaveBeenCalled();
+    expect(commands.map(({ body }) => body.type)).toEqual(['begin', 'poll']);
+  }
+);
+
+test('losing authorization access discards local command state and does not revive it when access returns', async () => {
+  vi.useFakeTimers();
+  let fail!: (error: Error) => void;
+  poll = () =>
+    new Promise((_, reject) => {
+      fail = reject;
+    });
+  const permission = 'notifications.instances.authorization';
+  setOperations([permission]);
+  const { me } = useAuthStore.getState();
+  await renderSettled(
+    <NotificationAuthorization
+      instance_id={instance.id}
+      descriptor={type.authorization!}
+      authorization={{ status: 'unauthorized' }}
+      beginOnMount
+      onChanged={saved}
+    />
+  );
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(0);
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(5000);
+  });
+  const pollCommand = commands.find(({ body }) => body.type === 'poll');
+  expect(pollCommand?.signal?.aborted).toBe(false);
+
+  await act(async () => {
+    grantedOperations = [];
+    useAuthStore.getState().setMe({ ...me!, policy_fingerprint: 'revoked' });
+  });
+  expect(pollCommand?.signal?.aborted).toBe(true);
+  expect(screen.getByRole('button', { name: '扫码授权' })).toBeDisabled();
+  expect(
+    screen.queryByRole('button', { name: '取消授权' })
+  ).not.toBeInTheDocument();
+  await act(async () => {
+    fail(new Error('late poll failure'));
+    grantedOperations = [permission];
+    useAuthStore.getState().setMe(me!);
+    await vi.advanceTimersByTimeAsync(15000);
+  });
+  expect(screen.getByRole('button', { name: '扫码授权' })).toBeEnabled();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.getByText('未授权', { selector: 'span' })).toBeInTheDocument();
+  expect(saved).toHaveBeenCalledOnce();
+  expect(commands.map(({ body }) => body.type)).toEqual(['begin', 'poll']);
 });
 
 test('invalid authorization offers the declared reauthorization action independently of disabled status', async () => {

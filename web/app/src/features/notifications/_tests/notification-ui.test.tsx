@@ -7,7 +7,8 @@ import {
   render,
   renderHook,
   screen,
-  waitFor
+  waitFor,
+  within
 } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -603,6 +604,72 @@ describe('notification management and inbox AC-001/003/004/006', () => {
     expect(screen.getByRole('button', { name: /筛选/ })).not.toHaveTextContent(
       '(1)'
     );
+  });
+  test('clears the channel drawer, filter and page before loading another workspace', async () => {
+    // The shared matchMedia fixture does not match desktop breakpoints.
+    const defaultMatchMedia = window.matchMedia.bind(window);
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      ...defaultMatchMedia(query),
+      matches: query.startsWith('(min-width:')
+    }));
+    filteredInstances = Array.from({ length: 21 }, (_, index) => ({
+      ...initialInstance,
+      id: `old-channel-${index + 1}`,
+      display_name: `原工作区渠道 ${index + 1}`
+    }));
+    renderUI(<NotificationsPage />);
+    await screen.findByRole('button', { name: '系统站内通知' });
+    await click(screen.getByRole('button', { name: /筛选/ }));
+    await change(await screen.findByRole('textbox', { name: '渠道名称' }), {
+      target: { value: '原工作区渠道' }
+    });
+    await click(screen.getByRole('button', { name: /^应\s*用$/u }));
+    await screen.findByRole('button', { name: '原工作区渠道 1' });
+    const listRequests = () =>
+      calls
+        .filter((call) => call.method === 'GET')
+        .map((call) => new URL(call.url, 'http://localhost'))
+        .filter((url) => url.pathname === '/api/console/communications/instances');
+    expect(listRequests().at(-1)?.searchParams.get('display_name')).toBe(
+      '原工作区渠道'
+    );
+    await click(screen.getByRole('button', { name: 'Page 2' }));
+    await click(await screen.findByRole('button', { name: '原工作区渠道 21' }));
+    const drawer = await screen.findByRole('dialog');
+    const name = within(drawer).getByRole('textbox', { name: '渠道名称' });
+    await change(name, { target: { value: '未保存的渠道草稿' } });
+    expect(name).toHaveValue('未保存的渠道草稿');
+    await waitForRequests();
+    const beforeSwitch = listRequests().length;
+
+    await act(async () => {
+      instance = {
+        ...initialInstance,
+        id: 'new-workspace-channel',
+        workspace_id: 'workspace-2',
+        display_name: '新工作区渠道'
+      };
+      useAuthStore.setState({
+        actor: {
+          ...useAuthStore.getState().actor!,
+          current_workspace_id: 'workspace-2'
+        }
+      });
+    });
+
+    // The new workspace has only one row: it is visible only on page one.
+    await screen.findByRole('button', { name: '新工作区渠道' });
+    await waitForRequests();
+    const nextWorkspaceRequests = listRequests().slice(beforeSwitch);
+    expect(nextWorkspaceRequests.length).toBeGreaterThan(0);
+    expect(nextWorkspaceRequests.every(({ search }) => search === '')).toBe(
+      true
+    );
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /筛选/ })).not.toHaveTextContent(
+      '(1)'
+    );
+    expect(calls.every((call) => call.method === 'GET')).toBe(true);
   });
   test('edits the real settings drawer, preserves omitted secrets, and reloads saved names', async () => {
     renderUI(<NotificationsPage />);
