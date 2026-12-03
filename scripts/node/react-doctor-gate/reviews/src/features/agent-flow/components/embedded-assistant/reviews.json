@@ -304,6 +304,20 @@
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "reason": "Settings Save awaits form validation before resolving assistant_update_settings access for the save attempt, then checks the current CSRF token before writing. Hoisting access above validation could use a decision from before validation completed. The Save witness holds both awaits open: denial and a replaced token block the write, while an allowed current session writes the validated form values once.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-save-settings.test.tsx",
+          "sha256": "cb7b897e589f3b5240135b1d379ad219c7313d2fd13de4c15ff87939add96e18",
+          "witnesses": ["67364af8d705e87f10e5cb2d27319423329a4fa5bfe70eef1f49c47ac3d65ce6"]
+        }
+      ],
+      "targets": ["abd3092b1ca05210d5617584857f86d35300815f27a00e0b83cc7f966015f462"]
+    },
+    {
+      "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
       "rule": "react-doctor/no-initialize-state",
       "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
       "reason": "This mount effect starts synchronization with an external viewport, not a one-shot initializer. updateMobile performs the initial sample and then services the resize listener, which the effect removes on cleanup. The two layout cases distinguish opening at 640px without moving the assistant from resizing an already-open history pane into full view. An initializer alone would not preserve the latter contract.",
