@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/resizable-drawer/_tests/ResizableDrawer.test.tsx",
-          "sha256": "95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad"
+          "sha256": "95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad",
+          "witnesses": ["202f4e27b2f1337f3887f7338aef087fa718e844b5beab890d2c758de8e90fc3","2ccf84e62c2dce3877397f222ad2a5be74b1249887e7ffc81979c2d286cfcbf7","7f0b62518d50431daa93e51091ffbe981962e73ba4fb5d9b94f3adb5fb6bc81d","c291172ad348900ad5f6b5c28d18c4dd41f8f1ae732c1c3c092aa6bf5d11ffbd","c89b23ddd79f24a01e05b3e1209ee5a075e67409ef8a37a4a5ba5b6213e75a6c","c959a93ff9f8fc0a8598d4c01b82d44303be5b6fbc171fd8aaf446f4e348cbc8","d99395535ecf5e75cad67e5fb85856b38908b42a74c63c9d085e1d1158a6033d"]
         },
         {
           "file": "web/app/src/shared/user-preferences/user-preferences.ts",
-          "sha256": "79023b90a1a9b7345fea6515dbce226be1b5e65d68fda90220a23aa876e93dfa"
+          "sha256": "79023b90a1a9b7345fea6515dbce226be1b5e65d68fda90220a23aa876e93dfa",
+          "witnesses": ["1eae07333bfe585c0f17cd062e811105a71dde4c5c4df30e1600e118290b20a0","6fd9d4142296b290f2312f3673a1e5904b819cfa5a2ff430856d22f05f399059","7f6f6e5e12ce13d02769c280a19653be5823d323e4a4148af73e436b50d233e6","8cbaabe860fc0175e18a437963c1dff2b069b6cdec474b2e8b14e495261ae447","b3dae86c21c09b1b1c7bd6f6f36be0a102ddffcfd8a0ffc920d2fccd97436d20"]
         }
-      ]
+      ],
+      "targets": ["09f892046b96583d471fc7298a7b5ef778a7e366c5129635075b11df97c06ee7"]
     },
     {
       "file": "web/app/src/shared/ui/resizable-drawer/ResizableDrawer.tsx",
@@ -25,9 +28,11 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/resizable-drawer/_tests/ResizableDrawer.test.tsx",
-          "sha256": "95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad"
+          "sha256": "95d84902d1cc26e1177c2fcebdb83a98cc1e507e72c79b38c6e23db6d9056aad",
+          "witnesses": ["202f4e27b2f1337f3887f7338aef087fa718e844b5beab890d2c758de8e90fc3","2ccf84e62c2dce3877397f222ad2a5be74b1249887e7ffc81979c2d286cfcbf7","7f0b62518d50431daa93e51091ffbe981962e73ba4fb5d9b94f3adb5fb6bc81d","c291172ad348900ad5f6b5c28d18c4dd41f8f1ae732c1c3c092aa6bf5d11ffbd","c89b23ddd79f24a01e05b3e1209ee5a075e67409ef8a37a4a5ba5b6213e75a6c","c959a93ff9f8fc0a8598d4c01b82d44303be5b6fbc171fd8aaf446f4e348cbc8","d99395535ecf5e75cad67e5fb85856b38908b42a74c63c9d085e1d1158a6033d"]
         }
-      ]
+      ],
+      "targets": ["09f892046b96583d471fc7298a7b5ef778a7e366c5129635075b11df97c06ee7"]
     }
   ]
 }

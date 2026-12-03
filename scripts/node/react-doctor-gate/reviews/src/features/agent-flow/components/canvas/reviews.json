@@ -6,7 +6,24 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a",
       "reason": "CanvasHandle is a module-level forwardRef<HTMLDivElement, HandleProps> wrapper that passes the ref and all props directly to XYFlow Handle. The current node-card consumer needs that DOM ref/handle contract; the import does not identify a removed React 19 API. P17b reassessed 2026-11-17: AgentFlowNodeCard now adds a keyboard-accessible tool picker and run-status presentation. Its CanvasHandle consumer still passes handle props through the unchanged forwardRef<HTMLDivElement, HandleProps> adapter to XYFlow Handle; the node-card hover/focus and keyboard fixture remains unchanged.",
-      "evidence": [{"file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx", "sha256": "67be902e97f736770f55b4f0d9c9e69972e3540de753605f290a211bff8c1d78"}, {"file": "web/app/src/features/agent-flow/components/canvas/CanvasHandle.tsx", "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a"}, {"file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx", "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx",
+          "sha256": "67be902e97f736770f55b4f0d9c9e69972e3540de753605f290a211bff8c1d78",
+          "witnesses": ["5b00eba3b9ff76344e37ec47b76643015c8d77d644c735f870542c9db4aa517b","5dc324d66d6e83db397550838b0a4ec4082b6792782868c9fdacb7366c50847d","62a8e66b3da31aa97c98ea1e432515ae517b3b48d0fa0810d956c61f8e285fe9","659b195125594eea75b223144ece66132c48798ab4cf1b8d02bda438643d5b93","778c13aa1123d1226a320d7bfc0788d59058200112c98ed8361d58ac187bceeb","854bc062b1f84e71044f8d2b6805d02d1b6486ec784360f4a2daee90527aae36","a718d14555d2866d37968a37c0ebc275faba1c03547b9a6753c5a93248c9c7d9","c66a2bd57ddc0eee357d3713910ee3635ef68db0ae4f47f5f31c3c488c6d9ff9","d7399aba4fc8e3af551ecb298b0a580d8e33666887fdc40ac8de8186c78fd398","dd941a2af6d730f912629169a2145406907678b12f5883bddf30f2a8bbf925f1","e618ed20eef2618449902920b3d290d52cef17bc68fffd616776a1d62483c724","efdbc2f269a41daf2db56c9b7dcae81db32ed0ed55279274dfc10041f02b2852","f964bc408d259f13047a31ec4b0e26674fe6f96aebedf4113fde13bcf921af08","fbbc08671ac3cff69d909b5048ec2a24abacbf2e1f8ceecd5d4de18fe8662215"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/canvas/CanvasHandle.tsx",
+          "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a",
+          "witnesses": ["24ecdba912535b6dd34de2644e4739ef007c117902d43b2e897a8a34bc0185f4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
+          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43",
+          "witnesses": ["636a4b23d403b3e06180490db60f0ef2d86a298951ed6efcc54da7c970e01aca"]
+        }
+      ],
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     }
   ]
 }

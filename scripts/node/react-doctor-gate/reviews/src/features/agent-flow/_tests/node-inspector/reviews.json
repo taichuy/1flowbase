@@ -1,8 +1,112 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/containers/panels.test.tsx","sha256":"13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"},{"file":"web/app/src/app/AppProviders.tsx","sha256":"1109308e3803fd9407c53c15d33543333e947f6f753330ca32765cf0319a985d"},{"file":"web/app/src/shared/i18n/app-i18n.ts","sha256":"6aeb6004954535c9b4e1afab369197d6072a68280ab2f35638b565f4cd201132"},{"file":"web/app/src/features/agent-flow/store/editor/selectors.ts","sha256":"adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488"}],
-    [{"file":"web/app/src/features/agent-flow/store/editor/selectors.ts","sha256":"adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/containers/panels.test.tsx","sha256":"13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+        "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
+        "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+      },
+      {
+        "file": "web/app/src/app/AppProviders.tsx",
+        "sha256": "1109308e3803fd9407c53c15d33543333e947f6f753330ca32765cf0319a985d"
+      },
+      {
+        "file": "web/app/src/shared/i18n/app-i18n.ts",
+        "sha256": "6aeb6004954535c9b4e1afab369197d6072a68280ab2f35638b565f4cd201132"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/store/editor/selectors.ts",
+        "sha256": "adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/store/editor/selectors.ts",
+        "sha256": "adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488",
+        "witnesses": ["325d81a1a9720acba649b6d0be510831a0ded91d9a12b81dee07bc1a1e2c6a22","34e0be30eb99e1a8fbc63576c9b84cb24b256dc9705b44af0da622c00372bf50","457710aea5e6d0b97167b7ea04da7269cc0143ef3022985a00498273939d9d46","52b484831953699eb2345405c423145b783dd3352b7ea45631b892d642fb822a","7ffa3a8350cf49ba647fb6ea713185449586ca3a773e07267fff7bd4dfb4a9c7","abcdba47ed8d493b6e3427cb1c817e47a7faa94dd24a49cd283a0de1361d57b5","d397c78ce10b9b95881da1796770c288616a43f8cc8559b61785b28940312a43"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+        "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+        "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+        "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0",
+        "witnesses": ["17afb60c8de313c74bf96cd6a6b5043acad197d4142d16daebe74e95a4ef38bf","3c347d3f367d7b781a69ae1e6a277269c4f192ca9dc2e05f6a746e67adbae5eb","788b8fd7b29dfd7e1c631662ade3f3ea3ff82bfd3ff872c6e00f0b68e389dc33","a15a8f91fb1c98ace18764fbb11d477d0ccd8cc2b410bc77a4a368e094e32cf0","b44fa9904334d42ec194d6fd6e01f05724e46c3d78e9be660a7fab861c9933d2","d2963bcdda1deb2c8596caf828e22a8ea15124e10ca0c9eeb6516af88a4aed86","d2ad4fb8e38af81845adae3d1b3bf328cf868bf1eb8fcce0b66ce58794e2ecbd","e9b54bca7b589812a061f94b443c59fd37a9510996cae3897a86f53b726761af","eb7e1f902624fe1a1af6e804719dc982a44bc5bf67a866a86395e25955357910"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+        "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+        "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8",
+        "witnesses": ["118632bd542e55909c74b30a45b8adca5d3fbec47e05589c95e4de8dbd06c03b","1592a0f86fb3350c7a476cfdcdfe8c8926612761e62573abd7b8700bf06baf09","3e75e9643e13597f259243a5c1f6d2259def868f72ac5e7aa47bbe1eb3d748d9","593e2b6bb0fd7342bfc317b1f0e3bbf2622e4490527cf04c146bb253d422e7b3","c67622265f4bae7abf0bc98af41b1122d4e272d985873c2acc030ce9445a5b79","d45392a6bd11fc882e94d5383c32a279d6707ea15a24f9b8e2a71bdfe5234ca4"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e",
+        "witnesses": ["28059e4c78a7ce0f9c13d4f57814ed1a6388d86a2147a6a747e6dc27027d5ceb","61f2ca88b707f32cb28f3b59c1230e675be638a7789044934d1c45e2c8dd4499","69d658cd28dc9c1ed607856e95b6d20fc8673b0473edd1144c19a1f12ff1c916","894d906e0b86975823955436fbc4326d0314f8cb89ef94f56f4bdd06cc5d44c3","c660b1556f14d32c77bac4f75ed777c9eb47d587997411ec78e26aa47b83064a","cc24553ccdec944e434effedbb3c0137a4ffdbbb710863d6245dc6d46dddc419","ecb4c1e93e8b8e7c51ab6e724fbb05c08312d06e7644915cd7bee5ce693f530c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
+        "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+        "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,14 +114,16 @@
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df",
       "reason": "support.tsx:294 DocumentObserver reads selectWorkingDocument (the editor store workingDocument), not component-local state. All 25 mounted observers in the inspector and container-panel scenarios assign the snapshot to a test-local variable; assertions read that variable after UI edits. No React parent owns, receives, or re-renders from that state. Removing the observer would leave assertions unable to observe the real store transition.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["a50cdc691d7a8220bbfce9109df2fd595625d0413da1ff8dc323a5b431872d80"]
     },
     {
       "file": "web/app/src/features/agent-flow/_tests/node-inspector/support.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df",
       "reason": "support.tsx:294 The effect keyed on document and onChange records the initial and changed workingDocument in a scenario-local variable. Each of the 25 callbacks only assigns latestDocument or saved; none calls a React setter or synchronizes props. This test-only post-commit observation is not an application callback or a parent re-render loop.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["a50cdc691d7a8220bbfce9109df2fd595625d0413da1ff8dc323a5b431872d80"]
     },
     {
       "file": "web/app/src/features/agent-flow/_tests/node-inspector/support.tsx",
@@ -27,60 +133,120 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
-          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+          "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
-          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+          "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
-          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+          "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
-          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0",
+          "witnesses": ["17afb60c8de313c74bf96cd6a6b5043acad197d4142d16daebe74e95a4ef38bf","3c347d3f367d7b781a69ae1e6a277269c4f192ca9dc2e05f6a746e67adbae5eb","788b8fd7b29dfd7e1c631662ade3f3ea3ff82bfd3ff872c6e00f0b68e389dc33","a15a8f91fb1c98ace18764fbb11d477d0ccd8cc2b410bc77a4a368e094e32cf0","b44fa9904334d42ec194d6fd6e01f05724e46c3d78e9be660a7fab861c9933d2","d2963bcdda1deb2c8596caf828e22a8ea15124e10ca0c9eeb6516af88a4aed86","d2ad4fb8e38af81845adae3d1b3bf328cf868bf1eb8fcce0b66ce58794e2ecbd","e9b54bca7b589812a061f94b443c59fd37a9510996cae3897a86f53b726761af","eb7e1f902624fe1a1af6e804719dc982a44bc5bf67a866a86395e25955357910"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
-          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+          "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
-          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+          "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
-          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8",
+          "witnesses": ["118632bd542e55909c74b30a45b8adca5d3fbec47e05589c95e4de8dbd06c03b","1592a0f86fb3350c7a476cfdcdfe8c8926612761e62573abd7b8700bf06baf09","3e75e9643e13597f259243a5c1f6d2259def868f72ac5e7aa47bbe1eb3d748d9","593e2b6bb0fd7342bfc317b1f0e3bbf2622e4490527cf04c146bb253d422e7b3","c67622265f4bae7abf0bc98af41b1122d4e272d985873c2acc030ce9445a5b79","d45392a6bd11fc882e94d5383c32a279d6707ea15a24f9b8e2a71bdfe5234ca4"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
-          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f",
+          "witnesses": ["9147a90609195d45ebf0790f1e776750564e2ac301a282dda98bba85a3293edf"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
-          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e",
+          "witnesses": ["28059e4c78a7ce0f9c13d4f57814ed1a6388d86a2147a6a747e6dc27027d5ceb","61f2ca88b707f32cb28f3b59c1230e675be638a7789044934d1c45e2c8dd4499","69d658cd28dc9c1ed607856e95b6d20fc8673b0473edd1144c19a1f12ff1c916","894d906e0b86975823955436fbc4326d0314f8cb89ef94f56f4bdd06cc5d44c3","c660b1556f14d32c77bac4f75ed777c9eb47d587997411ec78e26aa47b83064a","cc24553ccdec944e434effedbb3c0137a4ffdbbb710863d6245dc6d46dddc419","ecb4c1e93e8b8e7c51ab6e724fbb05c08312d06e7644915cd7bee5ce693f530c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
-          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+          "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
         },
         {
           "file": "web/app/src/shared/i18n/app-i18n.ts",
-          "sha256": "6aeb6004954535c9b4e1afab369197d6072a68280ab2f35638b565f4cd201132"
+          "sha256": "6aeb6004954535c9b4e1afab369197d6072a68280ab2f35638b565f4cd201132",
+          "witnesses": ["12eaa9846f732bdfd325d95109b2fd71449e5aed277461cfd3677d9821345502","32f607b580d469f88c33a74901d079bfe5b356d6b0b986bed0bc034d80a1fcc8","33b8aff7a396dfad466920d9402424c9392394af0b9c3ce1e4965bb8d173b418","9c9df59bfc87ed5f1be8570d22ad5bb4a1b3da6520b870a992f85c70d38f605a","adce62d0d313119a545bd4b8e5abe5f8d30c6af26eb4e70f5aff0445c3329570","c054dbbedc80a257e94a63b26459a915e8a90f432a7846bc928e8b8be9130812","d5843c5abcd7cefb495e97752fcdc3317f309640ba93751842f15299057bfa82","f22d2d7b1389f5d6ddcad6d74a447362c7d82536c7ee8580480e5419597e3d75"]
         },
         {
           "file": "web/app/src/features/agent-flow/store/editor/selectors.ts",
-          "sha256": "adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488"
+          "sha256": "adcbf278b5230521858fd6a885d92c965c3e4465216a398bc07db04f4fcf0488",
+          "witnesses": ["325d81a1a9720acba649b6d0be510831a0ded91d9a12b81dee07bc1a1e2c6a22","34e0be30eb99e1a8fbc63576c9b84cb24b256dc9705b44af0da622c00372bf50","457710aea5e6d0b97167b7ea04da7269cc0143ef3022985a00498273939d9d46","52b484831953699eb2345405c423145b783dd3352b7ea45631b892d642fb822a","7ffa3a8350cf49ba647fb6ea713185449586ca3a773e07267fff7bd4dfb4a9c7","abcdba47ed8d493b6e3427cb1c817e47a7faa94dd24a49cd283a0de1361d57b5","d397c78ce10b9b95881da1796770c288616a43f8cc8559b61785b28940312a43"]
         }
-      ]
+      ],
+      "targets": ["be01c094be8a4511c515b61da1f53587a1aefc48aba89ab16d961eb8d07fd498"]
     },
     {
       "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f",
       "reason": "This Vitest-only fixture defines stable local harness components together with the mock controls and custom helpers used by the adjacent scenario modules. It is not reachable through the production app graph or used as a Fast Refresh boundary. Testing Library utilities, production components and other imported runtime symbols are now imported directly by the scenario modules; the remaining mixed exports are locally owned harness/mock bindings whose identities must be shared by these assertions. Unused fixture exports and the two broad unused-vars suppressions were removed. P21 reassessed 2026-11-17: The support source only adds the backend analysis envelope to seed state; consumer tests switch to the analysis-aware test provider, and one test asserts empty declared HTTP outputs remain empty. The provider derives historical analysis only as a test fixture. DocumentObserver still reads the actual editor store and calls the scenario observer on document transitions. Fixture exports remain test-owned, outside the product Fast Refresh graph.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f",
+          "witnesses": ["9147a90609195d45ebf0790f1e776750564e2ac301a282dda98bba85a3293edf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+          "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e",
+          "witnesses": ["28059e4c78a7ce0f9c13d4f57814ed1a6388d86a2147a6a747e6dc27027d5ceb","61f2ca88b707f32cb28f3b59c1230e675be638a7789044934d1c45e2c8dd4499","69d658cd28dc9c1ed607856e95b6d20fc8673b0473edd1144c19a1f12ff1c916","894d906e0b86975823955436fbc4326d0314f8cb89ef94f56f4bdd06cc5d44c3","c660b1556f14d32c77bac4f75ed777c9eb47d587997411ec78e26aa47b83064a","cc24553ccdec944e434effedbb3c0137a4ffdbbb710863d6245dc6d46dddc419","ecb4c1e93e8b8e7c51ab6e724fbb05c08312d06e7644915cd7bee5ce693f530c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8",
+          "witnesses": ["118632bd542e55909c74b30a45b8adca5d3fbec47e05589c95e4de8dbd06c03b","1592a0f86fb3350c7a476cfdcdfe8c8926612761e62573abd7b8700bf06baf09","3e75e9643e13597f259243a5c1f6d2259def868f72ac5e7aa47bbe1eb3d748d9","593e2b6bb0fd7342bfc317b1f0e3bbf2622e4490527cf04c146bb253d422e7b3","c67622265f4bae7abf0bc98af41b1122d4e272d985873c2acc030ce9445a5b79","d45392a6bd11fc882e94d5383c32a279d6707ea15a24f9b8e2a71bdfe5234ca4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+          "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+          "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+          "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0",
+          "witnesses": ["17afb60c8de313c74bf96cd6a6b5043acad197d4142d16daebe74e95a4ef38bf","3c347d3f367d7b781a69ae1e6a277269c4f192ca9dc2e05f6a746e67adbae5eb","788b8fd7b29dfd7e1c631662ade3f3ea3ff82bfd3ff872c6e00f0b68e389dc33","a15a8f91fb1c98ace18764fbb11d477d0ccd8cc2b410bc77a4a368e094e32cf0","b44fa9904334d42ec194d6fd6e01f05724e46c3d78e9be660a7fab861c9933d2","d2963bcdda1deb2c8596caf828e22a8ea15124e10ca0c9eeb6516af88a4aed86","d2ad4fb8e38af81845adae3d1b3bf328cf868bf1eb8fcce0b66ce58794e2ecbd","e9b54bca7b589812a061f94b443c59fd37a9510996cae3897a86f53b726761af","eb7e1f902624fe1a1af6e804719dc982a44bc5bf67a866a86395e25955357910"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+          "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
+        }
+      ],
+      "targets": ["08e9a8c460e8247707e962402ecb0b58fa31255befc96a2c00608e6c5ef62028"]
     }
   ]
 }

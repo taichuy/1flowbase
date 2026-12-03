@@ -1,7 +1,18 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx","sha256":"ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb"},{"file":"web/app/src/features/frontstage/components/block-schema-tree/_tests/BlockSchemaTreePanel.test.tsx","sha256":"273557be03afbfbab45b9094f4064c37f6054202b290848156cdfafcecc2aee6"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
+        "sha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
+        "witnesses": ["7aae4843c0f63b50eeca3a2bd63030bbe1bd9ff1c229658f714d60635b6de625","ce4ed748b7858af12547266a3a1856304b67c4595645b673c620a924ac96eaca"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/block-schema-tree/_tests/BlockSchemaTreePanel.test.tsx",
+        "sha256": "273557be03afbfbab45b9094f4064c37f6054202b290848156cdfafcecc2aee6",
+        "witnesses": ["261d17b9ec38f7a4f97f3e61976cf547a30226b4c4278b673e6b882aa6c80638","2a7041b13f56e015c2d6bf4458d2cf299752dd998fdf35cea1d5ee7e80564ebd","4f6daa525bd24c7cf98bfdc2de18230b1f1126eb277acca4d6d1c59bf4b978ca","506610b584a9a30d3cb913edbb30542566750ee7fd24cd3143b3d42432d02f71","75b8be2034b47cf9167cc8fe261cd2b29ba35e0d7af492b1f2e42d2731cf7ea7","7e00b0a60957741a18f17b91aefde914939224d9fdc6e714e029e2e3cb6afb3a","82a0d4cc4dd65860bff4884d86e54503b32e8dcf1ed82ea41693cb52d6e9b4b4","98ea21c957db9d511dc2cb61cfb2598dfe0a45565ab499dc58977f590447c326","ae10d93a9a3f965b677fe276a9f2dc43cf68d98b9a0bc604e6df54a7f4400d58","bcb8af539097aed1355a3f586cc8032a31dc820a5902898d3fbf93c75814ba01","f7413fee3c2a517f8608170c1eb737428f440d777c1c24ab164af8feb85c9e3a"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,21 +20,24 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
       "reason": "This state retains user input/selection/history or an external resource receipt rather than merely caching a render calculation. BlockSchemaTreePanel owns lazy backend tree expansion/search and create/edit/move/delete form transactions. expandedKeys includes deliberate user onExpand changes plus ancestors merged by Set; deriving it only from the current path would collapse user-open branches. Form target, child cache, expansion, search and error are separate axes; Tree/node title/form remain distinct render owners.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7fa01c3fd297cdaa49417a92ecc82b76b8b24c119c9e53f094d78f0fca8fa3f8"]
     },
     {
       "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
       "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. BlockSchemaTreePanel owns lazy backend tree expansion/search and create/edit/move/delete form transactions. expandedKeys includes deliberate user onExpand changes plus ancestors merged by Set; deriving it only from the current path would collapse user-open branches. Form target, child cache, expansion, search and error are separate axes; Tree/node title/form remain distinct render owners.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7fa01c3fd297cdaa49417a92ecc82b76b8b24c119c9e53f094d78f0fca8fa3f8"]
     },
     {
       "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
       "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. BlockSchemaTreePanel owns lazy backend tree expansion/search and create/edit/move/delete form transactions. expandedKeys includes deliberate user onExpand changes plus ancestors merged by Set; deriving it only from the current path would collapse user-open branches. Form target, child cache, expansion, search and error are separate axes; Tree/node title/form remain distinct render owners.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7fa01c3fd297cdaa49417a92ecc82b76b8b24c119c9e53f094d78f0fca8fa3f8"]
     }
   ]
 }

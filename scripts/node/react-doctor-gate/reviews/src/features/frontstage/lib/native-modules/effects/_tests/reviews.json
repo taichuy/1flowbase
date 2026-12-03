@@ -6,7 +6,14 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "cd3a790be66e8ab4bbfddd18072ce6d304db0f7ff49dd7ceb985577439e29ed6",
       "reason": "forwardRef/useContext remain supported React 19 APIs. The native/mock ABI explicitly consumes their ref/context behavior; this is only a migration hint. The effects runtime fixture uses supported useContext to assert provider/theme scope inside actual native portals. Migration to use() adds no missing capability to these unconditional reads and is not required for React 19 compatibility.",
-      "evidence": [{"file": "web/app/src/features/frontstage/lib/native-modules/effects/_tests/effects-runtime.test.tsx", "sha256": "cd3a790be66e8ab4bbfddd18072ce6d304db0f7ff49dd7ceb985577439e29ed6"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/effects/_tests/effects-runtime.test.tsx",
+          "sha256": "cd3a790be66e8ab4bbfddd18072ce6d304db0f7ff49dd7ceb985577439e29ed6",
+          "witnesses": ["2720824e0b5732bda5aede1925d513494c1a100f7c0c4d6ef1514d27cd6e6b4a","471462b683448cb51bd8346156628a204c23ee65f19118d563c409c23a181507","6ddf03175148715ff62aa00e71197be51f3fe4de41e3c18bae46593d9cb4e1ce","86408be91289e67a835bab8e1e2cd6cb9e20ed7362d67e9644ab33c5bd4fc118","a4eb467583d8a43be34cf1943596fac46477eae9dd29259da814bd9c7ce818bb","f18658b3e81a8bab8a5d6b951992ee3143ec861aa8f0f88e6bf7519bf631d23d"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     }
   ]
 }

@@ -6,7 +6,44 @@
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "e31c09bfd5fc3e7bd64627fa642cb772a16b972aed0d95638edcaed15e85195f",
       "reason": "The sort receiver is a new array made from spread/Map values/Set values, not an aliased input prop or shared state array. Sorting this owned temporary already preserves source immutability; the exact allocation/sort chain is captured below.",
-      "evidence": [{"file": "web/app/src/features/agent-flow/_tests/api/data-model-options.test.ts", "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f"}, {"file": "web/app/src/features/settings/api/identity-access/departments.ts", "sha256": "bfee88904e2e3aa20fad0cb120055605e74997f93adf90cd9bda04842e6529d8"}, {"file": "web/app/src/features/settings/components/organization/DepartmentEditorDrawer.tsx", "sha256": "0316aa7a077aa625df6b0ea3bcf8ea441bce7d8abc26a6409ba3e5307270b8d8"}, {"file": "web/app/src/features/settings/components/organization/MemberDepartmentFields.tsx", "sha256": "3976cb857af343e4ec44de22a615c0be30f4884830e4a20625bd17dff6c5933b"}, {"file": "web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx", "sha256": "d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3"}, {"file": "web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx", "sha256": "6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb"}, {"file": "web/app/src/features/settings/hooks/organization/useDepartmentOptions.ts", "sha256": "e31c09bfd5fc3e7bd64627fa642cb772a16b972aed0d95638edcaed15e85195f"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/api/data-model-options.test.ts",
+          "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f",
+          "witnesses": ["b175237c55c9c743ad866fc826a346ee7da502d3d2c59f1d7a5d9365e01d84c0","d500a54480d45ca5ee6f783ad7d2919934c897a3613c954540b21c825f4d7e70"]
+        },
+        {
+          "file": "web/app/src/features/settings/api/identity-access/departments.ts",
+          "sha256": "bfee88904e2e3aa20fad0cb120055605e74997f93adf90cd9bda04842e6529d8",
+          "witnesses": ["2440c69c2ab0b01405fe6be3f00293b68073872ded4a7acde3d40e73db52b24f","8cf0278d3a2e9820b08e9fc1293cce897e68211ce0d1b7da02403e077b5b3a7f","a6728ceec7839de85304ba73b19b3df97f2c4c4e58b666205e2eb2d1e6636330","f738470d5ac95d89bdd5db86b8db704bfe95000d377a21ebfb2dbc633f533866"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/DepartmentEditorDrawer.tsx",
+          "sha256": "0316aa7a077aa625df6b0ea3bcf8ea441bce7d8abc26a6409ba3e5307270b8d8",
+          "witnesses": ["1ef2fa1280fe8037a05a8afc1809990aedd383f6e363df6d0fb01fa108b5ca12","713b54f41e20a950414bc9eee0902b5c910b6d7709f75bca47b802a4e836ec36"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/MemberDepartmentFields.tsx",
+          "sha256": "3976cb857af343e4ec44de22a615c0be30f4884830e4a20625bd17dff6c5933b",
+          "witnesses": ["5a9d25b87171641ff308dcbce99994b68a16a41f9cb69450a02c40dc3a1d2d0b"]
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx",
+          "sha256": "d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3",
+          "witnesses": ["dced45e3e61b1434e160ce64de7a609b74976e1e0b0253821b7d005f7c810422"]
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx",
+          "sha256": "6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb",
+          "witnesses": ["1f0445ed1c2513c72ff4c29b0eb2b99b6b2518e517d715b7f6a99e64eee428b0","288d211049e57be36bc45a8561ca96b1d858ae37b20d80c53c68f08c8f8cac06","80dbf7e13a3d8075a08af650445363d8bf01d9bf7392dee324dbf57aa5b17634","bd68a7a24b2eb7412e8ed92135deba840a8e1eeadf4ff43be6606cd9ea63a05a","ca995c707e68e1f538ce80ea27f828706e64a7a5d218f259bcba34736d68755f","f53bc4269136c53ae2d328f1a8abda9de54ca59745a84496909dcfdc1ee8c33c"]
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/useDepartmentOptions.ts",
+          "sha256": "e31c09bfd5fc3e7bd64627fa642cb772a16b972aed0d95638edcaed15e85195f",
+          "witnesses": ["e28dd7fce8894e12c981c91d2cdd3aa5fafa5f93d0bd328b79317d80877d29b4"]
+        }
+      ],
+      "targets": ["765504f66f02d250e089684d9da0b4b679a5e371c4228c7195e51fcd42a29ac5"]
     }
   ]
 }

@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
-          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"
+          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f",
+          "witnesses": ["16f653e43e245f0cfd6943db73ac39fbb4ec1283c5694350ed31d8bcd4599bbc","22e963a8539b77ffc193b8cdab5e86a63b117b891be3c2a797f4cffb2ff286e9","24b3a3d37e009a4828ea790e83caea18eca4d4d6ba2dae6a657ddd7190d197a1","6aa117d39bcfd86b4e0d3cf90d2daea3a30ae5ff90f5091a5332c734105416df","c4c8ff5599855650e38ef9ca248911d2bde500545fc09d2d851ec79df249ca79","eff19263dd9fd4ec14f965ada11ac39fb96b367741d451b78c6bc9e065b888be"]
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
-          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994"
+          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994",
+          "witnesses": ["637dcfcaf10b10101388129e759415d8a403395fcd07ed5b3ef1f274044cd750","862637328bd1062aa1eaeb11322ccf07e83e73fc383970667ed8b280c8eac988","9d45e436a4e57da8c7901414bedb09ebc4e7ea51cc55886a0ea0823a33764f29","efe28e032ecbee62a05e2e86febdfe8c47ae31ef96f2d8f3829eadf4c8cb25f1"]
         }
-      ]
+      ],
+      "targets": ["ce20f8ec319cd7bcfbb9b63ce3c71e277c2948cb87b5f4111e2db58dc7e9d5a3"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/fixture.tsx",
@@ -25,13 +28,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
-          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"
+          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f",
+          "witnesses": ["16f653e43e245f0cfd6943db73ac39fbb4ec1283c5694350ed31d8bcd4599bbc","22e963a8539b77ffc193b8cdab5e86a63b117b891be3c2a797f4cffb2ff286e9","24b3a3d37e009a4828ea790e83caea18eca4d4d6ba2dae6a657ddd7190d197a1","6aa117d39bcfd86b4e0d3cf90d2daea3a30ae5ff90f5091a5332c734105416df","c4c8ff5599855650e38ef9ca248911d2bde500545fc09d2d851ec79df249ca79","eff19263dd9fd4ec14f965ada11ac39fb96b367741d451b78c6bc9e065b888be"]
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
-          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994"
+          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994",
+          "witnesses": ["637dcfcaf10b10101388129e759415d8a403395fcd07ed5b3ef1f274044cd750","862637328bd1062aa1eaeb11322ccf07e83e73fc383970667ed8b280c8eac988","9d45e436a4e57da8c7901414bedb09ebc4e7ea51cc55886a0ea0823a33764f29","efe28e032ecbee62a05e2e86febdfe8c47ae31ef96f2d8f3829eadf4c8cb25f1"]
         }
-      ]
+      ],
+      "targets": ["54c6a551d28fa4600fbba6ca0f6ba594b32c378a55a3f52c29cd325499b093af"]
     }
   ]
 }

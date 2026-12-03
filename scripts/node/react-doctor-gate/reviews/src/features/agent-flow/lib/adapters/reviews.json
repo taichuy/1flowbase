@@ -6,14 +6,181 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "69fb9a1698f1a4ed644bfeb3b1ea169c4d8232a6bda9237f2537a57c0f2eff35",
       "reason": "Edge adapter includes every graph layer; a single nodesById/visibleNodeIds inventory validates same-container endpoints before ordered filter/map projection. Container-specific picker options and edge z-index preserve scope; no producer collection is mutated. P21d reassessed 2026-11-17: Canvas adapters are unchanged: edges filter same-container valid endpoints before projection from one node inventory, and populatedContainers is one non-start-child selection/project Set reused across nodes. Witness changes add runStatus typing, backend analysis and active-run interaction locking; tests retain selection/graph contracts. P21c changes only omitted assembly input identity. No repeated per-container scan or mutation of producer collections is introduced.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx","sha256":"26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/canvas/node-types.tsx","sha256":"745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx","sha256":"10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/lib/adapters/to-canvas-edges.ts","sha256":"69fb9a1698f1a4ed644bfeb3b1ea169c4d8232a6bda9237f2537a57c0f2eff35"},{"file":"web/app/src/features/agent-flow/lib/canvas/handle-ids.ts","sha256":"ddbc7a2713c39ba6b39a0adff2a5548908f261bf8d90fe361e73ad81a4dc2785"},{"file":"web/app/src/features/agent-flow/lib/plugin-node-definitions.ts","sha256":"cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903"},{"file":"web/app/src/features/workflow/_tests/workflow-editor.test.tsx","sha256":"5eadbb22044d8e0ecb9e07007891ccc449158fa55d2d826be7c1d30a79383878"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"},{"file":"web/app/src/features/workflow/components/WorkflowEditorAssembly.tsx","sha256":"3855a66e94a6c4f29c0ef5ca8e9e92d5784b03911f45cf76c4b63da1e5bae875"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+          "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf",
+          "witnesses": ["db3ecb5e4b61583477f16680cb9aa07d32bf87912e90e038b37074803d7b77b7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx",
+          "sha256": "26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab",
+          "witnesses": ["0a49f02ea057d77bcd02c328985b5084424463decb3ac750d8fff5c97c975b45","1bb579cfd2768398d49ca3c656372730b905bec6b51ad17a160f92e321a8edcc","22a6a4dd7e639dcb99c497e6852c2c5ca43b2e9683b30bd2bd5672daf0b66865","37440d8d1a5d6927225d6ddc46a1a3251f86699cb35b1b0b8d3fc8ef406ce606","4a2a8c6022feec3cfc9b5750c9230c923b25cc2af2176405834ae0d6df214994","4f55b647f48d7a6fb596841f5cfa1508906cfafa87c1af16911e34e876e1cbe6","5685b39712920205c5dea81ae2364c96e41853cfea99de150aa0bca0e7f75f2c","683f6d17b055ef30786a84aaa7d54147c55d77d457ea4c540fb81b72c04bfd12","69bae96becd7e7da86de935e029e7f1badbd066d5b50a3832615ded20de1f6f6","87a7df8b5a86222019b9a9613729bf3ebcd434c612efe04c33786422b2a003bf","8d704544c494a3ae456f508f355f5851d3d2642bd86fb031ccac7727611f0e73","9314c3d5ba958a8bac282e23244e63b1691ac6e024bbb38e06ec3b1798f25372","99351f1e2408e06b9b0e3dc6a53037cf7c23d5fa1937a1a119953a815db74b7d","9f2f1d53cbc40809cdfc528436482ff5b05fdefa296b2cd5964fda08813c2979","a6f5ea95a8c9926c251d65faa4baa8aae25ec94f1916df757a881376aa4ad4af","a8881094e534e287980a1baf3b8a193a74946c5f4229319ac39df7bfdf3f5158","ad4b316a79851e397fbd7f73910964f0b3cc0c8d39f5a809fd21cfca6cc85cac","b32dbfe25916e6d89e0dd92b13d19ea339de80990a06612a33e1e5049a8c50d0","ba50d099f63db75d484d3ec0cd70d26d7ebe08d230d3f424181b6b03493f830f","c91b02d190ffb5049da8301dfd58211079239b12a25884f9ead47974f3b7f2e5"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+          "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6",
+          "witnesses": ["4683fc06adc69bc6e26e5b25a2ffe7275f03f83b3f27c8d5aab27de8534f3099","d90107a61d9f1dcbc79ab272abd20ab85759f523395e9adc0d9da7789c6f4a9f","ea9ca7fa592cb3bf3d8bba2774f170f12f7234ed18c969276b78b49271666b2d","efc58b6a450b8d9ae08c64aa79161378491c99174484a16795e3fac1ff253a49"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+          "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3",
+          "witnesses": ["20eab6c3d0119ef7dcb507c16a50634371d362151cb55a21b30e016f5543b10c","9effdeed39054496c4189df6457e68bd65687c09774c7d56ed90d3e979b9c273","d992a3a54e0afc3aeba6973b172cfcdaaa0643244336e147f8a85ec721581714"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/canvas/node-types.tsx",
+          "sha256": "745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194",
+          "witnesses": ["51efff71867a5402571b6b6e237de5b97872b60b327cffd591e8d75386e920bf","5938c5fdf588a523766f8793b57fb8fdc908ce4cce870913a716a947063fad1d","8d121db3c6bf7d86209d79956daf978e630a09b500a66b351cf80eec5d74cd5f","998a0ac8b903db9fd61a0ff59924bbf99fe429e8338611d43a4d6a6a25e562a0","cc79839e7985301928d429d3634a1c4cb960dcbd8185eb9b417d4abe84cf14a1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
+          "sha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
+          "witnesses": ["dfaece5fec2eb4d4573efece4d6e05937b424cb2e5f9142b7e10c4ad1ffb62c7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+          "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+          "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
+          "witnesses": ["34498bb461ba437c3acb41ec97c35c905d93f6c867e10eef00ed2cc7646bd7ec","995089f20089a83f9fd5ca4633d7289cd6e170ee46f4ac88fc99423fb1aa729b"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/adapters/to-canvas-edges.ts",
+          "sha256": "69fb9a1698f1a4ed644bfeb3b1ea169c4d8232a6bda9237f2537a57c0f2eff35",
+          "witnesses": ["613a8c696753f9c836892e9832a5bc9c6fa55544bea7c566ae01508ca514e373"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/canvas/handle-ids.ts",
+          "sha256": "ddbc7a2713c39ba6b39a0adff2a5548908f261bf8d90fe361e73ad81a4dc2785",
+          "witnesses": ["db33f74307241704acb5838070ea9d897e3e1a9d6642a3821730934a579df979"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/plugin-node-definitions.ts",
+          "sha256": "cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903",
+          "witnesses": ["062fdb14751a52e1461cf2a2468636dfc208185a8b01e355504f37fee0d856d2","66afa2f462e541820050460334a43635f5f3dec30bb873f39c912dcdfbe9608c","746f354156d8228ffc68a66484433103eddc3711bd21ba104ee96f2385be555d","7a65f94ca580109f07074e50059ad25a3599ca5f7987c5e61504957ab4fff298","d40a9f2d439cc5b56dc562c3c57ba81194f16ffa2f6781dd7af7833846bdde5d"]
+        },
+        {
+          "file": "web/app/src/features/workflow/_tests/workflow-editor.test.tsx",
+          "sha256": "5eadbb22044d8e0ecb9e07007891ccc449158fa55d2d826be7c1d30a79383878",
+          "witnesses": ["2126ede9ed5900629a5e5cf8bbe29b7b58839ae0bf5506fa77acd75e4f3b0e62","2cf0e5c2aa4cbfdb86ad2b723264e3c0f7ad5cf91f4831fa515ad473739515a5","76f85eb43ea28ec1ce4bd207d80503f5ffade6a4b25daf13e752b42baaab76af","aa1b3cabe2eb7d54395521394cec06f29fa6147782fc3ab0b0bc4bfddd0fe39b","bf2a7604f41d1017bbd8ad4b2762297ffff3efdca5ae392f580875f3333ce909","fceefa588d8d0db4533cff62e2d4aae93dacb144e4e784cc50da9e156adcd5f2"]
+        },
+        {
+          "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+          "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf",
+          "witnesses": ["468763a4797f7625f618951ba028b07e9e96c3d32052580db33701821401cc83"]
+        },
+        {
+          "file": "web/app/src/features/workflow/components/WorkflowEditorAssembly.tsx",
+          "sha256": "3855a66e94a6c4f29c0ef5ca8e9e92d5784b03911f45cf76c4b63da1e5bae875",
+          "witnesses": ["a73396979c8f615d299bac0d4ab0337cf06144dd947f4476ab02cf8866f090a7"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/lib/adapters/to-canvas-nodes.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "c8d397404b48ccf2bffb22cc5c72d6e734ffea6a55c69028298b121ddff89017",
       "reason": "populatedContainers selects non-start children with a containerId, projects those IDs once, then constructs one Set reused for each canvas node membership check. This is two linear passes plus Set construction, not a repeated scan per container or per node. Selection and projection preserve the actual-child meaning, including disconnected children and nested containers; combining passes is an allocation optimization, not evidence of a broken graph contract. P21d reassessed 2026-11-17: Canvas adapters are unchanged: edges filter same-container valid endpoints before projection from one node inventory, and populatedContainers is one non-start-child selection/project Set reused across nodes. Witness changes add runStatus typing, backend analysis and active-run interaction locking; tests retain selection/graph contracts. P21c changes only omitted assembly input identity. No repeated per-container scan or mutation of producer collections is introduced.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx","sha256":"26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/canvas/node-types.tsx","sha256":"745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx","sha256":"10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/lib/adapters/_tests/to-canvas-nodes.test.ts","sha256":"afff6c6c4eeb25eb4f28071916119f666850f4cc6dad6eb44423de8453246c90"},{"file":"web/app/src/features/agent-flow/lib/adapters/to-canvas-nodes.ts","sha256":"c8d397404b48ccf2bffb22cc5c72d6e734ffea6a55c69028298b121ddff89017"},{"file":"web/app/src/features/agent-flow/lib/canvas/node-dimensions.ts","sha256":"9f8fc5a0c0fa226d24d4d717f0352a2800d3bf7ddabb3ed906066f2afc59de94"},{"file":"web/app/src/features/agent-flow/lib/if-else-branches.ts","sha256":"8e1a2f9955355121c0a4f163a9f882de9a9f0c2244c06989f2013cd6f63bbe4b"},{"file":"web/app/src/features/agent-flow/lib/llm-node-config.ts","sha256":"b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad"},{"file":"web/app/src/features/agent-flow/lib/node-definitions/index.ts","sha256":"586e99b9817419af8c195b9c4bcec1adae96494343b134760723193e1ea156ae"},{"file":"web/app/src/features/agent-flow/lib/plugin-node-definitions.ts","sha256":"cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903"},{"file":"web/app/src/features/agent-flow/schema/node-schema-registry.ts","sha256":"630d3926ca890d2008e4ae9930af058298f21182987c1805c2405defc3801038"},{"file":"web/app/src/features/workflow/_tests/workflow-editor.test.tsx","sha256":"5eadbb22044d8e0ecb9e07007891ccc449158fa55d2d826be7c1d30a79383878"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"},{"file":"web/app/src/features/workflow/components/WorkflowEditorAssembly.tsx","sha256":"3855a66e94a6c4f29c0ef5ca8e9e92d5784b03911f45cf76c4b63da1e5bae875"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+          "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf",
+          "witnesses": ["db3ecb5e4b61583477f16680cb9aa07d32bf87912e90e038b37074803d7b77b7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx",
+          "sha256": "26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab",
+          "witnesses": ["0a49f02ea057d77bcd02c328985b5084424463decb3ac750d8fff5c97c975b45","1bb579cfd2768398d49ca3c656372730b905bec6b51ad17a160f92e321a8edcc","22a6a4dd7e639dcb99c497e6852c2c5ca43b2e9683b30bd2bd5672daf0b66865","37440d8d1a5d6927225d6ddc46a1a3251f86699cb35b1b0b8d3fc8ef406ce606","4a2a8c6022feec3cfc9b5750c9230c923b25cc2af2176405834ae0d6df214994","4f55b647f48d7a6fb596841f5cfa1508906cfafa87c1af16911e34e876e1cbe6","5685b39712920205c5dea81ae2364c96e41853cfea99de150aa0bca0e7f75f2c","683f6d17b055ef30786a84aaa7d54147c55d77d457ea4c540fb81b72c04bfd12","69bae96becd7e7da86de935e029e7f1badbd066d5b50a3832615ded20de1f6f6","87a7df8b5a86222019b9a9613729bf3ebcd434c612efe04c33786422b2a003bf","8d704544c494a3ae456f508f355f5851d3d2642bd86fb031ccac7727611f0e73","9314c3d5ba958a8bac282e23244e63b1691ac6e024bbb38e06ec3b1798f25372","99351f1e2408e06b9b0e3dc6a53037cf7c23d5fa1937a1a119953a815db74b7d","9f2f1d53cbc40809cdfc528436482ff5b05fdefa296b2cd5964fda08813c2979","a6f5ea95a8c9926c251d65faa4baa8aae25ec94f1916df757a881376aa4ad4af","a8881094e534e287980a1baf3b8a193a74946c5f4229319ac39df7bfdf3f5158","ad4b316a79851e397fbd7f73910964f0b3cc0c8d39f5a809fd21cfca6cc85cac","b32dbfe25916e6d89e0dd92b13d19ea339de80990a06612a33e1e5049a8c50d0","ba50d099f63db75d484d3ec0cd70d26d7ebe08d230d3f424181b6b03493f830f","c91b02d190ffb5049da8301dfd58211079239b12a25884f9ead47974f3b7f2e5"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+          "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6",
+          "witnesses": ["4683fc06adc69bc6e26e5b25a2ffe7275f03f83b3f27c8d5aab27de8534f3099","d90107a61d9f1dcbc79ab272abd20ab85759f523395e9adc0d9da7789c6f4a9f","ea9ca7fa592cb3bf3d8bba2774f170f12f7234ed18c969276b78b49271666b2d","efc58b6a450b8d9ae08c64aa79161378491c99174484a16795e3fac1ff253a49"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+          "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3",
+          "witnesses": ["20eab6c3d0119ef7dcb507c16a50634371d362151cb55a21b30e016f5543b10c","9effdeed39054496c4189df6457e68bd65687c09774c7d56ed90d3e979b9c273","d992a3a54e0afc3aeba6973b172cfcdaaa0643244336e147f8a85ec721581714"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/canvas/node-types.tsx",
+          "sha256": "745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194",
+          "witnesses": ["51efff71867a5402571b6b6e237de5b97872b60b327cffd591e8d75386e920bf","5938c5fdf588a523766f8793b57fb8fdc908ce4cce870913a716a947063fad1d","8d121db3c6bf7d86209d79956daf978e630a09b500a66b351cf80eec5d74cd5f","998a0ac8b903db9fd61a0ff59924bbf99fe429e8338611d43a4d6a6a25e562a0","cc79839e7985301928d429d3634a1c4cb960dcbd8185eb9b417d4abe84cf14a1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
+          "sha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
+          "witnesses": ["dfaece5fec2eb4d4573efece4d6e05937b424cb2e5f9142b7e10c4ad1ffb62c7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+          "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+          "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
+          "witnesses": ["34498bb461ba437c3acb41ec97c35c905d93f6c867e10eef00ed2cc7646bd7ec","995089f20089a83f9fd5ca4633d7289cd6e170ee46f4ac88fc99423fb1aa729b"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/adapters/_tests/to-canvas-nodes.test.ts",
+          "sha256": "afff6c6c4eeb25eb4f28071916119f666850f4cc6dad6eb44423de8453246c90",
+          "witnesses": ["a8f562dbee925183352ecbe859e4e39fd02c88f504fcfb571157e52d16ff873a"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/adapters/to-canvas-nodes.ts",
+          "sha256": "c8d397404b48ccf2bffb22cc5c72d6e734ffea6a55c69028298b121ddff89017",
+          "witnesses": ["a704210b7318124693e8ffea103ef1f56195503ee716358dd70a841eec2ceeb9"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/canvas/node-dimensions.ts",
+          "sha256": "9f8fc5a0c0fa226d24d4d717f0352a2800d3bf7ddabb3ed906066f2afc59de94",
+          "witnesses": ["02ec2e5e712c32d67b4f2dea356b602620541e2f634fbe1ba7235d381a0051dd","ae637b64734e02d99ee1931192edc4d2f86fbd4295e5fb96bdcc1054885f0501","e147b03fc3c847877bd45d8e4cd5f84b3d4dde15a384892da69b317e9a7e2855","fc43a10986cac92c929f71819b8d013721cdc13d9c7c271f5e48359d98c90636"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/if-else-branches.ts",
+          "sha256": "8e1a2f9955355121c0a4f163a9f882de9a9f0c2244c06989f2013cd6f63bbe4b",
+          "witnesses": ["0343c35a5d55c3b2eed53d254dd5196b984ed36df9a0a13bb0584369bf140285","1171c1da5d366184c75fbe842b677e517882e874bcd40110c5762b814811b02a","25d46c2b92c509333a3ac33b5159d4065aed7a47da7224e0a48723849d9c094a","3381910d317ae76374712d56ef3e1386c7f38688848d6b33eef5535e4bcaebc0","42257de3ed6c411d4a4b3072f774299910d162b8fdd639042e92b700cf554b52","51ce6f119fa641ff29d588bef79fa1f45d676b0c121f1bdcde3fe2c153061858","6637fdfd781ac0bba012fb0641073db247139d1acd43619758b05c1091f45ea4","6a52294504bfdcaad5f93c9578323fe291ce03d9aa9042936f417e4363f3cb8a","7cb746807ba0563249380aa5bfbe871997e130f552ba7af3db2fbed15efddc3a","e0e8e67794867c62050169999ffe889b0bdb9b5024f7d5de154fcc563ce1c40c","f4685c0fdda3d781b0acb65470646ceb235f8048ec3d4241a81dee5b8b05c692"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/llm-node-config.ts",
+          "sha256": "b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad",
+          "witnesses": ["0087415b8abe1a26e6de7b084476fffeeed12c3e73954bc37c9eab702641ec1e","050283461561d4872392b264a214264b712d4609f1ccb04f0eb843e7ac955ed8","0b85308420e9beab32cf38ef13fb637ef14566b10c147d4009e7f3b0c8dd56da","1ca47c8d5c7161be8ab22f7615a156e84a3aff71da2b0896f88a8030458cb22f","205bfa34e603d6eec564e1c5317a49724a9093055567a838d23644f113bce5d3","22c45bd09af38756d11620fff3f24e30a930de67d9f795475f8e679d6611b384","36973b7a92f76b3bdcd503b0b29192fc0528e24d0b9f2cd9a735515f44933b60","3d17ac16ada73e64d2f99f1dc409a646c6a251aa6c45a84f539a174026e12512","45e409b7aab1c3566c40d84b708f665f1da04b7a419b6d88a1a01f0bded2198c","487a27169759780ea53c3019a89597fbfb161429e8b61a212ae659a2755a435c","4a7c7052a1e5d6db7e118c158b48b9e54a3bfddc167ab6033239ec99f7be1e70","4f2c5d5c5260aeefb0522a8ae247346cc574d6b04ccbd08e261513e4ba77f54e","4fecf2310cc4dc169ac439e15315c6299ef79e5241dc9696a3ede7351763489d","560b2618467f18f46e977307ba634f3522e594d7afd557fd1af6e0cefb7650fb","5b8a2ba20b3a227daa9d6c39a85381f36a75d28ba3ca255d2f729000106666db","60e8c5ec369789e29d097a257d4a2b7bbe581761e1b53cb75626febf56334407","64fc355aadac7c8e6ce8bb664b943459b20743eb7865872e24c38cbbc691f9bb","6dcfe50163925b10f96db6d4c6df6c16cfa180b0d39d712f4f6933e3cefc3588","6df1554cfe05611ec8743d92c4457b1251403f84abe037e676a9738b1fabc73d","7175bf32ad0a204d958e5282c207612b52a0c34135eca077d9ba9c5220e3406c","754c85d76f80ad5635e6fa1d1bb5a149302cc6315e03938d172641ccdef0e0d4","757ccd7ef57371930bf02e6eb0f94286bd6e8ce922438e09a3e069160ed964a4","7bb31cc96246a2b4a8eb3fb5c8258227d6972e0b7d7ff4cc43f450839bfdfd1c","81b00308b2f7bd13cd3313574d93496f3128ad75dae328c90e158a1e6c5c1ba9","84ff7e77645b5dc688cad78f115915aab143889765e8f05be4377e3bafa16ef2","8bb1eb084d94ce2bc367b445ff4353ba74a09da0ee1e7914d31592073fd651a7","9a06136ccb62c7f897fcc0728f1f5f444cfbabe45b5a5a8ec2f360749353794d","9eb19125c32cf34f2d267833c7443a4f8a4fcc3a7c5e785b40d673f0d7bf19de","a1c1700b2bfb8069d12db7691feac24ebe007d865b59b217e9b59443d6c10ad7","b0e69d9a2259905271cfc3a18bebc018c28966126c3730800a47c219522b470a","b17726349bdec9342f922adceee9c3dcc5acaf450579656c9a625bb29c7cfe8f","b747cc146fe71d055ab1005720f2a255504d938db4d61acfac63bc4b097c22a8","bca6170259a269d8e99a1ab370ca714979779daf29fb881d3fe580f5f5d0f7fc","bcc52161bb5ca9d830357bacb633de793e381ceb4cf270a22622356f5fc5f5e7","bd034cf3f1e8b8fa0832378d3c8afa56abc03f6fc0d5729eddee4e55dbd8d682","cd4e78eec8b0074f480226af2d6f5908726d3ac474dca0cf0e3b72ba4a5a910c","d099a34d90356f279dc607a67b3c82a12ed47908a60492067f8a5a9f893c2aec","d3305be63af596a67fab471b7621a142cca9edde6dcba538dd45c5dd397c8c05","e7304a4cd14f6af1e663602530bbbfdce6b31ef0b1467ca052e6283c7dc53327","ea01bf4abb72dbb6c0c982ac495222c431b2dbc2df1311ea6705b91c6d98c811","edecda999cd3c6b6535c64841f11b22462b3229160bddcd908359541700e3b9b"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/node-definitions/index.ts",
+          "sha256": "586e99b9817419af8c195b9c4bcec1adae96494343b134760723193e1ea156ae",
+          "witnesses": ["213dd7363e4227b5f82d6174b128eeece5d478cb070b52b92ed4eb92ffad2b12","2631dec5f5a16fbdc6e53d5527e3f68963bb1654dda4ea35afbe55615c211e97","2b986baa6aab62202ade8c9576f18fb894d9896d680975e7e8701c76de095479","83e0a0de3ac996f787d3149b9bd8a3621317208e361349ec1acb3ecc8e740137","b0b9816f78b63acd5c1855021d60c793ef94052d3d3c2f0ef578eebca79c9fd0","d8b053edbfb2ae1213702751d65bf803731f92cc9745063c3224336f86ab7d32","f1e26c5441be1d1315b7a5b9078850a05b86303b3c25bd1e8d944537888c1f1e"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/plugin-node-definitions.ts",
+          "sha256": "cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903",
+          "witnesses": ["062fdb14751a52e1461cf2a2468636dfc208185a8b01e355504f37fee0d856d2","66afa2f462e541820050460334a43635f5f3dec30bb873f39c912dcdfbe9608c","746f354156d8228ffc68a66484433103eddc3711bd21ba104ee96f2385be555d","7a65f94ca580109f07074e50059ad25a3599ca5f7987c5e61504957ab4fff298","d40a9f2d439cc5b56dc562c3c57ba81194f16ffa2f6781dd7af7833846bdde5d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/schema/node-schema-registry.ts",
+          "sha256": "630d3926ca890d2008e4ae9930af058298f21182987c1805c2405defc3801038",
+          "witnesses": ["1b1b69531a71b38c9f838fb13a6dae7da4d1261e95245f32fe7ee5f3fa5dbab5"]
+        },
+        {
+          "file": "web/app/src/features/workflow/_tests/workflow-editor.test.tsx",
+          "sha256": "5eadbb22044d8e0ecb9e07007891ccc449158fa55d2d826be7c1d30a79383878",
+          "witnesses": ["2126ede9ed5900629a5e5cf8bbe29b7b58839ae0bf5506fa77acd75e4f3b0e62","2cf0e5c2aa4cbfdb86ad2b723264e3c0f7ad5cf91f4831fa515ad473739515a5","76f85eb43ea28ec1ce4bd207d80503f5ffade6a4b25daf13e752b42baaab76af","aa1b3cabe2eb7d54395521394cec06f29fa6147782fc3ab0b0bc4bfddd0fe39b","bf2a7604f41d1017bbd8ad4b2762297ffff3efdca5ae392f580875f3333ce909","fceefa588d8d0db4533cff62e2d4aae93dacb144e4e784cc50da9e156adcd5f2"]
+        },
+        {
+          "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+          "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf",
+          "witnesses": ["468763a4797f7625f618951ba028b07e9e96c3d32052580db33701821401cc83"]
+        },
+        {
+          "file": "web/app/src/features/workflow/components/WorkflowEditorAssembly.tsx",
+          "sha256": "3855a66e94a6c4f29c0ef5ca8e9e92d5784b03911f45cf76c4b63da1e5bae875",
+          "witnesses": ["a73396979c8f615d299bac0d4ab0337cf06144dd947f4476ab02cf8866f090a7"]
+        }
+      ]
     }
   ]
 }

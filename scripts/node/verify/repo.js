@@ -106,7 +106,14 @@ function buildRepoCommands({ repoRoot, env = process.env, target = 'all', plan, 
       cwd: repoRoot,
     },
   ];
+  const doctorBase = baseRef || env.REACT_DOCTOR_DIFF_BASE || (target === 'level2' ? 'HEAD^' : null);
   const frontendPrCommands = [
+    ...(doctorBase ? [{
+      label: 'repo-react-doctor-diff', command: nodeBinary, cwd: repoRoot,
+      args: [resolveScriptsNodeCliEntry(repoRoot, 'react-doctor-gate')],
+      env: { REACT_DOCTOR_SCAN_MODE: 'diff', REACT_DOCTOR_DIFF_BASE: doctorBase,
+        REACT_DOCTOR_CANDIDATE_SHA: env.QUALITY_GATE_TARGET_SHA || 'HEAD' },
+    }] : []),
     devExperienceCommand,
     viteLazyDepsCommand,
     {

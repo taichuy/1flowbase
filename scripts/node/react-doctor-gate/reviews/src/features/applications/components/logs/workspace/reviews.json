@@ -4,47 +4,58 @@
     [
       {
         "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+        "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
-        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc"
+        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc",
+        "witnesses": ["0dd4090ff29a39a7ba9ebaaf07801a3788560820c74389da5f6ff3c775b9f307","452ffd0b7d3eb95e351a81e39cd2abccd44e1d87bcc229f475846e2f1ced8de4","6cb3d67d72914e9f86fe13f321e5016a426413cfa8594a9f65b0a4e5a55aba2d","7e1113868a8a66b5d3c47d85f60c592dd24911bbe6b1d5b44006512a2d3af535"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace-floating-detail.test.tsx",
-        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106"
+        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106",
+        "witnesses": ["8a6ed4e610fa4480e48505d91b5844ad20f6ea142be581ed689bab03739e075a","f1c20410767b0babf089168d1485eb01c453810216c58bca42bb2c9a0d6e1530"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace.test.tsx",
-        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144"
+        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144",
+        "witnesses": ["1ef924770f21e50077b3cb3df3018bf405e12a2e5bc56bb519a9f9462a60f28b","c20e8e253599555bce601d583dac06f7cf5faad5d630b3d53fd07c278855c1f9"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/export-downloads.test.tsx",
-        "sha256": "2d4c023642d93306d44810189af42b4acdd4e3a587c38969511051a227ef3f33"
+        "sha256": "2d4c023642d93306d44810189af42b4acdd4e3a587c38969511051a227ef3f33",
+        "witnesses": ["023924b8c1cd62b735ccb28773ac855b185c517f20dc814409e692f379f8fb44","1d551114ea9d18d4482688a5c297b62f7103865b75f05fbb4958a5ff4493be96","2fbaa08fd648eff252226354b40a73fde9cda1b091ceeca8076fd13450fca0c8","4c8db8ea0cd8ad13b2daf2c6c1854e9614dbf5ed895252beb87a2d1e78b92a2f","60b635d3449182e3528bdb9330f1afcdb9b57c05ad9901ed84a4068d430a886f","8467e603c13aa180eda716261226316986a435e42b98c5249d80a4184e18783e","b20b14227a6aeb7d6c72694103046aa93393770d253e0b44ec8ff62854595f79","d8b7b482bfb10c8f37299b8ecc1e402b26d318791c9cd6043311b10e3429a834","e605a5efb0f563188a47a555d1785af6eaef108e1c4385b8d4554dbac07f8ee4","e9abab5799e6b0b1d690c19a273236b084383d09009419a8d5d0ec3b1edde026","f62bdfb9c2b63aed90df683f56970da52e1a037d2b1e23f88ee75a2aef4e81ad"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-timeline.test.tsx",
-        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85"
+        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85",
+        "witnesses": ["2619f0471fd4900a87be8611ded1365fbee1ef146089b4887fa09d0b2b8a9428","40722dcdd8c42a96756475a4cc9a5b7bd9ca81999a6ced56d132cf0026d8f632","54fcc0fd7a42495e4d32ae8e66b373d749a026d6d0a46f2b9476518877bcf0b2","c036baa5c023d31a0090f5153912787fd332dc9031ed850407167a542beb20ff","d97a3c51f9beb99b176b451eb26e28c6216068633d134d316f5a6baf99d7486d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/layout-css.test.tsx",
-        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7"
+        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7",
+        "witnesses": ["14a83b15e33c0c78cbeb6762b23aa38ec61634bc13ca6d83d02d8c787fbe769e","3c0d6a2f9c306bad69b32f1144966a88ba73a02b09519e6636773815290de6bc","6c271a419088c2e3fd4b5ed2c7cb0b55dbbf3b4975466c69a552a5b721e02e60","721a2d08abb3b8483ec6aab7cd99dfe47aae8681ad214a6cab90190ac3f961d0","c88c4ac2e7dd79caf29740bf98d8a67ef28ed7ec3a6de291178f353b46fcf81c"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/sorting-filtering-pagination.test.tsx",
-        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3"
+        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3",
+        "witnesses": ["1c2b0da1c78927ef64900dd02252fa6416028d917f9e6468c6bf47afa0932b57","6e84aa798159bbce838aee07455571507e501b5aaae91081876891f9354eeb8f","7afa351b6dfcac6089b6235cb4943054e11d9f3bf910fe6c5a7b332ebe987a9d","9122297a6b66cfcac415bd815c1f4320c2ad0314cefe922e27bcf325e0dd04f0","babf8196970cdd3074b3b53f9b953ee5db64573a783bd1b076d472740176317d","ce5c2f1b4dfc0764d734ff6c8d1a4f3886aae322db19bcdddccbd2f402cfba29","e059826e7890fad6de4de9f6b38b62f5b731a1fc7bde3a308ab9428b69b2b328"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/table-field-settings.test.tsx",
-        "sha256": "b4414992eeeebccf900e8b7e9ab41b82915c86c692cee1df4ee5d816bc08e054"
+        "sha256": "b4414992eeeebccf900e8b7e9ab41b82915c86c692cee1df4ee5d816bc08e054",
+        "witnesses": ["149e061b031a99d037e97d70238cc1d415935742b27164738f4de75d9bf185e6","3684f497042010d2d75908aed1a33ad3ad3d003f5d47e64acdc5b65c46b67c5b","56b96c2b88dd1994666c0c395ed25cc8e693022a667cee0a804ff09aeb45d441","a71f687583fca534e88aaf6af9801e30a40dc36bd45d1afb647e8a658eb873c0","cb7974dac1735bfbfa2ceab4d71e7205addb9670bd59e9c6470e7e52c130e71a","dd3035f603a5ae694de8cc0e2c54631fe98c7fd514c7e89360274b13b5b88b54"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
-        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74"
+        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74",
+        "witnesses": ["0454fe901b42d133ab4d0d7c3b4a56da7efc34148f5d5517e134234c730bc8eb","0e180a08ff9252158c16c84433338668e4f161cecf91eb3c2520573af0f79252","1472a2422544b34345b4eecd0ca31f79d69e535f9f6c5b47dad42934c88554f8","15a7fc8bf98f95669f9a17da518174365d8a120007ac90b1fd656440a1346bc7","1f90bd4414aec03d41a62dbb53018843ef15f63bae30e1f0afc0a29b951bc45a","390ee519dcb4c4e6e9edcb2ff23ae27d73298a5adbccae62b7e9e82bf3abecc7","3bdb42130250f2f1199a28401a4c7c794cd06775203dda5609c8db4c9197a597","4ac9dee24c4e30908c0e39f69b252626b344579459e31c73b83ee5f69ec2c80d","4c710759a2cfac8ad676e35ff838cce54909dc9542df843010219c669a7aaaea","55de2601845f696e16e10efd7fc427e34ba1a53cd4484ff2ee1bfb9bcbf2ea52","89fbcc540de3deee829270759729468d1504dcb8d854fb66e23eed6f8d241ecb","8df6ed0b7c21225272cf12bc663cd96b2dab71f906af7323fd258be1c17afe13","980802a2179305d741510981e4764433a4c97215b778b4802422450e70cfd812","a0e416b23b31535772a426e8722a1d9f41aae76731306d9b738edaa362e1dcba","b3b05eeb29317a5f59d41872f9237b307e1d000b4349bb65835223a3fc4c7338","cfaa57e0391c21d999443e8db4767821be4ee4d5a585adcc64c8fbd16c3d835d","d04ca31c1f8ca3344cc7f556721974f66fcec47317dfb7302da737b35b0d8e2a","d8a32634cba78a65d2141267cd05350d79ad04a12f1ed28bb00d82363b2fe93a","fca63007bc391777f46ac0409a9b8592efacf43e5d6d713e582b5c73fea8373d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-window-navigation.test.tsx",
-        "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5"
+        "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5",
+        "witnesses": ["624e0536618954282ba79d9af1b99d05b1d0416589c3c43b1a72dd24d330ac89","638b013015cf016700c8f1ed194f7a03db2dc5437d1d889a15e084fd1ef5f102","6d253fef6f620bc28254691706d333acd15e21cd8898fbaee80b670d51e7136f","741a888b69a8988309192b6fd94b01445abe50a6fec42674d02d8c2deba866a8","92370e3364384519b52caa9ef59661b763695f449052dcd34cb516e1727ac216","9362f6d08f6db381906a0fc101444795f3edbc1892c10fd8bf5e662a3cb53ac1","cf73e5e817ad439105e07155b4148985f7aae4625af6fba05c05002272853743"]
       }
     ],
     [
@@ -100,81 +111,100 @@
     [
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
-        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc"
+        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc",
+        "witnesses": ["0dd4090ff29a39a7ba9ebaaf07801a3788560820c74389da5f6ff3c775b9f307","452ffd0b7d3eb95e351a81e39cd2abccd44e1d87bcc229f475846e2f1ced8de4","6cb3d67d72914e9f86fe13f321e5016a426413cfa8594a9f65b0a4e5a55aba2d","7e1113868a8a66b5d3c47d85f60c592dd24911bbe6b1d5b44006512a2d3af535"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace-floating-detail.test.tsx",
-        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106"
+        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106",
+        "witnesses": ["8a6ed4e610fa4480e48505d91b5844ad20f6ea142be581ed689bab03739e075a","f1c20410767b0babf089168d1485eb01c453810216c58bca42bb2c9a0d6e1530"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace.test.tsx",
-        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144"
+        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144",
+        "witnesses": ["1ef924770f21e50077b3cb3df3018bf405e12a2e5bc56bb519a9f9462a60f28b","c20e8e253599555bce601d583dac06f7cf5faad5d630b3d53fd07c278855c1f9"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/export-downloads.test.tsx",
-        "sha256": "c11ab22c87ab1f1756717f2a337543c484d4bb6c6380cefc35c38795bdc7fcc5"
+        "sha256": "c11ab22c87ab1f1756717f2a337543c484d4bb6c6380cefc35c38795bdc7fcc5",
+        "witnesses": ["1337572c4a1b52bad395b1a77dfb2b828d3db6b33bee98c31700b7e258a78088","149f58770ad43e1a89a5066595ffc644339352f3a0fa1b60e52356ddb810f197","184a04bfc439771d878b7ea9a605d5245584146ed7a685bdb2afb4204f3c03d8","191b297308b92e81af52ab7bce702260f35ba448858da520ca62efcce4a8115f","610d4b323ecb32dd0361f10842ad5d176d6b32a8a4726f2f69e563bd45034ad9","81d4fcbd8e01908a918610205f0b8fed2bdf835b05a8e099200fdcaa3f54dc7c","90ffa83aac2b676040ea97a2a79ae81c0b761fc561f9662b93b8fdfd0439a25b","9d5bf3fd19ce09abf0b7b97ecf2438c8a953ff85b3e83df0d87dafbacaa71ccf","a1bfddd5417dbd3b02a87930956a846947bd3e75f48bbda4d6e6cbc40727c2f2","e4bd8de58ee07e7f4c2ec277e99de18c5357000a58a322d825f5d0e258d98ed1","e71e74fc181a77719d8834aa02b04a6ff5ad9be3a0f720ac2fbb1cb3bb294395"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-timeline.test.tsx",
-        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85"
+        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85",
+        "witnesses": ["2619f0471fd4900a87be8611ded1365fbee1ef146089b4887fa09d0b2b8a9428","40722dcdd8c42a96756475a4cc9a5b7bd9ca81999a6ced56d132cf0026d8f632","54fcc0fd7a42495e4d32ae8e66b373d749a026d6d0a46f2b9476518877bcf0b2","c036baa5c023d31a0090f5153912787fd332dc9031ed850407167a542beb20ff","d97a3c51f9beb99b176b451eb26e28c6216068633d134d316f5a6baf99d7486d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/layout-css.test.tsx",
-        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7"
+        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7",
+        "witnesses": ["14a83b15e33c0c78cbeb6762b23aa38ec61634bc13ca6d83d02d8c787fbe769e","3c0d6a2f9c306bad69b32f1144966a88ba73a02b09519e6636773815290de6bc","6c271a419088c2e3fd4b5ed2c7cb0b55dbbf3b4975466c69a552a5b721e02e60","721a2d08abb3b8483ec6aab7cd99dfe47aae8681ad214a6cab90190ac3f961d0","c88c4ac2e7dd79caf29740bf98d8a67ef28ed7ec3a6de291178f353b46fcf81c"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/sorting-filtering-pagination.test.tsx",
-        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3"
+        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3",
+        "witnesses": ["1c2b0da1c78927ef64900dd02252fa6416028d917f9e6468c6bf47afa0932b57","6e84aa798159bbce838aee07455571507e501b5aaae91081876891f9354eeb8f","7afa351b6dfcac6089b6235cb4943054e11d9f3bf910fe6c5a7b332ebe987a9d","9122297a6b66cfcac415bd815c1f4320c2ad0314cefe922e27bcf325e0dd04f0","babf8196970cdd3074b3b53f9b953ee5db64573a783bd1b076d472740176317d","ce5c2f1b4dfc0764d734ff6c8d1a4f3886aae322db19bcdddccbd2f402cfba29","e059826e7890fad6de4de9f6b38b62f5b731a1fc7bde3a308ab9428b69b2b328"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/table-field-settings.test.tsx",
-        "sha256": "662d462c1c09074d86206dca96f754cf01de579f8b5bd73fabf6da76b15d5311"
+        "sha256": "662d462c1c09074d86206dca96f754cf01de579f8b5bd73fabf6da76b15d5311",
+        "witnesses": ["149e061b031a99d037e97d70238cc1d415935742b27164738f4de75d9bf185e6","3684f497042010d2d75908aed1a33ad3ad3d003f5d47e64acdc5b65c46b67c5b","a71f687583fca534e88aaf6af9801e30a40dc36bd45d1afb647e8a658eb873c0","cb7974dac1735bfbfa2ceab4d71e7205addb9670bd59e9c6470e7e52c130e71a","dd3035f603a5ae694de8cc0e2c54631fe98c7fd514c7e89360274b13b5b88b54","e21e050bc00a87aa4a8a118213ced30f9156dd7f5d68264d38707d5374f5fc00"]
       }
     ],
     [
       {
         "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+        "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
-        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc"
+        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc",
+        "witnesses": ["0dd4090ff29a39a7ba9ebaaf07801a3788560820c74389da5f6ff3c775b9f307","452ffd0b7d3eb95e351a81e39cd2abccd44e1d87bcc229f475846e2f1ced8de4","6cb3d67d72914e9f86fe13f321e5016a426413cfa8594a9f65b0a4e5a55aba2d","7e1113868a8a66b5d3c47d85f60c592dd24911bbe6b1d5b44006512a2d3af535"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace-floating-detail.test.tsx",
-        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106"
+        "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106",
+        "witnesses": ["8a6ed4e610fa4480e48505d91b5844ad20f6ea142be581ed689bab03739e075a","f1c20410767b0babf089168d1485eb01c453810216c58bca42bb2c9a0d6e1530"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace.test.tsx",
-        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144"
+        "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144",
+        "witnesses": ["1ef924770f21e50077b3cb3df3018bf405e12a2e5bc56bb519a9f9462a60f28b","c20e8e253599555bce601d583dac06f7cf5faad5d630b3d53fd07c278855c1f9"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/export-downloads.test.tsx",
-        "sha256": "c11ab22c87ab1f1756717f2a337543c484d4bb6c6380cefc35c38795bdc7fcc5"
+        "sha256": "c11ab22c87ab1f1756717f2a337543c484d4bb6c6380cefc35c38795bdc7fcc5",
+        "witnesses": ["1337572c4a1b52bad395b1a77dfb2b828d3db6b33bee98c31700b7e258a78088","149f58770ad43e1a89a5066595ffc644339352f3a0fa1b60e52356ddb810f197","184a04bfc439771d878b7ea9a605d5245584146ed7a685bdb2afb4204f3c03d8","191b297308b92e81af52ab7bce702260f35ba448858da520ca62efcce4a8115f","610d4b323ecb32dd0361f10842ad5d176d6b32a8a4726f2f69e563bd45034ad9","81d4fcbd8e01908a918610205f0b8fed2bdf835b05a8e099200fdcaa3f54dc7c","90ffa83aac2b676040ea97a2a79ae81c0b761fc561f9662b93b8fdfd0439a25b","9d5bf3fd19ce09abf0b7b97ecf2438c8a953ff85b3e83df0d87dafbacaa71ccf","a1bfddd5417dbd3b02a87930956a846947bd3e75f48bbda4d6e6cbc40727c2f2","e4bd8de58ee07e7f4c2ec277e99de18c5357000a58a322d825f5d0e258d98ed1","e71e74fc181a77719d8834aa02b04a6ff5ad9be3a0f720ac2fbb1cb3bb294395"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-timeline.test.tsx",
-        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85"
+        "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85",
+        "witnesses": ["2619f0471fd4900a87be8611ded1365fbee1ef146089b4887fa09d0b2b8a9428","40722dcdd8c42a96756475a4cc9a5b7bd9ca81999a6ced56d132cf0026d8f632","54fcc0fd7a42495e4d32ae8e66b373d749a026d6d0a46f2b9476518877bcf0b2","c036baa5c023d31a0090f5153912787fd332dc9031ed850407167a542beb20ff","d97a3c51f9beb99b176b451eb26e28c6216068633d134d316f5a6baf99d7486d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/layout-css.test.tsx",
-        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7"
+        "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7",
+        "witnesses": ["14a83b15e33c0c78cbeb6762b23aa38ec61634bc13ca6d83d02d8c787fbe769e","3c0d6a2f9c306bad69b32f1144966a88ba73a02b09519e6636773815290de6bc","6c271a419088c2e3fd4b5ed2c7cb0b55dbbf3b4975466c69a552a5b721e02e60","721a2d08abb3b8483ec6aab7cd99dfe47aae8681ad214a6cab90190ac3f961d0","c88c4ac2e7dd79caf29740bf98d8a67ef28ed7ec3a6de291178f353b46fcf81c"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/sorting-filtering-pagination.test.tsx",
-        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3"
+        "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3",
+        "witnesses": ["1c2b0da1c78927ef64900dd02252fa6416028d917f9e6468c6bf47afa0932b57","6e84aa798159bbce838aee07455571507e501b5aaae91081876891f9354eeb8f","7afa351b6dfcac6089b6235cb4943054e11d9f3bf910fe6c5a7b332ebe987a9d","9122297a6b66cfcac415bd815c1f4320c2ad0314cefe922e27bcf325e0dd04f0","babf8196970cdd3074b3b53f9b953ee5db64573a783bd1b076d472740176317d","ce5c2f1b4dfc0764d734ff6c8d1a4f3886aae322db19bcdddccbd2f402cfba29","e059826e7890fad6de4de9f6b38b62f5b731a1fc7bde3a308ab9428b69b2b328"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/table-field-settings.test.tsx",
-        "sha256": "662d462c1c09074d86206dca96f754cf01de579f8b5bd73fabf6da76b15d5311"
+        "sha256": "662d462c1c09074d86206dca96f754cf01de579f8b5bd73fabf6da76b15d5311",
+        "witnesses": ["149e061b031a99d037e97d70238cc1d415935742b27164738f4de75d9bf185e6","3684f497042010d2d75908aed1a33ad3ad3d003f5d47e64acdc5b65c46b67c5b","a71f687583fca534e88aaf6af9801e30a40dc36bd45d1afb647e8a658eb873c0","cb7974dac1735bfbfa2ceab4d71e7205addb9670bd59e9c6470e7e52c130e71a","dd3035f603a5ae694de8cc0e2c54631fe98c7fd514c7e89360274b13b5b88b54","e21e050bc00a87aa4a8a118213ced30f9156dd7f5d68264d38707d5374f5fc00"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
-        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74"
+        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74",
+        "witnesses": ["0454fe901b42d133ab4d0d7c3b4a56da7efc34148f5d5517e134234c730bc8eb","0e180a08ff9252158c16c84433338668e4f161cecf91eb3c2520573af0f79252","1472a2422544b34345b4eecd0ca31f79d69e535f9f6c5b47dad42934c88554f8","15a7fc8bf98f95669f9a17da518174365d8a120007ac90b1fd656440a1346bc7","1f90bd4414aec03d41a62dbb53018843ef15f63bae30e1f0afc0a29b951bc45a","390ee519dcb4c4e6e9edcb2ff23ae27d73298a5adbccae62b7e9e82bf3abecc7","3bdb42130250f2f1199a28401a4c7c794cd06775203dda5609c8db4c9197a597","4ac9dee24c4e30908c0e39f69b252626b344579459e31c73b83ee5f69ec2c80d","4c710759a2cfac8ad676e35ff838cce54909dc9542df843010219c669a7aaaea","55de2601845f696e16e10efd7fc427e34ba1a53cd4484ff2ee1bfb9bcbf2ea52","89fbcc540de3deee829270759729468d1504dcb8d854fb66e23eed6f8d241ecb","8df6ed0b7c21225272cf12bc663cd96b2dab71f906af7323fd258be1c17afe13","980802a2179305d741510981e4764433a4c97215b778b4802422450e70cfd812","a0e416b23b31535772a426e8722a1d9f41aae76731306d9b738edaa362e1dcba","b3b05eeb29317a5f59d41872f9237b307e1d000b4349bb65835223a3fc4c7338","cfaa57e0391c21d999443e8db4767821be4ee4d5a585adcc64c8fbd16c3d835d","d04ca31c1f8ca3344cc7f556721974f66fcec47317dfb7302da737b35b0d8e2a","d8a32634cba78a65d2141267cd05350d79ad04a12f1ed28bb00d82363b2fe93a","fca63007bc391777f46ac0409a9b8592efacf43e5d6d713e582b5c73fea8373d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-window-navigation.test.tsx",
-        "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5"
+        "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5",
+        "witnesses": ["624e0536618954282ba79d9af1b99d05b1d0416589c3c43b1a72dd24d330ac89","638b013015cf016700c8f1ed194f7a03db2dc5437d1d889a15e084fd1ef5f102","6d253fef6f620bc28254691706d333acd15e21cd8898fbaee80b670d51e7136f","741a888b69a8988309192b6fd94b01445abe50a6fec42674d02d8c2deba866a8","92370e3364384519b52caa9ef59661b763695f449052dcd34cb516e1727ac216","9362f6d08f6db381906a0fc101444795f3edbc1892c10fd8bf5e662a3cb53ac1","cf73e5e817ad439105e07155b4148985f7aae4625af6fba05c05002272853743"]
       }
     ]
   ],
@@ -187,13 +217,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+          "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
+          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
         }
-      ]
+      ],
+      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -203,13 +236,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b"
+          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
+          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
+          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
         }
-      ]
+      ],
+      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -219,13 +255,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b"
+          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
+          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
+          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
         }
-      ]
+      ],
+      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -235,13 +274,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
+          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
         },
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b"
+          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
+          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
         }
-      ]
+      ],
+      "targets": ["77a5bef9894a1e056289b1cf48ab247698adefc30da579ad5aa1c041fb082fc5","cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -255,16 +297,19 @@
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "638528640b999841ca8e302c9857ab653c40fb0f54ee2cc8513e28a70c8ca55a"
+          "sha256": "638528640b999841ca8e302c9857ab653c40fb0f54ee2cc8513e28a70c8ca55a",
+          "witnesses": ["0885ec101717949a8f331e6cf463b2a1f17406b975fff66fdfd01bbe8ec9da75","1422ce2da860e692d9c5433f6bfd64d5620e6315b5c0080c95e9b76cb0fe397d","1695f694f3b8a420623a6be0fb5114511ccc9016a9e0af965cb68e21fb3a5fed","2611ec4e0b91b7a63fe4f3eb9a04df4f79f7bd6d0ebb3ee52f7b34c8195ed332","4d6593705587b5d7debf826dcf86c03d85c3b9e5e56639fddac4c8de66e3b0a6","5bbd1ff143041679b225016d201d1d9a7ce47963cec69b30f436af811260b7e6","82daa6e7d64313b9511d344e6f94e278bd40457246996df35dc14607ee434c85","85c6ee7f78155be010b25d8193da5f1117cc92d3aba17d6c6b3561750784aa9b","9cc9ac99936f9883938eca85799a0099b3cf383d4135e5081f7f090be933cf95","aa544a741c1d0c21e1705ffa7465dbbd0b80d41a46b72fbdbf0fc208bb43b465","b257031d3d6e0b752d27dbaf65ebce62a71aaf4b619e633c1f1a120b9b17ae8e","cc5173602c100c4b35ec73196de52158d89421e4d4a78416859e99d31a0a08aa","d79fe85ad7f9fe34052d706dc5c64235d1bfa577f098d4abaed7c6c540ab844c","eabb599009db941129e2a4eee0b8ff66fd3c2b98ea6ff4e054f735d23c338a9c"]
         }
-      ]
+      ],
+      "targets": ["a9a0dc6f9cbf8acd96fb5309f40208e182b57d5fa2b64271398b1754435cf8bd"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsWorkspace.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "c20e959dba3f3fd5dd0ecefbc0ce31086ede2e70bb427ad211079f3394324d94",
       "reason": "The flagged render-prefixed function is invoked normally; React does not treat that call as a new component type. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. Reassessed 2026-10-30: ApplicationLogsWorkspace only enables workflowTrace on its existing conversation panel; named render helpers still return ReactNode by direct invocation. Reassessed 2026-11-03: The import-target selection still updates locally; localStorage persistence additionally requires current metadata-write access. Render helpers still return existing ReactNode trees by direct invocation.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["c7f6ba341ba066b6b1338d8d0f5ed593a2fe39e279b8e9e52f6daefafef30cc4"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
@@ -274,52 +319,61 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+          "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
         },
         {
           "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
-          "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74"
+          "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74",
+          "witnesses": ["0454fe901b42d133ab4d0d7c3b4a56da7efc34148f5d5517e134234c730bc8eb","0e180a08ff9252158c16c84433338668e4f161cecf91eb3c2520573af0f79252","1472a2422544b34345b4eecd0ca31f79d69e535f9f6c5b47dad42934c88554f8","15a7fc8bf98f95669f9a17da518174365d8a120007ac90b1fd656440a1346bc7","1f90bd4414aec03d41a62dbb53018843ef15f63bae30e1f0afc0a29b951bc45a","390ee519dcb4c4e6e9edcb2ff23ae27d73298a5adbccae62b7e9e82bf3abecc7","3bdb42130250f2f1199a28401a4c7c794cd06775203dda5609c8db4c9197a597","4ac9dee24c4e30908c0e39f69b252626b344579459e31c73b83ee5f69ec2c80d","4c710759a2cfac8ad676e35ff838cce54909dc9542df843010219c669a7aaaea","55de2601845f696e16e10efd7fc427e34ba1a53cd4484ff2ee1bfb9bcbf2ea52","89fbcc540de3deee829270759729468d1504dcb8d854fb66e23eed6f8d241ecb","8df6ed0b7c21225272cf12bc663cd96b2dab71f906af7323fd258be1c17afe13","980802a2179305d741510981e4764433a4c97215b778b4802422450e70cfd812","a0e416b23b31535772a426e8722a1d9f41aae76731306d9b738edaa362e1dcba","b3b05eeb29317a5f59d41872f9237b307e1d000b4349bb65835223a3fc4c7338","cfaa57e0391c21d999443e8db4767821be4ee4d5a585adcc64c8fbd16c3d835d","d04ca31c1f8ca3344cc7f556721974f66fcec47317dfb7302da737b35b0d8e2a","d8a32634cba78a65d2141267cd05350d79ad04a12f1ed28bb00d82363b2fe93a","fca63007bc391777f46ac0409a9b8592efacf43e5d6d713e582b5c73fea8373d"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-window-navigation.test.tsx",
-          "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5"
+          "sha256": "51c299484fa03d2ce02734ae5013c95ca6fec3d6eb8f4c522e81ee39dfcd49a5",
+          "witnesses": ["624e0536618954282ba79d9af1b99d05b1d0416589c3c43b1a72dd24d330ac89","638b013015cf016700c8f1ed194f7a03db2dc5437d1d889a15e084fd1ef5f102","6d253fef6f620bc28254691706d333acd15e21cd8898fbaee80b670d51e7136f","741a888b69a8988309192b6fd94b01445abe50a6fec42674d02d8c2deba866a8","92370e3364384519b52caa9ef59661b763695f449052dcd34cb516e1727ac216","9362f6d08f6db381906a0fc101444795f3edbc1892c10fd8bf5e662a3cb53ac1","cf73e5e817ad439105e07155b4148985f7aae4625af6fba05c05002272853743"]
         }
-      ]
+      ],
+      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
       "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
       "reason": "The effect synchronizes a resource or independently editable draft with its external owner. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
       "reason": "The loop intentionally serializes browser archive downloads and their per-owner success/failure progression. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["893bf72c5e0582f8fd29c16794a7fe03f290867fbb7b0b07156d328d64cb2d4e"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
       "reason": "This is an asynchronous loading/export status live region, not a form-calculation output. Native output would introduce the wrong semantic owner for these messages. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. Reassessed at the migrated owner: The migrated hook still owns browser popstate and viewport listeners, application-scoped pagination, durable archive upload/download and restoration; ApplicationLogsWorkspace only consumes the returned controls. readApplicationLogsSearchState is a module-scope browser snapshot helper read once on mount; popstate has a separate subscribed reconciliation path. Sequential archive exports preserve per-application progress and download order. Loading is an asynchronous live region, not form output. Reassessed 2026-11-03: Archive export and the three upload-session operations now gate export/import. Browser URL/viewport listeners, query owner invalidation and sequential archive receipts remain in this controller.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsArchiveImportStatus.tsx",
@@ -329,45 +383,56 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsArchiveImportStatus.tsx",
-          "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6"
+          "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6",
+          "witnesses": ["753b992c29ad78c6f979a10f48eaf5bb6051576148310d0d361682429e9a05c3"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
-          "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc"
+          "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc",
+          "witnesses": ["0dd4090ff29a39a7ba9ebaaf07801a3788560820c74389da5f6ff3c775b9f307","452ffd0b7d3eb95e351a81e39cd2abccd44e1d87bcc229f475846e2f1ced8de4","6cb3d67d72914e9f86fe13f321e5016a426413cfa8594a9f65b0a4e5a55aba2d","7e1113868a8a66b5d3c47d85f60c592dd24911bbe6b1d5b44006512a2d3af535"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace-floating-detail.test.tsx",
-          "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106"
+          "sha256": "76ce67cec487241a4d09e7a04c5a357318ec2f219374eb3dc08e74d2866ca106",
+          "witnesses": ["8a6ed4e610fa4480e48505d91b5844ad20f6ea142be581ed689bab03739e075a","f1c20410767b0babf089168d1485eb01c453810216c58bca42bb2c9a0d6e1530"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/artifacts-trace.test.tsx",
-          "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144"
+          "sha256": "aa96ad2add4e6e36a3c6c7c11b9175b467c60794378f7396f40d974a16414144",
+          "witnesses": ["1ef924770f21e50077b3cb3df3018bf405e12a2e5bc56bb519a9f9462a60f28b","c20e8e253599555bce601d583dac06f7cf5faad5d630b3d53fd07c278855c1f9"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/export-downloads.test.tsx",
-          "sha256": "2d4c023642d93306d44810189af42b4acdd4e3a587c38969511051a227ef3f33"
+          "sha256": "2d4c023642d93306d44810189af42b4acdd4e3a587c38969511051a227ef3f33",
+          "witnesses": ["023924b8c1cd62b735ccb28773ac855b185c517f20dc814409e692f379f8fb44","1d551114ea9d18d4482688a5c297b62f7103865b75f05fbb4958a5ff4493be96","2fbaa08fd648eff252226354b40a73fde9cda1b091ceeca8076fd13450fca0c8","4c8db8ea0cd8ad13b2daf2c6c1854e9614dbf5ed895252beb87a2d1e78b92a2f","60b635d3449182e3528bdb9330f1afcdb9b57c05ad9901ed84a4068d430a886f","8467e603c13aa180eda716261226316986a435e42b98c5249d80a4184e18783e","b20b14227a6aeb7d6c72694103046aa93393770d253e0b44ec8ff62854595f79","d8b7b482bfb10c8f37299b8ecc1e402b26d318791c9cd6043311b10e3429a834","e605a5efb0f563188a47a555d1785af6eaef108e1c4385b8d4554dbac07f8ee4","e9abab5799e6b0b1d690c19a273236b084383d09009419a8d5d0ec3b1edde026","f62bdfb9c2b63aed90df683f56970da52e1a037d2b1e23f88ee75a2aef4e81ad"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/floating-windows/floating-windows-timeline.test.tsx",
-          "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85"
+          "sha256": "1c1e40449972fbdd9b150f0a983214d4a84f70c6ef0c1302377eebcd93cd9a85",
+          "witnesses": ["2619f0471fd4900a87be8611ded1365fbee1ef146089b4887fa09d0b2b8a9428","40722dcdd8c42a96756475a4cc9a5b7bd9ca81999a6ced56d132cf0026d8f632","54fcc0fd7a42495e4d32ae8e66b373d749a026d6d0a46f2b9476518877bcf0b2","c036baa5c023d31a0090f5153912787fd332dc9031ed850407167a542beb20ff","d97a3c51f9beb99b176b451eb26e28c6216068633d134d316f5a6baf99d7486d"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/layout-css.test.tsx",
-          "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7"
+          "sha256": "5c54b9ef54b05daff84aa1cfba939ccd0914cc096c9ed35d1c2cbed476d57ae7",
+          "witnesses": ["14a83b15e33c0c78cbeb6762b23aa38ec61634bc13ca6d83d02d8c787fbe769e","3c0d6a2f9c306bad69b32f1144966a88ba73a02b09519e6636773815290de6bc","6c271a419088c2e3fd4b5ed2c7cb0b55dbbf3b4975466c69a552a5b721e02e60","721a2d08abb3b8483ec6aab7cd99dfe47aae8681ad214a6cab90190ac3f961d0","c88c4ac2e7dd79caf29740bf98d8a67ef28ed7ec3a6de291178f353b46fcf81c"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/sorting-filtering-pagination.test.tsx",
-          "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3"
+          "sha256": "7016d73d984e24b539937310d3635754463adceadc77229dcd132959c8d6cbd3",
+          "witnesses": ["1c2b0da1c78927ef64900dd02252fa6416028d917f9e6468c6bf47afa0932b57","6e84aa798159bbce838aee07455571507e501b5aaae91081876891f9354eeb8f","7afa351b6dfcac6089b6235cb4943054e11d9f3bf910fe6c5a7b332ebe987a9d","9122297a6b66cfcac415bd815c1f4320c2ad0314cefe922e27bcf325e0dd04f0","babf8196970cdd3074b3b53f9b953ee5db64573a783bd1b076d472740176317d","ce5c2f1b4dfc0764d734ff6c8d1a4f3886aae322db19bcdddccbd2f402cfba29","e059826e7890fad6de4de9f6b38b62f5b731a1fc7bde3a308ab9428b69b2b328"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-logs-page/table-field-settings.test.tsx",
-          "sha256": "b4414992eeeebccf900e8b7e9ab41b82915c86c692cee1df4ee5d816bc08e054"
+          "sha256": "b4414992eeeebccf900e8b7e9ab41b82915c86c692cee1df4ee5d816bc08e054",
+          "witnesses": ["149e061b031a99d037e97d70238cc1d415935742b27164738f4de75d9bf185e6","3684f497042010d2d75908aed1a33ad3ad3d003f5d47e64acdc5b65c46b67c5b","56b96c2b88dd1994666c0c395ed25cc8e693022a667cee0a804ff09aeb45d441","a71f687583fca534e88aaf6af9801e30a40dc36bd45d1afb647e8a658eb873c0","cb7974dac1735bfbfa2ceab4d71e7205addb9670bd59e9c6470e7e52c130e71a","dd3035f603a5ae694de8cc0e2c54631fe98c7fd514c7e89360274b13b5b88b54"]
         },
         {
           "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+          "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
         }
-      ]
+      ],
+      "targets": ["cc62b4febfcfb4f76b4ca5b5e20aa89112a1b113feced8f6cefc964e028fdada"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -377,13 +442,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e"
+          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
+          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
         },
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b"
+          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
+          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
         }
-      ]
+      ],
+      "targets": ["a9a0dc6f9cbf8acd96fb5309f40208e182b57d5fa2b64271398b1754435cf8bd"]
     }
   ]
 }

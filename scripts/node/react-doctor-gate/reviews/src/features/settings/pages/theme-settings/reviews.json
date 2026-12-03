@@ -9,9 +9,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
-          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611"
+          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611",
+          "witnesses": ["0b840aaf761745463c150d7769f0582648b8921984c2dec2a9ddb2fdcc1abaaf","18a00c3615dae10f88a1d99db34d59d48ca8f7f9caba1dd14fc11e6f021f78ff","3946d54e97a7e6f4a9b8f2f45caa34eb81da038a66b029270d1fb80c6ff3a777","665253a74689efa39cdf0b1648359f4a67603b51705a807b03293d7bf4a4206b","7a7fb9aa3cc53e6405f86ca0f3e86856bcf510dd2b6118965c52b57b25d0cb8a"]
         }
-      ]
+      ],
+      "targets": ["34d7fdbf9cb0021d850edba2734894b001e1136bd0d762bbbdfff67c2f29cde0"]
     }
   ]
 }

@@ -4,19 +4,23 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-        "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+        "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2",
+        "witnesses": ["01505dfd1ba1f75cc4de3ab5fd899bf09447d4a0f426e1dc25428bae370e9cd6","1b293f0e57507ef8746326fe99b2c4495d00c3347b0a5f69f00e87aa87e988cc","1dad938067924d5544102c4bebdac1a6d4a499447f09353c5eade65b1ac6820c","2813e6d386ffcd94d293fc927aaa220922c4ae22f06e3e4f0b19e66615b6ebd2","28e58d4f4e20c1cf2e7ab4600347ad0c88dc6975423bedb9d01c6cc4c5a207e6","2addfb537b729f8bf0751f426201ae9dc88f5c302fb1b03c81022a9bacf30632","2af643ec407a23d845e4dbb3caa74fa6e333c9c274b46cb8a693d3b53e2ffed5","5cec2aba1f0a53d624c1bde4d5425c2d524b2d82c14f023647336eb0378c2b45","606a239667e6ccd0e5f7327422d3cd01e2dfff0ae178e0f6cf2416cb79c2d40b","649242c87f171abe37be156494cd9b616a8c5267a93f33e962e875b0b95b6bf4","6864d9446be848d73e87fd5055ea21d959ad4ee357b0a2ebec037fe8d99eaa1d","69fc94a3f588df3d0309132eb95c17fe8b1130666280c318422924341e23fa51","85415319ecb8905008a6a69c97f3e5d93fe620203382fb18182491c01c0c87bb","8a34ad08461a223c3c8d548732912c0c75c7bb64840dce00169d364ebb48f334","8d19779b1998abc0a177c08ec1eee8d37011eb5cc12181fbec9daec1d2ebdf8f","8d9a2391e447a27401ae196e3ed2b99879118ad2350b25ac6eed1abf1c9269d8","b8cd34557c3071012510ac64db3af7944ff19ae07fe72c3ff30190be0445ec53","f704b97200bf38f7489a5c73bb6a09a8331af77511e3217fff0302b0440fc530"]
       },
       {
         "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
-        "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"
+        "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a",
+        "witnesses": ["1f8fa8f0ab92ee26096f4891cdd6aac11a9dcc311ef56e708777500c00a00e85","4def48afdea7577a938dc65c9780332ccb25a3495e5e81eba15b07f9aa56987f","4f87b4bdda8c4fcf4b2e328d45255ebb77ee67789545ed67a2171643ba60ade0","69b3e9f72ef76299e8d1004a257a41ab922ac10fe04ee959080d8e3e93d7cddb","8fbe25cac34b4568dcaa32e11d3784ccdb1a3ac9cea10664a377ef054bba13fe","9f1d21bca7acb1fbf489eb5f8eacc9db3bd97b67169a806ea296bb50f4231da8","cf6d2a2083b0b2fd93ba77dd2aba68d699f27d7b091753366221d8bec5f229f2","cf7f5e91e4cd5e226408f6563f067bb52dc2a6a8ae0a376786444b37ccd1152d","f1f662673467d7b1246fc06c39c25a25b2bf7008bfb7880aaf6b1327e75b1d09"]
       },
       {
         "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
-        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"
+        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
+        "witnesses": ["f1f652b7b4544c475c49943f23cfdb41a3ea2ae8dde4588a3c3cc156b7730d9d"]
       },
       {
         "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
-        "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"
+        "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466",
+        "witnesses": ["4184937ba718f06b3c20a151a52cac740d82aef2b2f18a650a901d0fe1fcc26b"]
       }
     ],
     [
@@ -28,25 +32,30 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-        "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+        "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482",
+        "witnesses": ["127442e1d1ae720f533fcae855963b186156c94bb939a8d31283709d2b39a89b","1a51caaf02cb46a88ac368048169008b9b78722bd93a36235c1ac2de74b96538","1e6228ebd008abc86bfc0e4fba9df895a596949108888441dcd7044693ea3ef5","202ecedab755dd53b58cc43aab516822e224c6ede3762b3105e6c5d6fc9f8313","273de56e66a63c3839a9ea29854086f1c157e73966e943a8032260c45cdf1cb9","558ffced76fef41f897e3b8c258f5f217a37dac59453aaa061f6023b6ebbaf7f","78b2b096bbc3e9da9a6ff530c3faec19acc16c54c38b91fdca0ffc40e6352cd1","89877ec15ade7593d500b016b5594dee0a9b300a8e7741d6d0f2333649487d03","937d372a620486322eeecae8bda3923015f824d03ad7e6ef43c86400e6dd0f87","a32c15c98a85a0843fd29a445f4c6eb2ce94ad9c686204f410465a5680680b8a","c2717ed9b38abb9ac9ad1cfddeb59aeef203b336038bf3989543059fa57ba483","c5d3cc8746a5097f30e6d24e7906d60eb1c6a08e37734f1451f3255b8a89f8f6","c7d0b94c60efd79ae0af562aee796c4ce42a603d592296ba466895c3425c81b1","c8f0bcf6afe2f365e0b87637de1d9b345bbdfb85bbeb0c999dbc8d4b2c5a6be7","c9243bf0195a0eb689b29a207632c2ae331110c3411543db1fb179949729c587","d80ef26bb1d673c2063d6c3298e3b29a72f55bb60a2e1f16535792b1b2eecc8a","e622a9774a27aa249aa9853518bd26273462c460d0c25e66d794e0e980949c6f","e90eaf839e510b8f33ad1d8fbc005c185fd82768f7a6cd5780917cd61fd18f82"]
       },
       {
         "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
-        "sha256": "4cf09f7d6437e5e5b668692a459972f83af1a74f8093e690336e82af5bc869ae"
+        "sha256": "4cf09f7d6437e5e5b668692a459972f83af1a74f8093e690336e82af5bc869ae",
+        "witnesses": ["0d0abe54ff9b136529014447b5c81b1e819586fe770bf735a72317cf85f5b939","1a5998b3263bef4236772f759ff6641e40cc58cc4b66f3cc0b79f4fd89e1324f","28d761dca305cc4c534ae9bae8233676cae9a63e1971dba11b9c03f1d4c89144","2ee73c381182ec73faf00484b0a579820c27309442eac940b2114469b6d853e8","4201f01232682998446bf63394971a7fa8e1ce577ea66775f36b6ad69d8ae6fb","b28b01e0741d1c4157a935ce8e05b036e310e5b6049694ed9a2a50d010878312","b70910818144d7d81aac5502ba506f1a4b7a0b88ccd6856817a5c80f8d5665df","c31a09ec8f2514bc021487caa7c4ee9aeda13ebc35b9ea0338d9d80374cdfee3","ebdc6bcaef9dfc32b4183eb278031ad20db12f0d9f0479869c36ded4901de8e8"]
       },
       {
         "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
-        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968"
+        "sha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
+        "witnesses": ["f1f652b7b4544c475c49943f23cfdb41a3ea2ae8dde4588a3c3cc156b7730d9d"]
       },
       {
         "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
-        "sha256": "72d78805f3668e8cbcd404befdc8e6b58d4df8d600918c9d8b940d8f4c655b04"
+        "sha256": "72d78805f3668e8cbcd404befdc8e6b58d4df8d600918c9d8b940d8f4c655b04",
+        "witnesses": ["44166a342571ea46b5dfcf52fd35ccde2c02e7e809cf5d3ff0b10a4ca1bad4b0"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
-        "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b"
+        "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b",
+        "witnesses": ["0aaf655d64ac875cee07e2d0184512541f7df7955503d9c0c43c9fd91f25f703","11bce630dc00f7fd79f451c49e7f227424ff38bcdd7cdab6b9d0535ca47f8c35","125949a49f3fce880d79d810aafe524e060d09b51483371ec4469971680e5a85","1b3978888602d489e12b50b6ab2f0002f6bfb50d230c0218a635cc286e759d07","1df0b4d01711346f778b62a92683ce1f37cf4c1f756342f3e2859855dc0cbd33","314c5ba0fa54070055f2ddb6eeb74ddc9603460d793cd0af5d8614961e825520","3ab11ca029c3183f3488d610a02fa32deac38fd7e90957c3d6759e503376079d","3e80598ee38bd3c4d76622f68c3a0d5519107bcff164cf3d862b9cf3a3816721","4e48f1c5b401948f0055b5dd1c14814069528dba021c8d7a9b2114aa02d9a2b7","5a7ff89c992cfb92ace99ce7c5b3e1e3c86583e5a8b500f87cf492b8fa6dcd01","5c25d73649f77fe02fcd6d1228ee6286fa0790b5c7c4815e2d4f658ba9c601e0","754c1698a3fab75d68492e6bf9efe7cbc86f843c0264efbbac1f2fef0f9b96aa","a073891fa9760f03dc5df3e82e1d891d13f90960fda8fae7866ac703cbb75932","a3cddc373d6f04d7b222744f0b7b3b8ee5f8280fac655169e72e5a694dc2ea8b","d682bbaba1a45b07657e9bbef90392d30cb1a7b1071acb07cb3bcabcff1e7c5f","de3d25717e7b5623e05b03e33749f8669d48412794afd3f095ea47da218b11f3","e32082d807ccad7cdd1acb80b4eee93e9a8ae2b050a25d4a09a7e3764b409c08","e5c411ceebc9127cfa8782f7a4dae61a0fc1f2ed5b11f2fe6622af2846ac4976","e65693b91a9aab9724dc229419eb424fd44dcf4555f8091a47d52ccc8b100e83"]
       }
     ]
   ],
@@ -59,77 +68,93 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
-          "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"
+          "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552",
+          "witnesses": ["0dc7249502977cc648b0c1c82395884b1ed99b373b79ec5bcb27f13e712f4094","663fe727e88363cd913ac240125361cdbb6ac44522194d9bc947874666a277d6","95fa9d054822f1b1dec3c46eff57650fe22b5431f29508474868115e7b86bc04","a32af33a91bc62d476a86efa9b7b18e6d9f7fa555ba955ad5d7e109162ded5b5","b4bf05d231e71f9057ff4f95f66e5777e58b1db49ad50b1b0a7fce3b7009e0e9","bafc9cebd0fb1187bff15c73ae8ae5e94f79d75eaf1ad78cd1e1dd53dfe22b1d","bcdf7d7c6399120cfb1e3827aaa14162e663fa4aae1efd73528c4695dfdbd00c","d1806c1bda7213b47a882cd0be15cf31f6645a54740d805453b8dfe68ddab329","d9cbbc2e8f120cb666f83da0cc6273563c6baf2caf11dee86679ae71cf480a6d","dbafd53b7fdfdf96b428a306df41005056324c5acc568d547d15359e057ee442","e4fc03d770ddb9578f345ebd8b3ef4419689ed41e3ceb8f795134600c241daa6","e844e05b299f84999cd1cbffd858600dd4200a1dfd2dd2e833ddef0c73a294da","f499070901a9fc360455c83c3ddb029c6e53a52cf934829cad8d9e87658ab4bd","fb3bc1e258340106e7990cace66610645e5c9cd90359a80d6fac517fb5fad1d9"]
         },
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2",
+          "witnesses": ["01505dfd1ba1f75cc4de3ab5fd899bf09447d4a0f426e1dc25428bae370e9cd6","1b293f0e57507ef8746326fe99b2c4495d00c3347b0a5f69f00e87aa87e988cc","1dad938067924d5544102c4bebdac1a6d4a499447f09353c5eade65b1ac6820c","2813e6d386ffcd94d293fc927aaa220922c4ae22f06e3e4f0b19e66615b6ebd2","28e58d4f4e20c1cf2e7ab4600347ad0c88dc6975423bedb9d01c6cc4c5a207e6","2addfb537b729f8bf0751f426201ae9dc88f5c302fb1b03c81022a9bacf30632","2af643ec407a23d845e4dbb3caa74fa6e333c9c274b46cb8a693d3b53e2ffed5","5cec2aba1f0a53d624c1bde4d5425c2d524b2d82c14f023647336eb0378c2b45","606a239667e6ccd0e5f7327422d3cd01e2dfff0ae178e0f6cf2416cb79c2d40b","649242c87f171abe37be156494cd9b616a8c5267a93f33e962e875b0b95b6bf4","6864d9446be848d73e87fd5055ea21d959ad4ee357b0a2ebec037fe8d99eaa1d","69fc94a3f588df3d0309132eb95c17fe8b1130666280c318422924341e23fa51","85415319ecb8905008a6a69c97f3e5d93fe620203382fb18182491c01c0c87bb","8a34ad08461a223c3c8d548732912c0c75c7bb64840dce00169d364ebb48f334","8d19779b1998abc0a177c08ec1eee8d37011eb5cc12181fbec9daec1d2ebdf8f","8d9a2391e447a27401ae196e3ed2b99879118ad2350b25ac6eed1abf1c9269d8","b8cd34557c3071012510ac64db3af7944ff19ae07fe72c3ff30190be0445ec53","f704b97200bf38f7489a5c73bb6a09a8331af77511e3217fff0302b0440fc530"]
         },
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-components.test.tsx",
-          "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a"
+          "sha256": "de9f58146647129bae778935ecbabe1e5ff9959f99b17fed8465caf55ca7f81a",
+          "witnesses": ["1f8fa8f0ab92ee26096f4891cdd6aac11a9dcc311ef56e708777500c00a00e85","4def48afdea7577a938dc65c9780332ccb25a3495e5e81eba15b07f9aa56987f","4f87b4bdda8c4fcf4b2e328d45255ebb77ee67789545ed67a2171643ba60ade0","69b3e9f72ef76299e8d1004a257a41ab922ac10fe04ee959080d8e3e93d7cddb","8fbe25cac34b4568dcaa32e11d3784ccdb1a3ac9cea10664a377ef054bba13fe","9f1d21bca7acb1fbf489eb5f8eacc9db3bd97b67169a806ea296bb50f4231da8","cf6d2a2083b0b2fd93ba77dd2aba68d699f27d7b091753366221d8bec5f229f2","cf7f5e91e4cd5e226408f6563f067bb52dc2a6a8ae0a376786444b37ccd1152d","f1f662673467d7b1246fc06c39c25a25b2bf7008bfb7880aaf6b1327e75b1d09"]
         },
         {
           "file": "web/app/src/features/settings/api/ui-management.ts",
-          "sha256": "cfed2305e5dde301d1f0f03ea1196ab0d04b80470a29d9113e5ab67ca033a250"
+          "sha256": "cfed2305e5dde301d1f0f03ea1196ab0d04b80470a29d9113e5ab67ca033a250",
+          "witnesses": ["59b098020d68f5542610296cd233fcd8d4d76780ee5741eb0cc287b3486e7cd6","7b254f55f05ad9124bd6d8e58dc8e8322da3674d271b45582bccf07c742260c1","8a7685fa2ff7e242daa4623764de5f8f8709cb5e79fe0744b836678006c91589","bc14106759524830e3e8ffc1e23f49fc94d9f3365f3e95f251736d0188c3587b","cf138141fc90c7cd32435535207a47014de95d0f5077f21f31751e331b357455","f1567dbeec2115d6645328812923ba753af32ae7f9742cb535a678c96d7ad8be"]
         },
         {
           "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
-          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b",
+          "witnesses": ["2856af5b819264b618ed5f47a5bdacf0c64eeedeb9dc096a722e45ffbbff7097"]
         },
         {
           "file": "web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx",
-          "sha256": "f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352"
+          "sha256": "f7a170111f133eecd199dd9e7c58b0fdf4519571f12d8b27c9c138a79686f352",
+          "witnesses": ["dbecf9e507e603dac8ce75b4782fba9c390b03f8cf1ccd8880ff360d74001760"]
         },
         {
           "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
-          "sha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440"
+          "sha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440",
+          "witnesses": ["3deca1337206ccdda3eab08aafde8f8634506b37da3c350226ea692c2740b439","86b4e8f7577fe9cef89016715c5a26a1f9f4f373bfc8d560ab5a2491fa17a539"]
         },
         {
           "file": "web/app/src/features/settings/components/ui-management/UiManagementPanel.tsx",
-          "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466"
+          "sha256": "49ce0de45ab6004cec922e264a06d3f5eb160c0ad29ae61d56cf71207ef1c466",
+          "witnesses": ["4184937ba718f06b3c20a151a52cac740d82aef2b2f18a650a901d0fe1fcc26b"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
-          "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"
+          "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a",
+          "witnesses": ["2694f7138e8710353616b9884aff9a2aecf17b8a3d36412e11f156323bf9f8e8","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","77c3f3c7568f5c1555e286d25f02e91e0c10e484c5497b55d77f23b4ee68c9d8","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","a97d6d37afb89cf74b950e0883d63c9f3f1bbc55306fc88469746d2f3a0a35a9","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/data-table-state.ts",
-          "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"
+          "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33",
+          "witnesses": ["1482b21cb0907d89f3fcaa587ca7798c049d91d213e1a40ffea4cedeeddabb8a","5872f87dc1780a3d0a90c1e4e0b07b0f1163da95c4fb8d71fde28cac778eda15","8c46ab4fc810978983abb0fec6fc7e64452ee957bc399e0383a908de82e332f9","92a9e7f991d13b49ae23638cec95e5aa7d1b24939879394819ea71b2a0839f07","9c5dc7fa8776ccd302fbf45e8e80cfe9d4c44dc5bdf4c34ae04200d1ecbb4d8a","a9350423bc802199a5d7cb6d93e6e90e5b6ab4f775d138381167992826f80f33","c321b0e8c8e593a31f3dd135367cc3e6d9f8b900f2a222b28b29b07bde548048","d09c565fd96123d74dd233814fe11ed663839b3b4844bca013ac27e3b1e5f994","d505c320d308015549ce3578947d3123644eb1c0f00bb9baa763ae973fc61ba4","f1e1118c983b615fe0dd37c9dc53994a315772e75f99c5440343af97c5125de3","ff028aa0362ef5cc4cea4d20e6478c57fb7058095c773cec1822739b117dbb3a"]
         },
         {
           "file": "web/app/src/state/auth-store.ts",
-          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
         }
-      ]
+      ],
+      "targets": ["8700e329143221374ecf55aa417f29c83eafc9512333e9b2ffa5b68c42097374"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/js-flatmap-filter",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:77（react-doctor/js-flatmap-filter）：这里是单个输入的逗号列表/具名 import specifier 规范化：先做 string type guard（适用时）、trim，再去掉空字符串；并保留原有顺序/重复值合同。不是每次 JSX render 创建多重查询，也没有对整个文档重复扫描。各阶段有不同输入类型/语义，简单 flatMap 对非字符串输入调用 trim 会破坏该具体边界，不能机械替换。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["4452ac950041325d0bcd53987a24d8f40ecffbde1e91460b7b3feed41dd1babb"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:258（react-doctor/jsx-no-jsx-as-prop）：JSX 作为 antd/共享布局的 title/toolbar/emptyText/indicator slot 是该组件的公开 ReactNode 合同。节点被 React 正常按 type/key 对账，创建 element 不等于重挂载或完整子树重算；调用方本次状态改变本来也要更新 slot 内容，不能无依赖地 hoist 活数据。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["f20cc25a5be761b6ca7fe3360a572ad97e53352491274904a89d027c75fc429d"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:84（react-doctor/no-giant-component）：ComponentRecordsTab 的 record 查询、筛选和编辑 dialog 状态在该组件资产 owner 内，持久状态通过对应 API/query；9个 useState 是多个输入/可见性控制，React 事件批处理不产生9次独立 render。未找到应迁到共享/global owner 的逻辑。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["f20cc25a5be761b6ca7fe3360a572ad97e53352491274904a89d027c75fc429d"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "43d3db165cd8e7940d9c5dd84e06898f334e847bbd497a313dd684b439e33968",
       "reason": "web/app/src/features/settings/components/ui-management/ComponentRecordsTab.tsx:84（react-doctor/prefer-useReducer）：ComponentRecordsTab 的 record 查询、筛选和编辑 dialog 状态在该组件资产 owner 内，持久状态通过对应 API/query；9个 useState 是多个输入/可见性控制，React 事件批处理不产生9次独立 render。未找到应迁到共享/global owner 的逻辑。 P21b reassessed 2026-11-17: ComponentRecordsTab changes only icon leaf imports. Its ordered trim/filter normalization, named filter/empty slots and record editor states retain the same owner. UiCodeTemplateStudio now takes resourceKind for block/template permissions and document paths while retaining independent source/config/preview drafts and close/open snapshot reset. API and panel witnesses propagate this resource kind. CodeTemplatesTab keeps cached rows on background failure and presents first-load errors through its status ReactNode slot; route navigation still has extracted mutation/tree/editor owners. Mixed native-output/image reason stays held.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["f20cc25a5be761b6ca7fe3360a572ad97e53352491274904a89d027c75fc429d"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
@@ -139,9 +164,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482",
+          "witnesses": ["127442e1d1ae720f533fcae855963b186156c94bb939a8d31283709d2b39a89b","1a51caaf02cb46a88ac368048169008b9b78722bd93a36235c1ac2de74b96538","1e6228ebd008abc86bfc0e4fba9df895a596949108888441dcd7044693ea3ef5","202ecedab755dd53b58cc43aab516822e224c6ede3762b3105e6c5d6fc9f8313","273de56e66a63c3839a9ea29854086f1c157e73966e943a8032260c45cdf1cb9","558ffced76fef41f897e3b8c258f5f217a37dac59453aaa061f6023b6ebbaf7f","78b2b096bbc3e9da9a6ff530c3faec19acc16c54c38b91fdca0ffc40e6352cd1","89877ec15ade7593d500b016b5594dee0a9b300a8e7741d6d0f2333649487d03","937d372a620486322eeecae8bda3923015f824d03ad7e6ef43c86400e6dd0f87","a32c15c98a85a0843fd29a445f4c6eb2ce94ad9c686204f410465a5680680b8a","c2717ed9b38abb9ac9ad1cfddeb59aeef203b336038bf3989543059fa57ba483","c5d3cc8746a5097f30e6d24e7906d60eb1c6a08e37734f1451f3255b8a89f8f6","c7d0b94c60efd79ae0af562aee796c4ce42a603d592296ba466895c3425c81b1","c8f0bcf6afe2f365e0b87637de1d9b345bbdfb85bbeb0c999dbc8d4b2c5a6be7","c9243bf0195a0eb689b29a207632c2ae331110c3411543db1fb179949729c587","d80ef26bb1d673c2063d6c3298e3b29a72f55bb60a2e1f16535792b1b2eecc8a","e622a9774a27aa249aa9853518bd26273462c460d0c25e66d794e0e980949c6f","e90eaf839e510b8f33ad1d8fbc005c185fd82768f7a6cd5780917cd61fd18f82"]
         }
-      ]
+      ],
+      "targets": ["cb443c352638326ebf60c88b4751072a8a1f7e40760f657c3057aff4bd2684a9"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
@@ -151,9 +178,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482",
+          "witnesses": ["127442e1d1ae720f533fcae855963b186156c94bb939a8d31283709d2b39a89b","1a51caaf02cb46a88ac368048169008b9b78722bd93a36235c1ac2de74b96538","1e6228ebd008abc86bfc0e4fba9df895a596949108888441dcd7044693ea3ef5","202ecedab755dd53b58cc43aab516822e224c6ede3762b3105e6c5d6fc9f8313","273de56e66a63c3839a9ea29854086f1c157e73966e943a8032260c45cdf1cb9","558ffced76fef41f897e3b8c258f5f217a37dac59453aaa061f6023b6ebbaf7f","78b2b096bbc3e9da9a6ff530c3faec19acc16c54c38b91fdca0ffc40e6352cd1","89877ec15ade7593d500b016b5594dee0a9b300a8e7741d6d0f2333649487d03","937d372a620486322eeecae8bda3923015f824d03ad7e6ef43c86400e6dd0f87","a32c15c98a85a0843fd29a445f4c6eb2ce94ad9c686204f410465a5680680b8a","c2717ed9b38abb9ac9ad1cfddeb59aeef203b336038bf3989543059fa57ba483","c5d3cc8746a5097f30e6d24e7906d60eb1c6a08e37734f1451f3255b8a89f8f6","c7d0b94c60efd79ae0af562aee796c4ce42a603d592296ba466895c3425c81b1","c8f0bcf6afe2f365e0b87637de1d9b345bbdfb85bbeb0c999dbc8d4b2c5a6be7","c9243bf0195a0eb689b29a207632c2ae331110c3411543db1fb179949729c587","d80ef26bb1d673c2063d6c3298e3b29a72f55bb60a2e1f16535792b1b2eecc8a","e622a9774a27aa249aa9853518bd26273462c460d0c25e66d794e0e980949c6f","e90eaf839e510b8f33ad1d8fbc005c185fd82768f7a6cd5780917cd61fd18f82"]
         }
-      ]
+      ],
+      "targets": ["cb443c352638326ebf60c88b4751072a8a1f7e40760f657c3057aff4bd2684a9"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
@@ -163,44 +192,51 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482"
+          "sha256": "40030a483df8b4fc21fa907478f004ea2fb8bcfe91d3e6870c8d6310bab18482",
+          "witnesses": ["127442e1d1ae720f533fcae855963b186156c94bb939a8d31283709d2b39a89b","1a51caaf02cb46a88ac368048169008b9b78722bd93a36235c1ac2de74b96538","1e6228ebd008abc86bfc0e4fba9df895a596949108888441dcd7044693ea3ef5","202ecedab755dd53b58cc43aab516822e224c6ede3762b3105e6c5d6fc9f8313","273de56e66a63c3839a9ea29854086f1c157e73966e943a8032260c45cdf1cb9","558ffced76fef41f897e3b8c258f5f217a37dac59453aaa061f6023b6ebbaf7f","78b2b096bbc3e9da9a6ff530c3faec19acc16c54c38b91fdca0ffc40e6352cd1","89877ec15ade7593d500b016b5594dee0a9b300a8e7741d6d0f2333649487d03","937d372a620486322eeecae8bda3923015f824d03ad7e6ef43c86400e6dd0f87","a32c15c98a85a0843fd29a445f4c6eb2ce94ad9c686204f410465a5680680b8a","c2717ed9b38abb9ac9ad1cfddeb59aeef203b336038bf3989543059fa57ba483","c5d3cc8746a5097f30e6d24e7906d60eb1c6a08e37734f1451f3255b8a89f8f6","c7d0b94c60efd79ae0af562aee796c4ce42a603d592296ba466895c3425c81b1","c8f0bcf6afe2f365e0b87637de1d9b345bbdfb85bbeb0c999dbc8d4b2c5a6be7","c9243bf0195a0eb689b29a207632c2ae331110c3411543db1fb179949729c587","d80ef26bb1d673c2063d6c3298e3b29a72f55bb60a2e1f16535792b1b2eecc8a","e622a9774a27aa249aa9853518bd26273462c460d0c25e66d794e0e980949c6f","e90eaf839e510b8f33ad1d8fbc005c185fd82768f7a6cd5780917cd61fd18f82"]
         }
-      ]
+      ],
+      "targets": ["cb443c352638326ebf60c88b4751072a8a1f7e40760f657c3057aff4bd2684a9"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["d97540dbaa423a65578c9295c1bf7a32b9a95ceb6193f14699bb32a0127f32b0"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "RouteManagementContent owns one navigation-management screen. Query and mutation hooks own server state, NavigationMoveTree owns drag projection, and RouteNodeDrawer/MovePageModal own editors. moveError, editor, movingId, search and locatedId represent independently edited interaction axes; scope keys remount the screen across auth owners. Route tests retain failure/retry, readonly access, search, editing and pending-write behavior. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["d97540dbaa423a65578c9295c1bf7a32b9a95ceb6193f14699bb32a0127f32b0"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "Autocomplete filters existing path/slug records before mapping survivors to value/label options. The tree and authoritative node order are retained separately; search neither filters the navigation Tree nor mutates backend records. The search scenario asserts locating descendants without removing/reordering other nodes. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["d97540dbaa423a65578c9295c1bf7a32b9a95ceb6193f14699bb32a0127f32b0"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/no-noninteractive-tabindex",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "The readonly visibility icon is intentionally focusable so keyboard users can open its Tooltip and read the visibility explanation. It exposes role=img with an aria-label, has no click/mutation action and does not claim button semantics. The readonly scenario asserts an indicator without a mutation operation. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["d97540dbaa423a65578c9295c1bf7a32b9a95ceb6193f14699bb32a0127f32b0"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
       "reason": "role=status announces an ongoing save using translated text; role=img labels a composite Ant Design SVG visibility icon. The span wraps an aria-hidden child SVG and a Tooltip; it is not an external image resource that can be replaced with img src. No form calculation result is being rendered. The readonly route scenario protects its non-actionable status contract. Reassessed 2026-11-03: Page create/group-create/update/move/delete are independent operations; read-only navigation and visibility Tooltip remain available. NavigationMoveTree still owns drag projection and editor owns page/tab sessions.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["d97540dbaa423a65578c9295c1bf7a32b9a95ceb6193f14699bb32a0127f32b0"]
     },
     {
       "file": "web/app/src/features/settings/components/ui-management/CodeTemplatesTab.tsx",
@@ -210,13 +246,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
-          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+          "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b",
+          "witnesses": ["2856af5b819264b618ed5f47a5bdacf0c64eeedeb9dc096a722e45ffbbff7097"]
         },
         {
           "file": "web/app/src/features/settings/_tests/ui-management/ui-management-code-templates.test.tsx",
-          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2"
+          "sha256": "2e0084008004a9cd36b6878a7e4131e7ade15fc104e10fc2ef7144063f3992f2",
+          "witnesses": ["01505dfd1ba1f75cc4de3ab5fd899bf09447d4a0f426e1dc25428bae370e9cd6","1b293f0e57507ef8746326fe99b2c4495d00c3347b0a5f69f00e87aa87e988cc","1dad938067924d5544102c4bebdac1a6d4a499447f09353c5eade65b1ac6820c","2813e6d386ffcd94d293fc927aaa220922c4ae22f06e3e4f0b19e66615b6ebd2","28e58d4f4e20c1cf2e7ab4600347ad0c88dc6975423bedb9d01c6cc4c5a207e6","2addfb537b729f8bf0751f426201ae9dc88f5c302fb1b03c81022a9bacf30632","2af643ec407a23d845e4dbb3caa74fa6e333c9c274b46cb8a693d3b53e2ffed5","5cec2aba1f0a53d624c1bde4d5425c2d524b2d82c14f023647336eb0378c2b45","606a239667e6ccd0e5f7327422d3cd01e2dfff0ae178e0f6cf2416cb79c2d40b","649242c87f171abe37be156494cd9b616a8c5267a93f33e962e875b0b95b6bf4","6864d9446be848d73e87fd5055ea21d959ad4ee357b0a2ebec037fe8d99eaa1d","69fc94a3f588df3d0309132eb95c17fe8b1130666280c318422924341e23fa51","85415319ecb8905008a6a69c97f3e5d93fe620203382fb18182491c01c0c87bb","8a34ad08461a223c3c8d548732912c0c75c7bb64840dce00169d364ebb48f334","8d19779b1998abc0a177c08ec1eee8d37011eb5cc12181fbec9daec1d2ebdf8f","8d9a2391e447a27401ae196e3ed2b99879118ad2350b25ac6eed1abf1c9269d8","b8cd34557c3071012510ac64db3af7944ff19ae07fe72c3ff30190be0445ec53","f704b97200bf38f7489a5c73bb6a09a8331af77511e3217fff0302b0440fc530"]
         }
-      ]
+      ],
+      "targets": ["8700e329143221374ecf55aa417f29c83eafc9512333e9b2ffa5b68c42097374"]
     }
   ]
 }

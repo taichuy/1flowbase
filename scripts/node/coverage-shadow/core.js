@@ -4,6 +4,7 @@ const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { backendThresholds } = require('../testing/coverage-thresholds.js');
 
+const { STORAGE, HOST, storageSelection, validateStorageInventory } = require('./storage.js');
 const API_SERVER_PACKAGE = 'api-server';
 const { API_SOURCE_OWNERS, apiSourceOwners, apiPackageArgs } = require('../testing/contracts/api-source-owners.js');
 const API_SOURCE_MARKERS = API_SOURCE_OWNERS.map((owner) => owner.sourcePathMarker);
@@ -12,6 +13,15 @@ const API_SERVER_LINE_THRESHOLD = backendThresholds.find(
 )?.line;
 const ANSI_CONTROL_SEQUENCE_PATTERN = /\u001b(?:\[[0-?]*[ -/]*[@-~]|\][^\u0007]*(?:\u0007|\u001b\\)|[@-Z\\-_])/gu;
 
+function shadowSpec(repoRoot, key) {
+  if (key === 'storage-postgres') return { packages: [STORAGE, HOST], reportArgs: ['--package', STORAGE],
+    markers: ['/api/crates/storage/durable/postgres/'], threshold: backendThresholds.find((e) => e.key === key).line };
+  if (key !== API_SERVER_PACKAGE) throw Error(`unsupported coverage package: ${key}`);
+  const owners = apiSourceOwners(repoRoot);
+  return { packages: owners.map((owner) => owner.packageName), reportArgs: apiPackageArgs(repoRoot),
+    markers: owners.map((owner) => owner.sourcePathMarker), threshold: API_SERVER_LINE_THRESHOLD };
+}
+
 function assertShard(shardIndex, shardCount) {
   if (!Number.isInteger(shardIndex) || !Number.isInteger(shardCount)
     || shardCount < 2 || shardIndex < 1 || shardIndex > shardCount) {
@@ -19,9 +29,9 @@ function assertShard(shardIndex, shardCount) {
   }
 }
 
-function buildApiServerShardCommands({ repoRoot, shardIndex, shardCount, cargoTestThreads }) {
+function buildApiServerShardCommands({ repoRoot, shardIndex, shardCount, cargoTestThreads, key = API_SERVER_PACKAGE }) {
   assertShard(shardIndex, shardCount);
-  const shardDir = path.join(repoRoot, 'tmp', 'test-governance', 'coverage-shadow', 'api-server', `shard-${shardIndex}`);
+  const shardDir = path.join(repoRoot, 'tmp', 'test-governance', 'coverage-shadow', key, `shard-${shardIndex}`);
   const partition = `hash:${shardIndex}/${shardCount}`;
   const common = [...apiPackageArgs(repoRoot), '--partition', partition];
 
@@ -123,11 +133,11 @@ function shardProfiles(directory, shardIndex) {
   return profiles;
 }
 
-function validateShardMetadata({ metadata, inventory, shardIndex, shardCount, expectedSha, directory, expectedPackages = [API_SERVER_PACKAGE] }) {
+function validateShardMetadata({ metadata, inventory, shardIndex, shardCount, expectedSha, directory, key = API_SERVER_PACKAGE, expectedPackages = [API_SERVER_PACKAGE] }) {
   if (!expectedSha || metadata?.sha !== expectedSha) {
     throw new Error('coverage shards do not belong to the same frozen SHA');
   }
-  if (metadata.package !== API_SERVER_PACKAGE
+  if (metadata.package !== key
     || JSON.stringify(metadata.packages) !== JSON.stringify(expectedPackages)
     || metadata.partition !== `hash:${shardIndex}/${shardCount}`) {
     throw new Error(`coverage shard ${shardIndex} metadata package or partition mismatch`);
@@ -156,7 +166,7 @@ function canonicalCoverageSummary(summary) {
   };
 }
 
-function validateCoverageSummary(summary, sourceMarkers = API_SOURCE_MARKERS) {
+function validateCoverageSummary(summary, sourceMarkers = API_SOURCE_MARKERS, threshold = API_SERVER_LINE_THRESHOLD, useReportTotals = false) {
   const coverage = canonicalCoverageSummary(summary);
   const structuralMetrics = Object.keys(coverage.totals).sort();
   const ownedLines = coverage.files
@@ -174,25 +184,26 @@ function validateCoverageSummary(summary, sourceMarkers = API_SOURCE_MARKERS) {
     covered: total.covered + (current?.covered ?? 0),
   }), { count: 0, covered: 0 });
   if (lines.count === 0) throw new Error('merged API coverage contains no API-owned executable lines');
-  const lineCoveragePercent = (lines.covered / lines.count) * 100;
-  if (!Number.isFinite(API_SERVER_LINE_THRESHOLD)
-    || lineCoveragePercent < API_SERVER_LINE_THRESHOLD) {
+  const lineCoveragePercent = useReportTotals ? coverage.totals.lines?.percent : (lines.covered / lines.count) * 100;
+  if (!Number.isFinite(lineCoveragePercent) || lineCoveragePercent < 0 || lineCoveragePercent > 100) throw Error('invalid coverage percentage');
+  if (!Number.isFinite(threshold)
+    || lineCoveragePercent < threshold) {
     throw new Error(
-      `merged API coverage lines ${lineCoveragePercent.toFixed(2)}% is below ${Number(API_SERVER_LINE_THRESHOLD).toFixed(2)}%`
+      `merged API coverage lines ${lineCoveragePercent.toFixed(2)}% is below ${Number(threshold).toFixed(2)}%`
     );
   }
   return {
     fileCount: coverage.files.length,
     structuralMetrics,
     lineCoveragePercent,
-    minimumLineCoveragePercent: API_SERVER_LINE_THRESHOLD,
+    minimumLineCoveragePercent: threshold,
   };
 }
 
-function compareCoverageSummaries(monolithic, merged) {
+function compareCoverageSummaries(monolithic, merged, ...validationArgs) {
   const expected = canonicalCoverageSummary(monolithic);
   const actual = canonicalCoverageSummary(merged);
-  const validation = validateCoverageSummary(merged);
+  const validation = validateCoverageSummary(merged, ...validationArgs);
   const { structuralMetrics } = validation;
   for (const metric of structuralMetrics) {
     if (expected.totals[metric]?.count !== actual.totals[metric]?.count) {
@@ -276,7 +287,7 @@ function run(command, {
   return logPrefix ? `${stdout}\n${stderr}` : stdout;
 }
 
-const ARCHIVE_NAME = 'api-server-nextest.tar.zst';
+const archiveName = (key) => `${key}-nextest.tar.zst`;
 const FROZEN_SHA = /^(?!0+$)[0-9a-f]{40}$/u;
 
 function sha256File(file) {
@@ -306,10 +317,10 @@ function archiveNextestArgs(archivePath, apiCwd) {
   return ['--archive-file', archivePath, '--workspace-remap', apiCwd];
 }
 
-function buildApiServerCoverageArchive({ repoRoot, archiveDir, env = process.env, spawnSyncImpl }) {
+function buildCoverageArchive({ repoRoot, archiveDir, key = API_SERVER_PACKAGE, env = process.env, spawnSyncImpl }) {
   const sha = verifyFrozenCheckout({ repoRoot, env, spawnSyncImpl });
   const cwd = path.join(repoRoot, 'api');
-  const archivePath = path.join(archiveDir, ARCHIVE_NAME);
+  const archivePath = path.join(archiveDir, archiveName(key));
   const inventoryPath = path.join(archiveDir, 'full-inventory.json');
   const metadataPath = path.join(archiveDir, 'archive.json');
   fs.mkdirSync(archiveDir, { recursive: true });
@@ -318,43 +329,54 @@ function buildApiServerCoverageArchive({ repoRoot, archiveDir, env = process.env
     env, spawnSyncImpl, capture: true,
   }));
   const instrumentedEnv = { ...env, ...llvmEnv, CARGO_PROFILE_TEST_DEBUG: '0' };
-  run({ command: 'cargo', args: ['clean', ...apiPackageArgs(repoRoot)], cwd }, { env: instrumentedEnv, spawnSyncImpl });
-  run({ command: 'cargo', args: ['nextest', 'archive', '--locked', ...apiPackageArgs(repoRoot), '--archive-file', archivePath], cwd }, {
+  const spec = shadowSpec(repoRoot, key);
+  const packageArgs = spec.packages.flatMap((name) => ['--package', name]);
+  const selection = key === 'storage-postgres' ? storageSelection(JSON.parse(run({command: 'cargo',
+    args: ['metadata', '--locked', '--no-deps', '--format-version', '1'], cwd}, {env, spawnSyncImpl, capture:true}))) : null;
+  if (key === API_SERVER_PACKAGE) {
+    run({ command: 'cargo', args: ['clean', ...packageArgs], cwd }, { env: instrumentedEnv, spawnSyncImpl });
+  }
+  // Storage consumers report from the extracted archive, never the producer target tree.
+  // Unselected/stale executables in its build cache cannot affect the denominator.
+  run({ command: 'cargo', args: ['nextest', 'archive', '--locked', ...packageArgs, ...(selection?.args || []), '--archive-file', archivePath], cwd }, {
     env: instrumentedEnv, spawnSyncImpl,
   });
   // List the archived binaries, never a new build, so the full inventory is bound to the executable set.
   const inventory = JSON.parse(run({ command: 'cargo', args: ['nextest', 'list',
     ...archiveNextestArgs(archivePath, cwd), '--message-format', 'json'], cwd }, { env, spawnSyncImpl, capture: true }));
   if (!collectNextestTestIds(inventory).length) throw new Error('coverage archive has no runnable tests');
+  if (selection) validateStorageInventory(inventory, selection.suites);
   fs.writeFileSync(inventoryPath, `${JSON.stringify(inventory)}\n`);
   fs.writeFileSync(metadataPath, `${JSON.stringify({
-    sha, packages: apiSourceOwners(repoRoot).map((owner) => owner.packageName),
+    sha, packages: spec.packages,
     archiveSha256: sha256File(archivePath), inventorySha256: sha256File(inventoryPath),
   }, null, 2)}\n`);
 }
 
-function readVerifiedArchive({ repoRoot, archiveDir, env, spawnSyncImpl }) {
+function readVerifiedArchive({ repoRoot, archiveDir, key, env, spawnSyncImpl }) {
   const sha = verifyFrozenCheckout({ repoRoot, env, spawnSyncImpl });
   const metadata = readJson(path.join(archiveDir, 'archive.json'));
-  const archivePath = path.join(archiveDir, ARCHIVE_NAME);
+  const archivePath = path.join(archiveDir, archiveName(key));
   const inventoryPath = path.join(archiveDir, 'full-inventory.json');
   if (metadata.sha !== sha) throw new Error('coverage archive does not belong to the same frozen SHA');
-  if (JSON.stringify(metadata.packages) !== JSON.stringify(apiSourceOwners(repoRoot).map((owner) => owner.packageName))
+  if (JSON.stringify(metadata.packages) !== JSON.stringify(shadowSpec(repoRoot, key).packages)
     || metadata.archiveSha256 !== sha256File(archivePath) || metadata.inventorySha256 !== sha256File(inventoryPath)) {
     throw new Error('coverage archive package or artifact integrity mismatch');
   }
   return { archivePath, archiveSha256: metadata.archiveSha256, fullInventory: readJson(inventoryPath) };
 }
 
-function runApiServerShard({
+function runCoverageShard({
+  key = API_SERVER_PACKAGE,
   repoRoot, shardIndex, shardCount, cargoTestThreads, archiveDir, env = process.env, spawnSyncImpl, writeStdout, writeStderr,
 }) {
-  let [showEnv, cleanObjects, listTests, runTests] = buildApiServerShardCommands({ repoRoot, shardIndex, shardCount, cargoTestThreads });
+  if (key !== API_SERVER_PACKAGE && !archiveDir) throw Error('storage shards require an archive');
+  let [showEnv, cleanObjects, listTests, runTests] = buildApiServerShardCommands({ repoRoot, shardIndex, shardCount, cargoTestThreads, key });
   const shardDir = path.dirname(runTests.profilePattern);
   fs.rmSync(shardDir, { recursive: true, force: true });
   fs.mkdirSync(shardDir, { recursive: true });
   if (!env.QUALITY_GATE_TARGET_SHA?.trim()) throw new Error('coverage shard requires a frozen SHA');
-  const archive = archiveDir ? readVerifiedArchive({ repoRoot, archiveDir, env, spawnSyncImpl }) : null;
+  const archive = archiveDir ? readVerifiedArchive({ repoRoot, archiveDir, key, env, spawnSyncImpl }) : null;
   const llvmEnv = archive ? {} : parseLlvmCovEnvironment(run(showEnv, {
     env, spawnSyncImpl, capture: true, writeStdout, writeStderr,
   }));
@@ -387,8 +409,8 @@ function runApiServerShard({
   if (execution.testCount !== testCount) throw new Error('coverage shard executed count does not match its inventory');
   const profiles = shardProfiles(shardDir, shardIndex);
   fs.writeFileSync(path.join(shardDir, `metadata-${shardIndex}.json`), `${JSON.stringify({
-    package: API_SERVER_PACKAGE,
-    packages: apiSourceOwners(repoRoot).map((owner) => owner.packageName),
+    package: key,
+    packages: shadowSpec(repoRoot, key).packages,
     partition: `hash:${shardIndex}/${shardCount}`,
     sha: env.QUALITY_GATE_TARGET_SHA || '',
     testCount,
@@ -405,7 +427,8 @@ function readJson(filePath) {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
 }
 
-function mergeApiServerShadow({
+function mergeCoverageShadow({
+  key = API_SERVER_PACKAGE,
   repoRoot,
   shardCount,
   monolithicPath,
@@ -415,11 +438,13 @@ function mergeApiServerShadow({
   spawnSyncImpl,
 }) {
   assertShard(1, shardCount);
-  const root = path.join(repoRoot, 'tmp', 'test-governance', 'coverage-shadow', 'api-server');
+  if (key !== API_SERVER_PACKAGE && !archiveDir) throw Error('storage merge requires an archive');
+  const spec = shadowSpec(repoRoot, key);
+  const root = path.join(repoRoot, 'tmp', 'test-governance', 'coverage-shadow', key);
   const shardRoot = path.join(root, 'downloaded');
-  const mergedPath = path.join(root, 'api-server-merged.json');
+  const mergedPath = path.join(root, `${key}-merged.json`);
   const evidencePath = path.join(root, 'equivalence.json');
-  const coveragePath = path.join(repoRoot, 'tmp', 'test-governance', 'coverage', 'backend', 'api-server.json');
+  const coveragePath = path.join(repoRoot, 'tmp', 'test-governance', 'coverage', 'backend', `${key}.json`);
   for (const outputPath of [mergedPath, evidencePath, coveragePath]) fs.rmSync(outputPath, { force: true });
   const inventories = [];
   const metadata = [];
@@ -438,14 +463,14 @@ function mergeApiServerShadow({
   const profiles = metadata.flatMap((item, offset) => validateShardMetadata({
     metadata: item, inventory: inventories[offset], shardIndex: offset + 1,
     shardCount, expectedSha, directory: shardRoot,
-    expectedPackages: apiSourceOwners(repoRoot).map((owner) => owner.packageName),
+    key, expectedPackages: spec.packages,
   }));
   if (fs.readdirSync(shardRoot).filter((name) => name.endsWith('.profraw')).length !== profiles.length) {
     throw new Error('coverage shadow contains unexpected shard profiles');
   }
 
   const apiCwd = path.join(repoRoot, 'api');
-  const archive = archiveDir ? readVerifiedArchive({ repoRoot, archiveDir, env, spawnSyncImpl }) : null;
+  const archive = archiveDir ? readVerifiedArchive({ repoRoot, archiveDir, key, env, spawnSyncImpl }) : null;
   let targetDir;
   let instrumentedEnv;
   let fullInventory;
@@ -486,12 +511,13 @@ function mergeApiServerShadow({
   }
   run({
     command: 'cargo',
-    args: ['llvm-cov', 'report', ...apiPackageArgs(repoRoot), '--json', '--summary-only', '--verbose', '--output-path', mergedPath],
+    args: ['llvm-cov', 'report', ...spec.reportArgs, '--json', '--summary-only', '--verbose', '--output-path', mergedPath],
     cwd: apiCwd,
   }, { env: instrumentedEnv, spawnSyncImpl });
   const mergedSummary = readJson(mergedPath);
-  const sourceMarkers = apiSourceOwners(repoRoot).map((owner) => owner.sourcePathMarker);
-  const coverage = validateCoverageSummary(mergedSummary, sourceMarkers);
+  const sourceMarkers = spec.markers;
+  const validationArgs = [sourceMarkers, spec.threshold, key === 'storage-postgres'];
+  const coverage = validateCoverageSummary(mergedSummary, ...validationArgs);
   const staleSources = mergedSummary.data[0].files
     .map((file) => file.filename.replaceAll('\\', '/'))
     .filter((filename) => sourceMarkers.some((marker) => filename.includes(marker)))
@@ -508,7 +534,7 @@ function mergeApiServerShadow({
     coverage,
   };
   if (monolithicPath) {
-    evidence.comparison = compareCoverageSummaries(readJson(monolithicPath), mergedSummary);
+    evidence.comparison = compareCoverageSummaries(readJson(monolithicPath), mergedSummary, ...validationArgs);
   }
   fs.writeFileSync(evidencePath, `${JSON.stringify(evidence, null, 2)}\n`, 'utf8');
   fs.mkdirSync(path.dirname(coveragePath), { recursive: true });
@@ -516,14 +542,14 @@ function mergeApiServerShadow({
 }
 
 module.exports = {
-  buildApiServerCoverageArchive,
+  buildCoverageArchive, buildApiServerCoverageArchive: buildCoverageArchive,
   buildApiServerShardCommands,
   collectNextestTestIds,
   compareCoverageSummaries,
-  mergeApiServerShadow,
+  mergeCoverageShadow, mergeApiServerShadow: mergeCoverageShadow,
   parseLlvmCovEnvironment,
   parseNextestSummary,
-  runApiServerShard,
+  runCoverageShard, runApiServerShard: runCoverageShard,
   validateCoverageSummary,
   validateShardInventories,
   validateShardMetadata,

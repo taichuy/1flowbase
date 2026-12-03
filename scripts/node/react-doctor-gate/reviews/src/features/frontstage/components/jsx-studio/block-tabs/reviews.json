@@ -9,9 +9,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/_tests/use-frontstage-block-tabs.test.tsx",
-          "sha256": "4e6756316b979bd3cea39586b72889691156d1efe718b78ac3b3066a411fc3a0"
+          "sha256": "4e6756316b979bd3cea39586b72889691156d1efe718b78ac3b3066a411fc3a0",
+          "witnesses": ["00ace1dc59cf5a44f2aff9203a354303b824d169c2d416f775852962b69ecb0d","54efa357af9061f0c1f5b0783d243fe31dccdb0fb294705f5d00d6dc6b02c12f","6f396e31879bc1e34f8d287c78558f75e6ac103db112bb72c39d65954499900b","742c727258b2d12e0f8f175531abaeaf83bba1ebd3c5a8bfeb01a94956d7ce53","8533990b0189b1e9a39fd60f50cfbad1bac4cd1aebd8ed492fba5a70a135bd9e","94aa121ac8d63c80d0ff04c53d4617048f10894441f8a937abea3c47f9a863f4","aa93ec94d2f3bac19c6faea35bffd69b5fa8a42c6c42ee53de5fc740faf0bdc1","b2c815f5587d97d6fd511261627f4cd0667c04a1849f634edcc35b29a9f21f5c","e0133b6463c65598caaab745d0985bc4ac37358156303694029b6473848ffe6d"]
         }
-      ]
+      ],
+      "targets": ["34737a8ca62c3e70090ca5339e95c6fa6f425f0ba8cfd5e3985befa2b681fdf5"]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/use-frontstage-block-tabs.ts",
@@ -21,9 +23,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/_tests/use-frontstage-block-tabs.test.tsx",
-          "sha256": "4e6756316b979bd3cea39586b72889691156d1efe718b78ac3b3066a411fc3a0"
+          "sha256": "4e6756316b979bd3cea39586b72889691156d1efe718b78ac3b3066a411fc3a0",
+          "witnesses": ["00ace1dc59cf5a44f2aff9203a354303b824d169c2d416f775852962b69ecb0d","54efa357af9061f0c1f5b0783d243fe31dccdb0fb294705f5d00d6dc6b02c12f","6f396e31879bc1e34f8d287c78558f75e6ac103db112bb72c39d65954499900b","742c727258b2d12e0f8f175531abaeaf83bba1ebd3c5a8bfeb01a94956d7ce53","8533990b0189b1e9a39fd60f50cfbad1bac4cd1aebd8ed492fba5a70a135bd9e","94aa121ac8d63c80d0ff04c53d4617048f10894441f8a937abea3c47f9a863f4","aa93ec94d2f3bac19c6faea35bffd69b5fa8a42c6c42ee53de5fc740faf0bdc1","b2c815f5587d97d6fd511261627f4cd0667c04a1849f634edcc35b29a9f21f5c","e0133b6463c65598caaab745d0985bc4ac37358156303694029b6473848ffe6d"]
         }
-      ]
+      ],
+      "targets": ["34737a8ca62c3e70090ca5339e95c6fa6f425f0ba8cfd5e3985befa2b681fdf5"]
     }
   ]
 }

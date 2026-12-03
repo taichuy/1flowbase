@@ -4,75 +4,90 @@
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-input-mapping-model.test.ts",
-        "sha256": "cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56"
+        "sha256": "cef34b22ad3270e8a56694a9e9e49f60801a3d66d3cf3db5103e443d87fbce56",
+        "witnesses": ["00155eb86591355e96ead8d8d95a102bd5a196e3af97073a0cf8028fdb312f9d","215b978c72340891a65b23c4c0e1a88a7bd51337b3ab966c62e06c4259ff62f4","4c77636c52cd847587000dba0e8d085aa8d6062f52706abf5a506183500283bf","af38ac8ee453f2106423fb739485dbe11bbb1520ad146c008b5ad14d61c59683"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
-        "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
+        "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3",
+        "witnesses": ["0379c8650cbff2a89e39a408cd1973fe6ddf69857d810e47087b9a72d1fafde7","2c8e182d6d3c220a1c29147c37e06039a6b356fcd71a36c69cd123d79760ad20","3496e9dc47f791e087ba4ec56d46c800c52e4838a137c936a0d4e24189eee9b4","57ccf92fa956bf1576c68c1e7631cff115647eb5b8455c439dc7aa8eb8209e8d","b6312aa8d0ade783f03e26f20328aca2391197a95a906fed98e32ebe9643b68c"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-        "sha256": "c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c"
+        "sha256": "c17d5099f37a2a6c9ccbe58ff1122731be360e6753f08e4cc35329422c7b7d2c",
+        "witnesses": ["02fa51baaf5cfefd840d7e063f353de288a3b044fefe96c58382d70e22fa643a","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244","5fb6b5b0f85eca83307cd44a0d664a62caa6eb9a2de67d271b92b5a750ecb080","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","9ebe593d768a00977f5463c2514373b9faa1e4271578660fb6d22b4c1bcba3da","9f24a1e816f2caf99b0b1d192ed4dac3c3de23ef71f4e1d10e534eb61f5df18c","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","ce5b2c44b6b05bac600d6c3937426bc42ccea3b4251753df8e3e47deaf9ff05c","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts",
-        "sha256": "2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb"
+        "sha256": "2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb",
+        "witnesses": ["67d6565f76dce900984cc31a9d1f94a26c9483b59e8172bf39ef83280db6a9c2"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts",
-        "sha256": "f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef"
+        "sha256": "f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef",
+        "witnesses": ["7d9e78db7da141daf533c82abb07e97579c52e484afaa0d1f1a24976e5e7ad76"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
-        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+        "witnesses": ["1681cae563b73538526b4c3dd862aa564a1e8b50b3801d9aa70b6987d386cecf","253bbdb3e655d2514d7e42a4381c6a14b43bf5449a96085550aa78e4db599b67","29bc8e94d33ec93a00e90c0e83162d88e60bb4b4235e3d9a3a0bdacbf470cea0","2d71240357b1d899c4201113209cc2c35cdef4012ab08361c01e7e41484dc36b","35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260","47656af167381e91570f9af41a7ada5adbb516f1f788408bffe30e668bdb7b9d","880b35f10e11486fe623deb808977ff3228e86c0076b91bcb89d83fe909abf7e","c06610a298eeb2626bdbbf84a44b60656cd1a642c5c0e6514b994deaa72821b9","e6e2850e311bf6c315d3cba02a3ff4b18aa1ee058eeaa4798af6941e39a569eb"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
-        "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f"
+        "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f",
+        "witnesses": ["16f653e43e245f0cfd6943db73ac39fbb4ec1283c5694350ed31d8bcd4599bbc","22e963a8539b77ffc193b8cdab5e86a63b117b891be3c2a797f4cffb2ff286e9","24b3a3d37e009a4828ea790e83caea18eca4d4d6ba2dae6a657ddd7190d197a1","6aa117d39bcfd86b4e0d3cf90d2daea3a30ae5ff90f5091a5332c734105416df","c4c8ff5599855650e38ef9ca248911d2bde500545fc09d2d851ec79df249ca79","eff19263dd9fd4ec14f965ada11ac39fb96b367741d451b78c6bc9e065b888be"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts",
-        "sha256": "72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370"
+        "sha256": "72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370",
+        "witnesses": ["7482e11112bc07cb7c5b791ff4712b0a2d5117642010ef6ae9921b9dba8ff499"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts",
-        "sha256": "78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93"
+        "sha256": "78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93",
+        "witnesses": ["477c9f21cc4e6d4bf9eaf7d65402f03001d2602a9d9e7bb7702be76642f44220"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx",
-        "sha256": "5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"
+        "sha256": "5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe",
+        "witnesses": ["524e026fe231a091670d1e74e05862f80ff26bd74082c266a9ab07bc04d02944","b2e7cf8b10faf3a34c5c0cebf210b80158dfbe46a57c5542c4926018274a021d"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-        "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"
+        "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511",
+        "witnesses": ["02fa51baaf5cfefd840d7e063f353de288a3b044fefe96c58382d70e22fa643a","1c73babe988dd1d2d99b810f9f1a71ba8cc90c6e9171d09af82cd35663cfbd08","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244","5fb6b5b0f85eca83307cd44a0d664a62caa6eb9a2de67d271b92b5a750ecb080","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","9ebe593d768a00977f5463c2514373b9faa1e4271578660fb6d22b4c1bcba3da","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","e209add0365cae712c58715d1e26d376ea8e97eb787faed72e6b07d3826c4d9a","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-input-defaults.test.tsx",
-        "sha256": "4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943"
+        "sha256": "4973e23f6420f2a337f908fdfbd5444524993a00bf6e93457a19a834cc9b2943",
+        "witnesses": ["133e2466c8ef9d7b40bf744c18219d48e0bc63dac3dc41eed4d5f684503084f7","6881fed374c8a1d7f6a9970daaa91325671c644f2261c87654e19e101335fad2"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
-        "sha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91"
+        "sha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91",
+        "witnesses": ["89aa44544a52d0aca9ca64e099a3ce75f8499c102e0c990c96f41bc9d41d9bd4"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
-        "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8"
+        "sha256": "152af46b46205090b2c824e4fbbdb8b8c9242f4dd794a5fc8579ccdf4f6475d8",
+        "witnesses": ["d25e02583b5194b3358288fb201dedc07e19a7509331fa764bce9bf9dcb6919f"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
-        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"
+        "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+        "witnesses": ["1681cae563b73538526b4c3dd862aa564a1e8b50b3801d9aa70b6987d386cecf","253bbdb3e655d2514d7e42a4381c6a14b43bf5449a96085550aa78e4db599b67","29bc8e94d33ec93a00e90c0e83162d88e60bb4b4235e3d9a3a0bdacbf470cea0","2d71240357b1d899c4201113209cc2c35cdef4012ab08361c01e7e41484dc36b","35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260","47656af167381e91570f9af41a7ada5adbb516f1f788408bffe30e668bdb7b9d","880b35f10e11486fe623deb808977ff3228e86c0076b91bcb89d83fe909abf7e","c06610a298eeb2626bdbbf84a44b60656cd1a642c5c0e6514b994deaa72821b9","e6e2850e311bf6c315d3cba02a3ff4b18aa1ee058eeaa4798af6941e39a569eb"]
       }
     ]
   ],
@@ -82,28 +97,32 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
       "reason": "Closing clears the local credential, saved flag and client tab. Opening an instance observes an instance-keyed async credential; receiving a saved key initializes an editable input. The tests restore, clear and save a key; they do not measure transient paints.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["93d9cab1333f166cb33f0fb61b9a0065af8727b3d1e61226c5ddc184c12ab330"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
       "reason": "Closing resets three independent state values, whereas a saved credential response sets the key and saved flag. These setters do not retrigger the effect. Client tab and restore/clear tests exercise both states; setter count is not a render-count measurement.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["93d9cab1333f166cb33f0fb61b9a0065af8727b3d1e61226c5ddc184c12ab330"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
       "reason": "apiKey must accept unsubmitted input independently of credentialQuery.data. Save sends the edited value and clear deletes the saved credential. The client tests exercise restore, clear, edit and explicit save.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["93d9cab1333f166cb33f0fb61b9a0065af8727b3d1e61226c5ddc184c12ab330"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpClientConfigurationModal.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "511e53c4125e90eca9ec0bea11044ced8c6d1137663a8d49fcd97af546b66dc9",
       "reason": "The instance credential query is enabled by external modal selection and keyed by instance id; the effect consumes its eventual saved value or handles modal closure. A local click handler cannot know the eventual query result. Client configuration tests exercise both hydration and explicit actions.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["93d9cab1333f166cb33f0fb61b9a0065af8727b3d1e61226c5ddc184c12ab330"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpCommandMarkdownPreview.tsx",
@@ -117,7 +136,8 @@
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
-          "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3"
+          "sha256": "192c2cbfeb276388d29595fae12cdcc6c42f387c181501f3c7950b3b5f03f1e3",
+          "witnesses": ["0379c8650cbff2a89e39a408cd1973fe6ddf69857d810e47087b9a72d1fafde7","2c8e182d6d3c220a1c29147c37e06039a6b356fcd71a36c69cd123d79760ad20","3496e9dc47f791e087ba4ec56d46c800c52e4838a137c936a0d4e24189eee9b4","57ccf92fa956bf1576c68c1e7631cff115647eb5b8455c439dc7aa8eb8209e8d","b6312aa8d0ade783f03e26f20328aca2391197a95a906fed98e32ebe9643b68c"]
         }
       ]
     },
@@ -126,42 +146,48 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "0775b1fd8eadb0cb662c49a742b7da21a870d6bbaf19a58ba6feb425935887d4",
       "reason": "The concrete transformation stages retain meaningful original identity/measurement/option semantics; there is no demonstrated repeated full-source lookup. McpInputMappingEditor reports validity to the parent save gate for externally loaded mappings and local invalid JSON. The parameter map/filter/map captures the original parameter index before filtering; this index distinguishes duplicate parameter names and must not be recomputed after filtering.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["6249b4c4b133f210e9a069a30b3cfd5001a7775d3c05ec95de307aed1af49143"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
       "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
-      "evidenceSet": 5
+      "evidenceSet": 5,
+      "targets": ["6249b4c4b133f210e9a069a30b3cfd5001a7775d3c05ec95de307aed1af49143"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
       "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
-      "evidenceSet": 5
+      "evidenceSet": 5,
+      "targets": ["6249b4c4b133f210e9a069a30b3cfd5001a7775d3c05ec95de307aed1af49143"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInputMappingEditor.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "351df59a8fb61820931b17c9de1b577fddf69ed30be29d8c6e6f202713916435",
       "reason": "The editor forwards only a validation status, not its editable payload; value edits go through the separate onChange path. Validation also depends on accepted external mapping values and local parse errors, so deriving it only on clicks would omit initialization and external revalidation. The defaults witness asserts invalid → valid → invalid while the parent accepts controlled value changes.",
-      "evidenceSet": 5
+      "evidenceSet": 5,
+      "targets": ["6249b4c4b133f210e9a069a30b3cfd5001a7775d3c05ec95de307aed1af49143"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "This tab coordinates the table and overlays. useMcpDirectoryEditor owns staged directory state, useMcpInstanceActions owns lifecycle mutations, and the policy modal body is now a lazy boundary. Paged browsing proves selecting a tool from the second picker page does not replace the directory before explicit save; instance-contract verifies the lazy policy targets the selected instance.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
       "reason": "Debug fields exclude mcp_call controls before projecting the selected tool’s business mappings into typed inputs. The debug scenario sets appId and checks mcp_arguments in both result modes; this is a bounded projection, not a performance measurement.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["390a4068b12d1d32db0b0651097cfb37afc5cb7aa28c9d5bb81e2ed78f7b1bf1"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
@@ -171,30 +197,35 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511"
+          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511",
+          "witnesses": ["02fa51baaf5cfefd840d7e063f353de288a3b044fefe96c58382d70e22fa643a","1c73babe988dd1d2d99b810f9f1a71ba8cc90c6e9171d09af82cd35663cfbd08","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244","5fb6b5b0f85eca83307cd44a0d664a62caa6eb9a2de67d271b92b5a750ecb080","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","9ebe593d768a00977f5463c2514373b9faa1e4271578660fb6d22b4c1bcba3da","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","e209add0365cae712c58715d1e26d376ea8e97eb787faed72e6b07d3826c4d9a","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda"]
         }
-      ]
+      ],
+      "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolDebugPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
       "reason": "Editable argument values, pending mode, displayed result mode, result and error can change independently. The debug scenario distinguishes missing business arguments, execution requests and the normal versus detailed response. A reducer is possible, not required by these transitions.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91",
       "reason": "The route/query and editor session already have separate owners: useMcpToolsCatalog and useMcpToolEditor. This diff wraps rich text and schema editor leaves in lazy boundaries, not new workflows in the tab. Progressive loading checks summary-only mount and detail fetch on edit; the tool-editor scenario waits for the lazy schema control and follows the edited mapping into debug and save payloads.",
-      "evidenceSet": 4
+      "evidenceSet": 4,
+      "targets": ["55244c06cb95e490055291e6cd2346bac2ce50b13af106e56632fe388fee1352"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/mcp-input-mapping-model.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "b48f468dde3f6b438cc64526111320a8b579d6b4ff530de0911df0b7631be073",
       "reason": "Descriptor projection excludes reserved call parameters; legacy call selection then maps only selected controls into mcp_call entries, preserving ordinary business mappings. Unit tests check migration of an allowlist and preservation of custom descriptions on load/refresh.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["25ca12a19d6b5d7a168b65718756dbe8004ac0e0d834923f98c8791d62563776","8debf18b6d06157cfa0acb17b63b536521b4eea56a17298ef4bbf61d4a267b24"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.fixtures.tsx",
@@ -204,30 +235,35 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor.test.tsx",
-          "sha256": "9e060f8a4e9b341426cfbc72758b161a4d8f3e6f4e88fbbe6eea0bd38f718a86"
+          "sha256": "9e060f8a4e9b341426cfbc72758b161a4d8f3e6f4e88fbbe6eea0bd38f718a86",
+          "witnesses": ["0379c8650cbff2a89e39a408cd1973fe6ddf69857d810e47087b9a72d1fafde7","57ccf92fa956bf1576c68c1e7631cff115647eb5b8455c439dc7aa8eb8209e8d","b6312aa8d0ade783f03e26f20328aca2391197a95a906fed98e32ebe9643b68c","c62bb4d6033e1738a966e9f571a41a8f02a507d487778cef17165160ad3fcd10","f065c6cf70bcceea97ea11b9e9bdb385bc8225766d37d17df62575a49aa68ee7"]
         }
-      ]
+      ],
+      "targets": ["e29e20121516367260092a411f811f1d9222e9dbbc015cb967ecbe4efce59428"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6
+      "evidenceSet": 6,
+      "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6
+      "evidenceSet": 6,
+      "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6
+      "evidenceSet": 6,
+      "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     }
   ]
 }

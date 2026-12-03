@@ -9,11 +9,13 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/loading-state/_tests/LoadingState.test.tsx",
-          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d"
+          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d",
+          "witnesses": ["905c28de5e9f48bdbbf413539d1944fa2a34992dcbe3c85ba3a8b9e28d3806b6","98df5afe6998cfb3fd7c5f4affa13e080537130f32ba9aa717128059086d086b","cbbd871e902c257fac7b727a1ddf3029aec35f0b7daacbe5a1532bbc745f9d79"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2"
+          "sha256": "340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2",
+          "witnesses": ["d6977ea678f8c542b6ec8da4a611d373d395d5b6c4c1d53d09a6fba9d7bf8368"]
         }
       ]
     },
@@ -25,15 +27,18 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/loading-state/LoadingState.tsx",
-          "sha256": "2e6327a6d4c41a8b3c3dc2f8340a40aa31ace5e75261e217969221dae742b662"
+          "sha256": "2e6327a6d4c41a8b3c3dc2f8340a40aa31ace5e75261e217969221dae742b662",
+          "witnesses": ["d9991a33e166af3914dccd9b3ae7a4824df3f7e94a6273ca248343325c1bab40","e73516d2d44d212027f9982d9000c66c63e038c54ba04028dd3e8f58f36b5621"]
         },
         {
           "file": "web/app/src/shared/ui/loading-state/_tests/LoadingState.test.tsx",
-          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d"
+          "sha256": "0f498085fb035479b6a0430b7b572bd65421d82e98ca8a848d9ab50ccef4478d",
+          "witnesses": ["905c28de5e9f48bdbbf413539d1944fa2a34992dcbe3c85ba3a8b9e28d3806b6","98df5afe6998cfb3fd7c5f4affa13e080537130f32ba9aa717128059086d086b","cbbd871e902c257fac7b727a1ddf3029aec35f0b7daacbe5a1532bbc745f9d79"]
         },
         {
           "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
         }
       ]
     }

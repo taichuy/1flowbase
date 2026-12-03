@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const { scopeDiff } = require('./anchors/diff.js');
 const { evaluateDiagnosticReviews } = require('./diagnostic-review.js');
 
 const {
@@ -252,6 +253,7 @@ function writeReactDoctorReports({
     `- Review: ${diagnosticReview?.status ?? 'unavailable'}`,
     `- Reviewed diagnostics: ${diagnosticReview?.reviewed ?? 0}`,
     `- Unresolved diagnostics: ${diagnosticReview?.findings?.length ?? 'unavailable'}`,
+    ...(range.scanMode === 'diff' ? [`- Unchanged unresolved diagnostics (nonblocking): ${diagnosticReview?.unchangedFindings?.length ?? 0}`] : []),
     `- Base SHA: ${report.baseSha}`,
     `- Candidate SHA: ${report.candidateSha}`,
     `- Base source: ${report.baseSource}`,
@@ -300,6 +302,7 @@ function runReactDoctorGate({
     doctorReport: parseDoctorJsonReport(stdout),
     toolPackage: REACT_DOCTOR_PACKAGE,
   });
+  if (scanMode === 'diff') scopeDiff({ review: diagnosticReview, range, repoRoot, env, spawnSyncImpl });
   const reportedMode = parseDoctorJsonReport(stdout)?.mode;
   if (reportedMode !== scanMode) {
     diagnosticReview.status = 'invalid-scan-mode';

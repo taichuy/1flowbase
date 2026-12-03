@@ -4,65 +4,80 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-        "sha256": "9e9e67b73511502e889a73687ac39e0c6a082827d0a51a63bd4838a293dff16f"
+        "sha256": "9e9e67b73511502e889a73687ac39e0c6a082827d0a51a63bd4838a293dff16f",
+        "witnesses": ["00b056c4f7404debed9409ee111aa949b2be49ab9948acdde687397b6040d9b9","37d59ba6c328b24855efbcb900fb15e3b82848b5ffc85efd8d5ceb18c7c79864","3bc0d5b30997d88ab17894774cd55b680de98fa882c866fc8636cf3f68b349c2","50c96a4f8edda8ed7afd74e49792324a719d820f6994e45038f9afcfe4121a60","55405bc14dc5f3e13d805a54ca360ced538f3779964cab33b4e1e79f400a42d5","5ba9da3d4a471e9da02542f6d6d2b29357e32ba8f6e1df8deab172f8d0d1da5c","5d7dc8eb601dfb161abe7362c185f0b29c44432e62748ca6d2c098228db41212","663e36fba7c262b3b13028a345d0375dc21e72b0f0af2a040fbb3c451164e11a","a1f0505b38c5a73d9291535bd9ad7ff401f859b1502cc729206c2b225bc10b4a","b4a9fa60d5791f1fa42ef39f2ca6bcd8900d1e1d93f65f57938dbae13e217065","c2d068ef3a884aaa475d3dc167a167e6036bd8d46d41eb797f8996941573d550","d5905119d4fcc5cb916854f9d607140ec1a3a134eb9a34ee6210cfe6323edbed","dc6145e6358d91cc524758dfadce7b37478176015cd5f247d88f3b639efd5dbf","e238d31795e690abb830ab4d11a577d73b1478a7d77c2289c410c50f08f2c59a"]
       },
       {
         "file": "web/app/src/features/settings/api/billing.ts",
-        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97"
+        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97",
+        "witnesses": ["14a41325655bfd201d6c3bebefbab7377e7ed5abf728e321fcf0527ee3d0fd6b","1e99944b9820c5aeac03a35df44a983919e1a9e41975d933a09187606d9511e8","6d578056c48c4ade181b00918c82bbcab1006b4b184479ebfb0114abc2734b4e","ad2529627e79a3257441f671a1585bf009a0195c80de91f06c40aca7b833cb04","f090d27563c0c11962faee16e50f740b1d4f2c66760a911df02313cad4bb6da7","ff16afd52098b0be4ffcadccb3dea2ac329b32dcd937ced43e5489b71d75adae"]
       },
       {
         "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
-        "sha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445"
+        "sha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
+        "witnesses": ["75f3847a66509e4ea2b060e95f25411451e78b21691160c4642d66d5c4c38237"]
       },
       {
         "file": "web/app/src/features/settings/lib/pricing-format.ts",
-        "sha256": "533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415"
+        "sha256": "533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415",
+        "witnesses": ["cb619d13aab614ea6c57cdd9500fc5a61cddee02b03d756765cbade435d798ff"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
-        "sha256": "08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"
+        "sha256": "08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b",
+        "witnesses": ["017f0600653cbe9432b7108b4de9091bfb60bdc7dbc6c3a4958f29b7c3a3a03a","0d983637c8a0a08c44efb37e850955d73855efe8de9a5016f85d711e5a220696"]
       },
       {
         "file": "web/app/src/shared/i18n/format.ts",
-        "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea"
+        "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea",
+        "witnesses": ["0a31aa021b86591e92226373e0a850315056ffd1dbfc493cff1b4e08908e3f5c","2d551ae1800f365005989a6f7a357200e61ed4386614ec2c74fbd2b0167dd129","34ea8a2f6642e47d15c412541d2a3dd8e9b901bcc1b01ca333501eb338946c51","74eed8c6fa3ea90a5232547ac64d588c52d06b53618f7f4eaddec56f9aba88c8","a08df530da809fb9ced522c4094fd5e5b31f45dc2447ee64b0ec123998ca7034","c3027a4e31c1bffd6b3d54f2ff6e9d3b03a31d66926ed508ebf603efff3b985c"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
-        "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"
+        "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a",
+        "witnesses": ["2694f7138e8710353616b9884aff9a2aecf17b8a3d36412e11f156323bf9f8e8","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","77c3f3c7568f5c1555e286d25f02e91e0c10e484c5497b55d77f23b4ee68c9d8","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","a97d6d37afb89cf74b950e0883d63c9f3f1bbc55306fc88469746d2f3a0a35a9","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/DataTableLayout.tsx",
-        "sha256": "7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4"
+        "sha256": "7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4",
+        "witnesses": ["659291a0c37e00469b3812df4d0c7385d63bb256657c1403c20b7fdaf7bd39d4","add51669f2905dbbb24bf69adf4fecc410bb096eee47fdd2a2a856e082f7c014","c72c67c3e2328faf3fa6181c1a803dfd759ea03e75fa59451bde1f71d406b462"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/user-preference-data-table.ts",
-        "sha256": "fcbaa317628e3490cf3690f3723ece98d73136e84d6bd88980332b50c50cdb85"
+        "sha256": "fcbaa317628e3490cf3690f3723ece98d73136e84d6bd88980332b50c50cdb85",
+        "witnesses": ["8d3fb601348fb1b3276f22c81e08a755807d17d5d7da04f66e25568f0c293e37"]
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/_tests/DataTableLayout.test.tsx",
-        "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3"
+        "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3",
+        "witnesses": ["78c2ab9ac7afa7850aead0d919066544dc3f784ac14fe0e8b4a7dd4725cb0380","ba22732a1fb5f7880be1c282af34c8cb2b87962439829293587e0927345ba679","cb92d9ba0a170018969c582bf16cafe78469d4fcdb9fc9ba85aaba0e9c1d8ef6","d78d54ae2ab25ee9034d8ef19c6624ddd0ceed2f97a664f7818e2b970039015e"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-        "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+        "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+        "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
       },
       {
         "file": "web/app/src/features/settings/api/billing.ts",
-        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97"
+        "sha256": "bc918f141464a5bcbe3b3280446aba5d85f962d53ea8e35bc3b2d47a6f17db97",
+        "witnesses": ["14a41325655bfd201d6c3bebefbab7377e7ed5abf728e321fcf0527ee3d0fd6b","1e99944b9820c5aeac03a35df44a983919e1a9e41975d933a09187606d9511e8","6d578056c48c4ade181b00918c82bbcab1006b4b184479ebfb0114abc2734b4e","ad2529627e79a3257441f671a1585bf009a0195c80de91f06c40aca7b833cb04","f090d27563c0c11962faee16e50f740b1d4f2c66760a911df02313cad4bb6da7","ff16afd52098b0be4ffcadccb3dea2ac329b32dcd937ced43e5489b71d75adae"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
-        "sha256": "8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895"
+        "sha256": "8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895",
+        "witnesses": ["017f0600653cbe9432b7108b4de9091bfb60bdc7dbc6c3a4958f29b7c3a3a03a","35ce2514734a7720cccafc38c9cf81acea30876bfdaa0071efad72b1ab61e18a"]
       }
     ]
   ],
@@ -75,9 +90,11 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
-          "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e"
+          "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e",
+          "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
         }
-      ]
+      ],
+      "targets": ["56c9b0c3c12840b5ff6293a4aab72ca38b4223222cb7f27c0746931aa245c8d0"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
@@ -87,9 +104,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["56c9b0c3c12840b5ff6293a4aab72ca38b4223222cb7f27c0746931aa245c8d0"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
@@ -99,9 +118,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["67604cade8d86e0b145a0f2470735a0d4615aabd5226efbc1b3e4ba0c0940713"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
@@ -111,27 +132,32 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         },
         {
           "file": "web/app/src/shared/i18n/format.ts",
-          "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea"
+          "sha256": "683205947589fe1f1105a840934aa7a46e5d9ab9fdd1cce01b9efd3bcf02e7ea",
+          "witnesses": ["0a31aa021b86591e92226373e0a850315056ffd1dbfc493cff1b4e08908e3f5c","2d551ae1800f365005989a6f7a357200e61ed4386614ec2c74fbd2b0167dd129","34ea8a2f6642e47d15c412541d2a3dd8e9b901bcc1b01ca333501eb338946c51","74eed8c6fa3ea90a5232547ac64d588c52d06b53618f7f4eaddec56f9aba88c8","a08df530da809fb9ced522c4094fd5e5b31f45dc2447ee64b0ec123998ca7034","c3027a4e31c1bffd6b3d54f2ff6e9d3b03a31d66926ed508ebf603efff3b985c"]
         }
-      ]
+      ],
+      "targets": ["67604cade8d86e0b145a0f2470735a0d4615aabd5226efbc1b3e4ba0c0940713"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
       "reason": "PricingRulesPanel.tsx:434–445 的 DataTableLayout.filters 接收筛选 ReactNode，接收方把它放在 table-region 之外；这不是每次新建 React component type。DataTableLayout.test.tsx AC-001 断言 form/table 均存在，AC-002 断言 expandedFields 开关和 reset/submit 各一次；billing-panels.test.tsx 的 submits pricing filters 断言该 form 提交 gpt-5/page:1/page_size:20。该命名区域合同支持 JSX slot，本条不声称已有 memo/render-count 性能证据。 P21 reassessed 2026-11-17: The DataTableLayout witness replaces only row-action overflow assertions with the new two-inline-actions contract; AC-001 form/table slot and AC-002 expanded/reset/submit assertions remain. Both pricing sources and billing fixtures are unchanged. Reviewed current owners retain metadata-before-rows and successful snapshots through failures, separate submitted filters/editor state, ReactNode table slots, exact sparse weekday order and current-locale Intl formatting. Billing tests retain sparse locale switching and pending/error page recovery assertions.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9271fed2abc877b7ed5044beab5c615fa94d5c57de8772c3149604b620c7b88a"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "f5dbe3366d97da2c43ea0695857c6baa2ded13fe77ef5de995de6df0f57ad445",
       "reason": "ModelProviderSettingsTabs mounts this rules table and editor as one workspace. PricingRulesPanel delegates list and write operations to the billing API. The filter test checks the page-1 list request; the edit test checks an update for rule-1 with the modified cache-write price, retained unit size and edited conditional rules. Length alone does not identify a second transaction owner.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9271fed2abc877b7ed5044beab5c615fa94d5c57de8772c3149604b620c7b88a"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingRulesPanel.tsx",
@@ -141,9 +167,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["9271fed2abc877b7ed5044beab5c615fa94d5c57de8772c3149604b620c7b88a"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
@@ -153,9 +181,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["56c9b0c3c12840b5ff6293a4aab72ca38b4223222cb7f27c0746931aa245c8d0"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
@@ -165,9 +195,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["56c9b0c3c12840b5ff6293a4aab72ca38b4223222cb7f27c0746931aa245c8d0"]
     },
     {
       "file": "web/app/src/features/settings/components/billing/PricingCatalogPanel.tsx",
@@ -177,9 +209,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/billing-panels.test.tsx",
-          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9"
+          "sha256": "c8c95816f4ec7800987fcbe569da0e66fe6509c3b9163a6f91b9c8f2dfd547b9",
+          "witnesses": ["0740b71407022965aba5d1d8b48ebceba5f39d07b8291368f673a5278e7e5f37","0a81e9bcb1cf47827d8e3672bae8597a5ef45be5e152759140a9a86a99d11516","419a27ae387fd9a2dd1b51754acc955601af521eac3454c191f06dacba0145c4","4261f94673b68da5c2dc020a2892f46b68a3f6b0531cadcdb85b1e10e0eceb4a","47b84aeb4ae97837c9dfdfd05a7c79f8f0f5cb570fd35949aa63406c7e7f812e","4b3246fca0ea22ae21d1196af5019c980350b2426e8156f548f6a5af5c80bf5a","576ead6f5a36e7caa97d2240a3533ed1c7777a449e493af7a9c60e01ec3d1942","7d021ee65dbee936e626c886f4f96df2d57e6173896df4ecc4a60f8b202e859a","95fdffd975963005d5830b1050389b5280f54971d1464777f72bbec35c53570f","9b5a7bf89236ebf7607435148c29bf56faeae6e9224f067bf2a14bf032e82b2f","9bc36f87e379a160ddbd773301736237fdd7a239009034f2dd8bec1b1e25ee65","b9639fd850823b2809cac569483532f6edba3a290471de6130c8c68748ef7bfe","c0029d0db23dae522a57f633477d38c2fd7b4f1b0fe5ea18da471d11dd1fe49b","dd640811a306739f620e047bf4d856786bf296aa95ff3862c6a7f4c5edeb5c2a"]
         }
-      ]
+      ],
+      "targets": ["56c9b0c3c12840b5ff6293a4aab72ca38b4223222cb7f27c0746931aa245c8d0"]
     }
   ]
 }

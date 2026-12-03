@@ -1,7 +1,18 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx","sha256":"981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3"},{"file":"web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx","sha256":"1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx",
+        "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3",
+        "witnesses": ["3d0ac04e5e9ab962b1bd035a34b1ca0604ba8d29b2a4d0d6fe543b4de66e5c84","3d36e56afad321be6d7fbc7597126a2def18fe801a93ff61c634448e0f55ecd6","44b7d8b0c4fbb666f0db90a80983c5cce494c2b24ec07cb5b4d8b60e3fbcb33b","472f70049b5216ec64df8906c2e2cf566959d62a3f86370f74784c0aff6a5f22","4af8ea3405a4503223a34c8bdc5263807fa452a8dfb37689ba5cff2fee43e42c","5312c9a8d989919fc815a4bf953c03dbfaa7113c2da4e0f04194fbd837f8e4c5","57d1d3e76f1846ea78826900549521a2b7eac72b3c88998e15ebe1d24ec66e02","5c1cb46a3af637f5d149c83784b5e8b9261d70e08a6f18c219533608b83bacc1","6196f48e8a5fb6c322568a00792c005f4ec974f829a7242487a5bae790861312","641edaf2898f3f3e21f1c9a78445f3acd320abc0e4b26119527f87484fb4fb59","76c4793e8a7b88445ef27a98fdeff44bc5cfdbf96baf72e9795ee0d0843fc49e","8e9f36d99a67600d410d4e66261ac7208bef888fa3b31fa3802d67c4cd54ac5f","ad8ae3defec46a974384489836fec03f7ac1009fdf288c09cbba00e9603fc985","b057c03fab034aaa8c17ec2bf424d1b354d3bde22418e948002102a8220c50c8","b82bf6755faa99f20213c63a74d86ce110b8d62312e087ff41fbbbc05d283a86","bc95b9edf066120e9682d6290ab584f8264cfdef0d81ed09393e9f9cb3e509e9","d8eb224166c979a07f19ab7a6cd597a0059d9c388e43cb4e8d7fea94f479faf7","d9a20450a0ed408f6e648f56b6fc9b7675d05eebfdf50416bc61f3b726081308","db89b7aaaf299dd50e0813165eeb016a88bd0dd4bccbdb1cc11d39ad9fedafb2","f6bd78d2b97399daaec3f30cbf586b711d81c57616c6d11a0ff8b6bf53bed4e5"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
+        "sha256": "1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8",
+        "witnesses": ["1a765cb1afe6cf28152c1613b1d3c369d07d10d7d5da64b918c2680e3e1a1c17","2123433958a978450ae32dc98e096194b76f2e7fca671bbc528176536324a9c0","3ee9e9d6eb1aebbea1d88e681a94f9f93fc3bccba23f4bb62769e51036fc273a","5689f178a762adc4aa2c180e5b5dc4871ec471cfd5254e458efd65c5f796117e","6ad6fb1de35cc92374eed8dc33a1d15dd487a332fa0928c4e3230e6583eca457","80865833be7f28e61902f9b91bd7665632f969a6d07849783cd6a55c91eeeb4a","920302d50430da8611ed5a857daff698eca55ab983746e0a3c4aa6abc037588b","94e09549c61efaceadedddef625581b556f1daec0c9d531035e62d8df22ceee7","b68c9db023e7d13bba31b442a28a5f745d55b2c59ae538a3494f38df9a54df63"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,21 +23,26 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx",
-          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3"
+          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3",
+          "witnesses": ["3d0ac04e5e9ab962b1bd035a34b1ca0604ba8d29b2a4d0d6fe543b4de66e5c84","3d36e56afad321be6d7fbc7597126a2def18fe801a93ff61c634448e0f55ecd6","44b7d8b0c4fbb666f0db90a80983c5cce494c2b24ec07cb5b4d8b60e3fbcb33b","472f70049b5216ec64df8906c2e2cf566959d62a3f86370f74784c0aff6a5f22","4af8ea3405a4503223a34c8bdc5263807fa452a8dfb37689ba5cff2fee43e42c","5312c9a8d989919fc815a4bf953c03dbfaa7113c2da4e0f04194fbd837f8e4c5","57d1d3e76f1846ea78826900549521a2b7eac72b3c88998e15ebe1d24ec66e02","5c1cb46a3af637f5d149c83784b5e8b9261d70e08a6f18c219533608b83bacc1","6196f48e8a5fb6c322568a00792c005f4ec974f829a7242487a5bae790861312","641edaf2898f3f3e21f1c9a78445f3acd320abc0e4b26119527f87484fb4fb59","76c4793e8a7b88445ef27a98fdeff44bc5cfdbf96baf72e9795ee0d0843fc49e","8e9f36d99a67600d410d4e66261ac7208bef888fa3b31fa3802d67c4cd54ac5f","ad8ae3defec46a974384489836fec03f7ac1009fdf288c09cbba00e9603fc985","b057c03fab034aaa8c17ec2bf424d1b354d3bde22418e948002102a8220c50c8","b82bf6755faa99f20213c63a74d86ce110b8d62312e087ff41fbbbc05d283a86","bc95b9edf066120e9682d6290ab584f8264cfdef0d81ed09393e9f9cb3e509e9","d8eb224166c979a07f19ab7a6cd597a0059d9c388e43cb4e8d7fea94f479faf7","d9a20450a0ed408f6e648f56b6fc9b7675d05eebfdf50416bc61f3b726081308","db89b7aaaf299dd50e0813165eeb016a88bd0dd4bccbdb1cc11d39ad9fedafb2","f6bd78d2b97399daaec3f30cbf586b711d81c57616c6d11a0ff8b6bf53bed4e5"]
         },
         {
           "file": "web/packages/page-runtime/src/native-trusted-block-host.ts",
-          "sha256": "4726e5a10f321dbe7b975ba6df94f06ec4a1cd0d72ceade230d43466690ca08c"
+          "sha256": "4726e5a10f321dbe7b975ba6df94f06ec4a1cd0d72ceade230d43466690ca08c",
+          "witnesses": ["4c20254f9bf61a88767c0e83208e38bc8174c2dc72962a2f3bd8b87d84363ec0","83bd1ddd2ede65baad1e2d6a7c7887033919f945a3c6ce7b42ec2e40ece66c32","cc5bf0d17eb233941643fef149e92451f17edad1c85ded6397633a986b9c56fc"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/surface/native-block-surface-runtime.ts",
-          "sha256": "390ccb07e1fd175442da8236bd12cdb1b4e45010417873c2d8f7e7541689413f"
+          "sha256": "390ccb07e1fd175442da8236bd12cdb1b4e45010417873c2d8f7e7541689413f",
+          "witnesses": ["694b10492caf3312608f5e25e662d7c341ec0ee486f46fb8476fffcad72eb2c4","6a9a88b88a511d7139ee9e20d4965768a5f90f9442c61c0656f4fbd5e51a90dd","888353616205011d10da981a0e8540181d7bd942f18c5a21ebf9b5e255525d34","94c5a822e43f8d05432b1e8128af080bb851dd0f05ea834c84bc4a1514d37f38"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/surface/_tests/native-block-surface-runtime.test.ts",
-          "sha256": "57733071d4f2af0be0eeacd6865fbfbb6eb73951edc2ef321375218cc428221c"
+          "sha256": "57733071d4f2af0be0eeacd6865fbfbb6eb73951edc2ef321375218cc428221c",
+          "witnesses": ["1141bb17656b5ad8abc6213634dccb99f378ff714e80c70ca660860e1a259414","13b9d5762e4f9aad27040217710e6b950595a65759a6439b4661a91e916e99bd","177fe3a4b0798dcabcfa557fc707c8d307155acfe42b9a7ae5042c5411f8cd78","52bc92c3e6cc8352cbfea1df4cce760f34b7e527e612af17a46f083d95854d6e","70d252dabbe8456f63bb72205308aeaf6d1e245efbf62e71842dfdc0683c780f","9495d75d695f64148390427f22d06433886aef742740734fc5840cb130cf0185","a1c40dbe4c695608469ebfaebd0787ecf8f24bd9326aebffdea975dc37338c7a","aba3af6a1417a6d2e2925f64f53a51a8c1e7f7e0bfabb8ad8d7d2616875cc3f0","ae4e5287e3a641bd835e22e650c77094f1f7d2fe4019f1fa63a8688d89e41ac9","b3f3d7a4100335f62d331e49966cbaece4b8dad507bf27d3669da875e366fc55","be7ea0f1cd73527e0e08ab7168d8626cf87260b4b955db5d9ad9d2e3b8fcf1cd","d76a38b1b2096a6b87d18e01f174cf8a8cb11874a8e8d7167b66289b083b561a"]
         }
-      ]
+      ],
+      "targets": ["acf761c22deb938044a2ef80380f69e6685c6c0ecf5d433507626d6c0b0a594c"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
@@ -36,20 +52,24 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx",
-          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3"
+          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3",
+          "witnesses": ["3d0ac04e5e9ab962b1bd035a34b1ca0604ba8d29b2a4d0d6fe543b4de66e5c84","3d36e56afad321be6d7fbc7597126a2def18fe801a93ff61c634448e0f55ecd6","44b7d8b0c4fbb666f0db90a80983c5cce494c2b24ec07cb5b4d8b60e3fbcb33b","472f70049b5216ec64df8906c2e2cf566959d62a3f86370f74784c0aff6a5f22","4af8ea3405a4503223a34c8bdc5263807fa452a8dfb37689ba5cff2fee43e42c","5312c9a8d989919fc815a4bf953c03dbfaa7113c2da4e0f04194fbd837f8e4c5","57d1d3e76f1846ea78826900549521a2b7eac72b3c88998e15ebe1d24ec66e02","5c1cb46a3af637f5d149c83784b5e8b9261d70e08a6f18c219533608b83bacc1","6196f48e8a5fb6c322568a00792c005f4ec974f829a7242487a5bae790861312","641edaf2898f3f3e21f1c9a78445f3acd320abc0e4b26119527f87484fb4fb59","76c4793e8a7b88445ef27a98fdeff44bc5cfdbf96baf72e9795ee0d0843fc49e","8e9f36d99a67600d410d4e66261ac7208bef888fa3b31fa3802d67c4cd54ac5f","ad8ae3defec46a974384489836fec03f7ac1009fdf288c09cbba00e9603fc985","b057c03fab034aaa8c17ec2bf424d1b354d3bde22418e948002102a8220c50c8","b82bf6755faa99f20213c63a74d86ce110b8d62312e087ff41fbbbc05d283a86","bc95b9edf066120e9682d6290ab584f8264cfdef0d81ed09393e9f9cb3e509e9","d8eb224166c979a07f19ab7a6cd597a0059d9c388e43cb4e8d7fea94f479faf7","d9a20450a0ed408f6e648f56b6fc9b7675d05eebfdf50416bc61f3b726081308","db89b7aaaf299dd50e0813165eeb016a88bd0dd4bccbdb1cc11d39ad9fedafb2","f6bd78d2b97399daaec3f30cbf586b711d81c57616c6d11a0ff8b6bf53bed4e5"]
         },
         {
           "file": "web/packages/page-runtime/src/native-trusted-block-host.ts",
-          "sha256": "4726e5a10f321dbe7b975ba6df94f06ec4a1cd0d72ceade230d43466690ca08c"
+          "sha256": "4726e5a10f321dbe7b975ba6df94f06ec4a1cd0d72ceade230d43466690ca08c",
+          "witnesses": ["4c20254f9bf61a88767c0e83208e38bc8174c2dc72962a2f3bd8b87d84363ec0","83bd1ddd2ede65baad1e2d6a7c7887033919f945a3c6ce7b42ec2e40ece66c32","cc5bf0d17eb233941643fef149e92451f17edad1c85ded6397633a986b9c56fc"]
         }
-      ]
+      ],
+      "targets": ["acf761c22deb938044a2ef80380f69e6685c6c0ecf5d433507626d6c0b0a594c"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8",
       "reason": "The installed rule labels this a migration hint. The API remains supported; ref/context ABI is intentional. Native portal host deliberately separates surface mount/disposal from lifecycle.update and advanceLayoutEpoch. renderInput updates a retained contribution; layout epochs advance the existing runtime. useContext is supported in React 19. Async antd-style loading errors are resource completion failures and must be stored after the promise settles. Reassessed 2026-11-03: Every native surface now mounts AntdStyleSurfaceProvider, including transitive fetched dependencies. Retained surface/portal lifecycle and layout-epoch update boundaries remain separate; style isolation tests now cover direct, indirect and fetched module sources.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
@@ -59,13 +79,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx",
-          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3"
+          "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3",
+          "witnesses": ["3d0ac04e5e9ab962b1bd035a34b1ca0604ba8d29b2a4d0d6fe543b4de66e5c84","3d36e56afad321be6d7fbc7597126a2def18fe801a93ff61c634448e0f55ecd6","44b7d8b0c4fbb666f0db90a80983c5cce494c2b24ec07cb5b4d8b60e3fbcb33b","472f70049b5216ec64df8906c2e2cf566959d62a3f86370f74784c0aff6a5f22","4af8ea3405a4503223a34c8bdc5263807fa452a8dfb37689ba5cff2fee43e42c","5312c9a8d989919fc815a4bf953c03dbfaa7113c2da4e0f04194fbd837f8e4c5","57d1d3e76f1846ea78826900549521a2b7eac72b3c88998e15ebe1d24ec66e02","5c1cb46a3af637f5d149c83784b5e8b9261d70e08a6f18c219533608b83bacc1","6196f48e8a5fb6c322568a00792c005f4ec974f829a7242487a5bae790861312","641edaf2898f3f3e21f1c9a78445f3acd320abc0e4b26119527f87484fb4fb59","76c4793e8a7b88445ef27a98fdeff44bc5cfdbf96baf72e9795ee0d0843fc49e","8e9f36d99a67600d410d4e66261ac7208bef888fa3b31fa3802d67c4cd54ac5f","ad8ae3defec46a974384489836fec03f7ac1009fdf288c09cbba00e9603fc985","b057c03fab034aaa8c17ec2bf424d1b354d3bde22418e948002102a8220c50c8","b82bf6755faa99f20213c63a74d86ce110b8d62312e087ff41fbbbc05d283a86","bc95b9edf066120e9682d6290ab584f8264cfdef0d81ed09393e9f9cb3e509e9","d8eb224166c979a07f19ab7a6cd597a0059d9c388e43cb4e8d7fea94f479faf7","d9a20450a0ed408f6e648f56b6fc9b7675d05eebfdf50416bc61f3b726081308","db89b7aaaf299dd50e0813165eeb016a88bd0dd4bccbdb1cc11d39ad9fedafb2","f6bd78d2b97399daaec3f30cbf586b711d81c57616c6d11a0ff8b6bf53bed4e5"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/antd-style-runtime.ts",
-          "sha256": "a33b17acb99f80c6b8272b1e748df686134bb89c0346bce9873361fcbc6bf005"
+          "sha256": "a33b17acb99f80c6b8272b1e748df686134bb89c0346bce9873361fcbc6bf005",
+          "witnesses": ["2182b06165b104a99f7516e629f12f42a534d625d2afc63018f1cd6adc0498a4","716913e9a7bf2784ec0b7fbe015a76bf3d586db1ccb46e8778b88391fa6f8bb4","9930fc6ebebf079429b45ffc9da4fbe91712717f7ca363372826f7a9182bb5fa","f5cf2fc9ad4566a1627054a177d9b5837fd7b182a0a7fc197a35923fa9a67d68","ff8e64883698f3b0c62d41e802a7d6f5aec33ab87ac20b6683da793a547b281b"]
         }
-      ]
+      ],
+      "targets": ["4008f782a99b8f4abfc1f80ee5a5b664f8f461209623e177bb0d280704e6cbd1"]
     }
   ]
 }

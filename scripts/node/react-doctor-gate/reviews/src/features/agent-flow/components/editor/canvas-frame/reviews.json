@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/editor/canvas-frame-layout.test.ts",
-          "sha256": "6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74"
+          "sha256": "6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74",
+          "witnesses": ["45c02d0bb6006b5c81aa3c084852fa6982b50cc5dbb67c684445ea2c212218fd"]
         }
-      ]
+      ],
+      "targets": ["b182236f327af6aec1a9eec8b652ae6c7a73fe9a37411aba110a604766dbd7a7"]
     }
   ]
 }

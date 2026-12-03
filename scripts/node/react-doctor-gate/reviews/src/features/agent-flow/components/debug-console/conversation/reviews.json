@@ -1,7 +1,108 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-panel.test.tsx","sha256":"4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx","sha256":"865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/trace-presentation.test.tsx","sha256":"118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/components/debug-console/AgentFlowDebugConsole.tsx","sha256":"903da77a3f4a95dbaf61c836d67423763e57cdc191cfb71d5ea613c0a67bc5d4"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugAssistantMessage.tsx","sha256":"d3b4bdd0ab1246965fed172e124c660d3c3bd5e32a90c37085a832ff8a224b73"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugComposer.tsx","sha256":"b9d2e14c079484d8c4f1201f912e0ec183f14bcafe6864536632b99ed32e52cc"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx","sha256":"82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugMarkdownContent.tsx","sha256":"f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/PageReferenceTag.tsx","sha256":"d123ba7f1658406f9829790ae9748c918b66e1da393fe95afa62d6ab94fe67a2"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx","sha256":"5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e"},{"file":"web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts","sha256":"77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx","sha256":"75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"},{"file":"web/app/src/features/applications/_tests/agent-logs/subagents.test.tsx","sha256":"d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d"},{"file":"web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx","sha256":"3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"},{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-assistant-message.test.tsx","sha256":"1ebcd1d4c8250f4cb266cef8a6af282bc5a2597aeb03ba2619e6a0388b3cdd74"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-panel.test.tsx",
+        "sha256": "4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33",
+        "witnesses": ["38036c3af95080badbe4d636ab14ed6edd6e56857b379b342ed476bb957fcc63","3edbc0039cc0cfb443cb0729f462064d4dd92796573f83da117c4671614b7691","79553434b5c1d2a6586de16295134c03ebcab37cf19c823e86432bd0cb50ed90","99cdc74df638e69639a5fc3e67a10f7ff2277273d7723602dc9bc0dd3875f5ed","a5b61728696e4c56aff31ad29d4228f7130c3762a4cc15b468fd2c15cb155726","ec14d20d755c90d5f2bbc5fbc4c5307d9a8b0b7fd3daf42e0784dbae4a3eccdf"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx",
+        "sha256": "865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222",
+        "witnesses": ["0c3425e7b722714c3813e40324cb983b813f3b2e67076b0fdfeff0a137c5794f","0e820bfd4ac224125a1c61a6e6536ba7c86fc28700d0f21d6259ac026d4b0579","2afdbb9c7505af328d6395d6af3681941c7dbbdfb50eaae45df575424eb95647","564cfb1b052b6f2d94d54bf5984ee1f6c8adb285d067c0aa66b6ef8390f81cd9","5a6da6567d3ab984a071278706a578cc6c2bdd73730a239346e7de2ef29bc4ab","5e9952b9c55171da8ff06c2fb9a729ee809d1d49b8961a88105a8c695fc6b72e","72532a440eca4ed140396075e8363de862945da15e5bba0b9af5563f5acb5040","725b176c7faa8b50eae7656bd688cfd8fd061945bb5b4383be77405004b7dc09","7f8bbe56097c3f75baf508f3ce2f3d4d5af50c7807be16e382622002c2ecc2d0","81ddcb22c5667efabe5555a6a25db46c320bc8dd4c5d9ea6bbb52d3d8c0c5d81","b44948c6bc5d3e1d18e8afec781422633731c279ceea080ba63ec79e115cb4b3","b4b6bc1ff35b8a3087190f72f18973d6faef88719c94b24af6188a805f41747f"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/trace-presentation.test.tsx",
+        "sha256": "118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86",
+        "witnesses": ["2de1cfeb4165dabe69eea656eec7b7c4072b2ccbdf85e95bbecfa1b4da7e4d3d","731e4af1dd243fd600bc7ac1c2c9355ccd4ef0e6433707ca0b9d8f98bd32d308","8a6852cee1b85e95b44e87f6d0320c82ef60146bb115af4a5023fed859162e1c","9109c5d0781f58cde5e31d681c613035ae5d814e9705a8f62100676d013d5e08","942ae14d8591ae96eaa9e3156880f789dd31fa432ec4562ce91a025ab60b1f6d","c2f064bfe31e5dbc083e2036d78198e7e2cc855086a6ce356924445cbee250f1","ce76cc062728739dcc8ef843d10680dfc4a05be7ca48e727d6b879ed41671443","d220a61e6869e61dde23e8aa4c7a9b5e8bf9b8815b81f765f49f11accef6a40a","f361c569e052a8ca0586942f2685b6b0663ada7555ce93a1170ceb6a6f8a9889"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/api/runtime.ts",
+        "sha256": "6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431",
+        "witnesses": ["007e8edc7961550a8fbef87fda77d8f623855c004a083ab7ce4d7bb02806fff2","06e1673eedac5dd89fd98d5b7264d92e7061d587de87bf4f106b44af8e861093","12c65ea0ca2dd79d01fe6ee58129f4b0e6c593baad68f39d0927f68782010bae","1b1d886cf95a3acfb30ffdb5a27ede4747d50d0855cbe7217fcab3eaa69f3d97","229cfab5cf88433ead4080e3dfbe9e1e4a515248141686aa881beae71a053951","25dc805b7ede5deb647cfb7d83a23937c204647c2e7bc99b43aeef962e4c168b","27fdba2fd546f25159439d532e0271c4a2799ea13337df054b79354b923992b9","2817c8753384c496cfa2924a69a0ca975188a027f46752f1fba9c5cb966fb1cd","2d1772b04393ab56d16330c3c2f32f79897d85badb00d70ab3f400cd922df2d9","344ee68df034a53f75394bfb66520fb783079faac37d9a9bf15111a09f7ec1ea","3553fe0f3a5369d4a0ed8ec75303fff6fbb70874e1fec671edb3975b02d5fdd1","3cdd0c4aeb67aa2dcb891ba16f41bafb964662a6157afebfd6cdb1f064a2427a","4393e3eb60a5fc4479b5d7d90758986942ad0994d21752083a634c00e6f67793","53bb83a545b7a25fc2c924a41b552fcd90fa3ff96c4757720ff79271e9fede07","54be64af6daf2d54e6ff3626a1052a0bbd8d5d84de1dbbad13c0925d0aced5bb","6415af827305e3485aad8aa7d2e59c83494e48cafb7950764fddc25ad153b599","6b3b4190707fa33ab56e531bd85d7a0123275c2eefe52e2b3faa889e11a54977","6b9275cfcae68d1949a473d653f5d414924f3be4b05d417b7a42075e3b1249a6","710690f70b9d73bf53759e7a3811340d450371efa8503dfeaf65e90d762a6123","7511673570d53baadbb555d224648203626ff53850ebcd0d33c5a307210a2446","942b3e5727c1b8b1f6ad0eda2bae4231b7369919fd17e8ee3c017af513d41e4d","94f91109855541f385dcac2522a648e8230a2d116c2ec19d501645f981038b80","a3f40c06084d286dcdde06f874433c99317a93dd768a550e4b680331caa12eb6","ac2e854ce44e5c2b8166d721809fddc0cb276d8afb5047efc286cf426b6e6ec0","cbe3321195bc5beee33ce213aa6c108b3729eaac2990f1c74750f622dc23591f","cd23396cb71d11e392c718562066c436d826f0a9d92a8b65b5435009a442c6e1","d3f1cc233639f167dfd4205f3adea083bdf74d0b7b19fadc5ba758e533dc632b","d8337e84d561228a74705475ac5f68c6502fb820c136adb363dd35e761708c00","ea237af7232e6eef7e36107027f755af3d052933b4746c2450bbe04fa424bd71","ec939cd6239a99e75ec5a23a38b97e8cd65f0bf3aa4f61db0027b5a632910054","f151302d28ccb0cc178812c0febcff3637211d917c747707095389a39078d916","f604e4cf0427b8b9341f20dadf1e51fbfc3b3cf4c813ffd59f93c951954ecab8","fd0c7c86a1250edcffd9cb73284f3dc41972be59dfd258a62c21f07ddd4200b3"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/AgentFlowDebugConsole.tsx",
+        "sha256": "903da77a3f4a95dbaf61c836d67423763e57cdc191cfb71d5ea613c0a67bc5d4",
+        "witnesses": ["60496296a3d92a95e9f8ff21e9f10ab83406d9fc5f86d95d37290195a141e443"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugAssistantMessage.tsx",
+        "sha256": "d3b4bdd0ab1246965fed172e124c660d3c3bd5e32a90c37085a832ff8a224b73",
+        "witnesses": ["a5381310bdd25d07c334d5a835d755a0bdb1d247e93dea254ae6bdd1f5897722"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugComposer.tsx",
+        "sha256": "b9d2e14c079484d8c4f1201f912e0ec183f14bcafe6864536632b99ed32e52cc",
+        "witnesses": ["e4c4aaf3d8811a14b3b27a9bf8ae2385012a4e586349ad5ce01e4c7f7aaca47d"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
+        "sha256": "82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae",
+        "witnesses": ["cef20f85cd0439990276d1045f5a3068a65d8dad22dfb43540b5bc9f4d37ec05"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugMarkdownContent.tsx",
+        "sha256": "f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208",
+        "witnesses": ["ae47d5512bc90b86e2fe2de78f44045a321f0605c1037b2a103a3acf69941253"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/conversation/PageReferenceTag.tsx",
+        "sha256": "d123ba7f1658406f9829790ae9748c918b66e1da393fe95afa62d6ab94fe67a2",
+        "witnesses": ["b3d9dcd49547d4454041bfe50d704cce9ed0e255b3a8695e5072298db3265581","c461cc39bb9f123d8de1fc7d3899e7b07fc9b6d8406991494de555291f549a12"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx",
+        "sha256": "5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e",
+        "witnesses": ["28907be6a4884cf2bcaad88c849f380615756248fcaf40bc0d345bd65162aa88","b0ed93cab55729545a1a2dd63dd20360fb69077f95e78ea02ab6d336bcb8d3a2","e0aea5410a7ae2465d225e49aa7455ce798da93bdd4fc6dc626987d357ce72ca"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
+        "sha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
+        "witnesses": ["0aed703eca277eae73cbf14b0acd84c8f3a0a5027834abde1f83126f8d94db70","920adee96887f69e30cef9f91438d07eafdfae7cd76e9521fe26d56c03c57bba"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
+        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b",
+        "witnesses": ["5837113a1990f9754987957f97733c129cd85e297fe62e315d4004661718fd49","a8025d4cb86e9c5c5009e58fbd3cd8089364b64b131dae3d390de3d53d9005f1"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
+        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0",
+        "witnesses": ["0babec0327786418ecc1378f353255c10f0c2f99426c3eec804b557739aa8cd4","8821fd3e2377e07ed2c5728d9ffc61dc6dc6579e8aef1f5362f885d1009fe172","e1339e0780e905e32060cfa9455c2077198643909a176c30052c374466e3b8a5","f635ea81d56bb18719bc61e83508499533802bb1659eca958d3742a74fd73073","fba05690fd346e4efbb8f17b4703c957b817caa8369a2d5320b008a874242576"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
+        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822",
+        "witnesses": ["090d8e032b93a377a2da3cc41ca8ab5815180b4ccb2d1e73e82557da43549ef8","55e422bb3be3c51a19bdc4fa70645fdfc000c5c594b290721cb707a35442a149"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/subagents.test.tsx",
+        "sha256": "d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d",
+        "witnesses": ["3202cdcb860d50cde6eb6e8a87052ce1bcb644b895dd33d8bd08f81e470c97eb"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608",
+        "witnesses": ["18b9bb43632f1141baeb94c55b2a9115f48616f77945842b3a02e1ac5fb9b922","279a1f0ab739654df533b9794d8be1d66fbe4a8360b3931b3ba5fe398e3c98ea","4640cffdb87bc0904a084987877ddfdc4bd2bcff0358c6a134126ac9126f7929","4a33f325d79f8e43d7f2b1c9365bf2055d1b14dd254eda59c8daf8fcc89d9066","4db48c913591bce2a75e6b3969c5ce65fa217dc241c0e9ddb75329cb85ff1987","5ee9b82f344f299d37a79625decc72c83ede0ba9995f955c8f16da8fca3de547","63600b886f728d52c4128e26b117fb400e456da14a575ce8451d8b94f9dd6abb","835a34a399a9180ac296484f8e87fe225ee4251cec8e471e6f0bae0b7ba47e44","8f3f64c4a18650dfbe94f48c6cac9729bdd2c9b275d29da1ed8afdc47fed97ec","ce38121002f036d4d32fe433e465f8e4b2469e54637135f1b147969d0c9b650b","dd17fb8aaf190ce94944dfeb2904f912f32eb20ebbbe445ca4762f6bb8374b83","de7bfc64efd3348746de0d118469a04aeb537cb52c61cc45dc79795273b19e92","e7b0ff07666968b155d364a6a1add272849101a30169d1e1496b3df8f1a1927f","e98ea26307a0ad657f156b3a0a7e2177ea315d7bcc1b0c41849d40ffb2ac9f72","eb1bce15ca49de4749c5a0aa4da0ffc1ef5b4bf2605affa07ddef35d61ca7895"]
+      },
+      {
+        "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
+        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
+        "witnesses": ["5ad7a6ec7e50fea048d3e53b017b60523023ef3a0d756e6e33388a888006a457"]
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-assistant-message.test.tsx",
+        "sha256": "1ebcd1d4c8250f4cb266cef8a6af282bc5a2597aeb03ba2619e6a0388b3cdd74",
+        "witnesses": ["032c009a87911303aa3b59d56bdb00c215ae540b4ba63820b01912d9c3526adf","141f635e572e8410df1420d783b679187797ae5a1722faa08519ce6185900bf7","187703af592804396256f75ac4961b955f34b489b57bda3c4c24aaad35cc78f9","299981794a231cf640c045272c0aaf715f3b7c25a212c980a8dfa9381aad6c63","600bbc5219d3ecebd1c38104202fc20b81231243de9d908f0cca78200c5db325","60ae2082518cca253fb2850393dfc1ec9211a750dbb9accd7b626c1922b0a1bf","6d1251b756344bf70fc98bf2ff005f1f1455dbfb6ac0ffd6c1eb10892b36d144","82f0f2526c3a80d3da132a56b009addb67ce5188233a9fd39a2576892b0732af","9f8e3420b19be5ca618787888393fd7910eed6b26716e923d69442e3b06cf2a4","b53be6138146ca6669cd81a28379312c8c230a468050f440db43300652efbbee","c214f6816e6ef44576cafc766817afd36d82454676480ccef3424ab76f1dfe31","d3b763d05213494c8e38c045cae03b8537c4ad1825d4af204ee2099f0ff27c96","eededee08a77fd74220e8cee5eab027ffcb3f8a7d14058245da9042cf19339ad","f701a3e4b4cb9ea6e3eb54c3990e70c723064f88476be97b0098c1e90a036563","f89afbc586346d6ea918089e47d747450b918a2818538a5b23f3a9afbd85bef4"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,28 +110,209 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae",
       "reason": "DebugConversationPane 是 composer/列表/运行状态局部容器；先建 assistant runIds，再筛掉重复 user detail 入口，两阶段 Set 表示不同职责。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。 Reassessed 2026-10-29: The delta adds ReactNode footer/user-message slots and forwards their callbacks into the existing message tree. It does not introduce a component type inside render or alter answered-run membership filtering. The delta replaces the model metadata footer with the shared ReadOnlyConversationInput. Conversation paging, answeredRunIds selection and copy-before-sort remain unchanged. Reassessed 2026-10-30: Runtime trace DTO adds optional execution_identity from api-client without changing existing message, callback or state ownership. Rebase c31ff2e0f reassessed 2026-11-03: bubbleItems no longer sets Bubble loading for an empty running assistant, allowing the existing content renderer to display its status placeholder. DebugAssistantMessage now renders fallback text in a status span and retains markdown for actual answer content; status presentation preserves the server status token. The new pane test covers empty running, explicit status presentation and replacement by actual output, while assistant-message tests retain detail visibility/copy restrictions for cancelled/completed status rows. Assistant-run Set membership, keyed message mapping, scroll/composer state and child callback owners remain unchanged. These are source assertions; execution belongs to centralized QA.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["76b796657e9385dad3f4508885bd2853391a3f9b2b653274af25dbd1a159782d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae",
       "reason": "DebugConversationPane 是 composer/列表/运行状态局部容器；先建 assistant runIds，再筛掉重复 user detail 入口，两阶段 Set 表示不同职责。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-10-29: The delta adds ReactNode footer/user-message slots and forwards their callbacks into the existing message tree. It does not introduce a component type inside render or alter answered-run membership filtering. The delta replaces the model metadata footer with the shared ReadOnlyConversationInput. Conversation paging, answeredRunIds selection and copy-before-sort remain unchanged. Reassessed 2026-10-30: Runtime trace DTO adds optional execution_identity from api-client without changing existing message, callback or state ownership. Rebase c31ff2e0f reassessed 2026-11-03: bubbleItems no longer sets Bubble loading for an empty running assistant, allowing the existing content renderer to display its status placeholder. DebugAssistantMessage now renders fallback text in a status span and retains markdown for actual answer content; status presentation preserves the server status token. The new pane test covers empty running, explicit status presentation and replacement by actual output, while assistant-message tests retain detail visibility/copy restrictions for cancelled/completed status rows. Assistant-run Set membership, keyed message mapping, scroll/composer state and child callback owners remain unchanged. These are source assertions; execution belongs to centralized QA.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["76b796657e9385dad3f4508885bd2853391a3f9b2b653274af25dbd1a159782d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "1edde4b933125c6beadb16f3b37ff4c9f985cac3613b2a8fc470a600ba816a44",
       "reason": "New streamed callback detail keys are automatically expanded once using automaticallyExpandedNodeKeys, while preserving user-chosen expanded keys. The source trace query/stream can update without a local event. P21d reassessed 2026-11-17: Trace witnesses add execution identity, live query-page/payload refresh and error retry. LlmToolTraceTree still derives effective callbacks from externally arriving artifact details and dispatches expand-tools when defaultToolsExpanded sees those results; they need not arrive during a local click. DebugWorkflowProcess separately retains once-only automatic expansion plus user-chosen expanded keys. Changed node-label CSS class and NodeRunPayloadSections refresh option do not change expansion ownership.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-composer.test.tsx","sha256":"61ea27fe6381ffce873b73535accf3e7d8439eb59bd6e35ab696fac9f7c1d656"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/workflow-fixture.ts","sha256":"edb42eca5e644692bdc599f12428f39c4043f3f860d065b846446b5c7ccbf05a"},{"file":"web/app/src/features/agent-flow/_tests/node-debug-preview-input.test.ts","sha256":"01d405b2cba815498a35dddf5901963efffc716d0825d3d9d4b3744f0c4bafd9"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugAssistantMessage.tsx","sha256":"d3b4bdd0ab1246965fed172e124c660d3c3bd5e32a90c37085a832ff8a224b73"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugMarkdownContent.tsx","sha256":"f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowNodeRow.tsx","sha256":"8768ddab69e38e1e26c6b3bc2bff1932762346e68848b0cc03e86404a81534db"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx","sha256":"1edde4b933125c6beadb16f3b37ff4c9f985cac3613b2a8fc470a600ba816a44"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/LlmToolTraceTree.tsx","sha256":"24cf34a9163d3a31465c16123adfc81f15d150eae2f1d03433488539755998d2"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/debug-workflow-trace-utils.ts","sha256":"23e7243692c3375dfa25371c5e5964a0c551a0a12277e021b6c71783f0718799"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/llm-tool-callbacks.ts","sha256":"a9fc24861f1c6291674a3705855f88ca958ea5777aa66a10b473b9496d907de6"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx","sha256":"5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx","sha256":"55776661d67e7202c8af9ad11c25b12f4a0d2ed2d1a1784f2ef8f224cd626d48"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-composer.test.tsx",
+          "sha256": "61ea27fe6381ffce873b73535accf3e7d8439eb59bd6e35ab696fac9f7c1d656",
+          "witnesses": ["1692143a71820004438353d4920067d3e1bab4d62b7d53f088b69eddd6a4cfe0","939f0d61b768f2d15576f0a943ffca3835489c926fc2db93ebe6bfa78d2eaa0a","d283fbe1a1b59148b13e80df5f3ee9841ece474fa8de11127f298df1979b810f"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/workflow-fixture.ts",
+          "sha256": "edb42eca5e644692bdc599f12428f39c4043f3f860d065b846446b5c7ccbf05a",
+          "witnesses": ["b59977386684f92c1b05a7c04e0ae1f56f8e6218dbc8d44e1fabec9bc12c72c0","ed598f1e2c7a7d51da9a3d9f894f6fba5a18bcc4464165911b36cea99ff934aa"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-debug-preview-input.test.ts",
+          "sha256": "01d405b2cba815498a35dddf5901963efffc716d0825d3d9d4b3744f0c4bafd9",
+          "witnesses": ["04b06b4072a450898f223a3983c2ddfc98a86f487639b74ceb2607d79dce5a54","488f824b140a7044296475eb6545b10e0f791965eded04a1dd97084ad54364a7","6188d48a27b0e7d19c253be96a39d4067119092bb5dc3714cdd2903edd68d5b9","85eb6ae7e77656b9cc9ba29ec743fba4050b5956ba384016beb17b97500dcab8","87edaefe17d22a9c36df6255d9ab0133c4efa1626abaa0dfb5233ba86e4d7d05","9f44326a53eeda1e98ef381eec8fe923e2d340e3d9912815587bdc607f927042","a502d40418cd2a8e74994136a6ffbaeff4fb8f960ae850fbf1386465a7faeae3","ae4a0a68e185b6bb0bccfb3944d5cf13be243e699ca988c274a0708a4ba3354e","af61da23ccee0c22e8bd3422e4a3467013cb456e17f39e58f07f39fb08500bac","be1ea1582415a344f6b7d76f7109fd1062428d10d8d6d1c025aa9400c0a99990","c07f8034d5d5443509c62f57e2855bb5dab0d6eb34a23976674e5bc1ab7b08fd","cb08c980ef6240dae2eff2c7ec1573428af39a3bb974960bb7e77825e44d8372","cc9dc344e32f3dcc2f902901b5a8020fac06fcd074ba728b00c6f754b7866611","d77b2bc68dbd776e655657ee090884a90809196f34d229ecab0519b88fa3b14c","e749f43d0215a042844c9d175454225e6f24a3e50fab5a0772c9ea9343b386a3","edff957f5ab1c9456acfbeeaa348b476b22b96fe30753bd938c40ac4bb8769ad","ef42eb44af9d81358112ef6b0827a389a8b6dd2dd09d5c54cffcf11535ee83a5"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/api/runtime.ts",
+          "sha256": "6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431",
+          "witnesses": ["007e8edc7961550a8fbef87fda77d8f623855c004a083ab7ce4d7bb02806fff2","06e1673eedac5dd89fd98d5b7264d92e7061d587de87bf4f106b44af8e861093","12c65ea0ca2dd79d01fe6ee58129f4b0e6c593baad68f39d0927f68782010bae","1b1d886cf95a3acfb30ffdb5a27ede4747d50d0855cbe7217fcab3eaa69f3d97","229cfab5cf88433ead4080e3dfbe9e1e4a515248141686aa881beae71a053951","25dc805b7ede5deb647cfb7d83a23937c204647c2e7bc99b43aeef962e4c168b","27fdba2fd546f25159439d532e0271c4a2799ea13337df054b79354b923992b9","2817c8753384c496cfa2924a69a0ca975188a027f46752f1fba9c5cb966fb1cd","2d1772b04393ab56d16330c3c2f32f79897d85badb00d70ab3f400cd922df2d9","344ee68df034a53f75394bfb66520fb783079faac37d9a9bf15111a09f7ec1ea","3553fe0f3a5369d4a0ed8ec75303fff6fbb70874e1fec671edb3975b02d5fdd1","3cdd0c4aeb67aa2dcb891ba16f41bafb964662a6157afebfd6cdb1f064a2427a","4393e3eb60a5fc4479b5d7d90758986942ad0994d21752083a634c00e6f67793","53bb83a545b7a25fc2c924a41b552fcd90fa3ff96c4757720ff79271e9fede07","54be64af6daf2d54e6ff3626a1052a0bbd8d5d84de1dbbad13c0925d0aced5bb","6415af827305e3485aad8aa7d2e59c83494e48cafb7950764fddc25ad153b599","6b3b4190707fa33ab56e531bd85d7a0123275c2eefe52e2b3faa889e11a54977","6b9275cfcae68d1949a473d653f5d414924f3be4b05d417b7a42075e3b1249a6","710690f70b9d73bf53759e7a3811340d450371efa8503dfeaf65e90d762a6123","7511673570d53baadbb555d224648203626ff53850ebcd0d33c5a307210a2446","942b3e5727c1b8b1f6ad0eda2bae4231b7369919fd17e8ee3c017af513d41e4d","94f91109855541f385dcac2522a648e8230a2d116c2ec19d501645f981038b80","a3f40c06084d286dcdde06f874433c99317a93dd768a550e4b680331caa12eb6","ac2e854ce44e5c2b8166d721809fddc0cb276d8afb5047efc286cf426b6e6ec0","cbe3321195bc5beee33ce213aa6c108b3729eaac2990f1c74750f622dc23591f","cd23396cb71d11e392c718562066c436d826f0a9d92a8b65b5435009a442c6e1","d3f1cc233639f167dfd4205f3adea083bdf74d0b7b19fadc5ba758e533dc632b","d8337e84d561228a74705475ac5f68c6502fb820c136adb363dd35e761708c00","ea237af7232e6eef7e36107027f755af3d052933b4746c2450bbe04fa424bd71","ec939cd6239a99e75ec5a23a38b97e8cd65f0bf3aa4f61db0027b5a632910054","f151302d28ccb0cc178812c0febcff3637211d917c747707095389a39078d916","f604e4cf0427b8b9341f20dadf1e51fbfc3b3cf4c813ffd59f93c951954ecab8","fd0c7c86a1250edcffd9cb73284f3dc41972be59dfd258a62c21f07ddd4200b3"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugAssistantMessage.tsx",
+          "sha256": "d3b4bdd0ab1246965fed172e124c660d3c3bd5e32a90c37085a832ff8a224b73",
+          "witnesses": ["a5381310bdd25d07c334d5a835d755a0bdb1d247e93dea254ae6bdd1f5897722"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugMarkdownContent.tsx",
+          "sha256": "f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208",
+          "witnesses": ["ae47d5512bc90b86e2fe2de78f44045a321f0605c1037b2a103a3acf69941253"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowNodeRow.tsx",
+          "sha256": "8768ddab69e38e1e26c6b3bc2bff1932762346e68848b0cc03e86404a81534db",
+          "witnesses": ["62f98fe3d9a27178863132cadacf478e80b91f1e7bb1cc7a3af60177fcfde7c0","8063f40631279fdf73de1459ca3b36d47216459d61b1b3d8db0416ba81bc9029","84317d2a12d343187fcf5cf7f2fc0d140f413d1a21a7b614f17e7caf5bae5f6a"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx",
+          "sha256": "1edde4b933125c6beadb16f3b37ff4c9f985cac3613b2a8fc470a600ba816a44",
+          "witnesses": ["e0f960715f766b2e9f7ad3108453478b0a7e0d39dc8df6c4dee3c7d87e280a48"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/LlmToolTraceTree.tsx",
+          "sha256": "24cf34a9163d3a31465c16123adfc81f15d150eae2f1d03433488539755998d2",
+          "witnesses": ["1f3a3ff1ea087036f8530632cd812f81772900e24aca42f1d9ff75e2f8536755","46e2d6a368a7c22acebbff531e8c6d16ece525a29941a813b61bdd30e0542737"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/debug-workflow-trace-utils.ts",
+          "sha256": "23e7243692c3375dfa25371c5e5964a0c551a0a12277e021b6c71783f0718799",
+          "witnesses": ["117160bb050de215e65a6f061365e688ac3d830be3ae25988286d5dabd34a149","2fc10e1dd726d93e7ec9eb2ae75b083580493cae409e58e7ee6420c6fc0335f0","57c64723679b6f48623cedc1373f3d8673d288b3d956750c3a912a1bfc3cda54"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/llm-tool-callbacks.ts",
+          "sha256": "a9fc24861f1c6291674a3705855f88ca958ea5777aa66a10b473b9496d907de6",
+          "witnesses": ["006d3cb7bb1384843f2eb7eb67b6562d572d328e224bbcb22d873617c1e274e0","017bf3a634d3e24c9a5d95dbf05dc010886b644baed64c92a236717ff7226cbc","13cc732e8fccab45ccbd8b3a723a5fd01ed5fc0d2d50e207ef5c7aa6f9928f8c","1ce8876272c3656115777f36fecfb0d11de7dd5e0346ec340f3672898a8cbc43","3eb8c403b7038d902db125ec5c275bc4513a400deab6afca47ecd64db9fb0d51","5c5dba028965287536ccd345fbb147b7249451b408e57bc024e8da888bd14789","5dfe4a76664181190c452f5c8c86cb6f34519115c1510b46f035886220b76617","5e8c4b689017368d8743d7794b8d467a552c058e4f26f20f20a9aa3dc9f8b548","dbad88192ec7aad1f4ed00db8b26e4984d24177598915c2c45c82d2060a44b6e"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx",
+          "sha256": "5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e",
+          "witnesses": ["28907be6a4884cf2bcaad88c849f380615756248fcaf40bc0d345bd65162aa88","b0ed93cab55729545a1a2dd63dd20360fb69077f95e78ea02ab6d336bcb8d3a2","e0aea5410a7ae2465d225e49aa7455ce798da93bdd4fc6dc626987d357ce72ca"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
+          "sha256": "55776661d67e7202c8af9ad11c25b12f4a0d2ed2d1a1784f2ef8f224cd626d48",
+          "witnesses": ["007aa6deea454ef1f63acc8952b015b7857363a34610cb358d5b79724717f135","3465476d6c9dd745678fdf59d769f87086791f41365b2d8d6ae7572e71deadd3"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        }
+      ],
+      "targets": ["8dcf06a464e226aff330352906e63050b2b366baf67c8ccbac5948b8e4de55c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/LlmToolTraceTree.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "24cf34a9163d3a31465c16123adfc81f15d150eae2f1d03433488539755998d2",
       "reason": "debugPayloadList 是 useMemo 派生，effectiveToolCallbacks 含异步 artifact 结果；defaultToolsExpanded 需在外部数据到达时展开，不能只放原点击中。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Trace witnesses add execution identity, live query-page/payload refresh and error retry. LlmToolTraceTree still derives effective callbacks from externally arriving artifact details and dispatches expand-tools when defaultToolsExpanded sees those results; they need not arrive during a local click. DebugWorkflowProcess separately retains once-only automatic expansion plus user-chosen expanded keys. Changed node-label CSS class and NodeRunPayloadSections refresh option do not change expansion ownership.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-pagination.test.tsx","sha256":"a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-panel.test.tsx","sha256":"4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx","sha256":"865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/lazy-trace-groups.test.tsx","sha256":"74ca89ff57c0b97bab3b073a2994374084de5a43e28e18db62ba721910d92043"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/trace-presentation.test.tsx","sha256":"118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/components/debug-console/ConversationLogPanel.tsx","sha256":"e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503"},{"file":"web/app/src/features/agent-flow/components/debug-console/LazyConversationTrace.tsx","sha256":"9b55051b8ed2703242beb13c1310d8e4c29d0c9b8f34e264524f5fc9d970ca39"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/AnswerSnapshotTrace.tsx","sha256":"bf17cc6691e7cff999e3f4c4c35227c06c64f5cfc6577f347137c1370e85979a"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowNodeRow.tsx","sha256":"8768ddab69e38e1e26c6b3bc2bff1932762346e68848b0cc03e86404a81534db"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx","sha256":"1edde4b933125c6beadb16f3b37ff4c9f985cac3613b2a8fc470a600ba816a44"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/LlmToolTraceTree.tsx","sha256":"24cf34a9163d3a31465c16123adfc81f15d150eae2f1d03433488539755998d2"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/llm-tool-callbacks.ts","sha256":"a9fc24861f1c6291674a3705855f88ca958ea5777aa66a10b473b9496d907de6"},{"file":"web/app/src/features/agent-flow/components/debug-console/conversation/metrics-formatter.ts","sha256":"f0a104723d7624f5311f7849afaf343786d25ab76f80f327563b653476273713"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/NodeRunPayloadSections.tsx","sha256":"93d7d03053f64d65bb42b9074fa638434b2ebd2fac67bb6b7cbec23ffa4719fd"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx","sha256":"5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx","sha256":"d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx","sha256":"75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"},{"file":"web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx","sha256":"f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"},{"file":"web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx","sha256":"193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-pagination.test.tsx",
+          "sha256": "a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a",
+          "witnesses": ["72f955a7b8abd01e8bf7ea8abb904f56ab2a564de8609c54a2ce0aaf625962cf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-panel.test.tsx",
+          "sha256": "4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33",
+          "witnesses": ["38036c3af95080badbe4d636ab14ed6edd6e56857b379b342ed476bb957fcc63","3edbc0039cc0cfb443cb0729f462064d4dd92796573f83da117c4671614b7691","79553434b5c1d2a6586de16295134c03ebcab37cf19c823e86432bd0cb50ed90","99cdc74df638e69639a5fc3e67a10f7ff2277273d7723602dc9bc0dd3875f5ed","a5b61728696e4c56aff31ad29d4228f7130c3762a4cc15b468fd2c15cb155726","ec14d20d755c90d5f2bbc5fbc4c5307d9a8b0b7fd3daf42e0784dbae4a3eccdf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx",
+          "sha256": "865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222",
+          "witnesses": ["0c3425e7b722714c3813e40324cb983b813f3b2e67076b0fdfeff0a137c5794f","0e820bfd4ac224125a1c61a6e6536ba7c86fc28700d0f21d6259ac026d4b0579","2afdbb9c7505af328d6395d6af3681941c7dbbdfb50eaae45df575424eb95647","564cfb1b052b6f2d94d54bf5984ee1f6c8adb285d067c0aa66b6ef8390f81cd9","5a6da6567d3ab984a071278706a578cc6c2bdd73730a239346e7de2ef29bc4ab","5e9952b9c55171da8ff06c2fb9a729ee809d1d49b8961a88105a8c695fc6b72e","72532a440eca4ed140396075e8363de862945da15e5bba0b9af5563f5acb5040","725b176c7faa8b50eae7656bd688cfd8fd061945bb5b4383be77405004b7dc09","7f8bbe56097c3f75baf508f3ce2f3d4d5af50c7807be16e382622002c2ecc2d0","81ddcb22c5667efabe5555a6a25db46c320bc8dd4c5d9ea6bbb52d3d8c0c5d81","b44948c6bc5d3e1d18e8afec781422633731c279ceea080ba63ec79e115cb4b3","b4b6bc1ff35b8a3087190f72f18973d6faef88719c94b24af6188a805f41747f"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/lazy-trace-groups.test.tsx",
+          "sha256": "74ca89ff57c0b97bab3b073a2994374084de5a43e28e18db62ba721910d92043",
+          "witnesses": ["1571a256b7ea0fbc4c43569b67ae681a289b94887974e907d4e930b6674edd6c","6b5eca924f9168339840494314f5a87f3930e8c571f83d82e71e84158a8b5159","e6c2d07e3c96733dd06c32aa0277d856057c58b175d8b83a9de259b2ef64c3b3"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/trace-presentation.test.tsx",
+          "sha256": "118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86",
+          "witnesses": ["2de1cfeb4165dabe69eea656eec7b7c4072b2ccbdf85e95bbecfa1b4da7e4d3d","731e4af1dd243fd600bc7ac1c2c9355ccd4ef0e6433707ca0b9d8f98bd32d308","8a6852cee1b85e95b44e87f6d0320c82ef60146bb115af4a5023fed859162e1c","9109c5d0781f58cde5e31d681c613035ae5d814e9705a8f62100676d013d5e08","942ae14d8591ae96eaa9e3156880f789dd31fa432ec4562ce91a025ab60b1f6d","c2f064bfe31e5dbc083e2036d78198e7e2cc855086a6ce356924445cbee250f1","ce76cc062728739dcc8ef843d10680dfc4a05be7ca48e727d6b879ed41671443","d220a61e6869e61dde23e8aa4c7a9b5e8bf9b8815b81f765f49f11accef6a40a","f361c569e052a8ca0586942f2685b6b0663ada7555ce93a1170ceb6a6f8a9889"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/api/runtime.ts",
+          "sha256": "6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431",
+          "witnesses": ["007e8edc7961550a8fbef87fda77d8f623855c004a083ab7ce4d7bb02806fff2","06e1673eedac5dd89fd98d5b7264d92e7061d587de87bf4f106b44af8e861093","12c65ea0ca2dd79d01fe6ee58129f4b0e6c593baad68f39d0927f68782010bae","1b1d886cf95a3acfb30ffdb5a27ede4747d50d0855cbe7217fcab3eaa69f3d97","229cfab5cf88433ead4080e3dfbe9e1e4a515248141686aa881beae71a053951","25dc805b7ede5deb647cfb7d83a23937c204647c2e7bc99b43aeef962e4c168b","27fdba2fd546f25159439d532e0271c4a2799ea13337df054b79354b923992b9","2817c8753384c496cfa2924a69a0ca975188a027f46752f1fba9c5cb966fb1cd","2d1772b04393ab56d16330c3c2f32f79897d85badb00d70ab3f400cd922df2d9","344ee68df034a53f75394bfb66520fb783079faac37d9a9bf15111a09f7ec1ea","3553fe0f3a5369d4a0ed8ec75303fff6fbb70874e1fec671edb3975b02d5fdd1","3cdd0c4aeb67aa2dcb891ba16f41bafb964662a6157afebfd6cdb1f064a2427a","4393e3eb60a5fc4479b5d7d90758986942ad0994d21752083a634c00e6f67793","53bb83a545b7a25fc2c924a41b552fcd90fa3ff96c4757720ff79271e9fede07","54be64af6daf2d54e6ff3626a1052a0bbd8d5d84de1dbbad13c0925d0aced5bb","6415af827305e3485aad8aa7d2e59c83494e48cafb7950764fddc25ad153b599","6b3b4190707fa33ab56e531bd85d7a0123275c2eefe52e2b3faa889e11a54977","6b9275cfcae68d1949a473d653f5d414924f3be4b05d417b7a42075e3b1249a6","710690f70b9d73bf53759e7a3811340d450371efa8503dfeaf65e90d762a6123","7511673570d53baadbb555d224648203626ff53850ebcd0d33c5a307210a2446","942b3e5727c1b8b1f6ad0eda2bae4231b7369919fd17e8ee3c017af513d41e4d","94f91109855541f385dcac2522a648e8230a2d116c2ec19d501645f981038b80","a3f40c06084d286dcdde06f874433c99317a93dd768a550e4b680331caa12eb6","ac2e854ce44e5c2b8166d721809fddc0cb276d8afb5047efc286cf426b6e6ec0","cbe3321195bc5beee33ce213aa6c108b3729eaac2990f1c74750f622dc23591f","cd23396cb71d11e392c718562066c436d826f0a9d92a8b65b5435009a442c6e1","d3f1cc233639f167dfd4205f3adea083bdf74d0b7b19fadc5ba758e533dc632b","d8337e84d561228a74705475ac5f68c6502fb820c136adb363dd35e761708c00","ea237af7232e6eef7e36107027f755af3d052933b4746c2450bbe04fa424bd71","ec939cd6239a99e75ec5a23a38b97e8cd65f0bf3aa4f61db0027b5a632910054","f151302d28ccb0cc178812c0febcff3637211d917c747707095389a39078d916","f604e4cf0427b8b9341f20dadf1e51fbfc3b3cf4c813ffd59f93c951954ecab8","fd0c7c86a1250edcffd9cb73284f3dc41972be59dfd258a62c21f07ddd4200b3"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/ConversationLogPanel.tsx",
+          "sha256": "e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503",
+          "witnesses": ["594458fc90f205126f41febc0b54dcd322c63c6966520d1049b562ab0ed35998","8887be797dad1cf60961f5acdafb09074052e4d8305d0b5446b8389491fe8d51","e2546e521cfce433eb080987e13a9aa8b18b69e3397cfa96e74677230faf2593"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/LazyConversationTrace.tsx",
+          "sha256": "9b55051b8ed2703242beb13c1310d8e4c29d0c9b8f34e264524f5fc9d970ca39",
+          "witnesses": ["5cda50e99e4f5844aefe8da6c150fa76ee8d9d836f92c9e89aff26f47dec0c7f","5f38304bfe95413dde1764955632c01125ccfaab9ebd6986d0a28ce840c59ccb","a1b4c2bd2ad875d1dc62ee80c97b41c883d609f9125eee89bdaa9e175c3610e3"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/AnswerSnapshotTrace.tsx",
+          "sha256": "bf17cc6691e7cff999e3f4c4c35227c06c64f5cfc6577f347137c1370e85979a",
+          "witnesses": ["db6926a013944acdc49cdb9c008ee0ea7ef2217fdedf8de9b6e5ddb5494ffae1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowNodeRow.tsx",
+          "sha256": "8768ddab69e38e1e26c6b3bc2bff1932762346e68848b0cc03e86404a81534db",
+          "witnesses": ["62f98fe3d9a27178863132cadacf478e80b91f1e7bb1cc7a3af60177fcfde7c0","8063f40631279fdf73de1459ca3b36d47216459d61b1b3d8db0416ba81bc9029","84317d2a12d343187fcf5cf7f2fc0d140f413d1a21a7b614f17e7caf5bae5f6a"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugWorkflowProcess.tsx",
+          "sha256": "1edde4b933125c6beadb16f3b37ff4c9f985cac3613b2a8fc470a600ba816a44",
+          "witnesses": ["e0f960715f766b2e9f7ad3108453478b0a7e0d39dc8df6c4dee3c7d87e280a48"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/LlmToolTraceTree.tsx",
+          "sha256": "24cf34a9163d3a31465c16123adfc81f15d150eae2f1d03433488539755998d2",
+          "witnesses": ["1f3a3ff1ea087036f8530632cd812f81772900e24aca42f1d9ff75e2f8536755","46e2d6a368a7c22acebbff531e8c6d16ece525a29941a813b61bdd30e0542737"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/llm-tool-callbacks.ts",
+          "sha256": "a9fc24861f1c6291674a3705855f88ca958ea5777aa66a10b473b9496d907de6",
+          "witnesses": ["006d3cb7bb1384843f2eb7eb67b6562d572d328e224bbcb22d873617c1e274e0","017bf3a634d3e24c9a5d95dbf05dc010886b644baed64c92a236717ff7226cbc","13cc732e8fccab45ccbd8b3a723a5fd01ed5fc0d2d50e207ef5c7aa6f9928f8c","1ce8876272c3656115777f36fecfb0d11de7dd5e0346ec340f3672898a8cbc43","3eb8c403b7038d902db125ec5c275bc4513a400deab6afca47ecd64db9fb0d51","5c5dba028965287536ccd345fbb147b7249451b408e57bc024e8da888bd14789","5dfe4a76664181190c452f5c8c86cb6f34519115c1510b46f035886220b76617","5e8c4b689017368d8743d7794b8d467a552c058e4f26f20f20a9aa3dc9f8b548","dbad88192ec7aad1f4ed00db8b26e4984d24177598915c2c45c82d2060a44b6e"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/conversation/metrics-formatter.ts",
+          "sha256": "f0a104723d7624f5311f7849afaf343786d25ab76f80f327563b653476273713",
+          "witnesses": ["3594fab4da7f271f319120799a63fe95f323ef113471cfbbc845896f453fe8f9","777be72004d9ebcb585110f8a0765ba2cb0925141d99342c4397fc45aa1ca67a"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/last-run/NodeRunPayloadSections.tsx",
+          "sha256": "93d7d03053f64d65bb42b9074fa638434b2ebd2fac67bb6b7cbec23ffa4719fd",
+          "witnesses": ["27d5d961856be38a49a85649be093a785ba7a8b87c76d3aae8024b1a397cc98d","4beb4044f4ebb1932beb34bd9ccf169e2dc29662cf8d69bbc0e13a1c17146683"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/last-run/runtime-debug-payload.tsx",
+          "sha256": "5837eb8c46bcf6cf8c6e97079c4bd85ae6e700f831e7a38efdeeb4dd1879234e",
+          "witnesses": ["28907be6a4884cf2bcaad88c849f380615756248fcaf40bc0d345bd65162aa88","b0ed93cab55729545a1a2dd63dd20360fb69077f95e78ea02ab6d336bcb8d3a2","e0aea5410a7ae2465d225e49aa7455ce798da93bdd4fc6dc626987d357ce72ca"]
+        },
+        {
+          "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
+          "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19",
+          "witnesses": ["074de84456432472f45af2cde0de0fe85b64074b1274f1ce10097a34d78b7d41","0eacfa3476e096f94e7b6cc96ef62338dc7c9f3730c3d10cf9b15a4cd9bb4c04","23279e9503d61ebcdb4154d47a375402cac661b84f43b630693dcb1051f51283","31d98b84e30f2b2c8bd2d3c3efd36de97428a6cbc7429cc5a18e6aba3ce72c2a","4e476fd41f0f7b9f8645a171c94680f305d830a4b64adae75e59072d1aba26a7","84ce36b463efe76567790c665b4fc48bf0dbd12d2840d230fdff3bd466fc0ab3","9f778e435b3565c9242bc2b391e5f52d73654a98a1d4914f464f468284dad219","a56dd07c5a37fb0fe399e7c8efcb79834b35699a9bfe09bcd4fa9aab14bcc172","e652370625dfdedcefeb7c8bee5c30dc15caa9a61f2f87e13a1b2dcf7e0f7583","fdb3944ce7f67ca2b37d0df25f57f7c53bc97f83ada1949e6634f8e4f0a40213"]
+        },
+        {
+          "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
+          "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0",
+          "witnesses": ["0babec0327786418ecc1378f353255c10f0c2f99426c3eec804b557739aa8cd4","8821fd3e2377e07ed2c5728d9ffc61dc6dc6579e8aef1f5362f885d1009fe172","e1339e0780e905e32060cfa9455c2077198643909a176c30052c374466e3b8a5","f635ea81d56bb18719bc61e83508499533802bb1659eca958d3742a74fd73073","fba05690fd346e4efbb8f17b4703c957b817caa8369a2d5320b008a874242576"]
+        },
+        {
+          "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
+          "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041",
+          "witnesses": ["8d44ab324e4d5c52c095ee2a544b2b62b2d86d8c95c2d280ed0c8e902a56f9e3","f95186d9b622983f7b9d7cef53ea1136d8a24d0003e5fe46831697277da08322"]
+        },
+        {
+          "file": "web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx",
+          "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614",
+          "witnesses": ["69d0531f8a5cc347cf8bcbf44b56d6b69ee6f7bbd43e1e221aff3c0afe8ff957"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        }
+      ],
+      "targets": ["6b7486fd9b7a498da55d768865c7122d0f764024f8ba2acb25bb21f486c524f3"]
     }
   ]
 }

@@ -9,9 +9,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/editor/editor-shortcuts.test.tsx",
-          "sha256": "4dbf611389ec50aa1df2a7bded88a005f0acfc5dbda3fd0d5d3203364e0a7a90"
+          "sha256": "4dbf611389ec50aa1df2a7bded88a005f0acfc5dbda3fd0d5d3203364e0a7a90",
+          "witnesses": ["10c493f23b18e897f06c0bdde345ff8b79059c5fdf70cbb81f6027497bf7818a","15fa5013a8100b435e77306b4a2410ccc9a14864978a62a7265afee7154abe89","3869c81148106b198382d8bd7a8f61200d6b606d0f9c49e5f73b055ddc6a6d96","510c1a1f903c9dfae2ede4e269b1242051cf942cb079c619063814c2cfac5d11","721ae5fbd3c42126087f256cadf40d81c749ed2ff995736417b88f3b3acf5292","c706f85f4d375f1aaedc7d27097dee3ddc20a43a5926c9e4ac460668e51a01d1","dc89ede8be7cf1f31125c4767492f5d7f118a0da2866cbcec3c94016c47582ab","ef1dc8f13bb4bd725ff3616001f6d5cbfb27bccc1f6e6f2ebf7de41e45a2a7e9"]
         }
-      ]
+      ],
+      "targets": ["dd4b213af1938d7000328253137b04f29f3a08edfe0f42418009b9cabf678ac1"]
     }
   ]
 }

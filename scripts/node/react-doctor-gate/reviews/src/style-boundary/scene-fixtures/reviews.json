@@ -6,7 +6,24 @@
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "9e66420c5ba1e0fa5d0b7b849ce96c0486078f2129541b7f06c915f22398e79e",
       "reason": "This fixture exports three deliberately separate scene entry points: notification settings, notification logs and notification inbox. The style registry consumes them independently; their React state is not shared merely by module colocation. NotificationSceneEventSource moved unchanged into notifications/data.ts and the inbox effect still owns observer cleanup and restoration of the prior EventSource constructor. The count diagnostic is not evidence of a production component ownership conflict. Reassessed 2026-10-29: The fixture delta follows communications endpoints, adds structured log extra/detail and delegates command-binding responses; scene mounting and React component boundary contracts remain unchanged.",
-      "evidence": [{"file": "web/app/src/style-boundary/_tests/registry.test.tsx", "sha256": "1497db3ab1775300d5f252fd2b32d1a5eb011f389d2c2cbbb31f22922cf50958"},{"file":"web/app/src/style-boundary/scene-fixtures/notifications/data.ts","sha256":"16632214299b5b396a40df4c97c7c4589a8dad0eff04d17e44928bfc70a3b092"},{"file":"web/app/src/style-boundary/_tests/notification-fixtures.test.ts","sha256":"ad65fe55adfd17e597ab2ccc24b3cf94aa211a3f590af2f117fa9a7aede2192c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/style-boundary/_tests/registry.test.tsx",
+          "sha256": "1497db3ab1775300d5f252fd2b32d1a5eb011f389d2c2cbbb31f22922cf50958",
+          "witnesses": ["0432f83e93bf9f53fb04d09fba9b45dbe6d656ccacdf4706a04774d95c362bab","0b81f21d01f68471f857185c858197d06f5051545ff3c64cfef1f08a8650de5d","15c06be8a9222c51aae63e78db98d4c4b40c60ad02ce6fa0c41d2875cb4186ec","171de2a9f68f9eb5f54e7b4680b24a3cdb915c9908b6a64b7befa953e73b5800","371a19326720aeafbab416e1e5275c8fc6facad5413d63a63a3eff45bafba9e6","4c227290e3b70f06ded3cead39607dd967c417a0ec6d430b62b36c49793fb941","5ac58d9ac388275298ca45c565b6066094a37d4e64cf5a04eff44d27b62738a8","5d77139af4b483a8780a2a7f781ce949e527f40032fdad944cc03bc2ea69441a","763de0fbe3302285a150a5830f468947c7ee042ae008712becff746e616f302c","7cafdad3244bc5b0d11550d9801d9add04040e3b5f4dcc314d0398d8ffba3474","921ea91e036cad465b37f710f3fcc4c9971bdd8f9b06ad4f211e54ea78036d88","991e9c36f064367a5fded521616e24b6304231f332aeba5a2725fc21fbb7a258","bf0de9d22f58849b4ac75c016ef67b05576d7a367cfedcf1e67c4451ffdd5fbe","d2d1ac0b81077e3e7dc74dcff7eed6fbede344f4a1162d2ae274f6a83237ddd1","dda1ad20e189a2f3165e0eba253b65db19bedf62f7f7737ff1bfc5ee553465c0","f26b5939b270fae021c3e0f926b4fccb2fe6d941c981b4111531fbe9b591501b","fc660918254177c5ed28222de0acdb8c7f810f37ecf394b68195347cce8a8555"]
+        },
+        {
+          "file": "web/app/src/style-boundary/scene-fixtures/notifications/data.ts",
+          "sha256": "16632214299b5b396a40df4c97c7c4589a8dad0eff04d17e44928bfc70a3b092",
+          "witnesses": ["1bfd1c5b147ef67c2106502f851346c967d7da72879950c0e022531e52c5b42b","1dca6b809742d3e39ce1af16a953c0158a8630fd63533a75a89482789e8c653f","5cc8cca9002801a91c6a12c7a64cd8fb6ebb0f5c405fb68659b311430a593930","a3284ccc74ce2cd3be01bfdbee1676e21b370fb906500d3b68bbbdad9806792f","b1619cef26e2767e6e9c0edcc02c0891a6a7c99cac943088cf575332daa67a53"]
+        },
+        {
+          "file": "web/app/src/style-boundary/_tests/notification-fixtures.test.ts",
+          "sha256": "ad65fe55adfd17e597ab2ccc24b3cf94aa211a3f590af2f117fa9a7aede2192c",
+          "witnesses": ["35d169b4aa9578cb1bdf432ce62b2b2541658881b7ff91e5225caddd61c214a6","6cc246c6f93eded0d90ce567e882488f966960eacd15224746da1033345af04b","a5d1932f6a06f9782b9b82ac39dcdd60b807d97db3406e22f7bd645789baf94a","d2676591237f41b1ab5b6913c068805275870b6c56ac1d78a706e18f57d9410a","f6f9ff48c5d4a504fe52e1524b868c7a2afb2257a716441c12ef39623ef22c30"]
+        }
+      ],
+      "targets": ["18322e40b4703c29a08b48b13127ccd8bbc03057be0e065d2e773a1d80c915b6"]
     }
   ]
 }

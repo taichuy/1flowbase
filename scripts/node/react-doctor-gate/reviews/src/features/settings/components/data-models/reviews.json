@@ -4,169 +4,209 @@
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/api/data-model-options.test.ts",
-        "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f"
+        "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f",
+        "witnesses": ["b175237c55c9c743ad866fc826a346ee7da502d3d2c59f1d7a5d9365e01d84c0","d500a54480d45ca5ee6f783ad7d2919934c897a3613c954540b21c825f4d7e70"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
-        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+        "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
       },
       {
         "file": "web/app/src/features/settings/api/data-models.ts",
-        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"
+        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8",
+        "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelAdvisorTab.tsx",
-        "sha256": "8fe2353a078fe7c633fe71c046451ebb7e9cad98a2619d6de1c64829371673c0"
+        "sha256": "8fe2353a078fe7c633fe71c046451ebb7e9cad98a2619d6de1c64829371673c0",
+        "witnesses": ["606573e82a02ebeab3afa0d798cb4b7e3de91c77f768d29f367cbe488d5cabca"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelApiTab.tsx",
-        "sha256": "b862fbd6deedac7d5600edc07f8c53c8b9feea5fc24d2e11eb91f40d0b1b6c0a"
+        "sha256": "b862fbd6deedac7d5600edc07f8c53c8b9feea5fc24d2e11eb91f40d0b1b6c0a",
+        "witnesses": ["c44fe79143fd8f667575cf9ec9fdd72d4f34bf498aa66c02912f1c624b28653f"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelDetail.tsx",
-        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b"
+        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b",
+        "witnesses": ["0897c44a34226aac9ccc6f79d97e16127059882d724cdcdc775829bc8d47de8f"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
-        "sha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6"
+        "sha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
+        "witnesses": ["dc0a9586db21930c84db450a7927dcd11de0184e7f876fb251e93725373ba6d0"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
-        "sha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04"
+        "sha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+        "witnesses": ["5b476d6f28f0fab925d1d616a5fc63059d80006ad6245783e0ac8608da73a299"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelPermissionsTab.tsx",
-        "sha256": "192997e748171ee4db616c984f030b5f320234119edc5d15f7478ce5dee3bfb8"
+        "sha256": "192997e748171ee4db616c984f030b5f320234119edc5d15f7478ce5dee3bfb8",
+        "witnesses": ["8ebef474b72510466b380545cfaeed83a89c2da43edcedfbcc78e241a65a10de"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
-        "sha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053"
+        "sha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
+        "witnesses": ["37719a6fd296e1d37caab8bb19c07f8cbc7ff58c1a96c569c827cbfed9539e26"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-data.test.tsx",
-        "sha256": "c178d6790e8e63d9946ea0dab82b262361f1b589988465f6793e22e5a05164d9"
+        "sha256": "c178d6790e8e63d9946ea0dab82b262361f1b589988465f6793e22e5a05164d9",
+        "witnesses": ["18a9e526054eab11e65fbe109fd17c87c888039f3f023aa716074716054f9d59","eb9a48ea821727ad44e6e84320ed11382c5bf827349eeefacb04876b2a7d5d60"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelDetail.tsx",
-        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b"
+        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b",
+        "witnesses": ["0897c44a34226aac9ccc6f79d97e16127059882d724cdcdc775829bc8d47de8f"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
-        "sha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6"
+        "sha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
+        "witnesses": ["dc0a9586db21930c84db450a7927dcd11de0184e7f876fb251e93725373ba6d0"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
-        "sha256": "fd7fed661cb3cca699f6641737c60e9bf4651fd64b08e1cae9b48baf6fa4c9d2"
+        "sha256": "fd7fed661cb3cca699f6641737c60e9bf4651fd64b08e1cae9b48baf6fa4c9d2",
+        "witnesses": ["08662f474e763a075d1e05d6ba4cb022649bb6ecfdcb577db3af6680d12aad54","1f82b906b9389088caaf900d6b09beb746a24065110ed52df396b3a1eaf92e20","2e1ed94ff175e1a0e337e3faf3747865ebe03da6a463aa76feed071cd4368e83","5ad1a14c0842e8e4ead459b01be397a5fd1ed2e03c5259d1baef7014f111b0b2","87d243997f308d28c6cfced732980624aba038f346b6ddd2c1be69d653a74d63","8f20998204fda1c8c3f55b7fbf65c3a304c124f37fff9748d05b1deff7760f12","b133d18de5cd29f5bd2089a40020519f03cef8cb4b678745a53e4c5dec1b21a2","c752a395d320c3dc1ca2a08bf3afe64a36faf02d6803c15c437d46d8d8121d7d","d94d7d943e45ba8e3c70c594f4d1452d26fc0ef967ab3ab22eb08fae46722aa7","fc55e163a515add35561f8697486a48e8157acb724caed0039ee894fdb80f660"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
-        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec"
+        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec",
+        "witnesses": ["02058425c855290390cba6154a72d0064c52bcb053645f83cb9fa336fd69b285","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","2cc70775b8097e667b214d360a3ff9d152a40e083bb595844d45d7c305cbe092","2f9df8ef7f32f4a3a498b55b10a67cc2f3fd2591f03f5ef326c03105d8c91156","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","74c2675fde055893bd7da444dfd614022435e0833d958a8f26f7274a73ab8021","9acd17a5a67c5c8aab2e8328995b875f71822d64be8edc66173d1d047d1fb705","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.fixtures.tsx",
-        "sha256": "efe867242901f84ae8a12662991018cdf3fbe1c2a797b661da6c04ff6ee0832a"
+        "sha256": "efe867242901f84ae8a12662991018cdf3fbe1c2a797b661da6c04ff6ee0832a",
+        "witnesses": ["2b9843d6693c950624e228207adba64dbe0afa0c6d8987a965e48b5f5e0a4a98","5af485a7152694e018c16ece7fa15fbcecea37cd6dd22af6e42554ef281e5da0","89c49b0ff806e2518984ace574e8b124648b48174f60f289ca8280b132e45398","9c108f6dc368040450baeb9ec6d4024b3b2474e2a3d3061fb238304a1c04b891"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
-        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0"
+        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0",
+        "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","391d9f4e9a8ae28019da1126a05640b757ae37b83eb0610c4f014eb16bc830c0","477cc12a7e14595d8253b30921bdc15ef237dd00330cdc7a625c75c4b44e6b9b","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-        "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f"
+        "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f",
+        "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/support.ts",
-        "sha256": "ad73139e6e6484e200e3161e2bd99755dab80431ecd4a412fa2cff10ea125d29"
+        "sha256": "ad73139e6e6484e200e3161e2bd99755dab80431ecd4a412fa2cff10ea125d29",
+        "witnesses": ["1afa9fd99b8e64f2c07f47ad8cd0c32de26f0ac01020d2a03b8a38d0ee8aad29","1b82af7d8352ba73059b58e1a4c37820b4cc81b379a366a14957e07ef4e5cdf4","30454dae0a1d3ac659d89b4aa5bb10063e53a92177ff2f397853c22f41545774","35247beba522b4ebadfa90291b7d38df8f120b40dcc9d1f633c4ba6435d52a03","45818e8d2234c65c77d5ca6cfab6f0a92a2901937a7cc8ce2773139fb5b548e2","4b7130b103bd3999c44bad54a1fb6f4fec12cd41d0e9cd40bf65f3ed4e4a9388","80f0cffb6a51daa106c1c1bda0997fcba92b18777e12f17f7595652d2f4b9858","b97e4fff066eee5ce31b4daedac8ae28a3aae562c3ca07e448956eda8745f21d","c9e6fd44caebe2cedc5c3d77d2efb3103e040b80b30f3de520f84e6560730002","d1514e93f56b45c0930772eff2ac7fc9ce9019d59ab7297f21630d715f7a8d7c","df4e11b1f7fbbd9068d2eb2bef8a6f9740b035576ef237d35cd44df067b467ab","e9eb252baa129c0165b3c6ccb69a63368672e1ea8983a1a372752d47929fb6f0","ef9e3f34f090b48123ba3f369e7015d0abb0825e71ac1482706e446dc2dec436"]
       },
       {
         "file": "web/app/src/features/settings/api/data-models.ts",
-        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"
+        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8",
+        "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
       },
       {
         "file": "web/app/src/features/settings/api/file-management.ts",
-        "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"
+        "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357",
+        "witnesses": ["1317fa30922d01a63656d508afd698fb981330bd22da75a350ffad8c6c0792b5","18d996c6c1311b11aaf059bbd331d20eb9250aa56b5fa4af2e32d373f46693db","25b96ec6b16adefa8b26db9a89d32f4509a586a40be69bdf79abf0599aa633e7","2c3fc88771b0f4160038b5bf306b1ca3c9ecd13c7ea1fe201ab7ad93c07ef8db","342d1663af8d3108cb1d4c562ee0ac4e17a6b52598f9f7a5f23cc9956d50ee38","3b9ff30523c8f8b154601cc58fffbc76e01170456349a563c323cf2b0fde2507","54b8718a0b4a61e17c19cd73bb08a444fe41dafbffa656c2f3339698dfa39cf8","5bb104d10947f5c1f18c762a42d4ea5a6bcab63b39a969cff2ce27285b062f5c","c00db9f5bc1f09d3c9e6a34f33bd2e524e2b92c012f0818bef2766ac61ccea67","cb1e84fb6e7c8deacb5f86bdac537df32957b2760c77e6b9a5204d82bc193388","ed5ed43271ec3915a29ec02fbdfb23e76b2a516845ae5f6f5e18d26bb1f8b563"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelDetail.tsx",
-        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b"
+        "sha256": "5ca4e9c7cd4fd3a341a3e31c6cf459263b47339c16101091c7e51ffbcfe0759b",
+        "witnesses": ["0897c44a34226aac9ccc6f79d97e16127059882d724cdcdc775829bc8d47de8f"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
-        "sha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04"
+        "sha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+        "witnesses": ["5b476d6f28f0fab925d1d616a5fc63059d80006ad6245783e0ac8608da73a299"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/DataModelTable.tsx",
-        "sha256": "44087f737e319b647a7c33041738181db3d03db1e850b84587aa9a56997e2b12"
+        "sha256": "44087f737e319b647a7c33041738181db3d03db1e850b84587aa9a56997e2b12",
+        "witnesses": ["c8301bb93a0ed7f4bea23c8730875400e5fc50216bd6415b05ae25ad1c3e1a5e"]
       },
       {
         "file": "web/app/src/features/settings/components/data-models/data-model-help-text.ts",
-        "sha256": "31e31f48966c49388cf4592fa8543bea751caf5d73f62fb2141695b7c39d0903"
+        "sha256": "31e31f48966c49388cf4592fa8543bea751caf5d73f62fb2141695b7c39d0903",
+        "witnesses": ["0190302c5bdceea3aed44d443c45855fb4f9376c278f56cd73a5fdc34d38db84","31e05388f6f8f1692acf3d9cdbb6d89c2617d342fb6347c018ff5065e6bbe762","392b71ccf8f25f327691ef4823355470f7f8e5f03cd325b2b4eb51eed268c5ac"]
       },
       {
         "file": "web/app/src/features/settings/lib/data-model-template-presentation.ts",
-        "sha256": "00a260df95ff5e4621832b46422f6a35c999dd13c4fafe72f03f8f59a5a8b281"
+        "sha256": "00a260df95ff5e4621832b46422f6a35c999dd13c4fafe72f03f8f59a5a8b281",
+        "witnesses": ["2e1656fbe6aeae15dbbea75c1bcc5ee4c005c7225fd6020ac2730713bbdc724a","88da52ff24f75ed81674ed51f4401c5f5ac436cc02ef0d5eecc9caf62b5f2b71"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       },
       {
         "file": "web/app/src/shared/schema-ui/v1/contracts/plugin-form-schema.ts",
-        "sha256": "103752e40239aababf2931269528229693a5f597d28b4f6c7d61715fca939423"
+        "sha256": "103752e40239aababf2931269528229693a5f597d28b4f6c7d61715fca939423",
+        "witnesses": ["1d10d1002f66ec0e103a56f421033f937edbd848bd1a8cea89b47fd232e2286f","41daa8f0829342753a4bbeb3a9474e88295ec95982d3c722d097d0eebf850912","98fc7fac4a4321184613bcbcd1b87e847b924cadebeee6347f785b82dde5b6a1","f3a0def85a752261ea9cec0ae180cab9e8e8db9f20c5736478f27e073af80e65","fd127ab6fc0573590b42dec894d0222042f4433e9ef5e8574957ba6f1f247605"]
       },
       {
         "file": "web/app/src/shared/schema-ui/v1/form-drawer/SchemaFormDrawer.tsx",
-        "sha256": "74e08123080fab5592fe93236cdb947b4478ffc87d1f3a29d32988c0489150b1"
+        "sha256": "74e08123080fab5592fe93236cdb947b4478ffc87d1f3a29d32988c0489150b1",
+        "witnesses": ["2cd6874d95288259fbca57d3cfa1a71d44520d76a5615672c449df51300f4f1f","2e74fa3a833c6b2c5834841c461fe51266041672d45a25d880b75f055cc500db","360226235a02a3ec851f47759e0c47299e49068899a6b1a85524a9bf989e64f4","8fd596e6d0e46724fa72ff28d35941bab2c944da64d7d98918650cb3ca80e00f","a91eff8cd88fcd74f3070c16ac18fc10ef461babd84920b2e65a5e1145576702","b2fb8f7188c7b5f67ab3fab238957008dc6ea46abbbafdcd6fdba7b104c598ee"]
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
       }
     ],
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/api/data-model-options.test.ts",
-        "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f"
+        "sha256": "b1379ba5515d4a9748effd5af55a7b6d0c8bafb911761525abd03e6b4e9a0a3f",
+        "witnesses": ["b175237c55c9c743ad866fc826a346ee7da502d3d2c59f1d7a5d9365e01d84c0","d500a54480d45ca5ee6f783ad7d2919934c897a3613c954540b21c825f4d7e70"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
-        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+        "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
-        "sha256": "fd7fed661cb3cca699f6641737c60e9bf4651fd64b08e1cae9b48baf6fa4c9d2"
+        "sha256": "fd7fed661cb3cca699f6641737c60e9bf4651fd64b08e1cae9b48baf6fa4c9d2",
+        "witnesses": ["08662f474e763a075d1e05d6ba4cb022649bb6ecfdcb577db3af6680d12aad54","1f82b906b9389088caaf900d6b09beb746a24065110ed52df396b3a1eaf92e20","2e1ed94ff175e1a0e337e3faf3747865ebe03da6a463aa76feed071cd4368e83","5ad1a14c0842e8e4ead459b01be397a5fd1ed2e03c5259d1baef7014f111b0b2","87d243997f308d28c6cfced732980624aba038f346b6ddd2c1be69d653a74d63","8f20998204fda1c8c3f55b7fbf65c3a304c124f37fff9748d05b1deff7760f12","b133d18de5cd29f5bd2089a40020519f03cef8cb4b678745a53e4c5dec1b21a2","c752a395d320c3dc1ca2a08bf3afe64a36faf02d6803c15c437d46d8d8121d7d","d94d7d943e45ba8e3c70c594f4d1452d26fc0ef967ab3ab22eb08fae46722aa7","fc55e163a515add35561f8697486a48e8157acb724caed0039ee894fdb80f660"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
-        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec"
+        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec",
+        "witnesses": ["02058425c855290390cba6154a72d0064c52bcb053645f83cb9fa336fd69b285","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","2cc70775b8097e667b214d360a3ff9d152a40e083bb595844d45d7c305cbe092","2f9df8ef7f32f4a3a498b55b10a67cc2f3fd2591f03f5ef326c03105d8c91156","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","74c2675fde055893bd7da444dfd614022435e0833d958a8f26f7274a73ab8021","9acd17a5a67c5c8aab2e8328995b875f71822d64be8edc66173d1d047d1fb705","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.fixtures.tsx",
-        "sha256": "efe867242901f84ae8a12662991018cdf3fbe1c2a797b661da6c04ff6ee0832a"
+        "sha256": "efe867242901f84ae8a12662991018cdf3fbe1c2a797b661da6c04ff6ee0832a",
+        "witnesses": ["2b9843d6693c950624e228207adba64dbe0afa0c6d8987a965e48b5f5e0a4a98","5af485a7152694e018c16ece7fa15fbcecea37cd6dd22af6e42554ef281e5da0","89c49b0ff806e2518984ace574e8b124648b48174f60f289ca8280b132e45398","9c108f6dc368040450baeb9ec6d4024b3b2474e2a3d3061fb238304a1c04b891"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
-        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0"
+        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0",
+        "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","391d9f4e9a8ae28019da1126a05640b757ae37b83eb0610c4f014eb16bc830c0","477cc12a7e14595d8253b30921bdc15ef237dd00330cdc7a625c75c4b44e6b9b","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/external-template-refetch.test.tsx",
-        "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e"
+        "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e",
+        "witnesses": ["12a0badaecf7ef0c5ff7cb3fbfefde128210a30839a0992afcb4f31e14f702c5"]
       },
       {
         "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-        "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f"
+        "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f",
+        "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
       },
       {
         "file": "web/app/src/features/settings/api/_tests/data-models-api.test.ts",
-        "sha256": "622136bbcb5b5a972d643764f1fb90a8a7a04eaf07eb2bfc540ebf21d3eb3d3c"
+        "sha256": "622136bbcb5b5a972d643764f1fb90a8a7a04eaf07eb2bfc540ebf21d3eb3d3c",
+        "witnesses": ["0b67ac357ef9bbe0caf0cd664ce6073f2c5fff6edd58fc1db17c2fffaa0a5fd3","5ae3cbad1106de8450475c89e3413960a1738e77c867fe92fa520079fe087a6d"]
       }
     ]
   ],
@@ -190,63 +230,72 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
       "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:253（react-doctor/js-combine-iterations）：enum options 先 trim label/value，再剔除两者全空行，最后用另一个字段补空值；filter 必须基于 trim 后内容，fallback 必须在去空后。该表单提交路径是可读的规范化流水线，输入未被 mutation；不能删除任一阶段来满足遍历数量规则。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["f4d19521eda95791831842854de7634ea5e80d9ad643c5a9996cb095c6f88ff4"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
       "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:334（react-doctor/no-adjust-state-on-prop-change）：advancedOpen 是用户折叠状态；open effect 同时向已连接的 antd Form 填当前 field，切换字段会收起高级区。外部 open/mode/field 驱动初始化，不能在 render 调 form.setFieldsValue；不是 backend 字段的纯缓存。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["47f581d93ee75aab093cbd08383d0308aeb2c4b2c6a811904b4294c9821b52e5"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
       "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:277（react-doctor/no-giant-component）：DataModelFieldDrawer 是同一后端 field DTO 的新建/编辑/关系与高级选项表单 owner，fields/query client 已分层；长度不证明职责越界。form 初始化与高级区清理按 open/field 处理，不能靠拆文件改变字段真值。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["47f581d93ee75aab093cbd08383d0308aeb2c4b2c6a811904b4294c9821b52e5"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
       "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:610（react-doctor/no-render-in-render）：命中点是普通 render helper 的直接函数调用，返回现有组件/原生 JSX element；不是 `<LocalComponent />` 形式的新函数组件类型。React 根据返回元素的 type/key 对账，不会因为 helper 的调用本身重挂载。循环行保留既有 key；真实的 index-key 问题另记 F7。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["b0ba04973bfac6d17003a55d15645192554e8df077cd99b99472cbc170c1a950"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
       "reason": "This pass filters disabled storage records before projecting their labels and backend IDs; the default-following sentinel remains a separate choice. The current authenticated-member test submits null for the default or the exact selected storage ID.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
       "reason": "Opening a compatible file template with the projected storage-list grant starts an asynchronous storage read. Changing the template context clears the bound storage and selects the default general template for the next create draft. The active-read guard prevents a closed drawer from applying a late receipt; the form tests retain entered title and code when storage choices arrive.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
       "reason": "Each effect handles either a new storage request or replacement of the template context. The error, selected template and bound storage represent distinct stages, not effect triggers for each other. The authenticated-member test verifies that storage completion does not reset title and code.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
       "reason": "Selected template and storage are editable choices; a new compatible-template input seeds the create form, while the independent arrival of storage options does not reset the draft fields. The test submits both the explicit storage and default-following outcomes under exact operation grants.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
       "reason": "The drawer owns one create/edit draft. Reusable schema rendering, template projection and storage reads are separate interfaces. The authenticated form tests cover required draft identity and both default and explicit storage submission without needing a separate modal per step.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelPermissionsTab.tsx",
@@ -256,9 +305,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/permission-draft.test.tsx",
-          "sha256": "66514b679a7806565353cf84fb90c4a68ebb3b6b22b7b6e2041d32fceec7be72"
+          "sha256": "66514b679a7806565353cf84fb90c4a68ebb3b6b22b7b6e2041d32fceec7be72",
+          "witnesses": ["0e72546413e91755e4a16adcd36fc2e49ca779224bbd531b6e0021bcc214ffda"]
         }
-      ]
+      ],
+      "targets": ["7bac1f21ba38f9c9ab443cd9c2ba9a6748b38a49011cc35b5fb2d5a6e9675787"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelTable.tsx",
@@ -268,9 +319,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/mobile-model-card.test.tsx",
-          "sha256": "3bae99be4e079917ee5dc48574214516266503fd75c6256a8f0e90a3f06c5214"
+          "sha256": "3bae99be4e079917ee5dc48574214516266503fd75c6256a8f0e90a3f06c5214",
+          "witnesses": ["e8cd668d8a10a8f5a028663f332e2944225ea52a6cd45414d392e0398ec2b478"]
         }
-      ]
+      ],
+      "targets": ["063628a51d86edae186fba8c2e24f7a22214d0abde2c39c57f7c07e901d361b8"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceCreateDrawer.tsx",
@@ -280,17 +333,21 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/api/data-models.ts",
-          "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"
+          "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8",
+          "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
         },
         {
           "file": "web/app/src/features/settings/components/data-models/DataSourcePanel.tsx",
-          "sha256": "8b8d5a002c882273d42f3ca4ef9ca6895e37e79f65e7734cc982a00c062d9bfe"
+          "sha256": "8b8d5a002c882273d42f3ca4ef9ca6895e37e79f65e7734cc982a00c062d9bfe",
+          "witnesses": ["6ea01635cfd3c4d7754a7a7cf80dfbfa8e1a18a7a2bd1a3a2f6d08ef169b0f76"]
         },
         {
           "file": "web/app/src/shared/i18n/text.ts",
-          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
         }
-      ]
+      ],
+      "targets": ["0d26894458d76ad91fcfec2040e2664577f04a9594edd715a3de007d3c728eca"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcePreviewDrawer.tsx",
@@ -300,41 +357,48 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/data-models/DataSourceResourcePreviewDrawer.tsx",
-          "sha256": "d00d93e730c6506b6781b0b525a1616d2267ac78ab9109ea7233c90add45c18d"
+          "sha256": "d00d93e730c6506b6781b0b525a1616d2267ac78ab9109ea7233c90add45c18d",
+          "witnesses": ["f8347e67fd95da15f5496f4cf7a3cb540de603da1e9059f1b1fcc5f0b1f526ff"]
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
-          "sha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053"
+          "sha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
+          "witnesses": ["37719a6fd296e1d37caab8bb19c07f8cbc7ff58c1a96c569c827cbfed9539e26"]
         }
-      ]
+      ],
+      "targets": ["1eb94afb7d75b0a6f785671b404f459269663df36cdf58943f27b1d9d0669e61"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
       "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
       "reason": "The state retains draft/history/resource information beyond the latest input projection. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
       "reason": "The effect synchronizes a resource or independently editable draft with its external owner. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
     }
   ]
 }

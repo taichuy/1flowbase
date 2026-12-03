@@ -1,8 +1,25 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx","sha256":"3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67"},{"file":"web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx","sha256":"782038ab611f4da2cc4f439628731b5ced0d7512abe894136b832b7fd700da0e"}],
-    [{"file":"web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx","sha256":"782038ab611f4da2cc4f439628731b5ced0d7512abe894136b832b7fd700da0e"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
+        "sha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
+        "witnesses": ["5fc8fe5cf5dace82af000f70ebcec3d5f7c005524fceb75b8adaaa53411d3313"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
+        "sha256": "782038ab611f4da2cc4f439628731b5ced0d7512abe894136b832b7fd700da0e",
+        "witnesses": ["065c7eb0ad7be15074f2771e6cfb04d884650708a964357b21ef9b0b0d8f6e5f","1d0329fc11b15f03cb84b55eb7d529ee9a14f660c75b6027625ad525160c8ed9","239e607d0144f82bce8d36fc442a4f719080e430fe3b7da3f0d60570e5d26ed3","6943197b30de54c9cc714f6db8d562ebc74fae4eca6317602bc1afa9401bc35c","70b6411dab4a5da2f7f7cba692f63445932e6b64b4f1996f97d60bea2505f48c","7fd5128138c2fddba93ae55afadfc0bcaea214ad8728d589b23dd433887e74b7","a74016549a6981dca05134ea984b331a24f5f0b89fa9f6c25bff0befeb8eeadf","abf62ca965c3bcf119bd00d94d73c1da11458abf30c8c1f2178c61364a52e554","b3d8216a6babc76a48b880f222d7688e19647a34f421b91eb19ef8ba083c0f5f","b7b486f7b52403c77b5f34d4364751886d31f8cb31641660080f198ec7962e69","c3d93da99c1624fb91d5a49a63cbda4ce2e648c2dab6b95c99bb7d28d190e05a","c7495f15a2c180b517598097a74263a1989ed5044cf4b90ca4a5a3e4b2896803","f38994fd1d2c8d1b332d1095e014400ed7c75311025646ba605391a65a9c549f","fb1554c0ab3565e11701db36281bf7f22f3cc665c287b45885b89f3a66463d9b"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
+        "sha256": "782038ab611f4da2cc4f439628731b5ced0d7512abe894136b832b7fd700da0e",
+        "witnesses": ["065c7eb0ad7be15074f2771e6cfb04d884650708a964357b21ef9b0b0d8f6e5f","1d0329fc11b15f03cb84b55eb7d529ee9a14f660c75b6027625ad525160c8ed9","239e607d0144f82bce8d36fc442a4f719080e430fe3b7da3f0d60570e5d26ed3","6943197b30de54c9cc714f6db8d562ebc74fae4eca6317602bc1afa9401bc35c","70b6411dab4a5da2f7f7cba692f63445932e6b64b4f1996f97d60bea2505f48c","7fd5128138c2fddba93ae55afadfc0bcaea214ad8728d589b23dd433887e74b7","a74016549a6981dca05134ea984b331a24f5f0b89fa9f6c25bff0befeb8eeadf","abf62ca965c3bcf119bd00d94d73c1da11458abf30c8c1f2178c61364a52e554","b3d8216a6babc76a48b880f222d7688e19647a34f421b91eb19ef8ba083c0f5f","b7b486f7b52403c77b5f34d4364751886d31f8cb31641660080f198ec7962e69","c3d93da99c1624fb91d5a49a63cbda4ce2e648c2dab6b95c99bb7d28d190e05a","c7495f15a2c180b517598097a74263a1989ed5044cf4b90ca4a5a3e4b2896803","f38994fd1d2c8d1b332d1095e014400ed7c75311025646ba605391a65a9c549f","fb1554c0ab3565e11701db36281bf7f22f3cc665c287b45885b89f3a66463d9b"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,42 +27,48 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:108–154 以外部 file/template 身份重置旧 error/importFile 和 mutation 结果，再异步 read/download→preview；cleanup 的 cancelled 限定完成结果归属。SystemTemplateDialog.test.tsx 的 clears a failed file read when a new template is selected in the same dialog 用同一 mounted dialog rerender 断言旧 invalid_file 消失及 Confirm installation 启用；cancels a pending read when switching to a preloaded template 在原 read 永不完成时仍断言新 template 可确认。只靠最初 click handler 不能处理这些外部输入替换。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:243–259,337–345 的 no-array-index-as-key 与 no-array-index-key 指向同三组只读后端消息 Alert，不是可重排或编辑实体列表；failure-i/warning-i 在每个不可编辑结果快照内区分位置及重复文本。SystemTemplateDialog.test.tsx 的 server rejection 断言失败可见、换文件清旧消息，partial outcome 断言真实 publish failure、禁重复安装和 close 清理。该 alias 复用相同消息快照合同，未虚构重复消息或 row-state 专项测试。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:243–259,337–345 的三个 index-key 命中只渲染 backend preview failures/warnings 或 install failures 的只读 Alert 字符串快照，没有可编辑行状态、用户排序或过滤；index 还可区分重复消息文本。SystemTemplateDialog.test.tsx 的 server rejection 场景断言 Route already exists 随换文件清除且不安装，partial outcome 场景断言 Application publish failed 与禁重复安装/close 清结果。此消息列表不发生可编辑实体 state 转移；未声称已有重复 warning 专项测试。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:108–154 的 setters 清理 fileError/prepareError/reading/importFile 与旧 mutation 结果后启动外部 Promise；这些被写状态不在 effect 依赖里形成反馈，cancelled 阻止失效读取的完成写回。SystemTemplateDialog.test.tsx 的 failed-read→new-template 与 pending-read→preloaded-template 两个同 mounted rerender 场景断言旧错误清理、新 Confirm installation 启用。这里是一个外部文件生命周期的阶段转换，不从 setter 个数推断额外提交，未做 render-count 测试。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:32–44,77–172,175+ 是单一 portable package 转移会话：export selection、file/remote 准备、preview、install outcome；API lifecycle 已由 useSystemTemplates 管理、归档读写复用 archive helper，显示复用 Antd Form/Table。SystemTemplateDialog.test.tsx 的同 mounted dialog failed/pending read→template 场景断言清旧状态并启确认，v2/opaque ZIP 场景断言 preview/install 完整同包，ZIP export 断言后端字节与文件名。长度没有显示第二资源 owner，这些具体阶段合同支持当前组合边界。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
       "reason": "SystemTemplateDialog.tsx:79–98,108–172 的 selection、importFile、reading 和 file/download/prepare 错误位分别由 export 选择、外部读取、下载及失败阶段驱动，preview/install 的请求状态由 query mutation 持有，不是六份互相派生的业务值。SystemTemplateDialog.test.tsx 的 failed/pending read→template 场景断言清错并重新启确认，server rejection 场景断言失败禁安装且换文件清旧预览，partial outcome 场景断言失败提示及禁重复安装。state 计数不证明非法转换或逐 setter 提交；未测 render-count。 Reassessed 2026-11-03: Catalog/download/preview/export/install use separate system-template operations. Archive reading and preview still precede install; export remains read-only and cannot justify catalog invalidation.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4d6a9916638f35076406acccd22dd35ef95cfefed0cfd54546260e1ba5775563"]
     }
   ]
 }

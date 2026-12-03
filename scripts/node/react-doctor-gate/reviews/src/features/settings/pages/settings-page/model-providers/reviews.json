@@ -30,65 +30,80 @@
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
+        "witnesses": ["42d2cdb59b0b72de96cebdc59aa98b7458c805672f9cb331229d64be9d13cfea"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
-        "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"
+        "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
+        "witnesses": ["c944c65d3841b9fbaa305e863fc5fcf724f099bb57ca41e7049971c96a03dad1"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+        "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx",
-        "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"
+        "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5",
+        "witnesses": ["092b73cb15b68b59143615b9ad27242c8c51c31a95e3db38cb955fe1c6a0e71c"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx",
-        "sha256": "f3d0f70a467be5dbde77aea16412fb59176514eadc8d18083f688324755c0dde"
+        "sha256": "f3d0f70a467be5dbde77aea16412fb59176514eadc8d18083f688324755c0dde",
+        "witnesses": ["262ceba4cb92bced5bd3ee55df0686952474dcc1fa0c5213d1ff371a498269e6","413676297062f817f24f1fe1d5aff0a4f14d0a08b9f2750dae2632c2860bd9f9","c8543fd2abf0f42101f844169caace7f045355cbcb24909dd1a2b50965244cb9","c9009d032d7a80f2722dca1b6e988b118722a1aa0272bd3b0482f40499339fae","db26adf84061b63ef581e7f827aad1a51a73174f6110c663782559d0c56e31fd","ec4070e2f3bb49d0b54fc3d2a1f2803a623685682ee7c4d5c89f2a5809b56f2e"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx",
-        "sha256": "64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8"
+        "sha256": "64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8",
+        "witnesses": ["248cd87543b3dd6aca129050193b35e19e22290532b6b7fb953ad558b90483b7"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+        "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+        "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"
+        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be",
+        "witnesses": ["92a1113670867e38ddca47ce1103d4cdb1f80f5720f746e6a94cc5cac69c595c","9e285d81d7b0b0621f2fe991e715084823226782991ac9f035aa0ecd679bd29e","b7525fe3b40126e5b885fa0a2282e94403ce9dbf43f5d5194965359b531deeb9","cb3b55e4bd70bda2d400f408df7729027a8b514762a52db77e9865809ddee077"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx",
-        "sha256": "6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207"
+        "sha256": "6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207",
+        "witnesses": ["02604b6992602b517b253b0e3194186b1106900abded6e6bd5e25f5278a2b2d3","03f766daabf3c127b4f59b6cfa61eaba5b00e4dbee283165e41375ecd981f61d","0691855fb29d45346a6c75fbf2a2b1c2b9733276b9f8b8e52d9960e665f6e77e","0c92dea8531cd24a84588eefe3a854d811f1b2531f85c1bc0a9f8f169c01764b","31efe2a66c81cf8c1fa47345242b4c71236036e2acfe763e63c2ebd8b2809b8c","38facefb302a3248e6219501d31c30a131a0da0a60f9c3e5d5a9ac706f04d66f","551bda1c9e8bfb921a7ba3de6a5ca92a9c6f260cb97681dc63523dea38c50252","58ade96767b175dc53e46dd9ebc2e4a8f124321b338e02bc6c58eb8aa6b499ce","7c5ed0e9d55bda7fb558c606a853366106f11a65e5a3fbf0378b604ce7082cca","b7d370af73f62ed7817d07d9ff98267546ddb419cb3581e913cafb95e96d7c6d","db9bc09d99e997ee54235662324d2250fe38b64c48f414a64a1825fe31e012d3"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
+        "witnesses": ["42d2cdb59b0b72de96cebdc59aa98b7458c805672f9cb331229d64be9d13cfea"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
-        "sha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"
+        "sha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f",
+        "witnesses": ["f358ad1edac8fa618adf8db34620d1dddd95f377a7ef856fd97390b4ae867fcc"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"
+        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be",
+        "witnesses": ["92a1113670867e38ddca47ce1103d4cdb1f80f5720f746e6a94cc5cac69c595c","9e285d81d7b0b0621f2fe991e715084823226782991ac9f035aa0ecd679bd29e","b7525fe3b40126e5b885fa0a2282e94403ce9dbf43f5d5194965359b531deeb9","cb3b55e4bd70bda2d400f408df7729027a8b514762a52db77e9865809ddee077"]
       }
     ]
   ],
@@ -98,21 +113,24 @@
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f",
       "reason": "At lines 113, 146, 182, 205, 250, 289, 307 and 334 the success handlers call invalidateModelProviderQueries. At 345, 417, 440 and 454 they call invalidatePluginContributionQueries, which also invalidates the frontstage block catalog and removes inactive entries. At 229, 261, 266 and 320 the drawer consumes the preview, usage, count and reveal responses directly; the displayed results do not rely on a catalog refresh. At 271 the account card awaits credit consumption then requests usage and count again; the mutation does not retry. At 360 a terminal success in the install response uses the plugin helper; a pending task hands off its id to the polling hook, whose successful settlement invokes the section invalidations. The witnesses cover representative helper paths, direct results, consume/readback and the pending-to-success handoff, not every cache key on every branch or asynchronous draft freshness.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["1f0a0b299fa9af54071f0806df3c57a0b108e32e0fb062af12674c11135d5e0f"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
       "reason": "At line 71 the effect consumes a terminal response for the tracked task, keeps pluginId, clears taskId to disable the task query, and calls onSettled with the outcome. This is a remote completion transition, not a prop-change reset or a transition the install click can perform. The official-install polling scenario witnesses the running-to-success UI transition.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["0aa084d8b64fdfb513566c79167efb894499489bad2615134e2b7ac98ee57f99"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
       "reason": "Line 71 records a terminal status that survives clearing taskId, which is itself the task query key and enablement input. officialInstallState is also written by the install mutation; it is not a display-only projection of query data. The official-install polling scenario witnesses pending and installed UI, not exactly-once settlement or timing after completion.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["0aa084d8b64fdfb513566c79167efb894499489bad2615134e2b7ac98ee57f99"]
     }
   ]
 }

@@ -1,7 +1,33 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx","sha256":"6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8"},{"file":"web/app/src/features/applications/components/ApplicationTemplateImportModal.tsx","sha256":"3a5c7a7c3a843f47a4d4c75eda0ece762b925c90735464822b0b0d4125510ba9"},{"file":"web/app/src/features/applications/components/_tests/InstalledAgentFlowImportFlow.test.tsx","sha256":"1d28b5b45ee5f1b2c204a5a39ca9309367a1128f102f9a36fbad1e97fa925100"},{"file":"web/app/src/features/applications/api/applications.ts","sha256":"490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7"},{"file":"web/packages/api-client/src/console/application-orchestration.ts","sha256":"ef61a9c852a81ade258f21db6b263c4468a9c3b971c3c222c3fe7be44ea17d62"}]
+    [
+      {
+        "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
+        "sha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
+        "witnesses": ["c1a07f132a803b53eb8f57b9405d0aa15c6eaa9b05714c6c1e55c2f23de9faba"]
+      },
+      {
+        "file": "web/app/src/features/applications/components/ApplicationTemplateImportModal.tsx",
+        "sha256": "3a5c7a7c3a843f47a4d4c75eda0ece762b925c90735464822b0b0d4125510ba9",
+        "witnesses": ["340a9148505d8103046905c517366a4129c80298ff9b050b8aaad8e5a2ed4b89"]
+      },
+      {
+        "file": "web/app/src/features/applications/components/_tests/InstalledAgentFlowImportFlow.test.tsx",
+        "sha256": "1d28b5b45ee5f1b2c204a5a39ca9309367a1128f102f9a36fbad1e97fa925100",
+        "witnesses": ["1c15760a47f1cab8348ca4b43724eba2a2417462988faf8ad116c098e028b8d6","2db2fa72308a32db505f25c78e178bbf08a2d0ee3165ac046ba9816b76c4e838","33b8f272869f473698f79cab66d6eded09e2ba87ea0144b4e7740d5a71b0d81f","64081c3efde07f420e3ca3032365b7ef78524fea0ad90c77b381c413821536cc","683d5d9f2a6773687f3fcf81a606175105083a23a92d8d1b2b0a5dfd0c0d2ac7","7bfcc27d9bf756dd76a0a1b1886adef7e75d3beacba94b0588ddc34d5468e686","84fe1c3fdd4cb1c2ba4d9b8cc79e8f0f2cb20f94afdf92de1974aa1817b66892","a18e2b2de6d8581117fffd14d6bb90647152932a84e667bff02876a5e17564cf","a90e38ef11fc08f67812e3bef7936409a96e014211bd0c0ded566126ee97c69c","af4cd0330fcab181ce70a15dd33054a1e234f47b8972e697e315c528c1c6394f"]
+      },
+      {
+        "file": "web/app/src/features/applications/api/applications.ts",
+        "sha256": "490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7",
+        "witnesses": ["0923135fd263e2fc948960dafbd8317b745c571b348791b6feca58031a44f673","1d5d5ab78bb631fe4c7a5ff79b3839704b86f5e992be83735593a8115a36dcde","1db582d03fde1c587a95c7ed86864bd511804f193266021529f8d4b1e1b3a929","22cddad56b5c9adad7c4c9ed1a4df17c34f99a7392507243e4a0b808f59572f9","232988be44c1892e99bf0aebc4b57bd3b3cce347c678bdfa9a12544f4e9b3f04","245dceabba88be0818fb0f47459003f8b72e68ca8b376633d017b5c638da9294","3013c4e286768a8264df10568f31875afcebd4c233ac296931166f8563c2e012","344331db16dc357d86a2ec791c6d5a73635fc7e54073e62ee555b74b3e08b61e","355ac5f3f1c00dc48ddf11714c8cb295c4cac0163a37cfb21eb2bade863dcd8e","3f3c398d6f28abd50b615da367d12b0a2bcf55f9a5208a7195bb30d22f82c8e7","3fd1a6c5fbbb5da35b5ee89a908a0b97a2fadb13bdd999b856f63993d58797a8","4beac6fc7a7f56bcc13f4a79c6ee3b20996aaaa779dd5e5b811943bbe458675c","4f043fdcf68141c7d1b33d6c4dadc053bf7bd1c64adb3d3446292117908b8b5d","508402dc08603ae20e70830d1bc24f22fea87c8d2f3cfb15b3b193a86b8f2659","5403951317abc4c0e399adeda6dace87c8e5110a0b092b2013c6776193ccbc72","58a02eb159cede8d23dc26e779de3a1d77b60fd99969d3e25383056022cfba7f","5d15e4d3da089e0e621adafda532c41fad3b1b7f9c3a7a4564f66ee454c73663","5f47e332ac127b28d3c9b9ca86d039c594d6ebaaebc3efc68c3ff342b6ad875c","6372906c60d2ef4deca08682d54ff643b5741418228d2b91e1249d7566a9f64f","64f40b024ceac9636a79a2a63aa44b2a26726f04f2d0c9cc1e3f06d601fc1745","677900dd489ab682bef73c870b65a2e77be6287567b7118f47699f264e996773","6a6c99dc33ba31403a052ef340b0525ddd16615ccb26eae12367f14036f09a09","6cf29b3f4769343af14cbff99838a46b7a8d0f9fa2478a887decabd384d7dfcf","6e8b2af9c6fce406989bbb45468c9f8fd5ba6b60aaa78d1f8483362ea92d63c9","7e76d1f7e541821572880ae283a664acd6e2fe6a533a8433bf1baebfccf73b98","83dc01a3edc1f4e05e1728255fe6059cf8727e99b85d91f58543614b0ef289ac","8b556cb63012b2e0a188204d44907449a9dda6343a4290892f01fa1e85476ac3","8c10ffc5eb1d02bd20e187839e1bcc9f6614f557a554503671129485dc627451","a15c02f8bb6922d0304ff3a51597b8be205271631de86fbe0cd90dd1a25e5b6b","a1a8c7f7d64f080e4965bce6bb9b9c8af91b4642d8e555d4e4d43218d0eca55d","a8dde8b7d5c3ae3269be96787879ec036f56271f0fb9f50f6c46f10c8aebcaf6","af8b87cbc04f2cdb30d3c32c14806f26b9fe3f7bc4a9a19d65ec47779466f7c5","b65d674acec8709ca2a8ca5044c81914026fbe3197571c3676513ccc4688fb09","bf659b26f044e11a0bc73f423d18f2523e35ffcc7f9c068a5e71ca18862d29d0","bf6bc1d764a682225a30c5880dbc6fffcf1644e7fe32487fff7ddc5541336f06","dde86e7a84816cef159c385e1bbbd4a0965ac7823a26088e381e986e39e1234a","df4b0f244873234df411dd42072e52a0fe759baee42a5972e1be8a315b0672c4","e50a9a89b57ed709f900a230edebea9090794af9ced5e7ae1c9cb8f6a1df55ca","f27660a54036bdc9817f4597d0e084a2e2302b0bec43e90f56ed4a7c17d1fa5e","f2ac189a805595a47434253fc6d4dc0907530883079dc3afe69898ea2cd94964","fb09ef578c2e890c61b704f2840b56431a8ecd3769a2ce87886a405d66d36f61","fc3647efd30a9645e0581b5613e7b064e045d95a99ae5f5128bd652e837191f5","fca96e9abc8104a4b6907d1151a23d4bbf5b6a4bd1880bd5fde5e6a0548ada6e"]
+      },
+      {
+        "file": "web/packages/api-client/src/console/application-orchestration.ts",
+        "sha256": "ef61a9c852a81ade258f21db6b263c4468a9c3b971c3c222c3fe7be44ea17d62",
+        "witnesses": ["1038c3f7223ca079b84a59eaff1f7ffde2b63fd5282600d9bac6ccec4add5b31","128c92a93d76651b571df2f589d2847ba67e32e3fbc9ede6fcc34c23ec5b87ee","1481170766070a943026a1694bbc7cdf995511fbf8fb66124218f177051ac3fd","180e3ad97af75f9612a44c257d1b4577bd3c1c97575cf094c9bc7d1963a403bc","205fda9036d2ac6e373405967dd336fa69194d8d2f4515799c22c9e53ed7ef86","2bdcb5552a489a6162e4e162d9504fca8f457676cfc0facf637f8d98f24ff26e","3094a75ec3e0edb0a3f55abfaf4388cac079144312d2be3e15c92c43cec1e4d2","4d6547d44eb3562c0673c13b35007aa2e4249a9d11d27dcb9df3ecc2f5bb32e8","545afed80d9df6656c0c13eac0d2ecb7ab50d612b4eed9f20bb6f431e1fa1d0a","5a0525c1b64d6dad9bf88cad4617b5b506bbfb25b321f784d5ffcd0e07b86b63","631af09cc834dc623465e2f9fe7535fbb647eda2094579716c62aa3b040dcb5c","6343b92ee1f5bd2608829f359630a2c0278807376c38bf44c7605d0413a7cf7b","773c61c187d6a7a6ede3998a6a45d6a42c77b99d1fad1227160141eb6f6bf121","797ff3603ebc0a67a96cc7b06cf4721f7b613a0fc96241afc4e7f8a5342664bb","83c737a4058df55db5be2321b6185db92697632031433d67ac2287a4022d7fc2","89bf42619fce7e5aa17540a95a6a7a70b6eeb79b6d88e62040b8fb75aa90514f","9398334197e2db2f7e4ffdf521b56d6109d7e271483e8db286ab93e25dd950ee","959c0c689bffcdec4399f9baf31ee10294482703cd3bd63c00cfe5acc4bd6fcc","a2767f0622a1467de713027361897a93e11e771af841f874891a5e00a8e97893","a41ea12c49b22d8bb373fa831d99a47c129b8ce76a48dccdec1d0ddae04bc52c","aae4a2ba04491fd3251d5a6e4bb921f3dd7e70109cb5236abe1dc729968388b2","abf6764e0b17c0afd71d0d33c589e4d397f2c8a8b9af8d7c46f93a6aea15567f","b25e765bcd0374f8aeae1ea10e68ace8fec9063daccb48c67013868fe9c0be7d","be630083cdfc7a50fd30da7060f32be798126bb069df16d1101e35ac3792265e","c4767c23513b63c1a3b043dd029b34355d41f4fc4aaca70d9170f153024a3765","cfb4928ef4d98e91c2670aba92326acb8b2c18332b706fd2c7b357545ecb9475","d12a09aba6688d739d42e5071fb1332b6405d6270a192422a48cceadfecba341","d5e78b073ff89a2061ad7866c4ba7e9589b4ef03203c9e770894cde6801f1d30","e16b7fe7f99441dda14e6965cbf9519b770a70d3862a6b56f41b2942ebd1fbf2","e704bda3b7d247b9ebf03ddad25c470747f89afad8473a3a019bd5175496d2cb","ea83d6b70bcbb0d14f67d68afb139af25411fb3bfb4feffb8c6da68bde15a6b1","f6e797db3cf002afa1739c1b5b3c30c3f56394cfe0daaaaadbf14ec308f2ac58","fceb80f634d302f76eb8c092414fc68261cc51124a4b4ffe5e6e5ca69f5c230d"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,37 +38,43 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
-          "sha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8"
+          "sha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
+          "witnesses": ["c1a07f132a803b53eb8f57b9405d0aa15c6eaa9b05714c6c1e55c2f23de9faba"]
         }
-      ]
+      ],
+      "targets": ["d25148842c719b49a465b0ad25125588ccefa31ef6dc56eb7d7e044b9a705221"]
     },
     {
       "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
       "reason": "installationId 是外部安装资源标识；effect 重新请求预览并清空旧 preview/warnings/ack，cleanup 忽略旧成功、失败及 finally，不能只搬到打开按钮。InstalledAgentFlowImportFlow.test.tsx 的 I-01/I-04 通过真实 Modal 验证空标识、ID 切换、卸载和当前失败；取消的是本地响应消费，不代表服务端取消。 P21b reassessed 2026-11-17: ApplicationFormModal was canonically renamed to ApplicationFormDrawer by e4cc907f1 and current management consumers import Drawer, but the three old source identities and their original witness set stay unchanged. Remaining reviewed owners are unchanged: dependency preview is stateless read-only repeated text, and installed-flow import fences external installationId promises and retains render-captured import acknowledgement. Their fixtures add backend analysis/type DTO only; no captured-response or pending/import assertion was weakened.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa14c4d4ad4326cc1ab6a23de1ab8d851bbbc6bbc3c34562511bef7754e08203"]
     },
     {
       "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
       "reason": "这里同步外部 preview Promise 的结果，而非从 render 可纯推导的数据；name 为用户草稿，busy 同时覆盖 preview/import/awaited onImported。I-02 至 I-05 通过真实 Modal 锚定显示内容、精确 payload、过期响应和 busy 的回调边界；删除 effect 或把加载结果初始化限定在点击事件会漏掉外部 installationId 更新。 P21b reassessed 2026-11-17: ApplicationFormModal was canonically renamed to ApplicationFormDrawer by e4cc907f1 and current management consumers import Drawer, but the three old source identities and their original witness set stay unchanged. Remaining reviewed owners are unchanged: dependency preview is stateless read-only repeated text, and installed-flow import fences external installationId promises and retains render-captured import acknowledgement. Their fixtures add backend analysis/type DTO only; no captured-response or pending/import assertion was weakened.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa14c4d4ad4326cc1ab6a23de1ab8d851bbbc6bbc3c34562511bef7754e08203"]
     },
     {
       "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
       "reason": "preview/warnings/ack 的加载写入和 name/busy 的用户及异步生命周期不同。不能把 setter 数量直接认定为额外 render；I-06 还锁定 warning/challenge 投影抛错前已经排队的部分 preview/name 更新，原子合并会改变现有错误路径。保留现有五个局部状态，不在本轮为静态建议引入 reducer 或改变投影的提交语义。 P21b reassessed 2026-11-17: ApplicationFormModal was canonically renamed to ApplicationFormDrawer by e4cc907f1 and current management consumers import Drawer, but the three old source identities and their original witness set stay unchanged. Remaining reviewed owners are unchanged: dependency preview is stateless read-only repeated text, and installed-flow import fences external installationId promises and retains render-captured import acknowledgement. Their fixtures add backend analysis/type DTO only; no captured-response or pending/import assertion was weakened.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa14c4d4ad4326cc1ab6a23de1ab8d851bbbc6bbc3c34562511bef7754e08203"]
     },
     {
       "file": "web/app/src/features/applications/components/InstalledAgentFlowImportFlow.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "6405ff4949ffbc93a3d719d7e6fc9b56027256d991a6d989ec9c2a365a0144f8",
       "reason": "integrityOverride 不直接显示在 JSX；它属于传给 Modal 的每次 render 确认回调快照，而不是独立可变锁。I-06 通过只观察并原样转发真实 Modal props 的 wrapper，显式捕获 A 的 onImport，在 B 完整 commit 后调用，验证 id/description/ack 仍均为 A；handler 直接读 mutable ref 会混入 B ack。保留 state 维持现有回调值语义；捕获者是测试，不声称实际 Modal 保留旧回调、物理用户竞态或所有 ref 变体均失败。 P21b reassessed 2026-11-17: ApplicationFormModal was canonically renamed to ApplicationFormDrawer by e4cc907f1 and current management consumers import Drawer, but the three old source identities and their original witness set stay unchanged. Remaining reviewed owners are unchanged: dependency preview is stateless read-only repeated text, and installed-flow import fences external installationId promises and retains render-captured import acknowledgement. Their fixtures add backend analysis/type DTO only; no captured-response or pending/import assertion was weakened.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa14c4d4ad4326cc1ab6a23de1ab8d851bbbc6bbc3c34562511bef7754e08203"]
     }
   ]
 }

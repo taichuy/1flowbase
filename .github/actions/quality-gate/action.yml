@@ -48,7 +48,7 @@ runs:
   using: composite
   steps:
     - id: quality-gate-metadata-dependencies
-      if: ${{ startsWith(inputs.scope, 'repo-backend-test-storage-postgres-') }}
+      if: ${{ startsWith(inputs.scope, 'repo-backend-test-storage-postgres-') || startsWith(inputs.scope, 'coverage-backend-storage-postgres-sharded-') || inputs.scope == 'coverage-backend-storage-postgres' }}
       shell: bash
       # Cross-layer dependency tests resolve the entire locked workspace offline,
       # including packages that the selected native test build does not download.

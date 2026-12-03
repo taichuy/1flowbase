@@ -1,10 +1,103 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/frontstage-drag-auto-scroll-fixture.html","sha256":"a7ee3e0de009c6a70fa3a3ed59495306a228b694ee7939c1b3233cc74bb05954"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-drag-auto-scroll-fixture.tsx","sha256":"6f92223c464fd4f1311edabd708e2561a249c487bb8f47fa654daecd76a6b1e4"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx","sha256":"e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts","sha256":"a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/lib/responsive-grid-layout.ts","sha256":"d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"}],
-    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts","sha256":"a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/lib/responsive-grid-layout.ts","sha256":"d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"}],
-    [{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx","sha256":"d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c"}],
-    [{"file":"web/app/frontstage-two-dimensional-drag-projection-fixture.html","sha256":"13207de42c17ebb6d58ae2e53868f504a428f9074084f5c0f2f1b906b7d5ac96"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx","sha256":"1ec5042ccf5d3071cb6548fde785ab2caec13cbede1085192286733997109745"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx","sha256":"e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts","sha256":"a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/lib/responsive-grid-layout.ts","sha256":"d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"}]
+    [
+      {
+        "file": "web/app/frontstage-drag-auto-scroll-fixture.html",
+        "sha256": "a7ee3e0de009c6a70fa3a3ed59495306a228b694ee7939c1b3233cc74bb05954"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-drag-auto-scroll-fixture.tsx",
+        "sha256": "6f92223c464fd4f1311edabd708e2561a249c487bb8f47fa654daecd76a6b1e4"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx",
+        "sha256": "e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts",
+        "sha256": "a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-document.ts",
+        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/responsive-grid-layout.ts",
+        "sha256": "d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts",
+        "sha256": "a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-document.ts",
+        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/responsive-grid-layout.ts",
+        "sha256": "d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx",
+        "sha256": "d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c",
+        "witnesses": ["17997ff874e135d2beb256c52bebe83107588d97e2c93aa7d8a52164b5f33a26","17ec384160f0536b3f8bc4d4b8bd029ca51623b36cf759ce919b9f0b1ce11727","324f8a401b05c49d8a8b57add6d7f94db1c567e1966dfeee018924c9a107b1b8","3abddc6673edebdbe478ddb9abf9b38a4256532afe3c5f661e45cf76d46e55c4","3f211fbb6309e1a802ea5134929dc8605f7057f679e79727c113c35826c4ca2e","69bb432648a9746d7f0f8d0ed7a64de50d973be95438c8e24ed249b44b7221cf","99104a26c808ccd7e6ab43bfd4b909530e3f08efdd376c2c93645ffad2218ffb","cafff93084ca3bb25cecb846221afb10c5391c8fad8702e18d35bb389d7696fc","cbf985474e3c2af96e62e7c0f0fbdbb146fca491ed3bdc09a7ca972fa0a4441f","ce9d166148fbb0412b5a32b927c4c04e72ab5ac4997d977c81ffe9e7a15ec4f4","ea0deaba2d6cf22b8dd98346aa08d3d62bedfe0a9aa9dc78a2278157a256b117","f3d06c60ca6c94b9bfe3ca55d4c88ca8be99cc1d670b98544630ea7861dbe453"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/frontstage-two-dimensional-drag-projection-fixture.html",
+        "sha256": "13207de42c17ebb6d58ae2e53868f504a428f9074084f5c0f2f1b906b7d5ac96"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx",
+        "sha256": "1ec5042ccf5d3071cb6548fde785ab2caec13cbede1085192286733997109745"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx",
+        "sha256": "e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts",
+        "sha256": "a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-document.ts",
+        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/responsive-grid-layout.ts",
+        "sha256": "d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -19,13 +112,16 @@
         },
         {
           "file": "web/scripts/run-issue-1899-browser-acceptance.mjs",
-          "sha256": "07de43d684b5c0f5cf8e3438a0d9acd918629f82f5f22bb9f001371cf8291dd6"
+          "sha256": "07de43d684b5c0f5cf8e3438a0d9acd918629f82f5f22bb9f001371cf8291dd6",
+          "witnesses": ["022e74ee368a427c82fbef9a4c2a79ad57c24b3c29da11125e8f15477ddb0dcb","062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","0a8ce403419b340a9be6632e2f61b0369c45addc5b5bcd160dc16118518d6410","0db3ec36e9bcf30c938585a9ee3d5ffc55ca23189700249a490d050863b3bbf6","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","469e51e57040d0d686f7c233405bbf327e593df53d4cc2c1931ccf2f35cce637","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","5b9642d0ad1d0a6ca670b3f801d81da6f9e55e7568c8030e17b856233bf12e52","68e8858bd6af624440573e9b4788c3bc9c014fac93b659d95a6f231dd3bce804","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa","ff163dacbe6bb824bbc3fdfa3aa1150577189ae1245e28c695f29607b6dbf602"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099"
+          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
+          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
         }
-      ]
+      ],
+      "targets": ["322ef44ffc14060669c0e8069fa366d3abddc6710649f40dcb1f72b314de3a85"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-drag-auto-scroll-fixture.tsx",
@@ -39,13 +135,16 @@
         },
         {
           "file": "web/scripts/run-issue-1899-browser-acceptance.mjs",
-          "sha256": "07de43d684b5c0f5cf8e3438a0d9acd918629f82f5f22bb9f001371cf8291dd6"
+          "sha256": "07de43d684b5c0f5cf8e3438a0d9acd918629f82f5f22bb9f001371cf8291dd6",
+          "witnesses": ["022e74ee368a427c82fbef9a4c2a79ad57c24b3c29da11125e8f15477ddb0dcb","062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","0a8ce403419b340a9be6632e2f61b0369c45addc5b5bcd160dc16118518d6410","0db3ec36e9bcf30c938585a9ee3d5ffc55ca23189700249a490d050863b3bbf6","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","469e51e57040d0d686f7c233405bbf327e593df53d4cc2c1931ccf2f35cce637","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","5b9642d0ad1d0a6ca670b3f801d81da6f9e55e7568c8030e17b856233bf12e52","68e8858bd6af624440573e9b4788c3bc9c014fac93b659d95a6f231dd3bce804","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa","ff163dacbe6bb824bbc3fdfa3aa1150577189ae1245e28c695f29607b6dbf602"]
         },
         {
           "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
-          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
         }
-      ]
+      ],
+      "targets": ["e158d00f72c50a14b791f1873d6d5a49dd41a42f45a75288a0c38d1279ac86e3"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-drag-insertion-fixture.tsx",
@@ -59,13 +158,16 @@
         },
         {
           "file": "web/scripts/run-issue-1897-browser-acceptance.mjs",
-          "sha256": "e9fff35ed72f7155ed0922d71660e94d2d3936c9fcaf703fe84d4a1d533d1022"
+          "sha256": "e9fff35ed72f7155ed0922d71660e94d2d3936c9fcaf703fe84d4a1d533d1022",
+          "witnesses": ["0292555ec246be39dc5f6ad432a58fb7a7b4361f117d03e99c72116b29fb8c19","062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a0dfc31d5194fa5c33ff498e4d05d384c4723594b8a3c9e670d76d271a080098","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","c1ba187ac8ef0695c376b0bf09ec43ab4478e3641d7febcf0f552df5c6511d3d","d4db166d784c2c23c1c31737f62849f37e131d8ed93e8e97aa5dfe848dc70b94","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa","fd9ce6c1edb76f64290c9a6bba249e1f80645594dd074e6ab2133764ecb862c5"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099"
+          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
+          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
         }
-      ]
+      ],
+      "targets": ["045a235ed754cb2d9cd0f19991fc584f70b2d78de41567c5f28f0db27bcf11fb"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-drag-insertion-fixture.tsx",
@@ -79,27 +181,32 @@
         },
         {
           "file": "web/scripts/run-issue-1897-browser-acceptance.mjs",
-          "sha256": "e9fff35ed72f7155ed0922d71660e94d2d3936c9fcaf703fe84d4a1d533d1022"
+          "sha256": "e9fff35ed72f7155ed0922d71660e94d2d3936c9fcaf703fe84d4a1d533d1022",
+          "witnesses": ["0292555ec246be39dc5f6ad432a58fb7a7b4361f117d03e99c72116b29fb8c19","062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a0dfc31d5194fa5c33ff498e4d05d384c4723594b8a3c9e670d76d271a080098","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","c1ba187ac8ef0695c376b0bf09ec43ab4478e3641d7febcf0f552df5c6511d3d","d4db166d784c2c23c1c31737f62849f37e131d8ed93e8e97aa5dfe848dc70b94","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa","fd9ce6c1edb76f64290c9a6bba249e1f80645594dd074e6ab2133764ecb862c5"]
         },
         {
           "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
-          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
         }
-      ]
+      ],
+      "targets": ["9df23849b151629cc9a47ea00ad585aa73b6c22f1e609315c604bca67def43c8"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c",
       "reason": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx:16（react-doctor/only-export-components）：这些组件是 schema renderer/native overlay runtime 的模块内实现或独立浏览器 fixture，实际入口由 registry/factory 或 createRoot 调用，type 在模块级稳定。Fast Refresh 的导出启发式不定义生产 registry ABI；为热更新任意导出会扩张私有 surface，不能证明现有生产组件不渲染。",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["884d6437c846c2c1a7f22101a0191777f8229433ece0f7cfec8ffa1887d6ce53"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx",
       "rule": "react-doctor/server-dedup-props",
       "sourceSha256": "d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c",
       "reason": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx:49（react-doctor/server-dedup-props）：该 browser fixture 使用 createRoot/ConfigProvider 的客户端 PageCanvas，没有 React Server Component/Flight 序列化边界；传 content、runtimeBlocks 与 renderBlockIds 是三个不同的 canvas 参数，不会产生 server prop 重复传输。",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["1560f24901b16da3253afe3568f47efd8f145ec06975d1a757c2036cfbbf6176"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx",
@@ -113,13 +220,16 @@
         },
         {
           "file": "web/scripts/run-issue-1900-browser-acceptance.mjs",
-          "sha256": "7a4efb3e19fb7ca12bfe31d85b7f0f6d8ef3edc94f7f93a6e834b3005b063cf3"
+          "sha256": "7a4efb3e19fb7ca12bfe31d85b7f0f6d8ef3edc94f7f93a6e834b3005b063cf3",
+          "witnesses": ["062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","27d745da817f1b4b9f02e7880b08c0180f76c27d2eb31e1647a018006b196c8b","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","4e02151c4447257ef75e27fc08271fd342fabc2cc5fa198bdf8eb4c32bcc234e","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","6050840eb367554dd892abf55e37b6c7b62951164e36fb311b5f1d7f4823e13c","77c51728a7ee8fb94ea58387d4257d342f2008e3c51b9d826e8a980becdeaa23","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a08a19b2b62add6a54dc1a1f7855fc583aeade08b909be864c4b4ba852dd11ef","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","d4291f009bf9cdc76fb047e54297b812bfb10ce46177a47fa5b50896a165c19d","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f4e9cc753f8f0c9ff5aaf7e05759d25c437b64f98f26dce56482ad2a4b8314be","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099"
+          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
+          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
         }
-      ]
+      ],
+      "targets": ["349752a8d39c293e333b77b5368c57e1eff6a37fb353bed438709cc4fcc31ed1"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx",
@@ -133,13 +243,16 @@
         },
         {
           "file": "web/scripts/run-issue-1900-browser-acceptance.mjs",
-          "sha256": "7a4efb3e19fb7ca12bfe31d85b7f0f6d8ef3edc94f7f93a6e834b3005b063cf3"
+          "sha256": "7a4efb3e19fb7ca12bfe31d85b7f0f6d8ef3edc94f7f93a6e834b3005b063cf3",
+          "witnesses": ["062ede62d08ac031a78241c048db8851fb3606581df41df20fc2ea7befe71da6","27d745da817f1b4b9f02e7880b08c0180f76c27d2eb31e1647a018006b196c8b","2b654e3a101b82791f77c624feaed439a96ec389cc8c64072893733f3b7fb518","2d2902e15ff53697b66f9c70ba6a29db0d8499fdfb0eec634940746bbeb7d25e","3e08e294b07fc80aa666fc6ac8c0818e61e75a9280dbb963f7bcde5c02cae53f","4e02151c4447257ef75e27fc08271fd342fabc2cc5fa198bdf8eb4c32bcc234e","577ccf2abb9379c97cd403743331b5553148f505684bc6f4d0f6bb6bd9dfd4df","6050840eb367554dd892abf55e37b6c7b62951164e36fb311b5f1d7f4823e13c","77c51728a7ee8fb94ea58387d4257d342f2008e3c51b9d826e8a980becdeaa23","789e811f259a9ba89beca5713bc4d5b9c5504404829106ad0c59dcc7dd0b8bd1","83530e5a41ab2a41b705c58e7a5f1c9b58d6cc811b74ca34aa7fb2ef5a30d5ab","85e68fc1c1771b4c24e6a8fd66e62e56873d22505f58259b422272b1c0c05f2d","9a825d29716e92aa756b1e19a0a471d2baf654733cf22cfc0d65cae5bf9dd387","a08a19b2b62add6a54dc1a1f7855fc583aeade08b909be864c4b4ba852dd11ef","a2a652304b99c981511c156b70a674fed0cbadb71d4a1a6b7310cbdaaf2ce3f3","a4c9d082afca65126c0d25f6c3b0cf35a7e417b8d22efafdddae20dddcacc163","a6b4a391e15ee9b422a68e54edb2904c6c1e54d90f0578302e485d564b9afd68","d4291f009bf9cdc76fb047e54297b812bfb10ce46177a47fa5b50896a165c19d","d81282bc5d88e811e0c1d3dc1499a2ed159c9442964202b0fc67e42f23c0e614","dea665276ef435e0f86f04771fbec9aef3355b3ab3208160d74e90999239cc0d","f042e1a9ce77f3d0ad023c65a28de0b23e924ad0d3d3b0cae5e9a5bf296ecdeb","f4e9cc753f8f0c9ff5aaf7e05759d25c437b64f98f26dce56482ad2a4b8314be","f7bee99334d0e7c8dd3dcc163a62ae754a842e9beaa3873003509ef5d598cdec","fc16e86339639a85b86080b01ed1b2cd8b1e8dc5f6406ccdb855d4d7904c7cfa"]
         },
         {
           "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
-          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
         }
-      ]
+      ],
+      "targets": ["b65d5e6eab6b0b73df8288c1d3611a231e7c5eadd540f3d21ffaa5d79f342988"]
     }
   ]
 }

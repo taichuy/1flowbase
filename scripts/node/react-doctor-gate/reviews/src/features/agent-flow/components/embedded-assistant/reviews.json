@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/main.tsx",
-          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7"
+          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7",
+          "witnesses": ["518b4b2870ec51b0c6f587cd409bf8046bee78f5a08e288e416482b65399b73f","6aa9203d39b039f5cda446ee581bcd98904a6a9d6bc23cd2a6763b8b37c6026d","9bbc8ab19c49d297f204cdeb5eb2b10c8d34ef5df4649a7883b756e5555c60b7","9c1a51298981c8db61885187c95f937bbd1b96641015901b7cdd09b91f6d49cd","f8bbe1560f6d709cdd4f0c05e3a1440a3cffd4dbaf76a4761dd2d4a94d4a1f76","fc2aaddf7314f14bbcb69feec3ae5821547a9a9337545c5eba7c8e5e549e78a8"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
-          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
         }
-      ]
+      ],
+      "targets": ["83085a5aeec14d4ef9dbf15f5522a68bec424ceb3c2d60cfd42f6778ac3495b2","baac3ae90f2372fba3a0d832f3c50e28ef736be1e4508142962c38a5652b4410"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
@@ -25,9 +28,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
-          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
         }
-      ]
+      ],
+      "targets": ["23abe6e3f25c13bd29f44ca465263bff7f750922d9a18a38b0662a52f4cc3bf3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
@@ -37,9 +42,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
-          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
         }
-      ]
+      ],
+      "targets": ["23abe6e3f25c13bd29f44ca465263bff7f750922d9a18a38b0662a52f4cc3bf3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantRunActivityPanel.tsx",
@@ -49,9 +56,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
-          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
         }
-      ]
+      ],
+      "targets": ["23abe6e3f25c13bd29f44ca465263bff7f750922d9a18a38b0662a52f4cc3bf3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx",
@@ -61,13 +70,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx",
-          "sha256": "0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"
+          "sha256": "0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66",
+          "witnesses": ["bfa158f8405ca347bf25dfb3ac0cff56ff3fecacda5a415cad21cfd6ef20a003"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
-      ]
+      ],
+      "targets": ["5cef9b31127916c113cfb48c154ae8e16cdb661b0d522f5e145c7a3490b44406"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -77,9 +89,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/assistant-plugin/AssistantPanelPlugin.tsx",
-          "sha256": "82ab39c3254798bebc6309e9340a95d92b26f473e05864dbb46bc71ceb4ff590"
+          "sha256": "82ab39c3254798bebc6309e9340a95d92b26f473e05864dbb46bc71ceb4ff590",
+          "witnesses": ["5d88c984f2b2c03eabb68de88489578de5a4ae7bff3ad7473bdadfd1d1253867","e1b6b52f553aa811758fc54a23eca3577e0b883e58b8c3c4f61ef0b7015be113","f4f0c667777710640d51f4f7d5d32cda8d3601b39839cc7818bca99362dc6f81"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -89,13 +103,16 @@
       "evidence": [
         {
           "file": "web/app/src/main.tsx",
-          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7"
+          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7",
+          "witnesses": ["518b4b2870ec51b0c6f587cd409bf8046bee78f5a08e288e416482b65399b73f","6aa9203d39b039f5cda446ee581bcd98904a6a9d6bc23cd2a6763b8b37c6026d","9bbc8ab19c49d297f204cdeb5eb2b10c8d34ef5df4649a7883b756e5555c60b7","9c1a51298981c8db61885187c95f937bbd1b96641015901b7cdd09b91f6d49cd","f8bbe1560f6d709cdd4f0c05e3a1440a3cffd4dbaf76a4761dd2d4a94d4a1f76","fc2aaddf7314f14bbcb69feec3ae5821547a9a9337545c5eba7c8e5e549e78a8"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx",
-          "sha256": "19ee9d96e1b4e70cdaeef4ca8d269776bdb721bcac72802e6748ed6d99b9e959"
+          "sha256": "19ee9d96e1b4e70cdaeef4ca8d269776bdb721bcac72802e6748ed6d99b9e959",
+          "witnesses": ["1902fbf75a4a66fed93f6f6add05992f76e6b5c12892b2382757533720b9f7a8","1943dfa8e95daace27621d85f6b3119f028d6cdc1f3cb9d02739d1c457df3ece","3d5f4cc79b58247f2e773e4a72b183696345356fbdc1385abdcd1b7dd0a3b666","46591d8cae3d38553942ee78a7d0a47239ea5c1cba94bc1d7f89d2dd2d7270da","824c8d2a2dc91e95d93206d75d701b1ca30ee1fd97fd6aa4ea3ce184ddd19366","a6f8b0f3204eec4ac4e6fd60b4c93b3850b9dcda0b20b9350888ad791014500d","c7c7617306487d6e9079e0330ccb9db3c9430107e8585f10752dd6baf0aa9609","c91b5ad1522512d91dc7c8e9dd8d90f8cc5f2375cb93e1972c9f1c8d8540f649","d431f409c043a4fa12830153ab739e2d260974000c03512104b3781038eb3f02"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -105,9 +122,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -117,13 +136,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         },
         {
           "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceProvider.tsx",
-          "sha256": "2fb47e872bed1e4a4607c1f5f93a5ab4a8e71fa10f93187b59f6b7fd3605ed0d"
+          "sha256": "2fb47e872bed1e4a4607c1f5f93a5ab4a8e71fa10f93187b59f6b7fd3605ed0d",
+          "witnesses": ["285807518a787bfcac3b2e056bca18fd00df5e933585b72dae977843e2315930"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -133,9 +155,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
-          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"
+          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
+          "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -145,9 +169,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
-          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"
+          "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
+          "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
@@ -157,9 +183,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
-      ]
+      ],
+      "targets": ["2e5bfc35d63677f648e847c1bc2911093711362eb71d0a3f159b8e5524c67fc3"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/embedded-assistant/useAssistantPageReferenceSelection.ts",
@@ -169,13 +197,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/page-reference-selection.test.tsx",
-          "sha256": "5de140d4e796ab2954eb2ba87f7bfce87ce5c45e7a1772ac4ba388fa4cb9eb27"
+          "sha256": "5de140d4e796ab2954eb2ba87f7bfce87ce5c45e7a1772ac4ba388fa4cb9eb27",
+          "witnesses": ["4800eef47255564ddd5d7f370692ea3204ba66c5525a4e446cf2a42e3c178c35","57ac822f63f91948339d7fef96e91d015c244bdfd4969b9f1ec98cc2f6afa7e0","5eea1c58dace3d5e9a771fd283f954a6a18c3c3670849197b5160bba615b5021","7d54ef0e680847ae3441563f503ff95c5f578f94e9af67711f379bc698bc0320","b6fd69cda0b56181462bcbd0dacb150098606672636760aaa15b579255f6ccac","c77ca1d71c4dd6026bc8c7b75cb83a84808430743bc0de1f0d6109588bf1fca9","e233b44ebc21063f411fe7a619d417939b3e9ef2783fb2b6f3a878f60b044546"]
         },
         {
           "file": "web/app/src/main.tsx",
-          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7"
+          "sha256": "c74e0e67061311c140eda4d4686ac4c54723aa6bfa73d46384162341fce38bf7",
+          "witnesses": ["518b4b2870ec51b0c6f587cd409bf8046bee78f5a08e288e416482b65399b73f","6aa9203d39b039f5cda446ee581bcd98904a6a9d6bc23cd2a6763b8b37c6026d","9bbc8ab19c49d297f204cdeb5eb2b10c8d34ef5df4649a7883b756e5555c60b7","9c1a51298981c8db61885187c95f937bbd1b96641015901b7cdd09b91f6d49cd","f8bbe1560f6d709cdd4f0c05e3a1440a3cffd4dbaf76a4761dd2d4a94d4a1f76","fc2aaddf7314f14bbcb69feec3ae5821547a9a9337545c5eba7c8e5e549e78a8"]
         }
-      ]
+      ],
+      "targets": ["d7eb817d6f5a2f6d45938e1a77b5c1e27a3df8deb642220c9298b8889c10593f"]
     }
   ]
 }

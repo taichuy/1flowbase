@@ -191,3 +191,18 @@ test('suppressed diagnostics remain unknown when React Doctor does not report th
     1,
   );
 });
+
+test('diff defers only unchanged sibling targets, retaining real changes and an ambiguous target', (t) => {
+  const { scopeDiff } = require('../anchors/diff.js');
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'doctor-diff-'));
+  t.after(() => fs.rmSync(repoRoot, {recursive:true, force:true}));
+  const file = 'web/app/src/a.ts';
+  fs.mkdirSync(path.dirname(path.join(repoRoot,file)),{recursive:true});
+  const old = 'function stale(){return 1;}\nfunction changed(){return 1;}';
+  fs.writeFileSync(path.join(repoRoot,file), `// comment\n${old.replace('changed(){return 1','changed(){return 2')}`);
+  const issue = (line) => ({file,line,rule:'react-doctor/no-event-handler',reason:'diagnostic has no explicit source and contract review'});
+  const review = {status:'requires-review', findings:[issue(2),issue(3),issue(42)]};
+  scopeDiff({review,repoRoot,range:{baseSha:'base',changedFiles:[file]},spawnSyncImpl:()=>({status:0,stdout:old})});
+  assert.deepEqual(review.findings,[issue(3),issue(42)]);
+  assert.deepEqual(review.unchangedFindings,[issue(2)]);
+});

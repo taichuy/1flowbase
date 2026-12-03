@@ -6,7 +6,14 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9",
       "reason": "This role expresses an asynchronous live region or custom adjustable separator/widget. The source below supplies the actual owner and keyboard contract; native output/hr/input would change that contract. This fixture intentionally includes a focusable custom role=slider widget alongside input/contenteditable/button to verify PageCanvas does not steal Enter/Space from inner interactive targets. It needs a complete slider ARIA value contract, while replacing it with input range would remove this custom-widget ownership case.",
-      "evidence": [{"file": "web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx", "sha256": "59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx",
+          "sha256": "59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9",
+          "witnesses": ["0427417983055014c7e7627c22ceba855573fec70ec20d72739fb8dffe93e970","11eafaddb697ab2c341c81688c8f021ad9e9ed834cc038044d2c965612fba5db","1a780684f9ab1d9b51a8e56eb81e54c818dc123de6c074677ea40e066bf49cb3","1e9a9fafd931ea2d3b0bcc88c781cdd6debe609265f805c1b2cacb682c3f76b0","6215698f4fb9f678d9d345519b9bef46b47a7c75032462d4e8f1b0b7a0a5d8ad","9bae106203f56e09a12a345d993aeb10623374f50b1d24c1761a361a27b7c144","cd99b3900bc6e502c5bf14d5efba5dffcada89849b3daf805da3379ab51e00f2","d250966b54c5ee0dd018b453340ff5be823e0e4419bff4845d8684e57223cf4e","e2432ef5ba9c9318276179b6be16b35f5352439dbde53c67e0c4c3acfce0a0e4"]
+        }
+      ],
+      "targets": ["767d0098c9fc39841a6582143b7abab38fae126e4b869d8a694285f9ccfaf737"]
     }
   ]
 }

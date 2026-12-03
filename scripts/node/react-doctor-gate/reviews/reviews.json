@@ -9,11 +9,13 @@
       "evidence": [
         {
           "file": "web/app/vite/dev-runtime.ts",
-          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf"
+          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf",
+          "witnesses": ["4d7deda8c6966e491d65840b8e74a84ca7cafcee7d25e98ce01b0b090c5d74ca"]
         },
         {
           "file": "scripts/node/dev-up/_tests/vite-config-text.test.js",
-          "sha256": "31a14007b08e33237ff29360913f88c51904f43f16c4c5f3b9b9f65f5a937491"
+          "sha256": "31a14007b08e33237ff29360913f88c51904f43f16c4c5f3b9b9f65f5a937491",
+          "witnesses": ["0e6cf86b103f0087876eac5839baf1a9227a64d949417ea92e93c2fef35677a5","0eee5917f548157876a9f115ce1bc334b89990e82774b9fa471224c009b40bc0","18499a58121c3f669ee97b6adc52df82ac5d022c1762b3ffb6b8414ce685d727","4478e800b15109108ce0cccc7e0b597085a249a540ea1fc862145ff87b7fe8a4","4cac10d01afa979a939e72bcb3fe1c572d7b5192accf2bdba72902d77ad8ada1","50d0ee701838604b0c3daafdb4f22e1a0a7df4390d4e0dab5d2ad3fab35086a4","5e5f4bce732613a80aa81dc5294efc77a45cfbb5363dceae871092a589a86128","786f3bbd78c20530b4180c3dac4492ae81a371a9c0de52870ccfa58311fc865c","8912fc454d346ace1ae444cb168c9f0812bed5e734f491b1723b1a17de98fa12","a9b9300044cd77e4ceb85017fef1557e46a3cbd85d456a53e10e5dd474ebb4df","d016ee9d335768a8bf1027de9e4871365584e6089cb597573441b68924a3012d","d844403e2d297ef84f55f8d98404c1290a31112ad71972ab7306e3817336ae0c"]
         }
       ]
     },
@@ -25,25 +27,31 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.fixtures.tsx",
-          "sha256": "902555bf6db70c16382030e134e818658c6b7587ebb069f5d8ebbdcea2bc45e2"
+          "sha256": "902555bf6db70c16382030e134e818658c6b7587ebb069f5d8ebbdcea2bc45e2",
+          "witnesses": ["18217b82189be83f36add7bfea2028b8661352c32d9c50ed990c0fa318530459"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.test.tsx",
-          "sha256": "dce1b689ddce9d9154f9449d39e266cf7970caf564dc5e68733ade67a9433844"
+          "sha256": "dce1b689ddce9d9154f9449d39e266cf7970caf564dc5e68733ade67a9433844",
+          "witnesses": ["1eee5e3a28a026635f0d135f00e4a0c52fdf3e0ddec022205369d4d2278c8454","578c3a4e7e1c483f24ef0ac03551ed4f5d2a2c369db8cbb4a4c3d283085ea5fe","7f57025693afc732d221e4269335313d2b2bb77f3cbcf74a373464bc15e46fe6","923ec32bdcced4cd58959fc95fd37306772361de49dfc4bb541201fdde5621ec","b3fef027a2f7e6c6157269c91c8e532737886d07db13a9d88ac29541f266840c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-icons.test.tsx",
-          "sha256": "57301b9aa8076c90559f93d1025506df1a8c9555bd86b0f3434493cf21983240"
+          "sha256": "57301b9aa8076c90559f93d1025506df1a8c9555bd86b0f3434493cf21983240",
+          "witnesses": ["82371730a6091152f7424dbada77631202692aae4906c24f09f678a0a8520416"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-parameters.test.tsx",
-          "sha256": "12ebb01ebac08182ca972dcbb43f159a395ca53c743456341c2fbecb9997eefb"
+          "sha256": "12ebb01ebac08182ca972dcbb43f159a395ca53c743456341c2fbecb9997eefb",
+          "witnesses": ["0d894fb2a7b3b9edf267dfeecd584d17cb38468069804e2a4cdf5b92028cf9d1","12db031fa4077ae9b8b79880188242a6231cdecc1b95215975280bcb87417c2c","2ca1d92aefe49933e54c6ef6beaec25cdec0acfc63cb056c2905c63b8896d45b","3b8409b9d8a3b21ba88c3e59a77f4dd3cd0a9f320182fe528819646331510936","71cc9674bc7c88c9553b51adbd296e9f03bbc2d104367607d0c4b480aeef792d","af01d97a85afbbf3c3ae722a25ef127c2b7af6defbd898b4ab4418c42f9700ad","ea794145ec00e1c9a0c04f7afa5021785d91f90dde7cf8a8e6855a3190c95d59"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-panel.test.tsx",
-          "sha256": "de9638d83f258b63e0bf3577cc5a7d5f7022c87e3ca9f7bd8ac6cc2992d33e6d"
+          "sha256": "de9638d83f258b63e0bf3577cc5a7d5f7022c87e3ca9f7bd8ac6cc2992d33e6d",
+          "witnesses": ["1f762c06b355e6f308e706b916cdd67c6f58515234eda7533048b10b288cc8f5","3672e9a557aa466b3e34cd2ee8cd1ff0234c8672be284f1af142a5e2531b54af","5b22cab9d02cc2eb72d1500e9557e54885bcc35e882181f194319c578b0fb2d7","836c5b6a175111275e45d1e90e838a92cf6c83405426bcc48cf936ddb1672522","c947b7e2fe5d023acd9c5d48e23c1a53d272d78f06d332b7f411e028baf5bd3a","e3e9c5028dd0cb4c87457e11ddc26f0d223fd4f361fd2cdab46a0b06f2b9a4c6","fa781f0f7fd2b734415a1d4d607180838f5157678276af9c6f0acb3e60732cbe"]
         }
-      ]
+      ],
+      "targets": ["4e8b45e9d531e3cdd1aa19dfd67d6f1a050d2b2e6d38880dd43221afa829f3c8"]
     },
     {
       "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
@@ -53,43 +61,52 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
-          "sha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a"
+          "sha256": "526ecf179d4561e61e191163e6c1d7456e994af7a9aa74b4250d4e68499edc5a",
+          "witnesses": ["266560d3759fea6019e11fc30accdcb331be8e68fb7ea46ca69444d70d0e8d38"]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
-          "sha256": "2d2153c886cf9145b5b4b8b85d4ba8bee4c654d6d346dbcaf011fb71c04efe31"
+          "sha256": "2d2153c886cf9145b5b4b8b85d4ba8bee4c654d6d346dbcaf011fb71c04efe31",
+          "witnesses": ["1123b5ebe12496f8edfa5d7137beb24b5e2872f774fce8ca25e5230a7b5cab3e","3fdb7ca5135fa4f02fb6102b6236f33cff6f8a71831a8f6c74903e94fd0a9a1c","8636b2b725b8509aab4941edcc38f6979191ff8f3152311122cde4737f3c3768","94b0767fdce3cfad6ab500ee9f63893e10b165c7e01efed87913bd5548b39ee9","957de8afc15c593bf8f01a15d0f6ffb3d2eb3f308c9a1e1a5b8e36102ec86d7c","97d6dfdfe3a4f53fc424b0b02de19dde8e7fcd5b075420871e1f177e5c44f323","99e9f4091d035cad771f413f7838a968754ec7e63e775e7fd6495834fce3a585","9d048744d2da9c6ff42456b0762f9f33047cb750ca0a6cc550087ba6665fcd9e","b73f7870c0f40c5ac80af562e7fc994eff8649c2ba01754b2fa068ad389cf6af","b87ae51c1b454e86279ab704a86c8c1a3e2c8e341ad81b5d76ead8d261b930dd","db689e2d9c795cc52a391299ba5671b245a97b6b51ef2e206dbffc35fa1603ff","e9010871f3dc605d1448be18fb764f5d42ef64c3792aca947c57b5ce8509faed","f03334563abe0b6562e0b867ee5d6f36be2fea3dbb257cd9a054368e056bbec0","fecd81f771fedce1d90a478c6a15e5ef5f721120ccc823cad1f5efd5d799e635"]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa"
+          "sha256": "8ed84aba40ae92d9140a8dfe0c694c09043dbc695363793636d1f011f110c3fa",
+          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","2a89a5c126646f65319f75810a0c3cc732c34315a7e9fca259aef1c0711db28b","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
         }
-      ]
+      ],
+      "targets": ["369d20a094b5e498341ad9f0bae1c676ee9647715415a39b631ae4b604f30aa1"]
     },
     {
       "file": "web/app/src/features/me/components/AuthenticationMethodsPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec",
       "reason": "authorize navigates the entire document to the returned authorization_url; the current account cache is not rendered after navigation. switchAccount delegates to the inline callback supplied by MePage, which logs out and invokes endSession: ['me'] queries are removed, the auth store becomes anonymous and navigation returns to sign-in. In contrast, unlink remains on this page and explicitly invalidates authenticationMethodsQueryKey on success and error. Authentication-methods tests retain CSRF-bound unlink/refresh and explicit account-switch assertions. The callback owner supplies the session/cache transition the local useMutation heuristic cannot see.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["2d70ca4cac2026493d87528d48a47531598a8b8c10f61b708feca138442c5736"]
     }
   ],
   "evidenceSets": [
     [
       {
         "file": "web/app/src/features/me/components/AuthenticationMethodsPanel.tsx",
-        "sha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec"
+        "sha256": "d57ab150ee89d01b743412791753783b46745c8a2d50e037b2f9f84645f783ec",
+        "witnesses": ["cf20db797f62477dcaf81b2da5d6353fa4ac2a2a6b5d196e90c150dbbc21f540"]
       },
       {
         "file": "web/app/src/features/me/pages/MePage.tsx",
-        "sha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9"
+        "sha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9",
+        "witnesses": ["d8e2177c6fde6439a48bf39f4d6231f22d670b64a52533ff91d7ac8606887efc"]
       },
       {
         "file": "web/app/src/features/me/_tests/authentication-methods.test.tsx",
-        "sha256": "9c6d6123ec5e3c23a07f9508f1a358affa992c031af08f92d4a8008706f9ccd1"
+        "sha256": "9c6d6123ec5e3c23a07f9508f1a358affa992c031af08f92d4a8008706f9ccd1",
+        "witnesses": ["24374d91c553b5a868acc1d17c38e494c131c3c255e2491e56a29fc8fe4b8bd9","2c6597557bc888fbed7da3b97d14c353841b2bd2c6de1c17f9e98984827311a4","3657297dd59179f1fc0d59aafe49ffe2fdafafcf835eadb18c4cec26b6109714","4a17c60a83e97883ed5a808fe438a64388a400a469141d20552439709a35a019","4cec33841d86007188461d1f9e3f94318cc8ee09bd55a965c570a8c84b781d96","560f5bb813c11a7923c252733a0687d9a95526d28bdc6ac50323f619eb792243","67db5e61a2bafd6ddbf13223bb55f583e469814d07adae1d472724c34ccb5b76","95b780725cdae9255e2f02e371b373ad607556808df0bbb9da6145b451b33eb3","a86d37bd3f767e294b6fcc642f4c9cf8a082fa0ba76e1e88f58b5b679dc2a574","c7f9e575bf18c45cdd9c62a19c80fe6878e8ad68197f0070a6e57cf0116e9037","f72140c0ce3c4d2ad0e35b4fe3b3ba621f055c6b24b1ae939ec21494f529c701"]
       },
       {
         "file": "web/app/src/features/me/_tests/me-page.test.tsx",
-        "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648"
+        "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648",
+        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","4a5cdc3f2e6aee91476e237c0384f29fe746aacf92adde303ab509b43621093f","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","e443b5fb6a355d692c6265d71fe45c628296c2dd9c5e9b49279a882b6fd6e6f7","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
       }
     ]
   ]

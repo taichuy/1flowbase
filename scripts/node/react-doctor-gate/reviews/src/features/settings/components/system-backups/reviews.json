@@ -12,21 +12,25 @@
       },
       {
         "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
-        "sha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1"
+        "sha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1",
+        "witnesses": ["296a6c921aa4913b95bce7b84f0efa813d40d52c09cf8feba4c9b20285c93f4c"]
       },
       {
         "file": "web/app/src/features/settings/components/system-backups/_tests/SystemBackupsPanel.test.tsx",
-        "sha256": "281f85bc40892b35561d61ea3957683db1e8c866da48c932fd487cd12b01d207"
+        "sha256": "281f85bc40892b35561d61ea3957683db1e8c866da48c932fd487cd12b01d207",
+        "witnesses": ["02cafa8e81c41b877a278288b9a3b1c4430d244d80db548f4059271e998e76c5","1060e056f8575b7541c3056cfad00767f4b7ec79b30768663da35895cdefcc8e","3c3b4837e8472604ccb70234db7c5b5ef2b183d8aa70950c5d2eeb4781de49e2","3fb1d4e0609463161ae933d35fe062fdcae8b4815d8af5567f36e4a69b1348a4","4154ba788ba127e4a725ec006f9989f088001b46037552a236c27001a8e01ffa","4c06cffc829c75b554fdb7b1c14d247aabd13430f2e9975495a88bf14f8ac66c","61bc8c405f272944efd1847a93e34428611b258691616144bb521352c2ae178e","6776a1445ff34b8d0c7a62820005bde74ca972fcfc058facf64e76c9b6160e21","81d5ce55161917698bd86bbe68207d6e7c3bde41eee62965c6e559b16ed4a01d","8628e34618ccf4a97b6af3c257c382f2a0e85dae796b468ef9ad3ddaa1da3df2","869b0e8678e12a03e2ef5318d9eb87d784410f4e37c96ae57d58eeb0a44e35c3","9f9463b4435f6bf63218dc8f1173ba7255a89534e3fd23de0c31630ebacae8e7","a830272d43301222a907edbb4f6f83015b5e84250daf1ef53b37244a297bb550","c73b3fdd6b87e3e047200410b0d1964ac279ee5287edb285fc5a166221e263bd","d8e75c06dd599c06300e66770301649d9de66df7097d53ef3624edd920ab1a9d","f78a45f6d6989de111c479c597a60a8369df297a895787f0e6e62755606b2b78","ff6cfbdd1d7257db8e1a166a899716fdf0fa0ade2816850ec3c0740728ad3a39"]
       },
       {
         "file": "web/packages/api-client/src/console/system-backups/types.ts",
-        "sha256": "8ca4d585c01911589c204f95d1cd8f8e0fbc3769143a1e9a1a315551d2b5dc33"
+        "sha256": "8ca4d585c01911589c204f95d1cd8f8e0fbc3769143a1e9a1a315551d2b5dc33",
+        "witnesses": ["06e4a74a2eaeacbe5545052bfcadbae4cb2f06882d57498cf75ecb62f813372d","0aa91e9018321f38fb0e492734029f749464f48f691ff20c3e1cc1bcf57e84f4","0fca06ceef78d175fe8a71e4581f5eec26acac538ee52907917236c397508501","14deff3e47a6d13dec37fd063dc32049699fb9f1b8fb1d1e2bcbcf9c840f4c3c","1551439a2d7058016c3cc5dd4e1f5cf72c6090e8132e54b88468c16177ff5999","279914c17229c77f4103a96507c5bc5b383d0d9ff97dae0210478464aec91034","337242927ad3355055eb15179c30d9f973e2b325fe6fcbbf533bddb21f7b668c","3f009cfcd497e9516da774ecb170066f655e2bbe0bc34c821f47b8fa08145ae3","41cffb986809d80e1fe5c3c046f2844cfb5852cd17e392585211453be880b695","46b5738f765f394d7c621f3f7496fb635a511ee9aad924431977839f7535cb6d","559fa615aedba93ff931e0d8963bf8f6601e5f34d778612489ebf7ce7da8ef89","5dabe91b8de1a8065c2ed10486cf0bd0625a56cff4bc1e8e63dbb12b1a491142","63d1de60441eaf3bccb04db2948159ee69938a9ac1cf12156f7a259f684d1ae6","82228ef923a73fce8fc66a24baf262c552a5625b824c3c6db464351b76e249d6","91b78bed8247304d464166b6ff15874d84e5028528561d6bdcd206795007c295","943937b7ad7b2ebc265beb4a757d1795cf6f8f8e7a63bd17b61607b80acc57f8","9659eee404702a82ad8b3663f0f95884031744d55afb46f01ff67e2b41e3825f","9b4cd34c696b3c4776fcb1f2a07a34adff416b8663d9e2d93637850090503ee8","a04acc23ab8fdaad594cba9c84bdec11aba2c61a6728604fed429e46690b63d0","b6344810963008e8879bbe9a70c62c45c37bc1aff604a8cbe470aaa41cb4ee4c","d601ea0040788067c3dd033824599d27cf8f79c72bb8a3c55d7398fd0ec736f6","e0579db58a144fb78d9f9086d72a16475c458ac31a20cf3b9f6ef9d16b589250","e9eceaf40c69feb86573c1c4b5f940a5f57729d045417ce066348444414b93c6","ef143eaf9dec0a615f97cbcb6c278ee602478b690e3a389a40c49783d13707b3","f7c39aa658a3ebe5c1db514a9b99d6895e8777907a3109b5576721b6ffb16be6","fe77155129be80b9752b98b76c834c69bd3c6302a0ab2fb514040d4b32ed4f18"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/system-backups/_tests/SystemBackupsPanel.test.tsx",
-        "sha256": "90f76f369b1777e9a25b2874b10a7642354979edc5a191cfb8400fd662a31f25"
+        "sha256": "90f76f369b1777e9a25b2874b10a7642354979edc5a191cfb8400fd662a31f25",
+        "witnesses": ["1560abe2fe3ed410069412dd962f849f34cd899235ac4c212151f2107a25ab21","203001f5fccaf108ebe15205e62f49fea4f9e1c2084ac668bd90108be5b233ff","2bec31b30c99517e26d555060232955472b5d5070306fc9784ba273f1ea0b2fc","2f8c84de1bb9179f8bcccb5b2b5148189a9765a290c16509007939298dc85469","3012bec8dc08200b2a885f25e83719c0e399c692597f6b79a354bdda85804fec","368b3b0da508ca82299fec5ea5bc87817853ffe99cf8005695f17f58ceb992a9","36e3ee69e70f859fed223aebb5e2e4cd84e2072f6f130eb2a3776815fee719ca","4dd8f141d56d2dfb6db69adbe5d9135c5bafab35948bb8a76a884e0213dce88d","80a80438c21f7d0370d97b9976a6ec877fc60900a159d33fbdd9f58c422ca6d0","8462338dc52512b6fa6766663af0d00f7e95314407124711f475fd1e19864bba","90616d028c41af0909ca10835c9dc882c060cf9982ddfaba382667723e197f5b","a61c42e1173b7befa3c3d6de3c6f02824cb027b9d3c0ba0db216eec7ac2e5942","a8eaef15dd07892f5aa57277ef53f16b6a9036984e7b49d1d5d5e83fa395fca9","b2585496765030c7f1fd5e5c790616a61b48bc45b1af34839e37533e46535a85","b6daf2a04a62830c8edd1fc96c9748bf739106bafc18fdeb1e42691ad82cb18b","cef3752b40024f95d2c049cd1bd627f330e6165b21a996db209d6f0fb496e5e5","f20c9c52de8a09046f51e85342f684c682cc13c54acdf596f25fe2545c01f269"]
       }
     ]
   ],
@@ -36,28 +40,32 @@
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
       "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. Tests assert refresh on completed queued backup and intent/journal behavior.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4b6dc97ff10a395e8b086dbead11df2335f827fb44094b0802fc15fee8ce0a5d"]
     },
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. SystemBackupsPanel owns backup catalog/selection and separate create/import/verify/delete/recovery dialogs. refresh invalidates the shared backup query prefix. Async backup creation invalidates only after polled job success; preflight computes a recovery plan without changing backup catalog; recovery intent has its own job/status owner. P21b reassessed 2026-11-17: SystemBackupsPanel is unchanged. Its catalog/filter/detail, backup selection and separate create/import/verify/recovery credentials belong to one backup workspace and existing SystemTemplateDialog remains extracted. Create queues a job and invalidates only after observed succeeded; import/verify/delete await refresh() invalidating the shared prefix. Preflight computes a read-only plan. Selective recovery awaits restore and refreshes on succeeded; offline handoff reports restart_required rather than an online terminal status. The sole changed backend witness changes trait async signatures to explicit Future+Send, without altering these recovery semantics. Independent UI axes do not establish a required atomic reducer transition.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["f3b0a51c492e5961f9667b2480e3aeb1f3fbaa71a519b7e5acb3f06fe5b86d60"]
     },
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. SystemBackupsPanel owns backup catalog/selection and separate create/import/verify/delete/recovery dialogs. refresh invalidates the shared backup query prefix. Async backup creation invalidates only after polled job success; preflight computes a recovery plan without changing backup catalog; recovery intent has its own job/status owner. P21b reassessed 2026-11-17: SystemBackupsPanel is unchanged. Its catalog/filter/detail, backup selection and separate create/import/verify/recovery credentials belong to one backup workspace and existing SystemTemplateDialog remains extracted. Create queues a job and invalidates only after observed succeeded; import/verify/delete await refresh() invalidating the shared prefix. Preflight computes a read-only plan. Selective recovery awaits restore and refreshes on succeeded; offline handoff reports restart_required rather than an online terminal status. The sole changed backend witness changes trait async signatures to explicit Future+Send, without altering these recovery semantics. Independent UI axes do not establish a required atomic reducer transition.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["f3b0a51c492e5961f9667b2480e3aeb1f3fbaa71a519b7e5acb3f06fe5b86d60"]
     },
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
       "reason": "The creation receipt queues a job; only a successful polled job status triggers inventory invalidation. Preflight stages a plan digest, not an inventory write. A synchronously completed recovery intent invalidates the query through refresh; an offline recovery receipt instead tracks its recovery journal. Tests assert refresh on completed queued backup and intent/journal behavior.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4b6dc97ff10a395e8b086dbead11df2335f827fb44094b0802fc15fee8ce0a5d"]
     }
   ]
 }

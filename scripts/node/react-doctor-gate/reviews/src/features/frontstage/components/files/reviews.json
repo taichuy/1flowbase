@@ -1,7 +1,16 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx","sha256":"9174cd207fc01ac9a690dec1ee79cf63e849492af732793ba4448eceabc70ec9"},{"file":"web/app/src/features/frontstage/components/files/FileShareModal.tsx","sha256":"32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx",
+        "sha256": "9174cd207fc01ac9a690dec1ee79cf63e849492af732793ba4448eceabc70ec9"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
+        "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,13 +21,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx",
-          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a"
+          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a",
+          "witnesses": ["0b90310f86c78521a10e75b75b097036baa976e0a497a2c6ab305b7e021d9497","18e98257aaa74ed7ce947dfa73f46bb48f53f08dd1efd32bccb19f209f7bed49","2061b0d96f0c7093c9b19575cef37606368e7c05ea78dd83b9e8460587a542db","2e51678a6b9c07c7d1002d3e77f52c4b82b273a39c992ff9eca777fe0beded38","3702c38822e9e9b0296baec88ed9c56508b008961089b397627c152bf4bb21b6","54c5391e98f427ad9fa22c2eac4909004dbecc003421d1f5bbcf0a1e642ad424","68eef686be95354108f115d3aeded4afbeb4ea3c3351f67f910ff8efb5f4987d","8b2f6ca667c5dbcb8d47f861f6d6a74dead3b8ffd227567f558041b56d424a2b","8fca714c44753769d58cf0f60ece9f553fd23c7b37d50822a38b4f2b01513f39","99a64e4597351f47fa6ac82fc98f236d783ecdd87334657fe8bd9bdd38b082d5","9e04cc7fac9059c6a5025e0302319f4e603f0ebc8d9c30e7b4712dbb080a6159","cd59e2f02ebf6722fabac84e07cf661f94372d70ab0d2d89c457abcd51430f34","da29a2809098d885895a0f36dba696f138b1321d4caa2e528d2960a1c5e38fae","e10f1725155dfc3e731d249a4fcfe4942dee81bb8d06b247d103aaca8fb6e8cb","e2da93124c230fa74e2fdd26336cf7fad5549c21a0e6b968ebdada567cc23856","ee4815b91f2f6896af55668449d93ad7a55b149f22b4993512917bc3a0aebd18"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
-          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357",
+          "witnesses": ["c513e9955a02bf6f4209c03f914fd22e4ac044ea2385a1b616f1a548440bf6cc"]
         }
-      ]
+      ],
+      "targets": ["a440d540307fcbd0646c7a7d774bc45fd5e70ceda9601c6fd1a91930cacb05b4"]
     },
     {
       "file": "web/app/src/features/frontstage/components/files/FileTableView.tsx",
@@ -28,13 +40,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/files/_tests/FileTableView.test.tsx",
-          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a"
+          "sha256": "ab232d2c3885f7869395b8f7a167ca5fa8f6ee842cd42cb6dd8f6b8df675035a",
+          "witnesses": ["0b90310f86c78521a10e75b75b097036baa976e0a497a2c6ab305b7e021d9497","18e98257aaa74ed7ce947dfa73f46bb48f53f08dd1efd32bccb19f209f7bed49","2061b0d96f0c7093c9b19575cef37606368e7c05ea78dd83b9e8460587a542db","2e51678a6b9c07c7d1002d3e77f52c4b82b273a39c992ff9eca777fe0beded38","3702c38822e9e9b0296baec88ed9c56508b008961089b397627c152bf4bb21b6","54c5391e98f427ad9fa22c2eac4909004dbecc003421d1f5bbcf0a1e642ad424","68eef686be95354108f115d3aeded4afbeb4ea3c3351f67f910ff8efb5f4987d","8b2f6ca667c5dbcb8d47f861f6d6a74dead3b8ffd227567f558041b56d424a2b","8fca714c44753769d58cf0f60ece9f553fd23c7b37d50822a38b4f2b01513f39","99a64e4597351f47fa6ac82fc98f236d783ecdd87334657fe8bd9bdd38b082d5","9e04cc7fac9059c6a5025e0302319f4e603f0ebc8d9c30e7b4712dbb080a6159","cd59e2f02ebf6722fabac84e07cf661f94372d70ab0d2d89c457abcd51430f34","da29a2809098d885895a0f36dba696f138b1321d4caa2e528d2960a1c5e38fae","e10f1725155dfc3e731d249a4fcfe4942dee81bb8d06b247d103aaca8fb6e8cb","e2da93124c230fa74e2fdd26336cf7fad5549c21a0e6b968ebdada567cc23856","ee4815b91f2f6896af55668449d93ad7a55b149f22b4993512917bc3a0aebd18"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
-          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357",
+          "witnesses": ["c513e9955a02bf6f4209c03f914fd22e4ac044ea2385a1b616f1a548440bf6cc"]
         }
-      ]
+      ],
+      "targets": ["a440d540307fcbd0646c7a7d774bc45fd5e70ceda9601c6fd1a91930cacb05b4"]
     }
   ]
 }

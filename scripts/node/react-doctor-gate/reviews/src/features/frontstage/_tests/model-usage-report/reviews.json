@@ -6,7 +6,14 @@
       "rule": "react-doctor/no-eval",
       "sourceSha256": "9da722df96c5a672254eaa5f1efb2759b3e6f220eda705d57c0b0dbefd428bdc",
       "reason": "retained-report.test 从仓库受控 authored source 提取 useReport 再 new Function 注入 React，测试真实交付 hook，无用户字符串或生产 eval。 仅 fixture 执行仓库受控源，非用户字符串，无生产 eval 路径；测试目的为执行真实交付 hook。",
-      "evidence": [{"file": "web/app/src/features/frontstage/_tests/model-usage-report/retained-report.test.tsx", "sha256": "9da722df96c5a672254eaa5f1efb2759b3e6f220eda705d57c0b0dbefd428bdc"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/model-usage-report/retained-report.test.tsx",
+          "sha256": "9da722df96c5a672254eaa5f1efb2759b3e6f220eda705d57c0b0dbefd428bdc",
+          "witnesses": ["7206c499b5c2ac7dca5def13e5a249f76f8f1328a23a01d0bbbe9ae2d5acdf61","aec62904bb7deea1f6fc92a45c948e05633503d38157ca62c5fcd370e416ef5a","e97eb1e0eb38b79c294e60c127f18f5f9679915a1a20445a52b49dbabc09af2b"]
+        }
+      ],
+      "targets": ["95d49794662c042c76b2fcf6e934732b4a9bc87f75f39b6c69285f8849328307"]
     }
   ]
 }

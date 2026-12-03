@@ -4,29 +4,34 @@
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx",
-        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"
+        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8",
+        "witnesses": ["066952b51722e88570aa1ab530571fe3c87e6c0110d8262d6f07a7c1d4e14e53","9bf3e1a8bd85a5bfc23a393bb7e635a6ad0c60c4c0d14831ffaf84e98739149f","cd08df0bed8f3307ef3ac85b0cf3b7779ba57d5d47e055524ce0bdccf262d18b"]
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx",
-        "sha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023"
+        "sha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023",
+        "witnesses": ["6314f02473b5199dbb9706833aeb3d5175b5edad95c6a0edc3ba0a6a65b1153e","eba06a5f6e3dede31df7a4af57069e4f7570a4ecd8a7f16953163028b6f4333b"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-bundles.test.tsx",
-        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8"
+        "sha256": "21e39554295adc69406ce64ede100f11f58b3b4fce9ba39c55bb5ca4a85488d8",
+        "witnesses": ["066952b51722e88570aa1ab530571fe3c87e6c0110d8262d6f07a7c1d4e14e53","9bf3e1a8bd85a5bfc23a393bb7e635a6ad0c60c4c0d14831ffaf84e98739149f","cd08df0bed8f3307ef3ac85b0cf3b7779ba57d5d47e055524ce0bdccf262d18b"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx",
-        "sha256": "ccd9b00d6fcbcdb66175b8d5c3cbf21f5bb0e01efdd121579d1435e49dda4c9e"
+        "sha256": "ccd9b00d6fcbcdb66175b8d5c3cbf21f5bb0e01efdd121579d1435e49dda4c9e",
+        "witnesses": ["5fe4601d7bdf5065179e211c97e3da46fef8d9e99cda02624ce32bbad9bb1710","90fdfdb4269b7e1c1c581171c9fa02df73823fda5cafbae9b65bb83f539613d5","fe4338a76c6772aa12ea67e4bf4c21253b1984486baa4abe586017ddfa306f05"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx",
-        "sha256": "9095cc785e39929513319fde134054f0fe1496dba0e7a39161564de910c5e193"
+        "sha256": "9095cc785e39929513319fde134054f0fe1496dba0e7a39161564de910c5e193",
+        "witnesses": ["56e5fbcdd267dd3397d1acc3989b2cbdd375fd1935edeceead670863ccb2540b","b8c4715b653bccef422b149e9127947a6511f75bad6665debc879faa03f594f2","df51332fa4acaa40d6a8aa8749f2a57187caca4b98f19328c7b690b45a6f2f3e"]
       }
     ]
   ],
@@ -36,56 +41,64 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023",
       "reason": "The external owner/identity changed, so previous draft/error/resource state is explicitly invalidated; the nearest fixture/source demonstrates that lifecycle. McpBundleImportFlow stores one selected-source preview receipt and integrity override options, clears them on source identity change, and cancels late preview completions. installedOptions is produced asynchronously by preview and consumed in applySettingsInstalledMcpExtension, including required integrity acknowledgement. It is not an unused display-independent cache that can be discarded. Reassessed 2026-11-03: Import operation follows upload/library/official source kind. Source-specific preview/integrity options still reset on source change and remain consumed by the final import transaction.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa8f919d0af803faca90ff4bb81f222b574489deb8f8de58dbed6ae3ccde2777"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023",
       "reason": "These setters apply the same external lifecycle transition to separate state axes; there is no self-triggering feedback loop. McpBundleImportFlow stores one selected-source preview receipt and integrity override options, clears them on source identity change, and cancels late preview completions. installedOptions is produced asynchronously by preview and consumed in applySettingsInstalledMcpExtension, including required integrity acknowledgement. It is not an unused display-independent cache that can be discarded. Reassessed 2026-11-03: Import operation follows upload/library/official source kind. Source-specific preview/integrity options still reset on source change and remain consumed by the final import transaction.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa8f919d0af803faca90ff4bb81f222b574489deb8f8de58dbed6ae3ccde2777"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpBundleImportFlow.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "d842b7a18a6f653efb6cda1620062b760eab9935ae166cff8a098412fc2f3023",
       "reason": "installedOptions is filled by async installed-extension preview (lines136–146), contains instance_id/integrity_override, and is later passed to applySettingsInstalledMcpExtension (line221); integrity challenge handling can update it (line241). It is coupled to the displayed review/warnings and invalidated with source identity. McpBundleImportFlow stores one selected-source preview receipt and integrity override options, clears them on source identity change, and cancels late preview completions. installedOptions is produced asynchronously by preview and consumed in applySettingsInstalledMcpExtension, including required integrity acknowledgement. It is not an unused display-independent cache that can be discarded. Reassessed 2026-11-03: Import operation follows upload/library/official source kind. Source-specific preview/integrity options still reset on source change and remain consumed by the final import transaction.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["aa8f919d0af803faca90ff4bb81f222b574489deb8f8de58dbed6ae3ccde2777"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpBundleReviewModal.tsx",
       "rule": "react-doctor/rerender-memo-with-default-value",
       "sourceSha256": "d05bee6be33ecfe676e09835c00b2febaed7e7d73f3d1eea790b73317e276b95",
       "reason": "McpBundleReviewModal.tsx:107,163–180 的缺省 integrityWarnings=[] 仅用于 length 与 map 为 li，没有进入 memo/effect dependency，也没有以数组身份传给 memo child 或创建资源。mcp-management-bundles.test.tsx 的 previews an MCP bundle, warns for older source and imports the remaining items 断言版本警告、缺接口/凭据行、确认导入及部分警告结果；library 场景断言真实预检和导入 API。无 identity 依赖由源码直接证明，这些 flow 测试支持 modal 内容/确认合同，但没有单独测试省略 prop 的默认分支。 Reassessed 2026-11-03: canImport now disables confirmation before import completion; the imported receipt retains its close action and existing modal ownership.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["37b5b5eab9b3ee31f404826c2a0b9b9c3b164260bcf4077b3a6fd24f58a0ddc9"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
       "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["13ae44557f9a5c4f91186f8926e7e3eb7c96b37f1c155b2c7a1db6da6b5c839d"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
       "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["13ae44557f9a5c4f91186f8926e7e3eb7c96b37f1c155b2c7a1db6da6b5c839d"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
       "reason": "A changing cached local index can remove the selected bundle without a row click; clear a retired key only after actual data is available, so loading does not erase a valid key and a removed key cannot silently reappear as selected. The other flagged line gates the local-index query using the host enabled prop. AC-003/004 distinguish automatic local index loading from an explicit remote refresh.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["13ae44557f9a5c4f91186f8926e7e3eb7c96b37f1c155b2c7a1db6da6b5c839d"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
       "reason": "The library owns one local bundle catalog, per-operation pending keys and selection. Import confirmation is delegated to the bundle import flow. Tests distinguish local load from explicit remote refresh, isolate pending rows and inspect the selected import version.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["13ae44557f9a5c4f91186f8926e7e3eb7c96b37f1c155b2c7a1db6da6b5c839d"]
     }
   ]
 }

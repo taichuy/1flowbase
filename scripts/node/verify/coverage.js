@@ -1,3 +1,4 @@
+const { INTEGRATIONS } = require('../coverage-shadow/storage.js');
 const { apiPackageArgs } = require('../testing/contracts/api-source-owners.js');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -7,6 +8,8 @@ const { loadVerifyRuntimeConfig } = require('../testing/verify-runtime.js');
 const { COVERAGE_ROOT } = require('../testing/coverage-thresholds.js');
 const { parseCargoTestCounts } = require('./cargo-test-results.js');
 const { selectBackendCoverageEntries, reportCoverageThresholds, BACKEND_COVERAGE_ENTRY_BY_KEY } = require("./coverage-report.js");
+
+const { beginCacheRun, coverageIdentity } = require('./coverage-cache.js');
 
 const VALID_COVERAGE_TARGETS = new Set(['frontend', 'backend', 'all']);
 
@@ -75,7 +78,7 @@ function buildCoverageBackendCommands({ repoRoot, cargoParallelism, cargoTestThr
     const env = {
       ...buildCargoCommandEnv({ cargoParallelism, disableIncremental: true }),
       // Coverage instrumentation does not require Rust debug symbols for source mapping.
-      ...(usesNextest ? { CARGO_PROFILE_TEST_DEBUG: '0' } : {}),
+      ...(usesNextest || entry.key === 'control-plane' ? { CARGO_PROFILE_TEST_DEBUG: '0' } : {}),
     };
     // llvm-cov omits doctests by default. Preserve the ordinary test owner's
     // documentation checks, including compile-fail cases and future examples.
@@ -125,9 +128,7 @@ function buildCoverageBackendCommands({ repoRoot, cargoParallelism, cargoTestThr
           `--test-threads=${cargoTestThreads}`,
         ],
         cwd,
-        env: packageName === 'api-server'
-          ? { ...env, CARGO_PROFILE_TEST_DEBUG: '0' }
-          : env,
+        env,
       });
 
       return [
@@ -215,26 +216,7 @@ function buildCoverageBackendCommands({ repoRoot, cargoParallelism, cargoTestThr
             'control-plane-postgres-tests',
             '--exclude-from-report',
             'control-plane-postgres-tests',
-            '--test',
-            'mcp_instance_copy',
-            '--test',
-            'mcp_management_integration',
-            '--test',
-            'file_management_backup_integration',
-            '--test',
-            'i18n_catalog_integration',
-            '--test',
-            'role_policy_integration',
-            '--test',
-            'plugin_network_integration',
-            '--test',
-            'runtime_record_integration',
-            '--test',
-            'network_egress_integration',
-            '--test',
-            'orchestration_runtime_integration',
-            '--test',
-            'role_console_policy_integration',
+            ...INTEGRATIONS.flatMap((name) => ['--test', name]),
             '--no-clean',
             '--json',
             '--summary-only',
@@ -419,11 +401,16 @@ async function runCoverage(argv = [], deps = {}) {
     writeStderr: deps.writeStderr,
     runCommandSequenceImpl: (sequenceOptions) => {
       let status = 0;
+      const target = sequenceOptions.env.CARGO_TARGET_DIR;
+      const cache = shouldCleanupBackendCoverage ? beginCacheRun(
+        path.resolve(repoRoot, 'api', target || 'target'), keepCache ? (deps.coverageIdentityImpl || coverageIdentity)(repoRoot, sequenceOptions.env, coverageCommands) : null,
+      ) : null;
 
       try {
         status = runCommandSequence({
           ...sequenceOptions,
-          commands: sequenceOptions.commands,
+          commands: cache?.profilesOnly ? [{ ...commands[0], args: ['llvm-cov', 'clean', '--profraw-only'] },
+            ...sequenceOptions.commands.slice(1)] : sequenceOptions.commands,
           onCommandComplete({ command, result }) {
             // nextest already fails on an empty selection via --no-tests=fail.
             // Every libtest coverage command needs its own executed-test proof;
@@ -473,6 +460,7 @@ async function runCoverage(argv = [], deps = {}) {
         }
       }
 
+      if (status === 0) cache?.success();
       return status;
     },
   });

@@ -126,7 +126,7 @@ test('three tiers reuse the existing scoped and release commands without layerin
     'repo-pagination-hygiene',
     'repo-vite-lazy-deps-gate', 'repo-backend-static', 'repo-backend-fmt', 'repo-fast-script-tests']);
   const pr = buildRepoCommands({ ...options, target: 'level2', plan: buildPrVerifyPlan({ changedFiles: ['web/app/src/shared/layout.tsx'] }) });
-  assert.deepEqual(pr.map(({ label }) => label), ['repo-dev-experience', 'repo-vite-lazy-deps-gate', 'repo-frontend-pr']);
+  assert.deepEqual(pr.map(({ label }) => label), ['repo-react-doctor-diff', 'repo-dev-experience', 'repo-vite-lazy-deps-gate', 'repo-frontend-pr']);
   const ci = buildRepoCommands({ ...options, target: 'level3' });
   assert.deepEqual(ci.map(({ label }) => label), ['ci-verify-repo', 'ci-coverage-all']);
   await main(['level2', '--base-ref', 'a'.repeat(40)], { runRepoImpl(args) {

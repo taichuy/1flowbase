@@ -1,8 +1,55 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx","sha256":"4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"},{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"},{"file":"web/app/src/features/notifications/api/queries.ts","sha256":"67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6"},{"file":"web/app/src/features/notifications/components/NotificationBell.tsx","sha256":"c1b6187955360129869b231949f812a993a6eb995b4fdd5fb65de7ae7a1fe9ab"},{"file":"web/app/src/features/notifications/hooks/use-notification-inbox.ts","sha256":"1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"},{"file":"web/app/src/state/navigation-query-scope.ts","sha256":"af4138461cd69a4b47903cdc91f9add885299b9caf837c5ff51675c3e25992f3"}],
-    [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx",
+        "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34",
+        "witnesses": ["66ecfb6f3926b1d41fdc8ac1a8521a50440ee612b17f66f65e1fc4dc496681e7","74b6d6edaba706be1e93160e6de20e14fb12167c5b2c7eae4dae3a33127c8a85","8c8f828982f156fb077b6feed5c6a614fd79848e086eaf07419879a7aa46fe3b"]
+      },
+      {
+        "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+        "sha256": "003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42",
+        "witnesses": ["089802d7ed50d86818ee261d79e2281e3514c7dd1f4c722f422a6fa6e064b1bf","093bdf48de0f1f19b03201bda4a3df1d1f62761ebce7efec111d4bf7eb3abaf8","0aa6efe4ebccbc5154cc161b173d5f9c9592f8e33813272186b1a304d4466c66","1893d6b9f37cc99d52af944f1b34804c021e0fe41af8257386ee013936c5e8f9","1aad55487920b4fb817f61a290a83071eab6772267848607a207aa3cff725950","1ab09cecc284a3409956177033daf9e522e3ae6ceed86dbdc310309bd7a5ef5e","403d072a7b762b181ab3b795068e14461a825c79770eb042ae281d89978907f2","4434164083ab2de74a27896dec22fdcc2ed1c494fc973872233209dec119113b","4ec22f8189c6c6cad757ca9c0a5650e877961e3e77d20063c1ef3c128aaa2523","4ee367d5ddaf4c4c2de1aec6de617e18577a25c49b1e0d490c7ad3a03d14def7","4f3102664a34ddc411d41042b7a8f58c823104f567898ba0cd43dbf442891798","56ac0e97c3815e626b6763f45efbcb3a039ca8ea473de8f58218913415f6bd2d","89941bbd56ea319db5eb8f49014aafb1ecc9e7f0138ff5dfee30ca6914c0d5ec","b96cf1be7e7073eff3ca78d69ebcd9ff628782a864abf0cae308b4a330a4fdf5","dab0ed18e190bdd4d3512cd06dd423843ae79aad8329252c3a2f4e968ef39fde","e995419c0e21a565281a687c3d74a4f3f704a0e3fac6ec3ad739f64c07e02ad8","ee4b9ae4d81ad6616e8781c9cbf0c4a5508cd8ba07bf9524dc42dc44364fe7c8","f39067f41b3b591c7aba00443659461f6de7b30167b99322566a0a01d8e6786c","f883fc088740abb46af57bac9f910a5597c0a02262197cedc6fe97dea9fd6f4f"]
+      },
+      {
+        "file": "web/app/src/features/notifications/api/queries.ts",
+        "sha256": "67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6",
+        "witnesses": ["2f8995a7ec1cad05aeb6228ab4460c2628286b7e1235109ef33b978351ffa000","466246a3ba3bba767d25ead8382e60a328d3ceeef631f6895e7b5ddf0f493947","48ab50c9d90d95f04d230c4c66a3a0c8ebcdd87b42cce1a5d9b5b5026c0567f6","5efc0f0b6ee67dad7ef7165d09a045e482c4e9b6597ee6796688b3d0443e0c92","5f7a3a242e74a07d2d5569c1bc9aebf8260e42376969ac071a97768baaa240ee","9fa5d3adc401ab1120cb04b9da699d186d170e300d0c1da173637a697ac3f2bc","a2ceb414ef4df70d70b2dd53c591e9c3b9be28eb33159b547ba848036e1f2632","e6af14bc1823bb285df1121d5af2ca0f7649235ef1eac0f0606a8c635df08322","f121f73eda6765c963bebb24c25931a16352e472277fb36861ab69ef770134d6"]
+      },
+      {
+        "file": "web/app/src/features/notifications/components/NotificationBell.tsx",
+        "sha256": "c1b6187955360129869b231949f812a993a6eb995b4fdd5fb65de7ae7a1fe9ab",
+        "witnesses": ["2e1ef03ddf08892feb62ea76072431e0436edc0e60230ff58c2df0062596bdf9"]
+      },
+      {
+        "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
+        "sha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
+        "witnesses": ["a6d6e55a5e95854daaa8c457547ca26e34e81a06669c1a1113bfa4a0bb076294"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx",
+        "sha256": "98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe",
+        "witnesses": ["12d428778a3f910e58953d3262ad8db6a3064d74f35acbf3deb55cec6c8ae543","2be201ae6722e6b1daee35da6d929ed150e07cc1abd6edd280e769be6cab3dab","49eac087fe0d46eff47d6d4f16c463f2e7c11096fdf490cea1f9662cf2668dab","5c264f21334457b0715d98124714a68297e4b5f32ee8af723ad2dc7df5badb99","95ecb8d6f46491277595fd3b5c6ec4b17b8f84dc815d45f518e26afdeb0443eb","cb3bb4b4f2ad81718f148ccf46e1618fc9e2cb241b8f5fe9afa36571ce30a59c","e16a80ecba36e12ef6756ed641198202d2d8a02c27dc08a190db1bb03994a210"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      },
+      {
+        "file": "web/app/src/state/navigation-query-scope.ts",
+        "sha256": "af4138461cd69a4b47903cdc91f9add885299b9caf837c5ff51675c3e25992f3",
+        "witnesses": ["0b0fa7edbe21ab211111b16bb5054c6eceaede993b838f85823291d9c840c2e4","1f841ce31db4e845db9af2901325785d07dea5a3beea39971a71253369d2dc8f"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+        "sha256": "003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42",
+        "witnesses": ["089802d7ed50d86818ee261d79e2281e3514c7dd1f4c722f422a6fa6e064b1bf","093bdf48de0f1f19b03201bda4a3df1d1f62761ebce7efec111d4bf7eb3abaf8","0aa6efe4ebccbc5154cc161b173d5f9c9592f8e33813272186b1a304d4466c66","1893d6b9f37cc99d52af944f1b34804c021e0fe41af8257386ee013936c5e8f9","1aad55487920b4fb817f61a290a83071eab6772267848607a207aa3cff725950","1ab09cecc284a3409956177033daf9e522e3ae6ceed86dbdc310309bd7a5ef5e","403d072a7b762b181ab3b795068e14461a825c79770eb042ae281d89978907f2","4434164083ab2de74a27896dec22fdcc2ed1c494fc973872233209dec119113b","4ec22f8189c6c6cad757ca9c0a5650e877961e3e77d20063c1ef3c128aaa2523","4ee367d5ddaf4c4c2de1aec6de617e18577a25c49b1e0d490c7ad3a03d14def7","4f3102664a34ddc411d41042b7a8f58c823104f567898ba0cd43dbf442891798","56ac0e97c3815e626b6763f45efbcb3a039ca8ea473de8f58218913415f6bd2d","89941bbd56ea319db5eb8f49014aafb1ecc9e7f0138ff5dfee30ca6914c0d5ec","b96cf1be7e7073eff3ca78d69ebcd9ff628782a864abf0cae308b4a330a4fdf5","dab0ed18e190bdd4d3512cd06dd423843ae79aad8329252c3a2f4e968ef39fde","e995419c0e21a565281a687c3d74a4f3f704a0e3fac6ec3ad739f64c07e02ad8","ee4b9ae4d81ad6616e8781c9cbf0c4a5508cd8ba07bf9524dc42dc44364fe7c8","f39067f41b3b591c7aba00443659461f6de7b30167b99322566a0a01d8e6786c","f883fc088740abb46af57bac9f910a5597c0a02262197cedc6fe97dea9fd6f4f"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,35 +57,52 @@
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
       "reason": "The inbox fences exposed state synchronously by current scope, then installs an external notification subscription and resets pagination, connection and write state when auth/client/scope changes. Subscription events and session replacement originate outside a user click; cleanup closes the prior subscription. The inbox fixture retains reconnect refetch, unmount cleanup and immediate workspace selection fencing. Reassessed 2026-11-17: The changed inbox witness adds the Antd App fixture provider and updates separate settings save labels. Inbox subscription cleanup, workspace scope fencing, failed-fetch snapshot retention and rejected mutation assertions remain unchanged. Reassessed: Activation delays background subscription, but the scope reset and external event delivery stay independent of whether the drawer is open.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["71a533705caf685a92a49574d095a0edf53d1c69a4e4aa5655a04b067e1ec804"]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
       "reason": "At useSnapshot, current query data cannot reconstruct the previous successful page when the next cursor request fails. Store only defined data and fall back to it only for the same scope and filter (and selected channel for messages); the cursor is intentionally excluded. The inbox fixture verifies a failed next-page request keeps the previous message and a workspace switch hides it.",
-      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+          "sha256": "78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4",
+          "witnesses": ["029292cf3eee97e807acea47a677bf3e8789c40083ffeef80aa2dbf43b31e58e","08338a3d746a6f7dccb3d7136ea2db4bcff6bcb3be4a4927ccdbd1c236b0aaee","0c8cdd8f659796fc9961131904092f485db205c0c34cbc19c6a8a8f0bfed7314","0f495f5fa0002be09fedad7c7d94788795d4132a7b8b8e9798ef09c48ab06b41","10d94acfad21006b2a8c7576472df9959b89245651250071b0dbbdc4e53e22fa","1847f09dafdee017e21e5494d222ca0cbc7a43a426ab0ea9faed6d5a9fcc63e7","308c72f40427fc3b775a1af982bb7eee97ecb10579705d0f109b3282f8ae169e","36e12c1ceba381246031b507382b9a29eb13b6912f3678244db3c11b4675cdb3","40c00f43dfb72ae0eb7e6b655b47987bb61a2ad99e8593868defae89efa15101","5083cee97eae8f6de2981834f5f21b5312032233c5e4109521cc23cb7d2a0323","587dfcc9fec52f5aece54bee0cfd4a20157e288493747b197d3fbaab957aa9e7","675639c8276785664222a23be6758861a4e18162c5aaf8d331e21084c6289b7d","702005f00a010233b358cdea845fdbce333092a7b60e93ead801d71c9d666877","7c9ddba6a225f25f54aef801504c3b6c5e4e31fe8d820203539f8c85e35d6b66","b1904eb51042e28a7b535776af0aab5ba1ff23c3c3ae89568b307ca7b0940118","c46cbfc0be482314c8e937ff3985cb5a7199f58b52271e458b379f5efcc46a97","cf05cf375a7c06e1462fda3e8c0023aad480095f165c186cdf7f1b010a98f1e5","d32bb6a273f34fc87ac3ecf3c733318382e0e6428f112c7a808ca9ce75ea4b06","e2e3d4d90db30b1930a9483b417936c7e1217281c80b7ad04518e4be982b4db1"]
+        }
+      ],
+      "targets": ["2f13871c0bc331577062fdb316d52bd1e56031196d62452f20e2ec2f3b7a7b1b"]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "d6c9fb43b025985d810e83c0a5721f1f08f6e0ac3fc5cdabafc2d93558f6e098",
       "reason": "At useSnapshot, successful HTTP data can arrive after an external signal or reconnect invalidates the query, without any inbox click. The effect records the last defined data for that snapshot identity, not a user action. The inbox fixture verifies signal/reconnect refetch and retention after a failed subsequent page request.",
-      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+          "sha256": "78bffd313d683198f7f5e07b10d6a6ffcc538b379b6cad57f605d2f3c67f85c4",
+          "witnesses": ["029292cf3eee97e807acea47a677bf3e8789c40083ffeef80aa2dbf43b31e58e","08338a3d746a6f7dccb3d7136ea2db4bcff6bcb3be4a4927ccdbd1c236b0aaee","0c8cdd8f659796fc9961131904092f485db205c0c34cbc19c6a8a8f0bfed7314","0f495f5fa0002be09fedad7c7d94788795d4132a7b8b8e9798ef09c48ab06b41","10d94acfad21006b2a8c7576472df9959b89245651250071b0dbbdc4e53e22fa","1847f09dafdee017e21e5494d222ca0cbc7a43a426ab0ea9faed6d5a9fcc63e7","308c72f40427fc3b775a1af982bb7eee97ecb10579705d0f109b3282f8ae169e","36e12c1ceba381246031b507382b9a29eb13b6912f3678244db3c11b4675cdb3","40c00f43dfb72ae0eb7e6b655b47987bb61a2ad99e8593868defae89efa15101","5083cee97eae8f6de2981834f5f21b5312032233c5e4109521cc23cb7d2a0323","587dfcc9fec52f5aece54bee0cfd4a20157e288493747b197d3fbaab957aa9e7","675639c8276785664222a23be6758861a4e18162c5aaf8d331e21084c6289b7d","702005f00a010233b358cdea845fdbce333092a7b60e93ead801d71c9d666877","7c9ddba6a225f25f54aef801504c3b6c5e4e31fe8d820203539f8c85e35d6b66","b1904eb51042e28a7b535776af0aab5ba1ff23c3c3ae89568b307ca7b0940118","c46cbfc0be482314c8e937ff3985cb5a7199f58b52271e458b379f5efcc46a97","cf05cf375a7c06e1462fda3e8c0023aad480095f165c186cdf7f1b010a98f1e5","d32bb6a273f34fc87ac3ecf3c733318382e0e6428f112c7a808ca9ce75ea4b06","e2e3d4d90db30b1930a9483b417936c7e1217281c80b7ad04518e4be982b4db1"]
+        }
+      ],
+      "targets": ["2f13871c0bc331577062fdb316d52bd1e56031196d62452f20e2ec2f3b7a7b1b"]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
       "reason": "Each actor/workspace subscription scope owns its stored messages, connection status and pending write. Scope changes can arrive without any inbox event and must reset that data together before allowing the next subscription.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["71a533705caf685a92a49574d095a0edf53d1c69a4e4aa5655a04b067e1ec804"]
     },
     {
       "file": "web/app/src/features/notifications/hooks/use-notification-inbox.ts",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "1ec8eea7930fe1fd5385596d8ea509fb1b6dfb51bbee990440fad60770ffa98a",
       "reason": "Each actor/workspace subscription scope owns its stored messages, connection status and pending write. Scope changes can arrive without any inbox event and must reset that data together before allowing the next subscription.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["71a533705caf685a92a49574d095a0edf53d1c69a4e4aa5655a04b067e1ec804"]
     }
   ]
 }

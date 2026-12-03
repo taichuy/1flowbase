@@ -4,119 +4,147 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87"
+        "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87",
+        "witnesses": ["0ecd4b905dbe75ba6c14f41e2d3e19357732988f45ad4b4067d87652707aec89","24c79852d7e1f4bc93be43d5d5f246ba2715aaabaf69633652d089768abdfa5b","6cecad89c24cf62d1ed9f6ba5d1b7e747676241a239e22f1c788ef73777faaa5","8002b1e989b7423e8ce62a9ac08f30e4b5bf975eea01d459d44800b91ba52863","8b6b837a3aef165fa8e7256dfb6791e2e82395683be932bb00a34a18de218e64","8bd95ec85775e085f035bd149246ced1ad4129cba91f8f1a986bdb320fd30cc3","9ebc9295e5f4de7d0ac92b1a6b8ed933305f3c8aedcfedae98470629941147ac","a4e0457c2d36d03f47a2968f83ca3e8a0b9df498a343d41d1ef3efb57a2e9b5a","b4a4b6f2639ecbe828c7550eca4d3993003687f6702bd117534c004475bf90c0","c1deafe342c2e45985ef12a769077500112e99a60472a830c70d1cbf5c10fa8f","c4995bf4529d32331c4863905c92a6ea527b7759ecf8dd0b4a1fdc51da223a2b","df9a7dae817f0a0e044121881bb14a929f543eb908c447a2d21f2912c3f5e72c","f467799678028c33681d12465cacc179005235ecce862d4a14167ff549b256a2","fcfb0bbe005b9a54172cb653b2edd9f6eca9a8da7be8599e787369009e8c1285"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+        "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"
+        "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0",
+        "witnesses": ["4b9f41d80c9112fb8841b987e7005d80a0a71ac2820a101852372ec45301ca7f"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
-        "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"
+        "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1",
+        "witnesses": ["37fa27593be94678eca7c59592257d8e43ea3564b34234679bc8cac4db40a6ac","4f9ed24e464c8e817da46c3dae3d8c8d084b262839dc05dcd0364b215668399c","c244cc648a24e84295018093e39216b73230c2b25c27094300921364a018a658"]
       },
       {
         "file": "web/app/src/features/settings/api/model-providers.ts",
-        "sha256": "dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730"
+        "sha256": "dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730",
+        "witnesses": ["03535aec37573e6d9b88ab0a63a047dc37e7fff95dbf1d7f02982c99b3b3cad8","047430de09f0823519ca4f9bb656b491f8d4fdf833ab6b118fe62bb9d36fa2d5","1a191f75b040600464d8c35dc112322957477b3e1ddff0aee7212300a57a89f8","3bdd032bc949b561a9e9224026ee2a37e37e27c7f29899f7e828ba311da23a92","40d07ac0ae6afc5c2f61aaf196c5d1f694af49b3c89dcb8ccca14cd0bbd144ba","508d247176d0610966b266155e7a0d07d2ddd4c53389cf3b4ab070a10473f76b","52ec5e77ea352d249549c7a559909a6835a5763f99f3ca907c911c3c4e9f8157","57c30891a319f6aba28c0b829b7d704790732d580733472037cd63aa34fdfd4c","5af127ea9bd6c363b72e79de150da12706b3a979f3453a97df8a9dc40a6dce4f","63194a1e77ab96ce30e64f84a673674b7faf6081488807b4358531ede7c4b888","64a4ce41e12e833f9866d1396a36f383187f8b05e00335699dbade071156d356","6bdc2b82fed50bd7a4f7d722f49bf20ae71692e541f7ae3ed5dcccb841c2fb96","78be3249728c652aa03b4ec2f66531c027a214d5ced53b529b47c4898f0a5921","7dc1515722f3084b8941514956995354e4948445151cda2cf346a0785f8d5798","804f203539d81f3bc194f67a5c582bd343b71771f39984efca77a01c9e680ff5","84ebca68f162f250524e181cab9a169ad6bf29dd77fe6823337c296b9a067dde","8e656659a686929a4b1ddd79742c51ba6f65d52d5bece8d22a6daab0806ee03b","978322ed220905d842214d46cb75432c9bed38fa05113225ba8f641e0cb53602","a7c8b197675a7120daadf2dd47965bd855bb5911b74c1e3551472c46b3840709","a8deb1a3105e086bd66a8a975b95fd7a7916c47d55c5a05219e99cda0f5f19c3","b444aed22c8d45875b0d6ef0ed002b34436496965f57c36a3cb0f846016ba48e","bb52ab1e2db0717cf009efafcb8c8b9ee2bba39cbf93363c3412cdc5fbb432f1","c16e48ef357853182d70f5ca6b30bd96363a159f102c8a4b9cb1a0ff0729203e","c21ff70909659e4e0b40384b12cd8513cfe2677a2bfcbe612b60e26abd46959a","c54464dcf56591ee11b3e71ed5745dec253fd46be65d9a563854418d991234bd","cad09a9890fc598334078dfdd296cffcfad855e9e850a3193b02967f5b7cf849","f35ddb8ac6ba61599d41a9e6fd63cb2baa83dc9ca687c5f685f8f082cd51c724","fd36984a331263e5125a25399653520f41552e6ae25b9c8a974bbfd7f952a004"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
-        "sha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022"
+        "sha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
+        "witnesses": ["87cdaedd4cdf61dd0862ab0f0a67f4487916d437d814addcc0663a132037f056","b38fb8d67491e2398baf9c163ec8bdda79b05e03f6ee79000803f5e0dce6d9eb"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-        "sha256": "6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618"
+        "sha256": "6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618",
+        "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/model-provider-instance-config.ts",
-        "sha256": "67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712"
+        "sha256": "67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712",
+        "witnesses": ["16a73b7ddf9f0ca0f680df662ae759244475bd848e27572c6b5fff0a3c87522c","1e63dc9b163d5c8677f6aa1525df65e33036d1b40a0969cd1cd9da06b8b11394","1f27fe65a13d5492d28dd6120098812cb5715533536c93e894619ca761011301","2125e884b0e61ea705e0b7fd3fd3b2d2e3acdbb04c3cfaf9811c5ea6895e03d0","25c589e689793c416666de1721119f952e1ad29c3d75f25a75895595b4fc812e","33ef1644dae843d3ea2fa5127edd375a5a50a0cde842c64af4c57a6b24c9f137","395084d77aa28c3ed12e6762c77c4a551444a727b987f8653415d4648b4a24c8","62b8e20da17a4957956381971f9c556ad8d9f54d30b0a40f691ab1d9c29f40b1","6ccdbda4d9c03be932e00d59841cc28ee46fc43e2f638138fc5fc7cab743b6f7","9748bd4916251fe3592b18e000109e5b7d7e37e444dd77b243ff8d9e381501aa","9cbc3e8558973344e09f7e63870d97fc318d03daae3130ea58b309e0436143fa","aa3802fbbe0e7ab82e4dd2ed1328099fb6a57d2f490fa77f83bb875276f912b4","c33ead0b0afe2f163b2a2e98b0e4d41b302d99c9b9c6f4262714a9bb0265c9f1","e5f45f92ed73cb60243849b2391ba7fc20bf452d4863aaf7039f892853d5cb77","e69c62595aeb9631b847a32ab91b7bf821a86668606b374648275931613cb8f5","f88692237c779c28105d3b4d7b9a409d214365d810acb318a47664260d242759","fa500d6959814d7e917186aa56b776fcf421f4857006ee3e48002e229b20a5c6"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/model-context-window.ts",
-        "sha256": "d2b4a678870898c9a3c8b8b9eaac7414fa06dd3857c5f02cad38cdcaea6b02f5"
+        "sha256": "d2b4a678870898c9a3c8b8b9eaac7414fa06dd3857c5f02cad38cdcaea6b02f5",
+        "witnesses": ["78fee01839b4556c334db517bec6bac8ba79e2f9ad737ad6161ab646dd2dee36","c9e38467ee098765aa718e2e4b9d300bfbed44789161fe72abea4904599472a2","edae6f2502fd626435b67f9655fa3235559f238b4546a8a8e30202c92329076b","fff7434580ea073f9d07d6a1608242a66242535e19eb036585af3c504923e588"]
       },
       {
         "file": "web/app/src/features/settings/lib/pricing-format.ts",
-        "sha256": "533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415"
+        "sha256": "533ffb8ac84487059b8edce3a1f4d308ba640ce9703e00dd28590e9256ab8415",
+        "witnesses": ["cb619d13aab614ea6c57cdd9500fc5a61cddee02b03d756765cbade435d798ff"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
+        "witnesses": ["42d2cdb59b0b72de96cebdc59aa98b7458c805672f9cb331229d64be9d13cfea"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+        "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"
+        "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0",
+        "witnesses": ["4b9f41d80c9112fb8841b987e7005d80a0a71ac2820a101852372ec45301ca7f"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
-        "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"
+        "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1",
+        "witnesses": ["37fa27593be94678eca7c59592257d8e43ea3564b34234679bc8cac4db40a6ac","4f9ed24e464c8e817da46c3dae3d8c8d084b262839dc05dcd0364b215668399c","c244cc648a24e84295018093e39216b73230c2b25c27094300921364a018a658"]
       },
       {
         "file": "web/app/src/features/settings/api/model-providers.ts",
-        "sha256": "dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730"
+        "sha256": "dac6522ff7b433e2289faf0b34fb8a64bc31461ec20fa6d984c33daf4d9ee730",
+        "witnesses": ["03535aec37573e6d9b88ab0a63a047dc37e7fff95dbf1d7f02982c99b3b3cad8","047430de09f0823519ca4f9bb656b491f8d4fdf833ab6b118fe62bb9d36fa2d5","1a191f75b040600464d8c35dc112322957477b3e1ddff0aee7212300a57a89f8","3bdd032bc949b561a9e9224026ee2a37e37e27c7f29899f7e828ba311da23a92","40d07ac0ae6afc5c2f61aaf196c5d1f694af49b3c89dcb8ccca14cd0bbd144ba","508d247176d0610966b266155e7a0d07d2ddd4c53389cf3b4ab070a10473f76b","52ec5e77ea352d249549c7a559909a6835a5763f99f3ca907c911c3c4e9f8157","57c30891a319f6aba28c0b829b7d704790732d580733472037cd63aa34fdfd4c","5af127ea9bd6c363b72e79de150da12706b3a979f3453a97df8a9dc40a6dce4f","63194a1e77ab96ce30e64f84a673674b7faf6081488807b4358531ede7c4b888","64a4ce41e12e833f9866d1396a36f383187f8b05e00335699dbade071156d356","6bdc2b82fed50bd7a4f7d722f49bf20ae71692e541f7ae3ed5dcccb841c2fb96","78be3249728c652aa03b4ec2f66531c027a214d5ced53b529b47c4898f0a5921","7dc1515722f3084b8941514956995354e4948445151cda2cf346a0785f8d5798","804f203539d81f3bc194f67a5c582bd343b71771f39984efca77a01c9e680ff5","84ebca68f162f250524e181cab9a169ad6bf29dd77fe6823337c296b9a067dde","8e656659a686929a4b1ddd79742c51ba6f65d52d5bece8d22a6daab0806ee03b","978322ed220905d842214d46cb75432c9bed38fa05113225ba8f641e0cb53602","a7c8b197675a7120daadf2dd47965bd855bb5911b74c1e3551472c46b3840709","a8deb1a3105e086bd66a8a975b95fd7a7916c47d55c5a05219e99cda0f5f19c3","b444aed22c8d45875b0d6ef0ed002b34436496965f57c36a3cb0f846016ba48e","bb52ab1e2db0717cf009efafcb8c8b9ee2bba39cbf93363c3412cdc5fbb432f1","c16e48ef357853182d70f5ca6b30bd96363a159f102c8a4b9cb1a0ff0729203e","c21ff70909659e4e0b40384b12cd8513cfe2677a2bfcbe612b60e26abd46959a","c54464dcf56591ee11b3e71ed5745dec253fd46be65d9a563854418d991234bd","cad09a9890fc598334078dfdd296cffcfad855e9e850a3193b02967f5b7cf849","f35ddb8ac6ba61599d41a9e6fd63cb2baa83dc9ca687c5f685f8f082cd51c724","fd36984a331263e5125a25399653520f41552e6ae25b9c8a974bbfd7f952a004"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
-        "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"
+        "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861",
+        "witnesses": ["ad93037170484bc46a086bda45ced0bd3f4e1d571644a5cc1a9a5abf976174b5"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
-        "sha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113"
+        "sha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113",
+        "witnesses": ["3be49035f53495b23361f2951aeb7737b208c6b1e2f788730fd400dcfc9bf6c2","cd3f21fdacefc696096556e05fc9c217e3548b894211afd0fc2f01feab1df450"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
+        "witnesses": ["42d2cdb59b0b72de96cebdc59aa98b7458c805672f9cb331229d64be9d13cfea"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       },
       {
         "file": "web/app/src/shared/ui/fixed-height-modal/FixedHeightModal.tsx",
-        "sha256": "f7f474d5ce4ea8282217153929707336725ad7e589493efb8fd426a2fa45bb3f"
+        "sha256": "f7f474d5ce4ea8282217153929707336725ad7e589493efb8fd426a2fa45bb3f",
+        "witnesses": ["061726f41b42678b4f206f88d2860f91390819ed6d9e2344fcf99efc4aa5ff8b","6ec977b3bf1eae798f38e968f7525b7e17baacb85dd5d62ffb5dc9e528bb2846"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87"
+        "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87",
+        "witnesses": ["0ecd4b905dbe75ba6c14f41e2d3e19357732988f45ad4b4067d87652707aec89","24c79852d7e1f4bc93be43d5d5f246ba2715aaabaf69633652d089768abdfa5b","6cecad89c24cf62d1ed9f6ba5d1b7e747676241a239e22f1c788ef73777faaa5","8002b1e989b7423e8ce62a9ac08f30e4b5bf975eea01d459d44800b91ba52863","8b6b837a3aef165fa8e7256dfb6791e2e82395683be932bb00a34a18de218e64","8bd95ec85775e085f035bd149246ced1ad4129cba91f8f1a986bdb320fd30cc3","9ebc9295e5f4de7d0ac92b1a6b8ed933305f3c8aedcfedae98470629941147ac","a4e0457c2d36d03f47a2968f83ca3e8a0b9df498a343d41d1ef3efb57a2e9b5a","b4a4b6f2639ecbe828c7550eca4d3993003687f6702bd117534c004475bf90c0","c1deafe342c2e45985ef12a769077500112e99a60472a830c70d1cbf5c10fa8f","c4995bf4529d32331c4863905c92a6ea527b7759ecf8dd0b4a1fdc51da223a2b","df9a7dae817f0a0e044121881bb14a929f543eb908c447a2d21f2912c3f5e72c","f467799678028c33681d12465cacc179005235ecce862d4a14167ff549b256a2","fcfb0bbe005b9a54172cb653b2edd9f6eca9a8da7be8599e787369009e8c1285"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-        "sha256": "6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618"
+        "sha256": "6b78a4d715718411a0c463cbce0cd24241b954bef5e6bc9b218042436bc54618",
+        "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/model-provider-instance-config.ts",
-        "sha256": "67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712"
+        "sha256": "67d8de97952cf06c3201235241a284a912d33979c96bbb5f9515f2aff3e88712",
+        "witnesses": ["16a73b7ddf9f0ca0f680df662ae759244475bd848e27572c6b5fff0a3c87522c","1e63dc9b163d5c8677f6aa1525df65e33036d1b40a0969cd1cd9da06b8b11394","1f27fe65a13d5492d28dd6120098812cb5715533536c93e894619ca761011301","2125e884b0e61ea705e0b7fd3fd3b2d2e3acdbb04c3cfaf9811c5ea6895e03d0","25c589e689793c416666de1721119f952e1ad29c3d75f25a75895595b4fc812e","33ef1644dae843d3ea2fa5127edd375a5a50a0cde842c64af4c57a6b24c9f137","395084d77aa28c3ed12e6762c77c4a551444a727b987f8653415d4648b4a24c8","62b8e20da17a4957956381971f9c556ad8d9f54d30b0a40f691ab1d9c29f40b1","6ccdbda4d9c03be932e00d59841cc28ee46fc43e2f638138fc5fc7cab743b6f7","9748bd4916251fe3592b18e000109e5b7d7e37e444dd77b243ff8d9e381501aa","9cbc3e8558973344e09f7e63870d97fc318d03daae3130ea58b309e0436143fa","aa3802fbbe0e7ab82e4dd2ed1328099fb6a57d2f490fa77f83bb875276f912b4","c33ead0b0afe2f163b2a2e98b0e4d41b302d99c9b9c6f4262714a9bb0265c9f1","e5f45f92ed73cb60243849b2391ba7fc20bf452d4863aaf7039f892853d5cb77","e69c62595aeb9631b847a32ab91b7bf821a86668606b374648275931613cb8f5","f88692237c779c28105d3b4d7b9a409d214365d810acb318a47664260d242759","fa500d6959814d7e917186aa56b776fcf421f4857006ee3e48002e229b20a5c6"]
       }
     ],
     [
@@ -128,103 +156,125 @@
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
-        "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"
+        "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861",
+        "witnesses": ["ad93037170484bc46a086bda45ced0bd3f4e1d571644a5cc1a9a5abf976174b5"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+        "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+        "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+        "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+        "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
+        "witnesses": ["42d2cdb59b0b72de96cebdc59aa98b7458c805672f9cb331229d64be9d13cfea"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-data.ts",
-        "sha256": "92956f8ac7d6a7950d4b2f24385d1f7246c09e56335f5fb40c9c59b079230f33"
+        "sha256": "92956f8ac7d6a7950d4b2f24385d1f7246c09e56335f5fb40c9c59b079230f33",
+        "witnesses": ["8694e5e7299ee430158931e80c8079dfd16eec4438d2f5da2597d18ab653760c"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+        "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+        "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+        "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+        "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx",
-        "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"
+        "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5",
+        "witnesses": ["092b73cb15b68b59143615b9ad27242c8c51c31a95e3db38cb955fe1c6a0e71c"]
       },
       {
         "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
-        "sha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022"
+        "sha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
+        "witnesses": ["87cdaedd4cdf61dd0862ab0f0a67f4487916d437d814addcc0663a132037f056","b38fb8d67491e2398baf9c163ec8bdda79b05e03f6ee79000803f5e0dce6d9eb"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+        "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
-        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
+        "witnesses": ["fbf5474fa0cabe945e3b20d5fb9eae699713c6b902c693a9b8ee61d821d2d8a4"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+        "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+        "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+        "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+        "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
       }
     ]
   ],
@@ -237,9 +287,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderConfiguredModelModal.validation.test.tsx",
-          "sha256": "4b60f744cd65f3434f70a4705bd336a796b19c0b4263b044142e82c6a9a72315"
+          "sha256": "4b60f744cd65f3434f70a4705bd336a796b19c0b4263b044142e82c6a9a72315",
+          "witnesses": ["b6a5180e6e4f4109321cf534f4db579ef6594b89d9ae160ad14882faaa70f651"]
         }
-      ]
+      ],
+      "targets": ["23a3e4265b98ef4a04774c9de64ae70b09598a9f44cb8b1bb7bc96dec0ab8fcf"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -253,7 +305,8 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "The drawer conditionally mounts this editor with its own initialValue. Lines 94–103 reset pricing errors, searches, pages, results, totals and the resolved target for that editor snapshot; lines 110 and 154 mark the start of provider and model requests, not copies of input props. The progressive-pricing drawer scenario witnesses request start on open and a new model request after selecting a provider.",
-      "evidenceSet": 5
+      "evidenceSet": 5,
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -263,13 +316,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+          "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+          "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
         }
-      ]
+      ],
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -279,23 +335,27 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+          "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
         }
-      ]
+      ],
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "The length finding is real. The drawer composes one instance edit transaction: the controller owns draft and submit logic, the account card owns its actions, and the configured-model pricing editor is a separately loaded child mounted only during a row add or edit session. The grouped-row submit and progressive-pricing scenarios witness that boundary; line count alone does not show another transaction owner.",
-      "evidenceSet": 8
+      "evidenceSet": 8,
+      "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "Line 254 directly calls renderAuthenticationCard. The controller helper returns a module-imported ModelProviderAuthorizationCard element or null; React is not given the helper as a component type. The device and callback flow exercises the card. This rejects remounting caused by the function call itself, not unmounting when the slot disappears.",
-      "evidenceSet": 9
+      "evidenceSet": 9,
+      "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
@@ -305,13 +365,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+          "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+          "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
         }
-      ]
+      ],
+      "targets": ["4283ffe6a5085630d594546609287ae640b12c063f287522d42379d9fcec15cf"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesTable.tsx",
@@ -321,20 +384,24 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
-          "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"
+          "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861",
+          "witnesses": ["ad93037170484bc46a086bda45ced0bd3f4e1d571644a5cc1a9a5abf976174b5"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
-          "sha256": "d4bfcd9e7e38796ef0ab161978f4b6d8e29fbc7d7ae692557de5efe46626a8e3"
+          "sha256": "d4bfcd9e7e38796ef0ab161978f4b6d8e29fbc7d7ae692557de5efe46626a8e3",
+          "witnesses": ["24d8b8d2e8bb5f235cd5287dae72bee189b7d36dc3b287d9a4c316663c85eb30","778651abaa47e249398cc51a69c1ac0111085275163b56b745578867225e3c7a","bad4bd69adb546839bca049f8649093e663612a327c616efd900db8cebdcadd0"]
         }
-      ]
+      ],
+      "targets": ["75b64389f33d06e5a45947f83d49d1da9724dbb1e3c0e002491690cadd86b0da"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113",
       "reason": "Both extra passes are real. The ordered projection at line 67 appends available IDs not already in the configured order; the no-policy fallback at line 81 filters disabled targets before projecting their IDs. Keep these explicit, pure steps when initializing the routing editor; the atomic-edit scenario witnesses configured order and submitted exclusions, not fallback execution or throughput.",
-      "evidenceSet": 4
+      "evidenceSet": 4,
+      "targets": ["18b967b8bf743f1c0f0871faca6b2d5d3bc77cf3dea2d1b1d6c13d89cc50b63c","4956c23f18ee29b942af8413a31cdf7f7d69bccaea132381789729579d143a53"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
@@ -344,27 +411,32 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstancesModal.tsx",
-          "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861"
+          "sha256": "0ee8d48f1bb8bb7817aafaccb7110add154df2eee005dbfa0d4806dbe603c861",
+          "witnesses": ["ad93037170484bc46a086bda45ced0bd3f4e1d571644a5cc1a9a5abf976174b5"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+          "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
         }
-      ]
+      ],
+      "targets": ["76ff3aa1ec3684feb2878b348c0c73a342fd681ea466b90cf6bf351ad2ba4b18"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113",
       "reason": "Lines 198–200 seed the rule, order and exclusion draft from policy and targets. Each can be changed locally before save; deriving them in render would discard those edits. The atomic-edit scenario changes all three and asserts a single save payload. This is not a preservation claim across changing policy or targets: the open effect reseeds on those dependency changes.",
-      "evidenceSet": 4
+      "evidenceSet": 4,
+      "targets": ["76ff3aa1ec3684feb2878b348c0c73a342fd681ea466b90cf6bf351ad2ba4b18"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderRoutingPolicyModal.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "3e6f1a873c48f0b740e18d91c20c5dea1f88ddd998fa28a18b49a9902a0e3113",
       "reason": "policy/targets 来自父级加载；open 初始化 distributionRule、顺序和排除草稿。context 用于 SortableTableRow 与 DragHandle。 命中 useContext，React19 仍正式支持；use API 不使 useContext 废弃。 Reassessed 2026-11-03: Main-instance update gates submit. Open initializes distribution/order/exclusion drafts; sortable context and ordered target projections remain unchanged.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
@@ -381,20 +453,24 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+          "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+          "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
         }
-      ]
+      ],
+      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
       "reason": "Line 152 seeds configured rows that are then independently edited and submitted. Line 181 supplies the cached catalog only when the candidate list is empty; the preview action also writes that list, so it is not an unconditional copy of the catalog prop. The grouped-row submit and cached-model edit scenarios witness those roles, not freshness of an in-flight preview.",
-      "evidenceSet": 7
+      "evidenceSet": 7,
+      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
@@ -404,11 +480,13 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
-          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+          "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99"
+          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
+          "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
         }
       ]
     },
@@ -417,28 +495,32 @@
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
       "reason": "Line 181 copies a fetched catalog into the empty candidate slot only for an open existing instance. A nonempty copy makes the length guard exit on the next effect; it does not start another state-update chain. The cached-model edit scenario witnesses the response populating the picker.",
-      "evidenceSet": 6
+      "evidenceSet": 6,
+      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 10
+      "evidenceSet": 10,
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "The configured-model transaction keeps the form and the two scoped pricing pickers in one modal owner; list responses and searches are separate from an accepted form value. The modal regressions cover selecting, keeping and reopening without leaking prior choices.",
-      "evidenceSet": 10
+      "evidenceSet": 10,
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
       "reason": "Searches and counts drive the paged pricing-provider/model chooser and their request criteria, not event-only bookkeeping. Keeping them reactive preserves filter and pagination behavior while loading options.",
-      "evidenceSet": 10
+      "evidenceSet": 10,
+      "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     }
   ]
 }

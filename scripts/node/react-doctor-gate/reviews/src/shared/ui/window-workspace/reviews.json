@@ -1,7 +1,18 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/shared/ui/window-workspace/WindowWorkspaceWindow.tsx","sha256":"5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5"},{"file":"web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx","sha256":"5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"}]
+    [
+      {
+        "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceWindow.tsx",
+        "sha256": "5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5",
+        "witnesses": ["019aa9790ed2f26bddf2aa2b3aeab44da286b32f670bc4b9b00022c161fc45bd","693711f99f9d6884c14ef1188ef3bcd0da059f5c8dc294ba2854f0265a792e3b","81c67e3a35b5a9edd6ac28ea605f35ea90a0f68ca6f730a9ae79c2ea236c5cb3"]
+      },
+      {
+        "file": "web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx",
+        "sha256": "5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905",
+        "witnesses": ["2c054dfa847712ddbe4134e408c6e6988a7920ce37c64a022e33baa79ef959da"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,28 +20,219 @@
       "rule": "react-doctor/prefer-html-dialog",
       "sourceSha256": "5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5",
       "reason": "The floating window is nonmodal and participates in a retained custom z-index/overlay stack; native dialog top-layer/display lifecycle would change that contract. WindowWorkspaceWindow is a nonmodal absolutely positioned floating workspace with custom z-index and overlay context. Native dialog show/showModal introduces native display/top-layer semantics that do not model this retained workspace stack. Resize separators have no native element equivalent and now implement keyboard focus and arrow resizing.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["afcecd058769e2821979b5745d0a5dea88cd6d21cb42a18da99e613d57bb65b4"]
     },
     {
       "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceWindow.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5",
       "reason": "The retained nonmodal window uses absolute positioning and an overlay z-index context. Native dialog show/showModal would impose a different display/top-layer lifecycle on the workspace. WindowWorkspaceWindow is a nonmodal absolutely positioned floating workspace with custom z-index and overlay context. Native dialog show/showModal introduces native display/top-layer semantics that do not model this retained workspace stack. Resize separators have no native element equivalent and now implement keyboard focus and arrow resizing. This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. WindowWorkspaceWindow is a nonmodal absolutely positioned floating workspace with custom z-index and overlay context. Native dialog show/showModal introduces native display/top-layer semantics that do not model this retained workspace stack. Resize separators have no native element equivalent and now implement keyboard focus and arrow resizing.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["afcecd058769e2821979b5745d0a5dea88cd6d21cb42a18da99e613d57bb65b4"]
     },
     {
       "file": "web/app/src/shared/ui/window-workspace/window-workspace-context.ts",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "a5299ef97260d93fb61ad6e0bc668e8bc0f27034ddfa8bfe84898bb35fdfb255",
       "reason": "WindowWorkspaceContext 是工作区 controller 依赖注入，useContext 在 React19 仍支持。 命中 useContext，React19 仍正式支持；use API 不使 useContext 废弃。 P21f reassessed 2026-11-17: Only P21a stable omitted catalogEntries witness changed for window-workspace-context useContext. The context source and custom retained-window controller remain unchanged; React19 supports this Hook. Already-current native dialog/splitter records are untouched and not expanded by this API counterexample.",
-      "evidence": [{"file":"web/app/src/app/AppProviders.tsx","sha256":"1109308e3803fd9407c53c15d33543333e947f6f753330ca32765cf0319a985d"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx","sha256":"7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-transport.test.tsx","sha256":"b885032d7a44340d9e87ae7796abe6b0b95c83cf2e2bcd9ddd2116ef02bc00e9"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"},{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/assistant.test.tsx","sha256":"10d0d8475f215ea4d1bd1e1f12c3b6d5954b3174fb2f9f300460e834846b59e2"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx","sha256":"0d49a555d27f9816ba47df9a736e1eb0d8d8f141112c51516a562e4862180208"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx","sha256":"8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/assistant-conversation-presentation.tsx","sha256":"101bd9950459ec9cf5791cb89ab3c63b2d244f3fde1f0a9c2729ec41766b28ce"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/AssistantConversationSubtitle.tsx","sha256":"7622500c5a5e126181cf9f424c337616d51c073ae627c5850867b89177718ac8"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx","sha256":"c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx","sha256":"528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"},{"file":"web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx","sha256":"03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"},{"file":"web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx","sha256":"4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"},{"file":"web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx","sha256":"46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5"},{"file":"web/app/src/shared/code-block/BlockSourceStudio.tsx","sha256":"436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4"},{"file":"web/app/src/shared/ui/window-workspace/WindowWorkspaceProvider.tsx","sha256":"2fb47e872bed1e4a4607c1f5f93a5ab4a8e71fa10f93187b59f6b7fd3605ed0d"},{"file":"web/app/src/shared/ui/window-workspace/window-workspace-context.ts","sha256":"a5299ef97260d93fb61ad6e0bc668e8bc0f27034ddfa8bfe84898bb35fdfb255"},{"file":"web/app/src/shared/ui/window-workspace/window-workspace-state.ts","sha256":"260a1ab14d8bc7fcd2a10665d8c94454fc9a3ec2e57ae3fb9f41f0d9b81e2e9a"},{"file":"web/app/src/style-boundary/_tests/registry.test.tsx","sha256":"1497db3ab1775300d5f252fd2b32d1a5eb011f389d2c2cbbb31f22922cf50958"},{"file":"web/app/src/style-boundary/scene-fixtures/AssistantPreviewScene.tsx","sha256":"f4a108c1a8f8cfdcd44572ed6f104c436283acb63c634e6ec9747a4cc7ccefa6"}]
+      "evidence": [
+        {
+          "file": "web/app/src/app/AppProviders.tsx",
+          "sha256": "1109308e3803fd9407c53c15d33543333e947f6f753330ca32765cf0319a985d",
+          "witnesses": ["3f75d7b34509ef141704db52b15e4efb6680cc0c04dffdbf3486c82d16953b2f"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-transport.test.tsx",
+          "sha256": "b885032d7a44340d9e87ae7796abe6b0b95c83cf2e2bcd9ddd2116ef02bc00e9",
+          "witnesses": ["0820d21910208d251c893ce119689af46a607a2037f5b669b57dbf631b2450c2","2d4b389565af0629a1c6da50d186908b7bab453ba46696ed050a34f2252b04c1","6af905741951ec68720b97aa36533410556e3ede162b86bfddb17c481fc3f263","7d139dcc948ae322857806957ee2f44550f50f7cc51a16b7820c9f98458faaba","a003bb09fe209d9aece8791f704eae0a78250f9221c374667c7aea8d7399c9b8","b0350a0dee487888ae774bd9cc766f94c69eba295ac65ba1bb9487ef1462b952","c30dc71a609487a32d3b050f219711187423b6702ada279fea0d3426e443d8aa","e45d60d5dd7c499b7d5f077243e0aa3c7d05078deae81ceae02277adfbf02418"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx",
+          "sha256": "0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66",
+          "witnesses": ["bfa158f8405ca347bf25dfb3ac0cff56ff3fecacda5a415cad21cfd6ef20a003"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx",
+          "sha256": "bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4",
+          "witnesses": ["1768597cc519aae8ebdcaed35d25b62d28732662731106a04f37e1fc0863a6af"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx",
+          "sha256": "eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047",
+          "witnesses": ["1902fbf75a4a66fed93f6f6add05992f76e6b5c12892b2382757533720b9f7a8","1943dfa8e95daace27621d85f6b3119f028d6cdc1f3cb9d02739d1c457df3ece","3d5f4cc79b58247f2e773e4a72b183696345356fbdc1385abdcd1b7dd0a3b666","46591d8cae3d38553942ee78a7d0a47239ea5c1cba94bc1d7f89d2dd2d7270da","7206666415be7059dc21ce0609c03ab50d6959e922ea3d536201677c19f44d61","a6f8b0f3204eec4ac4e6fd60b4c93b3850b9dcda0b20b9350888ad791014500d","c7c7617306487d6e9079e0330ccb9db3c9430107e8585f10752dd6baf0aa9609","d431f409c043a4fa12830153ab739e2d260974000c03512104b3781038eb3f02"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70",
+          "witnesses": ["2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","573ea93e1baa86ade1e09902743ce6633c5cb92a37c2a2a528427bd5efbde943","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/assistant.test.tsx",
+          "sha256": "10d0d8475f215ea4d1bd1e1f12c3b6d5954b3174fb2f9f300460e834846b59e2",
+          "witnesses": ["cfdbe02d03f25cbf6ff24478efd8bc53243a9c75223f66b3f0d427ec8f4bd2d7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx",
+          "sha256": "0d49a555d27f9816ba47df9a736e1eb0d8d8f141112c51516a562e4862180208",
+          "witnesses": ["825b3236e6daa27e94ccaab42094c6ab73d017b87d3eb905432d63740695f806"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
+          "sha256": "8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb",
+          "witnesses": ["a2e18e997423549836005d485f510129847cbd66d5baa8a48541362a7c057b2a"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/assistant-conversation-presentation.tsx",
+          "sha256": "101bd9950459ec9cf5791cb89ab3c63b2d244f3fde1f0a9c2729ec41766b28ce",
+          "witnesses": ["06872e6a6c4d3166d67f2535d3eaeb0295434b9beed260a7e004d04078b8ef0f","360a5c9e7e6ebf626da96c7e560ca81f7c344be8032666309ab85338420ee44f","458e43063bd005bf740db742625b03ba9f14b97d83b48813f9f57d7b6035d589","64d67be9c2e4040b3d95ea285279798685683e10ec80c3842cf5423847b7bfd1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/AssistantConversationSubtitle.tsx",
+          "sha256": "7622500c5a5e126181cf9f424c337616d51c073ae627c5850867b89177718ac8",
+          "witnesses": ["d9988409ca7816e39d3be4e8a31a903ad33e52ee3d6fa4273e0a301b95733bc5"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx",
+          "sha256": "c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf",
+          "witnesses": ["3d0a413c10735ad594f8208eac6874b476cf3bb17de139ab64ebe8f36387afe4","463872aabc4a6559f3b863a97ced20c65441dbb989ce977fc104406b43f425d8","7174201f8ab078a3e0c1f15dcb0af37cb719c8ffaed99976c82ace9cdc04178e","998b2595899fff52841a6f5ef5588ca9ac17af5f0df6a7f1ed55f2a446c344e4","a5019eb9cf52a93ac8ebb4e4aba302522c69f9f52bf1b9032ab1c845f2f92e59","c16a31e1fb74e0a405d029c4a5dc8d68e68b186c183c3c75cb43bbbe37244eb9","cd73d88560236149393f26c27427f18b0c307cf8566428dece62eb6984d0bc06","d5446b47529daa0de6dad26ba9ed2a93dc5fad4deb49c8ee5705935b05aa3068"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx",
+          "sha256": "528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696",
+          "witnesses": ["297d6a2907c117e9db07a4996c057b9f405d1bfe72d888dfe67118168cdbdc0b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
+          "sha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
+          "witnesses": ["88e80d7e73a0f7627d45c8d91de7513d78cb64f925a5e46538abe674283a5863","8e2903212416c6b3ec0011d167eb8942d7c80de0894e8be535d910f1da95807b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
+          "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f",
+          "witnesses": ["03e28a678555d916bbe77c135daec7487ced43526c008455628f85d49c3dad8e","05bb2791d3ae5e1e11842ee126c0a92ac09563b312409c9d01db59113676c7be","706656a56401275f0c8c44653f52a114594c890f301a5c9f1ccd1a546a76bf13","a3713d1ed9ec53106ed6b20f7c35c215d4762e2c795228d9a1b902f49c2d13c6","d65c26c189ae4bd1b902b6f801b35f7a0ac8f3b35a677dd30c4f0288caaa6e1f","dede8607e19372d3cf29c821f83e97ba117d202f31910e97b701bca824c6d486"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
+          "sha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
+          "witnesses": ["633903d87e641cec7473555c91ec47b507f524e29e058bd77745338068c62033","bcfdd8055771eb19dc738fde23825878da515a57b4cf6e9b8adf7200900e9203"]
+        },
+        {
+          "file": "web/app/src/shared/code-block/BlockSourceStudio.tsx",
+          "sha256": "436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4",
+          "witnesses": ["5db5b375a39ea0911a8ce00790a21f67e89a2c6abb9610af9195cbcb1fdaeb6d","7a1139fbc4a93743739e972aef5ab2417fc7b3c79f3d6b5345d302b1828d2d55"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceProvider.tsx",
+          "sha256": "2fb47e872bed1e4a4607c1f5f93a5ab4a8e71fa10f93187b59f6b7fd3605ed0d",
+          "witnesses": ["285807518a787bfcac3b2e056bca18fd00df5e933585b72dae977843e2315930"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/window-workspace-context.ts",
+          "sha256": "a5299ef97260d93fb61ad6e0bc668e8bc0f27034ddfa8bfe84898bb35fdfb255",
+          "witnesses": ["48dcd3a823c250afb8e11ed1ad5de67eb3f0395cd21e8be394459a4168e71242","738850d9d4d2dd62261824fea9a51d6ba81bfd1f231e19554087cb4548b901ef","a81a24900e34f9d884532bc3229caccd1bb5233bcbcb5a1fe14b80af3d41f1ce","b279040fd076c0aa3b1d9ba51ce4a1eedb95f4c214505e8e4f7068c032a16099"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/window-workspace-state.ts",
+          "sha256": "260a1ab14d8bc7fcd2a10665d8c94454fc9a3ec2e57ae3fb9f41f0d9b81e2e9a",
+          "witnesses": ["0777b6d2c8ddbc6d9cc0aa4bc101539237091b92a2ae5db348ea9ee5271ea1f4","340ff39506040a8361e68f0b45f73ebfde7524e51409cbb1159c1e0f1cabe1b8","45832de4cb48acf412c952b821e9a538fb1742aef41f174e70745c20a6b40019","6ae21ae48d37703854f86aaa6c10837afc468f05a92be70805f39c30ce17dc15","760a86f2fdedaf9ceef7ec247f73d3ecf6196b41c69c038b579fc47c5c3f7bd4","7886e0a32164e87c5ab74ad7360a9a4d6c0ecf66b246fa3769a5b19f783057cf","a43c48d07f77132b3c9393409fd4b3dc5ab375d85157dff9fe89c34446f9a8c5","c39e18c07995db77bd1546a8ea1d3467f51ebbf5d5ee29611b19e9b1a7790da1","efcca371e0846cedc09de738535738647dc7c65979d565223a333d0726578d37","f0211fa0271d1791661de68b4a5731dda8384dcd06e615eab16b657e613059ea"]
+        },
+        {
+          "file": "web/app/src/style-boundary/_tests/registry.test.tsx",
+          "sha256": "1497db3ab1775300d5f252fd2b32d1a5eb011f389d2c2cbbb31f22922cf50958",
+          "witnesses": ["0432f83e93bf9f53fb04d09fba9b45dbe6d656ccacdf4706a04774d95c362bab","0b81f21d01f68471f857185c858197d06f5051545ff3c64cfef1f08a8650de5d","15c06be8a9222c51aae63e78db98d4c4b40c60ad02ce6fa0c41d2875cb4186ec","171de2a9f68f9eb5f54e7b4680b24a3cdb915c9908b6a64b7befa953e73b5800","371a19326720aeafbab416e1e5275c8fc6facad5413d63a63a3eff45bafba9e6","4c227290e3b70f06ded3cead39607dd967c417a0ec6d430b62b36c49793fb941","5ac58d9ac388275298ca45c565b6066094a37d4e64cf5a04eff44d27b62738a8","5d77139af4b483a8780a2a7f781ce949e527f40032fdad944cc03bc2ea69441a","763de0fbe3302285a150a5830f468947c7ee042ae008712becff746e616f302c","7cafdad3244bc5b0d11550d9801d9add04040e3b5f4dcc314d0398d8ffba3474","921ea91e036cad465b37f710f3fcc4c9971bdd8f9b06ad4f211e54ea78036d88","991e9c36f064367a5fded521616e24b6304231f332aeba5a2725fc21fbb7a258","bf0de9d22f58849b4ac75c016ef67b05576d7a367cfedcf1e67c4451ffdd5fbe","d2d1ac0b81077e3e7dc74dcff7eed6fbede344f4a1162d2ae274f6a83237ddd1","dda1ad20e189a2f3165e0eba253b65db19bedf62f7f7737ff1bfc5ee553465c0","f26b5939b270fae021c3e0f926b4fccb2fe6d941c981b4111531fbe9b591501b","fc660918254177c5ed28222de0acdb8c7f810f37ecf394b68195347cce8a8555"]
+        },
+        {
+          "file": "web/app/src/style-boundary/scene-fixtures/AssistantPreviewScene.tsx",
+          "sha256": "f4a108c1a8f8cfdcd44572ed6f104c436283acb63c634e6ec9747a4cc7ccefa6",
+          "witnesses": ["38103942020ff609c1a82fdc47dc36d121a14684eb7b142880410679e46e8db1"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/shared/ui/window-workspace/window-workspace-overlay-context.ts",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "bfba9f4072a7b593c918ce10c0f5826cb6a169b6898b0d1e7b7ddc48338b43de",
       "reason": "WindowWorkspaceOverlayZIndexContext 经 React19 支持 useContext 消费 overlay z-index，可选继承。 命中 useContext，React19 仍正式支持；use API 不使 useContext 废弃。",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx","sha256":"1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/linked-trajectory.test.tsx","sha256":"0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx","sha256":"f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx","sha256":"b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/assistant.test.tsx","sha256":"10d0d8475f215ea4d1bd1e1f12c3b6d5954b3174fb2f9f300460e834846b59e2"},{"file":"web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx","sha256":"9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx","sha256":"0d49a555d27f9816ba47df9a736e1eb0d8d8f141112c51516a562e4862180208"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx","sha256":"d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19"},{"file":"web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx","sha256":"ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb"},{"file":"web/app/src/features/frontstage/components/block-schema-tree/_tests/BlockSchemaTreePanel.test.tsx","sha256":"273557be03afbfbab45b9094f4064c37f6054202b290848156cdfafcecc2aee6"},{"file":"web/app/src/shared/ui/window-workspace/WindowWorkspaceWindow.tsx","sha256":"5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5"},{"file":"web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx","sha256":"5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905"},{"file":"web/app/src/shared/ui/window-workspace/window-workspace-overlay-context.ts","sha256":"bfba9f4072a7b593c918ce10c0f5826cb6a169b6898b0d1e7b7ddc48338b43de"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
+          "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+          "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/linked-trajectory.test.tsx",
+          "sha256": "0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632",
+          "witnesses": ["218f9d96e8711f896f5b5f0c1b56cb80ba98ddc1d499e49be8250ed6ef001204","77436ed9362e011b5d98601ff429a0055b0622bf102dfceaed280dc9229fdd86","9703ac449c5454e0bcc7251709b9af8983a1bc086c124281c963d55febcd9cd4","a2ca6c03bb783df4c81d799f5bb806ec4d20e38e8e54fea8d8704cc717dba0b4","c837b5cef18c8126155193320d8008b454f8542d7d513b42fb593d6df8efa25f","dc8c118356d69a3fa2b5133df549d44bc32de30833777bc77e85779a8a1e0c2a","efbabd5df53bc24a1b73947e48c8b78988a2d9436de300c23bd9285117f1ff8f"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7",
+          "witnesses": ["849de5ae9eddba79f1e44bd60f24e1837e3a8c6fef6e848a681aff4c76a69a74","9b0dd13afd52252e9a674c84e48f08c10994df1de7b2002ce5a0559a9a28807d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
+          "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+          "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/assistant.test.tsx",
+          "sha256": "10d0d8475f215ea4d1bd1e1f12c3b6d5954b3174fb2f9f300460e834846b59e2",
+          "witnesses": ["cfdbe02d03f25cbf6ff24478efd8bc53243a9c75223f66b3f0d427ec8f4bd2d7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx",
+          "sha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec",
+          "witnesses": ["5071eaafc2f8eb22bff5dee1498c985359cc666af1f3bb29bba0a5da3ece1d43"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant.tsx",
+          "sha256": "0d49a555d27f9816ba47df9a736e1eb0d8d8f141112c51516a562e4862180208",
+          "witnesses": ["825b3236e6daa27e94ccaab42094c6ab73d017b87d3eb905432d63740695f806"]
+        },
+        {
+          "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
+          "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19",
+          "witnesses": ["074de84456432472f45af2cde0de0fe85b64074b1274f1ce10097a34d78b7d41","0eacfa3476e096f94e7b6cc96ef62338dc7c9f3730c3d10cf9b15a4cd9bb4c04","23279e9503d61ebcdb4154d47a375402cac661b84f43b630693dcb1051f51283","31d98b84e30f2b2c8bd2d3c3efd36de97428a6cbc7429cc5a18e6aba3ce72c2a","4e476fd41f0f7b9f8645a171c94680f305d830a4b64adae75e59072d1aba26a7","84ce36b463efe76567790c665b4fc48bf0dbd12d2840d230fdff3bd466fc0ab3","9f778e435b3565c9242bc2b391e5f52d73654a98a1d4914f464f468284dad219","a56dd07c5a37fb0fe399e7c8efcb79834b35699a9bfe09bcd4fa9aab14bcc172","e652370625dfdedcefeb7c8bee5c30dc15caa9a61f2f87e13a1b2dcf7e0f7583","fdb3944ce7f67ca2b37d0df25f57f7c53bc97f83ada1949e6634f8e4f0a40213"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
+          "sha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
+          "witnesses": ["7aae4843c0f63b50eeca3a2bd63030bbe1bd9ff1c229658f714d60635b6de625","ce4ed748b7858af12547266a3a1856304b67c4595645b673c620a924ac96eaca"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/block-schema-tree/_tests/BlockSchemaTreePanel.test.tsx",
+          "sha256": "273557be03afbfbab45b9094f4064c37f6054202b290848156cdfafcecc2aee6",
+          "witnesses": ["261d17b9ec38f7a4f97f3e61976cf547a30226b4c4278b673e6b882aa6c80638","2a7041b13f56e015c2d6bf4458d2cf299752dd998fdf35cea1d5ee7e80564ebd","4f6daa525bd24c7cf98bfdc2de18230b1f1126eb277acca4d6d1c59bf4b978ca","506610b584a9a30d3cb913edbb30542566750ee7fd24cd3143b3d42432d02f71","75b8be2034b47cf9167cc8fe261cd2b29ba35e0d7af492b1f2e42d2731cf7ea7","7e00b0a60957741a18f17b91aefde914939224d9fdc6e714e029e2e3cb6afb3a","82a0d4cc4dd65860bff4884d86e54503b32e8dcf1ed82ea41693cb52d6e9b4b4","98ea21c957db9d511dc2cb61cfb2598dfe0a45565ab499dc58977f590447c326","ae10d93a9a3f965b677fe276a9f2dc43cf68d98b9a0bc604e6df54a7f4400d58","bcb8af539097aed1355a3f586cc8032a31dc820a5902898d3fbf93c75814ba01","f7413fee3c2a517f8608170c1eb737428f440d777c1c24ab164af8feb85c9e3a"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/WindowWorkspaceWindow.tsx",
+          "sha256": "5eae845ec9b69413fb4993c95c3742ef319ce9a62bf923a7cbb05849a35696e5",
+          "witnesses": ["019aa9790ed2f26bddf2aa2b3aeab44da286b32f670bc4b9b00022c161fc45bd","693711f99f9d6884c14ef1188ef3bcd0da059f5c8dc294ba2854f0265a792e3b","81c67e3a35b5a9edd6ac28ea605f35ea90a0f68ca6f730a9ae79c2ea236c5cb3"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/_tests/WindowWorkspaceWindow.test.tsx",
+          "sha256": "5d65b5f005602ae6000fe308477193e622c5d5f11d9e7fc94f0d041b6c9c9905",
+          "witnesses": ["2c054dfa847712ddbe4134e408c6e6988a7920ce37c64a022e33baa79ef959da"]
+        },
+        {
+          "file": "web/app/src/shared/ui/window-workspace/window-workspace-overlay-context.ts",
+          "sha256": "bfba9f4072a7b593c918ce10c0f5826cb6a169b6898b0d1e7b7ddc48338b43de",
+          "witnesses": ["7a36c25ffb797fb5be73d218f0ba94d76520dbe9d01ce996c7322a9ffc097901","c4a97931c3fc65bd0200f8c2288baff444f29d50025c0430a9e125bfd31f56d0"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     }
   ]
 }

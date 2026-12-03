@@ -9,17 +9,21 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/pages/ApplicationStatisticsPage.tsx",
-          "sha256": "cc3e68fe4b25a1bc29562649e167e3333cbb759432c05a2f5d3d3831cebb771e"
+          "sha256": "cc3e68fe4b25a1bc29562649e167e3333cbb759432c05a2f5d3d3831cebb771e",
+          "witnesses": ["c5d5eafd81c50b703c05ecd0251b1588d6a420d20e11ef05ed0c30cb5c3e2601","ca37af84d9f0c3e331e276b7b60f35a51fd9afdddc6732d268635e08aabff4d1"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-statistics-page.test.tsx",
-          "sha256": "d3cbd2ae18c0db8b772470e5a30dd2da4471141be830908ddfc1ba7260e83299"
+          "sha256": "d3cbd2ae18c0db8b772470e5a30dd2da4471141be830908ddfc1ba7260e83299",
+          "witnesses": ["0f45bfd72b02c3c5207bfed99dfcc86758cd72e388fa20486a31724c83779818","2c6afc5d546db2cbc6c266f259c5710244aaaccce6d36d9a0934f1e7ea248d2d","2ffa5cace28c4f36c7aa364f0fc9e8a26c8903a436498d087116eac7ec28ccb2","62d85bad0a1abee5b9a4fd8c29dd38a4b26566f9ccd156f61c6c15e112f6d0de","7bcf0e88aad90a9bb867452342ee7a2923a7e5a8c6cb44d8cb39fa14fab8e36a","7dfa10bcc330087ca8bdca2aa1fa46c0ee411193d447dff1047be78237001d26","884abc765c55ec584f9382bfebaca3076df4d15f76316cf59d8bedb40ed554ad","9753e7c6eeb7b4149244bbd9fa191b5c54f3906643fe6f6ee8e78bc3bf9a08af","d16a63aaaf5c698f7a93b52cd8f28056a2fdb848600209b14473c14add82965b","d396794fd1716a37b75f220b093f2e649e0792d294b5a160375c3c7c98587fd1","fe57baea4aa552045aae6d1801a1902ef3459242989559e7212cdf28f841ad0b"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/LocalPagedTable.tsx",
-          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2"
+          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2",
+          "witnesses": ["77c5f85b91343dce4638cd9ca713d1a3050005bb457250b842019fac822a670e"]
         }
-      ]
+      ],
+      "targets": ["fe59cbf602bcc2b6512d5cffa77b5c7e6fc0ca7bc6f99f4a8882998debf3fd9b"]
     },
     {
       "file": "web/app/src/features/applications/components/statistics/ApplicationTaskStatistics.tsx",
@@ -29,9 +33,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/statistics/ApplicationTaskStatistics.tsx",
-          "sha256": "96c49a75b20677c99b4d91793b897e729314cd58bfb822cb0bddcccb7a2bd191"
+          "sha256": "96c49a75b20677c99b4d91793b897e729314cd58bfb822cb0bddcccb7a2bd191",
+          "witnesses": ["faf681256d751b16c3c418865077923595774e17c1ffa3734bf1974fa9055eff"]
         }
-      ]
+      ],
+      "targets": ["3ae0500e521fe0e8526ef140894519f8f7551a51b887be0256f73e3a8d5c3770","efd7e90564a67f87b5deaf3e444f1595dfb5e60f5ec54e663a5e5879b7917203"]
     },
     {
       "file": "web/app/src/features/applications/components/statistics/ApplicationTaskStatistics.tsx",
@@ -41,13 +47,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/application-statistics-page.test.tsx",
-          "sha256": "d3cbd2ae18c0db8b772470e5a30dd2da4471141be830908ddfc1ba7260e83299"
+          "sha256": "d3cbd2ae18c0db8b772470e5a30dd2da4471141be830908ddfc1ba7260e83299",
+          "witnesses": ["0f45bfd72b02c3c5207bfed99dfcc86758cd72e388fa20486a31724c83779818","2c6afc5d546db2cbc6c266f259c5710244aaaccce6d36d9a0934f1e7ea248d2d","2ffa5cace28c4f36c7aa364f0fc9e8a26c8903a436498d087116eac7ec28ccb2","62d85bad0a1abee5b9a4fd8c29dd38a4b26566f9ccd156f61c6c15e112f6d0de","7bcf0e88aad90a9bb867452342ee7a2923a7e5a8c6cb44d8cb39fa14fab8e36a","7dfa10bcc330087ca8bdca2aa1fa46c0ee411193d447dff1047be78237001d26","884abc765c55ec584f9382bfebaca3076df4d15f76316cf59d8bedb40ed554ad","9753e7c6eeb7b4149244bbd9fa191b5c54f3906643fe6f6ee8e78bc3bf9a08af","d16a63aaaf5c698f7a93b52cd8f28056a2fdb848600209b14473c14add82965b","d396794fd1716a37b75f220b093f2e649e0792d294b5a160375c3c7c98587fd1","fe57baea4aa552045aae6d1801a1902ef3459242989559e7212cdf28f841ad0b"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/LocalPagedTable.tsx",
-          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2"
+          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2",
+          "witnesses": ["77c5f85b91343dce4638cd9ca713d1a3050005bb457250b842019fac822a670e"]
         }
-      ]
+      ],
+      "targets": ["fe59cbf602bcc2b6512d5cffa77b5c7e6fc0ca7bc6f99f4a8882998debf3fd9b"]
     }
   ]
 }

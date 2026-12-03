@@ -4,105 +4,130 @@
     [
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
-        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"
+        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b",
+        "witnesses": ["5837113a1990f9754987957f97733c129cd85e297fe62e315d4004661718fd49","a8025d4cb86e9c5c5009e58fbd3cd8089364b64b131dae3d390de3d53d9005f1"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
-        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"
+        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0",
+        "witnesses": ["0babec0327786418ecc1378f353255c10f0c2f99426c3eec804b557739aa8cd4","8821fd3e2377e07ed2c5728d9ffc61dc6dc6579e8aef1f5362f885d1009fe172","e1339e0780e905e32060cfa9455c2077198643909a176c30052c374466e3b8a5","f635ea81d56bb18719bc61e83508499533802bb1659eca958d3742a74fd73073","fba05690fd346e4efbb8f17b4703c957b817caa8369a2d5320b008a874242576"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
-        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"
+        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822",
+        "witnesses": ["090d8e032b93a377a2da3cc41ca8ab5815180b4ccb2d1e73e82557da43549ef8","55e422bb3be3c51a19bdc4fa70645fdfc000c5c594b290721cb707a35442a149"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/subagents.test.tsx",
-        "sha256": "d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d"
+        "sha256": "d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d",
+        "witnesses": ["3202cdcb860d50cde6eb6e8a87052ce1bcb644b895dd33d8bd08f81e470c97eb"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
-        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608",
+        "witnesses": ["18b9bb43632f1141baeb94c55b2a9115f48616f77945842b3a02e1ac5fb9b922","279a1f0ab739654df533b9794d8be1d66fbe4a8360b3931b3ba5fe398e3c98ea","4640cffdb87bc0904a084987877ddfdc4bd2bcff0358c6a134126ac9126f7929","4a33f325d79f8e43d7f2b1c9365bf2055d1b14dd254eda59c8daf8fcc89d9066","4db48c913591bce2a75e6b3969c5ce65fa217dc241c0e9ddb75329cb85ff1987","5ee9b82f344f299d37a79625decc72c83ede0ba9995f955c8f16da8fca3de547","63600b886f728d52c4128e26b117fb400e456da14a575ce8451d8b94f9dd6abb","835a34a399a9180ac296484f8e87fe225ee4251cec8e471e6f0bae0b7ba47e44","8f3f64c4a18650dfbe94f48c6cac9729bdd2c9b275d29da1ed8afdc47fed97ec","ce38121002f036d4d32fe433e465f8e4b2469e54637135f1b147969d0c9b650b","dd17fb8aaf190ce94944dfeb2904f912f32eb20ebbbe445ca4762f6bb8374b83","de7bfc64efd3348746de0d118469a04aeb537cb52c61cc45dc79795273b19e92","e7b0ff07666968b155d364a6a1add272849101a30169d1e1496b3df8f1a1927f","e98ea26307a0ad657f156b3a0a7e2177ea315d7bcc1b0c41849d40ffb2ac9f72","eb1bce15ca49de4749c5a0aa4da0ffc1ef5b4bf2605affa07ddef35d61ca7895"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
-        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"
+        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
+        "witnesses": ["5ad7a6ec7e50fea048d3e53b017b60523023ef3a0d756e6e33388a888006a457"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
-        "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"
+        "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041",
+        "witnesses": ["8d44ab324e4d5c52c095ee2a544b2b62b2d86d8c95c2d280ed0c8e902a56f9e3","f95186d9b622983f7b9d7cef53ea1136d8a24d0003e5fe46831697277da08322"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsWorkspace.tsx",
-        "sha256": "6a1cabfcea1cdfea9c8c17ce38bc1d4db26cbcb75b6079a97b3f3546b01d189d"
+        "sha256": "6a1cabfcea1cdfea9c8c17ce38bc1d4db26cbcb75b6079a97b3f3546b01d189d",
+        "witnesses": ["3a6b03f74f3b0ba58b630c3b3490cd8df6c97f364a60310f795aa35712504b0e"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+        "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
-        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74"
+        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74",
+        "witnesses": ["0454fe901b42d133ab4d0d7c3b4a56da7efc34148f5d5517e134234c730bc8eb","0e180a08ff9252158c16c84433338668e4f161cecf91eb3c2520573af0f79252","1472a2422544b34345b4eecd0ca31f79d69e535f9f6c5b47dad42934c88554f8","15a7fc8bf98f95669f9a17da518174365d8a120007ac90b1fd656440a1346bc7","1f90bd4414aec03d41a62dbb53018843ef15f63bae30e1f0afc0a29b951bc45a","390ee519dcb4c4e6e9edcb2ff23ae27d73298a5adbccae62b7e9e82bf3abecc7","3bdb42130250f2f1199a28401a4c7c794cd06775203dda5609c8db4c9197a597","4ac9dee24c4e30908c0e39f69b252626b344579459e31c73b83ee5f69ec2c80d","4c710759a2cfac8ad676e35ff838cce54909dc9542df843010219c669a7aaaea","55de2601845f696e16e10efd7fc427e34ba1a53cd4484ff2ee1bfb9bcbf2ea52","89fbcc540de3deee829270759729468d1504dcb8d854fb66e23eed6f8d241ecb","8df6ed0b7c21225272cf12bc663cd96b2dab71f906af7323fd258be1c17afe13","980802a2179305d741510981e4764433a4c97215b778b4802422450e70cfd812","a0e416b23b31535772a426e8722a1d9f41aae76731306d9b738edaa362e1dcba","b3b05eeb29317a5f59d41872f9237b307e1d000b4349bb65835223a3fc4c7338","cfaa57e0391c21d999443e8db4767821be4ee4d5a585adcc64c8fbd16c3d835d","d04ca31c1f8ca3344cc7f556721974f66fcec47317dfb7302da737b35b0d8e2a","d8a32634cba78a65d2141267cd05350d79ad04a12f1ed28bb00d82363b2fe93a","fca63007bc391777f46ac0409a9b8592efacf43e5d6d713e582b5c73fea8373d"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsArchiveImportStatus.tsx",
-        "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6"
+        "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6",
+        "witnesses": ["753b992c29ad78c6f979a10f48eaf5bb6051576148310d0d361682429e9a05c3"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx",
-        "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"
+        "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614",
+        "witnesses": ["69d0531f8a5cc347cf8bcbf44b56d6b69ee6f7bbd43e1e221aff3c0afe8ff957"]
       }
     ],
     [
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
-        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"
+        "sha256": "fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b",
+        "witnesses": ["5837113a1990f9754987957f97733c129cd85e297fe62e315d4004661718fd49","a8025d4cb86e9c5c5009e58fbd3cd8089364b64b131dae3d390de3d53d9005f1"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
-        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"
+        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0",
+        "witnesses": ["0babec0327786418ecc1378f353255c10f0c2f99426c3eec804b557739aa8cd4","8821fd3e2377e07ed2c5728d9ffc61dc6dc6579e8aef1f5362f885d1009fe172","e1339e0780e905e32060cfa9455c2077198643909a176c30052c374466e3b8a5","f635ea81d56bb18719bc61e83508499533802bb1659eca958d3742a74fd73073","fba05690fd346e4efbb8f17b4703c957b817caa8369a2d5320b008a874242576"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
-        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"
+        "sha256": "7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822",
+        "witnesses": ["090d8e032b93a377a2da3cc41ca8ab5815180b4ccb2d1e73e82557da43549ef8","55e422bb3be3c51a19bdc4fa70645fdfc000c5c594b290721cb707a35442a149"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/subagents.test.tsx",
-        "sha256": "d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d"
+        "sha256": "d591834249e1ec95c4b9a0b35c0166b45ba4d8eece9acbab57682b5e5b533b3d",
+        "witnesses": ["3202cdcb860d50cde6eb6e8a87052ce1bcb644b895dd33d8bd08f81e470c97eb"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
-        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608",
+        "witnesses": ["18b9bb43632f1141baeb94c55b2a9115f48616f77945842b3a02e1ac5fb9b922","279a1f0ab739654df533b9794d8be1d66fbe4a8360b3931b3ba5fe398e3c98ea","4640cffdb87bc0904a084987877ddfdc4bd2bcff0358c6a134126ac9126f7929","4a33f325d79f8e43d7f2b1c9365bf2055d1b14dd254eda59c8daf8fcc89d9066","4db48c913591bce2a75e6b3969c5ce65fa217dc241c0e9ddb75329cb85ff1987","5ee9b82f344f299d37a79625decc72c83ede0ba9995f955c8f16da8fca3de547","63600b886f728d52c4128e26b117fb400e456da14a575ce8451d8b94f9dd6abb","835a34a399a9180ac296484f8e87fe225ee4251cec8e471e6f0bae0b7ba47e44","8f3f64c4a18650dfbe94f48c6cac9729bdd2c9b275d29da1ed8afdc47fed97ec","ce38121002f036d4d32fe433e465f8e4b2469e54637135f1b147969d0c9b650b","dd17fb8aaf190ce94944dfeb2904f912f32eb20ebbbe445ca4762f6bb8374b83","de7bfc64efd3348746de0d118469a04aeb537cb52c61cc45dc79795273b19e92","e7b0ff07666968b155d364a6a1add272849101a30169d1e1496b3df8f1a1927f","e98ea26307a0ad657f156b3a0a7e2177ea315d7bcc1b0c41849d40ffb2ac9f72","eb1bce15ca49de4749c5a0aa4da0ffc1ef5b4bf2605affa07ddef35d61ca7895"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
-        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"
+        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
+        "witnesses": ["5ad7a6ec7e50fea048d3e53b017b60523023ef3a0d756e6e33388a888006a457"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
-        "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"
+        "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041",
+        "witnesses": ["8d44ab324e4d5c52c095ee2a544b2b62b2d86d8c95c2d280ed0c8e902a56f9e3","f95186d9b622983f7b9d7cef53ea1136d8a24d0003e5fe46831697277da08322"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsWorkspace.tsx",
-        "sha256": "c20e959dba3f3fd5dd0ecefbc0ce31086ede2e70bb427ad211079f3394324d94"
+        "sha256": "c20e959dba3f3fd5dd0ecefbc0ce31086ede2e70bb427ad211079f3394324d94",
+        "witnesses": ["cdfaa24cc46d77249c263a5d355c22d1dccddd8cc8dc6ab199228b19d8158fd3"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba"
+        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+        "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
-        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74"
+        "sha256": "eafa40879f90f1c88b577887875dcaba21e1556bab113e443ddec226edd9ba74",
+        "witnesses": ["0454fe901b42d133ab4d0d7c3b4a56da7efc34148f5d5517e134234c730bc8eb","0e180a08ff9252158c16c84433338668e4f161cecf91eb3c2520573af0f79252","1472a2422544b34345b4eecd0ca31f79d69e535f9f6c5b47dad42934c88554f8","15a7fc8bf98f95669f9a17da518174365d8a120007ac90b1fd656440a1346bc7","1f90bd4414aec03d41a62dbb53018843ef15f63bae30e1f0afc0a29b951bc45a","390ee519dcb4c4e6e9edcb2ff23ae27d73298a5adbccae62b7e9e82bf3abecc7","3bdb42130250f2f1199a28401a4c7c794cd06775203dda5609c8db4c9197a597","4ac9dee24c4e30908c0e39f69b252626b344579459e31c73b83ee5f69ec2c80d","4c710759a2cfac8ad676e35ff838cce54909dc9542df843010219c669a7aaaea","55de2601845f696e16e10efd7fc427e34ba1a53cd4484ff2ee1bfb9bcbf2ea52","89fbcc540de3deee829270759729468d1504dcb8d854fb66e23eed6f8d241ecb","8df6ed0b7c21225272cf12bc663cd96b2dab71f906af7323fd258be1c17afe13","980802a2179305d741510981e4764433a4c97215b778b4802422450e70cfd812","a0e416b23b31535772a426e8722a1d9f41aae76731306d9b738edaa362e1dcba","b3b05eeb29317a5f59d41872f9237b307e1d000b4349bb65835223a3fc4c7338","cfaa57e0391c21d999443e8db4767821be4ee4d5a585adcc64c8fbd16c3d835d","d04ca31c1f8ca3344cc7f556721974f66fcec47317dfb7302da737b35b0d8e2a","d8a32634cba78a65d2141267cd05350d79ad04a12f1ed28bb00d82363b2fe93a","fca63007bc391777f46ac0409a9b8592efacf43e5d6d713e582b5c73fea8373d"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/ApplicationLogsArchiveImportStatus.tsx",
-        "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6"
+        "sha256": "399a912c537c9d6f447d8fd28b6e1a1a4fdc9cfb884e3dc1abad9361de680ee6",
+        "witnesses": ["753b992c29ad78c6f979a10f48eaf5bb6051576148310d0d361682429e9a05c3"]
       },
       {
         "file": "web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx",
-        "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"
+        "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614",
+        "witnesses": ["69d0531f8a5cc347cf8bcbf44b56d6b69ee6f7bbd43e1e221aff3c0afe8ff957"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
-        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc"
+        "sha256": "c48e02ad6e8d89b22156385d09d88bb4c82d1dfa3bc940939b8cd085c36ab3cc",
+        "witnesses": ["0dd4090ff29a39a7ba9ebaaf07801a3788560820c74389da5f6ff3c775b9f307","452ffd0b7d3eb95e351a81e39cd2abccd44e1d87bcc229f475846e2f1ced8de4","6cb3d67d72914e9f86fe13f321e5016a426413cfa8594a9f65b0a4e5a55aba2d","7e1113868a8a66b5d3c47d85f60c592dd24911bbe6b1d5b44006512a2d3af535"]
       }
     ]
   ],
@@ -112,21 +137,24 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
       "reason": "The two passes are real, but bounded to one pass pair over the assembled message list per projection, not repeated for each message or related to query count. They index assistant run IDs via detailRunId/runId before the final order-preserving projection, so a real recorded answer wins over a synthesized status and prewarm bypasses all synthesis. The parent witness only changes archive-target persistence authorization; record and history witnesses still exercise the same projection.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["2a5ccf89221d9c21561d45fd11139374d8da6b78d75dda8c6f7a126c0e4a7c0d"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
       "reason": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx:380（react-doctor/js-tosorted-immutable）：[...array].sort() 对原始输入先复制，保证不原地改变调用方数据/权限集合/排序编辑计划；toSorted() 也必须分配一个结果数组，并不消除排序的复制成本。当前写法已满足不变性，改 ES2023 方法不是修复源码中可见的重复副作用。 P17b reassessed 2026-11-17: The workspace controller now passes applicationType to table columns and exposes the existing delete flow for any identified application. Conversation projection, copied-array ordering, keyed RunConversation owner and independently user-navigable viewer panel state remain unchanged; existing record/history/detail fixtures remain unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["8cfda962d4dab04862fef2873d9215b0622d1ae5bb78dda736b2362cae1d0e2f"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
       "reason": "RunConversation owns one keyed run, its history and its expanded transcript state; separate viewer and child panels own their own navigation and trace rendering. The parent archive-target callback may now wait for metadata write authority before persisting, but it does not own or reset the run. Record, history, forwarded and subagent tests witness the same conversation boundary; the archive-target test distinguishes local selection from authorized persistence.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["ecb4ca8e7620ecd6a22f8ef19835c12a9e8de75546913692de6116de1851ff90"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
@@ -136,9 +164,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
-          "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041"
+          "sha256": "f42ff9435b3dcf71398b39259186af123c716e61463a3cd155ac260cf0478041",
+          "witnesses": ["8d44ab324e4d5c52c095ee2a544b2b62b2d86d8c95c2d280ed0c8e902a56f9e3","f95186d9b622983f7b9d7cef53ea1136d8a24d0003e5fe46831697277da08322"]
         }
-      ]
+      ],
+      "targets": ["ab57ff42c2a83d3784b35d01448ffdbb283f8d7615d1076c98777d39e5b5316e"]
     }
   ]
 }

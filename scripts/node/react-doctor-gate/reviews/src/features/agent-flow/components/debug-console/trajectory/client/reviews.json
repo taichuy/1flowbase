@@ -4,95 +4,117 @@
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
-        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"
+        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+        "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/window.test.tsx",
-        "sha256": "b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd"
+        "sha256": "b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd",
+        "witnesses": ["0a1c9234f9a512f7b77b236f049bb10e0336259b5611270bf88d481b29db0b15","661320a74af1fc99a43a775f1c35ffcd68cedb4a464d687b5bb6656677f7363d","7c77204412376c950ad698e6b9c3c096eaf468a7f570cdd4577651343c8ee827","8f457ccd49a3d9eb84a79b6fdeecd93987f401419f820cff4e3728bc3e968523","b04fe1a5eece2c6aad2dde768b49609078f7b8dc6ec8b485433d38f7d6a837d0"]
       }
     ],
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
-        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"
+        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+        "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/linked-trajectory.test.tsx",
-        "sha256": "0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632"
+        "sha256": "0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632",
+        "witnesses": ["218f9d96e8711f896f5b5f0c1b56cb80ba98ddc1d499e49be8250ed6ef001204","77436ed9362e011b5d98601ff429a0055b0622bf102dfceaed280dc9229fdd86","9703ac449c5454e0bcc7251709b9af8983a1bc086c124281c963d55febcd9cd4","a2ca6c03bb783df4c81d799f5bb806ec4d20e38e8e54fea8d8704cc717dba0b4","c837b5cef18c8126155193320d8008b454f8542d7d513b42fb593d6df8efa25f","dc8c118356d69a3fa2b5133df549d44bc32de30833777bc77e85779a8a1e0c2a","efbabd5df53bc24a1b73947e48c8b78988a2d9436de300c23bd9285117f1ff8f"]
       }
     ],
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-pagination.test.tsx",
-        "sha256": "a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a"
+        "sha256": "a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a",
+        "witnesses": ["72f955a7b8abd01e8bf7ea8abb904f56ab2a564de8609c54a2ce0aaf625962cf"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-panel.test.tsx",
-        "sha256": "4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33"
+        "sha256": "4e4c8989d520721bc8252c503067a9465503c901035f4009d819fa3f9b954d33",
+        "witnesses": ["38036c3af95080badbe4d636ab14ed6edd6e56857b379b342ed476bb957fcc63","3edbc0039cc0cfb443cb0729f462064d4dd92796573f83da117c4671614b7691","79553434b5c1d2a6586de16295134c03ebcab37cf19c823e86432bd0cb50ed90","99cdc74df638e69639a5fc3e67a10f7ff2277273d7723602dc9bc0dd3875f5ed","a5b61728696e4c56aff31ad29d4228f7130c3762a4cc15b468fd2c15cb155726","ec14d20d755c90d5f2bbc5fbc4c5307d9a8b0b7fd3daf42e0784dbae4a3eccdf"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/lazy-trace-groups.test.tsx",
-        "sha256": "74ca89ff57c0b97bab3b073a2994374084de5a43e28e18db62ba721910d92043"
+        "sha256": "74ca89ff57c0b97bab3b073a2994374084de5a43e28e18db62ba721910d92043",
+        "witnesses": ["1571a256b7ea0fbc4c43569b67ae681a289b94887974e907d4e930b6674edd6c","6b5eca924f9168339840494314f5a87f3930e8c571f83d82e71e84158a8b5159","e6c2d07e3c96733dd06c32aa0277d856057c58b175d8b83a9de259b2ef64c3b3"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-conversation-log-panel/trace-presentation.test.tsx",
-        "sha256": "118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86"
+        "sha256": "118c4c06f4a9884dac30b8aa5371b561cd5822bfdcfbe438ec581b6356970e86",
+        "witnesses": ["2de1cfeb4165dabe69eea656eec7b7c4072b2ccbdf85e95bbecfa1b4da7e4d3d","731e4af1dd243fd600bc7ac1c2c9355ccd4ef0e6433707ca0b9d8f98bd32d308","8a6852cee1b85e95b44e87f6d0320c82ef60146bb115af4a5023fed859162e1c","9109c5d0781f58cde5e31d681c613035ae5d814e9705a8f62100676d013d5e08","942ae14d8591ae96eaa9e3156880f789dd31fa432ec4562ce91a025ab60b1f6d","c2f064bfe31e5dbc083e2036d78198e7e2cc855086a6ce356924445cbee250f1","ce76cc062728739dcc8ef843d10680dfc4a05be7ca48e727d6b879ed41671443","d220a61e6869e61dde23e8aa4c7a9b5e8bf9b8815b81f765f49f11accef6a40a","f361c569e052a8ca0586942f2685b6b0663ada7555ce93a1170ceb6a6f8a9889"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
-        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"
+        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+        "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
-        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"
+        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+        "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/ConversationLogPanel.tsx",
-        "sha256": "e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503"
+        "sha256": "e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503",
+        "witnesses": ["594458fc90f205126f41febc0b54dcd322c63c6966520d1049b562ab0ed35998","8887be797dad1cf60961f5acdafb09074052e4d8305d0b5446b8389491fe8d51","e2546e521cfce433eb080987e13a9aa8b18b69e3397cfa96e74677230faf2593"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/conversation-log-trace-model.ts",
-        "sha256": "a9ce3bd522c61b50c1d01d6ec064be5e832b83e292c78ae4f891ea93e1e0ab34"
+        "sha256": "a9ce3bd522c61b50c1d01d6ec064be5e832b83e292c78ae4f891ea93e1e0ab34",
+        "witnesses": ["0436009762526e9584efb2068f6a55254b9e6c941d4718f77cc29833c27ed8d3","12a080fd5a1508f4294489b091bfb45a3e9e07627f1d4926fabdff52aaa1f652","131037d6b0721bdc883e5ec80faa9d2585a74859ea031dc61b2fd015d1b4a1de","15e40c77e448e8a057db268afc5413f56ed7ac42d441e26862005b8e9a7cdd6c","1f312a73840a3ec68a7fa89488b285664d608b0f4d58ba11944bf60e04425582","1fcfaa4e7cd8fdfc284b5edd0686f9e93b1c2ddc3b1e8860c1d79718cd1a24c2","2dcdfda8082390b48e45eca67cfb1818985417903d99f67296e1e3dcd5af77cb","38208503e4101ee2a494bfd2e100cc595b3b12b0a927030e6ba225401a5196b0","4bfd83983cd07953931c3a00cccebf0d817428182a4b0917ecebc835d6d2a5bb","4d62769efdaacdf94813b1ddae208358630124ff3acb0ba4ac8189ac0ac4fc1b","5edc826dbb6309ff91893d839f51193b91013de54cb5fa43681d7a40139711ab","8e35a8fdf6d74957beaaadee3cc1aeffd4d95ab6d97ac71cbfa672aef47e472d","8eb4f59c230e4b6de82360ec28584a3da2bb0d230c81874e68832c7fa3d7ca50","b022a7cca41abf648ef21cd519abe69ebea2196336ff31bb1397c62195314448","b26e4ea0b6f94da3f122ba77a3f97cbb68da5fe95271696c0c91eaa4098dd5c3","b950773597d1f1b2515ad7e0352e4efabc3e20aafc2a5de3d53223622254d205","cc5facb16b38b43c608f224b5c5e2d90a7b2d1d9a1991d9249c1551bc137c80a","fc117ee5e37ffa7abe3298e3109ba8d6238bf82875ce232537c337eb722db88a"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugMarkdownContent.tsx",
-        "sha256": "f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208"
+        "sha256": "f4f5569aa66e1a2e7d7c48c7e8947ca3079226b5e6e7076430ea86ecb217c208",
+        "witnesses": ["ae47d5512bc90b86e2fe2de78f44045a321f0605c1037b2a103a3acf69941253"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx",
-        "sha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec"
+        "sha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec",
+        "witnesses": ["5071eaafc2f8eb22bff5dee1498c985359cc666af1f3bb29bba0a5da3ece1d43"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryDetail.tsx",
-        "sha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f"
+        "sha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f",
+        "witnesses": ["f1cb01f68e10e2549e63e28f922822728dcbc07a5b74f049b8fefb00051659c0"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
-        "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a"
+        "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
+        "witnesses": ["61708fb4b75738dc247d34cef0f5efef395066773ed4fd60a5543620620771c2"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
-        "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320"
+        "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
+        "witnesses": ["76b6d42d2b829924630e19952e9167eff3464cdac2e4d4050df7d370bf01ccbb"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/presentation.ts",
-        "sha256": "76f64373e66a92cc20a5c77d737a2d543e50fc9d0a677519a60e059d644ee894"
+        "sha256": "76f64373e66a92cc20a5c77d737a2d543e50fc9d0a677519a60e059d644ee894",
+        "witnesses": ["6d9a475177d2fe9494139e2f703f0e8c918367066e2dcfce9fa8d942a54c6dbc","dfd1952d24ee7150f4db854601d5ff9823a77a5e257ddeff7f1c270b1982e677","f52b0e7f0b84df97b5afe28d9d7f43a4dd18ab71578795bfa859007d1674f49d"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
-        "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19"
+        "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19",
+        "witnesses": ["074de84456432472f45af2cde0de0fe85b64074b1274f1ce10097a34d78b7d41","0eacfa3476e096f94e7b6cc96ef62338dc7c9f3730c3d10cf9b15a4cd9bb4c04","23279e9503d61ebcdb4154d47a375402cac661b84f43b630693dcb1051f51283","31d98b84e30f2b2c8bd2d3c3efd36de97428a6cbc7429cc5a18e6aba3ce72c2a","4e476fd41f0f7b9f8645a171c94680f305d830a4b64adae75e59072d1aba26a7","84ce36b463efe76567790c665b4fc48bf0dbd12d2840d230fdff3bd466fc0ab3","9f778e435b3565c9242bc2b391e5f52d73654a98a1d4914f464f468284dad219","a56dd07c5a37fb0fe399e7c8efcb79834b35699a9bfe09bcd4fa9aab14bcc172","e652370625dfdedcefeb7c8bee5c30dc15caa9a61f2f87e13a1b2dcf7e0f7583","fdb3944ce7f67ca2b37d0df25f57f7c53bc97f83ada1949e6634f8e4f0a40213"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
-        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0"
+        "sha256": "75adb82244dc07b51bf661c45fd300fa4ae26c074e50ded1186ac56224c9f6e0",
+        "witnesses": ["0babec0327786418ecc1378f353255c10f0c2f99426c3eec804b557739aa8cd4","8821fd3e2377e07ed2c5728d9ffc61dc6dc6579e8aef1f5362f885d1009fe172","e1339e0780e905e32060cfa9455c2077198643909a176c30052c374466e3b8a5","f635ea81d56bb18719bc61e83508499533802bb1659eca958d3742a74fd73073","fba05690fd346e4efbb8f17b4703c957b817caa8369a2d5320b008a874242576"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       },
       {
         "file": "web/app/src/shared/ui/json-preview/JsonPreviewBlock.tsx",
-        "sha256": "5c36a54541ffbe25e450f8c2316f6cef8ccbbb1676460dfde33e47670661cd2e"
+        "sha256": "5c36a54541ffbe25e450f8c2316f6cef8ccbbb1676460dfde33e47670661cd2e",
+        "witnesses": ["0405a25ef2724190b3571e7a036dc6d210dc67c58f9d3d46290fe847b086f5ee"]
       }
     ]
   ],
@@ -102,105 +124,120 @@
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f",
       "reason": "ClientTrajectoryDetail 按后端固定顺序显示消息 parts，text 为 Markdown，其它为 JsonPreview；无编辑行状态或重排。 这是只读无行级编辑状态的结果序列，位置对应后端顺序，重复值无法充当唯一 key，闭包每次绑定当次内容。 P21d reassessed 2026-11-17: Only conversation-log-trace-model witness changed, adding optional backend flow_run and execution_identity projection. ClientTrajectoryDetail remains unchanged: backend sequence keys identify sections; result content parts are read-only Markdown or noncollapsible JsonPreview content in backend order, with no per-part editable draft/reorder operation. Duplicate text is allowed. Existing current workspace records are untouched, and their unsupported native-output portions are explicitly not renewed.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryDetail.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f",
       "reason": "ClientTrajectoryDetail 按后端固定顺序显示消息 parts，text 为 Markdown，其它为 JsonPreview；无编辑行状态或重排。 这是只读无行级编辑状态的结果序列，位置对应后端顺序，重复值无法充当唯一 key，闭包每次绑定当次内容。 P21d reassessed 2026-11-17: Only conversation-log-trace-model witness changed, adding optional backend flow_run and execution_identity projection. ClientTrajectoryDetail remains unchanged: backend sequence keys identify sections; result content parts are read-only Markdown or noncollapsible JsonPreview content in backend order, with no per-part editable draft/reorder operation. Duplicate text is allowed. Existing current workspace records are untouched, and their unsupported native-output portions are explicitly not renewed.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "The lookup scans disjoint pre-grouped arrays, so introducing another index does not remove the alleged repeated full-collection lookup. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "This is an asynchronous loading/export status live region, not a form-calculation output. Native output would introduce the wrong semantic owner for these messages. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup. This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. ClientTrajectoryWorkspace owns request-grouped virtual trajectory selection and range navigation. Virtual rows, timeline and detail have separate components. Request groups are disjoint: steps.find searches only its own request group, so total scans are linear in index length rather than repeated full-index lookup.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05c3814aa307c3b3084bbffb9305c05c036d5b92d55896ac5af345752a015d51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "The state retains draft/history/resource information beyond the latest input projection. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "The axis parent captures pointer movement to distinguish brush drags from point clicks and forwards brush-key completion to commitRange. Child TrajectoryTimeline owns focusable range handles and point selection. Adding another focusable parent/button would duplicate the keyboard target and interfere with child controls.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "The span groups the existing provenance navigation buttons. A fieldset would imply a form-control field group and legend; those are navigation buttons rather than form fields. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page. This is an asynchronous loading/export status live region, not a form-calculation output. Native output would introduce the wrong semantic owner for these messages. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page. This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. ConversationTrajectoryWorkspace owns server-filtered conversation windows, related-record lookup and persistent category choices. relatedStep preserves an explicitly fetched off-window record; seenCategories accumulates categories across filtered result windows. Neither is a pure projection of the latest page.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9f324d9a43b4c9611d179ba94f74567ff4b94cd2fa02756450038beed43c420d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/virtual-client-rows.tsx",
@@ -210,9 +247,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/virtual-list.test.tsx",
-          "sha256": "15d1c7e04413e60ab926b547bb8c092e0fc27b5d260efe089598cf4269635e84"
+          "sha256": "15d1c7e04413e60ab926b547bb8c092e0fc27b5d260efe089598cf4269635e84",
+          "witnesses": ["f46f8f5bd384991dc7050ea89d993bbcf918843f346dba0fbd9b326f764f190e"]
         }
-      ]
+      ],
+      "targets": ["455956b97842fffefff5d1333a43fde0e6f44fd0b618e4d7ba59d0509cf7732a"]
     }
   ]
 }

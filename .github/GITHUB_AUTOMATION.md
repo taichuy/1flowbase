@@ -52,10 +52,10 @@ directory-pressure findings. It also runs `security-risk`, which writes
 communication, CI, Docker, deploy, proxy, plugin, and runtime execution-path
 risks. Advisory findings remain warnings; focused tests still fail the repo gate.
 
-React Doctor remains outside the automatic PR merge blockers in `verify.yml`.
-It runs as a non-blocking parallel component in scheduled quality gates and manual
-`scope: ci` runs, so the aggregate report includes structural frontend debt without
-requiring a second dispatch. Run `scope: repo-frontend-react-doctor` directly when
+The routed frontend PR gate in `verify.yml` checks only changed diagnostic targets
+against the explicit base, retaining unchanged findings separately. A full Doctor
+inventory is a parallel component of scheduled and manual `scope: ci` runs.
+Run `scope: repo-frontend-react-doctor` directly when
 you need focused structural frontend debt evidence:
 
 ```yaml
@@ -69,13 +69,24 @@ the base from the most recent successful `quality-gate.yml` run on the target
 branch, excluding the current candidate; if no such run exists, the gate fails
 closed. The artifact records the selected baseline source and run id.
 
-Current React Doctor structural debt is kept in `web/app/doctor.config.json` as
-narrow per-file rule overrides for those stricter runs. The gate writes
+`web/app/doctor.config.json` may not suppress diagnostics. Source reviews bind
+normalized target ASTs and historical witness blocks, not line numbers. The
+one-time migration reads a pinned full report and uses only verified historical
+blob contents; unresolvable targets keep the conservative whole-file lock.
+The gate writes
 `tmp/test-governance/react-doctor.*` alongside the standard quality gate report
 artifact. The gate records an explicit base and candidate SHA, the complete
 changed-file list, unsuppressed diagnostics, measured suppressed diagnostics
 when React Doctor reports them, and configured suppression entries intersecting
 those files. A candidate that is not the checked-out commit fails closed.
+
+Backend storage coverage in `scope: ci` builds one instrumented nextest archive,
+executes four disjoint hash partitions with PostgreSQL and Studio dependencies,
+and requires `coverage-backend-storage-postgres-merge` on the frozen candidate.
+The merge checks the inventory, nonzero passes, profile receipts and original
+storage threshold. Manual `coverage-backend-storage-postgres` remains monolithic.
+Warm dedicated coverage targets clear profiles; a new source/toolchain/command
+identity requires workspace instrumentation cleanup before a new report.
 
 The final aggregate job downloads the component artifacts and publishes a single
 report with:

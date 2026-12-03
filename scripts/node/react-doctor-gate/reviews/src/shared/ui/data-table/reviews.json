@@ -4,31 +4,37 @@
     [
       {
         "file": "web/app/src/shared/ui/data-table/DataTableColumnSettings.tsx",
-        "sha256": "70af72f3d172a63caa92dc8865a706845d99320df3a1aef2ae25d2854a7b964f"
+        "sha256": "70af72f3d172a63caa92dc8865a706845d99320df3a1aef2ae25d2854a7b964f",
+        "witnesses": ["2a301b9ce7c2f668da792d4726b34de29ed73ac92c450814b10662d2596e64d6"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/_tests/DataTable.test.tsx",
-        "sha256": "4691aaf733febe4c138ef788ebffdf1d87ecc9001ff0d7586f220893512a8a0b"
+        "sha256": "4691aaf733febe4c138ef788ebffdf1d87ecc9001ff0d7586f220893512a8a0b",
+        "witnesses": ["00271d5bad69096003e348ab3e5d5a7cfcecfc6a92827386e38d6cd199249b15","52ee286a541a0ec83aafd017d49aa7f7b4a8d7d8f4883019361017af073a95bd","5ca182aa0679bc8c45b3aa850702cefbbf4bb60eee303d470c3032979606b350","84856fe29eee2da1e4c837605c869a66717ab32f432f3b0ee74fc54b3fa517b1","910019c138d8a0104985b45d05c2d7eb55714a856d7c04f85cb54b610d2b666a","ade22aec5d5f390f3f44dcae8e838e6d941ff3849d0d53ec9d2d1a4d310e12e4","b8b44ed1a406f34da88e7d19f980f7ea7dae77b83a46bc32d9af76ad1c997d40","c03e718af4d2e87af8e18e9db7aff6990e28ce6c898e6e5be3fdc306eaf27239","e2fe7cbaa1aab38fb7dee48bba45f3ab1da3e225c2c9a5373dc3abb43be76c32"]
       }
     ],
     [
       {
         "file": "web/app/src/shared/ui/data-table/data-table-state.ts",
-        "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"
+        "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33",
+        "witnesses": ["1482b21cb0907d89f3fcaa587ca7798c049d91d213e1a40ffea4cedeeddabb8a","5872f87dc1780a3d0a90c1e4e0b07b0f1163da95c4fb8d71fde28cac778eda15","8c46ab4fc810978983abb0fec6fc7e64452ee957bc399e0383a908de82e332f9","92a9e7f991d13b49ae23638cec95e5aa7d1b24939879394819ea71b2a0839f07","9c5dc7fa8776ccd302fbf45e8e80cfe9d4c44dc5bdf4c34ae04200d1ecbb4d8a","a9350423bc802199a5d7cb6d93e6e90e5b6ab4f775d138381167992826f80f33","c321b0e8c8e593a31f3dd135367cc3e6d9f8b900f2a222b28b29b07bde548048","d09c565fd96123d74dd233814fe11ed663839b3b4844bca013ac27e3b1e5f994","d505c320d308015549ce3578947d3123644eb1c0f00bb9baa763ae973fc61ba4","f1e1118c983b615fe0dd37c9dc53994a315772e75f99c5440343af97c5125de3","ff028aa0362ef5cc4cea4d20e6478c57fb7058095c773cec1822739b117dbb3a"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/_tests/DataTable.test.tsx",
-        "sha256": "4691aaf733febe4c138ef788ebffdf1d87ecc9001ff0d7586f220893512a8a0b"
+        "sha256": "4691aaf733febe4c138ef788ebffdf1d87ecc9001ff0d7586f220893512a8a0b",
+        "witnesses": ["00271d5bad69096003e348ab3e5d5a7cfcecfc6a92827386e38d6cd199249b15","52ee286a541a0ec83aafd017d49aa7f7b4a8d7d8f4883019361017af073a95bd","5ca182aa0679bc8c45b3aa850702cefbbf4bb60eee303d470c3032979606b350","84856fe29eee2da1e4c837605c869a66717ab32f432f3b0ee74fc54b3fa517b1","910019c138d8a0104985b45d05c2d7eb55714a856d7c04f85cb54b610d2b666a","ade22aec5d5f390f3f44dcae8e838e6d941ff3849d0d53ec9d2d1a4d310e12e4","b8b44ed1a406f34da88e7d19f980f7ea7dae77b83a46bc32d9af76ad1c997d40","c03e718af4d2e87af8e18e9db7aff6990e28ce6c898e6e5be3fdc306eaf27239","e2fe7cbaa1aab38fb7dee48bba45f3ab1da3e225c2c9a5373dc3abb43be76c32"]
       }
     ],
     [
       {
         "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
-        "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e"
+        "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e",
+        "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
       },
       {
         "file": "web/app/src/shared/ui/data-table/DataTableMobileList.tsx",
-        "sha256": "1216a4c6e5c9e5274b174d91c791027d424ee5483768a438f2ff666a4d04f05c"
+        "sha256": "1216a4c6e5c9e5274b174d91c791027d424ee5483768a438f2ff666a4d04f05c",
+        "witnesses": ["7c3127752200b80811a3cc29f07090601bb19c2eb05f1467e88ae7bac3a583b4","fcea4310fb810873ce71c056a8f17541c41f93a7ca24f4052dd7e9f7f2b4639f"]
       }
     ]
   ],
@@ -38,21 +44,24 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "70af72f3d172a63caa92dc8865a706845d99320df3a1aef2ae25d2854a7b964f",
       "reason": "On a column toggle the filter selects membership across all columns (not only search results); map projects keys in schema order. The small column schema is not the row data. DataTable.test checks hidden selections, the last visible column, and ordered defaults.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4fce8a207205ae5cf63168a68271158a1d95104201a53b47ebf2e0b63e9df8a3"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableColumnSettings.tsx",
       "rule": "react-doctor/prefer-html-dialog",
       "sourceSha256": "70af72f3d172a63caa92dc8865a706845d99320df3a1aef2ae25d2854a7b964f",
       "reason": "This labelled dialog is nonmodal AntD Popover content, not a modal focus trap. The Popover owns visibility; Escape closes it and returns focus to the trigger, as asserted by the column settings test.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4fce8a207205ae5cf63168a68271158a1d95104201a53b47ebf2e0b63e9df8a3"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableColumnSettings.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "70af72f3d172a63caa92dc8865a706845d99320df3a1aef2ae25d2854a7b964f",
       "reason": "The role labels a nonmodal Popover panel. Replacing it with a native dialog introduces another open/close lifecycle; the existing role, accessible name, expanded trigger and Escape focus return are exercised together.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["4fce8a207205ae5cf63168a68271158a1d95104201a53b47ebf2e0b63e9df8a3"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableLayout.tsx",
@@ -62,23 +71,27 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/data-table/_tests/DataTableLayout.test.tsx",
-          "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3"
+          "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3",
+          "witnesses": ["78c2ab9ac7afa7850aead0d919066544dc3f784ac14fe0e8b4a7dd4725cb0380","ba22732a1fb5f7880be1c282af34c8cb2b87962439829293587e0927345ba679","cb92d9ba0a170018969c582bf16cafe78469d4fcdb9fc9ba85aaba0e9c1d8ef6","d78d54ae2ab25ee9034d8ef19c6624ddd0ceed2f97a664f7818e2b970039015e"]
         }
-      ]
+      ],
+      "targets": ["3d3ff6a96a72260916ba031d720caba24612cdf67cda52b0bd5e82a9ed144683"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableMobileList.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "1216a4c6e5c9e5274b174d91c791027d424ee5483768a438f2ff666a4d04f05c",
       "reason": "The three renderValue calls insert ordinary cell output, not a nested component type. Virtualized list rows are keyed by the caller-provided rowKey and columns by schema key; title, field and action helper calls never serve as JSX element type.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["b606b54500a7ff476183eefdb9a7aeffae5fc0dc3ad9b1c6495291d94e8a44eb"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableMobileList.tsx",
       "rule": "react-doctor/prefer-module-scope-pure-function",
       "sourceSha256": "1216a4c6e5c9e5274b174d91c791027d424ee5483768a438f2ff666a4d04f05c",
       "reason": "renderValue computes one cell from its current column, item and index, then is called directly inside the row renderer; it is not passed as a prop, used as a component type or read from a dependency array. Moving it outside the component cannot stabilize a consumer reference.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["26983f32799bf156c95301d6090b202cc01f0d0c262f2f2409a02acb9442a5c1"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/DataTableMobileList.tsx",
@@ -92,9 +105,11 @@
         },
         {
           "file": "web/app/src/features/settings/pages/events/_tests/events-table.test.tsx",
-          "sha256": "3d5312841e7b514db070507e5e4d137e5e18e3c80d325897cabcbc44ad268086"
+          "sha256": "3d5312841e7b514db070507e5e4d137e5e18e3c80d325897cabcbc44ad268086",
+          "witnesses": ["9fd11d587929ba8678a930b020ef21f27258dece3dcc4faa56ff10552c1f9231","c53ab2416cffdffb2e1511aaafa5b337edd376f0dbf9e7e833af1f5bdcee143f","c84be3852bb1fa7e08a7ea0d7863ca48f3537fd56efd029318099f7631163e24"]
         }
-      ]
+      ],
+      "targets": ["b606b54500a7ff476183eefdb9a7aeffae5fc0dc3ad9b1c6495291d94e8a44eb"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/LocalPagedTable.tsx",
@@ -104,20 +119,24 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/data-table/LocalPagedTable.tsx",
-          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2"
+          "sha256": "39f2fd962f4abb1237ff9c07051d7d777c84a4ba619c70fee46ce0613b7c22e2",
+          "witnesses": ["77c5f85b91343dce4638cd9ca713d1a3050005bb457250b842019fac822a670e"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/NumberedPaginationBar.tsx",
-          "sha256": "204f75ac7492867901ea38095bb00f66c5f9ea3736564ecb48950eea4f4bd28c"
+          "sha256": "204f75ac7492867901ea38095bb00f66c5f9ea3736564ecb48950eea4f4bd28c",
+          "witnesses": ["6d85ac2e661edf8324904e2c1727dd4d1b58acd4844f1a3c09d2f254641bdc9b","e693b52aba4cddf89877b6ffb20cad44c63480dc49c4fac671fdae06b14a2a84"]
         }
-      ]
+      ],
+      "targets": ["2a084a2f121e7157207b03dd21ba53f79a4bbc9aea0035dbaec1c76d732cf0f9"]
     },
     {
       "file": "web/app/src/shared/ui/data-table/data-table-state.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33",
       "reason": "These passes project a column schema, not a dataset: default-visible keys (36), saved keys normalized in schema order (62), and newly introduced default columns without resurrecting hidden columns (111). DataTable.test exercises the optional, hidden, newly added and restored-default cases.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["6c44eee071ccf8b1eeffa3302a692317cceb45c83fa146bd786b2eb66e83a3d0","9a57af83e29fd268ba569e4133ddc18812b4e138f5070ecea2db1503e8649611","f294c7cd4f75a3476da399b245c6d073a5249e2328fbf169c417aa1e9eaa6dc7"]
     }
   ]
 }
