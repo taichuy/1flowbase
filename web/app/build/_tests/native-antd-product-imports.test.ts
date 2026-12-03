@@ -65,5 +65,10 @@ describe('serve-mode single Ant Design instance bridge', () => {
       typeof buildPlugin.load === 'function' ? buildPlugin.load : buildPlugin.load?.handler;
     const buildLoadersCode = await buildLoad?.call({} as never, loadersId as string);
     expect(buildLoadersCode).toContain('import("antd/es/button/index.js")');
+    expect(buildLoadersCode?.match(/"antd\/es\/button\/index\.js": \(\) => import/g)).toHaveLength(1);
+    const aliases = JSON.parse(buildLoadersCode?.match(/const aliasToCanonical = (.+);/)?.[1] ?? '{}');
+    expect(aliases['antd/es/button']).toBe('antd/es/button/index.js');
+    expect(aliases['antd/es/button/index']).toBe('antd/es/button/index.js');
+    expect(aliases).not.toHaveProperty(['antd/es/button/index.js']);
   });
 });

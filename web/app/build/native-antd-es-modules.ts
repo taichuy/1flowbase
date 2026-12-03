@@ -380,12 +380,15 @@ function renderDeduplicatedLoaderMap(
   exportFnName: string,
   useRootExportInServe = false
 ): string {
-  const canonicalSources = [
-    ...new Set(entries.map(({ loaderSource }) => loaderSource))
-  ].sort((left, right) => left.localeCompare(right));
-  const aliasPairs = entries
-    .filter(({ loaderSource, moduleSource }) => moduleSource !== loaderSource)
-    .map(({ loaderSource, moduleSource }) => [moduleSource, loaderSource] as const);
+  const loaders = new Set<string>();
+  const aliasPairs: Array<readonly [string, string]> = [];
+  for (const { loaderSource, moduleSource } of entries) {
+    loaders.add(loaderSource);
+    if (moduleSource !== loaderSource) aliasPairs.push([moduleSource, loaderSource]);
+  }
+  const canonicalSources = [...loaders].sort((left, right) =>
+    left.localeCompare(right)
+  );
   return `
 const canonicalLoaders = {${canonicalSources
     .map((loaderSource) => {

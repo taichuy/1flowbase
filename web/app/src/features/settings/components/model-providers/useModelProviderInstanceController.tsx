@@ -102,7 +102,7 @@ export function useModelProviderInstanceController({
   } | null>(null);
   const authenticationRequestRef = useRef<object | null>(null);
   const previewRequestRef = useRef<object | null>(null);
-  const revealRequestsRef = useRef(new Map<string, object>());
+  const revealRequestsRef = useRef<Map<string, object> | null>(null);
   const revealSpinnerRef = useRef<object | null>(null);
   const canReveal =
     mode === 'edit' &&
@@ -156,7 +156,7 @@ export function useModelProviderInstanceController({
 
   useLayoutEffect(() => {
     liveRevealAccessRef.current = open && canReveal ? revealAccess : null;
-    revealRequestsRef.current.clear();
+    revealRequestsRef.current?.clear();
     revealSpinnerRef.current = null;
     setRevealedSecrets(null);
     setRevealingSecretKey(null);
@@ -412,7 +412,8 @@ export function useModelProviderInstanceController({
   async function handleRevealSecret(fieldKey: string) {
     if (!ownsRevealAccess()) return;
     const request = {};
-    revealRequestsRef.current.set(fieldKey, request);
+    const requests = (revealRequestsRef.current ??= new Map());
+    requests.set(fieldKey, request);
     revealSpinnerRef.current = request;
     setRevealingSecretKey(fieldKey);
 
@@ -420,7 +421,7 @@ export function useModelProviderInstanceController({
       const value = await onRevealSecret(fieldKey);
       if (
         !ownsRevealAccess() ||
-        revealRequestsRef.current.get(fieldKey) !== request
+        requests.get(fieldKey) !== request
       )
         return;
       setRevealedSecrets((current) => {
@@ -434,8 +435,8 @@ export function useModelProviderInstanceController({
       clearPreviewState();
     } finally {
       if (ownsRevealAccess()) {
-        if (revealRequestsRef.current.get(fieldKey) === request)
-          revealRequestsRef.current.delete(fieldKey);
+        if (requests.get(fieldKey) === request)
+          requests.delete(fieldKey);
         if (revealSpinnerRef.current === request) {
           revealSpinnerRef.current = null;
           setRevealingSecretKey(null);
