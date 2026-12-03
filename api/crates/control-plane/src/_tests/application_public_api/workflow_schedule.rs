@@ -54,6 +54,69 @@ fn workflow_schedule_follows_system_timezone_at_each_scheduled_instant() {
 }
 
 #[tokio::test]
+async fn workflow_schedule_tick_reloads_system_zone_files() {
+    let etc = std::env::temp_dir().join(format!("schedule-zone-{}", Uuid::now_v7()));
+    tokio::fs::create_dir(&etc).await.unwrap();
+    let harness = ApplicationPublicApiTestHarness::new();
+    let application = harness.seed_workflow_application(actor_user_id(), "Live timezone");
+    harness.set_workflow_trigger_type(application.id, domain::WorkflowTriggerType::Schedule);
+    let repository = harness.repository();
+    let service =
+        WorkflowScheduleTriggerService::new(repository.clone()).with_zone_files(etc.clone());
+    ApplicationPublicationService::new(repository.clone())
+        .publish_active_version(PublishApplicationCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+            mapping: ApplicationApiMappingConfig::default_native(),
+            api_enabled: true,
+        })
+        .await
+        .unwrap();
+    service
+        .replace_trigger(ReplaceWorkflowScheduleTriggerCommand {
+            actor_user_id: actor_user_id(),
+            application_id: application.id,
+            enabled: true,
+            cron: "0,59 5,9 * * *".into(),
+            timezone: String::new(),
+            input_payload: serde_json::json!({}),
+        })
+        .await
+        .unwrap();
+
+    let queue = RecordingTaskQueue::default();
+    // The second tick is 05:00 in New York; stale UTC would see 10:00 and skip it.
+    for (at, zone) in [
+        (time::macros::datetime!(2026-01-15 09:59 UTC), "UTC"),
+        (
+            time::macros::datetime!(2026-01-15 10:00 UTC),
+            "America/New_York",
+        ),
+    ] {
+        tokio::fs::write(etc.join("timezone"), zone).await.unwrap();
+        let entries = service
+            .dispatch_due_schedules(at, Some(&queue))
+            .await
+            .unwrap();
+        assert_eq!(entries.len(), 1, "expected dispatch in {zone}");
+        let WorkflowScheduleDispatchOutcome::Dispatched(run) = &entries[0].outcome else {
+            panic!("expected dispatch in {zone}");
+        };
+        let stored = repository
+            .get_flow_run(application.id, run.run_id)
+            .await
+            .unwrap()
+            .unwrap();
+        use time_tz::TimeZone;
+        assert_eq!(
+            stored.input_payload["trigger"]["timezone"],
+            time_tz::timezones::get_by_name(zone).unwrap().name()
+        );
+    }
+    tokio::fs::remove_dir_all(etc).await.unwrap();
+}
+
+#[tokio::test]
 async fn workflow_schedule_timezone_can_be_cleared_to_follow_system() {
     let harness = ApplicationPublicApiTestHarness::new();
     let application = harness.seed_workflow_application(actor_user_id(), "System Timezone");
