@@ -1,11 +1,30 @@
 import type { ConsoleAssistantPageReference } from '@1flowbase/api-client';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 const ASSISTANT_CHROME_SELECTOR =
   '.embedded-agent-assistant-preview, [data-assistant-page-reference-chrome="true"]';
 
 function byteLength(value: string) {
   return new TextEncoder().encode(value).byteLength;
+}
+
+type SelectionState = {
+  scope: { active: boolean; pageKey: string };
+  selecting: symbol | null;
+  references: ConsoleAssistantPageReference[];
+  error: string | null;
+};
+
+function createSelectionState(
+  active: boolean,
+  pageKey: string
+): SelectionState {
+  return {
+    scope: { active, pageKey },
+    selecting: null,
+    references: [],
+    error: null
+  };
 }
 
 export function useAssistantPageReferenceSelection({
@@ -33,55 +52,54 @@ export function useAssistantPageReferenceSelection({
   totalTooLargeMessage: (actualBytes: number, maxBytes: number) => string;
   unsupportedIsolatedFrameMessage: string;
 }) {
-  const [error, setError] = useState<string | null>(null);
-  const [references, setReferences] = useState<ConsoleAssistantPageReference[]>(
-    []
+  const [state, setState] = useState(() =>
+    createSelectionState(active, pageKey)
   );
-  const [selecting, setSelecting] = useState(false);
-  const previousPageKeyRef = useRef(pageKey);
+  const { scope, selecting, references, error } = state;
+  if (scope.active !== active || scope.pageKey !== pageKey) {
+    // React retries this render before committing any draft from the old scope.
+    setState(createSelectionState(active, pageKey));
+  }
 
-  const cancelSelection = useCallback(() => setSelecting(false), []);
-  const clearReferences = useCallback(() => {
-    setError(null);
-    setReferences([]);
-  }, []);
-  const removeReference = useCallback((index: number) => {
-    setError(null);
-    setReferences((current) =>
-      current.filter((_reference, referenceIndex) => referenceIndex !== index)
+  const updateScope = useCallback(
+    (transition: (current: SelectionState) => SelectionState) => {
+      setState((current) =>
+        current.scope === scope ? transition(current) : current
+      );
+    },
+    [scope]
+  );
+  const cancelSelection = useCallback(() => {
+    updateScope((current) =>
+      current.selecting === null ? current : { ...current, selecting: null }
     );
-  }, []);
+  }, [updateScope]);
+  const clearReferences = useCallback(() => {
+    updateScope((current) => ({ ...current, error: null, references: [] }));
+  }, [updateScope]);
+  const removeReference = useCallback(
+    (index: number) => {
+      updateScope((current) => ({
+        ...current,
+        error: null,
+        references: current.references.filter(
+          (_reference, referenceIndex) => referenceIndex !== index
+        )
+      }));
+    },
+    [updateScope]
+  );
   const startSelection = useCallback(() => {
     if (!active || maxBytes <= 0 || maxCount <= 0 || maxTotalBytes <= 0) {
       return;
     }
-    if (references.length >= maxCount) {
-      setError(tooManyMessage(maxCount));
-      return;
-    }
-    setError(null);
-    setSelecting(true);
-  }, [
-    active,
-    maxBytes,
-    maxCount,
-    maxTotalBytes,
-    references.length,
-    tooManyMessage
-  ]);
-
-  useEffect(() => {
-    if (previousPageKeyRef.current === pageKey) return;
-    previousPageKeyRef.current = pageKey;
-    setSelecting(false);
-    clearReferences();
-  }, [clearReferences, pageKey]);
-
-  useEffect(() => {
-    if (active) return;
-    setSelecting(false);
-    clearReferences();
-  }, [active, clearReferences]);
+    const batch = Symbol();
+    updateScope((current) =>
+      current.references.length >= maxCount
+        ? { ...current, error: tooManyMessage(maxCount) }
+        : { ...current, error: null, selecting: current.selecting ?? batch }
+    );
+  }, [active, maxBytes, maxCount, maxTotalBytes, tooManyMessage, updateScope]);
 
   useEffect(() => {
     if (!selecting) return;
@@ -154,7 +172,9 @@ export function useAssistantPageReferenceSelection({
         isolatedFrameOverlays.get(deepestElement) ?? deepestElement ?? null
       );
     };
+    let finished = false;
     const handleMove = (event: MouseEvent) => {
+      if (finished) return;
       const element = selectedElement(event);
       if (!element || isIsolatedIframe(element)) {
         outline.hidden = true;
@@ -170,60 +190,69 @@ export function useAssistantPageReferenceSelection({
       });
     };
     const handleClick = (event: MouseEvent) => {
+      if (finished) return;
       const element = selectedElement(event);
       if (!element) return;
+      // Consume the click synchronously, even before React commits and cleans up.
+      finished = true;
       event.preventDefault();
       event.stopPropagation();
-      if (isIsolatedIframe(element)) {
-        setError(unsupportedIsolatedFrameMessage);
-        setSelecting(false);
-        return;
-      }
-      const outerHtml = element.outerHTML;
-      const actualBytes = byteLength(outerHtml);
-      if (actualBytes > maxBytes) {
-        setError(tooLargeMessage(actualBytes, maxBytes));
-        setSelecting(false);
-        return;
-      }
-      const nextReference = {
-        page_url: window.location.href,
-        page_title: document.title,
-        outer_html: outerHtml
-      };
-      if (
-        references.some(
-          (reference) =>
-            reference.page_url === nextReference.page_url &&
-            reference.outer_html === nextReference.outer_html
-        )
-      ) {
-        setError(duplicateMessage);
-        setSelecting(false);
-        return;
-      }
-      if (references.length >= maxCount) {
-        setError(tooManyMessage(maxCount));
-        setSelecting(false);
-        return;
-      }
-      const totalBytes = references.reduce(
-        (total, reference) => total + byteLength(reference.outer_html),
-        actualBytes
-      );
-      if (totalBytes > maxTotalBytes) {
-        setError(totalTooLargeMessage(totalBytes, maxTotalBytes));
-        setSelecting(false);
-        return;
-      }
-      setError(null);
-      setReferences([...references, nextReference]);
-      setSelecting(false);
+      const nextReference = isIsolatedIframe(element)
+        ? null
+        : {
+            page_url: window.location.href,
+            page_title: document.title,
+            outer_html: element.outerHTML
+          };
+      updateScope((current) => {
+        if (current.selecting !== selecting) return current;
+        const finish = (error: string) => ({
+          ...current,
+          selecting: null,
+          error
+        });
+        if (!nextReference) return finish(unsupportedIsolatedFrameMessage);
+
+        const actualBytes = byteLength(nextReference.outer_html);
+        if (actualBytes > maxBytes) {
+          return finish(tooLargeMessage(actualBytes, maxBytes));
+        }
+        if (
+          current.references.some(
+            (reference) =>
+              reference.page_url === nextReference.page_url &&
+              reference.outer_html === nextReference.outer_html
+          )
+        ) {
+          return finish(duplicateMessage);
+        }
+        if (current.references.length >= maxCount) {
+          return finish(tooManyMessage(maxCount));
+        }
+        const totalBytes = current.references.reduce(
+          (total, reference) => total + byteLength(reference.outer_html),
+          actualBytes
+        );
+        if (totalBytes > maxTotalBytes) {
+          return finish(totalTooLargeMessage(totalBytes, maxTotalBytes));
+        }
+        return {
+          ...current,
+          selecting: null,
+          references: [...current.references, nextReference],
+          error: null
+        };
+      });
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
+      if (!finished && event.key === 'Escape') {
+        finished = true;
         event.preventDefault();
-        setSelecting(false);
+        updateScope((current) =>
+          current.selecting === selecting
+            ? { ...current, selecting: null }
+            : current
+        );
       }
     };
 
@@ -245,13 +274,13 @@ export function useAssistantPageReferenceSelection({
     maxBytes,
     maxCount,
     maxTotalBytes,
-    references,
     selecting,
     selectionHint,
     tooManyMessage,
     tooLargeMessage,
     totalTooLargeMessage,
-    unsupportedIsolatedFrameMessage
+    unsupportedIsolatedFrameMessage,
+    updateScope
   ]);
 
   return {
@@ -260,7 +289,7 @@ export function useAssistantPageReferenceSelection({
     error,
     references,
     removeReference,
-    selecting,
+    selecting: selecting !== null,
     startSelection
   };
 }
