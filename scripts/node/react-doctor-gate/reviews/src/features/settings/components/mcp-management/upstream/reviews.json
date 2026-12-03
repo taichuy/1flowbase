@@ -9,8 +9,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/third-party-mcp-tab.test.tsx",
-          "sha256": "a7a0059189eebeae12c0c4a5f5853bb045e9398e079382bc4f4e6142c9e77e55",
-          "witnesses": ["2eab861c69f84f4bd44f0088d20d3d974ad33e8eb2fd74f207152364af35f7cc","4a945c2dadc08d7bf177e68f0764b05d0baa52561fca4dbfa0b4a915347ffb72","698df61ea87a3280fd12cda14ae2158e17d1042f85ea3060b61eab4fc0138e9c","6fcfb2ece1f7da7fdb9366dcbc3957a8455a2a917ed0b66cc32bc5994a8e9a01","7cb072e484d07fcc966f22f4ffb13bce2c20b1597bf280098e87fca6468c5d39","c3d172dc3be525d2042215864fdb302c99259d5e3f1b517257af230eeb93730c","df85d865bb362dae4d19568a74a4e087f55c4b737bfa1cff3e23062f931baf8b"]
+          "sha256": "f7d586274e7bffc57a60972056894df902c5f7721adc3ca5d69baf4b12df2898",
+          "witnesses": ["0ea4b2ee30088c485415ed0c52558aeb51f6dd9a2ac2472d414e750ba559bbe7","989f3e3e1e80651729aa53ea53caa229b13eb65fb9f14ae5d102d92525551ca3"]
         }
       ],
       "targets": ["60e2a8d2f64410b930c1da0efcbf280cf8918d3ba24e070d2947c73eaa8308b2"]

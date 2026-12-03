@@ -211,7 +211,28 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "This tab coordinates the table and overlays. useMcpDirectoryEditor owns staged directory state, useMcpInstanceActions owns lifecycle mutations, and the policy modal body is now a lazy boundary. Paged browsing proves selecting a tool from the second picker page does not replace the directory before explicit save; instance-contract verifies the lazy policy targets the selected instance.",
-      "evidenceSet": 3,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-directory-editor.ts",
+          "sha256": "2c37bbdd75b79cd91a2e0d57f679719728a39f9fcc0e0c1c282ebb0b49858cbb",
+          "witnesses": ["67d6565f76dce900984cc31a9d1f94a26c9483b59e8172bf39ef83280db6a9c2"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/use-mcp-instance-actions.ts",
+          "sha256": "f0dc5e8d8e877ec30e476701bb31a805a2f9ef07580b8cf0305392ef145ac2ef",
+          "witnesses": ["7d9e78db7da141daf533c82abb07e97579c52e484afaa0d1f1a24976e5e7ad76"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+          "witnesses": ["1681cae563b73538526b4c3dd862aa564a1e8b50b3801d9aa70b6987d386cecf","253bbdb3e655d2514d7e42a4381c6a14b43bf5449a96085550aa78e4db599b67","29bc8e94d33ec93a00e90c0e83162d88e60bb4b4235e3d9a3a0bdacbf470cea0","2d71240357b1d899c4201113209cc2c35cdef4012ab08361c01e7e41484dc36b","35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260","47656af167381e91570f9af41a7ada5adbb516f1f788408bffe30e668bdb7b9d","880b35f10e11486fe623deb808977ff3228e86c0076b91bcb89d83fe909abf7e","c06610a298eeb2626bdbbf84a44b60656cd1a642c5c0e6514b994deaa72821b9","e6e2850e311bf6c315d3cba02a3ff4b18aa1ee058eeaa4798af6941e39a569eb"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
+          "sha256": "f72368a1212bbff60087143d15358bac1f8412d95cfbb3afca3268fb3d941c8a",
+          "witnesses": ["97aa759c9bd752ea6a7079cd1fb19512de5e313218221dd624a60e4c49111082"]
+        }
+      ],
       "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
@@ -241,7 +262,13 @@
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "4109a9e68b7cff6c004994c458c7092613fd3eb407a6b0ad0a8d454a32139db1",
       "reason": "Editable argument values, pending mode, displayed result mode, result and error can change independently. The debug scenario distinguishes missing business arguments, execution requests and the normal versus detailed response. A reducer is possible, not required by these transitions.",
-      "evidenceSet": 2,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
+          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511",
+          "witnesses": ["208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244"]
+        }
+      ],
       "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
     },
     {
@@ -279,7 +306,18 @@
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "89e861566e029f3147965117ac3041e9142eb4121f21c91a499b87353e73bd75",
+          "witnesses": ["8ba2f868bd3da238425ccb7e57c0b809636dc810e33293130889c1652a632c32"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+          "witnesses": ["35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260"]
+        }
+      ],
       "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
@@ -287,7 +325,18 @@
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "89e861566e029f3147965117ac3041e9142eb4121f21c91a499b87353e73bd75",
+          "witnesses": ["8ba2f868bd3da238425ccb7e57c0b809636dc810e33293130889c1652a632c32"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+          "witnesses": ["35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260"]
+        }
+      ],
       "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     },
     {
@@ -295,7 +344,18 @@
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "9f7bfae13c772578d27c02368cd4fa1e1ed22f6319e7b34ed20deeaccc82b301",
       "reason": "The parent owns retained pagination, while only an asynchronously returned page provides its authoritative total. The effect proposes a parent position only for page > maxPage after concrete data; the new page makes that predicate false. Replacing it with a click handler misses later changes to server total. The paged browsing witness asserts tab switches retain page and size without fetching the inactive list.",
-      "evidenceSet": 6,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpManagementPanel.tsx",
+          "sha256": "89e861566e029f3147965117ac3041e9142eb4121f21c91a499b87353e73bd75",
+          "witnesses": ["8ba2f868bd3da238425ccb7e57c0b809636dc810e33293130889c1652a632c32"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+          "witnesses": ["35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260"]
+        }
+      ],
       "targets": ["c9fcc4f41f58d62cb7499f9b5c740f2b66a2886ac23e61470446a739cd0b94f2"]
     }
   ]

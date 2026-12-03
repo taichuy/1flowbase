@@ -318,46 +318,26 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsModelProvidersSection composes catalog/main-instance management with existing use-model-provider-data/use-model-provider-mutations and dedicated instance/configuration modals. Section reducer chooses the active catalog and draft editor; query/mutation controllers already hold backend state ownership. Reassessed 2026-11-03: The section no longer distributes broad manage access. Draft drawer cleanup authenticates/deletes only with corresponding operations; dedicated query/mutation controllers and modals still own backend state. Reassessed: Pricing is paginated inside its picker; the outer provider-catalog section still composes query and modal owners without taking over their transaction state.",
+      "sourceSha256": "dde0fdc4291d9a0bc5ed464a77dab2707865643ceb6736de5bcfb62de2393acf",
+      "reason": "The section coordinates one provider catalog and its selected management overlays. The data and mutation hooks own provider requests; the instance and routing modals own their editing state. The catalog version-switch scenario verifies handing the selected family to the instance modal, and the main-instance scenario verifies the modal owns default and inclusion mutations. This is a composition boundary, not a claim that the section cannot be decomposed further.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx",
-          "sha256": "a0c2a48471fb8f95b761c6a0b852c8f80ed85adee57eb88ac65d6906849ad62a",
-          "witnesses": ["037fe353555ceb518f69e922c4d3d93b0d3356c922e269f3aae4b149ab0f1734","232c3dfb8e336cb13ec846c4ef1ecba58c454823a7d29e5df9c4f987be25dd3a","44b9c31d519fd7f8db45012a6bd9803346da0f14e6484caf2993d14cdf1cd507","56fd139a0d2275ba3fb2a7a7e95e13cae0baf57e43cf2c6526f9365d0e0bf859","a40717fe2baabcf38bfe5de83edf20980383e33487b3fcfb654adb0c8112ad1a","c37fa08abc255f31bfd671d5f12f6b13e38200464ce9d47f9a61a3940723b6a6","cd5a9c6774adbc0701b1625af41b98091cfef5d2b2569ba30ddd3eee2b533c66","d64c1273236a13b1a00c84a00ec75db312b2905817587c709e7c74b450fff664","ef4acb5a20fe9999c46fb1b62769303ed9ea2e20f9defdf4a004d69f8050bac5","f3da473d035a8ee9985d02108f206feb5557924838cfadde28796663f3cbd054","fa53e0a81cf108d57b1c4bdc08f7ded0d0a95217956979c2ac3bd472a3d59a4e"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
-          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
-          "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
-          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
-          "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
+          "sha256": "6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207",
+          "witnesses": ["0691855fb29d45346a6c75fbf2a2b1c2b9733276b9f8b8e52d9960e665f6e77e"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
-          "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0",
-          "witnesses": ["4b9f41d80c9112fb8841b987e7005d80a0a71ac2820a101852372ec45301ca7f"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/model-providers-page/layout-style.test.tsx",
-          "sha256": "114f9232b3237753c6412b5c2195beb8fa17b6d20d05815efdffa7a48d9235ba",
-          "witnesses": ["34ad9ba61b2bdb7c6b6cc7bc1a07b90ac180aa42bb57540eac306bf6d5af078f","4cf2ee594a6567dba904b2e2f75bf56c6101b9f656d8b7be212d1484e4a714cb","6fc871f23b5ae09ce82a4d287e13b2ed375e838dfeb7c0226cb1cae44e2c2b3d","7f5b347e684a4ecf6dcab161625d612bab57fb72bd7cb7ce792ea63ce042b048","a99900d664e56b40902af64822593e6fa6f0728d0bc1214e561485f15e3cdae8"]
+          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+          "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
-          "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1",
-          "witnesses": ["37fa27593be94678eca7c59592257d8e43ea3564b34234679bc8cac4db40a6ac","4f9ed24e464c8e817da46c3dae3d8c8d084b262839dc05dcd0364b215668399c","c244cc648a24e84295018093e39216b73230c2b25c27094300921364a018a658"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-          "sha256": "04d27394827e2472c1f422379405893d8d037048a9ea6eaf9ef0f71b32f174b2",
-          "witnesses": ["2b4e3a3969203efd2814987a8a550d622bbbf70e4fd787736ec7ecbb375e8fff","2eef56fd8ff41dfe31e9c47f0ba84eb8e61e9eca56ad66abeeb5f37030092a6a","43c490eda96eb0fac9b5b9f18a8c9411958378fc9450f6e2d28d26c00d36f5dc","9196e61dcefcc1f45cebf90fbf941d0614364948e0c5de140abaf727f3bb8580"]
+          "sha256": "d4bfcd9e7e38796ef0ab161978f4b6d8e29fbc7d7ae692557de5efe46626a8e3",
+          "witnesses": ["778651abaa47e249398cc51a69c1ac0111085275163b56b745578867225e3c7a"]
         }
       ],
-      "targets": ["c5d6dd26d0afc5c455606df9e16dd59d76338710d38f191df6e8107a48f1a2fc"]
+      "targets": ["c8e46b3f09e46e250d3efaf8ab9e2a5b785045ed3f6792395e98c20fb2653e6d"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",

@@ -251,12 +251,14 @@ export function DataModelFormDrawer({
                   label: i18nText('settings', 'auto.follow_default_storage'),
                   value: ''
                 },
-                ...storages
-                  .filter((storage) => storage.enabled)
-                  .map((storage) => ({
-                    label: `${storage.title} (${storage.code})`,
-                    value: storage.id
-                  }))
+                ...storages.flatMap((storage) =>
+                  storage.enabled
+                    ? [{
+                        label: `${storage.title} (${storage.code})`,
+                        value: storage.id
+                      }]
+                    : []
+                )
               ]}
               onChange={(value) => setBoundStorageId(value || null)}
             />

@@ -97,7 +97,13 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "1efc6d510cee23beda260989f199b1f47c09fdc7f3056fcb49b07586e72402f9",
       "reason": "The library owns one local bundle catalog, per-operation pending keys and selection. Import confirmation is delegated to the bundle import flow. Tests distinguish local load from explicit remote refresh, isolate pending rows and inspect the selected import version.",
-      "evidenceSet": 2,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/bundle/_tests/McpTemplateLibrary.test.tsx",
+          "sha256": "9095cc785e39929513319fde134054f0fe1496dba0e7a39161564de910c5e193",
+          "witnesses": ["56e5fbcdd267dd3397d1acc3989b2cbdd375fd1935edeceead670863ccb2540b","b8c4715b653bccef422b149e9127947a6511f75bad6665debc879faa03f594f2","df51332fa4acaa40d6a8aa8749f2a57187caca4b98f19328c7b690b45a6f2f3e"]
+        }
+      ],
       "targets": ["13ae44557f9a5c4f91186f8926e7e3eb7c96b37f1c155b2c7a1db6da6b5c839d"]
     }
   ]

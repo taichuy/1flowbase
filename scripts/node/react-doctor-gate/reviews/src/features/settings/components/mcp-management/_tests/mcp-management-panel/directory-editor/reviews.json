@@ -9,8 +9,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
-          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f",
-          "witnesses": ["16f653e43e245f0cfd6943db73ac39fbb4ec1283c5694350ed31d8bcd4599bbc","22e963a8539b77ffc193b8cdab5e86a63b117b891be3c2a797f4cffb2ff286e9","24b3a3d37e009a4828ea790e83caea18eca4d4d6ba2dae6a657ddd7190d197a1","6aa117d39bcfd86b4e0d3cf90d2daea3a30ae5ff90f5091a5332c734105416df","c4c8ff5599855650e38ef9ca248911d2bde500545fc09d2d851ec79df249ca79","eff19263dd9fd4ec14f965ada11ac39fb96b367741d451b78c6bc9e065b888be"]
+          "sha256": "f72368a1212bbff60087143d15358bac1f8412d95cfbb3afca3268fb3d941c8a",
+          "witnesses": ["97aa759c9bd752ea6a7079cd1fb19512de5e313218221dd624a60e4c49111082"]
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
@@ -28,8 +28,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
-          "sha256": "bb1135225c2b96ddab905757d0ebef13b2370aeb91b8c9dfe07a1945a9d7de7f",
-          "witnesses": ["16f653e43e245f0cfd6943db73ac39fbb4ec1283c5694350ed31d8bcd4599bbc","22e963a8539b77ffc193b8cdab5e86a63b117b891be3c2a797f4cffb2ff286e9","24b3a3d37e009a4828ea790e83caea18eca4d4d6ba2dae6a657ddd7190d197a1","6aa117d39bcfd86b4e0d3cf90d2daea3a30ae5ff90f5091a5332c734105416df","c4c8ff5599855650e38ef9ca248911d2bde500545fc09d2d851ec79df249ca79","eff19263dd9fd4ec14f965ada11ac39fb96b367741d451b78c6bc9e065b888be"]
+          "sha256": "f72368a1212bbff60087143d15358bac1f8412d95cfbb3afca3268fb3d941c8a",
+          "witnesses": ["97aa759c9bd752ea6a7079cd1fb19512de5e313218221dd624a60e4c49111082"]
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
