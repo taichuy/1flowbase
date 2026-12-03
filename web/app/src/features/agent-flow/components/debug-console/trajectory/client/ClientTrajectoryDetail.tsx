@@ -141,7 +141,7 @@ export function ClientTrajectoryDetail({
       {pages.data?.pages.map((page) =>
         page.items.map((item) => (
           <SectionValue
-            key={item.sequence}
+            key={JSON.stringify([step.id, section, item.sequence])}
             value={item.value}
             section={section}
           />

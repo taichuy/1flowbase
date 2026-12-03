@@ -122,18 +122,44 @@
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryDetail.tsx",
       "rule": "react-doctor/no-array-index-as-key",
-      "sourceSha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f",
-      "reason": "ClientTrajectoryDetail 按后端固定顺序显示消息 parts，text 为 Markdown，其它为 JsonPreview；无编辑行状态或重排。 这是只读无行级编辑状态的结果序列，位置对应后端顺序，重复值无法充当唯一 key，闭包每次绑定当次内容。 P21d reassessed 2026-11-17: Only conversation-log-trace-model witness changed, adding optional backend flow_run and execution_identity projection. ClientTrajectoryDetail remains unchanged: backend sequence keys identify sections; result content parts are read-only Markdown or noncollapsible JsonPreview content in backend order, with no per-part editable draft/reorder operation. Duplicate text is allowed. Existing current workspace records are untouched, and their unsupported native-output portions are explicitly not renewed.",
-      "evidenceSet": 2,
-      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"]
+      "sourceSha256": "7f661ffa5df93a39de8cb3e63433d46c7b492417f93bfe96e0249a92efa90b87",
+      "reason": "These positions belong to a single immutable result occurrence, not to the list of backend occurrences. The owning React key includes step, section and durable sequence. A new capture appends a new sequence; a reread restores the same source content from a pinned whole body or exact child locator. The focused storage test asserts that later appends preserve the original sequence, array, order and identical repeated parts. A wire child ID does not exist, and content keys would collide on identical parts. This review applies only to the two branches rendering that result array, not to mutable lists.",
+      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"],
+      "evidence": [
+        {
+          "file": "api/crates/storage/durable/postgres/src/_tests/client_trajectory/persistence.rs",
+          "sha256": "1e1b249868a79816efc8fd1faad56417255df4951560ae1b39dc4d56f31cbab7"
+        },
+        {
+          "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory/semantic.rs",
+          "sha256": "2540179640f5c0dba15095652d2989d7dcec5bd2a55f0aeef6067c8a0e2653f6"
+        },
+        {
+          "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory.rs",
+          "sha256": "f7b2eb6ccaeedd272d22690d2216ac2eaa7898188e44a038b9ad8994893c797e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryDetail.tsx",
       "rule": "react-doctor/no-array-index-key",
-      "sourceSha256": "4b53d67f138d73a380c90c32ba5b1b104c3bbc866301bd0a84c8fd49692a5a7f",
-      "reason": "ClientTrajectoryDetail 按后端固定顺序显示消息 parts，text 为 Markdown，其它为 JsonPreview；无编辑行状态或重排。 这是只读无行级编辑状态的结果序列，位置对应后端顺序，重复值无法充当唯一 key，闭包每次绑定当次内容。 P21d reassessed 2026-11-17: Only conversation-log-trace-model witness changed, adding optional backend flow_run and execution_identity projection. ClientTrajectoryDetail remains unchanged: backend sequence keys identify sections; result content parts are read-only Markdown or noncollapsible JsonPreview content in backend order, with no per-part editable draft/reorder operation. Duplicate text is allowed. Existing current workspace records are untouched, and their unsupported native-output portions are explicitly not renewed.",
-      "evidenceSet": 2,
-      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"]
+      "sourceSha256": "7f661ffa5df93a39de8cb3e63433d46c7b492417f93bfe96e0249a92efa90b87",
+      "reason": "These positions belong to a single immutable result occurrence, not to the list of backend occurrences. The owning React key includes step, section and durable sequence. A new capture appends a new sequence; a reread restores the same source content from a pinned whole body or exact child locator. The focused storage test asserts that later appends preserve the original sequence, array, order and identical repeated parts. A wire child ID does not exist, and content keys would collide on identical parts. This review applies only to the two branches rendering that result array, not to mutable lists.",
+      "targets": ["1de8572bf0ed54095e5f6c5a347dd0c95ed1c56b2f5e74fdc52b59aa9fb9b62f"],
+      "evidence": [
+        {
+          "file": "api/crates/storage/durable/postgres/src/_tests/client_trajectory/persistence.rs",
+          "sha256": "1e1b249868a79816efc8fd1faad56417255df4951560ae1b39dc4d56f31cbab7"
+        },
+        {
+          "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory/semantic.rs",
+          "sha256": "2540179640f5c0dba15095652d2989d7dcec5bd2a55f0aeef6067c8a0e2653f6"
+        },
+        {
+          "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory.rs",
+          "sha256": "f7b2eb6ccaeedd272d22690d2216ac2eaa7898188e44a038b9ad8994893c797e"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",

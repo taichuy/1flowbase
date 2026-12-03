@@ -392,3 +392,44 @@ async fn archive_head_600_history_fact_replay_measures_only_one_physical_binding
         "all subsequent same-owner head updates must be physically absent"
     );
 }
+
+#[tokio::test]
+async fn client_trajectory_result_parts_remain_immutable_after_later_append() {
+    let (pool, flow) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let store = PgControlPlaneStore::new(pool);
+    let request = Uuid::now_v7();
+    let id = request;
+    begin(&store, flow, None, request).await;
+    append(
+        &store,
+        flow,
+        None,
+        request,
+        ClientTrajectoryFact::Step {
+            step: Box::new(step(flow, None, request, id, "emitted", "tool_result")),
+        },
+    )
+    .await;
+    let original = json!([{"text":"same"}, {"image":"payload"}, {"text":"same"}]);
+    section(&store, flow, None, request, id, "result", original.clone()).await;
+    let before = store
+        .client_trajectory_section(flow, None, id, "result", None, 10)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(before.items.len(), 1);
+    assert_eq!(before.items[0].value, original);
+
+    let later = json!([{"text":"later"}]);
+    section(&store, flow, None, request, id, "result", later.clone()).await;
+    let after = store
+        .client_trajectory_section(flow, None, id, "result", None, 10)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(after.items.len(), 2);
+    assert_eq!(after.items[0].sequence, before.items[0].sequence);
+    assert_eq!(after.items[0].value, original);
+    assert!(after.items[1].sequence > after.items[0].sequence);
+    assert_eq!(after.items[1].value, later);
+}
