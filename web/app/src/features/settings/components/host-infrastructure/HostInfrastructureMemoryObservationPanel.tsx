@@ -338,11 +338,16 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
       setTreeAutoExpandParent(false);
       return;
     }
-    const matchedParentKeys = treeSearchItems
-      .filter((item) => item.title.toLowerCase().includes(normalizedValue))
-      .map((item) => item.parentKey)
-      .filter((key): key is Key => key != null)
-      .filter((key, index, keys) => keys.indexOf(key) === index);
+    const matchedParentKeys: Key[] = [];
+    for (const { title, parentKey } of treeSearchItems) {
+      if (
+        title.toLowerCase().includes(normalizedValue) &&
+        parentKey != null &&
+        matchedParentKeys.indexOf(parentKey) === -1
+      ) {
+        matchedParentKeys.push(parentKey);
+      }
+    }
     setTreeExpandedKeys(matchedParentKeys);
     setTreeAutoExpandParent(true);
   };

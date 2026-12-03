@@ -22,19 +22,11 @@
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "6e220f5a9b4e2970bb877d96703a9feb8331624e85ed7a4c9808e53ecea03922",
-      "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。",
-      "evidenceSet": 0,
-      "targets": []
-    },
-    {
-      "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
       "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0,
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -42,7 +34,7 @@
       "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
       "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0,
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -50,7 +42,7 @@
       "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
       "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0,
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -58,7 +50,7 @@
       "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
       "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0,
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -72,7 +64,7 @@
           "witnesses": ["6480f27de1c9ecf0f0d05d1995ccf51fa2737b05170d869693a850daef031bcb"]
         }
       ],
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -86,7 +78,7 @@
           "witnesses": ["0da2f838d6f83300818f41e42ea5081d2b6a3e6e5182d62bd1d011d9e1544167","1367616ee67446126447cb9c6f3ff34f5262cae9d32aa8ccdcc706997c33597f","26068c47dce5840c52dcac2ae2befcfdbd2ee887983e4e43e02de0d23da6b159","3d75cdc93e62e7eb556a8589ccf2cbf14bb5ea9b77da4137615a8dbb2de34611","3e3b70cb57157a4f3d0dc79d511ecd9faffbf6147dfdb630121dc655d7395545","49ae0b6e5fe26333ec3ecedec42ca990217eed3356c902620515099b62c5e2d0","5298eedb56a4639b95479bb7a1650fff6f424948de58dfff87521f416de816bb","5407a639258b3b32224b020eb507d4e110907a4cbbebdf8b70cc5a4c153b58be","59c6e8c86f4c6a2c7b5ebb89069c2a44638b1c218c37fce11e8988cf86e1fcb4","68ae12ed8473864066085e572f0bd470952bd9ada9309bea587b1d0fd954ece8","696632255bb3477766cbe91402b5997f1a1b12e5f56c703592094db0841f8b12","6e49543028ffaab635362cbfa612f605388511920e598c46be67f0e58fab892c","77dec74bb48e0455891ce50c1821443a8520a5c712710ff2ca63c8c0324f5866","85aaacc07b52916672b34ec2616c6ea744c377c3c98e9b275c96e57c73288b36","85ac404dd6e95aa5ee5582f0aa66913b9411081da22ec430105dc6439df68267","85f008fb8197f6ab3b325df9c1f56d0c3c07e5f52032a162ff6df1478990721f","8b0d838c05a80c96db2851e28bea64cdd01db5d3d8b2bbb16076ebe46cd8901c","a0510a3e7694fe13789d651d187520ec8508acd49af1d519d8cf085439bf9239","a0a04575c4415a04eef12963a3012dd1b6d0c678bbfc0318ddaebb2c8221aa97","a6827e2c99ce6b303a09b98f6e6905015e7ebd4db63ac6b94aa1e708ba101238","ad40c253f03010eb9eb98d8e59d106078ac14980b35e114756dab10161b1069f","ae8be09bf5049816dc0a8a0a824683cd57ac0ee24da9ad9d2267cc1b2c611f1e","b9bcd3ff5027e87f8be95edf0c1dae6f38598ff42d443367c4cd5736f041e05a","c26f1f4083b25df958b46e884e77711de6949455301ea9af411071925e0cec83","c576a1bc8b00b0b91080a658b48a2bd36a775dee9120acef32e2e2639e562586","d189a6c0cbc2457de75141629e0a1fa4536986165cc616d2cec42756abc9318a","d3361505b63506d42951bca5d94efeccfef1abca084030c39c698a5f233fa773","d3671e0821aecf44e18addbb8bca762ee9e2d16de097b69a2c5de4b94de4e645","d4d787aa35c127f05b7e04c5032636e5e98c7df7a3166a110f00aec517f41924","ea349566920e97d10f2a39259183fd335c11afe1565e041e238ab85c46191f10","fd1d998b1919d916fa037c10a3adc60df797dd70e7a8636d2737ca36b2dcc1d1"]
         }
       ],
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -94,7 +86,7 @@
       "sourceSha256": "36d660b053ef004fc29bda4cfc8eb1f37a45ee49f0a0e263db38510796266444",
       "reason": "contract 变化清空旧 cursor/search/tree，本地状态所属外部资源改变；30s interval 带 cleanup。revealMutation 返回授权 reveal 条目，只 setRevealedEntry，不写列表实体。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 The fill-surface wrapper in 06c563486 leaves MemoryObservationContent mounted at a stable module-level boundary; the external contract reset, independent states and keyboard/width contract are unchanged.",
       "evidenceSet": 0,
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     },
     {
       "file": "web/app/src/features/settings/components/host-infrastructure/HostInfrastructureMemoryObservationPanel.tsx",
@@ -113,7 +105,7 @@
           "witnesses": ["36f98983438a751e8efc3d8b03fb10cd6eb514a23239dfc7e32ff245151732f8","3f98785e79bfbc63449b14e49e94f2adadebc4184c0aff9e59a5fe1d9295ff92","41244be3ac770da771fdb92608d142663a2a3382be9e52efb1e3696bbef2fa05","4ac3df8fd33ee39b833cd83c3cf929793e2cd0b4f1d1810bf31b4f1478251de3","72f0f97bd9296b34c7d0e938aad302f0d8faed5bed1b8d1968b73594ab2b8681","7568f231fd29c0da4b40ed672d3df003ee732fe32aedf1dfd021060f07237625","89ba65585f871bb7bc0e418936aadccc8be6cd1a9e892537c5ea1e149a90cc64","d713066f15032234ea56135b6717d927a85b42174e7baf7dd3d56f4b5aa8ec80","d8271a218c2bab81d2261bd6b80202f1bc3dd6b2308611e85afea4345e01fd28","ddfd666898b3f1ccb0d06ac2eac4c43f353b3cd23963aeaa8b29bdcafe9e4275","eefea17fa4f36f6e3d772d4fb69a857cbdeff9d2554b165493fd867c7c0b6fe6","f7d923a9b183dcd88578a464757528ec4ce9eb1d6bb70ca6fb75be0b5ef7cd3f"]
         }
       ],
-      "targets": ["88845411cb93d11e7544748a74655f5de58f9a9bc59df22410ae281b9b41aa50"]
+      "targets": ["2702701b1222d74b10e9370c2353118cd0e90fc71616cdf9ec7d780a32a47887"]
     }
   ]
 }
