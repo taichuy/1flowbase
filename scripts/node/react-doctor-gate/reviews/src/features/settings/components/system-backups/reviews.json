@@ -46,18 +46,30 @@
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. SystemBackupsPanel owns backup catalog/selection and separate create/import/verify/delete/recovery dialogs. refresh invalidates the shared backup query prefix. Async backup creation invalidates only after polled job success; preflight computes a recovery plan without changing backup catalog; recovery intent has its own job/status owner. P21b reassessed 2026-11-17: SystemBackupsPanel is unchanged. Its catalog/filter/detail, backup selection and separate create/import/verify/recovery credentials belong to one backup workspace and existing SystemTemplateDialog remains extracted. Create queues a job and invalidates only after observed succeeded; import/verify/delete await refresh() invalidating the shared prefix. Preflight computes a read-only plan. Selective recovery awaits restore and refreshes on succeeded; offline handoff reports restart_required rather than an online terminal status. The sole changed backend witness changes trait async signatures to explicit Future+Send, without altering these recovery semantics. Independent UI axes do not establish a required atomic reducer transition.",
-      "evidenceSet": 0,
-      "targets": ["f3b0a51c492e5961f9667b2480e3aeb1f3fbaa71a519b7e5acb3f06fe5b86d60"]
+      "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
+      "reason": "The panel coordinates one backup inventory but keeps independently confirmed create, verify and restore operations distinct. A queued create polls the status contract, verification has an optional password, and selective restore requires explicit missing-plugin confirmation without an offline poll.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/system-backups/_tests/SystemBackupsPanel.test.tsx",
+          "sha256": "61fb98d485bc2c770048c31d74b3b70fcd255cdfaf3f6e52ab90fe54cd83734a",
+          "witnesses": ["3012bec8dc08200b2a885f25e83719c0e399c692597f6b79a354bdda85804fec","5e354aa2d73a9aab767756356ce88d6f43136f509be688393a21b91427535ae6","a61c42e1173b7befa3c3d6de3c6f02824cb027b9d3c0ba0db216eec7ac2e5942"]
+        }
+      ],
+      "targets": ["4b6dc97ff10a395e8b086dbead11df2335f827fb44094b0802fc15fee8ce0a5d"]
     },
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "df096d744aaba7e3cbe005be890cce96c45d87165aba949f2227d1275dddbdb1",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. SystemBackupsPanel owns backup catalog/selection and separate create/import/verify/delete/recovery dialogs. refresh invalidates the shared backup query prefix. Async backup creation invalidates only after polled job success; preflight computes a recovery plan without changing backup catalog; recovery intent has its own job/status owner. P21b reassessed 2026-11-17: SystemBackupsPanel is unchanged. Its catalog/filter/detail, backup selection and separate create/import/verify/recovery credentials belong to one backup workspace and existing SystemTemplateDialog remains extracted. Create queues a job and invalidates only after observed succeeded; import/verify/delete await refresh() invalidating the shared prefix. Preflight computes a read-only plan. Selective recovery awaits restore and refreshes on succeeded; offline handoff reports restart_required rather than an online terminal status. The sole changed backend witness changes trait async signatures to explicit Future+Send, without altering these recovery semantics. Independent UI axes do not establish a required atomic reducer transition.",
-      "evidenceSet": 0,
-      "targets": ["f3b0a51c492e5961f9667b2480e3aeb1f3fbaa71a519b7e5acb3f06fe5b86d60"]
+      "sourceSha256": "65f100541bb33e733565f24e79b628b7704921e21728c175faf12fa78f55ae2a",
+      "reason": "The panel coordinates one backup inventory but keeps independently confirmed create, verify and restore operations distinct. A queued create polls the status contract, verification has an optional password, and selective restore requires explicit missing-plugin confirmation without an offline poll.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/system-backups/_tests/SystemBackupsPanel.test.tsx",
+          "sha256": "61fb98d485bc2c770048c31d74b3b70fcd255cdfaf3f6e52ab90fe54cd83734a",
+          "witnesses": ["3012bec8dc08200b2a885f25e83719c0e399c692597f6b79a354bdda85804fec","5e354aa2d73a9aab767756356ce88d6f43136f509be688393a21b91427535ae6","a61c42e1173b7befa3c3d6de3c6f02824cb027b9d3c0ba0db216eec7ac2e5942"]
+        }
+      ],
+      "targets": ["4b6dc97ff10a395e8b086dbead11df2335f827fb44094b0802fc15fee8ce0a5d"]
     },
     {
       "file": "web/app/src/features/settings/components/system-backups/SystemBackupsPanel.tsx",

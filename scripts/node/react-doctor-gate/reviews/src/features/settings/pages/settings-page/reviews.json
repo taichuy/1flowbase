@@ -160,10 +160,16 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "dragOverLoginEntryId is read in Table.onRow to choose settings-auth-center__row--drag-over (line718); draggedLoginEntryId is read by the rendered row drag/drop handlers to resolve the dragged item (line501). Removing these reactive values would disconnect row interaction/highlight state; the rule misses callback-returned props. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1,
-      "targets": ["46dcbc247fc4b831853981c2e05b0cbdac14d137a1a59d4649b183fe7dc6a8a2"]
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "Drag-over is read by the rendered row styling, so it cannot be stored only in a ref for handlers. The lifecycle witness drags and drops the row and observes the committed backend order.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx",
+          "sha256": "acaf16ee311f774aecb67bb3eae0a3aed39281968e10c67c2a91a7d75db5e365",
+          "witnesses": ["2b97d662ae1261a0fa8aa6c4b9bd782cba4cb3dec25a2569c759de74ece857e1"]
+        }
+      ],
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
@@ -299,22 +305,12 @@
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
-      "reason": "GenericExtensionCenterSection composes one category inventory, its selection drawer and operation controls. Query/mutation ownership is in useExtensionCenterController; version switching and application flows have child owners. Section tests distinguish installed inventory from remote search and lifecycle tests operate the selected version from its drawer. Length alone does not establish a competing owner.",
+      "reason": "The route composes catalog navigation and extension actions while its controller owns query and operation state; installed inventory remains usable without the remote catalog, and MCP is routed to its library instead of a generic installer.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
           "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
-          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
-          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950",
-          "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
-        },
-        {
-          "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-          "sha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-          "witnesses": ["c84714ed569e0028a42e4699baf3aeb4b27513f0d3c9c0255f166ffdaa80e5cd"]
+          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01"]
         }
       ],
       "targets": ["ac95c1793b1e61ebb6acbaab8e5e4a0aa6465d673616d458305452849cc2f952"]
@@ -366,54 +362,44 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "selected is a user-opened detail and updateStates contains asynchronous row receipts; neither is computable from category/cursor/q. The route effect clears the old selection and receipts while advancing the generation checked by update completion. Lifecycle tests open the drawer; section tests assert pending check completion updates a row and a cursor change fetches the new catalog.",
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
           "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
-          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
-          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950",
-          "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
         }
       ],
-      "targets": ["eb64bacf54a721116c22bee6c5a074a42411b2bf10805b682265bf4b1b3c9288"]
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "A single route-boundary effect advances the outstanding check generation, clears detail and row receipts, and initializes searchText. None of its setters changes the effect dependencies. The section tests show a new cursor fetch without a duplicate local inventory check, and a separately submitted search draft.",
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
           "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
-          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
         }
       ],
-      "targets": ["eb64bacf54a721116c22bee6c5a074a42411b2bf10805b682265bf4b1b3c9288"]
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "q is the committed URL query; searchText is an editable draft reset on navigation. The section test starts with postgres/cursor-2, types padded analytics, and asserts navigation to analytics with no cursor while the original catalog query used postgres.",
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
           "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
-          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
-        },
-        {
-          "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-          "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
-          "witnesses": ["045889f2c37c2523a271fbe6170926126d7899d9efa8a5f63e8202fa7ff43a7b"]
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
         }
       ],
-      "targets": ["eb64bacf54a721116c22bee6c5a074a42411b2bf10805b682265bf4b1b3c9288"]
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",

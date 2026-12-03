@@ -77,6 +77,48 @@
         }
       ],
       "targets": ["a9cdb4e0a83201a4fe74d60b9aac7c42fc330b877935fc3f62bb3498725ea98b"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/no-multi-comp",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["3475cdbefa37ed8333dcea68f4128b05e26054fc23eb39cabc949dc651951fc8"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/no-giant-component",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["4439600c323f1cd07518031cf6d6840e9b6e0788283ea355007e09620958e71a"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["4439600c323f1cd07518031cf6d6840e9b6e0788283ea355007e09620958e71a"]
     }
   ]
 }

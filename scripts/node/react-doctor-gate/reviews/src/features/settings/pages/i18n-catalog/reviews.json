@@ -32,16 +32,28 @@
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0,
+      "reason": "The route composes catalog browse, version activation and revision-scoped edits as independent interactions; detail and activation are separate views. A conflict refetches the catalog instead of overwriting and restore-all and key deletion have distinct confirmations, so the number of local dialog states alone is not a reducer requirement.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
+          "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e",
+          "witnesses": ["01d02cee603b457df6827e8c73291427b18a77fbdaefae6d6f10938b090542ed","65befcc1e045c9b66841bfc947c630d80de79ffcd45b54a90041cfe6ef58e925","a413902a5929dc22212aa207d8344721298aaca5a57d08e3672be74f8f7ebf20"]
+        }
+      ],
       "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0,
+      "reason": "The route composes catalog browse, version activation and revision-scoped edits as independent interactions; detail and activation are separate views. A conflict refetches the catalog instead of overwriting and restore-all and key deletion have distinct confirmations, so the number of local dialog states alone is not a reducer requirement.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
+          "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e",
+          "witnesses": ["01d02cee603b457df6827e8c73291427b18a77fbdaefae6d6f10938b090542ed","65befcc1e045c9b66841bfc947c630d80de79ffcd45b54a90041cfe6ef58e925","a413902a5929dc22212aa207d8344721298aaca5a57d08e3672be74f8f7ebf20"]
+        }
+      ],
       "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     },
     {

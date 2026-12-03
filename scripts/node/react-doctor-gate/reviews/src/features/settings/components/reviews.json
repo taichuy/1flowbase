@@ -404,10 +404,16 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "The panel composes one runtime resource/process workspace. Polling queries, chart sample history and process selection have distinct lifecycles; file length alone does not establish an incorrect state owner or extra render. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3,
-      "targets": ["6451bb97c657187e6b70377b1297cb6384fe1b83c92d6d4deefbb796bde639f9"]
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
+        }
+      ],
+      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
@@ -420,18 +426,30 @@
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "role=status announces runtime collection/loading state rather than a form calculation. The named role=group groups process details rather than contact/address information. The suggested output/address elements do not match these semantics. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3,
-      "targets": ["6451bb97c657187e6b70377b1297cb6384fe1b83c92d6d4deefbb796bde639f9","a05b496944a47203d10cbd7a3cbb0e5e239c29d045344277e3cd60206475aba5"]
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The inline live status describes sample readiness, not a numeric value or form calculation. The accessible waiting indicator is removed when the first sampled value arrives, while unavailable data is not rendered as a real sample.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["b5605df2338ba9e302162b1754416bfdc2659c00aa3810847ace09c32baad4f2","dbf92225c99dad8f9756ab2e604bfa3bc4841522eb46fafe8c47eea92df704ac"]
+        }
+      ],
+      "targets": ["0d5190a4849227f005db04cf2b85c7d9430cd51a83ce0a19338eec0b6d30527a","59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "The seven panel states cover independent tab/metric/filter choices, a retained sample window, splitter preference and editable process expansion/selection. They do not share one atomic update invariant; React batching handles synchronous updates. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3,
-      "targets": ["6451bb97c657187e6b70377b1297cb6384fe1b83c92d6d4deefbb796bde639f9"]
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
+        }
+      ],
+      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
