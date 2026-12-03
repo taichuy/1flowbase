@@ -18,6 +18,20 @@
           "witnesses": ["164f405f21d247259f220804b7e0b4974487b5e7c169dd3613c63d05bc30c89c","2b6c2a32e25829d64e3dacbbf92bfe37123332e7e3ef973cad23eef9d29ae627","d4869fdc3aaafb6dd4aefe61f4e7f9795af2f6ab082538f33deda93b9c860e9d","dc671826bf8790fd5d8c3437398971e460075b0e8905162aa733103576964416","e51c19d5b4bd42dcef392a84e94d06d4c636de9a3365893c2b9ce38aa18f1a8d"]
         }
       ]
+    },
+    {
+      "file": "web/app/src/state/console-operation-access.ts",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "326d1ec1b0cb47a9d74500747c37e7128e5d8ab23e0b625328410fbc1ff5a067",
+      "reason": "The response must be checked against the workspace/auth scope that started the batch. Prechecking alone cannot reject a grant that arrives after switching workspace. The test resolves an old allow after a workspace switch, then verifies a fresh batch returns its own denial.",
+      "evidence": [
+        {
+          "file": "web/app/src/state/_tests/console-operation-access.test.ts",
+          "sha256": "b49d953d5549b0981931eabd9b6a6f25ca1682eed04dd3bc5e9d61b8861475dd",
+          "witnesses": ["1caa51194762f0addc9fe877e052655c3275be0674f2f5f7554962fe5de5246b"]
+        }
+      ],
+      "targets": ["a4ee516d065ab48fe12d9231b66d9984bc5a477ce0a148b18defa7ff2a42d31e"]
     }
   ]
 }

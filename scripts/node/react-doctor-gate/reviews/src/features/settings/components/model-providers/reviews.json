@@ -317,24 +317,42 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "Opening a configured-model editor seeds a fresh draft and starts the pricing queries. The drawer scenarios check no pricing request before opening, a first-page request after changing provider, and a reopened add editor saving zero / any rather than the prior edited target. The request-start loading flags are not mirrored props.",
-      "evidenceSet": 11,
+      "reason": "The modal owns one editable configured-model draft, with separately paged provider and model queries. Opening initializes the draft and starts the first requests; changing provider requests its models, and the user-selected pair is saved rather than mirroring initial props. Tests cover no request before open, request changes when selecting a provider, and the selected grouping payload; they do not claim a render-count reduction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "Initialization seeds the form and the pricing draft together, while separate effects synchronize providers and models with request inputs. The drawer witness checks lazy request start on open and a new scoped request after choosing a provider. It does not measure React commit counts.",
-      "evidenceSet": 11,
+      "reason": "The modal owns one editable configured-model draft, with separately paged provider and model queries. Opening initializes the draft and starts the first requests; changing provider requests its models, and the user-selected pair is saved rather than mirroring initial props. Tests cover no request before open, request changes when selecting a provider, and the selected grouping payload; they do not claim a render-count reduction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The received pricing choice seeds an editable draft, not a derived value: the drawer witness starts at zero / any, selects openai / gpt-4o, and checks that the saved row uses the new pair.",
-      "evidenceSet": 11,
+      "reason": "The modal owns one editable configured-model draft, with separately paged provider and model queries. Opening initializes the draft and starts the first requests; changing provider requests its models, and the user-selected pair is saved rather than mirroring initial props. Tests cover no request before open, request changes when selecting a provider, and the selected grouping payload; they do not claim a render-count reduction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
@@ -498,16 +516,28 @@
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The form and both scoped pricing pickers contribute to one configured-model transaction; pricing responses are not committed form values. The drawer witness commits an edited model and then reopens an independent add editor without carrying over the edited pricing pair.",
-      "evidenceSet": 11,
+      "reason": "The modal owns one editable configured-model draft, with separately paged provider and model queries. Opening initializes the draft and starts the first requests; changing provider requests its models, and the user-selected pair is saved rather than mirroring initial props. Tests cover no request before open, request changes when selecting a provider, and the selected grouping payload; they do not claim a render-count reduction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
-      "reason": "The model form draft and the two paged API streams have different lifetimes. The drawer witness commits an edited target then verifies an independent add transaction starts with the default target. The number of setters alone does not show a shared reducer transition.",
-      "evidenceSet": 11,
+      "reason": "The modal owns one editable configured-model draft, with separately paged provider and model queries. Opening initializes the draft and starts the first requests; changing provider requests its models, and the user-selected pair is saved rather than mirroring initial props. Tests cover no request before open, request changes when selecting a provider, and the selected grouping payload; they do not claim a render-count reduction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
     },
     {
@@ -528,6 +558,20 @@
         }
       ],
       "targets": ["66eab0a437e701b738e6f472677f0e31667b8a91f30036d70f92f06310ac45c2"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+      "reason": "Reveal results are bound to the current permission and the per-field request identity; validateFields for creation must run before checking whether that submission still owns the draft. The tests exercise pending reveal retirement and a deferred form validation with both replacement and unmount, plus an authorized dispatch control.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["a1872250d1cd32bc827e08fa8660ee05c0307f2e6ed2bf273411dacda703dbd7","a1fddf9f13aabb122383951a18e5b6303a2ab2f12ae6121af97887cd56358e77","dded71974aa93c4f252decd88b57104213b5cc275c047d3abe8d30a8efa1e994"]
+        }
+      ],
+      "targets": ["751e323d67632374e54a4fa5468e7b155f64c289ef5f58f7bf6fa53bf7207ac0","c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
     }
   ]
 }

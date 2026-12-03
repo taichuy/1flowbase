@@ -109,16 +109,28 @@
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae",
-      "reason": "DebugConversationPane 是 composer/列表/运行状态局部容器；先建 assistant runIds，再筛掉重复 user detail 入口，两阶段 Set 表示不同职责。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。 Reassessed 2026-10-29: The delta adds ReactNode footer/user-message slots and forwards their callbacks into the existing message tree. It does not introduce a component type inside render or alter answered-run membership filtering. The delta replaces the model metadata footer with the shared ReadOnlyConversationInput. Conversation paging, answeredRunIds selection and copy-before-sort remain unchanged. Reassessed 2026-10-30: Runtime trace DTO adds optional execution_identity from api-client without changing existing message, callback or state ownership. Rebase c31ff2e0f reassessed 2026-11-03: bubbleItems no longer sets Bubble loading for an empty running assistant, allowing the existing content renderer to display its status placeholder. DebugAssistantMessage now renders fallback text in a status span and retains markdown for actual answer content; status presentation preserves the server status token. The new pane test covers empty running, explicit status presentation and replacement by actual output, while assistant-message tests retain detail visibility/copy restrictions for cancelled/completed status rows. Assistant-run Set membership, keyed message mapping, scroll/composer state and child callback owners remain unchanged. These are source assertions; execution belongs to centralized QA.",
-      "evidenceSet": 0,
+      "reason": "User-only details are chosen only after indexing openable assistant detail IDs from the complete message stream. The assistant may come after the user message. Collapsing the two passes into an order-dependent pass would show duplicate detail actions when the answer arrives; the positive control retains the enabled user-only detail until it does.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx",
+          "sha256": "865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222",
+          "witnesses": ["0e820bfd4ac224125a1c61a6e6536ba7c86fc28700d0f21d6259ac026d4b0579","725b176c7faa8b50eae7656bd688cfd8fd061945bb5b4383be77405004b7dc09","b44948c6bc5d3e1d18e8afec781422633731c279ceea080ba63ec79e115cb4b3"]
+        }
+      ],
       "targets": ["76b796657e9385dad3f4508885bd2853391a3f9b2b653274af25dbd1a159782d"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugConversationPane.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "82a133213d51f2ca820336b58a49c548e9405b96d7355a684c7ba749951466ae",
-      "reason": "DebugConversationPane 是 composer/列表/运行状态局部容器；先建 assistant runIds，再筛掉重复 user detail 入口，两阶段 Set 表示不同职责。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-10-29: The delta adds ReactNode footer/user-message slots and forwards their callbacks into the existing message tree. It does not introduce a component type inside render or alter answered-run membership filtering. The delta replaces the model metadata footer with the shared ReadOnlyConversationInput. Conversation paging, answeredRunIds selection and copy-before-sort remain unchanged. Reassessed 2026-10-30: Runtime trace DTO adds optional execution_identity from api-client without changing existing message, callback or state ownership. Rebase c31ff2e0f reassessed 2026-11-03: bubbleItems no longer sets Bubble loading for an empty running assistant, allowing the existing content renderer to display its status placeholder. DebugAssistantMessage now renders fallback text in a status span and retains markdown for actual answer content; status presentation preserves the server status token. The new pane test covers empty running, explicit status presentation and replacement by actual output, while assistant-message tests retain detail visibility/copy restrictions for cancelled/completed status rows. Assistant-run Set membership, keyed message mapping, scroll/composer state and child callback owners remain unchanged. These are source assertions; execution belongs to centralized QA.",
-      "evidenceSet": 0,
+      "reason": "The pane is the conversation orchestration boundary for one list and its composer; message/Markdown/tool renderers are separate. It owns scroll pinning and the stream-dependent transition from a running placeholder to an answer. The size finding is real, but splitting the container solely at a line threshold does not improve those ownership boundaries.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-pane.test.tsx",
+          "sha256": "865a6bd743347ee8cf7ef70d995ce39e00df0c2b312857c3315cff20669a2222",
+          "witnesses": ["564cfb1b052b6f2d94d54bf5984ee1f6c8adb285d067c0aa66b6ef8390f81cd9","5a6da6567d3ab984a071278706a578cc6c2bdd73730a239346e7de2ef29bc4ab"]
+        }
+      ],
       "targets": ["76b796657e9385dad3f4508885bd2853391a3f9b2b653274af25dbd1a159782d"]
     },
     {

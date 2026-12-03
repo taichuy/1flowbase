@@ -5,8 +5,14 @@
       "file": "web/app/src/features/agent-flow/components/node-picker/NodePickerPopover.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "fbe611acf3d543f6c2c758fc675bade20c5ce9eae38cb9b6589d96f78eccb480",
-      "reason": "The popup wrapper only stops ancestor propagation; it has no command or focus. Native descendants own selection and tab interaction. Only Enter, Space and the four arrows are stopped on keydown; Escape reaches the window shortcut owner and native defaults are not cancelled.",
-      "evidenceSet": 0,
+      "reason": "The wrapper isolates portal event propagation and never acts as an interactive control. Descendant search and option controls own selection; Escape and the intended history shortcut still reach the canvas. The tests check both that a click does not select the surrounding node and that keyboard dismissal/undo remains available.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-picker-popover.test.tsx",
+          "sha256": "2ebdbf9c570122a7b1d28efb0692c6e6ce9685e7a046d9c443b6a797772ea014",
+          "witnesses": ["33faa04eacde126bb5b239f84a2a56fc172414e660f00ca82572369f73606d9d","dedc36683b9d6f01b10981f8b151f6a56cde67f68416a0efcd7f67196f8f6f36"]
+        }
+      ],
       "targets": ["8a141e643bb0aad1cc5a2bab9dd043c38c842b575a51a72c3bd784486aa3ac4c"]
     }
   ],

@@ -90,9 +90,25 @@
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "e82cc370ebca2561da3928334789e85ee11ac12281c950eb472940d0822d7793",
-      "reason": "Each flagged await precedes a freshness check about what happened during that await, not a preflight guard. Hydration, stream completion, completed-run snapshot, fallback start and cancel each use their result or completion order only for the still-current generation. In particular cancel credentials/status are already checked before the request; moving the post-cancel check before the request would admit stale completions.",
-      "evidenceSet": 1,
+      "sourceSha256": "a8fd9d87c9683cb6658ab07e65b33ab1b65f792cc4d8188884c53864573534f3",
+      "reason": "Hydration, stream completion, final snapshot, fallback start and cancellation must happen before their corresponding active-generation check. The checks fence delivery, not initiation; stale callbacks cannot restore cleared output. The witnesses assert hydrated artifacts, rejected retired stream delivery, fallback invocation and real cancellation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session.test.tsx",
+          "sha256": "6902eeb671ff69725a1637893be436d6f56481ab1233743a1ca77ea066a2ddbf",
+          "witnesses": ["ebdcaa8c0a6d77ab66b4bcd51b68d731aba9555996da1fd3db4a7aee3a2ea379","fffb1fccd8c62cb26d6de76f95609bac2fe2d281b4b3db92c6ff92bca781c953"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream-lifecycle.test.tsx",
+          "sha256": "798b7f60e591813bb5067ffd29bd2805afc69c02e1b8da21e81fa18076f722e0",
+          "witnesses": ["d0bcdcca944cc9e6014dc071e73c14bcbcf471a863b052227930c1427add1e5e","e7ec0a269272b8f5141286d824209d96e45c6e91a8d0ce1ae7accb9a59158daf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-live-runtime.test.tsx",
+          "sha256": "c8395d90de292c8ae4ba9b0e51ddb35f89e9d19479518784b5a2ca218e4896ff",
+          "witnesses": ["04c898900d7a8326acc56f9f415debf7e4d852a4dac82fd7b71b06bada1e06c0"]
+        }
+      ],
       "targets": ["1dce5304efaea20bd2bb3e4a05ed97e0eeccf8c13544ceb8eb0a5e5559a33740","22e0be44dddf694c4e18f912f64bb7b7de9f655e06b55b64f14fa22c8049303e","3635ab42e8dc815dbfc621269ad2a224f315f42f1b27e43245c23bf0dc871315","e275738e9880104cf34535d1a0a91b66256f865dd673ba2e23f2c2c45c8183a8"]
     },
     {
