@@ -285,7 +285,7 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
       "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
       "evidence": [
         {
@@ -299,12 +299,12 @@
           "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
         }
       ],
-      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
+      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
       "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
       "evidence": [
         {
@@ -318,12 +318,12 @@
           "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
         }
       ],
-      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
+      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
       "reason": "Selected storage is user input, not derived from the compatible templates or storage catalog. The authenticated-member fixture verifies default-following versus explicit storage ID, and delayed storage completion preserves the entered name and code.",
       "evidence": [
         {
@@ -332,12 +332,12 @@
           "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
         }
       ],
-      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
+      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
+      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
       "reason": "The drawer owns one create/edit draft. Separate schema form and storage APIs keep projection and transport out of this composition. The authenticated file-template fixture exercises required draft identity, default-following and explicit storage without splitting one user task across modals.",
       "evidence": [
         {
@@ -346,7 +346,7 @@
           "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
         }
       ],
-      "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
+      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelPermissionsTab.tsx",
@@ -379,8 +379,8 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceCreateDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "9b18cf6e0e98580be2706ab1b2eca5ae9039cd372b01f7deb5305435f5fcf836",
-      "reason": "DataSourceCreateDrawer 在 open/catalog 改变时初始化 AntD Form；异步唯一 installation 自动选择，submit 独立校验。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: data_sources.create gates submit and form; installation/schema selection and parent create Promise ownership remain unchanged.",
+      "sourceSha256": "c2c36091b496c5498533b53c84e2b123170a58d6c8fbce5a6d6d0895157b5e1e",
+      "reason": "The drawer is controlled by its parent, and AntD Form also consumes an asynchronous catalog that can update without a user event. The two pinned sites initialize the form once per committed open session and seed a late singleton only if there is no selection. Moving them into the Add button would miss controlled opens and late catalogs. Refresh/reopen and late-catalog tests cover field ownership and the exact create payload.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/api/data-models.ts",
@@ -396,9 +396,14 @@
           "file": "web/app/src/shared/i18n/text.ts",
           "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
           "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/data-models/_tests/DataSourceCreateDrawer.test.tsx",
+          "sha256": "c80001735e2156e086abf708063c0e0961bfa73b3f01f1889a20b1eca1a5cff4",
+          "witnesses": ["11cf051c756f5bc315f819b473fbcbd78902d094de0f774d1a39a634eba75a25","6203d004f909ba3a338333d035c7099a51f5fb944b034edb3320b2a3513f5335"]
         }
       ],
-      "targets": ["0d26894458d76ad91fcfec2040e2664577f04a9594edd715a3de007d3c728eca"]
+      "targets": ["d554cb0fb7cecc1a96100986103d1c9f5aaf8d27b4f458d973b911d3c83826b4"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcePreviewDrawer.tsx",
