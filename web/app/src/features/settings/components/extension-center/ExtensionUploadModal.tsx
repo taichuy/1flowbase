@@ -291,9 +291,7 @@ export function ExtensionUploadModal({
               title: t('auto.status'),
               width: 170,
               render: (_: unknown, item: UploadItem) => (
-                <span role="status" aria-live="polite">
-                  {status(item)}
-                </span>
+                <output aria-live="polite">{status(item)}</output>
               )
             },
             {

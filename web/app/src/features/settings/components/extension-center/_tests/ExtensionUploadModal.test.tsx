@@ -5,7 +5,8 @@ import {
   fireEvent,
   render,
   screen,
-  waitFor
+  waitFor,
+  within
 } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { App } from 'antd';
@@ -69,7 +70,10 @@ test('shows bytes/percentage, waits for install response and only then refreshes
   const args = api.uploadSettingsExtension.mock.calls[0];
   expect(args.slice(0, 4)).toEqual([file, {}, 'csrf', {}]);
   act(() => args[4]({ loaded: 50, total: 100 }));
-  expect(screen.getByText('50%')).toBeInTheDocument();
+  const fileRow = screen.getByRole('row', { name: new RegExp(file.name) });
+  const status = within(fileRow).getByRole('status');
+  expect(status).toHaveAttribute('aria-live', 'polite');
+  expect(status).toHaveTextContent('50%');
   expect(screen.getByText('正在上传文件')).toBeInTheDocument();
   act(() => args[4]({ loaded: 100, total: 100, complete: true }));
   expect(screen.getByText('文件已上传，正在校验和安装')).toBeInTheDocument();
