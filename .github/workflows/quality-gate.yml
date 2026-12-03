@@ -171,10 +171,12 @@ jobs:
       - run: pnpm --dir web install --frozen-lockfile
       # async-trait >=0.1.92 supports current stable Clippy; keep -D warnings.
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !startsWith(inputs.scope, 'repo-frontend') && inputs.scope != 'coverage-frontend' }}
         with:
           toolchain: stable
           components: clippy, rustfmt
       - uses: taiki-e/install-action@cargo-llvm-cov
+        if: ${{ inputs.scope == 'coverage' || startsWith(inputs.scope, 'coverage-backend') }}
       - uses: taiki-e/install-action@nextest
         if: ${{ startsWith(inputs.scope, 'repo-backend-test-api-server-') || startsWith(inputs.scope, 'repo-backend-test-storage-postgres-') || inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' }}
       - name: Resolve release-seeded Rust cache architecture
@@ -189,6 +191,7 @@ jobs:
           esac
           echo "cache_arch=$cache_arch" >> "$GITHUB_OUTPUT"
       - name: Restore release-seeded Cargo downloads
+        if: ${{ steps.release_seed_arch.outputs.cache_arch != '' }}
         id: release_seed_api
         uses: actions/cache/restore@v5
         with:

@@ -150,6 +150,24 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
   }
 });
 
+test('manual scopes skip Rust prerequisites they cannot consume', () => {
+  const workflow = readQualityGateWorkflow();
+  const job = workflow.slice(workflow.indexOf('  single-scope-gate:'), workflow.indexOf('  plugin-composition-2007:'));
+  const step = (anchor) => {
+    const lines = job.split('\n');
+    const start = lines.findIndex((line) => line.startsWith(`      - ${anchor}`));
+    assert.notEqual(start, -1, anchor);
+    const next = lines.findIndex((line, index) => index > start && line.startsWith('      - '));
+    return lines.slice(start, next === -1 ? undefined : next).join('\n');
+  };
+  assert.match(step('uses: dtolnay/rust-toolchain@stable'),
+    /if: \$\{\{ !startsWith\(inputs\.scope, 'repo-frontend'\) && inputs\.scope != 'coverage-frontend' \}\}/u);
+  assert.match(step('uses: taiki-e/install-action@cargo-llvm-cov'),
+    /if: \$\{\{ inputs\.scope == 'coverage' \|\| startsWith\(inputs\.scope, 'coverage-backend'\) \}\}/u);
+  assert.match(step('name: Restore release-seeded Cargo downloads'),
+    /if: \$\{\{ steps\.release_seed_arch\.outputs\.cache_arch != '' \}\}/u);
+});
+
 test('complete tooling lane prepares and requires the real Docker recovery fixture', () => {
   for (const workflow of [readQualityGateWorkflow(), readVerifyWorkflow()]) {
     const tooling = workflow.slice(workflow.indexOf('  repo-tooling-gate:'), workflow.indexOf('  repo-frontend-gate:'));
