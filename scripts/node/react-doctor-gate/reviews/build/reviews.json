@@ -73,8 +73,8 @@
       "evidence": [
         {
           "file": "web/app/build/native-dayjs-modules.ts",
-          "sha256": "8ff4fc5249d82b5305559c172bc83943cabffc64de9fad680332ec470e9ecacf",
-          "witnesses": ["0883b9d50941cf82eb95083eda6900368294fc79c54259509a882d649e781a8c","43aa702b1ff6fa81a97b485712f1f4f6c4fe09c722852db4b130e35caf0d1d04","6fe42a27ecca0cb5a56095b1dfa97dbf6cc7f82ce687e56353c622944afbed2c","7b66b9e1da1811732d16e9e2c6914e71193b514d5accf0ddae7607bda81f2a23","92daa72715594dd9c47f9fe4534e1e35a1ee4bad8956ea187916d9605568131e","d7a6bd65785880245387b44453d91e47400d69b7712424015334287f34bbbdbe","d8fd42acd3a452ccc58dba05bf49b50cee5071a445f0ecf8a832c315e4b9bb41","f27714cf0bfdd38cd6f60d8a7b7041ca0769a091b022289055123bbdee4c6e2d"]
+          "sha256": "aa0c59ab8705946ee59f987e0dc5507c9fbedc380a5796d2b8d68a6e0a4a520e",
+          "witnesses": ["0883b9d50941cf82eb95083eda6900368294fc79c54259509a882d649e781a8c","391478191d7b59954fcb3cb345b6f6fa308f0f6686aa09dd88b5a4ded54a0af4","43aa702b1ff6fa81a97b485712f1f4f6c4fe09c722852db4b130e35caf0d1d04","691ff91b766916242f8bd2264da47c28e7b9d528ecf06bd3e9711ab204788749","6fe42a27ecca0cb5a56095b1dfa97dbf6cc7f82ce687e56353c622944afbed2c","7b66b9e1da1811732d16e9e2c6914e71193b514d5accf0ddae7607bda81f2a23","d7a6bd65785880245387b44453d91e47400d69b7712424015334287f34bbbdbe","d8fd42acd3a452ccc58dba05bf49b50cee5071a445f0ecf8a832c315e4b9bb41"]
         },
         {
           "file": "web/app/build/native-demand-resolved-modules.ts",
@@ -117,8 +117,8 @@
         },
         {
           "file": "web/app/build/native-dnd-kit-modules.ts",
-          "sha256": "7f88f1ba369a334644b9814b01b332675f69e1267b15df41e4f016e42d466dab",
-          "witnesses": ["1b727ef8915ae33f446d8c2e9b7ca3566ee725737950a145d6f9700fa8bf850f","501fee93ab1cfad5accad0743720b628dc28ec89b7d2961cfccfb499648beb79","524fa480514e01f366258bc8223b07a4cacb0350263cb19c8298ffa8c0850820","5363a7c8431a532b58b7f8c6ff9ca0ba02ecbc11b8b1a6894f7a16e250ec95bd","8526fff1f7cf369e218302eaefc21ee8f0a19ec9e97dff1286691c03c3f9430d","c09fd063f90397241354b465a90a6d046891409a0402657890f704fe62f84d14","d1b7bf7fb2d69308119a5abbc49619e1e92b1d0a36dc69c5a3161dcc961f1557"]
+          "sha256": "19e66aa5288f0c97be1d7eb13e823e29cbcb1dcb5706718972097a1f62701d58",
+          "witnesses": ["39b69c7a55f15debdcbe65a7e447b2aa38f86ae77ddcbeb1e2ea5272f829b70c","501fee93ab1cfad5accad0743720b628dc28ec89b7d2961cfccfb499648beb79","5363a7c8431a532b58b7f8c6ff9ca0ba02ecbc11b8b1a6894f7a16e250ec95bd","8526fff1f7cf369e218302eaefc21ee8f0a19ec9e97dff1286691c03c3f9430d","c09fd063f90397241354b465a90a6d046891409a0402657890f704fe62f84d14","d1b7bf7fb2d69308119a5abbc49619e1e92b1d0a36dc69c5a3161dcc961f1557","e6ff971ee772a9158ff910168cbe1d05816bd72168102f21e770780971f6c236"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/countup.test.tsx",
@@ -156,8 +156,8 @@
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "41dde8b5da8f28bc4533b7ce4e1acd369c69e6586995e9ca0a428a2263ab0c9e",
+          "witnesses": ["2e86f83ceb978ee8ebd25aff4711e180b9db5cb031e3e6f051fe78b5677e7123"]
         },
         {
           "file": "web/app/build/native-ant-design-icons-modules.ts",
@@ -276,12 +276,12 @@
       "targets": ["7a84a79a426657d2f66043ddc3279418184e653d685e910981d86bb7e6029cbe","8311ad88e0462dd729a6dbf138f155cdc305f26a62e3289920c80e18d7248e02"]
     },
     {
-      "file": "web/app/build/sign-in-motion-document.tsx",
+      "file": "web/app/build/sign-in-motion-document.ts",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+      "sourceSha256": "8d5a83753eda9e7fccfd214b5cb639efa20e71a7beea19dcbe859a3acc2ae009",
       "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial.",
       "evidenceSet": 3,
-      "targets": ["66557eb15e366a287017cef906f1a698b7daf16a3103a4440480128ed3225dc0"]
+      "targets": ["120135be9f4a4a0e1eaa38773eafc3663c1688d4f71d6802c2cab9dd47fbba87"]
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",

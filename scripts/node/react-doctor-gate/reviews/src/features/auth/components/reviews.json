@@ -36,9 +36,9 @@
       "reason": "The three decoration layers are emitted in the opening login document as well as the live route. Their inline geometry avoids depending on delayed route CSS; the build witness requires opening artwork before the live route. Theme presets change foreground CSS variables with defaults, not that first-paint ownership.",
       "evidence": [
         {
-          "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
+          "file": "web/app/build/sign-in/opening-scene.tsx",
+          "sha256": "abfa8e619a8b2e02af1e582048bcb4526459b22f9831ec7faec08b70404dab5a",
+          "witnesses": ["456ef8df7eff1c4871f2fe095dacee48fd09920d354b7b74443f3744b13ae7cb"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
@@ -64,9 +64,9 @@
       "reason": "The three bounded Brand Layer shapes retain fixed blur radii of 60/80/50 px; motion translates layers rather than animating their filter. Theme token substitution changes the gradients, not the filter or motion. This is an explicit visual trade-off for the shared opening/live hero, not a claim that large blurred layers cost nothing.",
       "evidence": [
         {
-          "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
+          "file": "web/app/build/sign-in/opening-scene.tsx",
+          "sha256": "abfa8e619a8b2e02af1e582048bcb4526459b22f9831ec7faec08b70404dab5a",
+          "witnesses": ["456ef8df7eff1c4871f2fe095dacee48fd09920d354b7b74443f3744b13ae7cb"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
@@ -117,9 +117,9 @@
           "witnesses": ["b0a2a27202734ee8774b5d921854d50695be9555ba0ae8759188ca476f736d9c","b6d341fc34c651c07a8faa9760c4bdfa62e4c5c6522d7539cc3ad8b232870e34","c36f61123febc7c4802679ae9a5ba13a48512a545d35d695c49bb2d3aba6df2f","ca0da80c381c4d476210ab56ab89d9a3113785298ee5ff436b02f56f0c8e6d86","dc3b4bc0c546674c590a1b308968d1d5e2b20fcd92279356656b88c7384b8b38"]
         },
         {
-          "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
+          "file": "web/app/build/sign-in/opening-scene.tsx",
+          "sha256": "abfa8e619a8b2e02af1e582048bcb4526459b22f9831ec7faec08b70404dab5a",
+          "witnesses": ["456ef8df7eff1c4871f2fe095dacee48fd09920d354b7b74443f3744b13ae7cb"]
         },
         {
           "file": "web/packages/api-client/src/public/system-metadata.ts",
@@ -161,9 +161,9 @@
       "reason": "The login document builder names this file as an explicit Vite IIFE library entry, then embeds the generated script in the served opening HTML. The build witness requires inline requestAnimationFrame and the start metadata endpoint with no dynamic import. The missing React import is deliberate, not evidence that the file is unused.",
       "evidence": [
         {
-          "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
+          "file": "web/app/build/sign-in-motion-document.ts",
+          "sha256": "8d5a83753eda9e7fccfd214b5cb639efa20e71a7beea19dcbe859a3acc2ae009",
+          "witnesses": ["eb5e3f7bdccbe45696badd65050c807ec5ac939f3bec8b6d281987cb3726a59d"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",

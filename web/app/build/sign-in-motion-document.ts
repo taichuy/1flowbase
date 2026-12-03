@@ -4,6 +4,25 @@ import { build, createServer } from 'vite';
 import { publicSignInPlugin } from './public-sign-in.ts';
 import { documentSceneId } from '../src/features/auth/components/hero/document-motion.ts';
 
+async function renderDocumentScene(root: string): Promise<string> {
+  // generateBundle runs in the client build environment, which has no SSR module
+  // runner. Use a config-free, non-listening server only to evaluate the TSX scene.
+  const renderer = await createServer({
+    configFile: false,
+    root,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  });
+  try {
+    const { renderOpeningScene } = await renderer.ssrLoadModule(
+      '/build/sign-in/opening-scene.tsx'
+    );
+    return renderOpeningScene();
+  } finally {
+    await renderer.close();
+  }
+}
+
 // Build the real scene's input/drawing loop as a closed graph: no React, theme,
 // router or deferred UI dependency. Auth discovery starts in the same HTML wave.
 export async function motionDocument(
@@ -84,24 +103,11 @@ export async function motionDocument(
       throw new Error('Opening CSS build missing stylesheet');
     return { code: String(style.source).trimEnd() };
   };
-  const styles = await minifyStyle(`${frameCSS}\n${loadingCSS}`);
-  // generateBundle runs in the client build environment, which has no SSR module
-  // runner. Use a config-free, non-listening server only to evaluate the TSX scene.
-  const renderer = await createServer({
-    configFile: false,
-    root,
-    server: { middlewareMode: true, hmr: false, watch: null },
-    optimizeDeps: { noDiscovery: true }
-  });
-  let scene: string;
-  try {
-    const { renderOpeningScene } = await renderer.ssrLoadModule(
-      '/build/sign-in/opening-scene.tsx'
-    );
-    scene = renderOpeningScene();
-  } finally {
-    await renderer.close();
-  }
+  const [styles, openingScene] = await Promise.all([
+    minifyStyle(`${frameCSS}\n${loadingCSS}`),
+    renderDocumentScene(root)
+  ]);
+  let scene = openingScene;
   // Hero's existing inline style literal has the same CSS-parser minification;
   // markup, geometry, keyframes and animation ownership remain unchanged.
   for (const match of [...scene.matchAll(/<style>([\s\S]*?)<\/style>/gu)]) {

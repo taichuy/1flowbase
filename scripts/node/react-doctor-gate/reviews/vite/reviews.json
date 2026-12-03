@@ -9,8 +9,8 @@
       "evidence": [
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "41dde8b5da8f28bc4533b7ce4e1acd369c69e6586995e9ca0a428a2263ab0c9e",
+          "witnesses": ["2e86f83ceb978ee8ebd25aff4711e180b9db5cb031e3e6f051fe78b5677e7123"]
         },
         {
           "file": "web/app/vite/_tests/dev-generation-cache.test.ts",
@@ -24,8 +24,8 @@
         },
         {
           "file": "web/app/vite/dev-runtime.ts",
-          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf",
-          "witnesses": ["4d7deda8c6966e491d65840b8e74a84ca7cafcee7d25e98ce01b0b090c5d74ca"]
+          "sha256": "0d6947db9f391451f2689e3027d7695c40950e728c4a3d5b29fa8d6af0066b23",
+          "witnesses": ["b2ea7a54959997010ba319720e33f3bac34eabfe7cb3ae7341e10a23193da496"]
         }
       ],
       "targets": ["19b2303b900fae9c92fe870df515b8c4414f26151bd258b86ea2f799918f3a4a"]

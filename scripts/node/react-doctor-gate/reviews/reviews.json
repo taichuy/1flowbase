@@ -9,8 +9,8 @@
       "evidence": [
         {
           "file": "web/app/vite/dev-runtime.ts",
-          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf",
-          "witnesses": ["4d7deda8c6966e491d65840b8e74a84ca7cafcee7d25e98ce01b0b090c5d74ca"]
+          "sha256": "0d6947db9f391451f2689e3027d7695c40950e728c4a3d5b29fa8d6af0066b23",
+          "witnesses": ["b2ea7a54959997010ba319720e33f3bac34eabfe7cb3ae7341e10a23193da496"]
         },
         {
           "file": "scripts/node/dev-up/_tests/vite-config-text.test.js",

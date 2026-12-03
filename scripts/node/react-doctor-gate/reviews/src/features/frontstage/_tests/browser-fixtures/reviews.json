@@ -117,8 +117,8 @@
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "41dde8b5da8f28bc4533b7ce4e1acd369c69e6586995e9ca0a428a2263ab0c9e",
+          "witnesses": ["2e86f83ceb978ee8ebd25aff4711e180b9db5cb031e3e6f051fe78b5677e7123"]
         }
       ],
       "targets": ["322ef44ffc14060669c0e8069fa366d3abddc6710649f40dcb1f72b314de3a85"]
@@ -163,8 +163,8 @@
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "41dde8b5da8f28bc4533b7ce4e1acd369c69e6586995e9ca0a428a2263ab0c9e",
+          "witnesses": ["2e86f83ceb978ee8ebd25aff4711e180b9db5cb031e3e6f051fe78b5677e7123"]
         }
       ],
       "targets": ["045a235ed754cb2d9cd0f19991fc584f70b2d78de41567c5f28f0db27bcf11fb"]
@@ -225,8 +225,8 @@
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "41dde8b5da8f28bc4533b7ce4e1acd369c69e6586995e9ca0a428a2263ab0c9e",
+          "witnesses": ["2e86f83ceb978ee8ebd25aff4711e180b9db5cb031e3e6f051fe78b5677e7123"]
         }
       ],
       "targets": ["349752a8d39c293e333b77b5368c57e1eff6a37fb353bed438709cc4fcc31ed1"]
