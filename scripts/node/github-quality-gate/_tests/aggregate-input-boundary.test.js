@@ -6,7 +6,7 @@ const test = require('node:test');
 const { runQualityGateAggregate, DEFAULT_AGGREGATE_SCOPES } = require('../core.js');
 
 const candidate = 'a'.repeat(40);
-const scope = 'coverage-backend-storage-postgres-merge';
+const scope = 'coverage-backend-storage-postgres';
 const componentName = `test-governance-${scope}`;
 
 for (const scenario of [

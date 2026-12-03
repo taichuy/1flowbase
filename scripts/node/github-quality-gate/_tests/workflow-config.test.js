@@ -133,7 +133,7 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
   assert.match(singleScopeJob, /uses: taiki-e\/install-action@nextest\n +if: .*startsWith\(inputs\.scope, 'repo-backend-test-api-server-'\)/u);
   for (const scope of ['coverage-backend-control-plane', 'coverage-backend-api-server-merge',
     'coverage-backend-orchestration-runtime', 'coverage-backend-runtime-extension-host',
-    'coverage-backend-storage-postgres-merge', 'repo-backend-history-maintenance']) {
+    'coverage-backend-storage-postgres', 'repo-backend-history-maintenance']) {
     assert.ok(DEFAULT_AGGREGATE_SCOPES.includes(scope));
   }
   for (const [scope, target] of [
@@ -1274,15 +1274,13 @@ test('PR full quality dispatch fails closed on a moved head and sends exact cand
   }
 });
 
-test('storage archive is the only CI coverage owner; standalone remains monolithic', () => {
-  const { buildGateCommand, DEFAULT_AGGREGATE_SCOPES } = require('../commands.js');
+test('full CI requires real monolithic PostgreSQL coverage while archive equivalence is unproven', () => {
+  const { DEFAULT_AGGREGATE_SCOPES } = require("../commands.js");
   const workflow = readQualityGateWorkflow();
-  const job = (name) => workflow.split(`  coverage-backend-storage-postgres-${name}:\n`)[1]?.split(/\n  [a-z][\w-]+:\n/u)[0] || '';
-  assert.ok(job('build').includes('build-archive storage-postgres'));
-  assert.ok(job('sharded').includes('shard: [1, 2, 3, 4]'));
-  for (const setup of ['pnpm/action-setup', 'actions/setup-node', '--frozen-lockfile', './.github/actions/quality-gate']) assert.ok(job('sharded').includes(setup));
-  assert.ok(job('sharded-merge').includes('INPUT_SCOPE: coverage-backend-storage-postgres-merge'));
-  assert.deepEqual(buildGateCommand({ repoRoot, scope: 'coverage-backend-storage-postgres-sharded-3-of-4' }).args.slice(-4), ['shard','storage-postgres','3','4']);
-  assert.deepEqual(buildGateCommand({ repoRoot, scope: 'coverage-backend-storage-postgres' }).args.slice(-2), ['backend','storage-postgres']);
-  assert.ok(!DEFAULT_AGGREGATE_SCOPES.includes('coverage-backend-storage-postgres'));
+  const matrix = workflow.split('  coverage-backend-gate:\n')[1].split('  coverage-backend-api-server-build:\n')[0];
+  assert.match(matrix, /^          - coverage-backend-storage-postgres$/m);
+  assert.match(matrix, /Install Studio dependencies for PostgreSQL coverage/);
+  assert.ok(DEFAULT_AGGREGATE_SCOPES.includes('coverage-backend-storage-postgres'));
+  assert.ok(!DEFAULT_AGGREGATE_SCOPES.includes('coverage-backend-storage-postgres-merge'));
+  assert.doesNotMatch(workflow, /^  coverage-backend-storage-postgres-sharded-merge:/m);
 });

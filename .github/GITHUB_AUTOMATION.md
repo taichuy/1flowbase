@@ -80,11 +80,10 @@ changed-file list, unsuppressed diagnostics, measured suppressed diagnostics
 when React Doctor reports them, and configured suppression entries intersecting
 those files. A candidate that is not the checked-out commit fails closed.
 
-Backend storage coverage in `scope: ci` builds one instrumented nextest archive,
-executes four disjoint hash partitions with PostgreSQL and Studio dependencies,
-and requires `coverage-backend-storage-postgres-merge` on the frozen candidate.
-The merge checks the inventory, nonzero passes, profile receipts and original
-storage threshold. Manual `coverage-backend-storage-postgres` remains monolithic.
+Backend storage coverage in `scope: ci` requires the monolithic
+`coverage-backend-storage-postgres` result at the original threshold. The
+archived Nextest variant is not an aggregate owner until a real report proves
+that the archived executables and coverage inventory match the monolithic run.
 Warm dedicated coverage targets clear profiles; a new source/toolchain/command
 identity requires workspace instrumentation cleanup before a new report.
 
