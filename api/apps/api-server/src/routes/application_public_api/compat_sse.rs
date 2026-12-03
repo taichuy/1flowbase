@@ -12,6 +12,7 @@ use crate::{
 };
 #[cfg(test)]
 pub(crate) use api_public_gateway::routes::application_public_api::compat_sse::test_support::*;
+#[cfg(any(test, feature = "test-support"))]
 pub use api_public_gateway::routes::application_public_api::compat_sse::*;
 #[cfg_attr(test, api_test_selection::group(public_api))]
 #[cfg(test)]

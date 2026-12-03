@@ -180,6 +180,7 @@ fn unique_query(raw: Option<&str>) -> Result<BTreeMap<String, String>, ApiError>
 }
 }
 
+#[cfg(any(test, feature = "test-support"))]
 test_support_item! { , []
 fn start_entry_id(raw: Option<&str>) -> Result<Uuid, ApiError> {
     start_parameters(raw).map(|(entry, _)| entry)

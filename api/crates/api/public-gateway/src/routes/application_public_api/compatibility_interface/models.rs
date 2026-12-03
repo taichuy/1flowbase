@@ -183,12 +183,14 @@ type CompatibilityModelsFuture<'a> = Pin<
     >,
 >;
 
-pub trait CompatibilityModelsPort: Send + Sync + 'static {
+test_support_item! { pub(crate), []
+trait CompatibilityModelsPort: Send + Sync + 'static {
     fn list<'a>(
         &'a self,
         principal: &'a ApplicationPrincipal,
         input: CompatibilityModelsInput,
     ) -> CompatibilityModelsFuture<'a>;
+}
 }
 
 struct CompatibilityModelsAdapter {
@@ -225,8 +227,10 @@ impl CompatibilityModelsPort for CompatibilityModelsAdapter {
     }
 }
 
-pub fn compatibility_models_port(store: MainDurableStore) -> Arc<dyn CompatibilityModelsPort> {
+test_support_item! { pub(crate), []
+fn compatibility_models_port(store: MainDurableStore) -> Arc<dyn CompatibilityModelsPort> {
     Arc::new(CompatibilityModelsAdapter { store })
+}
 }
 
 struct CompatibilityModelsHandler {

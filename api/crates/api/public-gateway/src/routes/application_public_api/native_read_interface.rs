@@ -399,12 +399,14 @@ pub trait NativeResumePort: Send + Sync + 'static {
     ) -> ReadFuture<'a, NativeResumeRunOutput>;
 }
 
-pub trait NativeFilePort: Send + Sync + 'static {
+test_support_item! { pub(crate), []
+trait NativeFilePort: Send + Sync + 'static {
     fn upload<'a>(
         &'a self,
         principal: &'a ApplicationPrincipal,
         input: NativeUploadFileInput,
     ) -> ReadFuture<'a, NativeUploadFileOutput>;
+}
 }
 
 struct NativeReadAdapter {
@@ -432,7 +434,7 @@ struct NativeResumeAdapter {
     runtime_invoker_factory: Arc<dyn NativeRuntimeInvokerFactory>,
 }
 
-struct NativeFileAdapter {
+pub struct NativeFileAdapter {
     store: MainDurableStore,
     file_storage_registry: Arc<storage_object::FileStorageDriverRegistry>,
     runtime_engine: Arc<RuntimeEngine>,
@@ -477,7 +479,7 @@ pub fn native_file_port(
     store: MainDurableStore,
     file_storage_registry: Arc<storage_object::FileStorageDriverRegistry>,
     runtime_engine: Arc<RuntimeEngine>,
-) -> Arc<dyn NativeFilePort> {
+) -> Arc<NativeFileAdapter> {
     Arc::new(NativeFileAdapter {
         store,
         file_storage_registry,
@@ -818,7 +820,7 @@ impl InterfaceAuthorizationPort<ApplicationPrincipal> for NativeReadAuthorizatio
 pub fn compile_registry(
     port: Arc<dyn NativeReadPort>,
     resume_port: Arc<dyn NativeResumePort>,
-    file_port: Arc<dyn NativeFilePort>,
+    file_port: Arc<NativeFileAdapter>,
 ) -> Result<Arc<CompiledInterfaceRegistry>, interface_runtime::RegistryCompilationError> {
     let owner = InterfaceOwner::new("api-server.application-public-api")
         .expect("static interface owner is valid");
