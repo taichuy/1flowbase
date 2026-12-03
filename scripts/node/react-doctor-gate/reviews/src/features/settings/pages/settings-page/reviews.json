@@ -15,8 +15,8 @@
       },
       {
         "file": "web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx",
-        "sha256": "0087d042e06b62bea717375d6fe9586fc91240f610c27ea5785c764e598875ac",
-        "witnesses": ["33696c36650edba473ed0cefd839736cba3d5c6fb03974b2d5d06f1c85943114","4347524b147762e56728562db1e3d5bc242890cc4fdcdbe6a0b300735add3353","779aff24c6d36258534a6fa98b39f2f8ce077432160ea8002080e996d7ba84ad","93d0b0e98082fcd5d6bc1c976cb208a53f6758376c026ecdb6963084458e2405","b6b40c30c719420419b83d17c25d6e66e8e1e7968ec16a02721e82d421460f44","dd0fa4ac967a70acde814d09ea75a912b2282d7e8d5a8241fb11f036bd848d27","e5f3b6d379bf3ed026297fe134065f90ee2ee02dbff9f36c0d6e87d72a2b1a05","fe090504069bf43de438a1e250fffa67d75701e76c786760e0902e0e51311d30"]
+        "sha256": "d4aed8812b168950993395ca8445bf4e2d55fc2856289a7640abe4ad206384a9",
+        "witnesses": ["2b97d662ae1261a0fa8aa6c4b9bd782cba4cb3dec25a2569c759de74ece857e1","3641d4140cd0dca22ea9836034e6c1c757a8f91b28de9bb2474cfd23d7553fb0","44fb8e90a6a97f83d81443699be29b09dd0bd82de45882ffba7ce011de24b1fd","4848c098dd666e17202a25d76c2d449253c622e082a05de641451a0a4f837d26","49144cfe4d4ac42bb6e56973e1b00c4e09a6262e39bdc3e797c4f944ad2d5cbf","66a8d7d040e96cf79bd664556fb151211fa10f827c94558955431066dbc653ce","8e178bb729ebdd5de6448221d8d7c75ca6c6f29ec64b96b64a5c90f53267102a","df6866e98290e477dc41bfbaa8f12ba2c33ff93e6a3b5cd6a44a486452ec75b0"]
       },
       {
         "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
@@ -25,8 +25,8 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
-        "sha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-        "witnesses": ["be5a40015ebf972d7f5b6544ffabb5f970dbab4e31a3df189669bff5101a3de9"]
+        "sha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+        "witnesses": ["9a2974b4b1ac52a17c739277e3c27273e3520e30c13feabaabf8d3db1f485bc8"]
       }
     ],
     [
@@ -144,18 +144,18 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain. The lazy UI Studio is mounted only for the selected authoring flow; the lifecycle fixture waits for that real dialog and separately verifies readonly, regular-save and public-source failure behavior. The prior drag-order and save contracts remain checked.",
       "evidenceSet": 1,
-      "targets": ["46dcbc247fc4b831853981c2e05b0cbdac14d137a1a59d4649b183fe7dc6a8a2"]
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain. The lazy UI Studio is mounted only for the selected authoring flow; the lifecycle fixture waits for that real dialog and separately verifies readonly, regular-save and public-source failure behavior. The prior drag-order and save contracts remain checked.",
       "evidenceSet": 1,
-      "targets": ["46dcbc247fc4b831853981c2e05b0cbdac14d137a1a59d4649b183fe7dc6a8a2"]
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
