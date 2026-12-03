@@ -102,8 +102,8 @@
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/notification/runtime.tsx",
-          "sha256": "2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31",
-          "witnesses": ["ba244f0a4318d7cd2f9aa59bb6d34b8ac112751c4e55b5e00929a05fcdd762b2"]
+          "sha256": "51120cb2d6bf04376616761a0dd54cc5e7f15e077daeaa8c730a7607f42646af",
+          "witnesses": ["84bfae58bf98fcce3a887b1a7b2bddad845ed512409afa15a179ba4bf453f67a"]
         }
       ],
       "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]

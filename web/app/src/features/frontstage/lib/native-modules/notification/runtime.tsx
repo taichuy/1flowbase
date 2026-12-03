@@ -8,7 +8,7 @@ import {
   type ReactNode
 } from 'react';
 import { useNativeBlockSurface } from '../native-block-surface-context';
-import { NativeBlockNotification } from './facade';
+import { useNativeBlockNotification } from './use-native-block-notification';
 
 type Api = ReturnType<typeof AntdNotification.useNotification>[0];
 type Config = Parameters<typeof AntdNotification.config>[0];
@@ -73,7 +73,8 @@ export function createBlockNotificationRuntime() {
     );
   }
   const notification: typeof AntdNotification = {
-    ...NativeBlockNotification,
+    ...AntdNotification,
+    useNotification: useNativeBlockNotification,
     ...Object.fromEntries(
       methods.map((method) => [
         method,

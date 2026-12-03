@@ -1,6 +1,5 @@
 import type { ActiveSystemTheme } from '@1flowbase/api-client';
 const cacheKey = '1flowbase.ui.active_theme';
-const cssKey = '1flowbase.ui.active_theme_css';
 const isHexColor = (value: unknown) =>
   typeof value === 'string' && /^#[\da-f]{6}$/i.test(value);
 
@@ -41,18 +40,6 @@ export async function applyThemeSnapshot(
   isCurrent: () => boolean,
   shouldApply = () => true
 ): Promise<void> {
-  // Keep palette derivation out of the default sign-in visual bundle.
-  const { applyThemeCssVars, deriveSystemTheme } =
-    await import('@1flowbase/ui/theme-derivation');
-  if (!isCurrent()) return;
-  const { cssVars } = deriveSystemTheme(theme);
-  if (shouldApply()) applyThemeCssVars(cssVars);
-  try {
-    localStorage.setItem(
-      cssKey,
-      JSON.stringify([JSON.stringify(theme), cssVars])
-    );
-  } catch {
-    // The first-paint snapshot is optional, like the seed itself.
-  }
+  const { publishThemeSnapshot } = await import('./publish-theme-snapshot');
+  publishThemeSnapshot(theme, isCurrent, shouldApply);
 }
