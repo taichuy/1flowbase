@@ -2,18 +2,10 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { i18nText } from '../../../../shared/i18n/text';
-import { SLOW_SETTINGS_PAGE_TEST_TIMEOUT, cleanupDataModelsPageTest, dataModelsApi, findDataModelsNavigation, renderApp, setDataModelsPageBreakpoint, setupDataModelsPageTest } from './support';
+import { SLOW_SETTINGS_PAGE_TEST_TIMEOUT, cleanupDataModelsPageTest, dataModelsApi, findDataModelsNavigation, renderApp, setDataModelsPageBreakpoint, setupDataModelsPageTest, switchSourceThroughHistory } from './support';
 
 beforeEach(setupDataModelsPageTest);
 afterEach(cleanupDataModelsPageTest);
-
-async function switchSourceThroughHistory(source: string) {
-  // The router observes replaceState before popstate and continues loading asynchronously.
-  await act(async () => {
-    window.history.replaceState({}, '', `/settings/data-models?source=${source}`);
-    fireEvent.popState(window);
-  });
-}
 
 describe('Settings data models page', () => {
   test('AC-002 presents main and other data sources in one table', async () => {

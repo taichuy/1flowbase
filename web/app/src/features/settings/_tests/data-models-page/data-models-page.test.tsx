@@ -11,7 +11,8 @@ import {
   openContactsDataModelEditor,
   openDataModelEditorByTitle,
   orderedTreeTemplateSystemFields,
-  renderApp
+  renderApp,
+  switchSourceThroughHistory
 } from './support';
 import { dataModelStatusHelp } from '../../components/data-models/data-model-help-text';
 import {
@@ -129,14 +130,12 @@ describe('Settings data models page', () => {
     expect(contactSelection()).toBeChecked();
     expect(await openContactsDataModelEditor()).toBeVisible();
 
-    window.history.replaceState({}, '', '/settings/data-models?source=main');
-    fireEvent.popState(window);
+    await switchSourceThroughHistory('main');
     expect(await screen.findByRole('cell', { name: 'Main source row' })).toBeVisible();
     expect(screen.queryByText('编辑 Contacts')).not.toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'Draft Orders' })).not.toBeInTheDocument();
 
-    window.history.replaceState({}, '', '/settings/data-models?source=source-1');
-    fireEvent.popState(window);
+    await switchSourceThroughHistory('source-1');
     expect(await screen.findByRole('cell', { name: 'Contacts' })).toBeVisible();
     expect(screen.getByRole('searchbox', { name: '搜索表名或 Code' })).toHaveValue('');
     expect(contactSelection()).not.toBeChecked();

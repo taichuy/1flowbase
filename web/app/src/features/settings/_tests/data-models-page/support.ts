@@ -1,5 +1,5 @@
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { createElement } from 'react';
 import { expect, vi } from 'vitest';
@@ -365,6 +365,14 @@ export function createAppView(pathname: string) {
   window.history.pushState({}, '', pathname);
 
   return createElement(AppProviders, null, createElement(AppRouterProvider));
+}
+
+export async function switchSourceThroughHistory(source: string) {
+  // The router observes replaceState before popstate and continues loading asynchronously.
+  await act(async () => {
+    window.history.replaceState({}, '', `/settings/data-models?source=${source}`);
+    fireEvent.popState(window);
+  });
 }
 
 export function renderApp(pathname: string) {
