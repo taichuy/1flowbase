@@ -380,17 +380,22 @@
       "file": "web/app/src/features/settings/components/data-models/DataSourceCreateDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "9b18cf6e0e98580be2706ab1b2eca5ae9039cd372b01f7deb5305435f5fcf836",
-      "reason": "The effect initializes the open form when an asynchronously loaded catalog supplies the sole installation; submit separately validates and awaits the parent create operation. The single-installation retry scenario opens the configured schema, verifies rejected creation retains the fields, and closes only after successful retry. This does not establish what should happen if the catalog changes while an already initialized form is dirty.",
+      "reason": "DataSourceCreateDrawer 在 open/catalog 改变时初始化 AntD Form；异步唯一 installation 自动选择，submit 独立校验。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: data_sources.create gates submit and form; installation/schema selection and parent create Promise ownership remain unchanged.",
       "evidence": [
         {
-          "file": "web/app/src/features/settings/components/data-models/DataSourcePanel.tsx",
-          "sha256": "40392462dc2fe18e4fbe04d677b37de89f98fd01e95657c52259c9d9000a6113",
-          "witnesses": ["febb0b59a618793214cfd6b70c6cd46d40058bd163790b4e2a31d9d05643c063"]
+          "file": "web/app/src/features/settings/api/data-models.ts",
+          "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8",
+          "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
         },
         {
-          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
-          "sha256": "e03533b00a6f492065542330affe3580388dc8479c76487ee31e53ca86acd93a",
-          "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c"]
+          "file": "web/app/src/features/settings/components/data-models/DataSourcePanel.tsx",
+          "sha256": "8b8d5a002c882273d42f3ca4ef9ca6895e37e79f65e7734cc982a00c062d9bfe",
+          "witnesses": ["6ea01635cfd3c4d7754a7a7cf80dfbfa8e1a18a7a2bd1a3a2f6d08ef169b0f76"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
         }
       ],
       "targets": ["0d26894458d76ad91fcfec2040e2664577f04a9594edd715a3de007d3c728eca"]
