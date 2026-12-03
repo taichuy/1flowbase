@@ -1,5 +1,5 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 
 import {
   Alert,
@@ -71,12 +71,14 @@ export function DataSourceCreateDrawer({
     [catalog, installationId]
   );
 
+  const wasOpen = useRef(false);
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-    form.resetFields();
-    if (catalog.length === 1) {
+    const isOpening = open && !wasOpen.current;
+    wasOpen.current = open;
+    if (!open) return;
+    // A catalog refresh may seed an empty selection, but never reset an open draft.
+    if (isOpening) form.resetFields();
+    if (catalog.length === 1 && !form.getFieldValue('installation_id')) {
       form.setFieldValue('installation_id', catalog[0].installation_id);
     }
   }, [catalog, form, open]);
