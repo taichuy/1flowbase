@@ -1014,10 +1014,6 @@ const actualCompletionGuards = [
     "await replaceRecordPermissions(",
   ],
   [
-    "features/settings/pages/notifications/NotificationAuthorization.tsx",
-    "const result = await authorizeNotificationInstance(",
-  ],
-  [
     "features/settings/pages/settings-page/useExtensionCenterController.tsx",
     "const results = await Promise.all(",
   ],
@@ -1051,6 +1047,18 @@ for (const [relative, anchor, occurrence = 0] of actualCompletionGuards) {
     },
   );
 }
+
+semanticTest("keeps split notification command completion outside the straight-line correction", (t) => {
+  const file = "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx";
+  const source = fs.readFileSync(path.resolve(__dirname, "../../../..", file), "utf8");
+  const f = fixture(t, source, file);
+  const diagnostic = f.add("async-defer-await", "result = await authorizeNotificationInstance(");
+  const result = f.evaluate();
+  assert.equal(result.status, "requires-review");
+  assert.equal(result.upstreamCorrections?.length ?? 0, 0);
+  assert.equal(result.findings.length, 1);
+  assert.equal(result.findings[0].line, diagnostic.line);
+});
 
 semanticTest("proves the actual PublicAuthBlock completion guard with a JSX lifetime witness", (t) => {
   const repoRoot = path.resolve(__dirname, "../../../..");
