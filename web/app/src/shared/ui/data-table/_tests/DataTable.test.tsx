@@ -49,6 +49,33 @@ function createConfiguration(
 }
 
 describe('DataTable', () => {
+  test('places size before the pager and starts a new size on page one', async () => {
+    const onPageChange = vi.fn();
+    render(
+      <DataTable
+        columns={columns}
+        configuration={createConfiguration()}
+        dataSource={[]}
+        rowKey="id"
+        page={2}
+        pageSize={20}
+        total={41}
+        pageSizeOptions={[10, 20]}
+        onPageChange={onPageChange}
+      />
+    );
+    const controls = screen.getByText('共 41 条')
+      .nextElementSibling as HTMLElement;
+    const size = within(controls).getByRole('combobox');
+    expect(
+      size.compareDocumentPosition(within(controls).getByText('2')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    fireEvent.mouseDown(size);
+    fireEvent.click(await screen.findByText('10 条/页'));
+    expect(onPageChange).toHaveBeenCalledWith(1, 10);
+  });
+
   test('lets a fill column absorb remaining width without a resize handle', () => {
     const fillColumns = [
       {
@@ -171,7 +198,10 @@ describe('DataTable', () => {
     );
   });
 
-  test('supports cursor pagination without changing page-based consumers', () => {
+  test.each([
+    [42, '共 42 条'],
+    [undefined, '第 2 页']
+  ] as const)('renders cursor pagination with total %s', (total, label) => {
     const onPreviousPage = vi.fn();
     const onNextPage = vi.fn();
     render(
@@ -184,7 +214,7 @@ describe('DataTable', () => {
           hasNextPage: true,
           previousLabel: '上一页',
           nextLabel: '下一页',
-          total: 45,
+          total,
           onPreviousPage,
           onNextPage
         }}
@@ -193,12 +223,34 @@ describe('DataTable', () => {
       />
     );
 
-    expect(screen.getByText('共 45 条')).toBeInTheDocument();
+    expect(screen.getByText(label)).toBeInTheDocument();
     expect(document.querySelector('[data-current-page="2"]')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: '上一页' }));
     fireEvent.click(screen.getByRole('button', { name: '下一页' }));
     expect(onPreviousPage).toHaveBeenCalledTimes(1);
     expect(onNextPage).toHaveBeenCalledTimes(1);
+  });
+
+  test('slice navigation uses hasMore rather than an inferred count', () => {
+    const onPageChange = vi.fn();
+    render(
+      <DataTable<SampleRow>
+        columns={columns}
+        configuration={createConfiguration()}
+        rowKey="id"
+        dataSource={[]}
+        slicePagination={{
+          page: 2,
+          pageSize: 10,
+          hasMore: false,
+          onPageChange
+        }}
+      />
+    );
+    expect(screen.getByText('第 2 页')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '下一页' })).toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: '上一页' }));
+    expect(onPageChange).toHaveBeenCalledWith(1, 10);
   });
 
   test('renders table actions outside the horizontally scrollable table area', () => {

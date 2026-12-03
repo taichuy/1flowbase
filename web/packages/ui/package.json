@@ -1,19 +1,28 @@
 {
   "name": "@1flowbase/ui",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "private": true,
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./src/index.tsx"
+      "types": "./dist/public-api.d.ts",
+      "default": "./src/public-api.ts"
+    },
+    "./theme-derivation": {
+      "types": "./dist/theme-derivation.d.ts",
+      "default": "./src/theme-derivation.ts"
+    },
+    "./thinking-spin": {
+      "types": "./dist/thinking-spin.d.ts",
+      "default": "./src/thinking-spin.tsx"
     },
     "./app-theme-provider": {
-      "types": "./dist/app-theme-provider.d.ts",
-      "default": "./src/app-theme-provider.tsx"
+      "types": "./dist/theme-provider-api.d.ts",
+      "default": "./src/theme-provider-api.ts"
     }
   },
   "dependencies": {
+    "@ant-design/icons": "6.3.4",
     "antd": "6.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"

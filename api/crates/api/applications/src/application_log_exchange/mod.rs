@@ -2,7 +2,7 @@
 use crate::{agent_logs_protocol as protocol, app_state::ApiState, error_response::ApiError};
 use control_plane::{
     agent_logs::AgentLogsService,
-    application::{ApplicationNonCrudConsoleOperation as Operation, ApplicationService},
+    application::{ApplicationOperation as Operation, ApplicationService},
     errors::ControlPlaneError,
 };
 use control_plane_contracts::ports::{
@@ -52,7 +52,7 @@ pub(crate) async fn execute_with(
                 return Err(ControlPlaneError::InvalidInput("application_type").into());
             }
             let visible = applications
-                .list_readable_applications(actor.user_id, "query_log_records")
+                .list_readable_applications(actor.user_id, Operation::QueryLogRecords)
                 .await?;
             Ok(ApplicationLogsResponse::Applications {
                 items: visible
@@ -86,7 +86,7 @@ pub(crate) async fn execute_with(
         } => {
             let id = parse_id(&application_id)?;
             let app = applications
-                .get_application_for_read_operation(actor.user_id, id, "query_log_records")
+                .load_application_for_operation_for_actor(actor, id, Operation::QueryLogRecords)
                 .await?;
             ensure_source(&app)?;
             let filter = date_filter(started_at_from, started_at_to)?;
@@ -97,8 +97,17 @@ pub(crate) async fn execute_with(
                 cursor,
                 limit: i64::from(limit.unwrap_or(50)),
             };
+            let visibility = applications
+                .visibility_plan_for_actor(actor, Operation::QueryLogRecords)
+                .await?;
             let page = store
-                .query_application_log_records(actor.current_workspace_id, &[id], &query)
+                .query_application_log_records(
+                    actor.current_workspace_id,
+                    actor.user_id,
+                    &visibility,
+                    Some(&[id]),
+                    &query,
+                )
                 .await?;
             Ok(ApplicationLogsResponse::Records {
                 items: page
@@ -122,10 +131,10 @@ pub(crate) async fn execute_with(
         } => {
             let id = parse_id(&application_id)?;
             let app = applications
-                .load_application_for_non_crud_console_operation_for_actor(
+                .load_application_for_operation_for_actor(
                     actor,
                     id,
-                    Operation::LogsOtlpExport,
+                    Operation::ApplicationsLogsOtlpExport,
                 )
                 .await?;
             ensure_source(&app)?;
@@ -175,10 +184,10 @@ pub(crate) async fn execute_with(
         } => {
             let id = parse_id(&application_id)?;
             let app = applications
-                .load_application_for_non_crud_console_operation_for_actor(
+                .load_application_for_operation_for_actor(
                     actor,
                     id,
-                    Operation::LogsOtlpImport,
+                    Operation::ApplicationsLogsOtlpImport,
                 )
                 .await?;
             if app.application_type != ApplicationType::AgentLogs {
@@ -190,7 +199,7 @@ pub(crate) async fn execute_with(
                 .map_err(|_| ControlPlaneError::InvalidInput("agent_logs_otlp_payload"))?;
             // Keep the service's reception recheck and truthful partial-commit error.
             let receipt = AgentLogsService::new(store)
-                .import_console_batches(actor, id, Operation::LogsOtlpImport, batches)
+                .import_console_batches(actor, id, batches)
                 .await?;
             Ok(ApplicationLogsResponse::Imported {
                 accepted_events: receipt.accepted_events,

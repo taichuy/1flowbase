@@ -40,28 +40,30 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 
-test('starts session and entries together, exactly once per document, outside React', () => {
-  vi.mocked(fetchCurrentSession).mockReturnValue(new Promise(() => {}));
+test('starts session and entries together, exactly once per document, outside React', async () => {
+  const pendingSession = new Promise<Awaited<ReturnType<typeof fetchCurrentSession>>>(() => {});
+  vi.mocked(fetchCurrentSession).mockReturnValue(pendingSession);
   startDocumentAuthDiscovery();
   startDocumentAuthDiscovery();
   expect(fetchCurrentSession).toHaveBeenCalledTimes(1);
   expect(fetchLoginEntries).toHaveBeenCalledTimes(1);
-  expect(takeDocumentSessionDiscovery()).toBeDefined();
+  expect(takeDocumentSessionDiscovery()).toBe(pendingSession);
   expect(takeDocumentSessionDiscovery()).toBeUndefined();
-  expect(takeDocumentLoginEntryDiscovery()).toBeDefined();
+  await expect(takeDocumentLoginEntryDiscovery()).resolves.toBe(entries);
   expect(takeDocumentLoginEntryDiscovery()).toBeUndefined();
   startDocumentAuthDiscovery();
   expect(fetchCurrentSession).toHaveBeenCalledTimes(1);
 });
 
-test('starts session and entries on root / when served the credential-free opening document', () => {
+test('starts session and entries on root / when served the credential-free opening document', async () => {
   window.history.replaceState({}, '', '/');
-  vi.mocked(fetchCurrentSession).mockReturnValue(new Promise(() => {}));
+  const pendingSession = new Promise<Awaited<ReturnType<typeof fetchCurrentSession>>>(() => {});
+  vi.mocked(fetchCurrentSession).mockReturnValue(pendingSession);
   startDocumentAuthDiscovery();
   expect(fetchCurrentSession).toHaveBeenCalledTimes(1);
   expect(fetchLoginEntries).toHaveBeenCalledTimes(1);
-  expect(takeDocumentSessionDiscovery()).toBeDefined();
-  expect(takeDocumentLoginEntryDiscovery()).toBeDefined();
+  expect(takeDocumentSessionDiscovery()).toBe(pendingSession);
+  await expect(takeDocumentLoginEntryDiscovery()).resolves.toBe(entries);
 });
 
 test('does not speculate session or entries for unrelated routes', () => {

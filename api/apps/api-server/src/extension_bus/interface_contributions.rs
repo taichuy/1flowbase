@@ -170,10 +170,12 @@ pub(crate) fn production_interface_contributions(
         state.store.clone(),
         Arc::clone(&state.session_store),
         state.cookie_name.clone(),
+        state.console_policy_projector.clone(),
     );
     let console_membership = crate::routes::membership_interface::membership_port(
         state.store.clone(),
         state.event_workflow_changes.clone(),
+        control_plane::navigation_cache::NavigationCache(state.infrastructure.cache_store()),
     );
     let console_organization = crate::routes::organization::interface::port(
         state.store.clone(),
@@ -417,6 +419,7 @@ pub(crate) fn production_interface_contributions(
         InterfaceRegistryContribution::new(
             "api-server.console-identity",
             &[
+                "console.identity.access.evaluate",
                 "console.identity.session.get",
                 "console.identity.session.delete",
                 "console.identity.session.revoke-all",
@@ -526,6 +529,19 @@ pub(crate) fn production_interface_contributions(
             crate::routes::membership_interface::compile_registry(console_membership)?,
         ),
         InterfaceRegistryContribution::new(
+            "api-server.console-shell-surfaces",
+            &[
+                "console.shell_surfaces.list",
+                "console.shell_surfaces.document",
+                "console.shell_surfaces.module_asset",
+            ],
+            &["api-server.console-shell-surfaces"],
+            crate::routes::shell_surfaces::compile_registry(
+                state.store.clone(),
+                Arc::clone(&state.console_surface_registry),
+            )?,
+        ),
+        InterfaceRegistryContribution::new(
             "api-server.console-navigation",
             &["console.navigation.view"],
             &["api-server.console-navigation"],
@@ -574,6 +590,9 @@ pub(crate) fn production_interface_contributions(
                 "roles.delete",
                 "roles.permissions.view",
                 "roles.permissions.replace",
+                "roles.application_scope.view",
+                "roles.application_scope.applications.list",
+                "roles.application_scope.replace",
                 "roles.frontstage_routes.view",
                 "roles.frontstage_routes.replace",
                 "roles.data_policy.view",

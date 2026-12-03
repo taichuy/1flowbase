@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { createElement } from 'react';
 import { expect, vi } from 'vitest';
@@ -225,6 +226,7 @@ const dataModelsApi = vi.hoisted(() => ({
   mapSettingsDataSourceResourceToModel: vi.fn(),
   updateSettingsDataSourceDefaults: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   createSettingsDataModel: vi.fn(),
   updateSettingsDataModel: vi.fn(),
   deleteSettingsDataModel: vi.fn(),
@@ -349,19 +351,28 @@ function authenticate() {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'root',
-      permissions: [
+      policy_fingerprint: 'fixture-policy'
+    }
+  });
+  seedAccessFixture([
         'state_model.view.all',
         'state_model.manage.all',
         'api_reference.view.all'
-      ]
-    }
-  });
+      ]);
 }
 
 export function createAppView(pathname: string) {
   window.history.pushState({}, '', pathname);
 
   return createElement(AppProviders, null, createElement(AppRouterProvider));
+}
+
+export async function switchSourceThroughHistory(source: string) {
+  // The router observes replaceState before popstate and continues loading asynchronously.
+  await act(async () => {
+    window.history.replaceState({}, '', `/settings/data-models?source=${source}`);
+    fireEvent.popState(window);
+  });
 }
 
 export function renderApp(pathname: string) {
@@ -906,6 +917,12 @@ export function setupDataModelsPageTest() {
           ? mainSourceModels
           : [contactsModel, draftOrdersModel]
       )
+  );
+  dataModelsApi.fetchSettingsDataModelsPage.mockImplementation(
+    async (dataSourceId: string, page: number, pageSize: number) => {
+      const rows = dataSourceId === 'main' ? mainSourceModels : [contactsModel, draftOrdersModel];
+      return { items: rows.slice((page - 1) * pageSize, page * pageSize), total_count: rows.length };
+    }
   );
   dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([
     {

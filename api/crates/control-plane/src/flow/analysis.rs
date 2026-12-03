@@ -1,6 +1,11 @@
 use super::*;
 use crate::ports::ApplicationCompileContextRepository;
 
+enum AnalysisProjection<'a> {
+    Explicit(Option<&'a str>),
+    Editor,
+}
+
 impl<R> FlowService<R>
 where
     R: ApplicationRepository + FlowRepository + ApplicationCompileContextRepository + Clone,
@@ -25,14 +30,18 @@ where
         node_id: Option<&str>,
     ) -> Result<domain::flow::FlowDocumentAnalysis> {
         let application = ApplicationService::new(self.repository.clone())
-            .get_application(actor_user_id, application_id)
+            .get_application_for_operation(
+                actor_user_id,
+                application_id,
+                ApplicationOperation::GetOrchestration,
+            )
             .await?;
         self.analyze_document_in_workspace(
             application.workspace_id,
             application_id,
             application.application_type,
             document,
-            node_id,
+            AnalysisProjection::Explicit(node_id),
         )
         .await
     }
@@ -58,7 +67,7 @@ where
             application.id,
             application.application_type,
             &state.draft.document,
-            None,
+            AnalysisProjection::Editor,
         )
         .await
     }
@@ -69,25 +78,36 @@ where
         application_id: Uuid,
         application_type: domain::ApplicationType,
         document: &Value,
-        node_id: Option<&str>,
+        projection: AnalysisProjection<'_>,
     ) -> Result<domain::flow::FlowDocumentAnalysis> {
         validate_flow_draft_document(document)?;
         let context = self
             .repository
             .build_application_compile_context(workspace_id, application_id)
             .await?;
-        Ok(match node_id {
-            Some(node_id) => orchestration_runtime::compiler::analyze_flow_document_for_node(
-                document,
-                &context,
-                application_type,
-                node_id,
-            ),
-            None => orchestration_runtime::compiler::analyze_flow_document_for_application(
-                document,
-                &context,
-                application_type,
-            ),
+        Ok(match projection {
+            AnalysisProjection::Explicit(Some(node_id)) => {
+                orchestration_runtime::compiler::analyze_flow_document_for_node(
+                    document,
+                    &context,
+                    application_type,
+                    node_id,
+                )
+            }
+            AnalysisProjection::Explicit(None) => {
+                orchestration_runtime::compiler::analyze_flow_document_for_application(
+                    document,
+                    &context,
+                    application_type,
+                )
+            }
+            AnalysisProjection::Editor => {
+                orchestration_runtime::compiler::analyze_flow_document_for_editor(
+                    document,
+                    &context,
+                    application_type,
+                )
+            }
         })
     }
 }

@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../../shared/ui/data-table/LocalPagedTable';
 import type {
   ApplicationTemplateReference,
   PortableTemplatePackage,
@@ -26,6 +27,7 @@ const emptySelection = (): PortableTemplateSelection => ({
   page_ids: [],
   application_ids: [],
   data_model_ids: [],
+  theme_preset_ids: [],
   mcp_instance_ids: [],
   i18n_keys: []
 });
@@ -238,6 +240,11 @@ export function SystemTemplateDialog({
                       children: preview.counts.data_models
                     },
                     {
+                      key: 'theme_presets',
+                      label: t('theme_presets'),
+                      children: preview.counts.theme_presets
+                    },
+                    {
                       key: 'mcp_instances',
                       label: t('mcp_instances'),
                       children: preview.counts.mcp_instances
@@ -266,9 +273,9 @@ export function SystemTemplateDialog({
                   />
                 ))}
                 {preview.effects.length > 0 && (
-                  <Table
+                  <LocalPagedTable
                     size="small"
-                    pagination={{ pageSize: 8 }}
+                    defaultPageSize={8}
                     dataSource={preview.effects}
                     rowKey={(item) => `${item.kind}:${item.source_id}`}
                     columns={[
@@ -347,9 +354,9 @@ export function SystemTemplateDialog({
                 {result.failures.map((failure, i) => (
                   <Alert key={i} type="error" title={failure} />
                 ))}
-                <Table
+                <LocalPagedTable
                   size="small"
-                  pagination={{ pageSize: 10 }}
+                  defaultPageSize={10}
                   scroll={{ x: 640 }}
                   dataSource={[
                     ...result.created.map((item) => ({
@@ -509,6 +516,22 @@ export function SystemTemplateDialog({
               value={selection.data_model_ids}
               onChange={(data_model_ids: string[]) =>
                 setSelection((current) => ({ ...current, data_model_ids }))
+              }
+            />
+          </Form.Item>
+          <Form.Item label={t('theme_presets')}>
+            <Select
+              aria-label={t('theme_presets')}
+              mode="multiple"
+              optionFilterProp="label"
+              loading={catalog.isLoading}
+              options={catalog.data?.theme_presets.map((item) => ({
+                value: item.id,
+                label: item.name
+              }))}
+              value={selection.theme_preset_ids}
+              onChange={(theme_preset_ids: string[]) =>
+                setSelection((current) => ({ ...current, theme_preset_ids }))
               }
             />
           </Form.Item>

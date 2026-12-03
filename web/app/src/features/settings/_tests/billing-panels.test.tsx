@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import '../../../test/fixtures/rc-util-unique-ids';
 import {
   act,
@@ -76,7 +77,7 @@ function authenticate() {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'root',
-      permissions: []
+      policy_fingerprint: 'fixture-policy'
     }
   });
 }
@@ -411,7 +412,8 @@ describe('billing settings panels', () => {
     [['billing.pricing_catalog.sync'], false, true]
   ])('pricing catalog isolates import and sync grants %j', async (permissions, canImport, canSync) => {
     const state = useAuthStore.getState();
-    useAuthStore.setState({ actor: { ...state.actor!, effective_display_role: 'readonly.audit.20261102' }, me: { ...state.me!, effective_display_role: 'readonly.audit.20261102', permissions: permissions as string[] } });
+    useAuthStore.setState({ actor: { ...state.actor!, effective_display_role: 'readonly.audit.20261102' }, me: { ...state.me!, effective_display_role: 'readonly.audit.20261102', policy_fingerprint: 'fixture-policy' } });
+    seedAccessFixture(permissions as string[]);
     await renderWithProviders(<PricingCatalogPanel />);
     await screen.findByText('zero');
     if (canImport) expect(screen.getByRole('button', { name: /安装当前页/ })).toBeEnabled();
@@ -474,7 +476,12 @@ describe('billing settings panels', () => {
     expect(screen.getByText('共 41 条 / 3 页，每页 20 条')).toBeInTheDocument();
     expect(billingApi.getSettingsPricingCatalog.mock.calls[0][0]).toMatchObject({ metadata_only: true });
     fireEvent.click(screen.getByRole('button', { name: /^(页|Page) 2$/i }));
-    await waitFor(() => expect(rejectNext).toBeDefined());
+    await waitFor(() =>
+      expect(billingApi.getSettingsPricingCatalog).toHaveBeenLastCalledWith({
+        page: 2,
+        page_size: 20
+      })
+    );
     expect(screen.getByText('zero')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /安装当前页/ })).toBeDisabled();
     rejectNext!(new Error('page unavailable'));

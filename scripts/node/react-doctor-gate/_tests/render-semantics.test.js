@@ -447,6 +447,21 @@ for (const [name, options] of [
     },
   );
 }
+semanticTest("locates the copy-sort within a same-offset call chain", (t) => {
+  const sort = "[...values].sort((a, b) => a - b)";
+  const f = fixture(t, `function visit(values: readonly number[]) { ${sort}.forEach(consume); }`);
+  const configs = baseline(f);
+  const diagnostic = f.add(SORT_RULE, sort);
+  assertProof(f, diagnostic, "immutable-sort-baseline", [sort, ...configs]);
+  baseline(f, { target: "ES2023", lib: ["ES2023", "DOM"] });
+  assertUnproved(f);
+});
+semanticTest("does not correct an ambiguous pair of same-offset sort calls", (t) => {
+  const f = fixture(t, "function order(values: number[]) { return [...values].sort().sort(); }");
+  baseline(f);
+  f.add(SORT_RULE, "[...values].sort()");
+  assertUnproved(f);
+});
 for (const [name, declaration, expression] of [
   [
     "Set materialization",

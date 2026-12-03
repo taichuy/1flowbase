@@ -171,10 +171,12 @@ jobs:
       - run: pnpm --dir web install --frozen-lockfile
       # async-trait >=0.1.92 supports current stable Clippy; keep -D warnings.
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ !startsWith(inputs.scope, 'repo-frontend') && inputs.scope != 'coverage-frontend' }}
         with:
           toolchain: stable
           components: clippy, rustfmt
       - uses: taiki-e/install-action@cargo-llvm-cov
+        if: ${{ inputs.scope == 'coverage' || startsWith(inputs.scope, 'coverage-backend') }}
       - uses: taiki-e/install-action@nextest
         if: ${{ startsWith(inputs.scope, 'repo-backend-test-api-server-') || startsWith(inputs.scope, 'repo-backend-test-storage-postgres-') || inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' }}
       - name: Resolve release-seeded Rust cache architecture
@@ -189,6 +191,7 @@ jobs:
           esac
           echo "cache_arch=$cache_arch" >> "$GITHUB_OUTPUT"
       - name: Restore release-seeded Cargo downloads
+        if: ${{ steps.release_seed_arch.outputs.cache_arch != '' }}
         id: release_seed_api
         uses: actions/cache/restore@v5
         with:
@@ -216,8 +219,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            tmp/quality-gate-cache/rust-single-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}/${{ inputs.scope }}/target
-          key: rust-quality-gate-v2-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}
+            tmp/quality-gate-cache/rust-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'single-backend' }}/${{ inputs.scope }}/target
+          key: rust-quality-gate-v2-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}-${{ env.QUALITY_GATE_TARGET_SHA }}
           restore-keys: |
             rust-quality-gate-v2-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}-${{ runner.os }}-${{ inputs.scope }}-${{ hashFiles('api/Cargo.lock') }}-
             rust-quality-gate-v2-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}-${{ runner.os }}-${{ inputs.scope }}-
@@ -230,11 +233,12 @@ jobs:
         if: ${{ inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' || inputs.scope == 'coverage-backend-runtime-extension-host' }}
         uses: ./.github/actions/build-sdk-worker-fixtures
         env:
-          CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-single-coverage/${{ inputs.scope }}/target
+          CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-coverage/${{ inputs.scope }}/target
       - uses: ./.github/actions/quality-gate
         env:
           RUSTUP_TOOLCHAIN: stable
-          CARGO_TARGET_DIR: ../tmp/quality-gate-cache/rust-single-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'backend' }}/${{ inputs.scope }}/target
+          ONEFLOWBASE_KEEP_LLVM_COV_CACHE: "1"
+          CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-${{ (inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || startsWith(inputs.scope, 'coverage-backend-')) && 'coverage' || 'single-backend' }}/${{ inputs.scope }}/target
           GITHUB_REF_NAME: ${{ env.QUALITY_GATE_TARGET_BRANCH }}
           GITHUB_SHA: ${{ env.QUALITY_GATE_TARGET_SHA }}
           REACT_DOCTOR_DIFF_BASE: ${{ inputs.react_doctor_base }}
@@ -451,6 +455,8 @@ jobs:
     needs: resolve-quality-gate-target
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      REACT_DOCTOR_SCAN_MODE: full
     steps:
       - uses: actions/checkout@v5
         with:
@@ -523,11 +529,12 @@ jobs:
         run: echo "QUALITY_GATE_TARGET_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       # async-trait >=0.1.92 supports current stable Clippy; keep -D warnings.
       - uses: dtolnay/rust-toolchain@stable
+        if: ${{ matrix.scope != 'repo-backend-static' }}
         with:
           toolchain: stable
           components: clippy, rustfmt
       - uses: taiki-e/install-action@nextest
-        if: ${{ startsWith(matrix.scope, 'repo-backend-test-api-server-') || startsWith(matrix.scope, 'repo-backend-test-storage-postgres-') }}
+        if: ${{ startsWith(matrix.scope, 'repo-backend-test-storage-postgres-') }}
       - name: Resolve release-seeded Rust cache architecture
         id: release_seed_arch
         if: ${{ matrix.scope != 'repo-backend-static' && matrix.scope != 'repo-backend-fmt' }}
@@ -541,6 +548,7 @@ jobs:
           echo "cache_arch=$cache_arch" >> "$GITHUB_OUTPUT"
       - name: Restore release-seeded Cargo downloads
         id: release_seed_api
+        if: ${{ steps.release_seed_arch.outputs.cache_arch != '' }}
         uses: actions/cache/restore@v5
         with:
           path: |
@@ -594,7 +602,7 @@ jobs:
           pnpm --dir web install --frozen-lockfile
           --filter 1flowbase-web --filter '@1flowbase/page-runtime...'
       - name: Build API server worker fixtures
-        if: ${{ startsWith(matrix.scope, 'repo-backend-test-api-server-') || matrix.scope == 'repo-backend-test-runtime-storage-fast' }}
+        if: ${{ matrix.scope == 'repo-backend-test-runtime-storage-fast' }}
         uses: ./.github/actions/build-sdk-worker-fixtures
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-backend/${{ matrix.scope }}/target
@@ -604,7 +612,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
           CARGO_TARGET_DIR: ../tmp/quality-gate-cache/rust-backend/${{ matrix.scope }}/target
         run: >-
-          node scripts/node/test-backend.js --package runtime-profile --lib
+          node scripts/node/test-backend.js --skip-static-gate --package runtime-profile --lib
           --filter _tests::fingerprint_tests::host_fingerprint_hashes_sorted_fallback_identifiers --exact
       - uses: ./.github/actions/quality-gate
         env:
@@ -719,19 +727,32 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             tmp/quality-gate-cache/rust-coverage/${{ matrix.scope }}/target
-          key: rust-quality-gate-coverage-v2-${{ runner.os }}-${{ matrix.scope }}-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}
+          key: rust-quality-gate-coverage-v2-${{ runner.os }}-${{ matrix.scope }}-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}-${{ env.QUALITY_GATE_TARGET_SHA }}
           restore-keys: |
             rust-quality-gate-coverage-v2-${{ runner.os }}-${{ matrix.scope }}-${{ hashFiles('api/Cargo.lock') }}-
             rust-quality-gate-coverage-v2-${{ runner.os }}-${{ matrix.scope }}-
-            rust-quality-gate-coverage-v2-${{ runner.os }}-
       - name: Build Host coverage worker fixtures
         if: ${{ matrix.scope == 'coverage-backend-runtime-extension-host' }}
         uses: ./.github/actions/build-sdk-worker-fixtures
         env:
           CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-coverage/${{ matrix.scope }}/target
+      - uses: pnpm/action-setup@v5
+        if: ${{ matrix.scope == 'coverage-backend-storage-postgres' }}
+        with:
+          package_json_file: web/package.json
+      - uses: actions/setup-node@v5
+        if: ${{ matrix.scope == 'coverage-backend-storage-postgres' }}
+        with:
+          node-version-file: web/.nvmrc
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - name: Install Studio dependencies for PostgreSQL coverage
+        if: ${{ matrix.scope == 'coverage-backend-storage-postgres' }}
+        run: pnpm --dir web install --frozen-lockfile --filter 1flowbase-web --filter '@1flowbase/page-runtime...'
       - uses: ./.github/actions/quality-gate
         env:
-          CARGO_TARGET_DIR: ../tmp/quality-gate-cache/rust-coverage/${{ matrix.scope }}/target
+          ONEFLOWBASE_KEEP_LLVM_COV_CACHE: "1"
+          CARGO_TARGET_DIR: ${{ github.workspace }}/tmp/quality-gate-cache/rust-coverage/${{ matrix.scope }}/target
           GITHUB_REF_NAME: ${{ env.QUALITY_GATE_TARGET_BRANCH }}
           GITHUB_SHA: ${{ env.QUALITY_GATE_TARGET_SHA }}
         with:
@@ -770,7 +791,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             tmp/quality-gate-cache/rust-coverage/api-server-shadow/target
-          key: rust-quality-gate-coverage-v2-${{ runner.os }}-api-server-shadow-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}
+          key: rust-quality-gate-coverage-v2-${{ runner.os }}-api-server-shadow-${{ hashFiles('api/Cargo.lock', 'api/**/Cargo.toml') }}-${{ env.QUALITY_GATE_TARGET_SHA }}
           restore-keys: |
             rust-quality-gate-coverage-v2-${{ runner.os }}-api-server-shadow-${{ hashFiles('api/Cargo.lock') }}-
             rust-quality-gate-coverage-v2-${{ runner.os }}-api-server-shadow-

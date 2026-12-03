@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../../shared/ui/data-table/NumberedPaginationBar';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useMemo, useState } from 'react';
 
@@ -156,14 +157,14 @@ export function UiComponentCatalogContent(_props: { canManage?: boolean } = {}) 
         dataSource={rows}
         loading={catalogPage.isLoading || searchResult.isLoading}
         rowKey="component_code"
-        pagination={{
-          current: page,
-          pageSize,
-          total,
-          showSizeChanger: false,
-          onChange: setPage
-        }}
+        pagination={false}
         scroll={{ x: 760 }}
+      />
+      <NumberedPaginationBar
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={setPage}
       />
     </Flex>
   );

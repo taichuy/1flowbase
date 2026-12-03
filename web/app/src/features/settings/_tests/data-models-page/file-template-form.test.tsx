@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import '../../../../test/fixtures/rc-util-unique-ids';
 import {
   act,
@@ -25,19 +26,17 @@ const template = (template_code: string) => ({
 });
 beforeEach(() => {
   vi.clearAllMocks();
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf',
     actor: {
-      id: 'root-1',
-      account: 'root',
-      effective_display_role: 'root',
+      id: 'member',
+      account: 'member',
+      effective_display_role: 'member',
       current_workspace_id: 'workspace-1'
     },
-    me: {
-      id: 'root-1', account: 'root', email: '', phone: null, nickname: '', name: '',
-      avatar_url: null, introduction: '', effective_display_role: 'root',
-      permissions: ['file_storages.list']
-    }
+    me: null
   });
+  seedAccessFixture(['model_definitions.create', 'file_storages.list']);
   vi.mocked(fetchSettingsFileStorages).mockResolvedValue([
     {
       id: 'storage-1',
@@ -45,6 +44,18 @@ beforeEach(() => {
       title: '归档存储',
       driver_type: 'local',
       enabled: true,
+      is_default: false,
+      health_status: 'ready',
+      last_health_error: null,
+      config_json: {},
+      rule_json: {}
+    },
+    {
+      id: 'storage-retired',
+      code: 'retired',
+      title: '停用存储',
+      driver_type: 'local',
+      enabled: false,
       is_default: false,
       health_status: 'ready',
       last_health_error: null,
@@ -77,9 +88,7 @@ async function form() {
       onUpdate={vi.fn()}
     />
   );
-  await mouseDown(
-    screen.getByRole('combobox', { name: 'Data Model 模板' })
-  );
+  await mouseDown(screen.getByRole('combobox', { name: 'Data Model 模板' }));
   await click(await screen.findByText('文件表'));
   await change(screen.getByLabelText('标题'), {
     target: { value: '资料' }
@@ -108,7 +117,9 @@ test('file template passes the selected storage ID without changing its field na
   const onCreate = await form();
   await waitFor(() => expect(fetchSettingsFileStorages).toHaveBeenCalled());
   await mouseDown(screen.getByRole('combobox', { name: '绑定存储' }));
-  await click(await screen.findByText('归档存储 (archive)'));
+  const archive = await screen.findByText('归档存储 (archive)');
+  expect(screen.queryByText('停用存储 (retired)')).not.toBeInTheDocument();
+  await click(archive);
   await click(screen.getByRole('button', { name: '创建' }));
   await waitFor(() =>
     expect(onCreate).toHaveBeenCalledWith(

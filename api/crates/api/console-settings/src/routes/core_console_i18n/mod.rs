@@ -39,6 +39,13 @@ pub fn core_console_locale_catalog_contribution() -> ConsoleLocaleCatalogContrib
             en_us: text.key.to_string(),
             zh_hans: text.key.to_string(),
         })
+        .chain(
+            access_control::WorkflowExtensionTarget::TEXTS.map(|(en, zh)| ConsoleLocaleText {
+                reference: en.into(),
+                en_us: en.into(),
+                zh_hans: zh.into(),
+            }),
+        )
         .collect();
 
     ConsoleLocaleCatalogContribution {

@@ -6,44 +6,51 @@
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "9bff5baf74490345cc4be89a75f8d011446be4e43fe7eb0199891fb5821ef9bd",
       "reason": "initialError is read during render and thrown into the boundary if initial namespace loading fails. Merely putting the asynchronous rejection in a ref would strand the initial skeleton.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["ac7bf148b7607f8965fee31439dbb5ee285196ee23442623269574ee9d74f931"]
     },
     {
       "file": "web/app/src/app/bootstrap/frontstage-startup-prefetch.ts",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "1e23ebbfc744022f49a6c58796b41b250308c3b4a72ba5d61b43058486c10b3d",
-      "reason": "The guards after page-tree and tabs requests check the current actor/workspace flight after each suspension. Moving these checks ahead would miss supersession while a network request is pending.",
-      "evidenceSet": 1
+      "sourceSha256": "448768b482a644c7f5cd1a2cffd9674bdb29c88ae2471c22d3e9e64accbd46bb",
+      "reason": "These two early returns are post-request freshness checks, not invariant skip predicates. A startup generation or actor/workspace can be superseded during the page-tree or tabs request. Hoisting the tree check starts stale tabs work and changes the fallback target; hoisting the tabs check allows stale execution to reach content preparation.",
+      "evidenceSet": 1,
+      "targets": ["97ef5ae039f5fc25c7d19deb6e54b228a0eefeb75bd7698a9d24e2311d8f153c"]
     },
     {
       "file": "web/app/src/app/AuthenticatedAppRuntime.tsx",
       "rule": "deslop/circular-dependency",
       "sourceSha256": "44e470d84630dbeb9d880fb15a291a820d75439baaa5f35f2efb8c39ab0fc619",
       "reason": "The return edge from authenticated-shell-preload to this runtime is a deferred import inside the startup loader, not an eager module initialization dependency. Breaking that lazy edge with a static import would violate the anonymous startup boundary.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["1e7f86e61044af149e60e40ccdc0e54c1e1f55a87a37d1c5ae2488168d0b119f"]
     }
   ],
   "evidenceSets": [
     [
       {
         "file": "web/app/src/app/_tests/app-i18n-provider.test.tsx",
-        "sha256": "22596db5fe1009ed31e9bd2bdf9b70fb6be036398176a977ac338deec62fcdf7"
+        "sha256": "22596db5fe1009ed31e9bd2bdf9b70fb6be036398176a977ac338deec62fcdf7",
+        "witnesses": ["8b780b6eac3c44ce5e845c72bf140d2603feb776d30fce879f4bf4b34a7211c2","8d23ca15dce7b55f26cec062fac412e63a58bb555f9bcf1892e4877329765547","c33ae1e7f2d4f43d6f258c490a2f681c8e49185ecc0da416f51ca78833ce1cd0"]
       }
     ],
     [
       {
         "file": "web/app/src/app/bootstrap/_tests/frontstage-startup-prefetch.test.ts",
-        "sha256": "1b069d679ce7c12cfe180a34c2281679ae40c78b7571642ea41592c63c3b7521"
+        "sha256": "e48932a6185d25f2a46f18d7ff0e44ce3fdca0cfea33ccde081e1ba4b69ecb4b",
+        "witnesses": ["08edd3da435187edbf138d7d51501e52d2821336875dd4abcb699214f1e17125","0e3e72db8fc8e48a651aeeb291cb207b78da360aa2678fbc4109ed7cdcd8a175","15a8899f1268557c50421b36ab5213205903b4f536e4a4093f6dd0dfef70d719","298ffebfef4066a08a940d16d5746c32e617f543fe2ee6de1775d6dc0388bff6","84d4422b0139b348addcfbc1407c72cf26892735b59cc1df78553d85caa0142c","a4de1beb157930e749b7b03a9ea1a97df8b9d4f25a84888ce96aac156883f5dd","c079f64e113105dc214591ec70ec0171cb79a8be9bc49292cc5ddcd3e9ff3634","d6d8fd22bbd0012d63b52f339b9b6566d260c0e7d2db9dc94ce8dbf7fd6c6f8a","f284c5606be879ca04cb1cba8fe08913c7b10b16d51e9a1e55959369262fd91e","f38ba2dbbbb5f48a704343ca79afe88900e4ee59a04a021a777f87c65a4cee96"]
       }
     ],
     [
       {
         "file": "web/app/src/app/bootstrap/_tests/anonymous-startup-boundary.test.ts",
-        "sha256": "05e7dd2bf344c6ed5adf72155d15b24d2ba05c001dd3859235f95f921886263a"
+        "sha256": "05e7dd2bf344c6ed5adf72155d15b24d2ba05c001dd3859235f95f921886263a",
+        "witnesses": ["7c059509663850c3625830c3a5d58eeb9edc54a67674f1d7c5263a7816de6ac1"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/scenario-demand-islands.test.ts",
-        "sha256": "852e6d36bc2d0a79d4af2901743dee664712280de41200f61c289d8e7c0b1fb2"
+        "sha256": "852e6d36bc2d0a79d4af2901743dee664712280de41200f61c289d8e7c0b1fb2",
+        "witnesses": ["3b040f9cb0ce2780bc1522480193e5100bd4e207da9d063c88393bde92399a0e","54d0079d28e442d7901e6e219c0003e33235a5e885bffc542bf5ce799af61d81","c752db1156f2452609528a319ef63c402e4595d590e7bda31d339dab806c0709"]
       }
     ]
   ]

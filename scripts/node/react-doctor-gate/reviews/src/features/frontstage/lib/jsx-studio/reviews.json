@@ -1,22 +1,33 @@
 {
   "toolPackage": "react-doctor@0.2.16",
-  "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx","sha256":"c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx","sha256":"528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx","sha256":"e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/openapi-codegen.test.ts","sha256":"532fb26c472b4d6af92f2731db0e91ad65056becc5e93c1f74425f3115ed7d46"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/source-insertion.test.ts","sha256":"062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc"},{"file":"web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx","sha256":"03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioComponentsPanel.tsx","sha256":"4944cba8c2617791f16783fb4752a626f5ebef12953f45d648f9810c3e0d9444"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx","sha256":"4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/openapi-codegen.ts","sha256":"62865cf948104cdcd281cd790644a207ed23e7c4de3a0297de4fb636f789a6c4"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts","sha256":"fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"},{"file":"web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx","sha256":"46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5"},{"file":"web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx","sha256":"51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440"}]
-  ],
   "reviews": [
     {
       "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
       "rule": "react-doctor/js-flatmap-filter",
       "sourceSha256": "fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6",
-      "reason": "readNamedImportDeclarations splits a captured string list, trims each specifier and discards empty strings before rendering a single named-import declaration. The stages preserve import order and the parser result contract; this does not recursively rescan the document or invoke a React component. A fused implementation could be equivalent, but the current chain is legal and the existing insertion fixtures are the behavioral oracle; no measured performance result is claimed. P21d reassessed 2026-11-17: Only P21a stable Drawer catalogEntries witness differs since P17b. Source insertion parser/planner is unchanged: named import strings are trimmed then empty entries removed in input order, sorting operates on copied inventories, and repeat insertion remains deterministic. No new parser or source import behavior is claimed.",
-      "evidenceSet": 0
+      "reason": "The named-import parser trims captured specifiers and drops empty entries without reordering. The insertion tests cover exact persisted imports, repeat insertion and merging a helper into an import. Fusing the passes could preserve that result but is not a demonstrated performance fix.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/source-insertion.test.ts",
+          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc",
+          "witnesses": ["680513a9cd1b8b8695858f3daa3bda93e8844bb131c9d50a9b9c7d737dd2f22b","6ef31e88e5ab5b2dd28d9b6c8c4e60caa47979288982d5bd07c5add4d5a20bf4","7080ea5cca0c5440a6bfe2b3ef32d1276486bb5746f8aef5b0b289a7307c2e9e","9879f5957207d783227030d0337066432274334270eb210963be1709bb026cab","a11b630051aac0020ccd2098719a04051c8ea6329cd5fe33ae89f0d3a2ff0a9b","e66a091ac2c6ec9c68c28c64f6b6c032ef4aa12c3e1f671ea328568cfefabceb"]
+        }
+      ],
+      "targets": ["d95c75d5da29ad789e043a6e587f0300006da25f42dc60182288c29c9253e55b"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6",
-      "reason": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts:97（react-doctor/js-tosorted-immutable）：[...array].sort() 对原始输入先复制，保证不原地改变调用方数据/权限集合/排序编辑计划；toSorted() 也必须分配一个结果数组，并不消除排序的复制成本。当前写法已满足不变性，改 ES2023 方法不是修复源码中可见的重复副作用。 P21d reassessed 2026-11-17: Only P21a stable Drawer catalogEntries witness differs since P17b. Source insertion parser/planner is unchanged: named import strings are trimmed then empty entries removed in input order, sorting operates on copied inventories, and repeat insertion remains deterministic. No new parser or source import behavior is claimed.",
-      "evidenceSet": 0
+      "reason": "The spread protects the authored edit plan while sorting offsets in descending order so a later offset is not invalidated by an earlier edit. The insertion tests verify the resulting bytes and deterministic repeat insertion. toSorted would also allocate a result; this is not an in-place sort of the plan.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/source-insertion.test.ts",
+          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc",
+          "witnesses": ["680513a9cd1b8b8695858f3daa3bda93e8844bb131c9d50a9b9c7d737dd2f22b","6ef31e88e5ab5b2dd28d9b6c8c4e60caa47979288982d5bd07c5add4d5a20bf4","7080ea5cca0c5440a6bfe2b3ef32d1276486bb5746f8aef5b0b289a7307c2e9e","9879f5957207d783227030d0337066432274334270eb210963be1709bb026cab","a11b630051aac0020ccd2098719a04051c8ea6329cd5fe33ae89f0d3a2ff0a9b","e66a091ac2c6ec9c68c28c64f6b6c032ef4aa12c3e1f671ea328568cfefabceb"]
+        }
+      ],
+      "targets": ["c2eb5a38bd133ba0bd58adaae0a82787c23144050fdab0c06a3c466862b18af2"]
     }
   ]
 }

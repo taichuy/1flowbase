@@ -1,11 +1,94 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx","sha256":"5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"}],
-    [{"file":"web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx","sha256":"11fb7f46fc46a2b070a03ad86c61c893026270b444392bc60baeb52cd91bc7db"}],
-    [{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"},{"file":"web/app/src/features/settings/components/RolePermissionPanel.tsx","sha256":"cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"},{"file":"web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx","sha256":"76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"},{"file":"web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts","sha256":"a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"},{"file":"web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx","sha256":"9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"}],
-    [{"file":"web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx","sha256":"ba40b78071899bfae51333edbbc4d19b8c07a9a6728938c8c68b41f0993f1e3c"}],
-    [{"file":"web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx","sha256":"76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"},{"file":"web/app/src/features/settings/components/RolePermissionPanel.tsx","sha256":"cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"},{"file":"web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts","sha256":"a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"},{"file":"web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx","sha256":"9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+        "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+        "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+        "sha256": "11fb7f46fc46a2b070a03ad86c61c893026270b444392bc60baeb52cd91bc7db",
+        "witnesses": ["0689321e3a7a71a77c7c1ef5d97b8f3d5ae42e5691e898292b72f37be2a08b04","4381a4acdbb717e0407c82a6028cc381955d7bfe75ed956003f6476503f8f070","7013b8aa891f711fc582583b69730ba4162e704fb00f1ba0e47a467629d1ad34","785b8757fa438d3e6b1cf28e076a5d078fa59bb6ffcddb76462c0d7838efb7cd","a04d1bc5ee20063dc6829106f52287aa2c74c86a96c37e0370cf8f3fa328309d","fe9ffb5c42539f17bccd06a31e39b87ca9c0cbeeacefd35e6b1207f5ddbbf611"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+        "sha256": "b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+        "sha256": "698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+        "sha256": "e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+        "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
+        "sha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+        "sha256": "a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
+        "sha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+        "sha256": "ba40b78071899bfae51333edbbc4d19b8c07a9a6728938c8c68b41f0993f1e3c",
+        "witnesses": ["1950e114312af21a34c560eb5a56b9936bf9cf29f2b01b209d7b24661ccdaf79","27a37e188ee82492bb4e6350f0491cb4cbb37fac28d71095eb42398fac7ebc7b","5085f95b48a29b78a0dc97fdca27c103b580c290b4a79fe544e047c5e505208f","50b6796487c98a9d960d742124fcc3ae519c1599414d8e23507e9376d323857f","5678b7fd08fbdd63883092a2507cd9500b2a62bb9b79445acb42ac2d524c80ca","62c972669a44410005457d7907a96197855096b75bf2f5d7efadea3d4051c726","6811ada7618bae487a1bb43b7a216290a3a7b1ed1fe5d902564fce67c391a049","6e8f5dfa6f310f3c0a92e3ef189c1812924a4991dc8c8dea7f1395a7ae5cb4cd","72626fd910d969519072186fe06e09e6f65edb8ea912fb288238b0f1a9cea0d0","7402aa287c4b7f006b6182eb03b1b1673dd8d71132097f967ca2a927a91ec50b","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","7b9650cffedac15c5a461526d971b62977811cae638045e3c1e91801d1973945","9c02be3a6ce2422261f5c59f3e9687966c847139dd7bf68e79ddc31b45589840","a10e7c3496c490c13b54cbf44f3aaba263196a5292b938edcc7b6cb4d34908e4","a471334e1674799af398239df393fc29382f8a1d2064463c8ac8cec287f79da1","ae8d7907482bf5f18d497fef1cf0164436d8fa8a5535c750673a887a4f6ff4b3","b16540fc02f67d9c40873f4893853900ab8645bd25b9f523e87bf877cb97cac0","bd84d60bc1b775f2f0b50d5664c697772600a2248b26edb482861aacc55f573b","c0e5b0e9fceaea04cf46ea697699d61c5a26e80eefa953dc01afaa83cd70ca8e","d60ebfe36a401b44704b0d353c398f753716e71becc9ee36b97cd94b6c5e4686"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
+        "sha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+        "sha256": "b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+        "sha256": "698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+        "sha256": "e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+        "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+        "sha256": "a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"
+      },
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
+        "sha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+        "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+        "witnesses": ["03cdcf3f4eba5a7d8555b8cae3bdeb6ad80797128f3c9aff91b273454b424a26","0d5e5a291051e55febfd95414f7aacb131693c11c28480ee420a65d449052753","1128227502e93d8e5fdb112e61cfbe7cbbeb41da42983971505e21ae4dced352","112ea008b471a4af7c5fa6986387b9ed1c72964e5c3225a34409454acb5be8bf","15d97066923846a3093aa95720e10fa3be68e549a75d70bbdde514907d477f93","24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","30687465d133f73ab7dc26d8de95738725db76110fb0472ebb8ac9d66c9bd8aa","42cd292de72636c67bbb34591ae9d71516a8cc741b67b662aae08cdd7f17671d","528f97175c094881ac19be1aeb793f43cdb853fb382f4b284491cf5ae2e88f30","673b27236841f2dee4d38b915ac3e6556420d7e5ea62b1d377a0a023c63fd222","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","b5605df2338ba9e302162b1754416bfdc2659c00aa3810847ace09c32baad4f2","bf913b884891c38d5a6d2cdc38d682613b54bb4d7b81626ae1c219fb2fd932f0","c0e5b0e9fceaea04cf46ea697699d61c5a26e80eefa953dc01afaa83cd70ca8e","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f","dbf92225c99dad8f9756ab2e604bfa3bc4841522eb46fafe8c47eea92df704ac","e1e2f42f0da7c60c9058056a69c71092946965ab1624d27f10dbc4d87237fd3e","f52852267ed4564048d6e60e14513b89a71e14551b9b05dab1049e35e97e9062","f60ebb131cb3fd4ee73148c4bfbc1d408e76c3b21aaa7ead95d273d55ff2aa3b","f8a42967e8008961cc1c5bf6a2468b24610646fe2aba48870acde7bc8cc1bc77","fbe7a9617500c79850ff622d7b0d59cbc6b5faddf9bda57f5a3923e5046cd10f"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -13,182 +96,508 @@
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "6f94bdb5590534febf3654275a2862c8f58793cb8485f8c5cbfda027c8213d7b",
       "reason": "FileStorageDrawer 的 record/mode/open 驱动 AntD Form 编辑/查看/创建生命周期，提交动作独立，字段保持 storage DTO。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Storage writes require root and the create/update operation; record/mode/open still hydrates the AntD form lifecycle and preserves DTO field names. Reassessed: The drawer authorization change does not make a clicked control the owner of open or resource lifecycle; an externally opened drawer still initializes from the active storage record.",
-      "evidence": [{"file":"web/app/src/features/settings/api/file-management.ts","sha256":"84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"},{"file":"web/app/src/features/settings/components/FileManagementPanel.tsx","sha256":"adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/file-management.ts",
+          "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357",
+          "witnesses": ["1317fa30922d01a63656d508afd698fb981330bd22da75a350ffad8c6c0792b5","18d996c6c1311b11aaf059bbd331d20eb9250aa56b5fa4af2e32d373f46693db","25b96ec6b16adefa8b26db9a89d32f4509a586a40be69bdf79abf0599aa633e7","2c3fc88771b0f4160038b5bf306b1ca3c9ecd13c7ea1fe201ab7ad93c07ef8db","342d1663af8d3108cb1d4c562ee0ac4e17a6b52598f9f7a5f23cc9956d50ee38","3b9ff30523c8f8b154601cc58fffbc76e01170456349a563c323cf2b0fde2507","54b8718a0b4a61e17c19cd73bb08a444fe41dafbffa656c2f3339698dfa39cf8","5bb104d10947f5c1f18c762a42d4ea5a6bcab63b39a969cff2ce27285b062f5c","c00db9f5bc1f09d3c9e6a34f33bd2e524e2b92c012f0818bef2766ac61ccea67","cb1e84fb6e7c8deacb5f86bdac537df32957b2760c77e6b9a5204d82bc193388","ed5ed43271ec3915a29ec02fbdfb23e76b2a516845ae5f6f5e18d26bb1f8b563"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileManagementPanel.tsx",
+          "sha256": "adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2",
+          "witnesses": ["59cde4b67631e332b884fa1b964e3d7127ae7b2a0f3ed76526caf5b09bd80691"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        }
+      ],
+      "targets": ["6ac5d244f1eb4cf5cc684aab66825edc25704bb6cf888d15fc005f3c639e6c11"]
     },
     {
       "file": "web/app/src/features/settings/components/FileTableDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a",
       "reason": "The effect initializes or resets the Antd form when open and the selected record/policy changes. These props can change while the component remains mounted, so the child cannot rely exclusively on an opener click handler. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/file-management-page.test.tsx","sha256":"dd2bf9aa34aab6f60f872b9b93cc73842c69f0e8b5bad4369037da834cf8c95a"},{"file":"web/app/src/features/settings/_tests/model-provider-drawer.test.tsx","sha256":"f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87"},{"file":"web/app/src/features/settings/api/file-management.ts","sha256":"84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357"},{"file":"web/app/src/features/settings/components/FileManagementPanel.tsx","sha256":"adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2"},{"file":"web/app/src/features/settings/components/FileTableDrawer.tsx","sha256":"40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-instance-table.test.tsx","sha256":"ed89762d6a166fdcfe58b727cc3140d938c6965f3971ccdbced132ca40358774"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/file-management-page.test.tsx",
+          "sha256": "dd2bf9aa34aab6f60f872b9b93cc73842c69f0e8b5bad4369037da834cf8c95a",
+          "witnesses": ["10fa9c9e8be6d1949e1e9ceeb6ba3a4e5f82353e4e96472663e0f20657a07ad7","1bb18ab07c11db12805948dd0621c96e68bcaccd303e4b3348c835afe62422ff","2b291543517c80201fc44ce9f63e68c3ce44b82aeceeb67c5697907431f9854b","8d08b9a01223c0656e2ba0c16f7ce2f7a91364264ed1055c57d14b2898a9e5b6","a6c05efa4351c7a5b94c8d045d63e80fa09db66d63b49ae5033f84b3a05bde5c","ce409ce157d4bbbf4cb0de3720ab0bdb70607532868c603879d5ce44fe605187","ec50ae45b6b9dfdd3dab23ce69d10bf4e83da8ee43a4c4713775685c1710948c"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "f8a5ddfe58cdd057b0031d94486c12a03afcf79f93bfe83d0997943cad0d7e87",
+          "witnesses": ["0ecd4b905dbe75ba6c14f41e2d3e19357732988f45ad4b4067d87652707aec89","24c79852d7e1f4bc93be43d5d5f246ba2715aaabaf69633652d089768abdfa5b","6cecad89c24cf62d1ed9f6ba5d1b7e747676241a239e22f1c788ef73777faaa5","8002b1e989b7423e8ce62a9ac08f30e4b5bf975eea01d459d44800b91ba52863","8b6b837a3aef165fa8e7256dfb6791e2e82395683be932bb00a34a18de218e64","8bd95ec85775e085f035bd149246ced1ad4129cba91f8f1a986bdb320fd30cc3","9ebc9295e5f4de7d0ac92b1a6b8ed933305f3c8aedcfedae98470629941147ac","a4e0457c2d36d03f47a2968f83ca3e8a0b9df498a343d41d1ef3efb57a2e9b5a","b4a4b6f2639ecbe828c7550eca4d3993003687f6702bd117534c004475bf90c0","c1deafe342c2e45985ef12a769077500112e99a60472a830c70d1cbf5c10fa8f","c4995bf4529d32331c4863905c92a6ea527b7759ecf8dd0b4a1fdc51da223a2b","df9a7dae817f0a0e044121881bb14a929f543eb908c447a2d21f2912c3f5e72c","f467799678028c33681d12465cacc179005235ecce862d4a14167ff549b256a2","fcfb0bbe005b9a54172cb653b2edd9f6eca9a8da7be8599e787369009e8c1285"]
+        },
+        {
+          "file": "web/app/src/features/settings/api/file-management.ts",
+          "sha256": "84d3b25bfdfa6e5270c09e8e31490b9efe1b9027f782a9bf06ce3fd5e88b5357",
+          "witnesses": ["1317fa30922d01a63656d508afd698fb981330bd22da75a350ffad8c6c0792b5","18d996c6c1311b11aaf059bbd331d20eb9250aa56b5fa4af2e32d373f46693db","25b96ec6b16adefa8b26db9a89d32f4509a586a40be69bdf79abf0599aa633e7","2c3fc88771b0f4160038b5bf306b1ca3c9ecd13c7ea1fe201ab7ad93c07ef8db","342d1663af8d3108cb1d4c562ee0ac4e17a6b52598f9f7a5f23cc9956d50ee38","3b9ff30523c8f8b154601cc58fffbc76e01170456349a563c323cf2b0fde2507","54b8718a0b4a61e17c19cd73bb08a444fe41dafbffa656c2f3339698dfa39cf8","5bb104d10947f5c1f18c762a42d4ea5a6bcab63b39a969cff2ce27285b062f5c","c00db9f5bc1f09d3c9e6a34f33bd2e524e2b92c012f0818bef2766ac61ccea67","cb1e84fb6e7c8deacb5f86bdac537df32957b2760c77e6b9a5204d82bc193388","ed5ed43271ec3915a29ec02fbdfb23e76b2a516845ae5f6f5e18d26bb1f8b563"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileManagementPanel.tsx",
+          "sha256": "adad2477449b8d57feafb9ff4635c1029fd057d67e77ce7b2dc56d4b3a55cdb2",
+          "witnesses": ["59cde4b67631e332b884fa1b964e3d7127ae7b2a0f3ed76526caf5b09bd80691"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/FileTableDrawer.tsx",
+          "sha256": "40649b09c4240e72d8b904625135e900153c992e26973128a75244d66ce15e5a",
+          "witnesses": ["97f19ec81ca54a6c0c24a3f18cf99e7c841f18ee6f3e8ad4c17466c5355e805e"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-instance-table.test.tsx",
+          "sha256": "ed89762d6a166fdcfe58b727cc3140d938c6965f3971ccdbced132ca40358774",
+          "witnesses": ["1e2a21658a3a40e8cf492a04f08da2d46f769df8b12ae3c2a720ff22e2f9463f","36de23d36aea2cc3fd1b1333b45ba11f36ae69ebc1be0d5eb1ff8a1d39f433dc","bad42d1c719444c955e3145648bc894e641a7a61f3b9ced239faec4e781918dc"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        }
+      ],
+      "targets": ["c34ffde05e7ea1a031ff9f05c1d5e307f44d7c35d333cae355aa7dbda959e786"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2",
+          "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The effect synchronizes a resource or independently editable draft with its external owner. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The effect synchronizes a resource or independently editable draft with its external owner. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2",
+          "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-effect-chain",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The second guarded effect reacts to a later server result and only corrects an out-of-range page; it is not a cycle. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The second guarded effect reacts to a later server result and only corrects an out-of-range page; it is not a cycle. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2",
+          "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2",
+          "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. MemberManagementPanel composes member table, department fields/tree and member/password/department editors. DepartmentEditorDrawer and MemberDepartmentFields own their form subtrees. Member/role/department permissions remain distinct backend capabilities and pagination/edit selection remain independent state axes.",
-      "evidence": [{"file":"web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx","sha256":"08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e"},{"file":"web/app/src/features/settings/components/organization/_tests/MemberDepartmentFields.test.tsx","sha256":"93efb973096505f71f85a9467970adbfe76dcdfbfa0f99455715f98f8a8f65af"},{"file":"web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx","sha256":"5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932"},{"file":"web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx","sha256":"d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3"},{"file":"web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx","sha256":"6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb"}]
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The finding at 65:17 is a component-length heuristic. MemberManagementPanel still owns the member-management surface and composes OrganizationSelector, DepartmentEditorDrawer and MemberDepartmentFields; the drawer owns its parent draft and the member fields own assignment/primary editing. The pagination swap delegates controls without changing those owners. The linked drawer, member-field and tree tests exercise those boundaries; this review does not validate pagination transitions.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx",
+          "sha256": "08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e",
+          "witnesses": ["2c41480f7756d449d2e124fc49462f6d1447147c9acec12577943deb32cd4622","9de6c36a72c386cb48162dcdce04dbed7cc2972f41c30bcf6c02d9b23ad28ec6","b75fef97eefa59785877a389594f076005b615bc5b563279956daa66926ed07a","bc508af42241d02f8c5cebd1d842d1eedfbf5022e1b3efbe80bc3bdb6eff1443","e26758afa3a1a417b35e7f3385d9ebf4d005e0d5c34880180acc513039e97e4a"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberDepartmentFields.test.tsx",
+          "sha256": "93efb973096505f71f85a9467970adbfe76dcdfbfa0f99455715f98f8a8f65af",
+          "witnesses": ["76e8d7bf63ec2ccfe7f679d6b66e1a6ba1eb7cd161631aa3530d7d3df395eec9","8cbbeb4baf80d69dc4719a8f9ec12ac1fb9938342e57e1e2f0a0570773a96212","e7e7263ca178f74ef58681ccc20c6aa32f3e032318c1a2f0bc68f6eb36c53640","f309ee62c1e0df6156fb4be09259fc2b611450301a81bcb96826845f28758054"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-options.test.tsx",
+          "sha256": "d8c9a2c3053a5946b1f00a6d0c96dd159020eaf065a0f303107f9ec83c70e8d3",
+          "witnesses": ["dced45e3e61b1434e160ce64de7a609b74976e1e0b0253821b7d005f7c810422"]
+        },
+        {
+          "file": "web/app/src/features/settings/hooks/organization/_tests/department-tree.test.tsx",
+          "sha256": "6fe62fad4d12ceb57d452e407090fd38d91cc5cfce95f51a4d804e3ca55137cb",
+          "witnesses": ["1f0445ed1c2513c72ff4c29b0eb2b99b6b2518e517d715b7f6a99e64eee428b0","288d211049e57be36bc45a8561ca96b1d858ae37b20d80c53c68f08c8f8cac06","80dbf7e13a3d8075a08af650445363d8bf01d9bf7392dee324dbf57aa5b17634","bd68a7a24b2eb7412e8ed92135deba840a8e1eeadf4ff43be6606cd9ea63a05a","ca995c707e68e1f538ce80ea27f828706e64a7a5d218f259bcba34736d68755f","f53bc4269136c53ae2d328f1a8abda9de54ca59745a84496909dcfdc1ee8c33c"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/no-many-boolean-props",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The booleans are separate capabilities/activity conditions from their backend or runtime owners, rather than mutually exclusive variants. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The five booleans at 65:17 are separate capabilities, not mutually exclusive visual variants. MemberSettingsTabs passes member management and the distinct can_assign_roles, can_list, can_create and can_replace_member_departments values. The linked test varies can_create while listing stays enabled and the other department grants stay off. The pagination swap does not change these props or their consumers.",
+      "evidenceSet": 0,
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/MemberManagementPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "9714e7da199184575fa9dc74d0d68b83fd063ad1bba80bb1b970303c1c85d9f0",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle.",
-      "evidenceSet": 0
+      "sourceSha256": "2be4bc605e913ff58f747ac60c6f07cb409255ae7141f5db4a5f759631d620e9",
+      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. MemberManagementPanel separates department selection, pagination, editor/password/department dialogs and independent backend permission capabilities. Department changes reset page; later member deletion/refetch clamps an out-of-range page. The guarded second effect is not a state feedback cycle. The member test drives the shared pager to page two, changes department with two pages still available, then shrinks the active result while staying in that department. Both independent recovery edges must restore page one.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/MemberSettingsTabs.test.tsx",
+          "sha256": "5dc9dd38643c299c5cb5bdbbfb2c4f49b478b25c3bc9ffb49b005776fd449932",
+          "witnesses": ["313e9931812424c9779aed3a3f93bd4caecff5d7cb3c28daffa252533d6d7b45","9c942ee632f3f93b0af6164b06323b1ac437fe729ccf8cc2ee1bff7dc66579b8","e46b5c29a78b41b29a1277fe957c1b617d61afdc3a2cccdfc33dc7d6f9cfe914"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/member-management-panel.test.tsx",
+          "sha256": "c057eafcdaf9e6e3ddd4e3592e3b4f8eb2e94f56fdada5e41401d3d1899b0fc2",
+          "witnesses": ["279e7e6e4eaf7fcde5f22081de4e0dc36a46b29e5693b02d175ade679e8dfa57","2a4764b80bc39c93ebf0d699ffbdb8bece1f522197f41b75d7f9af44c3cf71d0","368c869f052be1703c6ef64edcaee90dec97d461eacfd5b15c07d3b27df030d2","44cafc9651b64ca56c2a6e7ab2da8a4541b6b06eac2656ebca9cfb5966f0681e","46485b5a225ebd6fa7b172b08ec9d3fb61f68bfce284fd6c1614c820a88c3ff3","476a1b0f309ae6da4247a923336b5a59e651d0466315129f8a16274ae994ca27","8ec6d7937c08831fb869080371d1e339d1a0345946e05fde247c48e7b8296668","aeb39a2133e25518f3ae71f48e873a493e1ec731f4c01c77422e42f9bb1e0b95","bd751d2de95a69248ae899367925e6d54bfaffcdbb2f7977fea8dfd12d999374","dbfa59bdd8345fdf817e3dba0b504a88eb0e0083d448181b6fe72438fa73b8b1","ddea9cc08f8e460944939ca2bbc8c2ad97485addf9acc81fb3de18064e3c5bb2","ea929900ead55f14f04dfc839a4fc3c3f0fa4de19a2a8df2f01046e6c5f42947"]
+        }
+      ],
+      "targets": ["7375f9b4f8165dccf4c6841e73fe1e2cea0fb4cf4bf25e149a30a919303cbbdd"]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "ac6db91e159ea57e0a73db160610a8b1503b9e691185ec7061d12491f8ca0c3f",
       "reason": "The receiving shared component defines this named ReactNode slot; it is part of the layout API. PersonalAccessTokensPanel keeps creation draft, secret display, copy feedback and revoke confirmation independent. DataTableLayout.filters is a named JSX slot API; moving the JSX to children would occupy the table content instead of the filter region. Reassessed 2026-11-03: Personal key creation/revocation have separate grants and callbacks. List filtering, create form, one-time secret and revoke receipt remain one credential lifecycle.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["8f0d8085a6d63a0b2503c1a7498b4eade02a37961852fcc05a281fd510926605"]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "ac6db91e159ea57e0a73db160610a8b1503b9e691185ec7061d12491f8ca0c3f",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. PersonalAccessTokensPanel owns create/one-time-secret/copy/revoke states for the same credential lifecycle; DataTableLayout, filter form and modal fields are already separate components. A reducer or further split is not justified solely by declaration length; retained secret lifecycle and authorization owner must remain explicit. Reassessed 2026-11-03: Personal key creation/revocation have separate grants and callbacks. List filtering, create form, one-time secret and revoke receipt remain one credential lifecycle.",
-      "evidenceSet": 1
+      "reason": "PersonalAccessTokensPanel owns one personal-key lifecycle: filtering token metadata, opening the create form, retaining the secret from the create response until dismissed, and revoking a listed key. DataTableLayout, the filter form, and the modal primitives own their rendering contracts; create and revoke retain separate operation gates and mutations. The changed witness seeds console operation access instead of populating me.permissions and still asserts read-only, revoke-only, and creation response behavior.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+          "sha256": "ab9ad91a42b77a6220804be65cef531b0b608e5860be6b190b4e92501f72907e",
+          "witnesses": ["2b4ef19adab720f961af13f729915f5d0db505d2f1c58e14075ad3bf5f2749c5","43ac0433e49e74c417701963d1177a85e315b14bade17a55390a2f13fc6f9082","6916be41ba3e1262485471e88845a1afd72777de34d3241b7fe59cdd74c66f13","76c2b3d9052e8ad5b8179fd69d5bdc04e82d067210e80ac8f458a2f966ee82ff","bfe370db2fcaafae35b05eb7d5edf10ea36ab66e98580e772bbfa7df34a298cb","ee5b216084f01b0e1b826f15d405f178f97d9acf33df794d1126e3815fcb050f"]
+        },
+        {
+          "file": "web/app/src/test/fixtures/console-access.ts",
+          "sha256": "5d806f05b5a59622e7e1bac0abcb1b0ea958789b15c7f9300b0395fce2165653",
+          "witnesses": ["6c379deca87f3a7469078d0c103d3c442a9396137b4db6a205f818006743f210"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/PersonalAccessTokensPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "ac6db91e159ea57e0a73db160610a8b1503b9e691185ec7061d12491f8ca0c3f",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. PersonalAccessTokensPanel keeps creation draft, secret display, copy feedback and revoke confirmation independent. DataTableLayout.filters is a named JSX slot API; moving the JSX to children would occupy the table content instead of the filter region. Reassessed 2026-11-03: Personal key creation/revocation have separate grants and callbacks. List filtering, create form, one-time secret and revoke receipt remain one credential lifecycle.",
-      "evidenceSet": 1
+      "reason": "The five state slots are the create dialog flag, the retained create response, draft and applied status filters, and page. The response cannot be derived from list metadata; dismissing it does not reset filtering or paging. Filter submit/reset already updates the applicable filters and page in the same callback, while create success closes the form and retains its response. Revoke is a separate guarded mutation, not another mode of the create draft. The state count does not identify a missing shared transition.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/personal-access-tokens-panel.test.tsx",
+          "sha256": "ab9ad91a42b77a6220804be65cef531b0b608e5860be6b190b4e92501f72907e",
+          "witnesses": ["2b4ef19adab720f961af13f729915f5d0db505d2f1c58e14075ad3bf5f2749c5","43ac0433e49e74c417701963d1177a85e315b14bade17a55390a2f13fc6f9082","6916be41ba3e1262485471e88845a1afd72777de34d3241b7fe59cdd74c66f13","76c2b3d9052e8ad5b8179fd69d5bdc04e82d067210e80ac8f458a2f966ee82ff","bfe370db2fcaafae35b05eb7d5edf10ea36ab66e98580e772bbfa7df34a298cb","ee5b216084f01b0e1b826f15d405f178f97d9acf33df794d1126e3815fcb050f"]
+        },
+        {
+          "file": "web/app/src/test/fixtures/console-access.ts",
+          "sha256": "5d806f05b5a59622e7e1bac0abcb1b0ea958789b15c7f9300b0395fce2165653",
+          "witnesses": ["6c379deca87f3a7469078d0c103d3c442a9396137b4db6a205f818006743f210"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
-      "reason": "The sort is explicitly applied to [...filteredDetailOperations], a fresh copy. It cannot mutate the source collection; replacing with toSorted is an optional syntax/runtime-target choice, not an immutability repair. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 2
+      "reason": "The exact receiver [...filteredDetailOperations] is a newly allocated array, so sorting it cannot mutate the catalog or the filtered list. The displayed policy detail fixture exercises this table path; the non-mutation proof is the receiver expression, not the fixture.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        }
+      ],
+      "targets": ["a4ac0ad80351b9a966dae1b92e3e9d26361fea039842c330cad6bcf8c35dafa8"]
     },
     {
       "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 2
+      "reason": "The role panel composes policy tabs and detail forms. The allowlist is an independent RoleApplicationScopeSection owner, with its own requests and edit state; the exact tab inventory and single-tablist fixtures keep composition and embedded mode observable. This does not claim overall complexity is low.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts",
+          "sha256": "eeb74233cdc6bf597b98d8ce8faf761f4ef77dd4ebf70e9c9c5db4fd685427e4",
+          "witnesses": ["0296a2b42519217d7e665259f357bc3b370086d65a2f469d3f3f2a26ffe0f07c","0c4a23825cb0a3ba7b15835ec3b2a04a634059cee280536e964003d2ea501279","5df90db02c57a4199963407e7e0b7bcb784df70326571993f495c7155f5b1985","6179237d32ceca056ffeb17607d1e1ac89e5e94ba501c780988fa801833fa3f9","9167e98786d9623694e0c33804400067c71b708184a069614d21e1ec156cbeb8","985e7ceebc807c6064d11b00469d07b6e8fbdf6d51d34e3b613bd8b9f0a3bfe6","aa1945b97ae97a941bf99d366c701417d1981d783dec6080e8edf10e3012599d","b3b0ed04fc1c549bb544d235eaeb7962f52a23338c7382239987a16c37139760"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+          "sha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+          "witnesses": ["753a3e51f303908d562371506212b3ad3df59af66cf451a331e0c6d405c4e277"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/plugin-policy-projections.test.tsx",
+          "sha256": "5a39a06891a5bf08d3d822ce866e4e5b790e4e8d64c736b2b818794a329ed83a",
+          "witnesses": ["7a56e42a767a68624f8c87a70538be2b4b7d39a8b77ae001068b866023bac4e0","861e1316368f76eac28f3a5a572b47cd3e338c337bab264c8de47987402b3bdb","8fa9dd9196d92c34846e44f5001e918f26ebbc8ab0ada2856597d83361dc7a59"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        }
+      ],
+      "targets": ["a4ac0ad80351b9a966dae1b92e3e9d26361fea039842c330cad6bcf8c35dafa8"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "History retains a rolling window across query samples; the current profile cannot recreate prior points. The topology effect reconciles user-expanded keys and selected PID while retaining valid choices; those are editable UI history, not a pure profile projection. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "History retains prior timestamped poll samples, deduplicates the latest timestamp and evicts age/cap overflows; the current monitored target cannot reconstruct that sequence. Process-tree synchronization preserves the current selected PID if still present and is keyed by topology rather than metrics; the process snapshot cannot reconstruct prior user selection. Runtime witnesses exercise live chart updates without remounting and compare metric refresh with topology change.",
+      "evidenceSet": 5,
+      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "The panel composes one runtime resource/process workspace. Polling queries, chart sample history and process selection have distinct lifecycles; file length alone does not establish an incorrect state owner or extra render. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
+        }
+      ],
+      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/no-initialize-state",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "narrow uses lazy useState reading matchMedia. The mount effect closes the gap before subscription and registers/cleans up change events; it does not initialize an empty narrow value. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The media-query state is initialized before the first browser render by the lazy useState initializer. The effect connects the external resize subscription and calls its same-value updater once to close the interval between the render snapshot and subscription; this is not initialization from an empty value.",
+      "evidenceSet": 5,
+      "targets": ["12015781abe35199989b0b30a944ed37d03d02aa744ed6fdd890beb1a5412e22"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "role=status announces runtime collection/loading state rather than a form calculation. The named role=group groups process details rather than contact/address information. The suggested output/address elements do not match these semantics. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The inline live status describes sample readiness, not a numeric value or form calculation. The accessible waiting indicator is removed when the first sampled value arrives, while unavailable data is not rendered as a real sample.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["b5605df2338ba9e302162b1754416bfdc2659c00aa3810847ace09c32baad4f2","dbf92225c99dad8f9756ab2e604bfa3bc4841522eb46fafe8c47eea92df704ac"]
+        }
+      ],
+      "targets": ["0d5190a4849227f005db04cf2b85c7d9430cd51a83ce0a19338eec0b6d30527a","59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/SystemRuntimePanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "2cd6525cc88ef7a281ed6584a0a8099916cb5558ed114dd375ecec0518f29e51",
-      "reason": "The seven panel states cover independent tab/metric/filter choices, a retained sample window, splitter preference and editable process expansion/selection. They do not share one atomic update invariant; React batching handles synchronous updates. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Runtime removes the shared terminal failure counter/stopped flag; both queries continue visible-page polling independently. Fixtures cover recovery after four profile/process/both failures and cleanup on unmount. Assertions are source evidence; centralized QA owns execution results.",
-      "evidenceSet": 3
+      "sourceSha256": "28cac2259f02551fc3d880083f961de78f9631046f60bdbe948d9e60d88d6b23",
+      "reason": "The monitor assembles one runtime view with independent sampling, process search and saved splitter controls. The witnesses exercise paused polling, preservation of collapsed process branches on metrics changes, and persistence of a completed splitter move. A reducer or file split is not necessary to preserve these independently triggered operations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/system-runtime-panel/system-runtime-panel.test.tsx",
+          "sha256": "83387f4f07d03890d9a60bca8e15c24c30ba3066ce4b500b0667ccc6e0d9351d",
+          "witnesses": ["24e5dee3cd9812177c0145ed098c4a40729929f30e6b2600e9996ad440974a8e","7b3bcf22dd2784d8a6edb6a19ac6c68232a944b444848fe09398483b05ea56df","d617b9aef0521839d467674a13ac86275b2e381c12142ad7adbc951babe2644f"]
+        }
+      ],
+      "targets": ["59bc26e5b367baafd072275cdf00c694e6cec90541bea0e09578139b39c26cda"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "This state retains user input/selection/history or an external resource receipt rather than merely caching a render calculation. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "The dynamic-route and console-policy drafts intentionally diverge while a write is pending. Read receipt and failed write are different events: the former uses dataUpdatedAt even for structurally shared data, and the latter restores the persisted groups without another read. The warning at the URL repair does not perform either draft write: it replaces an unavailable tab after query and permission readiness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/console-policy-rollback.test.tsx",
+          "sha256": "0528e8b6d18a00b2296f5f6c4935edb7acb34b732fe3f48868627b094579bf77",
+          "witnesses": ["29d4cb64c8dd71a47936d644ef602b3a3dbcb6f90837bb2c613910c7e5b2e582"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
+          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The guarded correction responds to an external catalog/permission/viewport change; it is not a derivation chain which can be removed without retaining an invalid selection. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "When roles first arrive, selection initializes only from null and subsequent choices are retained; the selected role drives the subsequent role-specific external queries. This is not an effect chain calculating equivalent values from the same inputs. The delayed role-switch fixture holds the next role receipt while checking that the previous role draft is not submitted.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772",
+          "witnesses": ["2ff1619608d0493d14fb0edf1870e55a11a89155baaee856b93fe46ae0b71652","9ca8e14cf6fa71bae21aee6a93e20e6105382a40610ec379eac11bbb0c4621fb","f9026d0842c8c780063a6efbb7617586dcffa8e3fab094f5f78b39ada4c5a2f5","ffe7818fc89558b875d2d05c4f0a703efd27bc534e0fd7686dafcd95b3c9ebb6"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
+          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "This exact branch is a query/read-model/availability or resource synchronization expression, not a callback that can move solely into a click handler. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "Route and console-policy drafts are reconciled on read receipt, not solely on the input click. Initial role selection runs when roles arrive; the role rail owns subsequent choices. The role lookup and policy group lookup only project values. Catalog/role readiness and available-tab context change independently of user navigation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/console-policy-rollback.test.tsx",
+          "sha256": "0528e8b6d18a00b2296f5f6c4935edb7acb34b732fe3f48868627b094579bf77",
+          "witnesses": ["29d4cb64c8dd71a47936d644ef602b3a3dbcb6f90837bb2c613910c7e5b2e582"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772",
+          "witnesses": ["2ff1619608d0493d14fb0edf1870e55a11a89155baaee856b93fe46ae0b71652","9ca8e14cf6fa71bae21aee6a93e20e6105382a40610ec379eac11bbb0c4621fb","f9026d0842c8c780063a6efbb7617586dcffa8e3fab094f5f78b39ada4c5a2f5","ffe7818fc89558b875d2d05c4f0a703efd27bc534e0fd7686dafcd95b3c9ebb6"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
+          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "create/update/delete success awaits invalidateRoles(), which invalidates settingsRolesQueryKey; the helper is declared in the same controller. Related per-role route/policy mutations have their own scoped invalidation. The flagged mutation is not missing list invalidation. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "All three flagged role CRUD onSuccess callbacks await invalidateRoles, which invalidates the canonical settingsRolesQueryKey; React Doctor does not follow that named helper. The panel consumes the selected role and options from that same query.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/RolePermissionPanel.tsx",
+          "sha256": "cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9",
+          "witnesses": ["8cbee4de2253cdc01f3a5a1ad10050a71007452dabd343d9fe4988253d72d349","a0e68f2b4004fff71e28818a49e124cacd36037d721386618035102024ff6b81"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "Batch editing first indexes only simple catalog operation IDs, then updates the intersection with selected IDs in the materialized draft. The exact save-payload fixture has two simple operations and a row scope; it distinguishes toggling an unselected operation or changing the row scope. The selection and projection are two linear passes, not a claim that fusion is impossible.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+          "sha256": "7d41d8cec74320042c486040b7184a9f40a708e751f24fc4011fcfe55effecc1",
+          "witnesses": ["5cf69a6b03833879cf8ab12729e64352d31b286489cf496e487f6b5fb8b04a45","62489c0c3496e399c6d14a9119026b2ceb3a6e6035eaae12fb0413f10fc6a990","7d75a2927ab286c0d9174b90a7f55fc18137d266dc6052a4269a121de50e028e","941905ce3ca27258ccd95538620c5acb612f610c4f15be2d16ebdb00aa1231f6","a9642069e821719fd6cc69d8b5f4bae6f0a6049cd84c7087a9b9ddaab95fba76","d81cb6b6777abf5627706ee66c7391481692c319a551eb14ad926e4a52680947","fb80752dc8c1cb41a0fb12f37b21f888fe2ba15075d1835822ba2c1840a6398a"]
+        }
+      ],
+      "targets": ["e4d96366bf9627ee0415e903e4152b5f9704b0ad7ab10d8c807d016a57c863ab"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The callback synchronizes a real external owner after async input changes; an event-only call would miss externally removed/loaded state. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "After async role and catalog resolution this callback repairs URL-owned navigation; it does not mirror child state. Tests use the real Settings section URL writer: a valid allowlist URL remains unchanged, and an unavailable plugin-policy URL replaces once with other-policy without pushing a history entry.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
+          "sha256": "301fcd8515c5e6d6c6e62394e2b7a6ed2235b7f8e137c55ddf1fa029b9fab88e",
+          "witnesses": ["21b17638e22f60d35b0be1469c781572e47c46e6bf85a3b0d3742c711ecda93d"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
+          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
-      "sourceSha256": "76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae",
-      "reason": "The callback corrects unavailable route tab state after external catalog/permission resolution, including browser navigation which has no local click. RolePermissionPanel composes role navigation, dynamic-route checks, grouped console-policy tables and separate RoleDataPolicySection forms. Local route checks are optimistic state refreshed from the committed backend (including dataUpdatedAt to restore failed saves); console groups update optimistic policies and reset on backend/error. Parent tab callback repairs unavailable route tabs after async catalog/permissions resolution using replace navigation. P21b reassessed 2026-11-17: Role controller adds the catalog-driven plugin-policy tab and common console/plugin/other fallback. Its optimistic route/group drafts still refresh on backend receipt/error, role mutations await scoped invalidation, and external permission/catalog resolution corrects unavailable URL tabs. Role fixture changes add settings_feature_id:null without removing policy assertions; catalog table filters the canonical settings group predicate and labels plugin rows. FileTable witness changes only MCP table pagination/actions. Unchanged member, token and runtime sources retain separate form/dialog permissions, retained secrets/history and guarded page/selection correction; native-output rationale is held separately.",
-      "evidenceSet": 4
+      "sourceSha256": "1c2b160a712b06ff363124accf577403c512cb9c006cdeef15dfd31e5de4fddc",
+      "reason": "After async role and catalog resolution this callback repairs URL-owned navigation; it does not mirror child state. Tests use the real Settings section URL writer: a valid allowlist URL remains unchanged, and an unavailable plugin-policy URL replaces once with other-policy without pushing a history entry.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
+          "sha256": "301fcd8515c5e6d6c6e62394e2b7a6ed2235b7f8e137c55ddf1fa029b9fab88e",
+          "witnesses": ["21b17638e22f60d35b0be1469c781572e47c46e6bf85a3b0d3742c711ecda93d"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "818b4cf3b5333d1c1dedff52d7e8d911c1b953d5ae1eb356f9a690c349597b2b",
+          "witnesses": ["330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","86a5170238a20335d4cf349e2f0f8b163ded2cd2b2b3113573acc4c8096e6d94","a1d8608f448c1793d3ef0415c122319284fe57933dc281010f10b7afa6183c42","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f","ffcf072ac045a5c9730b2bb32e8bfdda714fc49757b17e2e9c7f3d01a905d1df"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "78bf65578da35950a34b679a6ea5d2ede084957f152b06a68fa441ed33cd9043",
+          "witnesses": ["d7f8bbffb0f0cc2e3365553cdf76e28b98e8f58ded0fccb5894a7ee2c01bc85e"]
+        }
+      ],
+      "targets": ["2a644f321372c2a33a8d18acd360515228c0780bf464b98c93d85c1cfb036199"]
     }
   ]
 }

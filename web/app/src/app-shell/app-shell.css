@@ -15,9 +15,9 @@
   height: 56px;
   gap: 16px;
   padding: 0 24px;
-  background: rgba(248, 252, 250, 0.45) !important;
-  border-bottom: 1px solid rgba(0, 171, 115, 0.08);
-  box-shadow: 0 4px 20px rgba(0, 171, 115, 0.02);
+  background: var(--bg-header) !important;
+  border-bottom: 1px solid rgba(var(--color-primary-rgb), 0.08);
+  box-shadow: 0 4px 20px rgba(var(--color-primary-rgb), 0.02);
   backdrop-filter: blur(20px);
   overflow-x: auto;
   overflow-y: hidden;
@@ -394,16 +394,16 @@
 }
 
 .app-shell-design-menu.ant-menu-horizontal > .ant-menu-item-selected {
-  color: #2563eb !important;
-  background: rgba(59, 130, 246, 0.12) !important;
+  color: var(--color-accent-text) !important;
+  background: rgba(var(--color-accent-rgb), 0.12) !important;
 }
 
 .app-shell-design-menu.ant-menu-horizontal > .ant-menu-item-selected:hover {
-  background: rgba(59, 130, 246, 0.16) !important;
+  background: rgba(var(--color-accent-rgb), 0.16) !important;
 }
 
 .app-shell-design-menu.ant-menu-horizontal > .ant-menu-item-selected::after {
-  border-bottom-color: rgba(59, 130, 246, 0.4) !important;
+  border-bottom-color: rgba(var(--color-accent-rgb), 0.4) !important;
 }
 
 .app-shell-design-block {
@@ -502,8 +502,8 @@
 .app-shell-help-popup .ant-menu-item-selected,
 .app-shell-language-popup.ant-menu .ant-menu-item-selected,
 .app-shell-language-popup .ant-menu-item-selected {
-  background: #e6f7f2;
-  color: #00d084;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-bright);
 }
 
 .app-shell-settings-popup.ant-menu .ant-menu-item-selected::after,
@@ -788,8 +788,8 @@
 }
 
 .app-shell-mobile-navigation-menu.ant-menu .ant-menu-item-selected {
-  background: #e6f7f2;
-  color: #00a86b;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-emphasis);
 }
 
 .app-shell-mobile-navigation-menu .app-shell-menu-link {
@@ -810,7 +810,7 @@
 }
 
 .app-shell-topbar-designer__button.ant-btn {
-  color: var(--color-primary, #1677ff);
+  color: var(--color-primary);
 }
 
 .app-shell-dynamic-nav-item {

@@ -138,6 +138,15 @@ semanticTest('follows awaited useCallback helper after a UI-only branch', (t) =>
   assertProof(f, f.evaluate(), [diagnostic], ['useCallback(', 'await synchronize()', invalidate]);
 });
 
+semanticTest('follows awaited invalidation from an onSuccess method', (t) => {
+  const f = fixture(t, owner(`${helper}
+    const write = useMutation({ mutationFn: save, async onSuccess() {
+      await synchronize();
+    } });`));
+  const diagnostic = f.add();
+  assertProof(f, f.evaluate(), [diagnostic], ['await synchronize()', invalidate]);
+});
+
 semanticTest('retains an unconditional target update alongside optional source invalidation', (t) => {
   const f = fixture(t, owner(`const synchronize = async () => {
       await Promise.all([${invalidate}, ...(sourceKey ? [client.invalidateQueries({ queryKey: sourceKey })] : [])]);
@@ -164,12 +173,19 @@ export function RenamedPanel({ save }) {
 semanticTest('projects the actual five diagnostics with source receipts and unchanged raw inventory', (t) => {
   const repository = path.resolve(__dirname, '../../../..');
   const data = 'web/app/src/features/frontstage/api/data-blocks.ts';
-  const blocks = 'web/app/src/features/settings/components/ui-management/RegisteredBlocksTab.tsx';
+  const ui = 'web/app/src/features/settings/components/ui-management';
+  const blocks = `${ui}/RegisteredBlocksTab.tsx`;
+  const studio = `${ui}/UiCodeTemplateStudio.tsx`;
   const f = fixture(t, fs.readFileSync(path.join(repository, data), 'utf8'), data);
-  f.write(blocks, fs.readFileSync(path.join(repository, blocks), 'utf8'));
+  for (const file of [blocks, studio]) {
+    f.write(file, fs.readFileSync(path.join(repository, file), 'utf8'));
+  }
   const diagnostics = [f.add(), f.add('useMutation({', 1), f.add('useMutation({', 2),
     f.add('useMutation({', 0, blocks), f.add('useMutation({', 1, blocks)];
-  assertProof(f, f.evaluate(), diagnostics);
+  const result = f.evaluate();
+  assertProof(f, result, diagnostics);
+  assert.equal(result.upstreamCorrections.filter(({ evidence }) =>
+    evidence.some(({ file }) => file === studio)).length, 2, 'both block writes must bind the actual lazy target');
 });
 
 // Every counterexample still writes server state. A helper name or a cache-like
@@ -196,6 +212,12 @@ for (const [name, body] of [
   ['uninvoked Promise array callback', `const synchronize = async () => { await Promise.all([() => ${invalidate}]); }; useMutation({ mutationFn: save, onSuccess: synchronize });`],
   ['shadowed Promise', `const Promise = { all() {} }; const synchronize = async () => { await Promise.all([() => ${invalidate}]); }; useMutation({ mutationFn: save, onSuccess: synchronize });`],
   ['overridden success callback', `${helper} useMutation({ mutationFn: save, onSuccess: synchronize, ...shouldRefresh });`],
+  ['conditional success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { if (shouldRefresh) await synchronize(); } });`],
+  ['deferred success method', `${helper} useMutation({ mutationFn: save, onSuccess() { queueMicrotask(synchronize); } });`],
+  ['computed success method', `${helper} useMutation({ mutationFn: save, async ['onSuccess']() { await synchronize(); } });`],
+  ['overridden success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { await synchronize(); }, ...sourceKey });`],
+  ['duplicate success method', `${helper} useMutation({ mutationFn: save, async onSuccess() { await synchronize(); }, onSuccess() {} });`],
+  ['shadowed client inside success method', `useMutation({ mutationFn: save, onSuccess() { const client = { invalidateQueries() {} }; return ${invalidate}; } });`],
   ['duplicate success callback', `${helper} useMutation({ mutationFn: save, onSuccess: synchronize, onSuccess: () => {} });`],
 ]) {
   semanticTest(`keeps genuine stale path unresolved: ${name}`, (t) => {

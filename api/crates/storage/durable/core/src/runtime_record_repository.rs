@@ -17,11 +17,14 @@ pub struct RuntimeSortInput {
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuntimeListResult {
     pub items: Vec<Value>,
-    pub total: i64,
+    pub total: Option<i64>,
+    pub has_more: bool,
+    pub next_cursor: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct RuntimeListQuery {
+    pub cursor: Option<String>,
     pub scope_id: Option<Uuid>,
     pub owner_user_id: Option<Uuid>,
     pub filter: ResourceFilterExpr,
@@ -29,6 +32,24 @@ pub struct RuntimeListQuery {
     pub expand_relations: Vec<String>,
     pub page: i64,
     pub page_size: i64,
+}
+
+impl RuntimeListQuery {
+    pub fn limit(&self) -> Result<u32, domain::PaginationError> {
+        self.page_size
+            .max(1)
+            .try_into()
+            .map_err(|_| domain::PaginationError::InvalidPageSize)
+    }
+
+    pub fn page_request(&self) -> Result<domain::PageRequest, domain::PaginationError> {
+        let page = self
+            .page
+            .max(1)
+            .try_into()
+            .map_err(|_| domain::PaginationError::InvalidPage)?;
+        domain::PageRequest::new(page, self.limit()?, u32::MAX)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

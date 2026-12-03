@@ -653,6 +653,7 @@ where
         let result = self
             .runtime_engine
             .list_records(runtime_core::runtime_engine::RuntimeListInput {
+                cursor: None,
                 actor,
                 model_code,
                 scope_grant,

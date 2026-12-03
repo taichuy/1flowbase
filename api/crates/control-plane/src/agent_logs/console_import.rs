@@ -1,6 +1,6 @@
 //! Actor-authorized source import. Console has no Application API key identity.
 use super::*;
-use crate::application::{ApplicationNonCrudConsoleOperation, ApplicationService};
+use crate::application::{ApplicationOperation, ApplicationService};
 use crate::errors::ControlPlaneError;
 use std::collections::BTreeSet;
 
@@ -26,20 +26,13 @@ where
         &self,
         actor: &domain::ActorContext,
         application_id: Uuid,
-        operation: ApplicationNonCrudConsoleOperation,
         batches: Vec<AgentLogsBatch>,
     ) -> Result<AgentLogsReceipt> {
-        if !matches!(
-            operation,
-            ApplicationNonCrudConsoleOperation::LogsOtlpImport
-        ) {
-            return Err(ControlPlaneError::InvalidInput("agent_logs_import_operation").into());
-        }
         let application = ApplicationService::new(self.repository.clone())
-            .load_application_for_non_crud_console_operation_for_actor(
+            .load_application_for_operation_for_actor(
                 actor,
                 application_id,
-                operation,
+                ApplicationOperation::ApplicationsLogsOtlpImport,
             )
             .await?;
         if application.application_type != domain::ApplicationType::AgentLogs {

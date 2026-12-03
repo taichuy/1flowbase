@@ -1,3 +1,4 @@
+import type { SaveConsoleApplicationDraftInput } from '@1flowbase/api-client';
 import { authenticateEditor } from '../fixtures/editor-auth';
 import type { ReactNode } from 'react';
 import { act, renderHook } from '@testing-library/react';
@@ -153,6 +154,49 @@ describe('useDraftSync', () => {
       expect(saveDraftOverride).toHaveBeenCalledTimes(save ? 1 : 0);
     }
   );
+
+  test('updates server candidates only from the autosave response', async () => {
+    vi.useFakeTimers();
+    const initialState = createInitialState();
+    const catalog = {
+      node_id: 'node-llm',
+      field_path: '',
+      variables: [{
+        node_id: 'node-start',
+        node_label: 'Start',
+        output_key: 'saved',
+        output_label: 'Saved variable',
+        value_type: 'string',
+        json_schema: null,
+        selector: ['node-start', 'saved']
+      }]
+    };
+    const saveDraftOverride = vi.fn(async ({ document }: SaveConsoleApplicationDraftInput) => ({
+      ...createInitialState(document),
+      analysis: { ...initialState.analysis, variable_catalogs: [catalog] }
+    }));
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <AgentFlowEditorStoreProvider initialState={initialState}>
+        {children}
+      </AgentFlowEditorStoreProvider>
+    );
+    const { result } = renderHook(() => ({
+      sync: useDraftSync({ applicationId: 'app-1', saveDraftOverride }),
+      setDocument: useAgentFlowEditorStore((state) => state.setWorkingDocument),
+      analysis: useAgentFlowEditorStore((state) => state.analysis)
+    }), { wrapper });
+    act(() => result.current.setDocument((document) => ({
+      ...document,
+      meta: { ...document.meta, name: 'Unsaved' }
+    })));
+    await act(async () => { await vi.advanceTimersByTimeAsync(29_999); });
+    expect(saveDraftOverride).not.toHaveBeenCalled();
+    expect(result.current.analysis).toBe(initialState.analysis);
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+    expect(saveDraftOverride).toHaveBeenCalledOnce();
+    expect(result.current.analysis.variable_catalogs).toEqual([catalog]);
+  });
 
   test('stops pending autosave when undo restores equal saved content', async () => {
     vi.useFakeTimers();

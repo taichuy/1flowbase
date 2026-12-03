@@ -12,8 +12,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: provider_trajectory::ClientTrajectoryQuery,
     ) -> Result<control_plane::ports::ClientTrajectoryPage, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::ListClientTrajectory,
+        )
+        .await?;
         self.store
             .client_trajectory_query_page(
                 run_id,
@@ -47,8 +52,13 @@ impl ApplicationRuntimeReadsAdapter {
         step_id: Uuid,
         query: provider_trajectory::ClientTrajectoryQuery,
     ) -> Result<control_plane::ports::ClientTrajectorySection, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::GetClientTrajectorySection,
+        )
+        .await?;
         self.store
             .client_trajectory_section(
                 run_id,
@@ -68,7 +78,7 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: provider_trajectory::ProviderTrajectoryQuery,
     ) -> Result<ProviderTrajectoryPage, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
+        self.visible_trajectory_run(actor, application_id, run_id, Operation::ListRunTrajectory)
             .await?;
         self.store
             .provider_trajectory_filtered_page(
@@ -97,7 +107,9 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         section: control_plane::ports::ApplicationRunPayloadSection,
     ) -> Result<serde_json::Value, ApiError> {
-        let application = self.visible_application(actor, application_id).await?;
+        let application =
+            application_for_operation(&self.store, actor, application_id, Operation::GetRunPayload)
+                .await?;
         let payload = self
             .store
             .application_run_payload(application_id, run_id, section)
@@ -120,8 +132,9 @@ impl ApplicationRuntimeReadsAdapter {
         actor: &domain::ActorContext,
         application_id: Uuid,
         run_id: Uuid,
+        operation: Operation,
     ) -> Result<(), ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(&self.store, actor, application_id, operation).await?;
         <_ as OrchestrationRuntimeRepository>::get_flow_run_metadata(
             &self.store,
             application_id,
@@ -140,8 +153,13 @@ impl ApplicationRuntimeReadsAdapter {
         node_run_id: Uuid,
         query: provider_trajectory::ProviderTrajectoryQuery,
     ) -> Result<ProviderTrajectoryPage, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::ListProviderTrajectory,
+        )
+        .await?;
         self.store
             .provider_trajectory_filtered_page(
                 run_id,
@@ -172,8 +190,13 @@ impl ApplicationRuntimeReadsAdapter {
         event_id: Uuid,
         query: provider_trajectory::ProviderTrajectoryQuery,
     ) -> Result<ProviderTrajectoryBody, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::GetProviderTrajectoryBody,
+        )
+        .await?;
         self.store
             .provider_trajectory_body(
                 run_id,
@@ -196,8 +219,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: control_plane::ports::WorkflowTrajectoryQuery,
     ) -> Result<control_plane::ports::WorkflowTrajectoryPage, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::ListWorkflowTrajectory,
+        )
+        .await?;
         self.store
             .workflow_trajectory_page(application_id, run_id, query)
             .await
@@ -217,8 +245,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         event_id: &str,
     ) -> Result<control_plane::ports::WorkflowTrajectoryBody, ApiError> {
-        self.visible_trajectory_run(actor, application_id, run_id)
-            .await?;
+        self.visible_trajectory_run(
+            actor,
+            application_id,
+            run_id,
+            Operation::GetWorkflowTrajectoryBody,
+        )
+        .await?;
         self.store
             .workflow_trajectory_body(application_id, run_id, event_id)
             .await?

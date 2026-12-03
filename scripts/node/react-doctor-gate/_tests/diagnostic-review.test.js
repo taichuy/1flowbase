@@ -42,6 +42,34 @@ test('a source change invalidates the review even when rule and location remain 
   assert.match(f.evaluate().findings[0].reason, /source changed/u);
 });
 
+test('source drift reports every stale contract witness in the same failed review', (t) => {
+  const f = fixture(t);
+  const review = f.manifest.reviews[0];
+  const changed = 'web/app/src/changed.test.tsx';
+  const missing = 'web/app/src/deleted.test.tsx';
+  const oldProof = sourceDigest('old witness');
+  const source = 'export const newOwner = () => null;\n';
+  fs.writeFileSync(path.join(f.repoRoot, f.file), source);
+  fs.writeFileSync(path.join(f.repoRoot, changed), 'new witness');
+  review.evidence = [
+    { file: changed, sha256: oldProof },
+    { file: missing, sha256: oldProof },
+    { file: '../outside.txt', sha256: oldProof },
+  ];
+  f.writeManifest();
+  const result = f.evaluate();
+  assert.equal(result.status, 'requires-review');
+  assert.equal(result.reviewed, 0);
+  assert.match(result.findings[0].reason, /source changed/u);
+  assert.deepEqual(result.findings[0].mismatches, [
+    { kind: 'source', file: f.file, expected: review.sourceSha256, actual: sourceDigest(source) },
+    { kind: 'evidence', file: changed, expected: oldProof, actual: sourceDigest('new witness') },
+    { kind: 'evidence', file: missing, expected: oldProof, actual: null },
+    { kind: 'invalid-evidence', index: 2 },
+  ]);
+  assert.deepEqual(f.doctorReport.diagnostics, [f.diagnostic]);
+});
+
 test('a new rule in an unchanged file is not authorized by another reviewed rule', (t) => {
   const f = fixture(t);
   f.diagnostic.rule = 'no-adjust-state-on-prop-change';
@@ -232,4 +260,108 @@ test('semantic corrections cannot authorize genuine or unknown diagnostics, tool
   assert.equal(evaluateDiagnosticReviews({ repoRoot: f.repoRoot, doctorReport: f.doctorReport, toolPackage: 'react-doctor@future' }).status, 'requires-review');
   f.diagnostic.filePath = '../../outside.tsx';
   assert.equal(f.evaluate().status, 'requires-review');
+});
+
+test('a semantic review shares parsed source only within one inventory', (t) => {
+  const f = fixture(t);
+  const { parseUnit, withSourceUnitCache } = require('../source-unit.js');
+  const absolute = path.join(f.repoRoot, f.file);
+  const first = withSourceUnitCache(f.repoRoot, () => {
+    const unit = parseUnit(f.repoRoot, f.file);
+    assert.ok(unit);
+    assert.equal(parseUnit(f.repoRoot, f.file), unit);
+    return unit;
+  });
+  fs.writeFileSync(absolute, 'export const changed = 42;\n');
+  withSourceUnitCache(f.repoRoot, () => {
+    const unit = parseUnit(f.repoRoot, f.file);
+    assert.notEqual(unit, first);
+    assert.match(unit.source, /changed/u);
+    assert.equal(parseUnit(f.repoRoot, f.file), unit);
+  });
+  assert.throws(() => withSourceUnitCache(f.repoRoot, () => { throw new Error('interrupted'); }), /interrupted/u);
+  assert.notEqual(parseUnit(f.repoRoot, f.file), parseUnit(f.repoRoot, f.file));
+});
+
+test('historical target and witness survive sibling edits, not body/assertion replacement', (t) => {
+  const { targetAt, witnesses } = require('../anchors/fingerprints.js');
+  const { parseText } = require('../source-unit.js');
+  const f = fixture(t);
+  const proof = 'web/app/src/contract.test.ts';
+  const source = 'export function Owner() { return 1; }';
+  const testCase = 'test("contract", () => expect(1).toBe(1));';
+  const review = f.manifest.reviews[0];
+  review.targets = [targetAt(parseText(f.file, source), review.rule, 1).fingerprint];
+  review.evidence = [{ file: proof, sha256: sourceDigest(testCase), witnesses: witnesses(parseText(proof, testCase)) }];
+  f.writeManifest();
+  f.diagnostic.line = 3;
+  fs.writeFileSync(path.join(f.repoRoot, f.file), `import 'other';\n// before\n${source}\nfunction sibling() {}`);
+  fs.writeFileSync(path.join(f.repoRoot, proof), `${testCase}\ntest('other', another);`);
+  assert.equal(f.evaluate().status, 'reviewed');
+  fs.writeFileSync(path.join(f.repoRoot, proof), testCase.replace('toBe(1)', 'toBe(2)'));
+  assert.match(f.evaluate().findings[0].reason, /evidence changed/);
+  fs.writeFileSync(path.join(f.repoRoot, f.file), '\n\n' + source.replace('return 1', 'return 2'));
+  const finding = f.evaluate().findings[0];
+  assert.match(finding.reason, /source changed/);
+  assert.deepEqual(finding.mismatches.map(({kind, file, expected}) => ({kind, file, expected})), [
+    { kind: 'target', file: f.file, expected: review.targets },
+    { kind: 'witnesses', file: proof, expected: review.evidence[0].witnesses },
+  ]);
+});
+
+test('explicit nested witness does not absorb siblings; original title, setup, imported helper and assertion remain bound', () => {
+  const { witnesses, containsWitnesses } = require('../anchors/fingerprints.js');
+  const { parseText } = require('../source-unit.js');
+  const proof = `import {same} from './assert'; const check = () => same(1); describe('suite', () => {
+    beforeEach(setup); it('original', () => check()); it('neighbor', () => other()); });`;
+  const blocks = (s) => witnesses(parseText('x.test.ts', s));
+  const [selected] = blocks(proof).filter((h) => !blocks(proof.replace('original', 'renamed')).includes(h));
+  assert.ok(selected);
+  for (const changed of [proof.replace('other()', 'different()'), proof.replace('it(\'neighbor\'', 'it("inserted", noop); it(\'neighbor\'')]) {
+    assert.ok(containsWitnesses(blocks(changed), [selected]));
+  }
+  for (const changed of [proof.replace('original','renamed'), proof.replace('setup','weakerSetup'), proof.replace('same(1)','same(2)'),
+    proof.replace('./assert','./noop'), proof.replace('() => check()', '() => false'), proof.replace("it('original', () => check());", '')]) {
+    assert.equal(containsWitnesses(blocks(changed), [selected]), false);
+  }
+});
+
+test('module shape ignores implementation detail; component and export set changes invalidate it', () => {
+  const { targetAt } = require('../anchors/fingerprints.js');
+  const { parseText } = require('../source-unit.js');
+  const src = 'export function A(){return <p/>} function B(){return <A/>}';
+  for (const rule of ['no-multi-comp', 'only-export-components']) {
+    const digest = (s) => targetAt(parseText('sample.tsx', s), `react-doctor/${rule}`, 1).fingerprint;
+    assert.equal(digest(src), digest(`/* note */\n${src.replace('<p/>', '<p>changed</p>')}\nfunction helper() {}`));
+    assert.notEqual(digest(src), digest(src.replace('function B','function C')));
+    assert.notEqual(digest(src), digest(src + ' function C(){return <A/>}'));
+    if (rule === 'only-export-components') assert.notEqual(digest(src), digest(src + ' export const x = 3;'));
+  }
+});
+
+test('migration uses exact Git blob bytes, not a changed target at the current location', (t) => {
+  const { execFileSync } = require('node:child_process');
+  const { approvedBytes, migrate } = require('../anchors/migrate.js');
+  const f = fixture(t);
+  const original = 'export function Owner(){return 1;}\n';
+  const proof = 'web/app/src/owner.test.ts';
+  const oldTest = 'test("original", () => check(1));';
+  const write = (file, content) => fs.writeFileSync(path.join(f.repoRoot,file), content);
+  write(f.file, original); write(proof,oldTest);
+  const git = (...args) => execFileSync('git',args,{cwd:f.repoRoot,stdio:'ignore'});
+  git('init','-q'); git('add','.'); git('-c','user.name=test','-c','user.email=t@test','commit','-qm','old');
+  const reviewPath = 'scripts/node/react-doctor-gate/reviews/test.json';
+  fs.mkdirSync(path.join(f.repoRoot,path.dirname(reviewPath)),{recursive:true});
+  const group = {toolPackage:f.manifest.toolPackage,reviews:[{...f.manifest.reviews[0],sourceSha256:sourceDigest(original),evidence:[{file:proof,sha256:sourceDigest(oldTest)}]}]};
+  write(REVIEW_FILE, JSON.stringify({schemaVersion:2,toolPackage:group.toolPackage,reviewFiles:[reviewPath]}));
+  write(reviewPath,JSON.stringify(group));
+  write(f.file, original.replace('return 1','return 2')); write(proof,oldTest.replace('check(1)','check(2)'));
+  f.doctorReport.mode='full'; f.doctorReport.version='0.2.16';
+  migrate(f.repoRoot,f.doctorReport);
+  assert.match(f.evaluate().findings[0].reason,/source changed/);
+  assert.equal(approvedBytes(f.repoRoot,proof,'0'.repeat(64)),null);
+  write(f.file,original+'function other(){}');
+  assert.match(f.evaluate().findings[0].reason,/evidence changed/);
+  write(proof,oldTest+'\ntest("new", another);');
+  assert.equal(f.evaluate().status,'reviewed');
 });

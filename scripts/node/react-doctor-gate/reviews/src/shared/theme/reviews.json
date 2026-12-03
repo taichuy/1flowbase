@@ -1,0 +1,19 @@
+{
+  "toolPackage": "react-doctor@0.2.16",
+  "reviews": [
+    {
+      "file": "web/app/src/shared/theme/theme-cache.ts",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "b2442ae921cf147743436d01cfe568b61ce943a6954d4e094b525e20ab563a82",
+      "reason": "This invocation owner can change while the runtime palette module is loading. Checking only before loading would not protect the first-paint cache and applied CSS from an expired snapshot; the witness flips the owner before completion and validates both surfaces plus a current positive control. The rule cannot infer the caller-owned freshness function from its opaque parameter.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/theme/_tests/theme-cache.test.ts",
+          "sha256": "e9c87794728049f9f3b890f4a8c7af8582a631158348174ec617f3190b1a3d98",
+          "witnesses": ["c3dbc5374030bb900a3f01ba7dd3b89b9fb5815b4930592dc78e04285e58383a"]
+        }
+      ],
+      "targets": ["042f2dc6d4066d532050e258b064021393de288247fb50236650b2a0441dc5e1"]
+    }
+  ]
+}

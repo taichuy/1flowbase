@@ -49,6 +49,9 @@ pub use responses_history_migration::*;
 #[path = "resource_ports/system_branding.rs"]
 pub mod system_branding;
 pub use system_branding::*;
+#[path = "resource_ports/system_theme.rs"]
+pub mod system_theme;
+pub use system_theme::*;
 
 pub mod system_backup;
 pub mod ui_management;
@@ -118,6 +121,9 @@ pub use communications::*;
 #[path = "integration_ports/communication_commands.rs"]
 pub mod communication_commands;
 pub use communication_commands::*;
+
+pub mod privacy_masking;
+pub use privacy_masking::*;
 
 #[path = "resource_ports/event_center.rs"]
 pub mod event_center;

@@ -41,7 +41,7 @@
   font-size: 14px;
   font-weight: 500;
   padding: 8px 16px;
-  background: rgba(0, 171, 115, 0.08);
+  background: var(--bg-hover);
   border-radius: 10px;
 }
 
@@ -167,8 +167,8 @@
 }
 
 .api-docs-panel__operation-method--post {
-  color: #2563eb;
-  background: rgba(59, 130, 246, 0.12);
+  color: var(--color-accent-text);
+  background: rgba(var(--color-accent-rgb), 0.12);
 }
 
 .api-docs-panel__operation-method--put {

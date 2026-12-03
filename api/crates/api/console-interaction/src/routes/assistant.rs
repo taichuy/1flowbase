@@ -13,7 +13,7 @@ use axum::{
     Json,
 };
 use control_plane::{
-    application::{ApplicationNonCrudConsoleOperation, ApplicationService},
+    application::{ApplicationOperation, ApplicationService},
     application_public_api::{
         model_catalog::extract_agent_model_catalog_from_start_node,
         native::{NativeExecution, NativeObject, NativeRequestMetadata, NativeRunRequest},
@@ -852,10 +852,10 @@ async fn assistant_preference_for_actor(
     }
     validate_preference(store, actor, &preference).await?;
     ApplicationService::new(store.for_actor(actor.clone()))
-        .load_application_for_non_crud_console_operation(
+        .get_application_for_operation(
             actor.user_id,
             application_id,
-            ApplicationNonCrudConsoleOperation::Run,
+            ApplicationOperation::StartFlowDebugRun,
         )
         .await?;
     Ok(preference)

@@ -5,7 +5,7 @@ use std::{convert::Infallible, future::Future, pin::Pin, sync::Arc};
 use axum::http::HeaderMap;
 use axum::response::sse::Event;
 use control_plane::{
-    application::ApplicationService,
+    application::ApplicationOperation as Operation,
     errors::ControlPlaneError,
     orchestration_runtime::{
         debug_stream_events, project_runtime_event_stream_terminal,
@@ -14,10 +14,7 @@ use control_plane::{
         OrchestrationRuntimeService, PrepareFlowDebugRunCommand, ResumeFlowRunCommand,
         StartFlowDebugRunCommand, StartNodeDebugPreviewCommand,
     },
-    ports::{
-        ApplicationRepository, CommunicationRepository, OrchestrationRuntimeRepository,
-        RuntimeEventStreamPolicy,
-    },
+    ports::{CommunicationRepository, OrchestrationRuntimeRepository, RuntimeEventStreamPolicy},
 };
 use futures_util::FutureExt;
 use interface_runtime::{InterfaceContract, UserPrincipal};
@@ -231,26 +228,13 @@ pub(crate) fn stream_port(
 }
 
 impl ApplicationRuntimeDebugCommandsAdapter {
-    fn runtime(
-        &self,
-    ) -> OrchestrationRuntimeService<MainDurableStore, crate::provider_runtime::ApiProviderRuntime>
-    {
-        self.runtime_in_store(self.dependencies.store.clone())
-    }
     fn runtime_for_actor(
         &self,
         actor: &domain::ActorContext,
     ) -> OrchestrationRuntimeService<MainDurableStore, crate::provider_runtime::ApiProviderRuntime>
     {
-        self.runtime_in_store(self.dependencies.store.for_actor(actor.clone()))
-    }
-    fn runtime_in_store(
-        &self,
-        store: MainDurableStore,
-    ) -> OrchestrationRuntimeService<MainDurableStore, crate::provider_runtime::ApiProviderRuntime>
-    {
         OrchestrationRuntimeService::new(
-            store,
+            self.dependencies.store.for_actor(actor.clone()),
             crate::provider_runtime::ApiProviderRuntime::new_with_activity(
                 self.dependencies.provider_runtime.clone(),
                 self.dependencies.runtime_activity.clone(),
@@ -294,7 +278,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         &self,
         actor: &domain::ActorContext,
         headers: HeaderMap,
-        application_id: Uuid,
+        application: &domain::ApplicationRecord,
         run_id: Uuid,
     ) -> Result<
         (
@@ -304,7 +288,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         ),
         ApiError,
     > {
-        self.application(actor, application_id).await?;
+        let application_id = application.id;
         let run = self
             .dependencies
             .store
@@ -324,9 +308,8 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             {
                 return Err(ControlPlaneError::PermissionDenied("communication_run_scope").into());
             }
-            // The Console kernel has authorized this operator for the exact resume/callback
-            // route. Do not require the retired aggregate applications.run grant as well.
-            // Execution retains the independently validated configuring actor below.
+            // Target authorization belongs to the Console operator. Execution retains
+            // the independently validated configuring actor and its tool scope.
             let execution_actor = self
                 .dependencies
                 .binding_validator
@@ -371,18 +354,6 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         ))
     }
 
-    async fn application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<domain::ApplicationRecord, ApiError> {
-        self.dependencies
-            .store
-            .get_application(actor.current_workspace_id, application_id)
-            .await?
-            .ok_or_else(|| ControlPlaneError::NotFound("application").into())
-    }
-
     async fn offload(
         &self,
         actor: &domain::ActorContext,
@@ -407,6 +378,13 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         headers: HeaderMap,
     ) -> Result<ApplicationRunDetailResponse, ApiError> {
         let actor = principal.actor();
+        let application = super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::StartFlowDebugRun,
+        )
+        .await?;
         let _http_activity = self
             .dependencies
             .runtime_activity
@@ -417,7 +395,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         body.freeze_mcp_selection()?;
         let detail = api_host_kernel::runtime_execution::start_flow_debug_run(
             &self
-                .runtime()
+                .runtime_for_actor(actor)
                 .with_runtime_internal_tool_invoker(mcp.clone()),
             StartFlowDebugRunCommand {
                 actor_user_id: actor.user_id,
@@ -428,7 +406,6 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             },
         )
         .await?;
-        let application = self.application(actor, application_id).await?;
         let dependencies = self.dependencies.clone();
         let workspace_id = actor.current_workspace_id;
         let flow_run_id = detail.flow_run.id;
@@ -501,6 +478,13 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         headers: HeaderMap,
     ) -> Result<ApplicationRunDetailResponse, ApiError> {
         let actor = principal.actor();
+        let application = super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::ResumeFlowRun,
+        )
+        .await?;
         let _http_activity = self
             .dependencies
             .runtime_activity
@@ -508,14 +492,15 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         let checkpoint_id = Uuid::parse_str(&body.checkpoint_id)
             .map_err(|_| ControlPlaneError::InvalidInput("checkpoint_id"))?;
         let (mcp, execution_actor, communication_run) = self
-            .mcp_invoker_for_run(actor, headers, application_id, run_id)
+            .mcp_invoker_for_run(actor, headers, &application, run_id)
             .await?;
         let mut runtime = self
             .runtime_for_actor(&execution_actor)
             .with_runtime_internal_tool_invoker(mcp);
         if communication_run {
-            runtime =
-                runtime.with_runtime_event_stream(self.dependencies.runtime_event_stream.clone());
+            runtime = runtime
+                .with_console_operator(actor.clone())
+                .with_runtime_event_stream(self.dependencies.runtime_event_stream.clone());
         }
         let detail = scope_application_activity(
             application_id,
@@ -531,7 +516,6 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             ),
         )
         .await?;
-        let application = self.application(actor, application_id).await?;
         self.detail_response(
             &application,
             self.offload(actor, application_id, detail).await?,
@@ -561,7 +545,13 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         run_id: Uuid,
     ) -> Result<ApplicationRunDetailResponse, ApiError> {
         let actor = principal.actor();
-        let application = self.application(actor, application_id).await?;
+        let application = super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::CancelFlowRun,
+        )
+        .await?;
         self.dependencies
             .store
             .get_flow_run(application_id, run_id)
@@ -572,7 +562,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             run_id,
         );
         let detail = self
-            .runtime()
+            .runtime_for_actor(actor)
             .with_runtime_event_stream(self.dependencies.runtime_event_stream.clone())
             .cancel_flow_run(CancelFlowRunCommand {
                 actor_user_id: actor.user_id,
@@ -596,11 +586,17 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         headers: HeaderMap,
     ) -> Result<ApplicationRunDetailResponse, ApiError> {
         let actor = principal.actor();
+        let application = super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::CompleteCallbackTask,
+        )
+        .await?;
         let _http_activity = self
             .dependencies
             .runtime_activity
             .start(application_id, ApplicationActivityKind::HttpRequest);
-        self.application(actor, application_id).await?;
         let callback = self
             .dependencies
             .store
@@ -608,14 +604,15 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             .await?
             .ok_or(ControlPlaneError::NotFound("callback_task"))?;
         let (mcp, execution_actor, communication_run) = self
-            .mcp_invoker_for_run(actor, headers, application_id, callback.flow_run_id)
+            .mcp_invoker_for_run(actor, headers, &application, callback.flow_run_id)
             .await?;
         let mut runtime = self
             .runtime_for_actor(&execution_actor)
             .with_runtime_internal_tool_invoker(mcp);
         if communication_run {
-            runtime =
-                runtime.with_runtime_event_stream(self.dependencies.runtime_event_stream.clone());
+            runtime = runtime
+                .with_console_operator(actor.clone())
+                .with_runtime_event_stream(self.dependencies.runtime_event_stream.clone());
         }
         let detail = scope_application_activity(
             application_id,
@@ -635,7 +632,6 @@ impl ApplicationRuntimeDebugCommandsAdapter {
             ),
         )
         .await?;
-        let application = self.application(actor, application_id).await?;
         self.detail_response(
             &application,
             self.offload(actor, application_id, detail).await?,
@@ -652,6 +648,13 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         headers: HeaderMap,
     ) -> Result<NodeLastRunResponse, ApiError> {
         let actor = principal.actor();
+        super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::StartNodeDebugPreview,
+        )
+        .await?;
         let _http_activity = self
             .dependencies
             .runtime_activity
@@ -659,9 +662,11 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         let outcome = scope_application_activity(
             application_id,
             api_host_kernel::runtime_execution::start_node_debug_preview(
-                &self.runtime().with_runtime_internal_tool_invoker(
-                    self.mcp_invoker(actor, headers, Vec::new()).await?,
-                ),
+                &self
+                    .runtime_for_actor(actor)
+                    .with_runtime_internal_tool_invoker(
+                        self.mcp_invoker(actor, headers, Vec::new()).await?,
+                    ),
                 StartNodeDebugPreviewCommand {
                     actor_user_id: actor.user_id,
                     application_id,
@@ -721,14 +726,17 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         interface_runtime::InterfaceTargetFailure<ConsoleInterfaceTargetError>,
     > {
         let actor = principal.actor();
-        ApplicationService::new(self.dependencies.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await
-            .map_err(ApiError::from)
-            .map_err(ConsoleInterfaceTargetError)
-            .map_err(|error| {
-                interface_runtime::InterfaceTargetFailure::new("console_interface", error)
-            })?;
+        super::application_for_operation(
+            &self.dependencies.store,
+            actor,
+            application_id,
+            Operation::SubscribeFlowDebugRunStream,
+        )
+        .await
+        .map_err(ConsoleInterfaceTargetError)
+        .map_err(|error| {
+            interface_runtime::InterfaceTargetFailure::new("console_interface", error)
+        })?;
         let flow_run = self
             .dependencies
             .store
@@ -817,6 +825,17 @@ impl ApplicationRuntimeDebugCommandsAdapter {
         interface_runtime::InterfaceTargetFailure<ConsoleInterfaceTargetError>,
     > {
         let actor = principal.actor().clone();
+        super::application_for_operation(
+            &self.dependencies.store,
+            &actor,
+            application_id,
+            Operation::StartFlowDebugRunStream,
+        )
+        .await
+        .map_err(ConsoleInterfaceTargetError)
+        .map_err(|error| {
+            interface_runtime::InterfaceTargetFailure::new("console_interface", error)
+        })?;
         let _http_activity = self
             .dependencies
             .runtime_activity
@@ -835,7 +854,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
                 interface_runtime::InterfaceTargetFailure::new("console_interface", error)
             })?;
         let runtime = self
-            .runtime()
+            .runtime_for_actor(&actor)
             .with_runtime_internal_tool_invoker(mcp.clone());
         let shell = runtime
             .open_flow_debug_run_shell(StartFlowDebugRunCommand {
@@ -900,7 +919,7 @@ impl ApplicationRuntimeDebugCommandsAdapter {
                 ApplicationActivityKind::ApplicationExecution,
             );
             let service = OrchestrationRuntimeService::new(
-                dependencies.store.clone(),
+                dependencies.store.for_actor(actor.clone()),
                 crate::provider_runtime::ApiProviderRuntime::new_with_activity(
                     dependencies.provider_runtime.clone(),
                     dependencies.runtime_activity.clone(),

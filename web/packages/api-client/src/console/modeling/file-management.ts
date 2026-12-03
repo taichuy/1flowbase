@@ -98,20 +98,26 @@ export function fetchConsoleFileRecords(
   page: number,
   pageSize: number,
   signal?: AbortSignal,
-  options: { filename?: string; sort?: string } = {}
+  options: { filename?: string; sort?: string; cursor?: string | null } = {}
 ) {
   const query = new URLSearchParams({
     page: String(page),
     page_size: String(pageSize),
     sort: options.sort ?? 'created_at:desc'
   });
+  if (options.cursor) query.set('cursor', options.cursor);
   if (options.filename) {
     query.set(
       'filter',
       JSON.stringify({ filename: { $includes: options.filename } })
     );
   }
-  return apiFetch<{ items: ConsoleFileRecord[]; total: number }>({
+  return apiFetch<{
+    items: ConsoleFileRecord[];
+    total: number | null;
+    has_more: boolean;
+    next_cursor: string | null;
+  }>({
     path: `/api/runtime/models/${encodeURIComponent(modelCode)}/list?${query}`,
     signal
   });

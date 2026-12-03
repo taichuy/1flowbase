@@ -119,8 +119,8 @@ pub struct WorkflowExtensionApiBody {
     pub method: WorkflowExtensionHttpMethodBody,
     /// sync waits for a result up to Workflow Start sync_timeout_ms; async returns an accepted run.
     pub response_mode: WorkflowExtensionResponseModeBody,
-    /// Additional active workspace roles allowed to invoke this workflow without application
-    /// management access. Takes effect in the published snapshot; does not grant data access.
+    /// Legacy publication metadata, not an invocation grant. Direct invocation requires
+    /// the invoke_workflow_extension operation and the role's workflow_extension scope.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub invoke_role_codes: Vec<String>,
 }

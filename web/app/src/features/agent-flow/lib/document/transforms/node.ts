@@ -426,20 +426,22 @@ export function insertNodeAfter(
     anchorNode.position.x +
     getNodeSize(anchorNode).width +
     (NODE_GAP_X - CANVAS_NODE_WIDTH);
-  const mountedToolEdges = isLlmToolSourceHandle(resolvedSourceHandle)
-    ? getOutgoingEdges(document, anchorNodeId)
-        .filter((edge) => isLlmToolSourceHandle(edge.sourceHandle))
-        .map((edge) => getNodeById(document, edge.target)?.position.y)
-        .filter(
-          (positionY): positionY is number => typeof positionY === 'number'
-        )
-        .sort((left, right) => left - right)
-    : [];
+  const mountedToolPositions: number[] = [];
+  if (isLlmToolSourceHandle(resolvedSourceHandle)) {
+    for (const edge of getOutgoingEdges(document, anchorNodeId)) {
+      if (!isLlmToolSourceHandle(edge.sourceHandle)) continue;
+      const positionY = getNodeById(document, edge.target)?.position.y;
+      if (typeof positionY === 'number') {
+        mountedToolPositions.push(positionY);
+      }
+    }
+    mountedToolPositions.sort((left, right) => left - right);
+  }
   const nextMountedPositionY =
-    mountedToolEdges.length > 0
+    mountedToolPositions.length > 0
       ? Math.max(
           anchorNode.position.y + NODE_HEIGHT + NODE_GAP_Y,
-          mountedToolEdges[mountedToolEdges.length - 1] +
+          mountedToolPositions[mountedToolPositions.length - 1] +
             NODE_HEIGHT +
             NODE_GAP_Y
         )

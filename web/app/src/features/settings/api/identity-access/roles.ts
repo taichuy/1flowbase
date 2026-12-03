@@ -1,12 +1,25 @@
 import {
+  fetchConsoleRoleApplicationScope,
+  fetchConsoleRoleApplicationScopeApplications,
   fetchConsoleRoleDataPolicy,
   listConsoleRoles,
+  replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   type ConsoleRole,
+  type ConsoleRoleApplicationKind,
+  type ConsoleRoleApplicationScope,
+  type ConsoleRoleApplicationScopeApplicationsPage,
+  type ConsoleRoleApplicationScopeApplicationsQuery,
+  type ConsoleRoleApplicationScopeItem,
+  type ConsoleRoleApplicationScopeKindNode,
+  type ConsoleRoleApplicationScopeLocale,
+  type ConsoleRoleApplicationScopeMode,
+  type ConsoleRoleApplicationScopeRule,
   type ConsoleRoleConsolePolicy,
   type ConsoleRoleDataPolicyScope,
   type ConsoleRolePermissions,
   type ConsoleRoleFrontstageRoutes,
+  type ReplaceConsoleRoleApplicationScopeInput,
   type ReplaceConsoleRoleConsolePolicyInput
 } from '@1flowbase/api-client';
 
@@ -28,6 +41,21 @@ export type ReplaceSettingsRoleConsolePolicyInput =
   ReplaceConsoleRoleConsolePolicyInput;
 export type SettingsRolePermissions = ConsoleRolePermissions;
 export type SettingsRoleFrontstageRoutes = ConsoleRoleFrontstageRoutes;
+export type SettingsRoleApplicationKind = ConsoleRoleApplicationKind;
+export type SettingsRoleApplicationScopeLocale =
+  ConsoleRoleApplicationScopeLocale;
+export type SettingsRoleApplicationScopeKindNode =
+  ConsoleRoleApplicationScopeKindNode;
+export type SettingsRoleApplicationScopeRule = ConsoleRoleApplicationScopeRule;
+export type SettingsRoleApplicationScopeMode = ConsoleRoleApplicationScopeMode;
+export type SettingsRoleApplicationScopeItem = ConsoleRoleApplicationScopeItem;
+export type SettingsRoleApplicationScope = ConsoleRoleApplicationScope;
+export type SettingsRoleApplicationScopeApplicationsQuery =
+  ConsoleRoleApplicationScopeApplicationsQuery;
+export type SettingsRoleApplicationScopeApplicationsPage =
+  ConsoleRoleApplicationScopeApplicationsPage;
+export type ReplaceSettingsRoleApplicationScopeInput =
+  ReplaceConsoleRoleApplicationScopeInput;
 export type SettingsRoleDataPolicyScope = ConsoleRoleDataPolicyScope;
 export type SettingsRoleDataPolicyWriteScope = Exclude<
   SettingsRoleDataPolicyScope,
@@ -74,6 +102,30 @@ export const settingsRoleFrontstageRoutesQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'frontstage-routes'] as const;
 export const settingsRoleDataPolicyQueryKey = (roleCode: string) =>
   ['settings', 'roles', roleCode, 'data-policy'] as const;
+export const settingsRoleApplicationScopeQueryKey = (
+  roleCode: string,
+  locale?: SettingsRoleApplicationScopeLocale
+) =>
+  locale
+    ? (['settings', 'roles', roleCode, 'application-scope', locale] as const)
+    : (['settings', 'roles', roleCode, 'application-scope'] as const);
+
+export const settingsRoleApplicationScopeApplicationsQueryKey = (
+  roleCode: string,
+  query: SettingsRoleApplicationScopeApplicationsQuery
+) =>
+  [
+    'settings',
+    'roles',
+    roleCode,
+    'application-scope',
+    'applications',
+    query.kind,
+    query.q?.trim() ?? '',
+    Boolean(query.selected_only),
+    query.page ?? 1,
+    query.page_size ?? 10
+  ] as const;
 
 export function fetchSettingsRoles(): Promise<SettingsRole[]> {
   return listConsoleRoles();
@@ -97,4 +149,27 @@ export function replaceSettingsRoleDataPolicy(
     input,
     csrfToken
   );
+}
+
+export function fetchSettingsRoleApplicationScope(
+  roleCode: string,
+  locale?: SettingsRoleApplicationScopeLocale
+): Promise<SettingsRoleApplicationScope> {
+  return fetchConsoleRoleApplicationScope(roleCode, locale);
+}
+
+export function replaceSettingsRoleApplicationScope(
+  roleCode: string,
+  input: ReplaceSettingsRoleApplicationScopeInput,
+  csrfToken: string,
+  locale?: SettingsRoleApplicationScopeLocale
+): Promise<SettingsRoleApplicationScope> {
+  return replaceConsoleRoleApplicationScope(roleCode, input, csrfToken, locale);
+}
+
+export function fetchSettingsRoleApplicationScopeApplications(
+  roleCode: string,
+  query: SettingsRoleApplicationScopeApplicationsQuery
+): Promise<SettingsRoleApplicationScopeApplicationsPage> {
+  return fetchConsoleRoleApplicationScopeApplications(roleCode, query);
 }

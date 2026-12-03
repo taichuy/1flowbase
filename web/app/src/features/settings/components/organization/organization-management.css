@@ -62,9 +62,6 @@
   min-width: 0;
   flex: 1;
 }
-.organization-pagination {
-  align-self: flex-end;
-}
 .organization-management {
   display: grid;
   gap: 20px;

@@ -6,7 +6,14 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "bcf4785a78d684767e1ae09537d8268375ee25cf7252e659b87a96b6d62d0300",
       "reason": "The exported tab wires a connection list to connection testing, discovery and import dialogs. The local controller owns requests and closes discovery after a successful selected-tool import. The upstream scenarios assert the visible connection identity and the discovery/preview/import payload, not maintainability by line count.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/third-party-mcp-tab.test.tsx","sha256":"a7a0059189eebeae12c0c4a5f5853bb045e9398e079382bc4f4e6142c9e77e55"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/third-party-mcp-tab.test.tsx",
+          "sha256": "f7d586274e7bffc57a60972056894df902c5f7721adc3ca5d69baf4b12df2898",
+          "witnesses": ["0ea4b2ee30088c485415ed0c52558aeb51f6dd9a2ac2472d414e750ba559bbe7","989f3e3e1e80651729aa53ea53caa229b13eb65fb9f14ae5d102d92525551ca3"]
+        }
+      ],
+      "targets": ["60e2a8d2f64410b930c1da0efcbf280cf8918d3ba24e070d2947c73eaa8308b2"]
     }
   ]
 }

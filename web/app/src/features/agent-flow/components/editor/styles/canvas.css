@@ -21,10 +21,10 @@
 
 /* ===== 节点壳主题色（统一蓝色） ===== */
 .agent-flow-node-card--theme-unified {
-  --node-accent: #1677ff;
+  --node-accent: var(--color-accent);
   --node-accent-bg: #e6f4ff;
   --node-accent-border: #91caff;
-  --node-accent-text: #1677ff;
+  --node-accent-text: var(--color-accent);
 }
 
 /* ===== 节点卡片容器 ===== */
@@ -190,7 +190,7 @@
 .agent-flow-node-card__quick-action.ant-btn:hover,
 .agent-flow-node-card__quick-action.ant-btn:focus-visible {
   background: #f3f7ff;
-  color: #1677ff;
+  color: var(--color-accent);
 }
 
 /* ===== Model Badge ===== */

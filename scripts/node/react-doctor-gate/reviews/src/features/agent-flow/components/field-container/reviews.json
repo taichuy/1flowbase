@@ -5,8 +5,20 @@
       "file": "web/app/src/features/agent-flow/components/field-container/NodeConfigFieldContainer.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "50fe06f8f3ef41a0c5caade6f140bf3569eaf6e7565ec54c534af4fc40d63721",
-      "reason": "The frame mousedown handler forwards pointer focus to its editable child and ignores native action descendants. This is a focus affordance around a real keyboard-editable control, not a separate clickable action needing duplicate button semantics. P17b reassessed 2026-11-17: The changed node-action-menu fixture only adds the backend analysis envelope. TemplatedTextField still ignores native interactive descendants and focuses the existing contenteditable from the frame mousedown affordance; keyboard input remains on that actual editor.",
-      "evidence": [{"file": "web/app/src/features/agent-flow/_tests/llm/llm-node-config.test.ts", "sha256": "0eb298ca018e3b16a1a054b86e72369dfcd801dfb0a1e96747c73a6b2db45760"}, {"file": "web/app/src/features/agent-flow/_tests/node-action-menu.test.tsx", "sha256": "03e449120c38711575fd22a7a760cbad20070c99b36e157e7ae5d7613fe0ac09"}, {"file": "web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts", "sha256": "9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9"}, {"file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx", "sha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3"}, {"file": "web/app/src/features/agent-flow/components/field-container/NodeConfigFieldContainer.tsx", "sha256": "50fe06f8f3ef41a0c5caade6f140bf3569eaf6e7565ec54c534af4fc40d63721"}, {"file": "web/app/src/shared/i18n/text.ts", "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "reason": "TemplatedTextField is the frame mousedown consumer; it only forwards pointer focus to contenteditable and ignores native action descendants. The frame must not acquire duplicate activation or a tab stop; the container exposes separate native buttons for actions such as the drag handle.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
+          "sha256": "e3e00abe893a7aad1d134c730430fb57296268523b2991b2938cc1374e7367e3",
+          "witnesses": ["c26189a53434ce6520caf562a44b71c06a86d8272166c60ac023735bc13a1862"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx",
+          "sha256": "de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17",
+          "witnesses": ["2ac9f647578bfade0f844740edd7c79f2783a0da5714af6ce75794e4c6a1cdf5","3b2887a16fb691e4ad6c0afb3b9b5fd9bfb32b512af6b3703e738be3e4313ab0","41ca4ccfea5c93c0198d7209a3061e2519fe58d4ad8f03e66c9901510b548724","60ce76ed8ec64eaf7c96524316fb020350462600c2181e8dde3d8f7ffc6c952a","96d9d2ce59879d87c2939d222a48ae2a5008b83d06afb550ed7c254c50d4288a","c23099c39394a6fa4acb00cb26a93fb8f7dcf68307ab830f8ed05f31399a4049","e0c78de99c6e38128f8125e37e0e42796b22878f356c194ee285634914c51bf7","e2a3fd0e28fff3451294dc0c7dfafda03a4e6f82c96142ea4bf531fbdc38493a","f5b1ddcac2e521a30ee4391be9e1734277cd250a8cd8138e6c10f53e0d3d88c8"]
+        }
+      ],
+      "targets": ["3c7a5ad57e9807c36e5bb1134ba16c40f345df92cbfab279935d57f42380d9a6"]
     }
   ]
 }

@@ -126,7 +126,6 @@ function mountWarmEditor() {
   vi.spyOn(publicApi, 'fetchApplicationApiPublication').mockRejectedValue(
     new ApiClientError({ status: 404, message: 'Application has no API publication' })
   );
-  vi.spyOn(orchestration, 'analyzeDocument').mockResolvedValue(stateA.analysis);
   const save = vi.spyOn(orchestration, 'saveDraft').mockImplementation(
     async (applicationId) => states.get(applicationId)!
   );

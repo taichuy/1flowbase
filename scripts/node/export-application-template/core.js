@@ -5,7 +5,7 @@ const { isDeepStrictEqual } = require('node:util');
 const { loadRootCredentials, openTemporaryOwnerSession } = require('../page-debug/auth.js');
 
 const CONFIG_FILE = 'export.config.json';
-const SELECTION_KEYS = ['page_ids', 'application_ids', 'data_model_ids', 'mcp_instance_ids', 'i18n_keys'];
+const SELECTION_KEYS = ['page_ids', 'application_ids', 'data_model_ids', 'mcp_instance_ids', 'i18n_keys', 'theme_preset_ids'];
 const REQUIRED_LOCALES = ['zh_Hans', 'en_US'];
 
 function unescapeJsLiteral(raw) {
@@ -143,7 +143,7 @@ async function exportApplicationTemplate(options, dependencies = {}) {
     if (!response.ok) throw new Error(`template export failed: HTTP ${response.status} ${(await response.text()).slice(0, 500)}`);
     const body = await response.json();
     const pkg = body.data;
-    if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2'].includes(pkg?.schema_version)) throw new Error('unexpected template export response');
+    if (!['1flowbase.portable-template/v1', '1flowbase.portable-template/v2', '1flowbase.portable-template/v3'].includes(pkg?.schema_version)) throw new Error('unexpected template export response');
     validateLocalizedPageTemplate(pkg, config.selection);
     const oldContent = previous && contentWithoutExportTime(previous);
     const content = contentWithoutExportTime(pkg);

@@ -1,4 +1,5 @@
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
+import { seedAccessFixture } from './console-access';
 
 export type PreferenceActor = { role: string; permissions: string[] };
 
@@ -21,13 +22,14 @@ export function setPreferenceActor(actor: PreferenceActor | null) {
   useAuthStore.getState().setAuthenticated({
     csrfToken: 'preference-csrf',
     actor: {
-      id: 'preference-user', account: actor.role,
+      id: 'preference-user', account: actor.role, is_root: actor.role === 'root',
       effective_display_role: actor.role, current_workspace_id: 'workspace-1'
     },
     me: {
       id: 'preference-user', account: actor.role, email: 'preferences@example.com',
       phone: null, nickname: 'Preferences', name: 'Preferences', avatar_url: null,
-      introduction: '', effective_display_role: actor.role, permissions: actor.permissions
+      introduction: '', effective_display_role: actor.role, policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(actor.permissions);
 }

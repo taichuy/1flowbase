@@ -38,6 +38,14 @@ beforeEach(() => {
   modelingApi.fetchConsoleDataSources.mockResolvedValue([]);
 });
 
+// Settle the real lazy menu in the same unit of work that enters design mode.
+async function activateCatalogDesignMode() {
+  activateDesignMode();
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+}
+
 async function chooseCatalogEntry(title = 'JS 区块') {
   fireEvent.click(await screen.findByRole('button', { name: '创建区块' }));
   expect(blockTreeApi.createFrontstageBlockNode).not.toHaveBeenCalled();
@@ -136,7 +144,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     await chooseCatalogEntry('Third-party report');
 
     await waitFor(() =>
@@ -199,7 +207,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     await chooseCatalogEntry();
 
     expect(
@@ -226,7 +234,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     fireEvent.click(await screen.findByRole('button', { name: '创建区块' }));
 
     expect(await screen.findByText('Catalog forbidden')).toBeInTheDocument();
@@ -246,7 +254,7 @@ describe('FrontStagePage - design controls', () => {
         />
       </AppProviders>
     );
-    activateDesignMode();
+    await activateCatalogDesignMode();
     fireEvent.click(await screen.findByRole('button', { name: '创建区块' }));
     expect(
       await screen.findByText('当前没有可用区块目录项，暂时无法新增区块。')
@@ -275,7 +283,7 @@ describe('FrontStagePage - design controls', () => {
         />
       </AppProviders>
     );
-    activateDesignMode();
+    await activateCatalogDesignMode();
     await chooseCatalogEntry('Report block');
     await waitFor(() =>
       expect(blockTreeApi.createFrontstageBlockNode).toHaveBeenCalledOnce()
@@ -308,7 +316,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
 
     expect(await screen.findByRole('button', { name: '创建区块' })).toBeDisabled();
     expect(screen.getByText('区块保存中')).toBeInTheDocument();
@@ -329,7 +337,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     expect(await screen.findByRole('button', { name: '创建区块' })).toBeDisabled();
   });
 
@@ -361,7 +369,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     const createButton = await screen.findByRole('button', { name: '创建区块' });
     fireEvent.click(createButton);
     const entry = await screen.findByRole('menuitem', { name: 'JS 区块' });
@@ -394,7 +402,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     await chooseCatalogEntry();
 
     expect(await screen.findByText('区块保存失败')).toBeInTheDocument();
@@ -420,7 +428,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     await chooseCatalogEntry();
 
     expect(await screen.findByText('区块保存失败')).toBeInTheDocument();
@@ -440,7 +448,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     expect(
       screen.queryByRole('button', { name: '创建区块' })
     ).not.toBeInTheDocument();
@@ -455,7 +463,7 @@ describe('FrontStagePage - design controls', () => {
       </AppProviders>
     );
 
-    activateDesignMode();
+    await activateCatalogDesignMode();
     expect(await screen.findByRole('button', { name: '创建区块' })).toBeDisabled();
   });
 
@@ -477,7 +485,7 @@ describe('FrontStagePage - design controls', () => {
         </AppProviders>
       );
 
-      activateDesignMode();
+      await activateCatalogDesignMode();
       await chooseCatalogEntry();
 
       await waitFor(() =>

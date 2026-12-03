@@ -1,7 +1,28 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx","sha256":"91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857"},{"file":"web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx","sha256":"d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9"},{"file":"web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx","sha256":"15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d"},{"file":"web/app/src/features/agent-flow/components/editor/environment-variables/_tests/environment-value-row-identity.test.tsx","sha256":"28fd749e2e6b195c6f1c5f8e600aa1383b6d6a386293bd483c218dcd7c1640d7"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx",
+        "sha256": "91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857",
+        "witnesses": ["06bfd8cb82127b4137b0aac37c1e14063ccb52d5dd53cfe9c64facb743a3b7f3","5044ddb9b396c4b371f345112d497f18a4a689bff6dbc735adea3a693164e3c1","612c0a0dec972857a38793b457914eb35c4b62627942a1f40df26bdfaadb625d","7b463b1e3f3173a80a2b23327a12462e470bf1186a48a0005195e5cf9f762036","9672fdc42c15f8e2c2d2ed9cf7bfc98998568d6f45088034623c70a88148e49e","a666a4d3acb6af65ee7ba4f3e9d2066be87b4a94e10983df710cfbf7b121a841","aa7e01c2926f6b3d4322b0ca631bb8421d492a0db8e0aae9e868ebbcde3ae383","e73ed051482bbee6047feced6a9c898ef9314bb381cdfef093d00ac15182bff4"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx",
+        "sha256": "d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9",
+        "witnesses": ["a5461c8faebbbf8b2a4153649f0bd54c3b8beaa015738e086959b0c31a77f27f"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx",
+        "sha256": "15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d",
+        "witnesses": ["897c3f6e2c2d76b28654e1493e4f4b14e47c0110b927d374c2417be765dd3c18"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/environment-variables/_tests/environment-value-row-identity.test.tsx",
+        "sha256": "28fd749e2e6b195c6f1c5f8e600aa1383b6d6a386293bd483c218dcd7c1640d7",
+        "witnesses": ["171814eafdfbba996a8e626a4aced650f20c6e385064d4f2cecac66a5aff55a4","259e9fe9692b1389f910658dc40d1b62bca70b82b41d95abe2025c6dc9853bd2","80f42bc4b0cf01b148a181f90f42822df8db6d65d44e11ccb3edc1100ee48f92","9ba21210d06e60bd87673d2102eb5d6aca9e8c6771bb9a01106bc1434a1021b1"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -16,14 +37,16 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d",
       "reason": "P110 reassessed 2026-11-17: StructuredJsonEditor.content is independently editable JSON text, including invalid text that cannot be reconstructed from value before Apply. ObjectValueEditor.rows can retain an empty-key draft omitted by createObjectFromRows; ArrayValueEditor.items holds editable rows/additions, with lastEmittedValueRef avoiding parent echo resets. These local buffer/event/echo bodies are byte-identical across P110; deriving them directly from props would remove current editing behavior. The parent Panel now owns source-tagged optimistic submitted lists separately from Ant Form. Its original five value/type/row tests remain, its three source/validation cases are unchanged, and the nearest five row/mode tests verify retained buffers and parsed Apply behavior. The separate passive JSON-mode reset was repaired, not approved by this buffer counterexample.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1deb4cb3a58f7992b7ad72ece15d00bda9d4938fbbbed30fe05d5d462d3b02d7","6453009d865728f9a26cb2c42a6db51b52b15ac5e8d3449dbba39cde71d576a8","c32adac574ff19582375662f876b8cb44f6edd7cac9cfc286902beb492a02d49"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d",
       "reason": "P110 reassessed 2026-11-17: The surviving StructuredJsonEditor content effect accepts a replacement external value while local content remains an independently edited, potentially invalid JSON buffer until Apply. Invalid Apply emits no value and reports the JSON error; valid Apply emits the parsed object and returns to structured fields. That buffer contract cannot be replaced by formatting props on every render. The former second target, the valueType-driven editInJson reset effect, was a genuine passive correction and has been removed in favor of guarded local type identity; the prior mode rationale is withdrawn. Root ran the unchanged nearest five plus parent eight cases successfully. This review covers the remaining content buffer effect and does not retain an exception for the deleted mode effect.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["c32adac574ff19582375662f876b8cb44f6edd7cac9cfc286902beb492a02d49"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx",

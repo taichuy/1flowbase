@@ -19,9 +19,9 @@
 }
 
 .frontstage-page-canvas-grid .react-grid-placeholder {
-  border: 1px dashed rgba(22, 119, 255, 0.7);
+  border: 1px dashed rgba(var(--color-accent-rgb), 0.7);
   border-radius: 8px;
-  background: rgba(22, 119, 255, 0.12);
+  background: rgba(var(--color-accent-rgb), 0.12);
   opacity: 1;
 }
 
@@ -59,7 +59,7 @@
   height: 36px;
   border: 0;
   border-radius: 999px;
-  background: rgba(22, 119, 255, 0.75);
+  background: rgba(var(--color-accent-rgb), 0.75);
   content: '';
   transform: translate(-50%, -50%);
   transition: background-color 120ms ease;
@@ -71,7 +71,7 @@
 .frontstage-page-canvas-grid
   .react-grid-item.resizing
   > .frontstage-grid-resize-handle--w::after {
-  background: rgba(22, 119, 255, 0.95);
+  background: rgba(var(--color-accent-rgb), 0.95);
 }
 
 .frontstage-page-canvas-grid
@@ -98,8 +98,8 @@
   background: linear-gradient(
     to bottom,
     transparent 4px,
-    rgba(22, 119, 255, 0.75) 4px,
-    rgba(22, 119, 255, 0.75) 6px,
+    rgba(var(--color-accent-rgb), 0.75) 4px,
+    rgba(var(--color-accent-rgb), 0.75) 6px,
     transparent 6px
   );
 }
@@ -113,7 +113,7 @@
   bottom: 4px;
   width: 14px;
   height: 14px;
-  border: 2px solid rgba(22, 119, 255, 0.75);
+  border: 2px solid rgba(var(--color-accent-rgb), 0.75);
   background: transparent;
 }
 

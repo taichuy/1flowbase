@@ -1,8 +1,8 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 
 import { i18nText } from '../../../../shared/i18n/text';
-import { SLOW_SETTINGS_PAGE_TEST_TIMEOUT, cleanupDataModelsPageTest, dataModelsApi, findDataModelsNavigation, renderApp, setDataModelsPageBreakpoint, setupDataModelsPageTest } from './support';
+import { SLOW_SETTINGS_PAGE_TEST_TIMEOUT, cleanupDataModelsPageTest, dataModelsApi, findDataModelsNavigation, renderApp, setDataModelsPageBreakpoint, setupDataModelsPageTest, switchSourceThroughHistory } from './support';
 
 beforeEach(setupDataModelsPageTest);
 afterEach(cleanupDataModelsPageTest);
@@ -43,6 +43,31 @@ describe('Settings data models page', () => {
     ).not.toBeInTheDocument();
   });
 
+  test('normalizes an unknown URL source only after sources resolve and never requests its data', async () => {
+    const loadSources = dataModelsApi.fetchSettingsDataSources.getMockImplementation()!;
+    let releaseSources!: () => void;
+    const sourcesGate = new Promise<void>((resolve) => { releaseSources = resolve; });
+    dataModelsApi.fetchSettingsDataSources.mockImplementationOnce(async () => {
+      await sourcesGate;
+      return loadSources();
+    });
+    renderApp('/settings/data-models?source=unknown&keep=1#sources');
+
+    await waitFor(() => expect(dataModelsApi.fetchSettingsDataSources).toHaveBeenCalled(), {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    });
+    expect(window.location.search).toBe('?source=unknown&keep=1');
+    expect(dataModelsApi.fetchSettingsDataModelsPage).not.toHaveBeenCalled();
+
+    await act(async () => { releaseSources(); });
+    const sourcesTable = await screen.findByRole('table', { name: '数据源列表' });
+    expect(await within(sourcesTable).findByText('HubSpot')).toBeVisible();
+    expect(window.location.search).toBe('?keep=1');
+    expect(window.location.hash).toBe('#sources');
+    expect(dataModelsApi.fetchSettingsDataModelsPage).not.toHaveBeenCalled();
+    expect(dataModelsApi.fetchSettingsDataSourceResources).not.toHaveBeenCalled();
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
   test('AC-004/005 runtime extension data sources map discovered resources without generic table-id input', async () => {
     renderApp('/settings/data-models?source=source-1');
 
@@ -59,7 +84,7 @@ describe('Settings data models page', () => {
     expect(screen.queryByLabelText('表 ID')).not.toBeInTheDocument();
   });
 
-  test('AC-004 shows preview row fields and values in a closable resource drawer', async () => {
+  test('AC-004 previews the selected resource without refetching source data and closes the drawer', async () => {
     dataModelsApi.previewSettingsDataSourceResource.mockResolvedValueOnce({
       preview_session_id: 'preview-1',
       expires_at: '2026-07-13T09:30:00Z',
@@ -78,15 +103,21 @@ describe('Settings data models page', () => {
 
     renderApp('/settings/data-models?source=source-1');
 
-    fireEvent.click(
-      await screen.findByRole(
-        'button',
-        { name: /预览/ },
-        { timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT }
-      )
+    const previewButton = await screen.findByRole(
+      'button',
+      { name: /预览/ },
+      { timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT }
     );
+    expect(await screen.findByRole('cell', { name: 'Draft Orders' })).toBeVisible();
+    const sourceReads = dataModelsApi.fetchSettingsDataSources.mock.calls.length;
+    const resourceReads = dataModelsApi.fetchSettingsDataSourceResources.mock.calls.length;
+    const modelReads = dataModelsApi.fetchSettingsDataModelsPage.mock.calls.length;
+    fireEvent.click(previewButton);
 
     const previewDrawer = await screen.findByRole('dialog');
+    expect(dataModelsApi.previewSettingsDataSourceResource.mock.calls).toEqual([
+      ['source-1', 'contacts', 'csrf-123']
+    ]);
     expect(
       within(previewDrawer).getByText('Contacts 预览')
     ).toBeInTheDocument();
@@ -107,7 +138,128 @@ describe('Settings data models page', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     );
+    expect(dataModelsApi.fetchSettingsDataSources).toHaveBeenCalledTimes(sourceReads);
+    expect(dataModelsApi.fetchSettingsDataSourceResources).toHaveBeenCalledTimes(resourceReads);
+    expect(dataModelsApi.fetchSettingsDataModelsPage).toHaveBeenCalledTimes(modelReads);
   });
+
+  test('does not reopen a settled resource preview after leaving and returning through history', async () => {
+    dataModelsApi.previewSettingsDataSourceResource.mockResolvedValueOnce({
+      preview_session_id: 'preview-history',
+      expires_at: '2026-07-13T09:30:00Z',
+      output: { rows: [{ contact_id: 'history-contact' }], next_cursor: null }
+    });
+    renderApp('/settings/data-models?source=source-1');
+
+    fireEvent.click(await screen.findByRole('button', { name: /预览/ }, {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    }));
+    const preview = await screen.findByRole('dialog');
+    expect(within(preview).getByText('history-contact')).toBeVisible();
+
+    await switchSourceThroughHistory('main');
+    expect(await screen.findByRole('cell', { name: 'Attachments' })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await switchSourceThroughHistory('source-1');
+    expect(await screen.findByRole('heading', { name: '远端资源' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('history-contact')).not.toBeInTheDocument();
+    expect(dataModelsApi.previewSettingsDataSourceResource.mock.calls).toEqual([
+      ['source-1', 'contacts', 'csrf-123']
+    ]);
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
+  test.each([
+    { returnToOrigin: false, fail: false },
+    { returnToOrigin: true, fail: false },
+    { returnToOrigin: false, fail: true }
+  ])('discards a pending preview after leaving its source visit (%o)', async ({ returnToOrigin, fail }) => {
+    const loadSources = dataModelsApi.fetchSettingsDataSources.getMockImplementation()!;
+    const loadResources = dataModelsApi.fetchSettingsDataSourceResources.getMockImplementation()!;
+    dataModelsApi.fetchSettingsDataSources.mockImplementation(async () => {
+      const sources = await loadSources();
+      return [...sources, { ...sources[1], id: 'source-2', display_name: 'Second CRM' }];
+    });
+    dataModelsApi.fetchSettingsDataSourceResources.mockImplementation(async (...args) => {
+      const catalog = await loadResources(...args);
+      return args[0] === 'source-2'
+        ? { ...catalog, entries: [{ ...catalog.entries[0], display_name: 'Second Contacts' }] }
+        : catalog;
+    });
+    const result = {
+      preview_session_id: 'abandoned-preview',
+      expires_at: '2026-07-13T09:30:00Z',
+      output: { rows: [{ contact_id: 'abandoned-contact' }], next_cursor: null }
+    };
+    let settle!: () => void;
+    dataModelsApi.previewSettingsDataSourceResource.mockImplementationOnce(() =>
+      new Promise<typeof result>((resolve, reject) => {
+        settle = () => fail ? reject(new Error('abandoned preview failed')) : resolve(result);
+      })
+    );
+    renderApp('/settings/data-models?source=source-1');
+    fireEvent.click(await screen.findByRole('button', { name: /预览/ }, {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    }));
+    await waitFor(() => expect(dataModelsApi.previewSettingsDataSourceResource).toHaveBeenCalledWith('source-1', 'contacts', 'csrf-123'));
+
+    await switchSourceThroughHistory('source-2');
+    expect(await screen.findByText('Second Contacts')).toBeVisible();
+    const secondSourcePreview = screen.getByRole('button', { name: /预览/ });
+    const sharedKeyInheritsSpinner = secondSourcePreview.classList.contains('ant-btn-loading');
+    if (returnToOrigin) {
+      await switchSourceThroughHistory('source-1');
+      expect(await screen.findByRole('heading', { name: 'HubSpot' })).toBeVisible();
+      expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
+    }
+
+    await act(async () => { settle(); });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('abandoned-contact')).not.toBeInTheDocument();
+    expect(screen.queryByText('abandoned preview failed')).not.toBeInTheDocument();
+    expect(sharedKeyInheritsSpinner).toBe(false);
+    expect(dataModelsApi.previewSettingsDataSourceResource).toHaveBeenCalledTimes(1);
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
+
+  test('a newer preview keeps its rows when an older request finishes last', async () => {
+    const loadResources = dataModelsApi.fetchSettingsDataSourceResources.getMockImplementation()!;
+    dataModelsApi.fetchSettingsDataSourceResources.mockImplementation(async (...args) => {
+      const catalog = await loadResources(...args);
+      return {
+        ...catalog,
+        entries: [...catalog.entries, { ...catalog.entries[0], resource_key: 'deals', display_name: 'Deals' }]
+      };
+    });
+    function reply(key: string) {
+      return {
+        preview_session_id: key,
+        expires_at: '2026-07-13T09:30:00Z',
+        output: { rows: [{ id: `preview-row-${key}` }], next_cursor: null }
+      };
+    }
+    let resolveOlder!: (value: ReturnType<typeof reply>) => void;
+    dataModelsApi.previewSettingsDataSourceResource
+      .mockImplementationOnce(() => new Promise((resolve) => { resolveOlder = resolve; }))
+      .mockResolvedValueOnce(reply('deals'));
+    renderApp('/settings/data-models?source=source-1');
+    const [contacts, deals] = await screen.findAllByRole('button', { name: /预览/ }, {
+      timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT
+    });
+    expect(contacts.closest('tr')).toHaveTextContent('Contacts');
+    expect(deals.closest('tr')).toHaveTextContent('Deals');
+    fireEvent.click(contacts);
+    await waitFor(() => expect(dataModelsApi.previewSettingsDataSourceResource).toHaveBeenCalledTimes(1));
+    fireEvent.click(deals);
+    expect(await screen.findByText('preview-row-deals')).toBeVisible();
+    await act(async () => { resolveOlder(reply('contacts')); });
+    expect(within(screen.getByRole('dialog')).getByText('preview-row-deals')).toBeVisible();
+    expect(screen.queryByText('preview-row-contacts')).not.toBeInTheDocument();
+    expect(dataModelsApi.previewSettingsDataSourceResource.mock.calls).toEqual([
+      ['source-1', 'contacts', 'csrf-123'], ['source-1', 'deals', 'csrf-123']
+    ]);
+  }, SLOW_SETTINGS_PAGE_TEST_TIMEOUT);
 
   test('AC-004 shows an explicit empty state for a resource preview without rows', async () => {
     dataModelsApi.previewSettingsDataSourceResource.mockResolvedValueOnce({
@@ -525,26 +677,12 @@ describe('Settings data models page', () => {
       expect(
         within(editorDialog).getByText('默认成员角色')
       ).toBeInTheDocument();
-      const summaryRows = within(editorDialog).getAllByTestId(
-        'data-model-summary-row'
-      );
-      expect(
-        within(summaryRows[2]).getByText('分类表类型：')
-      ).toBeInTheDocument();
-      expect(within(summaryRows[3]).getByText('物理表：')).toBeInTheDocument();
-      expect(within(summaryRows[4]).getByText('说明：')).toBeInTheDocument();
-      expect(
-        within(summaryRows[4]).getByTestId('data-model-summary-item')
-      ).toHaveClass('data-model-panel__meta-card--full-row');
+      fireEvent.click(within(editorDialog).getByRole('button', { name: '更多' }));
+      const summary = within(editorDialog).getByTestId('data-model-detail-summary');
+      expect(within(summary).getByText('分类表类型')).toBeInTheDocument();
+      expect(within(summary).getByText('物理表')).toBeInTheDocument();
 
-      const detailActions = within(editorDialog).getByTestId(
-        'data-model-detail-actions'
-      );
-      fireEvent.click(
-        within(detailActions).getByRole('button', { name: /编\s*辑/ })
-      );
-      expect(await screen.findByText('编辑 Data Model')).toBeInTheDocument();
-      const apiSwitch = screen.getByRole('switch', { name: '开放 API' });
+      const apiSwitch = within(editorDialog).getByRole('switch', { name: '开放 API' });
       expect(apiSwitch).toBeEnabled();
       expect(apiSwitch).toBeChecked();
       expect(screen.getByLabelText('标题')).toBeEnabled();

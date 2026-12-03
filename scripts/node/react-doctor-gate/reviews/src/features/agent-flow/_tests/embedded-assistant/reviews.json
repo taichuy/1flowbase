@@ -4,9 +4,36 @@
     {
       "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-fixture.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "f126d80efbb1a546411c281908a66ab0e5c6d1f9fc7c22406d1bab842d5ceb90",
-      "reason": "This is a Vitest fixture/observer API, not a browser Fast Refresh component module. assistant-fixture.tsx exports Vitest runtime mocks, lifecycle setup, dimension spies, render/rerender/event helpers used by the split embedded-assistant suites. These are test fixture APIs, not production HMR exports; treating each mock/helper as a component boundary would destroy the shared suite owner rather than repair Fast Refresh.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx","sha256":"7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096"}, {"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-transport.test.tsx","sha256":"b885032d7a44340d9e87ae7796abe6b0b95c83cf2e2bcd9ddd2116ef02bc00e9"}, {"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx","sha256":"bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4"}, {"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx","sha256":"eb47d9c0cb0b0c0d91d4bb29e64a0f1be0dd96b93b3f10c284679d112b7b4047"}, {"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx","sha256":"d544175f555193b78bbb8476c6e1be29eb49e3d5507c082ced9a4cb961f62b70"}, {"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-loading-window.test.tsx","sha256":"0d11dc66ac7f96743880754252de6d72407466ce56b5415566f344129ccb2f66"}]
+      "sourceSha256": "555a37b8d2b2a18fca4de6e3f44583fbfe2c0b3371cde0db7c143bc601b6bc87",
+      "reason": "The flagged exports (fixture setup at 91 and test helpers at 276–293) install Vitest mocks or drive test render, dimension and input helpers. The consumers are under _tests, including the updated workspace-history scenario; this is not a production Fast Refresh boundary.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-activity.test.tsx",
+          "sha256": "7d0a5f637e5a6e765d9c121920750ea3fa36a673d21fcb141847402a2cd17096",
+          "witnesses": ["016fc25b57fccccca89e1ba695a3d73a7d0b60a1a6ee4c58584c815a4752b9e6","464de11c5726ac11b59139baeea79946edf03e10dd3600722d5a38890f229263","6168a73f8cbaae5b75083ed52c087afc71df353c4990574f48ca3e9957bc80fc","885a866096113788c5de7d7147b74b0a02e129f00028d3d21e4f1eb469efaac8","b68f43c124a1ad24b99b1ddb9df1259f40416a79c321a7958cf9cfd2cdf78013","cc54de6c96910c4b93c79c690f634997b7af854789aa6375ebac75a3016d0052"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-transport.test.tsx",
+          "sha256": "b885032d7a44340d9e87ae7796abe6b0b95c83cf2e2bcd9ddd2116ef02bc00e9",
+          "witnesses": ["0820d21910208d251c893ce119689af46a607a2037f5b669b57dbf631b2450c2","2d4b389565af0629a1c6da50d186908b7bab453ba46696ed050a34f2252b04c1","6af905741951ec68720b97aa36533410556e3ede162b86bfddb17c481fc3f263","7d139dcc948ae322857806957ee2f44550f50f7cc51a16b7820c9f98458faaba","a003bb09fe209d9aece8791f704eae0a78250f9221c374667c7aea8d7399c9b8","b0350a0dee487888ae774bd9cc766f94c69eba295ac65ba1bb9487ef1462b952","c30dc71a609487a32d3b050f219711187423b6702ada279fea0d3426e443d8aa","e45d60d5dd7c499b7d5f077243e0aa3c7d05078deae81ceae02277adfbf02418"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.fixtures.tsx",
+          "sha256": "bd4f0af2bd27917c1e6115813cf653fc1938de01af9cffcac279c8935c2a74e4",
+          "witnesses": ["1768597cc519aae8ebdcaed35d25b62d28732662731106a04f37e1fc0863a6af"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant.test.tsx",
+          "sha256": "19ee9d96e1b4e70cdaeef4ca8d269776bdb721bcac72802e6748ed6d99b9e959",
+          "witnesses": ["1902fbf75a4a66fed93f6f6add05992f76e6b5c12892b2382757533720b9f7a8","1943dfa8e95daace27621d85f6b3119f028d6cdc1f3cb9d02739d1c457df3ece","3d5f4cc79b58247f2e773e4a72b183696345356fbdc1385abdcd1b7dd0a3b666","46591d8cae3d38553942ee78a7d0a47239ea5c1cba94bc1d7f89d2dd2d7270da","824c8d2a2dc91e95d93206d75d701b1ca30ee1fd97fd6aa4ea3ce184ddd19366","a6f8b0f3204eec4ac4e6fd60b4c93b3850b9dcda0b20b9350888ad791014500d","c7c7617306487d6e9079e0330ccb9db3c9430107e8585f10752dd6baf0aa9609","c91b5ad1522512d91dc7c8e9dd8d90f8cc5f2375cb93e1972c9f1c8d8540f649","d431f409c043a4fa12830153ab739e2d260974000c03512104b3781038eb3f02"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
+        }
+      ],
+      "targets": ["ca92c72e3185cbca235dc7b0ba9f270e080c02eb5a3194fa2682503379d99731"]
     }
   ]
 }

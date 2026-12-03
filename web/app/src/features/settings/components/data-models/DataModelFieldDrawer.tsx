@@ -1,5 +1,6 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
@@ -19,10 +20,10 @@ import {
 
 import type {
   CreateSettingsDataModelFieldInput,
-  SettingsDataModel,
   SettingsDataModelField,
   UpdateSettingsDataModelFieldInput
 } from '../../api/data-models';
+import { fetchSettingsDataModels, settingsDataModelsQueryKey } from '../../api/data-models';
 import { DataModelHelpTooltip } from './DataModelHelpTooltip';
 import { i18nText } from '../../../../shared/i18n/text';
 
@@ -251,16 +252,13 @@ function readEnumOptions(displayOptions: Record<string, unknown>) {
 }
 
 function parseEnumOptions(options: FieldFormValues['enum_options']) {
-  return (options ?? [])
-    .map((option) => ({
-      label: option.label?.trim() ?? '',
-      value: option.value?.trim() ?? ''
-    }))
-    .filter((option) => option.label || option.value)
-    .map((option) => ({
-      label: option.label || option.value,
-      value: option.value || option.label
-    }));
+  return (options ?? []).flatMap((option) => {
+    const label = option.label?.trim() ?? '';
+    const value = option.value?.trim() ?? '';
+    return label || value
+      ? [{ label: label || value, value: value || label }]
+      : [];
+  });
 }
 
 function normalizeEnumDisplayFormat(value: string | null | undefined): string {
@@ -280,7 +278,7 @@ export function DataModelFieldDrawer({
   mode,
   field,
   isExternalModel,
-  modelOptions,
+  dataSourceId,
   saving,
   onClose,
   onCreate,
@@ -291,7 +289,7 @@ export function DataModelFieldDrawer({
   mode: 'create' | 'edit';
   field: SettingsDataModelField | null;
   isExternalModel: boolean;
-  modelOptions: SettingsDataModel[];
+  dataSourceId: string;
   saving: boolean;
   canManage?: boolean;
   onClose: () => void;
@@ -497,7 +495,12 @@ export function DataModelFieldDrawer({
     setDeleteConfirmOpen(true);
   };
 
-  const relationTargetOptions = modelOptions.map((model) => ({
+  const relationModels = useQuery({
+    queryKey: settingsDataModelsQueryKey(dataSourceId),
+    queryFn: () => fetchSettingsDataModels(dataSourceId),
+    enabled: open && isRelationFieldKind(selectedFieldKind)
+  });
+  const relationTargetOptions = (relationModels.data ?? []).map((model) => ({
     label: `${model.title} (${model.code})`,
     value: model.id
   }));
@@ -923,6 +926,7 @@ export function DataModelFieldDrawer({
                 <Select
                   allowClear
                   disabled={mode === 'edit' || !canUpdatePhysical}
+                  loading={relationModels.isFetching}
                   options={relationTargetOptions}
                 />
               </Form.Item>

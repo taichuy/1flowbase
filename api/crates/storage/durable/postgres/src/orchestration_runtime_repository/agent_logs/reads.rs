@@ -25,7 +25,7 @@ pub(in crate::orchestration_runtime_repository) async fn overview(
         let (messages, projection_output) = native_overview_messages(page.contexts, page.items);
         (messages, page.output_state, projection_output)
     } else {
-        let rows = sqlx::query("select role,content,raw_json_payloads->>'content' as content_original,display_sequence from application_run_conversation_message_items where application_id=$1 and record_id=$2 and role in ('system','user','assistant') order by display_sequence,id")
+        let rows = sqlx::query("select role,content,raw_json_payloads->>'content' as content_original,display_sequence from application_run_conversation_message_items where application_id=$1 and record_id=$2 and role in ('user','assistant') order by display_sequence,id")
             .bind(application_id).bind(record_id).fetch_all(store.pool()).await?;
         let messages = rows
             .into_iter()

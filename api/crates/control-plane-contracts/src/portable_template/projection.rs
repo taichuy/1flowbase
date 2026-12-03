@@ -210,6 +210,18 @@ pub fn project_template_resources(
             )?;
         }
     }
+    for preset in &package.theme_presets {
+        let id = preset.id.to_string();
+        // Theme attributes are literal content, not resource references.
+        projected(
+            &mut out,
+            "theme_preset",
+            id.clone(),
+            mapped(&id),
+            without(preset, &["id"])?,
+            &BTreeMap::new(),
+        )?;
+    }
     for entry in &package.i18n_entries {
         // Translation text is global dictionary content; never rewrite UUID-looking text.
         let value = json!({"translation":entry.translation});

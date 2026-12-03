@@ -1,6 +1,9 @@
 use super::*;
 
 pub(super) fn map_runtime_error(error: anyhow::Error) -> ApiError {
+    if error.is::<domain::PaginationError>() {
+        return control_plane::errors::ControlPlaneError::InvalidInput("pagination").into();
+    }
     if let Some(runtime_core::runtime_acl::RuntimeAclError::PermissionDenied(reason)) =
         error.downcast_ref::<runtime_core::runtime_acl::RuntimeAclError>()
     {

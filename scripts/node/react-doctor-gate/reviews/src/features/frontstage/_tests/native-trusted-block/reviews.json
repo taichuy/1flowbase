@@ -6,7 +6,14 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "3613843012fd8deabe7eb2a2a297c01370ef713e046da4043006124ad36ccd4b",
       "reason": "The installed rule labels this a migration hint. The API remains supported; ref/context ABI is intentional. dialog-retained-ref test mocks forwardRef to preserve the shipped Dialog imperative-ref ABI. React 19 supports forwardRef; this migration hint does not identify a removed API. Replacing the mock ref contract would weaken retained-ref assertions. Reassessed: The compiler API import change does not affect the forwardRef test double or the assertion on the retained imperative handle.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/dialog-retained-ref.test.tsx","sha256":"3613843012fd8deabe7eb2a2a297c01370ef713e046da4043006124ad36ccd4b"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/native-trusted-block/dialog-retained-ref.test.tsx",
+          "sha256": "3613843012fd8deabe7eb2a2a297c01370ef713e046da4043006124ad36ccd4b",
+          "witnesses": ["24d795ee0a896a9b6ec54d35ecac86e67ed5c05e19959581594576ee98962a95","c62268ebd6246b5e242338402edce3059001b7c8d3a9854854ca13f13bcbc607"]
+        }
+      ],
+      "targets": ["3a7ca1908d48188c7d0a0d12a09d86275812cfe820b01bb1b5235e64ee800222"]
     }
   ]
 }

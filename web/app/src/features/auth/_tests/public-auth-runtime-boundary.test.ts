@@ -13,7 +13,8 @@ describe('BGP public auth runtime boundary', () => {
       'utf8'
     );
     expect(source).toContain('@1flowbase/ui/app-theme-provider');
-    expect(source).toContain('<AppThemeProvider>');
+    expect(source).toContain('<AppThemeProvider themeSeed={effectiveTheme}>');
+    expect(source).toContain('state.previewTheme ?? state.activeTheme');
     expect(source).not.toContain('AppProviders');
   });
 

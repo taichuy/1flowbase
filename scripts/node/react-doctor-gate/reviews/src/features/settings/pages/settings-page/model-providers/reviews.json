@@ -1,29 +1,200 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"},{"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts","sha256":"4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+        "sha256": "4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx",
+        "sha256": "65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
+        "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+        "sha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
+        "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+        "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+        "sha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx",
+        "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx",
+        "sha256": "f3d0f70a467be5dbde77aea16412fb59176514eadc8d18083f688324755c0dde"
+      },
+      {
+        "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx",
+        "sha256": "64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
+        "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+        "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+        "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+        "sha256": "1a4537ac763ba2819e1323fbf85e2a52b10f6fb50bf8396b5f848751faec44be"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx",
+        "sha256": "6d3ad4db7e80ac64a4151e9feb1c9abb71dc76fac9061222b24b52e7780a5207"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+        "sha256": "e9f73509f29f4ce3abead2840ae36fd8c2e7a0374e412f9abe1f7e2186e80808",
+        "witnesses": ["7992a4c0d3e83f018ba83dd3660af5fe5451b98fe1b59db84ed03b0718681e31"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
+        "sha256": "4e184ea787513d76a8a2a804f7201234bcda47dc921b49c5af3c8669498244a3",
+        "witnesses": ["6bec8939947fe3c8b7ffa73f409fb6491389da53295959c40dec3b038f5cfe41"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+        "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475",
+        "witnesses": ["1dd5362bf0240b596cf6e64c8c497905917875c7f3f710785e6f636def11ad9a","4105dc48616ecf5080c26efe5a101944a6405f73aca8b6d37e26dee53d2c6220","49b4703e662783cbbfaa3c8781f2dabe0efa77f780eafa58b10ad2482dd2c62d","d0dfba81f0f5dc6bca03c9df8cf988d1aeb326360b00e572bfc69a2ec724f64c"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderDrawerFlow.tsx",
+        "sha256": "861c133589a2a46d02ba71edac6f7f162449421d9d47333809c30ca7ef5dc862",
+        "witnesses": ["c7ddfafe59e92b0b737c330536de04f313cad45aeb195339401b3710f16a842d"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderInstancesFlow.tsx",
+        "sha256": "580aec699bd91cf62a06fba8fd4a01d8ea0842ecb771a0add8b14f97cc384616",
+        "witnesses": ["39bd1288a4b63e8fcb08c78339b2fb21147efd0737e1e0c446098a3f0cd03232"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/request-family-upgrade.ts",
+        "sha256": "90bf265218c97c76c11907bb6af8169c8f319c5c022d2d1210b04dc90c525102",
+        "witnesses": ["7b7e0387b5381683794fb57bdc49a3c8c6d11b63723dacec30ac8e06d3373ed1"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-section-state.ts",
+        "sha256": "80258f785b1eb9f2beb81fcf129f779d53780a5b2d07bbaa09ae99458c82899d",
+        "witnesses": ["6bbe2475f2542100ae62697e09a59d58cda3c03978990bba2397e4483e5dc037"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f",
-      "reason": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:113（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:146（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:182（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:205（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:229（react-doctor/query-mutation-missing-invalidation）：preview/revealSecret/usage/count 为按需读取或凭据预览操作，mutationFn 返回结果由调用者展示，没有写入 catalog 的业务状态需要 invalidation。usage/count 结果由 AccountOperationsCard 的 refreshUsage/refreshResetCreditCount 接收并 setFetchedUsageSnapshot/setResetCreditCount，不依赖陈旧 query cache。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:250（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:261（react-doctor/query-mutation-missing-invalidation）：preview/revealSecret/usage/count 为按需读取或凭据预览操作，mutationFn 返回结果由调用者展示，没有写入 catalog 的业务状态需要 invalidation。usage/count 结果由 AccountOperationsCard 的 refreshUsage/refreshResetCreditCount 接收并 setFetchedUsageSnapshot/setResetCreditCount，不依赖陈旧 query cache。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:266（react-doctor/query-mutation-missing-invalidation）：preview/revealSecret/usage/count 为按需读取或凭据预览操作，mutationFn 返回结果由调用者展示，没有写入 catalog 的业务状态需要 invalidation。usage/count 结果由 AccountOperationsCard 的 refreshUsage/refreshResetCreditCount 接收并 setFetchedUsageSnapshot/setResetCreditCount，不依赖陈旧 query cache。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:271（react-doctor/query-mutation-missing-invalidation）：SettingsModelProvidersSection 731–738 将 consumeResetCreditMutation.mutateAsync 作为 onConsumeResetCredit 传入 AccountOperationsCard；后者确认框 onOk 在 await 消耗成功后 await Promise.all([refreshUsage(), refreshResetCreditCount()])，两条读取更新本地快照/计数。retry:false 保持消费幂等控制；这里不能因 hook 内无 onSuccess 判定显示陈旧。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:289（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:307（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:320（react-doctor/query-mutation-missing-invalidation）：preview/revealSecret/usage/count 为按需读取或凭据预览操作，mutationFn 返回结果由调用者展示，没有写入 catalog 的业务状态需要 invalidation。usage/count 结果由 AccountOperationsCard 的 refreshUsage/refreshResetCreditCount 接收并 setFetchedUsageSnapshot/setResetCreditCount，不依赖陈旧 query cache。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:334（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:345（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:360（react-doctor/query-mutation-missing-invalidation）：officialInstallMutation 的同步 terminal success 分支 invalidatePluginContributionQueries；异步 task 分支保存 task.id，由 useOfficialPluginTask 轮询终态并调用父级 onSettled 完成 invalidation。不能在提交安装任务时把尚未完成的 task 视为最终 catalog 写入。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:417（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:440（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。 web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts:454（react-doctor/query-mutation-missing-invalidation）：useMutation.onSuccess 通过本文件 invalidateModelProviderQueries / invalidatePluginContributionQueries 实际执行 queryClient.invalidateQueries，并覆盖 catalog/instances/main/models/officialPlugins 和需要的 block catalog。规则未跟踪该命名 helper 调用；不是缺少缓存同步。",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx","sha256":"9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b"},{"file":"web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx","sha256":"f3d0f70a467be5dbde77aea16412fb59176514eadc8d18083f688324755c0dde"},{"file":"web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-mutations.ts","sha256":"754077e64f39926aa4376333f65c2445898dd2db9dd496bbe8b857a5d4c8121f"}]
+      "sourceSha256": "4e184ea787513d76a8a2a804f7201234bcda47dc921b49c5af3c8669498244a3",
+      "reason": "Preview, credit usage/count and secret reveal return direct caller-owned results; none updates catalog cache. The account card awaits credit consumption and separately rereads usage/count, and the consume request is not retried. Terminal install success invalidates the plugin contribution family; pending hands its task ID to the polling owner. The active-query test proves provider and frontstage caches do not refresh for pending and do refresh after terminal success; the mutation test exercises the immediate success helper. Unrelated inactive keys are not evidence for all scopes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx",
+          "sha256": "a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a",
+          "witnesses": ["348262f161a99dd2a8a778260ef0138e15ef3c8234d5a03f2a288093d9dce7d3","6439c5f0848b92f13e0bb0a1a62cca5c49e7ce46dd8dae90f636ab4fb6c7470d","9c5ef76925c8ae32975b13cb6d6f88b61dba14910d26b9ae4191b091eed8d8a1","b8c3cef3fb0c5bcd9d2a66c808dca411b9044b3a58d355a0aa71335b33af1e91"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+          "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
+          "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475",
+          "witnesses": ["1dd5362bf0240b596cf6e64c8c497905917875c7f3f710785e6f636def11ad9a","4105dc48616ecf5080c26efe5a101944a6405f73aca8b6d37e26dee53d2c6220","49b4703e662783cbbfaa3c8781f2dabe0efa77f780eafa58b10ad2482dd2c62d","d0dfba81f0f5dc6bca03c9df8cf988d1aeb326360b00e572bfc69a2ec724f64c"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx",
+          "sha256": "64a0b8bd6b4ef056033e534e65cd4de66996c772a13298cc8bb9b98e7fe2b9d8",
+          "witnesses": ["248cd87543b3dd6aca129050193b35e19e22290532b6b7fb953ad558b90483b7"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/_tests/use-model-provider-mutations.test.tsx",
+          "sha256": "8586b9ab7672c2228feb70e4bf69c6fd3483806cac59da1808eaf8b93ab16aa5",
+          "witnesses": ["0cb68fa73b1d67426b04ecbd6a375acbaee2ba05dcbf00a649f7958fe9d59ad9","116b1b41045b6d6c697e5481140a7bf12c7fe788159fd6051b173f19041d19e4","427683bd791d44221613bfc7809d614241729e6d0c8b7ef93bc889123ebf9446","c9bb06fc51208e3d19f4e31fab86051d69d0447313a34bd3a50fd99870102867","da761a64cd9f0e2feed7c216f3077fb03a484633eb1ad3e97bfa23bd3da1ab48","ec1230a5651075eff3adbb097d64271ab42c1aa250780e4cb127a0a53818508b"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+          "sha256": "e9f73509f29f4ce3abead2840ae36fd8c2e7a0374e412f9abe1f7e2186e80808",
+          "witnesses": ["7992a4c0d3e83f018ba83dd3660af5fe5451b98fe1b59db84ed03b0718681e31"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
+          "sha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
+          "witnesses": ["c944c65d3841b9fbaa305e863fc5fcf724f099bb57ca41e7049971c96a03dad1"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderDrawerFlow.tsx",
+          "sha256": "861c133589a2a46d02ba71edac6f7f162449421d9d47333809c30ca7ef5dc862",
+          "witnesses": ["c7ddfafe59e92b0b737c330536de04f313cad45aeb195339401b3710f16a842d"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderInstancesFlow.tsx",
+          "sha256": "580aec699bd91cf62a06fba8fd4a01d8ea0842ecb771a0add8b14f97cc384616",
+          "witnesses": ["39bd1288a4b63e8fcb08c78339b2fb21147efd0737e1e0c446098a3f0cd03232"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/request-family-upgrade.ts",
+          "sha256": "90bf265218c97c76c11907bb6af8169c8f319c5c022d2d1210b04dc90c525102",
+          "witnesses": ["7b7e0387b5381683794fb57bdc49a3c8c6d11b63723dacec30ac8e06d3373ed1"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-section-state.ts",
+          "sha256": "80258f785b1eb9f2beb81fcf129f779d53780a5b2d07bbaa09ae99458c82899d",
+          "witnesses": ["6bbe2475f2542100ae62697e09a59d58cda3c03978990bba2397e4483e5dc037"]
+        }
+      ],
+      "targets": ["394bb9aa6b685473266bfebef1da8b24f4beb29ff100e89cb44f801cf33b4144"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
-      "reason": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts:72（react-doctor/no-adjust-state-on-prop-change）：officialInstallState 是远程异步安装任务的 lifecycle，task 终态时清 taskId 停止轮询并通知 onSettled；不是 pluginTaskQuery.data 的恒等副本。必须在响应完成后处理，不能提前放安装按钮事件。",
-      "evidenceSet": 0
+      "reason": "At line 71 the effect consumes a terminal response for the tracked task, keeps pluginId, clears taskId to disable the task query, and calls onSettled with the outcome. This is a remote completion transition, not a prop-change reset or a transition the install click can perform. The official-install polling scenario witnesses the running-to-success UI transition.",
+      "evidenceSet": 2,
+      "targets": ["0aa084d8b64fdfb513566c79167efb894499489bad2615134e2b7ac98ee57f99"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "4f212c871150482d3a29ebe7802d638250f91d030a80eeba7142d4795590de21",
-      "reason": "web/app/src/features/settings/pages/settings-page/model-providers/use-official-plugin-task.ts:72（react-doctor/no-derived-state）：officialInstallState 是远程异步安装任务的 lifecycle，task 终态时清 taskId 停止轮询并通知 onSettled；不是 pluginTaskQuery.data 的恒等副本。必须在响应完成后处理，不能提前放安装按钮事件。",
-      "evidenceSet": 0
+      "reason": "Line 71 records a terminal status that survives clearing taskId, which is itself the task query key and enablement input. officialInstallState is also written by the install mutation; it is not a display-only projection of query data. The official-install polling scenario witnesses pending and installed UI, not exactly-once settlement or timing after completion.",
+      "evidenceSet": 2,
+      "targets": ["0aa084d8b64fdfb513566c79167efb894499489bad2615134e2b7ac98ee57f99"]
     }
   ]
 }

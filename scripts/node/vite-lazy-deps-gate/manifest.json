@@ -43,13 +43,6 @@
       ]
     },
     {
-      "source": "web/app/src/app/router.tsx",
-      "specifier": "../features/settings/pages/SettingsPage",
-      "smokePaths": [
-        "/settings"
-      ]
-    },
-    {
       "source": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
       "specifier": "../../agent-flow/pages/AgentFlowEditorPage",
       "smokePaths": [
@@ -308,7 +301,7 @@
       "source": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
       "specifier": "../../notifications/NotificationsPage",
       "smokePaths": [
-        "/settings/notifications"
+        "/settings/communications"
       ]
     },
     {
@@ -391,6 +384,84 @@
         {
           "path": "/vite-lazy-deps-frontstage",
           "requiresFixture": true
+        }
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/network-center/NetworkCenterSection.tsx",
+      "specifier": "../../network-center/pools/NetworkEgressPoolsPanel",
+      "smokePaths": [
+        "/settings/network-center/proxy-pools"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/network-center/NetworkCenterSection.tsx",
+      "specifier": "../../network-center/routes/NetworkEgressRoutesPanel",
+      "smokePaths": [
+        "/settings/network-center/routing-rules"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/MemberSettingsTabs.tsx",
+      "specifier": "../../components/billing/CreditManagementPanel",
+      "smokePaths": [
+        "/settings/members?tabs=credits"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/MemberSettingsTabs.tsx",
+      "specifier": "../../components/organization/DepartmentManagementPanel",
+      "smokePaths": [
+        "/settings/members?tabs=departments"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
+      "specifier": "../../components/billing/PricingRulesPanel",
+      "smokePaths": [
+        "/settings/model-providers/pricing"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
+      "specifier": "../../components/model-provider-request-logs/ModelProviderRequestLogsPanel",
+      "smokePaths": [
+        "/settings/model-providers/request-logs"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
+      "specifier": "../../components/auth-center/LoginEntryUiBlockStudio",
+      "smokePaths": [
+        {
+          "path": "/settings/auth-center",
+          "requiresFixture": true,
+          "reason": "Open the UI studio for a configured login entry."
+        }
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts",
+      "specifier": "../../SettingsPage",
+      "smokePaths": [
+        "/settings"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx",
+      "specifier": "../../theme-settings/ThemeSettingsPanel",
+      "smokePaths": [
+        "/settings/theme"
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/pages/SettingsPage.tsx",
+      "specifier": "./settings-page/PluginSettingsPage",
+      "smokePaths": [
+        {
+          "path": "/settings/vite-lazy-deps-plugin",
+          "requiresFixture": true,
+          "reason": "Requires a visible settings page registered under this key."
         }
       ]
     }

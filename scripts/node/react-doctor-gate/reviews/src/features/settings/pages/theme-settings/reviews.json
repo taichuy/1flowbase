@@ -1,0 +1,33 @@
+{
+  "toolPackage": "react-doctor@0.2.16",
+  "reviews": [
+    {
+      "file": "web/app/src/features/settings/pages/theme-settings/ThemeSettingsPanel.tsx",
+      "rule": "react-doctor/query-mutation-missing-invalidation",
+      "sourceSha256": "9c24c46370014531e332ac9018cb3b118c999f12556612a6ca91771be19fe68d",
+      "reason": "Save, activate and remove all await refreshPresets, which invalidates systemThemesQueryKey. Activation and active-preset editing also call commitTheme to synchronize the appearance store and update and invalidate the metadata query. The real ColorPicker suite verifies activation refreshes the list and that metadata and applied appearance reflect activation and later edits.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
+          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611",
+          "witnesses": ["0b840aaf761745463c150d7769f0582648b8921984c2dec2a9ddb2fdcc1abaaf","18a00c3615dae10f88a1d99db34d59d48ca8f7f9caba1dd14fc11e6f021f78ff","3946d54e97a7e6f4a9b8f2f45caa34eb81da038a66b029270d1fb80c6ff3a777","665253a74689efa39cdf0b1648359f4a67603b51705a807b03293d7bf4a4206b","7a7fb9aa3cc53e6405f86ca0f3e86856bcf510dd2b6118965c52b57b25d0cb8a"]
+        }
+      ],
+      "targets": ["34d7fdbf9cb0021d850edba2734894b001e1136bd0d762bbbdfff67c2f29cde0"]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/theme-settings/ThemeSettingsPanel.tsx",
+      "rule": "react-doctor/no-giant-component",
+      "sourceSha256": "33a1d4a4bf0f777ae879e51ea5f5c12c9dd3795ced6a70430df1abed24d0456c",
+      "reason": "The theme route coordinates selection, live preview rollback and server activation. The witnesses prove cancellation and unmount restore the committed theme and activation updates the active theme without enabling deletion; splitting solely on source length would not improve those ownership constraints.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
+          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611",
+          "witnesses": ["18a00c3615dae10f88a1d99db34d59d48ca8f7f9caba1dd14fc11e6f021f78ff","665253a74689efa39cdf0b1648359f4a67603b51705a807b03293d7bf4a4206b"]
+        }
+      ],
+      "targets": ["34d7fdbf9cb0021d850edba2734894b001e1136bd0d762bbbdfff67c2f29cde0"]
+    }
+  ]
+}

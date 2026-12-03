@@ -13,7 +13,7 @@ import { i18nText } from '../../i18n/text';
 
 const MonacoEditor = lazy(() =>
   import('../../code-block/monaco-runtime').then(({ loadMonacoEditorModule }) =>
-    loadMonacoEditorModule()
+    loadMonacoEditorModule('json')
   )
 );
 

@@ -1,16 +1,68 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/build/native-module-declarations/_tests/index-plugin.test.ts","sha256":"5def2cd467b19de474e0acb2d1ded4664651e957036e921f459c3923c3dbe554"}],
-    [{"file":"web/app/build/_tests/native-hook-filters.test.ts","sha256":"e923e2353cd5475faa0998d17d882956339c3c363f90e7c5e4714d74562f7ea7"}],
-    [{"file":"web/app/build/_tests/native-antd-product-imports.test.ts","sha256":"4c008847a515ef2f1fd2ba8e6c8504a4b6b63c202386c68258c5e56476d6377a"}],
-    [{"file":"web/app/build/_tests/sign-in-motion-document.test.ts","sha256":"340c3142dcee54f4f51e2ad2c3702a8dfbf4de41c75bda93a24b8bc28eb397e2"}],
-    [{"file":"web/app/build/_tests/scenario-demand.test.ts","sha256":"ed6a6c955e8249366bd7732adf3e50fcf715a4ef011f2eeb32da1287f30ef2a1"}],
-    [{"file":"web/app/build/_tests/sign-in-resource-hints.test.ts","sha256":"01e7eab3f05ea1a8ac0b8c48fdece9b48c463cc91afee7022d4b0b81b49bf407"}],
-    [{"file":"web/app/build/native-module-declarations/_tests/index.test.ts","sha256":"17f15bcd9871c542f0a548d3b3d065cadc8b3f8452dfc263f1b7db401e32067d"}],
-    [{"file":"web/app/build/static-assets/_tests/compression-output.test.ts","sha256":"bc84886a47dc68f42bcd2f292ca75b05f70e75a9611437bad56394ddedc3352b"}],
-    [{"file":"web/app/build/_tests/scenario-chunk-planner.test.ts","sha256":"a5002e54e3aa2fbaa830efa49b9d78d56cbc8457b68c54cd0bccd0e6c40e2f6b"}],
-    [{"file":"web/app/build/_tests/sign-in-visual-boundary.test.ts","sha256":"78f7f1ecbb832b7b2995bb7c37ee7248b3328a2def90c6b8771c9e2d3b8bc66e"}]
+    [
+      {
+        "file": "web/app/build/native-module-declarations/_tests/index-plugin.test.ts",
+        "sha256": "5def2cd467b19de474e0acb2d1ded4664651e957036e921f459c3923c3dbe554",
+        "witnesses": ["7401f5c16844bcb3c96749f537e3d40cee6f54cea30ae03c14cba63be53e32b7","e541b3d724165c628f3fc7ffaac63393924c4d6b480e12132b40b608bf683179"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/native-hook-filters.test.ts",
+        "sha256": "e923e2353cd5475faa0998d17d882956339c3c363f90e7c5e4714d74562f7ea7",
+        "witnesses": ["2e80116c3a795e71025b884896b65fa3085fe9792afe9732aec17d5caf5f30fe","36b5a4d327c3cecc5081090380d830e47bb378472310bd92e3016c83e51561d8","46dc2b1b053f93036aa1a70fe762a162e02278546948c9c51dea035a74b1da69","ad0eec8163e10aa0d687f8221adceb0dffbc16aa6e8716cd797a7a46936262a7","d5bd4cfe4ecf7a69bb933b953fa068fdcf47ab6eaa19e33302a5ac80ff97fc16"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/native-antd-product-imports.test.ts",
+        "sha256": "4c008847a515ef2f1fd2ba8e6c8504a4b6b63c202386c68258c5e56476d6377a"
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
+        "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1",
+        "witnesses": ["2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4","9f5aa61c8e3166747ef170bb0e10f50a35647a852a23b1d74a0f223f98f42540"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/sign-in-resource-hints.test.ts",
+        "sha256": "01e7eab3f05ea1a8ac0b8c48fdece9b48c463cc91afee7022d4b0b81b49bf407",
+        "witnesses": ["75fc06965b2e2f2fd8bcafa683454f1737827ad12d7faab64603868fa59493e2","96146a970db499c7160ea215e84521e31f25bc2953a7c22e7f10815bfb3719a7"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/native-module-declarations/_tests/index.test.ts",
+        "sha256": "17f15bcd9871c542f0a548d3b3d065cadc8b3f8452dfc263f1b7db401e32067d",
+        "witnesses": ["22063ad3849288258420e116b6b9c0bfb9fc7fbf7f7054d8f75f68694d7b9678","4377bd6408c7ce321439976a80d6a2b7f28e4f932643599083edbfa34b2aa29d","46a438b408609af3f5e44cd584467d38e15ebf6e814fa650450fa164a32f9739","888b6bcefb1d06ae995e69eb69cb4da7779a7b230301308a2050ada1a88b0d02"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/static-assets/_tests/compression-output.test.ts",
+        "sha256": "cae9689e7a48ddea622f472acc0e527510501371db8a70ac28af7214806a7e4c",
+        "witnesses": ["9511689c76ec3c74b8c3319792e18c6f4c68321db9aa7e6eb729c6b460cd9261"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/sign-in-visual-boundary.test.ts",
+        "sha256": "78f7f1ecbb832b7b2995bb7c37ee7248b3328a2def90c6b8771c9e2d3b8bc66e",
+        "witnesses": ["17e7726d768820fe2a0aef9c25746c69b465ba8460ef344c24b4ef36f611ef41","324cf87e5f0f0b199c98ed4c0cbf060695bf826c172d4e1bde5c0f6cd2c9632d","85ecec2b34d402258e3fdae037bc78988495e86d7e3bfd85aa373776937c376b","8a5ef038fb16088836ed2f87846aaba0004a8b5f8b46e3fb97b4cb8d535055b4","ae00485fbdeb62f4d19d3bed969a67fde9556eafd8f93c51bada41e5cb23cfc5","dd338c8137d7f734e125f1a2e4583314883e0a0493415514aa6608e10bf8f6bb","ec96c4da9d67218a3c7b72f644b385dbfd71095a32d2db6a8624417608162f6a","efb4543b7ef43d5a8d7a14b3bc7973236618cfa5614668142c9cac612bcdf4a9","f47a22f0faea86b2a5c881c0908ee17b0b8d0b7477f21e0145e29f591865f942"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/scenario-demand.test.ts",
+        "sha256": "ed6a6c955e8249366bd7732adf3e50fcf715a4ef011f2eeb32da1287f30ef2a1",
+        "witnesses": ["23df6036147f63b76e07e844086054e228eac362e91aa4c15e5ee8e884a78369","25b605b8bdbe8d4d950ab0f8a707d19fe5a660e352ba99211d4f1fb7e28f1815","50ee52b1a694202774e34a2670f92c63a923dce2cc53d5624fc66fce146650ae","58a98d71bc4f68d757bf317222d7f2ceda08694d1ff2dd6e9e1f4f292e92d750","5f98b07626a3c3d8484249fbcf953a0610acd039b9b68d78d2d3a785389e04cf","cc418d75187bdd09e5fd12725ca3f0bd7e58dae32ed1bc4cc9c648ae4198b2c1"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -21,29 +73,36 @@
       "evidence": [
         {
           "file": "web/app/build/native-dayjs-modules.ts",
-          "sha256": "8ff4fc5249d82b5305559c172bc83943cabffc64de9fad680332ec470e9ecacf"
+          "sha256": "8ff4fc5249d82b5305559c172bc83943cabffc64de9fad680332ec470e9ecacf",
+          "witnesses": ["0883b9d50941cf82eb95083eda6900368294fc79c54259509a882d649e781a8c","43aa702b1ff6fa81a97b485712f1f4f6c4fe09c722852db4b130e35caf0d1d04","6fe42a27ecca0cb5a56095b1dfa97dbf6cc7f82ce687e56353c622944afbed2c","7b66b9e1da1811732d16e9e2c6914e71193b514d5accf0ddae7607bda81f2a23","92daa72715594dd9c47f9fe4534e1e35a1ee4bad8956ea187916d9605568131e","d7a6bd65785880245387b44453d91e47400d69b7712424015334287f34bbbdbe","d8fd42acd3a452ccc58dba05bf49b50cee5071a445f0ecf8a832c315e4b9bb41","f27714cf0bfdd38cd6f60d8a7b7041ca0769a091b022289055123bbdee4c6e2d"]
         },
         {
           "file": "web/app/build/native-demand-resolved-modules.ts",
-          "sha256": "81f01d67625ed7a59ba586a4ebc6b17551197a2129743a29e450d1846f4c5f00"
+          "sha256": "81f01d67625ed7a59ba586a4ebc6b17551197a2129743a29e450d1846f4c5f00",
+          "witnesses": ["8e4a2d68a54785df7160470774ae5048f03f8686f8be92fe61d58fa9e3971c00","9c5423c2abbc431bb7e9a8d2555e5486ed4026da1f7b5d606611ba3cfb2463a8","e14b837d0b46a9a6e69e8b24cc6f2ae87b7582bc61d4fe1bd97ba880f6f107ea","f8c58a8a8f67c200032f1e12001ea4bc7f924afc310ceb9507e095e976e8201c"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/countup.test.tsx",
-          "sha256": "09867cfa55860b5e9374ae1dacfd1e300498c231907bc0f702e71a05a9504c8e"
+          "sha256": "09867cfa55860b5e9374ae1dacfd1e300498c231907bc0f702e71a05a9504c8e",
+          "witnesses": ["cf151bb097a9a8f8197b01ef3064116e207332aa2b41e6edf9ca4196b34a4412"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/dayjs-modules.test.ts",
-          "sha256": "85cdc55026de4f1a05c8b1fcfc58609a72f3190feb0efd765920d6f64489b49d"
+          "sha256": "85cdc55026de4f1a05c8b1fcfc58609a72f3190feb0efd765920d6f64489b49d",
+          "witnesses": ["262f809b04e19d66f3916b3f2d12d9719ef25640144b20bf154e5b41d8b845e7","8946c0e11e6b46e702e005bb278337ccedd8bc2559ce7b3770853b7e399df7ac","9993e5897c39b8b7e290f95e06bfa74a1c00797b2fe739a73ce42f1f6314a484","e8033a7363570e59ce44c31ae4036586a5ea941ad61fd09aa6368832e6730c40"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/declarations.test.ts",
-          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4"
+          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4",
+          "witnesses": ["1c31e668eed5d48351ca97992b80f15aa3f5a0486f8d09e428a1138c9d490df5","24fddd5ca6a087c23e86a11d3d1108e10028cf6b53eaefbf8b742646b5491d4f","2783c2dbe84f190b68ee32fda82f4521139b9512dccfe083c424d5f7b131990b","31bb4a341d463628f79ebd7fdf5b14920f2c6d150d6a13fc304a93efcd2d166f","38e805f98967774f4fc9e6694f051b2f5f4a6908ccbcd306e7da22d1a78d0eb5","4243877d2b5173a009a83648617a3f498ea7781e62ce34b9a013a53fab60f3d0","49d2f7c3030332c1144f70c6e91e717e54bf1bbc49db5ca88cc4004a78ff3ce4","5d3b30c70207f395cb3e60726bbc26158b5829b925fb8bb45a4e4498c863a6ea","73c992ba38908fcdcc2fc099a338e704352cb232388c5d863a8402195be1385a","77358478cd00a1cd666f90d32c1162735a1adff6d8d802ace35704726f36eaea","78ecd55461501c16dcf1ea2c4c655805d38dabf98e1ddd4f013e7c2fe77e22c3","7a85ab0a9c4fb637101145b624fd9e0b3a42d47eebbf370d50df19d30a018925","83c73b8e5a8b2aa05fb4bb093a7b668cb1a42c25d2eae21070b7ae9c1eba5b1a","8a6231680e18aa50232b3d26c846185b53321fe7d4a366ccd327703d8d33d9d2","980eb869ae8431d6f09d71da49084e30accbecac5165274b75cf25041c82fbbb","9ab2b4bf98eb3d9d331106f3d654ba52b9e1058009171fb694c4ecd349f4068f","aaa022f63951c2081b87ec19130a75d4a6135853dcb9bfd1c0b3acf432a51689","b286da9b01938bfcf07f23eae8c9c4942e91db77476e5ba105f899b38a45c024","b357c7828f3208fc8ceaef03d5912c3ac5a57697f177bee561be840ef3e3c975","b585c2a1df6dace4d801c312e8810e3c25894cb0ab74ca74aed632e0e5aa1853","b5c6e986bc42e828729f8baef3c6fec062e007bffee1985763b00f56c19d6845","ba633f895baa56760b8938628db0cc502e6e0ffa9db404e785cc005676548eee","f0b3f08c89ce59c88b27aa66fee80c15a29052043dba65e025cc8c373ce56be7","fd20554a741336b772154b4f6380f7b0831ca055c3df169956e9e552085a658e"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6",
+          "witnesses": ["08ac3b81b6bffb0d82b661825c4dcb02dcba581ab324265e7ed18a8c5ed08200"]
         }
-      ]
+      ],
+      "targets": ["81c7576c17a303a34269b968117f33a46709800e410618707e25a432e615ddb1"]
     },
     {
       "file": "web/app/build/native-dnd-kit-modules.ts",
@@ -53,45 +112,60 @@
       "evidence": [
         {
           "file": "web/app/build/native-demand-resolved-modules.ts",
-          "sha256": "81f01d67625ed7a59ba586a4ebc6b17551197a2129743a29e450d1846f4c5f00"
+          "sha256": "81f01d67625ed7a59ba586a4ebc6b17551197a2129743a29e450d1846f4c5f00",
+          "witnesses": ["8e4a2d68a54785df7160470774ae5048f03f8686f8be92fe61d58fa9e3971c00","9c5423c2abbc431bb7e9a8d2555e5486ed4026da1f7b5d606611ba3cfb2463a8","e14b837d0b46a9a6e69e8b24cc6f2ae87b7582bc61d4fe1bd97ba880f6f107ea","f8c58a8a8f67c200032f1e12001ea4bc7f924afc310ceb9507e095e976e8201c"]
         },
         {
           "file": "web/app/build/native-dnd-kit-modules.ts",
-          "sha256": "7f88f1ba369a334644b9814b01b332675f69e1267b15df41e4f016e42d466dab"
+          "sha256": "7f88f1ba369a334644b9814b01b332675f69e1267b15df41e4f016e42d466dab",
+          "witnesses": ["1b727ef8915ae33f446d8c2e9b7ca3566ee725737950a145d6f9700fa8bf850f","501fee93ab1cfad5accad0743720b628dc28ec89b7d2961cfccfb499648beb79","524fa480514e01f366258bc8223b07a4cacb0350263cb19c8298ffa8c0850820","5363a7c8431a532b58b7f8c6ff9ca0ba02ecbc11b8b1a6894f7a16e250ec95bd","8526fff1f7cf369e218302eaefc21ee8f0a19ec9e97dff1286691c03c3f9430d","c09fd063f90397241354b465a90a6d046891409a0402657890f704fe62f84d14","d1b7bf7fb2d69308119a5abbc49619e1e92b1d0a36dc69c5a3161dcc961f1557"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/countup.test.tsx",
-          "sha256": "09867cfa55860b5e9374ae1dacfd1e300498c231907bc0f702e71a05a9504c8e"
+          "sha256": "09867cfa55860b5e9374ae1dacfd1e300498c231907bc0f702e71a05a9504c8e",
+          "witnesses": ["cf151bb097a9a8f8197b01ef3064116e207332aa2b41e6edf9ca4196b34a4412"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/declarations.test.ts",
-          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4"
+          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4",
+          "witnesses": ["1c31e668eed5d48351ca97992b80f15aa3f5a0486f8d09e428a1138c9d490df5","24fddd5ca6a087c23e86a11d3d1108e10028cf6b53eaefbf8b742646b5491d4f","2783c2dbe84f190b68ee32fda82f4521139b9512dccfe083c424d5f7b131990b","31bb4a341d463628f79ebd7fdf5b14920f2c6d150d6a13fc304a93efcd2d166f","38e805f98967774f4fc9e6694f051b2f5f4a6908ccbcd306e7da22d1a78d0eb5","4243877d2b5173a009a83648617a3f498ea7781e62ce34b9a013a53fab60f3d0","49d2f7c3030332c1144f70c6e91e717e54bf1bbc49db5ca88cc4004a78ff3ce4","5d3b30c70207f395cb3e60726bbc26158b5829b925fb8bb45a4e4498c863a6ea","73c992ba38908fcdcc2fc099a338e704352cb232388c5d863a8402195be1385a","77358478cd00a1cd666f90d32c1162735a1adff6d8d802ace35704726f36eaea","78ecd55461501c16dcf1ea2c4c655805d38dabf98e1ddd4f013e7c2fe77e22c3","7a85ab0a9c4fb637101145b624fd9e0b3a42d47eebbf370d50df19d30a018925","83c73b8e5a8b2aa05fb4bb093a7b668cb1a42c25d2eae21070b7ae9c1eba5b1a","8a6231680e18aa50232b3d26c846185b53321fe7d4a366ccd327703d8d33d9d2","980eb869ae8431d6f09d71da49084e30accbecac5165274b75cf25041c82fbbb","9ab2b4bf98eb3d9d331106f3d654ba52b9e1058009171fb694c4ecd349f4068f","aaa022f63951c2081b87ec19130a75d4a6135853dcb9bfd1c0b3acf432a51689","b286da9b01938bfcf07f23eae8c9c4942e91db77476e5ba105f899b38a45c024","b357c7828f3208fc8ceaef03d5912c3ac5a57697f177bee561be840ef3e3c975","b585c2a1df6dace4d801c312e8810e3c25894cb0ab74ca74aed632e0e5aa1853","b5c6e986bc42e828729f8baef3c6fec062e007bffee1985763b00f56c19d6845","ba633f895baa56760b8938628db0cc502e6e0ffa9db404e785cc005676548eee","f0b3f08c89ce59c88b27aa66fee80c15a29052043dba65e025cc8c373ce56be7","fd20554a741336b772154b4f6380f7b0831ca055c3df169956e9e552085a658e"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/dnd-kit-modules.test.ts",
-          "sha256": "323f046c5ef9a1a5aee5a969460c772d7606c65b11a09d7868cbb1938a71f94a"
+          "sha256": "323f046c5ef9a1a5aee5a969460c772d7606c65b11a09d7868cbb1938a71f94a",
+          "witnesses": ["487b52ac0e5baab826692241a77c520e779445ffcab9ce818e643e40eb04bd19","ae12d513b7b4189cc50a5e40cbf9c3d2f52c947bc4ea25e244f94fdcc343aac8","ee1289e5a1b486b9d9f4bf1be32a6c014b427b3e78c6c7afb50252bd90aaadc1"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6",
+          "witnesses": ["08ac3b81b6bffb0d82b661825c4dcb02dcba581ab324265e7ed18a8c5ed08200"]
         }
-      ]
+      ],
+      "targets": ["3be705d729967fc6e4d7af6336efe95f78cc40ae8429d13b0561cbb84395154e"]
     },
     {
       "file": "web/app/build/page-tree-icon-assets.ts",
       "rule": "react-doctor/no-dynamic-import-path",
       "sourceSha256": "f4de156064378d2c2b1ca9826e9cfaa9c87de11c2d9cf7d5569b0d3e4065183e",
-      "reason": "The Node build/dev plugin loads only the files from its validated installed @ant-design/icons-svg inventory using createRequire. The browser loader is generated separately with literal import specifiers. Fusing inventory loops does not move the Node require into the browser. Reassessed: The icon inventory now defers the dev lookup; createRequire still reads only the installed, validated SVG inventory, while the generated browser import specifiers remain literal.",
+      "reason": "createPreviewSprite runs in the Node Vite build hook or the dev preview middleware and reads concrete files from the installed icons-svg/lib/asn inventory. A single literal require cannot resolve each pack member. The browser runtime virtual module instead imports the literal native icon-loader domain; its selected leaf comes from the separately generated allowlist, not from Node require.",
       "evidence": [
         {
           "file": "web/app/build/_tests/page-tree-icon-assets.test.ts",
-          "sha256": "2d47f4776f56076b659cd4df5742db42448ea5abecceeda6e5977e6cf6f385f2"
+          "sha256": "2d47f4776f56076b659cd4df5742db42448ea5abecceeda6e5977e6cf6f385f2",
+          "witnesses": ["542ac1c8585ba665c33aa1687f9e0aa734b9c317fc5f86152776a8a44705bad8","f5162b48fd3ce52c90808204b133b14037b6d0fc32c4697b269b1d7d7b03614e"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
+          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+        },
+        {
+          "file": "web/app/build/native-ant-design-icons-modules.ts",
+          "sha256": "6b2d48e439da5b0f24f76959dbfc7d861185d71808951cb05cb43ca2ceeaca00",
+          "witnesses": ["084b76c9271c7bb2efa7d63470c71cf382656ec85fb06b88afc63a474ca03803","08e46b80a01c30fbf5e5f9831a7b11a97c2458cf6734785bf611dbf80e4f3c98","22271aca4c270eaed8b393274d556a1be37a1df72aa73148c2d1549e5931b784","255dac4775d6e5ce407421f49cc00bf9c2f44e0f6212bf0f1c1addbcc5353068","47616ca3b5a9f545cc0b57fcef55aae77acb53f340f89dcfdb8f5bf01771de9e","8f32947b1343287c7ea7aa486b06ee30850e03fb1408a632b7c7242c4adec5ab","93fbfef7f1563e29dbaa7b1050b3c20fe4ae5ba52073e89ec4ba19d5bfaf82ad","99627f790e425f46ffedecabc97e1b30e3f82f4cdd9079aa54a7b44aa4a3dd5f","a120635b11335d6be5eb3f13487b534fe8e0745cfd4533405597d249ccdf475f","a3b88980b45f65dd28d945792bc2ea93740a908a4164505c406106da5f6a5b40","c1bfea3fe985b23b9ac211a068ec02d97d21704d8664fe9549b4c041612a64f7","ca3a5017f4e3d54ad229f38e9f51ae2acc8b7c83167e8698fc5567c58eaf2d73"]
         }
-      ]
+      ],
+      "targets": ["ab85ee17ebffaabf7c46866146ca0c6eb093bebebb1973b1c154016e70832a01"]
     },
     {
       "file": "web/app/build/scenario-chunk-planner.ts",
@@ -101,33 +175,41 @@
       "evidence": [
         {
           "file": "web/app/build/_tests/page-tree-icon-assets.test.ts",
-          "sha256": "2d47f4776f56076b659cd4df5742db42448ea5abecceeda6e5977e6cf6f385f2"
+          "sha256": "2d47f4776f56076b659cd4df5742db42448ea5abecceeda6e5977e6cf6f385f2",
+          "witnesses": ["542ac1c8585ba665c33aa1687f9e0aa734b9c317fc5f86152776a8a44705bad8","f5162b48fd3ce52c90808204b133b14037b6d0fc32c4697b269b1d7d7b03614e"]
         },
         {
           "file": "web/app/build/_tests/scenario-chunk-planner.test.ts",
-          "sha256": "a5002e54e3aa2fbaa830efa49b9d78d56cbc8457b68c54cd0bccd0e6c40e2f6b"
+          "sha256": "a5002e54e3aa2fbaa830efa49b9d78d56cbc8457b68c54cd0bccd0e6c40e2f6b",
+          "witnesses": ["38229c8647d6ef69a09a06030bb2ff79a318c7e6eaa33337b83e626f816f286c","46848d99438ba114666d9522e6a0517a3579deb6f1abe3887e19ea995b02e49b","6fce823ed9ddb038b4363834d52756cc6de4eca649e8600e8baa14cb967d3eea","acf62363bcfa534b016b3194cd6abec9ae6405621370a897cdd2db1e882f00cd","adcc62b24c5d4571a5a89026acc5e6e39582d55d88d5a3c7248bd2cd50eb703f","b2bf5d84cf9367defed15f7e6e25b4a72516995a2ca5a3002870797b52e64a25","c38b26bb8a74264c2f18582339de2e3831675c10124ccf8d77badff66de8d79e","d3a8b0cda0c49c35baca73c1c6732b6d4cf1f7229398e522a1938745f00eb1ec"]
         },
         {
           "file": "web/app/build/native-ant-design-icons-modules.ts",
-          "sha256": "6b2d48e439da5b0f24f76959dbfc7d861185d71808951cb05cb43ca2ceeaca00"
+          "sha256": "6b2d48e439da5b0f24f76959dbfc7d861185d71808951cb05cb43ca2ceeaca00",
+          "witnesses": ["084b76c9271c7bb2efa7d63470c71cf382656ec85fb06b88afc63a474ca03803","08e46b80a01c30fbf5e5f9831a7b11a97c2458cf6734785bf611dbf80e4f3c98","22271aca4c270eaed8b393274d556a1be37a1df72aa73148c2d1549e5931b784","255dac4775d6e5ce407421f49cc00bf9c2f44e0f6212bf0f1c1addbcc5353068","47616ca3b5a9f545cc0b57fcef55aae77acb53f340f89dcfdb8f5bf01771de9e","8f32947b1343287c7ea7aa486b06ee30850e03fb1408a632b7c7242c4adec5ab","93fbfef7f1563e29dbaa7b1050b3c20fe4ae5ba52073e89ec4ba19d5bfaf82ad","99627f790e425f46ffedecabc97e1b30e3f82f4cdd9079aa54a7b44aa4a3dd5f","a120635b11335d6be5eb3f13487b534fe8e0745cfd4533405597d249ccdf475f","a3b88980b45f65dd28d945792bc2ea93740a908a4164505c406106da5f6a5b40","c1bfea3fe985b23b9ac211a068ec02d97d21704d8664fe9549b4c041612a64f7","ca3a5017f4e3d54ad229f38e9f51ae2acc8b7c83167e8698fc5567c58eaf2d73"]
         },
         {
           "file": "web/app/build/native-antd-es-modules.ts",
-          "sha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f"
+          "sha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
+          "witnesses": ["1c855fbf6c7292ac527f136c455d5f3f79aa99dd2f2fc0feddde6f45e36f39dd","202ce9a9a7cd7902ec01c7ca424b1e6c9284231b0420de3975e3de7f6b7aeddd","3436647c2658ca075f0afc264edf557ca48a945a2442f6afe492dadedec8f7a9","a1b8ceadc7bbaab428566ab6d65f0a8093014a49410d04097b2f4f5cbd480bf1","a312f52df2eaf1b4dfb9f6aacbcc19b83e7477f87b055ab79b80d9925cdfb939","d6a476dc1e04573bf3171cc1a2270d0c2f6b06380fa65e1e7d14c8eab11280fd","e4c0b433a00ca95c09f37cc11e457087e58524282d52f805d51d8df023690e66","eb455d52f458971a556d596c3975b2b8e18bd08482438f77e9a28bb5b1f01a6a"]
         },
         {
           "file": "web/app/build/scenario-chunk-planner.ts",
-          "sha256": "61cd8ab6223f1f3b78937632cfa4095e3da0832d46464dc2ad7aa0ac1ccfd4e7"
+          "sha256": "61cd8ab6223f1f3b78937632cfa4095e3da0832d46464dc2ad7aa0ac1ccfd4e7",
+          "witnesses": ["5f4b0f15d5d214b61cd30bcda6893c00677b65a45d1936cefd3b1a117194f042","ac45bd09e31711cd3a278a57da9eb0cd768a993cc865e68072f3a18f7e17a120","ceeb3aca77cc2ed9b902e35616c2845584dd7cca8c01e960ae592137d4aff6fd"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/scenario-demand-islands.test.ts",
-          "sha256": "852e6d36bc2d0a79d4af2901743dee664712280de41200f61c289d8e7c0b1fb2"
+          "sha256": "852e6d36bc2d0a79d4af2901743dee664712280de41200f61c289d8e7c0b1fb2",
+          "witnesses": ["3b040f9cb0ce2780bc1522480193e5100bd4e207da9d063c88393bde92399a0e","54d0079d28e442d7901e6e219c0003e33235a5e885bffc542bf5ce799af61d81","c752db1156f2452609528a319ef63c402e4595d590e7bda31d339dab806c0709"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6",
+          "witnesses": ["08ac3b81b6bffb0d82b661825c4dcb02dcba581ab324265e7ed18a8c5ed08200"]
         }
-      ]
+      ],
+      "targets": ["6de8bb0c6f4348b26a1d0e94c34c1a43dae7a6159c223cad8b7ee2ca089aac96"]
     },
     {
       "file": "web/app/build/native-module-declarations.ts",
@@ -137,11 +219,13 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/_tests/declarations.test.ts",
-          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4"
+          "sha256": "8c6a42b77fe3871d6626a4ffcb907cdf75bf03698d8f56eccdb0c092d077abe4",
+          "witnesses": ["1c31e668eed5d48351ca97992b80f15aa3f5a0486f8d09e428a1138c9d490df5","24fddd5ca6a087c23e86a11d3d1108e10028cf6b53eaefbf8b742646b5491d4f","2783c2dbe84f190b68ee32fda82f4521139b9512dccfe083c424d5f7b131990b","31bb4a341d463628f79ebd7fdf5b14920f2c6d150d6a13fc304a93efcd2d166f","38e805f98967774f4fc9e6694f051b2f5f4a6908ccbcd306e7da22d1a78d0eb5","4243877d2b5173a009a83648617a3f498ea7781e62ce34b9a013a53fab60f3d0","49d2f7c3030332c1144f70c6e91e717e54bf1bbc49db5ca88cc4004a78ff3ce4","5d3b30c70207f395cb3e60726bbc26158b5829b925fb8bb45a4e4498c863a6ea","73c992ba38908fcdcc2fc099a338e704352cb232388c5d863a8402195be1385a","77358478cd00a1cd666f90d32c1162735a1adff6d8d802ace35704726f36eaea","78ecd55461501c16dcf1ea2c4c655805d38dabf98e1ddd4f013e7c2fe77e22c3","7a85ab0a9c4fb637101145b624fd9e0b3a42d47eebbf370d50df19d30a018925","83c73b8e5a8b2aa05fb4bb093a7b668cb1a42c25d2eae21070b7ae9c1eba5b1a","8a6231680e18aa50232b3d26c846185b53321fe7d4a366ccd327703d8d33d9d2","980eb869ae8431d6f09d71da49084e30accbecac5165274b75cf25041c82fbbb","9ab2b4bf98eb3d9d331106f3d654ba52b9e1058009171fb694c4ecd349f4068f","aaa022f63951c2081b87ec19130a75d4a6135853dcb9bfd1c0b3acf432a51689","b286da9b01938bfcf07f23eae8c9c4942e91db77476e5ba105f899b38a45c024","b357c7828f3208fc8ceaef03d5912c3ac5a57697f177bee561be840ef3e3c975","b585c2a1df6dace4d801c312e8810e3c25894cb0ab74ca74aed632e0e5aa1853","b5c6e986bc42e828729f8baef3c6fec062e007bffee1985763b00f56c19d6845","ba633f895baa56760b8938628db0cc502e6e0ffa9db404e785cc005676548eee","f0b3f08c89ce59c88b27aa66fee80c15a29052043dba65e025cc8c373ce56be7","fd20554a741336b772154b4f6380f7b0831ca055c3df169956e9e552085a658e"]
         },
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6"
+          "sha256": "07e6ec07dbded6a8304c5f3f5064c0859a421380c043a6390873fd7cbd7ca2b6",
+          "witnesses": ["08ac3b81b6bffb0d82b661825c4dcb02dcba581ab324265e7ed18a8c5ed08200"]
         }
       ]
     },
@@ -150,119 +234,167 @@
       "rule": "react-doctor/js-set-map-lookups",
       "sourceSha256": "3b663a101591bddceb92430bf96be38a58130fc6738b71de0e1dcdcef82f364c",
       "reason": "The includes call matches a substring of the normalized physical path, rather than searching an array of paths. Segment locality determines which third-party declarations are eligible.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["dbc02b0fd120f0b4e44b215b6b2aeb3db03b8c38698bd0534f95815b9d0eeb02"]
     },
     {
       "file": "web/app/build/native-module-declarations/graph.ts",
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "3b663a101591bddceb92430bf96be38a58130fc6738b71de0e1dcdcef82f364c",
       "reason": "TypeScript lib reference directives are exceptional; the lookup takes the first matching basename in compiler source order. Building another full index would also require preserving first-match behavior for duplicate basenames.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["dbc02b0fd120f0b4e44b215b6b2aeb3db03b8c38698bd0534f95815b9d0eeb02"]
     },
     {
       "file": "web/app/build/native-module-declarations/graph.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3b663a101591bddceb92430bf96be38a58130fc6738b71de0e1dcdcef82f364c",
       "reason": "The builder first asks TypeScript which declarations are default libraries, then maps only those paths to their virtual URLs. This is a build-time linear selection, not repeated traversal of declarations at runtime.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["dbc02b0fd120f0b4e44b215b6b2aeb3db03b8c38698bd0534f95815b9d0eeb02"]
     },
     {
       "file": "web/app/build/native-antd-es-modules.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
       "reason": "Loader aliases only exist when public and resolved leaf specifiers differ. Selecting them before producing alias tuples keeps canonical loaders separate and occurs only when emitting the virtual module.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["f95a1fab0889a628caf157e80c912b09d329a43e43d5fd402316036445148686"]
     },
     {
       "file": "web/app/build/native-antd-es-modules.ts",
       "rule": "react-doctor/js-tosorted-immutable",
-      "sourceSha256": "3e5b8a05bf15763df52c761d59681bcc3a4b0d11508d2976e6f8fff1076f452f",
-      "reason": "The entries iterator is materialized for sort; it is not an existing array for which toSorted would avoid a copy. The sorted export map makes the generated module deterministic.",
-      "evidenceSet": 2
+      "sourceSha256": "bbf11a09eae4829d8ac5c3087821bf2ade6eff3a76289358121de802ff2f903a",
+      "reason": "The reported receiver is a fresh array materialized from Map.entries(), not an existing array. Sorting the fresh array already leaves the map untouched; entries().toSorted() is not an iterator method, and spreading before toSorted() would add an array copy. The export paths must be emitted deterministically independent of map iteration order.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/native-antd-product-imports.test.ts",
+          "sha256": "f32110a73c8901348351a8f72d434311f260e78185b407c87d32b23800e71885",
+          "witnesses": ["5b50e69a0c317d1036780d82ef3427ff04aa70915748f4228b17a7fe1d84db22","ac61aa892650d6227eca17348f6bc64da91c3ccf58dcebc6926fe7120e62ec97","b9b5c5fa7fe47d7ff20eea46ee44a88d1408c270efa55eb39a99ed14c334fa04"]
+        }
+      ],
+      "targets": ["7a84a79a426657d2f66043ddc3279418184e653d685e910981d86bb7e6029cbe","8311ad88e0462dd729a6dbf138f155cdc305f26a62e3289920c80e18d7248e02"]
     },
     {
       "file": "web/app/build/sign-in-motion-document.tsx",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
-      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document.",
-      "evidenceSet": 3
-    },
-    {
-      "file": "web/app/build/scenario-demand/manifest.ts",
-      "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "The emitted inventory first selects scenario-owned chunks or typed bundle assets, then maps filenames and sorts them. The static closure must exclude merely lazy resources, while recording the actual emitted assets deterministically.",
-      "evidenceSet": 4
+      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial.",
+      "evidenceSet": 3,
+      "targets": ["66557eb15e366a287017cef906f1a698b7daf16a3103a4440480128ed3225dc0"]
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
-      "reason": "id.includes tests whether a single Rollup module ID contains the native declarations virtual ID; equality against a Set cannot replace the substring check.",
-      "evidenceSet": 4
+      "sourceSha256": "09276cd745da23e5f3792096ef95b2ab5028be371d454a58e80b5b18c475d88f",
+      "reason": "Here includes is String.prototype.includes on an individual Rollup module ID, not a membership lookup in an array. A NUL-prefixed declaration virtual ID must still be detected as a build-time authoring leak on browse. Exact Set membership of the bare virtual specifier lets that input pass.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/scenario-demand.test.ts",
+          "sha256": "339eaea68c5abf838d603b42a0cf6cafb89bcbb1b1bf9df53aebbfd324423ed2",
+          "witnesses": ["119730611891fcd843ae0cee065bde7956b2bd6287815c9026a91192e1bdcc72","25b605b8bdbe8d4d950ab0f8a707d19fe5a660e352ba99211d4f1fb7e28f1815","3b68107dc78644e99b6708d11fada090d547b5248a424c9e18821868fadb5bc9","45dc7e7781eeee4cac204f047d39639d1451aba9178222385404a6195feb604b","4a12aec80cd4e5704088185db3d694f9388edebac44c5a953a507e1d70ab8cd4","50ee52b1a694202774e34a2670f92c63a923dce2cc53d5624fc66fce146650ae","58a98d71bc4f68d757bf317222d7f2ceda08694d1ff2dd6e9e1f4f292e92d750","5f0703d006dc5edf2790bca93ea9ad3d7043a3a9c83536a73769e5067b248fdc","5f98b07626a3c3d8484249fbcf953a0610acd039b9b68d78d2d3a785389e04cf","cc418d75187bdd09e5fd12725ca3f0bd7e58dae32ed1bc4cc9c648ae4198b2c1","d3a8b9661a2a3c034e0f31ec75a0e0ba5d08bf0c850f3dfb10b168b45390e60e","e4b3759685f02a69d7737f1af1ccb0cf6fa4b3d3d46b5df62b82d7e4c2b2a07a"]
+        }
+      ],
+      "targets": ["6aeba32bddd8c379352cadcdd97bb2771f0efd9be7cbc55ba98f00bb399bc901"]
+    },
+    {
+      "file": "web/app/build/scenario-demand/manifest.ts",
+      "rule": "react-doctor/js-index-maps",
+      "sourceSha256": "09276cd745da23e5f3792096ef95b2ab5028be371d454a58e80b5b18c475d88f",
+      "reason": "The two build-only find predicates match regexes over ordered, normalized Rollup module IDs, not exact keys. In settingsShell, a Windows-style ui-management ID before a Monaco ID reports the normalized ui-management ID; reversing the IDs reports Monaco, but native-host~2 rejects by chunk name before either. In authenticatedStartup, both antd lib and es Splitter IDs match; their order selects the reported normalized ID, including when the chunk is also named settings-shared~2. An exact-key index, a last-match index, or a shared chunk-name precedence changes these diagnostics. A predicate-specific index would still have to classify IDs and retain their order, with no demonstrated benefit over these short-circuit build checks.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/scenario-demand.test.ts",
+          "sha256": "339eaea68c5abf838d603b42a0cf6cafb89bcbb1b1bf9df53aebbfd324423ed2",
+          "witnesses": ["119730611891fcd843ae0cee065bde7956b2bd6287815c9026a91192e1bdcc72","25b605b8bdbe8d4d950ab0f8a707d19fe5a660e352ba99211d4f1fb7e28f1815","3b68107dc78644e99b6708d11fada090d547b5248a424c9e18821868fadb5bc9","45dc7e7781eeee4cac204f047d39639d1451aba9178222385404a6195feb604b","4a12aec80cd4e5704088185db3d694f9388edebac44c5a953a507e1d70ab8cd4","50ee52b1a694202774e34a2670f92c63a923dce2cc53d5624fc66fce146650ae","58a98d71bc4f68d757bf317222d7f2ceda08694d1ff2dd6e9e1f4f292e92d750","5f0703d006dc5edf2790bca93ea9ad3d7043a3a9c83536a73769e5067b248fdc","5f98b07626a3c3d8484249fbcf953a0610acd039b9b68d78d2d3a785389e04cf","cc418d75187bdd09e5fd12725ca3f0bd7e58dae32ed1bc4cc9c648ae4198b2c1","d3a8b9661a2a3c034e0f31ec75a0e0ba5d08bf0c850f3dfb10b168b45390e60e","e4b3759685f02a69d7737f1af1ccb0cf6fa4b3d3d46b5df62b82d7e4c2b2a07a"]
+        }
+      ],
+      "targets": ["6aeba32bddd8c379352cadcdd97bb2771f0efd9be7cbc55ba98f00bb399bc901"]
     },
     {
       "file": "web/app/build/native-demand-resolved-modules.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "81f01d67625ed7a59ba586a4ebc6b17551197a2129743a29e450d1846f4c5f00",
       "reason": "The virtual runtime emits aliases only for differing module and canonical loader specifiers. A linear filter then tuple projection keeps aliases and actual lazy loaders separate in generated code.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["b90542fd986ead6560e3d933978272ac52a96031599516b6287ace55a972324f"]
     },
     {
       "file": "web/app/build/sign-in-resource-hints.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "d30a0629bda97d1e5172de6633d52d6243c0db14619f483db96294835488e453",
       "reason": "The output hook scans emitted chunks once for the fallback hero root then extracts those filenames. Discovery hints must not pull the full authenticated or motion document runtime onto the fallback path.",
-      "evidenceSet": 5
+      "evidenceSet": 4,
+      "targets": ["871edfec2554ceec7c0be8e3963e588c9321939b532ebd46b6c47130f7dcf7f7"]
     },
     {
       "file": "web/app/build/native-module-declarations/_tests/index-plugin.test.ts",
       "rule": "react-doctor/no-eval",
       "sourceSha256": "5def2cd467b19de474e0acb2d1ded4664651e957036e921f459c3923c3dbe554",
       "reason": "The test evaluates the checked-in generator’s own synthetic output after replacing indexed Rollup placeholders with fixture URLs. This executes neither product input nor remotely supplied code; it verifies the emitted index contract.",
-      "evidenceSet": 6
+      "evidenceSet": 5,
+      "targets": ["4e2ba19c3e8a6c08561fa39b950972be0e52d0a42900aca18cce392fecec3306"]
     },
     {
       "file": "web/app/build/native-module-declarations/_tests/index.test.ts",
       "rule": "react-doctor/no-eval",
       "sourceSha256": "17f15bcd9871c542f0a548d3b3d065cadc8b3f8452dfc263f1b7db401e32067d",
       "reason": "This test executes only the declaration index module emitted from controlled in-memory inputs. The assertion verifies generated URL and hash values as JavaScript, not a production evaluation path.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["0853ed52f574d256d95d6edf35ed3c88add5f9f49b67e51ee35d275a533e1d99"]
     },
     {
       "file": "web/app/build/static-assets/compression.ts",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "1feb5b02c9653c0ab046a868bf967a0467ec74029cbcfc7da32daf93822d2dca",
       "reason": "Serial traversal and sidecar compression cap outstanding buffers and maximum-quality Brotli jobs during a build. Parallelizing across output files would increase peak memory without changing the emitted sidecar contract.",
-      "evidenceSet": 7
+      "evidenceSet": 6,
+      "targets": ["5519a7f4d1cfb8783e30a6235fca1c8924a85e77c30f87cbd099f85f20582f5a"]
     },
     {
       "file": "web/app/build/scenario-chunk-planner.ts",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "61cd8ab6223f1f3b78937632cfa4095e3da0832d46464dc2ad7aa0ac1ccfd4e7",
-      "reason": "The production bundle hook projects stable manifest filenames before selecting shell-locale files. This is a single bounded build pass; preload membership is the relevant contract, not callback fusion.",
-      "evidenceSet": 8
+      "sourceSha256": "72075d52f03ca8c4a7f0a2d3e1c84c0efe08e642f72e36c2f964977722b84979",
+      "reason": "The bundle hook projects chunk filenames before selecting the two shell-locale patterns. Changed settings and drawer grouping do not bypass the filename pattern or the separate sign-in and startup exclusion sets.",
+      "evidence": [
+        {
+          "file": "web/app/build/_tests/scenario-chunk-planner.test.ts",
+          "sha256": "04fbbb525841a6e40dd85de54c53dbc1a131b0a2f2754b7ec7f9e00d1eac987b",
+          "witnesses": ["2251988efa2bc7f35fa0cfb6e75f4399ff5dbe76c6091639b68136892d96f5ac","2732c8cd7b14b0d15ee34294114c02f5a47ce7afaad3b2f8647f8fd83ce9cbea","46848d99438ba114666d9522e6a0517a3579deb6f1abe3887e19ea995b02e49b","6fce823ed9ddb038b4363834d52756cc6de4eca649e8600e8baa14cb967d3eea","acf62363bcfa534b016b3194cd6abec9ae6405621370a897cdd2db1e882f00cd","adcc62b24c5d4571a5a89026acc5e6e39582d55d88d5a3c7248bd2cd50eb703f","b2bf5d84cf9367defed15f7e6e25b4a72516995a2ca5a3002870797b52e64a25","cbb9c5ef2af5c721ac51ff03a76c29aae57a57658aeeca92b694b239b94c4b55","df05f438ac992d9e702d9b1dbe815c6daedb729010522e5503ea4f28fab8f0d5"]
+        }
+      ]
     },
     {
       "file": "web/app/build/sign-in-visual-boundary.ts",
       "rule": "react-doctor/js-index-maps",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "HTML hints can include a base prefix, so the lookup resolves a bundle filename by pathname suffix. Indexing by the full URL would miss prefixed document assets; the one-time build check validates their byte cost.",
-      "evidenceSet": 9
+      "evidenceSet": 7,
+      "targets": ["091841a9c5af296df49b53dddc16efe6769122fbab14ab1eea2c489a8f487c48"]
     },
     {
       "file": "web/app/build/sign-in-visual-boundary.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "The build checker selects static sign-in roots before projecting filenames, and the failure path selects chunks before formatting contributors. Neither operates in a browser render path.",
-      "evidenceSet": 9
+      "evidenceSet": 7,
+      "targets": ["2f347a40841f45f6a138c4c4834ffddaaa0f5c1314056f066ad367c50e0de42e"]
     },
     {
       "file": "web/app/build/sign-in-visual-boundary.ts",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "The resource collection is a Set of required and speculatively discovered files; the spread materializes it for deterministic ordering. Switching to toSorted would still require materialization.",
-      "evidenceSet": 9
+      "evidenceSet": 7,
+      "targets": ["2f347a40841f45f6a138c4c4834ffddaaa0f5c1314056f066ad367c50e0de42e"]
+    },
+    {
+      "file": "web/app/build/scenario-demand/manifest.ts",
+      "rule": "react-doctor/js-combine-iterations",
+      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
+      "reason": "The emitted inventory first selects scenario-owned chunks or typed bundle assets, then maps filenames and sorts them. The static closure must exclude merely lazy resources, while recording the actual emitted assets deterministically.",
+      "evidenceSet": 8,
+      "targets": ["61b4683f95d6d48fc3eb803a2b870814cd80f4999015ae7a01c33db467436e02"]
     }
   ]
 }

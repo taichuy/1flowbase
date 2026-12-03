@@ -262,7 +262,9 @@ export type ConsoleRuntimeModelRecord = Record<string, unknown>;
 
 export interface ConsoleRuntimeRecordPreview {
   items: ConsoleRuntimeModelRecord[];
-  total: number;
+  total: number | null;
+  has_more: boolean;
+  next_cursor: string | null;
 }
 
 export interface ConsoleDataModelOpenApiDocument {
@@ -399,6 +401,7 @@ export interface ConsoleRuntimeModelRecordSortInput {
 export interface FetchConsoleRuntimeModelRecordsInput {
   page?: number;
   page_size?: number;
+  cursor?: string | null;
   filter?: ConsoleRuntimeModelRecordFilterInput;
   sort?: ConsoleRuntimeModelRecordSortInput | string;
   expand?: string | string[];
@@ -471,6 +474,8 @@ function appendRuntimeRecordsQuery(
   if (input.page_size !== undefined) {
     searchParams.set('page_size', String(input.page_size));
   }
+
+  if (input.cursor) searchParams.set('cursor', input.cursor);
 
   const filter = serializeRuntimeRecordFilter(input.filter);
   if (filter) {
@@ -623,6 +628,26 @@ export function fetchConsoleDataModels(
   return apiFetch<ConsoleDataModel[]>({
     path: appendQuery('/api/console/settings/data-models/model-definitions', {
       data_source_id: input.data_source_id,
+      filter: input.filter ? JSON.stringify(input.filter) : undefined
+    }),
+    baseUrl
+  });
+}
+
+export interface ConsoleDataModelsPage {
+  items: ConsoleDataModel[];
+  total_count: number;
+}
+
+export function fetchConsoleDataModelsPage(
+  input: { data_source_id: string; page: number; page_size: number; filter?: Record<string, unknown> },
+  baseUrl?: string
+) {
+  return apiFetch<ConsoleDataModelsPage>({
+    path: appendQuery('/api/console/settings/data-models/model-definitions', {
+      data_source_id: input.data_source_id,
+      page: String(input.page),
+      page_size: String(input.page_size),
       filter: input.filter ? JSON.stringify(input.filter) : undefined
     }),
     baseUrl

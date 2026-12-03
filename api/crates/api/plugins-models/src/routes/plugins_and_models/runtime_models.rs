@@ -64,6 +64,7 @@ impl ResolvedRuntimeOperation {
 
 #[derive(Debug, Deserialize, Default)]
 pub struct RuntimeListQueryParams {
+    pub cursor: Option<String>,
     pub filter: Option<String>,
     pub sort: Option<String>,
     pub expand: Option<String>,
@@ -79,7 +80,11 @@ pub struct RuntimeRecordEnvelope(#[allow(dead_code)] Value);
 pub struct RuntimeListResponse {
     #[schema(value_type = Vec<RuntimeRecordEnvelope>)]
     pub items: Vec<Value>,
-    pub total: i64,
+    #[schema(required = true)]
+    pub total: Option<i64>,
+    pub has_more: bool,
+    #[schema(required = true)]
+    pub next_cursor: Option<String>,
 }
 
 pub fn router() -> Router<Arc<ApiState>> {
@@ -374,6 +379,7 @@ fn parse_runtime_list_query(raw: Option<&str>) -> Result<RuntimeListQueryParams,
             .transpose()
     };
     Ok(RuntimeListQueryParams {
+        cursor: values.remove("cursor"),
         filter: values.remove("filter"),
         sort: values.remove("sort"),
         expand: values.remove("expand"),
@@ -801,7 +807,13 @@ async fn list_records(
     };
     if let Some(cache_key) = &cache_key {
         if let Some(response) = cached_runtime_list_response(adapter, cache_key).await {
-            let mut response = runtime_list_response(&model_code, response.items, response.total);
+            let mut response = runtime_list_response(
+                &model_code,
+                response.items,
+                response.total,
+                response.has_more,
+                response.next_cursor,
+            );
             enrich_application_run_count_tokens_results(adapter, &model_code, &mut response.items)
                 .await?;
             return Ok(response);
@@ -815,6 +827,7 @@ async fn list_records(
     let result = adapter
         .runtime_engine
         .list_records(runtime_core::runtime_engine::RuntimeListInput {
+            cursor: query.cursor,
             actor: credential.actor().clone(),
             model_code: model_code.clone(),
             scope_grant,
@@ -840,7 +853,13 @@ async fn list_records(
         }
     };
 
-    let mut response = runtime_list_response(&model_code, result.items, result.total);
+    let mut response = runtime_list_response(
+        &model_code,
+        result.items,
+        result.total,
+        result.has_more,
+        result.next_cursor,
+    );
     enrich_application_run_count_tokens_results(adapter, &model_code, &mut response.items).await?;
     if let Some(cache_key) = &cache_key {
         cache_runtime_list_response(adapter, cache_key, &response).await;

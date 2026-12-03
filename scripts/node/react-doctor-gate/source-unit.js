@@ -4,6 +4,19 @@ const { createRequire } = require('node:module');
 
 const TYPE_WRAPPERS = new Set(['ChainExpression', 'TSAsExpression', 'TSNonNullExpression', 'TSTypeAssertion', 'ParenthesizedExpression', 'TSSatisfiesExpression']);
 let parser;
+let activeSourceUnits;
+
+// Inspectors synchronously review one immutable checkout. Share the parsed
+// source across them, but never carry source snapshots into another inventory.
+function withSourceUnitCache(repoRoot, evaluate) {
+  const previous = activeSourceUnits;
+  activeSourceUnits = { repoRoot, units: new Map() };
+  try {
+    return evaluate();
+  } finally {
+    activeSourceUnits = previous;
+  }
+}
 
 const unwrap = (node) => {
   while (node && TYPE_WRAPPERS.has(node.type)) node = node.expression;
@@ -20,10 +33,21 @@ const immutable = (variable) => variable?.defs.length === 1
   && variable.references.every((reference) => !reference.isWrite() || reference.init);
 
 function parseUnit(repoRoot, file) {
+  const units = activeSourceUnits?.repoRoot === repoRoot ? activeSourceUnits.units : null;
+  if (units?.has(file)) return units.get(file);
+  const unit = readSourceUnit(repoRoot, file);
+  units?.set(file, unit);
+  return unit;
+}
+
+function readSourceUnit(repoRoot, file) {
   const absolute = path.resolve(repoRoot, file);
   const real = fs.realpathSync(absolute);
   if (!real.startsWith(`${fs.realpathSync(repoRoot)}${path.sep}`)) return null;
-  const source = fs.readFileSync(absolute, 'utf8');
+  return parseText(file, fs.readFileSync(absolute, 'utf8'));
+}
+
+function parseText(file, source) {
   if (source.length > 512 * 1024) return null;
   parser ||= createRequire(path.resolve(__dirname, '../../../web/package.json'))('typescript-eslint').parser;
   const { ast, scopeManager, visitorKeys } = parser.parseForESLint(source, {
@@ -219,4 +243,4 @@ function finiteValueProof(context) {
   return { constant, input, operation, expression, witness };
 }
 
-module.exports = { parseUnit, unwrap, memberName, immutable, importOrigin, importedCall, finiteValueProof };
+module.exports = { parseText, parseUnit, withSourceUnitCache, unwrap, memberName, immutable, importOrigin, importedCall, finiteValueProof };

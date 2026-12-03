@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../../../../shared/ui/data-table/NumberedPaginationBar';
 import type { Key, ReactNode } from 'react';
 import {
   Button,
@@ -14,6 +15,7 @@ import {
   horizontalListSortingStrategy
 } from '@dnd-kit/sortable';
 import type { ConsoleRuntimeModelRecord } from '@1flowbase/api-client';
+import { CountFreePaginationBar } from '../../../../../../shared/ui/data-table/CountFreePaginationBar';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import { dataFieldText } from '../../../../lib/data-blocks/fields';
 import { moveTableColumn, tableColumnEntries } from '../table-columns';
@@ -246,23 +248,8 @@ export function TableGrid({
                   }
                 : undefined
             }
-            pagination={{
-              current: page,
-              pageSize,
-              total: records.data?.total ?? 0,
-              showSizeChanger: true,
-              pageSizeOptions: [10, 20, 50, 100],
-              size: 'small',
-              showTotal: (total) =>
-                i18nText('frontstage', 'data_blocks.table.total', { total })
-            }}
-            onChange={(pagination, _, sorter, extra) => {
-              if (extra.action === 'paginate') {
-                session.paginate(
-                  pagination.current ?? 1,
-                  pagination.pageSize ?? config.page_size
-                );
-              }
+            pagination={false}
+            onChange={(_pagination, _, sorter, extra) => {
               if (extra.action === 'sort') {
                 const current = Array.isArray(sorter) ? sorter[0] : sorter;
                 session.sortBy(
@@ -298,6 +285,38 @@ export function TableGrid({
           />
         </SortableContext>
       </DndContext>
+      {records.data?.total != null && (
+        <NumberedPaginationBar
+          page={page}
+          pageSize={pageSize}
+          total={records.data.total}
+          size="small"
+          pageSizeOptions={[10, 20, 50, 100]}
+          showTotal={(total) =>
+            i18nText('frontstage', 'data_blocks.table.total', { total })
+          }
+          onPageChange={session.paginate}
+        />
+      )}
+      {records.data?.total === null && (
+        <CountFreePaginationBar
+          total={null}
+          page={page}
+          pageSize={pageSize}
+          pageSizeOptions={[10, 20, 50, 100]}
+          hasPreviousPage={page > 1}
+          hasNextPage={Boolean(
+            records.data.has_more && records.data.next_cursor
+          )}
+          loading={records.isFetching}
+          onPreviousPage={session.previousCursorPage}
+          onNextPage={() => {
+            if (records.data?.next_cursor)
+              session.nextCursorPage(records.data.next_cursor);
+          }}
+          onPageSizeChange={(size) => session.paginate(1, size)}
+        />
+      )}
     </>
   );
 }

@@ -18,6 +18,9 @@ import './mcp-management-panel.css';
 export function McpManagementPanel(_props: { canManage?: boolean } = {}) {
   const instancesPagination = useMcpTablePagination();
   const upstreamPagination = useMcpTablePagination();
+  const locationPathname = useRouterState({
+    select: (state) => state.location.pathname
+  });
   const locationSearch = useRouterState({
     select: (state) => state.location.search as Record<string, unknown>
   });
@@ -35,14 +38,21 @@ export function McpManagementPanel(_props: { canManage?: boolean } = {}) {
   );
 
   useEffect(() => {
+    if (
+      typeof locationPathname === 'string' &&
+      locationPathname !== '/settings/mcp-management'
+    ) {
+      return;
+    }
     if (requestedTab !== activeTab) {
       updateMcpManagementTabQuery(activeTab, 'replace');
     }
-  }, [activeTab, requestedTab]);
+  }, [activeTab, locationPathname, requestedTab]);
 
   return (
     <Tabs
       activeKey={activeTab}
+      data-guide-target="mcp-management-panel"
       className="mcp-management"
       tabBarExtraContent={<McpBundleActions />}
       items={[

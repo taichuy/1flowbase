@@ -5,6 +5,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const {
+  analyzeStatic,
   attachProfileGates,
   buildSourceGraph,
   cacheIdentity,
@@ -156,6 +157,43 @@ test("DV-F01 robust regression activates after five same-reference samples", () 
   assert.equal(accepted.historyStatus, "active");
   assert.equal(accepted.ok, true);
   assert.equal(rejected.ok, false);
+});
+
+test("static analysis reads each source once without changing detector results", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dev-experience-static-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const sourceRoot = path.join(root, "web", "app", "src");
+  const entry = path.join(sourceRoot, "app", "router.tsx");
+  const child = path.join(sourceRoot, "app", "child.tsx");
+  const ignored = path.join(sourceRoot, "app", "_tests", "ignored.tsx");
+  fs.mkdirSync(path.dirname(ignored), { recursive: true });
+  const barrelImport = `import { AddIcon } from '@ant-design/icons';`;
+  fs.writeFileSync(entry, `import { child } from './child';\n${barrelImport}\nimport * as Icons from '@ant-design/icons';`);
+  fs.writeFileSync(child, "export {};");
+  fs.writeFileSync(ignored, barrelImport);
+  fs.writeFileSync(path.join(sourceRoot, "..", "vite.config.ts"), "export default { optimizeDeps: { include: ['antd'] } };");
+
+  const reads = [];
+  const readFile = fs.readFileSync;
+  t.mock.method(fs, "readFileSync", (file, ...args) => {
+    if (typeof file === "string" && file.startsWith(sourceRoot + path.sep)) reads.push(file);
+    return readFile(file, ...args);
+  });
+  const original = analyzeStatic({ repoRoot: root });
+  const barrelFinding = {
+    code: "high-fanout-icon-barrel", file: "web/app/src/app/router.tsx", dependency: "@ant-design/icons",
+  };
+  const missingDep = { code: "missing-optimize-dep", dependency: "@ant-design/icons" };
+  assert.equal(original.ok, false);
+  assert.deepEqual(original.findings, [barrelFinding, barrelFinding, missingDep]);
+  assert.equal(original.graph.vertices, 2);
+  assert.equal(original.graph.edges, 1);
+  assert.equal(original.graph.routes.router.reachableModuleCount, 2);
+  assert.deepEqual(reads.sort(), [child, entry]);
+  fs.writeFileSync(entry, "import { child } from './child';");
+  const updated = analyzeStatic({ repoRoot: root });
+  assert.deepEqual(updated.findings, [missingDep]);
+  assert.deepEqual(updated.graph, original.graph);
 });
 
 test("source graph follows sibling and parent imports without treating npm or missing modules as edges", (t) => {

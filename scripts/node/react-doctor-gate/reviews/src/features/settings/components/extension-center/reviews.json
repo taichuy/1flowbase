@@ -1,9 +1,85 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx","sha256":"3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"},{"file":"web/app/src/features/settings/api/system-templates/useSystemTemplates.ts","sha256":"dd95e8c3d80f986dff98b1ffc2422cf574c02b9001b0be5c746822be17b48caf"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"},{"file":"web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx","sha256":"e0cb301d9ead5e7acad89c016b9c04250c328e41fe268fc60e53d2514f2c64e3"},{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel.test.tsx","sha256":"764b60b55be8c363b48128bedeed1d1257c8f72dd37e64d9083821765bbd96af"},{"file":"web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx","sha256":"3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"},{"file":"web/app/src/shared/ui/data-table/data-table-state.ts","sha256":"54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}],
-    [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"}],
-    [{"file":"web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx","sha256":"3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"},{"file":"web/app/src/features/settings/api/system-templates/useSystemTemplates.ts","sha256":"dd95e8c3d80f986dff98b1ffc2422cf574c02b9001b0be5c746822be17b48caf"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"},{"file":"web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx","sha256":"e0cb301d9ead5e7acad89c016b9c04250c328e41fe268fc60e53d2514f2c64e3"},{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel.test.tsx","sha256":"764b60b55be8c363b48128bedeed1d1257c8f72dd37e64d9083821765bbd96af"},{"file":"web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx","sha256":"3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"},{"file":"web/app/src/shared/ui/data-table/data-table-state.ts","sha256":"54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+    [
+      {
+        "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608",
+        "witnesses": ["18b9bb43632f1141baeb94c55b2a9115f48616f77945842b3a02e1ac5fb9b922","279a1f0ab739654df533b9794d8be1d66fbe4a8360b3931b3ba5fe398e3c98ea","4640cffdb87bc0904a084987877ddfdc4bd2bcff0358c6a134126ac9126f7929","4a33f325d79f8e43d7f2b1c9365bf2055d1b14dd254eda59c8daf8fcc89d9066","4db48c913591bce2a75e6b3969c5ce65fa217dc241c0e9ddb75329cb85ff1987","5ee9b82f344f299d37a79625decc72c83ede0ba9995f955c8f16da8fca3de547","63600b886f728d52c4128e26b117fb400e456da14a575ce8451d8b94f9dd6abb","835a34a399a9180ac296484f8e87fe225ee4251cec8e471e6f0bae0b7ba47e44","8f3f64c4a18650dfbe94f48c6cac9729bdd2c9b275d29da1ed8afdc47fed97ec","ce38121002f036d4d32fe433e465f8e4b2469e54637135f1b147969d0c9b650b","dd17fb8aaf190ce94944dfeb2904f912f32eb20ebbbe445ca4762f6bb8374b83","de7bfc64efd3348746de0d118469a04aeb537cb52c61cc45dc79795273b19e92","e7b0ff07666968b155d364a6a1add272849101a30169d1e1496b3df8f1a1927f","e98ea26307a0ad657f156b3a0a7e2177ea315d7bcc1b0c41849d40ffb2ac9f72","eb1bce15ca49de4749c5a0aa4da0ffc1ef5b4bf2605affa07ddef35d61ca7895"]
+      },
+      {
+        "file": "web/app/src/features/settings/api/system-templates/useSystemTemplates.ts",
+        "sha256": "dd95e8c3d80f986dff98b1ffc2422cf574c02b9001b0be5c746822be17b48caf",
+        "witnesses": ["91dddee5429cfa163cf1f88a13312cf4b3ba9eaaecdc7554d52862d7ade9e336","c21039fb6e35a65671317af174c17a837ea250ca2abb68af80698a8c7d05c93e"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b",
+        "witnesses": ["2856af5b819264b618ed5f47a5bdacf0c64eeedeb9dc096a722e45ffbbff7097"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx",
+        "sha256": "e0cb301d9ead5e7acad89c016b9c04250c328e41fe268fc60e53d2514f2c64e3",
+        "witnesses": ["5adfe85823a669509576b27177e04f8bae5c9103987c3f855ba33c394bd66ce7"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx",
+        "sha256": "28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52",
+        "witnesses": ["04d6495b0dee809ac2749c9b39fc4001d8ef3b9c67ec29be06d7b1a043dc0d7b","0e38f133d25b9e430daa160566f8eba35b91c8af11baae2581ccf41a4a0d8bb9","226cb1afbbd2c8f9f363627afaac5bd5e666fc7f051ccda7e52733f05b6ca479","22e73d785ae6f25ffec08fb800c05d57e2f3780671d0489289010014bcb18963","29a398cf97560ea143cbb508d8655188a7331f8a0759363c90bae08e3d47e624","6fc3a366521420b247dbc6f2c72a5cd301a60e014bc535f583827e5a809726bc","78dd16abf7ab920be98f24d47f6763fb25a2e04f951c388c2d4117c435fbc018","7dbe126ab52e17807510f94b81aba427518fd5bc16ae31d22fdb487dd9e3ea7b","8b61022226117028a504f5384eb8ddc56ffaf31ad053222490ff3bcd80a1b3d2","8d94b22405078de4c54b88678efc331e1cdd13a1f474052ee33818ffa0c91e43","a5c68aeec89417ad95c400602abb249248ceba04231ecbbba91291a2623f0e29","b9905bd749cc87e9957a720956aa402ad9087676f86339b4c6f6c794b99a043c","c0b006df25cab229b4da83766926d741e9d073cfdf890e7bbf17a79800be4d01","c2b6ee01e501247b3fc4c02d6c602a6fdf8df5497b3bc00eaec0356be8b3ea87","c2f52166fcf458ce4d764621cc136e0529cf62d85b6c024588a01f0db81d99a2","c470da040343e379dbc6766da90e530650a1737f75bdc5b219e49ced25b7185c","c4741ca89f52431ab14904d611eb52bcda89368689f3631636ae169550ca2b37","e68334a1411e77df6d213433fbe24da350068123fff89e21e782622b42c2598b"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel.test.tsx",
+        "sha256": "764b60b55be8c363b48128bedeed1d1257c8f72dd37e64d9083821765bbd96af",
+        "witnesses": ["268088483ee7c868c5a38c1cf9cbc9e0313f6dcc3476cdeecb5848a086d72b28","394d0b093738968cfda0898f622b99a9c24b796b0211c86120a2f72888ce2edc","3c3b355a82cbf777e8212f7d474c5d1ecf7dc6041d94578fa1ab77816ca0293f","4726e5402c21fe04e374ffd7367c3ec55da20e4c2d3cfdd343bc0c825a19ce3f","48786c653bc3d04b53b1540d9abd9e20d6496137386359a6a99d6f5264c75038","4eda1a435c82c772440e26cbcc8d90692b0ca07c0cf628f417d1d5033c7f4480","7487357f9e6e5ddb8bc7433ed220cfc7ecbb45da32a281f2bb3b1bfd00a7bcfd","74a13ca7956539ed7c9303405be65a9f2dc16726ea3f5c6d6ce51aa8c130e122","7b19de633f9fc38a8c88b31b7571904c713b26c96289daa5695ff7c7d99eaea6","8a6ad7a5c247b0a6f2746fc6f969c2777e907606f263a49be122e0209321949d","8aabb0e4cb724ae60ca38de7f119dcccc89e2cc1ab30c3a90739a25d5e03a45b","928e0753f53d005cd146173ada601a4955668ca9a9641bc4f4852e4332c25a1d","b74aacaa474a635b27ab30839b5c8824b8e4596c8e247a94979ce56481af2854","e3099ee1b9a38771e06d0f41477057fbd516a68414863390a68438c6444d353d"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
+        "sha256": "3eade01641e8a21370fe541dec87c671bf5d148c45723d202f1b025e40e88a67",
+        "witnesses": ["5fc8fe5cf5dace82af000f70ebcec3d5f7c005524fceb75b8adaaa53411d3313"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+        "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
+        "witnesses": ["045889f2c37c2523a271fbe6170926126d7899d9efa8a5f63e8202fa7ff43a7b"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+        "sha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9",
+        "witnesses": ["7fb2630ed2d383cd5766f20997efe2b4c556aaec3ba599b64a1d6366a5892da3"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
+        "sha256": "d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7",
+        "witnesses": ["0626a52080f34ba824182332c42785570252d365a8827bd0a0a03542a62aa2f2","216529ee43260844ef0a4ed07b72982679078c11c09199f66140f028e35dd699","5e01ac3dac3ba64266447dc91a113fda877a8e5347d87d7e57eefa47f92f252e","6a8d92428e4c596ca58388683ffd5a3acbb1e017c3e4f1b2e3299e6fb839b942","6e610222d38ff5b7cf4f8eeb46636fb0b59f0b4e6c49967312a9c0aff30828ed","78b0e4bbe6b371620ee0c722ebec8b97fcb016ec534abd635ebc2ba1cc3e09a0","90b686fa422f3b13463ea0794f33597b4f7ad17841f9c9918480b9bbae04bdea","a54b26c9dd92e1b0d4ce6eb5596fa5f48568fdf2f823b78ebcf51df5c360d945","b89d931a0f5e8f76c3ecf3da52489d3b4ad1725a56ede1a153062587096ae83b","bf59149b491c7647589605e6a485582ada4d99de2bab36a298910b7a42126018","c177cb0effdfd8dcf885708997d3f6d29b2e0269f9755e169aa20ed3bfacf77e","d46e1755eeb553bbc30d99df953010d34682a39b9ba3d287509a482fbc064b3f","db1f87839d16b4666f2ee4142ab9e413b2cec062a6f221bd9be7a87f37ee5f99","db584ebbe48bb7fa153a4705d366b0199d331dd3c6d18c2ba835d2f6fd4a74af","e8058888ddc1e5543fad42e905dfac2f227605b7f1d12ae6145dc74c5404c71a","ea2659190b0c2dfb4fbee609afc76c364789dcdba45a7418c4b5d0a5c9e98cdc","f1103f50d23c06dfb5ce7099ebcc0134b4fec0c200c0f0d3234a7fdd7074a1d1","f2baae1c81861741eed5128f4222eedb54d6a477d629e407b6af3b1a0e7b4e4e"]
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+        "sha256": "c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a",
+        "witnesses": ["2694f7138e8710353616b9884aff9a2aecf17b8a3d36412e11f156323bf9f8e8","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","77c3f3c7568f5c1555e286d25f02e91e0c10e484c5497b55d77f23b4ee68c9d8","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","a97d6d37afb89cf74b950e0883d63c9f3f1bbc55306fc88469746d2f3a0a35a9","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
+      },
+      {
+        "file": "web/app/src/shared/ui/data-table/data-table-state.ts",
+        "sha256": "54313417bbb963f0f62e7319e6d79ac56e51ca6b5172c03dc2941f060e4aba33",
+        "witnesses": ["1482b21cb0907d89f3fcaa587ca7798c049d91d213e1a40ffea4cedeeddabb8a","5872f87dc1780a3d0a90c1e4e0b07b0f1163da95c4fb8d71fde28cac778eda15","8c46ab4fc810978983abb0fec6fc7e64452ee957bc399e0383a908de82e332f9","92a9e7f991d13b49ae23638cec95e5aa7d1b24939879394819ea71b2a0839f07","9c5dc7fa8776ccd302fbf45e8e80cfe9d4c44dc5bdf4c34ae04200d1ecbb4d8a","a9350423bc802199a5d7cb6d93e6e90e5b6ab4f775d138381167992826f80f33","c321b0e8c8e593a31f3dd135367cc3e6d9f8b900f2a222b28b29b07bde548048","d09c565fd96123d74dd233814fe11ed663839b3b4844bca013ac27e3b1e5f994","d505c320d308015549ce3578947d3123644eb1c0f00bb9baa763ae973fc61ba4","f1e1118c983b615fe0dd37c9dc53994a315772e75f99c5440343af97c5125de3","ff028aa0362ef5cc4cea4d20e6478c57fb7058095c773cec1822739b117dbb3a"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+        "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+        "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+        "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950",
+        "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -11,7 +87,27 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "0671679a9fb29245302d6d0974ec72785489737e32e92f36add355bffd7ec228",
       "reason": "Catalog table contract: the named role=table carries busy state and logical row/column counts; its CSS-grid header row owns six columnheaders, and each indexed virtual row owns five value cells and one action cell with a native Install button. AntD Listy 6.6.2 delegates to @rc-component/listy 1.2.3 and @rc-component/virtual-list 1.5.1; the latter’s viewport/filler and Listy item wrappers are divs. Swapping the table, either row, header, or either cell site independently would break native table ancestry; swapping all six would still leave the measured scrolling viewport, virtual wrappers and pagination sentinel in invalid native table positions. Separately, the footer status wraps an AntD Spin div while loading, which output cannot contain. Keep the logical table and the polite status without changing virtual scrolling, responsive layout, or installation.",
-      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/settings/components/extension-center/application-template-catalog.css","sha256":"18d286f6d19bd833ac573eb72aecba262bf08ad20b0313156175cf03410820fc"},{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogList.test.tsx","sha256":"e63d3ffdf70d3735023f2a58d17b94cafa39d7ffec57cadeb936d4983cab5f8d"},{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52"}]
+      "evidence": [
+        {
+          "file": "web/pnpm-lock.yaml",
+          "sha256": "c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"
+        },
+        {
+          "file": "web/app/src/features/settings/components/extension-center/application-template-catalog.css",
+          "sha256": "18d286f6d19bd833ac573eb72aecba262bf08ad20b0313156175cf03410820fc"
+        },
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogList.test.tsx",
+          "sha256": "e63d3ffdf70d3735023f2a58d17b94cafa39d7ffec57cadeb936d4983cab5f8d",
+          "witnesses": ["d433f642963005907478f10ca2e295bc4fd71dc2a94767167412edc29fb64668"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx",
+          "sha256": "28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52",
+          "witnesses": ["04d6495b0dee809ac2749c9b39fc4001d8ef3b9c67ec29be06d7b1a043dc0d7b","0e38f133d25b9e430daa160566f8eba35b91c8af11baae2581ccf41a4a0d8bb9","226cb1afbbd2c8f9f363627afaac5bd5e666fc7f051ccda7e52733f05b6ca479","22e73d785ae6f25ffec08fb800c05d57e2f3780671d0489289010014bcb18963","29a398cf97560ea143cbb508d8655188a7331f8a0759363c90bae08e3d47e624","6fc3a366521420b247dbc6f2c72a5cd301a60e014bc535f583827e5a809726bc","78dd16abf7ab920be98f24d47f6763fb25a2e04f951c388c2d4117c435fbc018","7dbe126ab52e17807510f94b81aba427518fd5bc16ae31d22fdb487dd9e3ea7b","8b61022226117028a504f5384eb8ddc56ffaf31ad053222490ff3bcd80a1b3d2","8d94b22405078de4c54b88678efc331e1cdd13a1f474052ee33818ffa0c91e43","a5c68aeec89417ad95c400602abb249248ceba04231ecbbba91291a2623f0e29","b9905bd749cc87e9957a720956aa402ad9087676f86339b4c6f6c794b99a043c","c0b006df25cab229b4da83766926d741e9d073cfdf890e7bbf17a79800be4d01","c2b6ee01e501247b3fc4c02d6c602a6fdf8df5497b3bc00eaec0356be8b3ea87","c2f52166fcf458ce4d764621cc136e0529cf62d85b6c024588a01f0db81d99a2","c470da040343e379dbc6766da90e530650a1737f75bdc5b219e49ced25b7185c","c4741ca89f52431ab14904d611eb52bcda89368689f3631636ae169550ca2b37","e68334a1411e77df6d213433fbe24da350068123fff89e21e782622b42c2598b"]
+        }
+      ],
+      "targets": ["12b34e89766b3e9dd0c8c3bc3a1c6881d2cf06d7a29b7fc1ecba7d072c3981d4"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx",
@@ -24,43 +120,81 @@
       "file": "web/app/src/features/settings/components/extension-center/ApplicationTemplateCatalogPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "e0cb301d9ead5e7acad89c016b9c04250c328e41fe268fc60e53d2514f2c64e3",
-      "reason": "searchText is the editable pre-submit value, not the committed q. The q effect handles external navigation. The catalog test types padded gateway, submits, asserts trimmed q and cleared cursor, then changes the route prop and verifies old results disappear. This does not rely on the former paged table.",
-      "evidence": [{"file":"web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx","sha256":"28254cf1d6ea709843ded19a91d6d4126a3b6b669d532ed6bf7ba9e87f488a52"}]
+      "reason": "searchText accepts edits independently of committed route q. The search-resets-cursor test types padded input, submits trimmed q without a cursor and rerenders with the new route query; accumulated rows are replaced. The access fixture diff changes grants, not this interaction.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ApplicationTemplateCatalogPanel.test.tsx",
+          "sha256": "0ceefce9b56bdd89076a0cc019b52a5f220f6750d17b5e67290685df9b65c31f",
+          "witnesses": ["1d499dc52b9486352cda38754d90fa4caa01a38a7af0b62839eec55263a8e84d"]
+        }
+      ],
+      "targets": ["7c7ce58eec3602118a33b36dea107cc73b6c03566852563060af3b8642de4457"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "The source intentionally performs a per-item mutation/install sequence and records its individual receipt before advancing; request parallelization is a separate behavior/resource policy, not a missing await optimization. ExtensionUploadModal owns one upload batch transaction: queued/uploading/installing/challenge/error phases and per-file progress. Its loop processes server installation/risk overrides in selected order and patches the corresponding item before moving on; arbitrary parallelization could interleave confirmations and extension installs. Status is an asynchronous live announcement, not a form output calculation. Reassessed 2026-11-03: extension_center.install.upload gates batch start and confirmation. The ordered per-file upload/install/risk challenge loop and individual receipts remain intentionally sequential.",
-      "evidenceSet": 1
+      "reason": "The upload queue sends a single file at a time and retains per-row outcomes across retries. The test holds an active upload before the next file, then retries without reuploading successful rows.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ExtensionUploadModal.test.tsx",
+          "sha256": "6404efa1f8e6828876c6dbf4c2002d315ca8080bd347f9fc6e87ef28778c300e",
+          "witnesses": ["ca55a06f777344a99a6601946c90f972b3070102e5e216c4be1f84d8fdb8ea1a"]
+        }
+      ],
+      "targets": ["155b1e2bdbb122b69ac2064bb1c9357586f18ed2728e1b8f2b7bd6ff74a86d78"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. ExtensionUploadModal owns one upload batch transaction: queued/uploading/installing/challenge/error phases and per-file progress. Its loop processes server installation/risk overrides in selected order and patches the corresponding item before moving on; arbitrary parallelization could interleave confirmations and extension installs. Status is an asynchronous live announcement, not a form output calculation. Reassessed 2026-11-03: extension_center.install.upload gates batch start and confirmation. The ordered per-file upload/install/risk challenge loop and individual receipts remain intentionally sequential.",
-      "evidenceSet": 1
+      "reason": "Only overridable backend warning codes may enter the acknowledgement payload. Filtering before projecting retains that validation boundary independent of the request shape. The tests check exact acknowledgement contents and verify cancellation or a blocked warning cannot trigger another upload.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ExtensionUploadModal.test.tsx",
+          "sha256": "6404efa1f8e6828876c6dbf4c2002d315ca8080bd347f9fc6e87ef28778c300e",
+          "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
+        }
+      ],
+      "targets": ["155b1e2bdbb122b69ac2064bb1c9357586f18ed2728e1b8f2b7bd6ff74a86d78"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. ExtensionUploadModal owns one upload batch transaction: queued/uploading/installing/challenge/error phases and per-file progress. Its loop processes server installation/risk overrides in selected order and patches the corresponding item before moving on; arbitrary parallelization could interleave confirmations and extension installs. Status is an asynchronous live announcement, not a form output calculation. Reassessed 2026-11-03: extension_center.install.upload gates batch start and confirmation. The ordered per-file upload/install/risk challenge loop and individual receipts remain intentionally sequential.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
-      "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "This role expresses an asynchronous live region or custom adjustable separator/widget. The source below supplies the actual owner and keyboard contract; native output/hr/input would change that contract. ExtensionUploadModal owns one upload batch transaction: queued/uploading/installing/challenge/error phases and per-file progress. Its loop processes server installation/risk overrides in selected order and patches the corresponding item before moving on; arbitrary parallelization could interleave confirmations and extension installs. Status is an asynchronous live announcement, not a form output calculation. Reassessed 2026-11-03: extension_center.install.upload gates batch start and confirmation. The ordered per-file upload/install/risk challenge loop and individual receipts remain intentionally sequential.",
-      "evidenceSet": 1
+      "sourceSha256": "37af4b13babf3073299420b805d0194cacae203a9b263aa08e47f2f547d7fea3",
+      "reason": "The modal owns one install queue: per-row progress and backend install status belong to the same request. The witness verifies that bytes appear in the file row’s native status region, installation completes before refresh, and retries and risk consent remain explicit.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/extension-center/_tests/ExtensionUploadModal.test.tsx",
+          "sha256": "89fa37d5c216755d0c6136b3713f211d8ea2f41971ed704e245c9d432c60b591",
+          "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","1d52101e9dbdffc71764d122f57eb5e9ee9c5eab22446db53931361bcd051931","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
+        }
+      ],
+      "targets": ["0eaf9356880cb98e29fb78d036d880f75a6c9a6c7367d343cc7cefdf66283b30"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/InstalledExtensionVersionSwitch.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "401d7bdadc96213480f35baa0178f1f77dedd6e3a6303db6a38ef87ab24d956b",
       "reason": "onSuccess awaits required onChanged; the section callback clears selection and awaits the controller invalidator. The version-switch test seeds inactive pages under the instance and tool prefixes, verifies neither is stale before confirmation and both are invalidated after switching.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx","sha256":"0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
+          "sha256": "0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e",
+          "witnesses": ["857eb140d9e7b4a0ca4c6bd66c098287cc17881c491ddeae5ea409e1ac84766b"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+          "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
+          "witnesses": ["045889f2c37c2523a271fbe6170926126d7899d9efa8a5f63e8202fa7ff43a7b"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+          "sha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+          "witnesses": ["b153c1a03b23cf666d0241154669b786572fe50a0000d73183187a3e50511b6b"]
+        }
+      ],
+      "targets": ["7086e11615360a2f1fa6be67f1bf07aabc090abb5b1aef707e0ce3f2b1428231"]
     }
   ]
 }

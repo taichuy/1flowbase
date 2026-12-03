@@ -7,6 +7,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Badge, Button, Modal, Space, Switch, Tag, Tooltip, App } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { settingsConsoleNavigationQueryKey } from '../../api/console-navigation';
+import { shellSurfacesQueryKey } from '../../../../shared/api/shell-surfaces';
 import { systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
 import { useAuthStore } from '../../../../state/auth-store';
 
@@ -233,6 +234,7 @@ export function useExtensionCenterController({
       }),
       queryClient.invalidateQueries({ queryKey: settingsUiTemplatesQueryKey }),
       queryClient.invalidateQueries({ queryKey: pluginSettingsPagesQueryKey }),
+      queryClient.invalidateQueries({ queryKey: shellSurfacesQueryKey }),
       queryClient.invalidateQueries({
         queryKey: ['settings', 'console-policy-catalog']
       }),
@@ -322,9 +324,9 @@ export function useExtensionCenterController({
     },
     onSuccess: async ({ challenge, operation, result, i18nActivation }) => {
       if (challenge) {
-        const acknowledgedWarnings = challenge.warnings
-          .filter((warning) => warning.overridable)
-          .map((warning) => warning.code);
+        const acknowledgedWarnings = challenge.warnings.flatMap((warning) =>
+          warning.overridable ? [warning.code] : []
+        );
         Modal.confirm({
           title: t('auto.risk_warnings'),
           content: (

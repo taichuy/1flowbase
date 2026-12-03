@@ -17,10 +17,10 @@ use crate::ports::{
     ApiKeyRepository, AppendRunEventInput, ApplicationApiMappingRepository,
     ApplicationCompileContextRepository, ApplicationCompiledPlanRepository,
     ApplicationJsDependencySelectionRepository, ApplicationPublicationRepository,
-    ApplicationRepository, ApplicationVisibility, AuthRepository, CacheStore, CreateApiKeyInput,
-    CreateApplicationInput, CreateApplicationPublicationVersionInput, CreateApplicationTagInput,
-    CreateFlowRunInput, DeactivateApplicationPublicationsInput, DeleteApplicationInput,
-    FlowRepository, ReplaceApplicationApiMappingInput, ReplaceApplicationEnvironmentVariablesInput,
+    ApplicationRepository, AuthRepository, CacheStore, CreateApiKeyInput, CreateApplicationInput,
+    CreateApplicationPublicationVersionInput, CreateApplicationTagInput, CreateFlowRunInput,
+    DeactivateApplicationPublicationsInput, DeleteApplicationInput, FlowRepository,
+    ReplaceApplicationApiMappingInput, ReplaceApplicationEnvironmentVariablesInput,
     ReplaceApplicationJsDependencySelectionInput, ReplaceWorkflowScheduleTriggerInput,
     SetApplicationApiEnabledInput, UpdateApplicationInput, UpdateProfileInput,
     UpsertCompiledPlanInput, WorkflowScheduleTriggerRepository,
@@ -41,7 +41,7 @@ struct ApplicationPublicApiTestRepositoryInner {
         HashMap<(Uuid, Uuid, String, String), conversations::ApplicationPublicConversationRecord>,
     run_conversations: HashMap<Uuid, Uuid>,
     actor_permissions: Vec<String>,
-    console_policies: Vec<domain::RoleConsolePolicy>,
+    application_policies: Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
     mappings: HashMap<Uuid, mapping::ApplicationApiMappingDraft>,
     editor_states: HashMap<Uuid, domain::FlowEditorState>,
     compiled_plans: HashMap<Uuid, domain::CompiledPlanRecord>,
@@ -129,7 +129,10 @@ impl ApplicationPublicApiTestRepository {
             .lock()
             .expect("application public api test repo mutex poisoned");
         inner.actor_permissions = permissions.into_iter().map(str::to_string).collect();
-        inner.console_policies = console_policies;
+        inner.application_policies = console_policies
+            .into_iter()
+            .map(|p| (p, domain::RoleApplicationScope::default()))
+            .collect();
         drop(inner);
         repository
     }
@@ -565,6 +568,13 @@ impl ApplicationPublicApiTestHarness {
                 console_policies,
             ),
         }
+    }
+
+    pub fn set_application_policies(
+        &self,
+        policies: Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+    ) {
+        self.repository.inner.lock().unwrap().application_policies = policies;
     }
 
     pub fn repository(&self) -> ApplicationPublicApiTestRepository {

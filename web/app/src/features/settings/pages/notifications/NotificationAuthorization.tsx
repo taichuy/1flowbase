@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { Alert, Button, QRCode, Space, Tag, Typography } from 'antd';
 import CheckCircleOutlined from '@ant-design/icons/es/icons/CheckCircleOutlined';
 import ClockCircleOutlined from '@ant-design/icons/es/icons/ClockCircleOutlined';
@@ -17,6 +24,28 @@ import { authorizeNotificationInstance } from '../../../notifications/api/querie
 import { NotificationDeliveryWindow } from './NotificationDeliveryWindow';
 import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
+
+type AuthorizationScope = {
+  authorization: NotificationAuthorizationView;
+  instance_id: string;
+  actorId?: string;
+  workspaceId?: string;
+  csrfToken: string;
+  canAuthorize: boolean;
+};
+
+type AuthorizationOwner = {
+  scope: AuthorizationScope;
+  request?: AbortController;
+};
+
+type AuthorizationCommandState = {
+  scope: AuthorizationScope;
+  view: NotificationAuthorizationView;
+} & (
+  | { phase: 'idle' | 'failed' }
+  | { phase: 'busy'; operation: NotificationAuthorizationOperation['type'] }
+);
 
 export function NotificationAuthorization({
   instance_id,
@@ -37,70 +66,122 @@ export function NotificationAuthorization({
 }) {
   const { t } = useTranslation('notifications');
   const csrfToken = useAuthStore((state) => state.csrfToken) ?? '';
+  const actorId = useAuthStore((state) => state.actor?.id);
+  const workspaceId = useAuthStore(
+    (state) => state.actor?.current_workspace_id
+  );
   const can = useConsoleOperationAccess();
   const canAuthorize = can('notifications.instances.authorization');
-  const [view, setView] = useState(authorization);
-  const [busy, setBusy] =
-    useState<NotificationAuthorizationOperation['type']>();
-  const [failed, setFailed] = useState(false);
-  const request = useRef<AbortController | null>(null);
+  const scope = useMemo<AuthorizationScope>(
+    () => ({
+      authorization,
+      instance_id,
+      actorId,
+      workspaceId,
+      csrfToken,
+      canAuthorize
+    }),
+    [authorization, instance_id, actorId, workspaceId, csrfToken, canAuthorize]
+  );
+  const [commandState, setCommandState] = useState<AuthorizationCommandState>();
+  // A replacement snapshot wins in render, before any effect can clean up.
+  const local = commandState?.scope === scope ? commandState : undefined;
+  const view = local?.view ?? authorization;
+  const busy = local?.phase === 'busy' ? local.operation : undefined;
+  const failed = local?.phase === 'failed';
+
+  const ownerRef = useRef<AuthorizationOwner | null>(null);
   const changed = useRef(onChanged);
-  changed.current = onChanged;
+  useLayoutEffect(() => {
+    changed.current = onChanged;
+  }, [onChanged]);
+  useLayoutEffect(() => {
+    const owner: AuthorizationOwner = { scope };
+    ownerRef.current = owner;
+    return () => {
+      // Revoke at commit, including unmount. Aborting never sends backend Cancel.
+      ownerRef.current = null;
+      owner.request?.abort();
+    };
+  }, [scope]);
+
   const command = useCallback(
     async (operation: NotificationAuthorizationOperation) => {
-      if (!canAuthorize) return;
-      request.current?.abort();
+      const owner = ownerRef.current;
+      if (owner?.scope !== scope || !scope.canAuthorize) return;
+      const previous = owner.request;
       const controller = new AbortController();
-      request.current = controller;
-      setBusy(operation.type);
-      setFailed(false);
+      owner.request = controller;
+      previous?.abort();
+      const ownsRequest = () =>
+        ownerRef.current === owner && owner.request === controller;
+      setCommandState((current) => ({
+        scope,
+        view: current?.scope === scope ? current.view : scope.authorization,
+        phase: 'busy',
+        operation: operation.type
+      }));
+      let result: NotificationAuthorizationView;
       try {
-        const result = await authorizeNotificationInstance(
-          instance_id,
+        result = await authorizeNotificationInstance(
+          scope.instance_id,
           operation,
-          csrfToken,
+          scope.csrfToken,
           controller.signal
         );
-        if (controller.signal.aborted) return;
-        setView(result);
-        changed.current();
       } catch {
-        if (!controller.signal.aborted) setFailed(true);
-      } finally {
-        if (!controller.signal.aborted) setBusy(undefined);
+        if (!ownsRequest()) return;
+        owner.request = undefined;
+        setCommandState((current) => ({
+          scope,
+          view: current?.scope === scope ? current.view : scope.authorization,
+          phase: 'failed'
+        }));
+        return;
       }
+      if (!ownsRequest()) return;
+      owner.request = undefined;
+      setCommandState({ scope, view: result, phase: 'idle' });
+      changed.current();
     },
-    [instance_id, csrfToken, canAuthorize]
+    [scope]
   );
 
-  useEffect(() => {
-    request.current?.abort();
-    setView(authorization);
-    setBusy(undefined);
-    setFailed(false);
-  }, [authorization]);
-  useEffect(() => () => request.current?.abort(), []);
-  const firstAction = descriptor.actions.find(
+  const firstActionCode = descriptor.actions.find(
     (action) => action.kind === 'qr_code'
-  );
+  )?.code;
   const autoStarted = useRef(false);
   useEffect(() => {
-    if (canAuthorize && beginOnMount && firstAction && !autoStarted.current) {
+    if (
+      canAuthorize &&
+      beginOnMount &&
+      firstActionCode !== undefined &&
+      !autoStarted.current
+    ) {
       const timer = window.setTimeout(() => {
+        if (ownerRef.current?.scope !== scope || autoStarted.current) return;
         autoStarted.current = true;
-        void command({ type: 'begin', action: firstAction.code });
+        void command({ type: 'begin', action: firstActionCode });
       }, 0);
       return () => window.clearTimeout(timer);
     }
-  }, [canAuthorize, beginOnMount, firstAction, command]);
+  }, [canAuthorize, beginOnMount, firstActionCode, scope, command]);
   useEffect(() => {
-    if (!canAuthorize || view.status !== 'pending' || !view.user_action || failed || busy)
+    if (
+      !canAuthorize ||
+      view.status !== 'pending' ||
+      !view.user_action ||
+      failed ||
+      busy
+    )
       return;
     const timer = window.setTimeout(() => {
+      const owner = ownerRef.current;
+      if (owner?.scope !== scope || owner.request) return;
       void command({ type: 'poll' });
     }, view.user_action.poll_interval_seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [canAuthorize, view, failed, busy, command]);
+  }, [canAuthorize, view, failed, busy, scope, command]);
 
   const statusLabel =
     view.status === 'authorized'

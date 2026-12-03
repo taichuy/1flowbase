@@ -20,6 +20,12 @@ use crate::{
     },
 };
 
+mod application_scope;
+pub use application_scope::{
+    ReplaceRoleApplicationScopeCommand, ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST,
+    ROLE_APPLICATION_SCOPE_REPLACE, ROLE_APPLICATION_SCOPE_VIEW,
+};
+
 pub mod console_policy_migration;
 mod console_policy_validation;
 
@@ -330,9 +336,24 @@ fn build_console_policy_catalog_for_locale(
                     && !matches!(operation.authorization, ConsoleAuthorization::Authenticated)
             })
             .map(|operation| {
-                let interface = interfaces_by_operation
-                    .get(operation.operation_id.as_str())
-                    .ok_or(ControlPlaneError::InvalidInput("console_policy_interface"))?;
+                let (summary, description, route) =
+                    if operation.operation_id == access_control::WorkflowExtensionTarget::ID {
+                        use access_control::WorkflowExtensionTarget as Target;
+                        (
+                            localized_reference(locale_catalog, Target::SUMMARY, locale)?,
+                            localized_reference(locale_catalog, Target::DESCRIPTION, locale)?,
+                            Target::route(),
+                        )
+                    } else {
+                        let interface = interfaces_by_operation
+                            .get(operation.operation_id.as_str())
+                            .ok_or(ControlPlaneError::InvalidInput("console_policy_interface"))?;
+                        (
+                            interface.summary.clone(),
+                            interface.description.clone(),
+                            interface.route.clone(),
+                        )
+                    };
                 let full_profile = operations
                     .get(&operation.operation_id)
                     .ok_or(ControlPlaneError::InvalidInput("console_policy_operation"))?;
@@ -358,10 +379,10 @@ fn build_console_policy_catalog_for_locale(
                     operation.operation_id.clone(),
                     ConsolePolicyCatalogOperation {
                         operation_id: operation.operation_id.clone(),
-                        summary: interface.summary.clone(),
-                        description: interface.description.clone(),
+                        summary,
+                        description,
                         order: operation.order,
-                        route: interface.route.clone(),
+                        route,
                         full_profile: full_profile.clone(),
                         allowed_row_scopes,
                         authorization,
@@ -686,14 +707,8 @@ where
                 group_ids: command.group_ids,
             })
             .await?;
-        if let Some(cache) = &self.navigation_cache {
-            cache
-                .invalidate(
-                    crate::navigation_cache::NavigationCacheDomain::ConsoleRoutes,
-                    actor.current_workspace_id,
-                )
-                .await;
-        }
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),
@@ -732,6 +747,17 @@ where
         complete_stored_console_policy(policy, &operation_index).map_err(Into::into)
     }
 
+    async fn invalidate_console_routes(&self, workspace_id: Uuid) {
+        if let Some(cache) = &self.navigation_cache {
+            cache
+                .invalidate(
+                    crate::navigation_cache::NavigationCacheDomain::ConsoleRoutes,
+                    workspace_id,
+                )
+                .await;
+        }
+    }
+
     pub async fn replace_console_policy(
         &self,
         command: ReplaceRoleConsolePolicyCommand,
@@ -767,6 +793,8 @@ where
                 groups,
             })
             .await?;
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),
@@ -843,6 +871,8 @@ where
                 is_default_member_role: command.is_default_member_role,
             })
             .await?;
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),
@@ -877,6 +907,8 @@ where
                 is_default_member_role: command.is_default_member_role,
             })
             .await?;
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),
@@ -907,6 +939,8 @@ where
                 &command.role_code,
             )
             .await?;
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),
@@ -939,6 +973,8 @@ where
                 &command.permission_codes,
             )
             .await?;
+        self.invalidate_console_routes(actor.current_workspace_id)
+            .await;
         self.repository
             .append_audit_log(&audit_log(
                 Some(actor.current_workspace_id),

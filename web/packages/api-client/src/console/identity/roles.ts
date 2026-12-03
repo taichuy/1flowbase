@@ -199,6 +199,86 @@ export interface ReplaceConsoleRoleDataPolicyInput {
   model_policies: ConsoleRoleModelDataPolicy[];
 }
 
+export type ConsoleRoleApplicationKind =
+  | 'agent_flow'
+  | 'workflow_extension'
+  | 'workflow_schedule'
+  | 'workflow_event'
+  | 'agent_logs';
+
+export type ConsoleRoleApplicationScopeLocale = 'en_US' | 'zh_Hans';
+
+export type ConsoleRoleApplicationScopeMode =
+  | 'unrestricted'
+  | 'own_plus_allowlist'
+  | 'allowlist';
+
+export type ConsoleRoleApplicationType =
+  | 'agent_flow'
+  | 'workflow'
+  | 'agent_logs';
+
+export type ConsoleRoleWorkflowTriggerType =
+  | 'extension'
+  | 'schedule'
+  | 'event';
+
+export interface ConsoleRoleApplicationScopeKindNode {
+  key: string;
+  kind: ConsoleRoleApplicationKind | null;
+  application_type: ConsoleRoleApplicationType;
+  workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
+  label: string;
+  children: ConsoleRoleApplicationScopeKindNode[];
+}
+
+export interface ConsoleRoleApplicationScopeRule {
+  kind: ConsoleRoleApplicationKind;
+  mode: ConsoleRoleApplicationScopeMode;
+  application_ids: string[];
+}
+
+export interface ConsoleRoleApplicationScopeItem {
+  id: string;
+  kind: ConsoleRoleApplicationKind;
+  api_enabled: boolean;
+  extension_method: string | null;
+  extension_slug: string | null;
+  name: string;
+  description: string;
+  application_type: ConsoleRoleApplicationType;
+  workflow_trigger_type: ConsoleRoleWorkflowTriggerType | null;
+  updated_at: string;
+  selected: boolean;
+}
+
+export interface ConsoleRoleApplicationScope {
+  role_code: string;
+  kind_tree: ConsoleRoleApplicationScopeKindNode[];
+  rules: ConsoleRoleApplicationScopeRule[];
+}
+
+export interface ConsoleRoleApplicationScopeApplicationsQuery {
+  kind: ConsoleRoleApplicationKind;
+  q?: string;
+  selected_only?: boolean;
+  page?: number;
+  page_size?: number;
+}
+
+export interface ConsoleRoleApplicationScopeApplicationsPage {
+  role_code: string;
+  kind: ConsoleRoleApplicationKind;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+  items: ConsoleRoleApplicationScopeItem[];
+}
+
+export interface ReplaceConsoleRoleApplicationScopeInput {
+  rules: ConsoleRoleApplicationScopeRule[];
+}
+
 export interface CreateConsoleRoleInput {
   code: string;
   name: string;
@@ -398,6 +478,67 @@ export function replaceConsoleRoleDataPolicy(
     method: 'PUT',
     body: input,
     csrfToken,
+    baseUrl
+  });
+}
+
+function roleApplicationScopePath(
+  roleCode: string,
+  locale?: ConsoleRoleApplicationScopeLocale
+): string {
+  const basePath = `/api/console/settings/roles/${roleCode}/application-scope`;
+  if (!locale) return basePath;
+  return `${basePath}?locale=${encodeURIComponent(locale)}`;
+}
+
+export function fetchConsoleRoleApplicationScope(
+  roleCode: string,
+  locale?: ConsoleRoleApplicationScopeLocale,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScope> {
+  return apiFetch<ConsoleRoleApplicationScope>({
+    path: roleApplicationScopePath(roleCode, locale),
+    baseUrl
+  });
+}
+
+export function replaceConsoleRoleApplicationScope(
+  roleCode: string,
+  input: ReplaceConsoleRoleApplicationScopeInput,
+  csrfToken: string,
+  locale?: ConsoleRoleApplicationScopeLocale,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScope> {
+  return apiFetch<ConsoleRoleApplicationScope>({
+    path: roleApplicationScopePath(roleCode, locale),
+    method: 'PUT',
+    body: input,
+    csrfToken,
+    baseUrl
+  });
+}
+
+export function fetchConsoleRoleApplicationScopeApplications(
+  roleCode: string,
+  query: ConsoleRoleApplicationScopeApplicationsQuery,
+  baseUrl?: string
+): Promise<ConsoleRoleApplicationScopeApplicationsPage> {
+  const params = new URLSearchParams();
+  params.set('kind', query.kind);
+  if (query.q && query.q.trim().length > 0) {
+    params.set('q', query.q.trim());
+  }
+  if (query.selected_only) {
+    params.set('selected_only', 'true');
+  }
+  if (query.page !== undefined) {
+    params.set('page', String(query.page));
+  }
+  if (query.page_size !== undefined) {
+    params.set('page_size', String(query.page_size));
+  }
+  return apiFetch<ConsoleRoleApplicationScopeApplicationsPage>({
+    path: `/api/console/settings/roles/${roleCode}/application-scope/applications?${params.toString()}`,
     baseUrl
   });
 }

@@ -1,3 +1,4 @@
+mod application_scope;
 mod department_permissions;
 
 use control_plane_contracts::ports::{

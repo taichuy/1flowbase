@@ -39,7 +39,7 @@
           "description": "Application route scope and repository application_id filter.",
           "patterns": [
             "Path\\(id\\): Path<Uuid>",
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::ListApplicationRuns,?\\s*\\)\\s*\\.await\\?",
             "where application_id=\\$1"
           ]
         },
@@ -115,7 +115,7 @@
           "description": "Application route scope and repository application_id filter.",
           "patterns": [
             "Path\\(id\\): Path<Uuid>",
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::GetApplicationRunMonitoringReport,?\\s*\\)\\s*\\.await\\?",
             "where\\s+(?:[A-Za-z_][A-Za-z0-9_]*\\.)?application_id\\s*=\\s*\\$1"
           ]
         },
@@ -177,7 +177,7 @@
           "description": "Application scope plus external conversation id.",
           "patterns": [
             "Path\\(\\(id, conversation_id\\)\\): Path<\\(Uuid, String\\)>",
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::ListApplicationConversationMessages,?\\s*\\)\\s*\\.await\\?",
             "where messages\\.application_id = \\$1",
             "conversations\\.external_conversation_id = \\$2"
           ]
@@ -237,7 +237,7 @@
           "description": "Application access, owned run metadata, and the nil parent root slice use the same paged trace repository.",
           "patterns": [
             "Path\\(\\(id, run_id\\)\\): Path<\\(Uuid, Uuid\\)>",
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::GetApplicationRunTraceTree,?\\s*\\)\\s*\\.await\\?",
             "get_flow_run_metadata\\(",
             "parent_trace_node_id: Uuid::nil\\(\\)",
             "where flow_run_id = \\$1",
@@ -305,7 +305,7 @@
             "parent_trace_node_id",
             "where flow_run_id = \\$1",
             "parent_trace_node_id = \\$2",
-            "visible_application\\(actor, application_id\\)"
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::GetApplicationRunTraceNodeChildren,?\\s*\\)\\s*\\.await\\?"
           ]
         },
         "time": {
@@ -369,7 +369,7 @@
           "description": "Application access, flow_run ownership, and run-scoped runtime event page.",
           "patterns": [
             "Path\\(\\(id, run_id\\)\\): Path<\\(Uuid, Uuid\\)>",
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::GetRuntimeDebugStream,?\\s*\\)\\s*\\.await\\?",
             "get_flow_run\\(&self\\.store, application_id, run_id\\)",
             "where flow_run_id = \\$1"
           ]
@@ -540,7 +540,7 @@
         "scope": {
           "description": "Batch artifact detail reads are scoped by workspace, application and artifact id.",
           "patterns": [
-            "visible_application\\(actor, application_id\\)",
+            "\\bapplication_for_operation\\(\\s*&self\\.store,\\s*actor,\\s*application_id,\\s*Operation::ResolveRuntimeDebugArtifacts,?\\s*\\)\\s*\\.await\\?",
             "actor\\.current_workspace_id",
             "artifact_id",
             "where id = \\$1",

@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { describe, test, expect, vi } from 'vitest';
 import './embedded-agent-assistant.fixtures';
 import { AppProviders } from '../../../../app/AppProviders';
@@ -491,6 +492,52 @@ describe('EmbeddedAgentAssistant', () => {
     await domEvents.click(history);
     expect(controller.signal.aborted).toBe(true);
   });
+  test('ignores an old workspace REST history completion after the replacement snapshot', async () => {
+    const item = (title: string) => ({
+      conversation_id: title,
+      legacy_flow_run_id: null,
+      latest_flow_run_id: 'run-1',
+      latest_flow_run_status: 'succeeded',
+      title,
+      created_at: '2026-08-07T00:00:00Z',
+      updated_at: '2026-08-07T00:00:00Z'
+    });
+    const snapshot = (title: string) => ({
+      items: [item(title)], total: 1, page: 1, page_size: 20
+    });
+    let resolvePrevious!: (value: ReturnType<typeof snapshot>) => void;
+    listConsoleAssistantConversations.mockImplementationOnce(
+      () => new Promise((resolve) => { resolvePrevious = resolve; })
+    );
+    subscribeConsoleAssistantConversationsWebSocket
+      .mockRejectedValueOnce(new Error('socket unavailable'))
+      .mockImplementation(async (_app, _csrf, { onSnapshot }) => {
+        onSnapshot(snapshot('Replacement workspace conversation'));
+      });
+
+    await renderSettled(<AppProviders><EmbeddedAgentAssistant /></AppProviders>);
+    await domEvents.click(screen.getByRole('button', {
+      name: i18nText('appShell', 'auto.assistant')
+    }));
+    await domEvents.click(await findReadyHistoryButton());
+    await waitFor(() => expect(listConsoleAssistantConversations).toHaveBeenCalledOnce());
+
+    await act(async () => {
+      const { actor } = useAuthStore.getState();
+      if (!actor) throw new Error('missing authenticated fixture');
+      useAuthStore.getState().setAuthenticated({
+        actor: { ...actor, current_workspace_id: 'workspace-2' },
+        csrfToken: 'csrf-token',
+        me: null
+      });
+    });
+    await domEvents.click(await findReadyHistoryButton());
+    expect(await screen.findByText('Replacement workspace conversation')).toBeVisible();
+    await act(async () => resolvePrevious(snapshot('Previous workspace conversation')));
+    expect(screen.queryByText('Previous workspace conversation')).not.toBeInTheDocument();
+    expect(screen.getByText('Replacement workspace conversation')).toBeVisible();
+  });
+
   test.each([
     { permissions: [], allowed: false },
     { permissions: ['patch_me'], allowed: false },
@@ -502,8 +549,9 @@ describe('EmbeddedAgentAssistant', () => {
       const auth = useAuthStore.getState();
       useAuthStore.setState({
         actor: { ...auth.actor!, effective_display_role: 'member' },
-        me: { ...auth.me!, effective_display_role: 'member', permissions }
+        me: { ...auth.me!, effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
       });
+      seedAccessFixture(permissions);
       updateConsoleAssistantSettings.mockImplementation(async (preference) => ({
         ...(await getConsoleAssistantSettings()),
         preference

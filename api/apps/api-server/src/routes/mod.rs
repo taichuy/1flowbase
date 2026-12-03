@@ -20,6 +20,7 @@ mod plugins_and_models_group;
 pub mod runtime_i18n_catalog;
 #[path = "settings/mod.rs"]
 mod settings_group;
+pub use api_console_settings::routes::shell_surfaces;
 pub mod terminal;
 pub mod webmcp;
 
@@ -36,7 +37,7 @@ pub use plugins_and_models_group::{
 pub use settings_group::{
     application_management, auth_center, billing, branding, data_models, docs, file_storages,
     file_tables, host_infrastructure, i18n_catalog, mcp_management, members, navigation,
-    permissions, roles, system, system_backups, system_templates, ui_management, workspace,
+    permissions, roles, system, system_backups, system_templates, theme, ui_management, workspace,
     workspaces,
 };
 pub(crate) use settings_group::{

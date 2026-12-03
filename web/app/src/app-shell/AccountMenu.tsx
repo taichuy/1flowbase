@@ -1,3 +1,6 @@
+import { useTranslation } from 'react-i18next';
+import { useSurfaceMenu } from './shell-surfaces/menu-context';
+import { surfaceMenuItems } from './shell-surfaces/shell-menu';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { App, Menu } from 'antd';
@@ -25,6 +28,8 @@ interface AccountMenuBaseProps {
 }
 
 function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
+  const { i18n } = useTranslation('appShell');
+  const { surfaces, trigger } = useSurfaceMenu();
   const queryClient = useQueryClient();
   const { message } = App.useApp();
   const [switchingRoleCode, setSwitchingRoleCode] = useState<string | null>(
@@ -60,6 +65,10 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
   });
 
   const handleMenuClick: NonNullable<MenuProps['onClick']> = (event) => {
+    if (event.key.startsWith('surface:')) {
+      trigger(event.key.slice('surface:'.length));
+      return;
+    }
     if (event.key.startsWith('workspace:')) {
       const workspaceId = event.key.slice('workspace:'.length);
       if (!csrfToken || workspaceId === actor?.current_workspace_id) return;
@@ -67,15 +76,7 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
         setSwitchingWorkspaceId(workspaceId);
         try {
           const session = await switchWorkspace(workspaceId, csrfToken);
-          const refreshedMe = await fetchCurrentMe().catch(() =>
-            me
-              ? {
-                  ...me,
-                  effective_display_role: session.actor.effective_display_role,
-                  permissions: session.active_role_permissions
-                }
-              : null
-          );
+          const refreshedMe = await fetchCurrentMe().catch(() => null);
           setAuthenticated({
             csrfToken: session.csrf_token,
             actor: session.actor,
@@ -107,14 +108,11 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
       setSwitchingRoleCode(roleCode);
       try {
         const session = await switchActiveRole(roleCode, csrfToken);
+        const refreshedMe = await fetchCurrentMe().catch(() => null);
         setAuthenticated({
           csrfToken: session.csrf_token,
           actor: session.actor,
-          me: {
-            ...me,
-            effective_display_role: session.actor.effective_display_role,
-            permissions: session.active_role_permissions
-          },
+          me: refreshedMe,
           availableRoles: session.available_roles
         });
         queryClient.clear();
@@ -133,6 +131,7 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
 
   return (
     <Menu
+      data-guide-target="topbar-account-menu"
       className="app-shell-account-menu"
       mode="horizontal"
       selectable={false}
@@ -143,7 +142,8 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
         switchingRoleCode,
         workspacesQuery.data ?? [],
         actor?.current_workspace_id,
-        switchingWorkspaceId
+        switchingWorkspaceId,
+        surfaceMenuItems(surfaces, i18n.resolvedLanguage ?? i18n.language)
       )}
       onClick={handleMenuClick}
       disabledOverflow

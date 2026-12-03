@@ -68,7 +68,7 @@
   .ant-table-tbody
   > .ant-table-row.ant-table-row-selected
   > .ant-table-cell {
-  background: rgba(22, 119, 255, 0.08);
+  background: rgba(var(--color-accent-rgb), 0.08);
 }
 
 .data-table-layout__table-region
@@ -76,7 +76,7 @@
   .ant-table-tbody
   > .ant-table-row.ant-table-row-selected:hover
   > .ant-table-cell {
-  background: rgba(22, 119, 255, 0.12);
+  background: rgba(var(--color-accent-rgb), 0.12);
 }
 
 @media (max-width: 1199px) {

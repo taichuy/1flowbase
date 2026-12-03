@@ -1,11 +1,33 @@
-import { App as AntdApp, ConfigProvider } from 'antd';
-import type { PropsWithChildren } from 'react';
+import { ThinkingSpin } from './thinking-spin';
+import { App as AntdApp, ConfigProvider, type ConfigProviderProps } from 'antd';
+import { useLayoutEffect, useMemo, type PropsWithChildren } from 'react';
 
-import { emeraldLightTheme } from './theme';
+import {
+  applyThemeCssVars,
+  deriveSystemTheme,
+  type SystemThemeSeed
+} from './theme-derivation';
 
-export function AppThemeProvider({ children }: PropsWithChildren) {
+
+const defaultSpin: ConfigProviderProps['spin'] = {
+  indicator: <ThinkingSpin />,
+  // The shared indicator owns its caption; a custom indicator still owns its own description.
+  styles: ({ props }) => props.indicator ? {} : { description: { display: 'none' } }
+};
+
+export function AppThemeProvider({
+  children,
+  themeSeed
+}: PropsWithChildren<{
+  themeSeed?: SystemThemeSeed | null;
+}>) {
+  const { antdTheme, cssVars } = useMemo(
+    () => deriveSystemTheme(themeSeed),
+    [themeSeed]
+  );
+  useLayoutEffect(() => applyThemeCssVars(cssVars), [cssVars]);
   return (
-    <ConfigProvider theme={emeraldLightTheme}>
+    <ConfigProvider theme={antdTheme} spin={defaultSpin}>
       <AntdApp>{children}</AntdApp>
     </ConfigProvider>
   );

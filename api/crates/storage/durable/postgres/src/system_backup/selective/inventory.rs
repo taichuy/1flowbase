@@ -10,6 +10,7 @@ use std::collections::{BTreeMap, BTreeSet};
 // Organization trees and their member/role bindings are persisted member configuration.
 const GROUPS: &[(&str, &str, &str)] = &[
     ("branding", "system_branding", ""),
+    ("theme", "system_theme_presets", ""),
     // Definitions are event-center configuration; trigger bindings belong to applications.
     // Their workspace/application prerequisites are validated on restore, not auto-selected.
     ("events", "event_definitions event_catalog", ""),
@@ -64,7 +65,7 @@ const GROUPS: &[(&str, &str, &str)] = &[
     ),
     (
         "roles",
-        "roles permission_definitions role_permissions role_data_policies role_data_model_policies role_console_group_policies role_console_operation_policies console_permission_catalog_sync console_permission_catalog_groups console_permission_catalog_operations plugin_record_permission_policies plugin_record_permission_grants",
+        "roles permission_definitions role_permissions role_data_policies role_data_model_policies role_console_group_policies role_console_operation_policies role_application_scopes role_application_scope_items console_permission_catalog_sync console_permission_catalog_groups console_permission_catalog_operations plugin_record_permission_policies plugin_record_permission_grants",
         "role_console_policy_migration_runs role_console_policy_migration_role_previews role_console_group_policy_snapshots role_console_operation_policy_snapshots role_console_policy_migration_run_artifacts role_console_policy_migration_actor_previews role_console_policy_migration_cutover_state role_console_policy_migration_ledger plugin_record_permission_scope_revisions",
     ),
     (
@@ -77,10 +78,11 @@ const GROUPS: &[(&str, &str, &str)] = &[
         "frontstage_pages frontstage_page_tabs frontstage_page_visibility_rules frontstage_block_nodes frontstage_page_schemas frontstage_block_codes frontend_block_catalog custom_frontend_blocks ui_code_templates ui_code_template_revisions ui_code_template_defaults ui_component_records ui_component_overrides ui_component_contract_revisions js_dependency_registry workspace_console_settings_orders workspace_console_settings_order_items",
         "frontstage_executable_upgrade_markers frontstage_executable_upgrade_runs",
     ),
+    // The installed privacy plugin's synced policy is configuration; masking observations are data.
     (
         "extension-center",
-        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials",
-        "plugin_schema_reconcile_receipts plugin_data_idempotency_receipts lifecycle_outbox lifecycle_outbox_deliveries native_plugin_application_requests native_plugin_targets",
+        "extension_installations plugin_assignments plugin_contribution_authorizations plugin_contribution_authorization_revisions plugin_settings_template_defaults plugin_settings_template_applications node_contribution_registry plugin_schema_ownership plugin_schema_version_objects plugin_credentials privacy_masking_runtime_policies",
+        "plugin_schema_reconcile_receipts plugin_data_idempotency_receipts lifecycle_outbox lifecycle_outbox_deliveries native_plugin_application_requests native_plugin_targets privacy_masking_logs",
     ),
     ("docs", "", ""),
     (
@@ -250,6 +252,7 @@ pub(super) fn selected(
 fn label(feature: &str) -> &'static str {
     match feature {
         "branding" => "system_settings.title",
+        "theme" => "theme_settings.title",
         "events" => "events.title",
         "applications" => "auto.application_management",
         "auth-center" => "auto.auth_center",

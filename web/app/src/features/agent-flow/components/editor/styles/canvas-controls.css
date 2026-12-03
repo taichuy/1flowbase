@@ -2,8 +2,8 @@
   width: 14px;
   height: 14px;
   border: 2px solid #fff;
-  background: #1677ff;
-  box-shadow: 0 0 0 1px rgba(22, 119, 255, 0.18);
+  background: var(--color-accent);
+  box-shadow: 0 0 0 1px rgba(var(--color-accent-rgb), 0.18);
 }
 
 .agent-flow-node-handle--target.react-flow__handle {
@@ -57,8 +57,8 @@
   width: 24px;
   height: 24px;
   border: 2px solid #fff;
-  background: #1677ff;
-  box-shadow: 0 2px 8px rgba(22, 119, 255, 0.4);
+  background: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(var(--color-accent-rgb), 0.4);
   font-size: 13px;
 }
 
@@ -109,8 +109,8 @@
   width: 24px;
   height: 24px;
   border: 2px solid #fff;
-  background: #1677ff;
-  box-shadow: 0 2px 8px rgba(22, 119, 255, 0.4);
+  background: var(--color-accent);
+  box-shadow: 0 2px 8px rgba(var(--color-accent-rgb), 0.4);
 }
 
 /* Reveal only the connector being used, independently of node selection. */
@@ -132,7 +132,7 @@
     box-shadow 0.2s ease;
   background: white;
   border-radius: 50%;
-  box-shadow: 0 2px 8px rgba(22, 119, 255, 0.16);
+  box-shadow: 0 2px 8px rgba(var(--color-accent-rgb), 0.16);
 }
 
 .react-flow__edge:hover .agent-flow-edge-label-container {
@@ -140,7 +140,7 @@
 }
 
 .agent-flow-edge-add-button.ant-btn {
-  background: #1677ff;
+  background: var(--color-accent);
   color: white;
   border-radius: 50%;
   width: 24px;
@@ -182,10 +182,10 @@
   height: 32px;
   min-width: 32px;
   padding: 0;
-  border: 2px solid #1677ff;
+  border: 2px solid var(--color-accent);
   border-radius: 999px;
   background: #e6f4ff;
-  box-shadow: 0 4px 12px rgba(22, 119, 255, 0.18);
+  box-shadow: 0 4px 12px rgba(var(--color-accent-rgb), 0.18);
   color: #0958d9;
   font-size: 20px;
   line-height: 1;
@@ -294,13 +294,13 @@
 .agent-flow-node-picker__tab:hover,
 .agent-flow-node-picker__tab:focus-visible {
   background: #e6f4ff;
-  color: #1677ff;
+  color: var(--color-accent);
 }
 
 .agent-flow-node-picker__tab--active {
-  background: #1677ff;
+  background: var(--color-accent);
   color: #ffffff;
-  box-shadow: 0 1px 4px rgba(22, 119, 255, 0.22);
+  box-shadow: 0 1px 4px rgba(var(--color-accent-rgb), 0.22);
 }
 
 .agent-flow-node-picker__tab--active:hover,
@@ -365,7 +365,7 @@
 }
 
 .agent-flow-node-picker__item:hover {
-  border-color: #1677ff;
+  border-color: var(--color-accent);
   background: #e6f4ff;
 }
 
@@ -385,7 +385,7 @@
   height: 22px;
   border-radius: 6px;
   background: #e6f4ff;
-  color: #1677ff;
+  color: var(--color-accent);
   font-size: 14px;
 }
 

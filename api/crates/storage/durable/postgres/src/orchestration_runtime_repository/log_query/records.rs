@@ -2,10 +2,32 @@ use super::*;
 use crate::runtime_record_repository::{append_filter_clause, to_runtime_model_metadata};
 use sqlx::{Postgres, QueryBuilder};
 
+impl VisibleLogApplications<'_> {
+    async fn record_cursor_identity(
+        &self,
+        connection: &mut sqlx::PgConnection,
+        query: &ApplicationLogRecordsQuery,
+    ) -> Result<String> {
+        let mut sql = QueryBuilder::<Postgres>::new("");
+        self.append_ids(&mut sql);
+        let ids = sql
+            .build_query_scalar::<Uuid>()
+            .fetch_all(connection)
+            .await?;
+        Ok(application_log_query_fingerprint(
+            self.scope_id,
+            &ids,
+            query,
+        ))
+    }
+}
+
 pub(in crate::orchestration_runtime_repository) async fn records(
     store: &PgControlPlaneStore,
     scope_id: Uuid,
-    application_ids: &[Uuid],
+    actor_user_id: Uuid,
+    visibility: &domain::ApplicationVisibilityPlan,
+    application_ids: Option<&[Uuid]>,
     query: &ApplicationLogRecordsQuery,
 ) -> Result<ApplicationLogRecordsPage> {
     let lookahead = log_query_page_lookahead(query.limit)?;
@@ -16,11 +38,6 @@ pub(in crate::orchestration_runtime_repository) async fn records(
         .iter()
         .find(|f| f.field == query.sort_field && f.sortable)
         .ok_or_else(|| invalid("log_query_sort"))?;
-    let mut applications = application_ids.to_vec();
-    applications.sort();
-    applications.dedup();
-    let identity = application_log_query_fingerprint(scope_id, &applications, query);
-    let position: Option<(Option<String>, Uuid)> = decode(query.cursor.as_deref(), &identity)?;
     let mut metadata = to_runtime_model_metadata(
         control_plane_contracts::ports::ModelDefinitionRepository::list_model_definitions(
             store,
@@ -40,13 +57,29 @@ pub(in crate::orchestration_runtime_repository) async fn records(
             }
         }
     }
+    let visible = VisibleLogApplications {
+        scope_id,
+        actor_user_id,
+        visibility,
+        application_ids,
+    };
+    // The cursor and its page must observe the same applications/owners. The
+    // ID-only fingerprint lookup is needed only to consume or issue a cursor.
+    let mut tx = store.pool().begin().await?;
+    sqlx::query("set transaction isolation level repeatable read read only")
+        .execute(&mut *tx)
+        .await?;
+    let (identity, position) = if query.cursor.is_some() {
+        let identity = visible.record_cursor_identity(&mut tx, query).await?;
+        let position: Option<(Option<String>, Uuid)> = decode(query.cursor.as_deref(), &identity)?;
+        (Some(identity), position)
+    } else {
+        (None, None)
+    };
     let mut sql = QueryBuilder::<Postgres>::new(
-        "select id,application_id,source_kind,source_id,source_client,source_session_id,source_task_id,native_run_id,log_conversation_id,requested_model_id,reasoning_effort,status,outcome,title,total_tokens,input_tokens,output_tokens,input_cache_hit_tokens,total_cost::text as total_cost,started_at,finished_at,created_at,updated_at from application_run_log_tasks where scope_id=",
+        "select id,application_id,source_kind,source_id,source_client,source_session_id,source_task_id,native_run_id,log_conversation_id,requested_model_id,reasoning_effort,status,outcome,title,total_tokens,input_tokens,output_tokens,input_cache_hit_tokens,total_cost::text as total_cost,started_at,finished_at,created_at,updated_at from application_run_log_tasks where ",
     );
-    sql.push_bind(scope_id)
-        .push(" and application_id=any(")
-        .push_bind(applications)
-        .push(")");
+    visible.append_task_scope(&mut sql);
     append_filter_clause(&mut sql, &metadata, &query.filter)
         .map_err(|_| invalid("log_query_filter"))?;
     let column = format!("\"{}\"", field.field); // closed descriptor above, never arbitrary client SQL
@@ -85,10 +118,14 @@ pub(in crate::orchestration_runtime_repository) async fn records(
         .push(direction)
         .push(" limit ")
         .push_bind(lookahead);
-    let mut rows = sql.build().fetch_all(store.pool()).await?;
+    let mut rows = sql.build().fetch_all(&mut *tx).await?;
     let more = rows.len() > limit as usize;
     rows.truncate(limit as usize);
     let next_cursor = if more {
+        let identity = match identity {
+            Some(identity) => identity,
+            None => visible.record_cursor_identity(&mut tx, query).await?,
+        };
         rows.last()
             .map(|r| {
                 encode(
@@ -103,6 +140,7 @@ pub(in crate::orchestration_runtime_repository) async fn records(
     } else {
         None
     };
+    tx.commit().await?;
     let items = rows.into_iter().map(summary).collect::<Result<Vec<_>>>()?;
     Ok(ApplicationLogRecordsPage { items, next_cursor })
 }

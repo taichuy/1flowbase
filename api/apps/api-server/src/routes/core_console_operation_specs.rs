@@ -734,6 +734,11 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("system.release_status.view", "system.system-runtime"),
     settings("system.branding.get", "system.branding"),
     settings("system.branding.save", "system.branding"),
+    settings("system.theme.list", "system.theme"),
+    settings("system.theme.create", "system.theme"),
+    settings("system.theme.update", "system.theme"),
+    settings("system.theme.delete", "system.theme"),
+    settings("system.theme.activate", "system.theme"),
     settings("system.runtime_profile.view", "system.system-runtime"),
     settings("system.runtime_processes.view", "system.system-runtime"),
     settings("system.runtime_process.terminate", "system.system-runtime"),
@@ -756,4 +761,11 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("system_backups.recovery.status", "system.backups"),
     settings("system_backups.verify", "system.backups"),
     other("workspace.update", "other.workspace"),
+    settings("roles.application_scope.view", "system.roles"),
+    // The service enforces the existing view grant; do not expose a second grant.
+    CoreConsoleOperationSpec {
+        authorization: CoreConsoleAuthorizationSpec::Authenticated,
+        ..settings("roles.application_scope.applications.list", "system.roles")
+    },
+    settings("roles.application_scope.replace", "system.roles"),
 ];

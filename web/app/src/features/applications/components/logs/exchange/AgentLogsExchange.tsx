@@ -134,7 +134,8 @@ function ExchangeModal({
         ? 'otlp_export'
         : 'otlp_import'
   );
-  const [target, setTarget] = useState(applicationId);
+  const [pickedTarget, setPickedTarget] = useState('');
+  const importTarget = applicationId || pickedTarget;
   const [otlp, setOtlp] = useState<object | null>(null);
   const [fileError, setFileError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -155,7 +156,7 @@ function ExchangeModal({
     (!importing
       ? selectedRecords.length &&
         (operation === 'native_export' || !missingConversation)
-      : target) &&
+      : importTarget) &&
     (operation !== 'otlp_import' || otlp)
   );
 
@@ -174,7 +175,7 @@ function ExchangeModal({
       return;
     }
     const groups = new Map<string, string[]>();
-    if (importing) groups.set(target, []);
+    if (importing) groups.set(importTarget, []);
     else
       for (const record of selectedRecords) {
         const owner = applicationId || record.application_id;
@@ -310,8 +311,8 @@ function ExchangeModal({
             ) : (
               <Select
                 aria-label={t('logs.import_target_application')}
-                value={target || undefined}
-                onChange={setTarget}
+                value={pickedTarget || undefined}
+                onChange={setPickedTarget}
                 options={applications.map((app) => ({
                   value: app.id,
                   label: app.name

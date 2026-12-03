@@ -219,6 +219,73 @@ describe('NodeDetailPanel', () => {
     });
   });
 
+  test('covers initial settings only, preserving the editor during a refresh', async () => {
+    const initialState = createInitialState();
+    const onClose = vi.fn();
+    const panel = (
+      status: 'pending' | 'ready' | 'error',
+      activeTab: 'config' | 'lastRun' = 'config',
+      isRefreshing = false
+    ) => (
+      <AppProviders>
+        <AgentFlowEditorStoreProvider initialState={initialState}>
+          <SelectionSeed nodeId="node-llm" />
+          <NodeDetailPanel
+            activeTab={activeTab}
+            documentAnalysis={{
+              status,
+              isRefreshing,
+              analysis: status === 'ready' ? initialState.analysis : null
+            }}
+            onTabChange={vi.fn()}
+            onClose={onClose}
+          />
+        </AgentFlowEditorStoreProvider>
+      </AppProviders>
+    );
+    const { rerender } = render(panel('pending'));
+    const settings = await screen.findByRole('tabpanel', { name: /设置|配置/ });
+    expect(
+      within(settings).getByRole('status', { name: 'thinking' })
+    ).toBeVisible();
+    expect(screen.queryByText('正在分析变量与输出…')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '关闭节点详情' }));
+    expect(onClose).toHaveBeenCalledOnce();
+
+    const configForm = settings.querySelector('fieldset');
+    expect(configForm).not.toBeNull();
+    rerender(panel('ready'));
+    expect(
+      within(settings).queryByRole('status', { name: 'thinking' })
+    ).not.toBeInTheDocument();
+    expect(settings.querySelector('fieldset')).toBe(configForm);
+
+    const editor = settings.querySelector<HTMLElement>(
+      '[contenteditable="true"]'
+    );
+    expect(editor).not.toBeNull();
+    editor?.focus();
+    rerender(panel('pending', 'config', true));
+    expect(
+      within(settings).queryByRole('status', { name: 'thinking' })
+    ).not.toBeInTheDocument();
+    expect(settings.querySelector('fieldset')).toBe(configForm);
+    expect(editor).toHaveFocus();
+
+    rerender(panel('pending', 'lastRun'));
+    const history = screen.getByRole('tabpanel', { name: '上次运行' });
+    expect(history).toBeVisible();
+    expect(
+      document.querySelector('.agent-flow-node-detail__analysis-mask')
+    ).toBeNull();
+
+    rerender(panel('error'));
+    expect(
+      within(settings).queryByRole('status', { name: 'thinking' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/暂时无法分析变量与输出/)).toBeVisible();
+  }, NODE_DETAIL_PANEL_TEST_TIMEOUT);
+
   test('opens the current execution read-only while the workflow is active', async () => {
     await renderWithProviders(
       <AgentFlowEditorStoreProvider initialState={createInitialState()}>

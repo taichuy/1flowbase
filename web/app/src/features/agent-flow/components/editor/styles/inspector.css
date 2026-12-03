@@ -129,7 +129,7 @@
 }
 
 .agent-flow-editor__inspector-field-help:hover {
-  color: #1677ff;
+  color: var(--color-accent);
 }
 
 .agent-flow-editor__inspector-field--policy
@@ -685,10 +685,10 @@
   height: 20px;
   margin: 0 2px;
   padding: 0 6px;
-  border: 1px solid rgba(22, 119, 255, 0.24);
+  border: 1px solid rgba(var(--color-accent-rgb), 0.24);
   border-radius: 999px;
   color: var(--ant-color-text);
-  background: rgba(22, 119, 255, 0.08);
+  background: rgba(var(--color-accent-rgb), 0.08);
   font-size: inherit;
   line-height: 18px;
   cursor: pointer;
@@ -696,7 +696,7 @@
 
 .agent-flow-templated-text-field__chip--selected {
   border-color: var(--ant-color-primary);
-  background: rgba(22, 119, 255, 0.14);
+  background: rgba(var(--color-accent-rgb), 0.14);
   color: var(--ant-color-text);
 }
 

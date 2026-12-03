@@ -1,4 +1,5 @@
 use super::*;
+use domain::ApplicationVisibilityPlan;
 
 #[tokio::test]
 async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_locator() {
@@ -66,7 +67,7 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
                     .iter()
                     .map(|m| m.content.as_str())
                     .collect::<Vec<_>>(),
-                vec!["system", "question", "final"]
+                vec!["question", "final"]
             );
             let trace = store
                 .record_client_trajectory_page(app, item.record_id, None, 20)
@@ -149,7 +150,9 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
     let conversations = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::All(vec![]),
                 sort_field: "started_at".into(),
@@ -226,7 +229,7 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
         )
         .await
         .is_err());
-    sqlx::query("update application_run_log_tasks set source_session_id=null where id=$1")
+    sqlx::query("update application_run_log_tasks set log_conversation_id=null where id=$1")
         .bind(foreign_id)
         .execute(store.pool())
         .await
@@ -237,6 +240,52 @@ async fn agent_logs_conversation_seven_turn_four_clients_cursor_isolation_and_lo
         .unwrap();
     assert_eq!(single.items.len(), 1);
     assert!(!single.page.has_before && !single.page.has_after);
+    assert_eq!(single.items[0].record_id, foreign_id);
+    let foreign_cursor = store
+        .application_log_record_conversation_page(app, foreign_id, Some(clients[0][0]), None, 5)
+        .await
+        .unwrap_err();
+    assert!(matches!(
+        foreign_cursor.downcast_ref::<ControlPlaneError>(),
+        Some(ControlPlaneError::InvalidInput(
+            "record_conversation_cursor"
+        ))
+    ));
+
+    // A child opens the main turns, but is not itself a main-turn cursor.
+    let child = clients[0][0];
+    sqlx::query("update application_run_log_tasks set parent_source_task_id='parent' where id=$1")
+        .bind(child)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let main = store
+        .application_log_record_conversation_page(app, child, None, None, 10)
+        .await
+        .unwrap();
+    assert_eq!(
+        main.items
+            .iter()
+            .map(|item| item.record_id)
+            .collect::<Vec<_>>(),
+        clients[0][1..]
+    );
+    assert!(store
+        .application_log_record_conversation_page(app, child, None, Some(child), 5)
+        .await
+        .is_err());
+    sqlx::query("update application_run_log_tasks set parent_source_task_id='parent' where id=$1")
+        .bind(different_session_id)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let lone_child = store
+        .application_log_record_conversation_page(app, different_session_id, None, None, 5)
+        .await
+        .unwrap();
+    assert_eq!(lone_child.items.len(), 1);
+    assert_eq!(lone_child.items[0].record_id, different_session_id);
+    assert!(!lone_child.page.has_before && !lone_child.page.has_after);
 }
 
 #[tokio::test]

@@ -34,7 +34,9 @@ React Doctor 的 source/rule 审阅仍逐项绑定源码哈希、理由与全部
 
 同一候选的全库 static 可独立结算；源码、扫描器与 review 证据未变时可复用有效报告。历史未改命中单独报告，不将失败的整体门禁记为 PASS，也不自动扩展到修复旧业务；本次新增或触发的问题及最终质量要求仍须验证。
 
-前端定向入口为 `test-frontend.js fast [--] <file> [-t <pattern>]`。显式文件不继承快速套件排除名单，未指定文件仍保留该范围；定向执行通过独占的原生 Vitest JSON 报告核验非零通过，不能把全部 skipped 当成功。资源预算继续生效；完整 CI 在既有 owner 中实际运行一条 Rust 和一条前端定向命令。
+前端定向入口为 `test-frontend.js fast [--] <file> [-t <pattern>]`。显式文件不继承快速套件排除名单，未指定文件仍保留该范围；定向执行通过独占的原生 Vitest JSON 报告核验非零通过，不能把全部 skipped 当成功。资源预算继续生效；完整 CI 在既有 owner 中实际运行一条 Rust 和一条前端定向命令。 Rust 定向见证只在该 workflow 内跳过自身的静态扫描，同一候选仍必须提交独立的 `repo-backend-static` 结果；普通定向命令默认仍运行静态门禁。
+
+Level 1 和 staged hook 保留基于变更的门禁建议，自动 PR planner 仍计算影响范围；tooling 与完整验收不重复输出非阻断建议。
 
 协议专项只拥有官方供应商测试、插件打包和真实 wire/runtime 契约。仓库 Rust 行为测试交给上述普通/coverage owner，Node 工具测试交给 `repo-tooling`，不在协议任务重复编译执行。完整 CI 仍必须同时取得这些 owner 的候选收据；单独协议绿灯不代表全仓验收。供应商独有测试、非零执行校验、真实协议错误/传输 oracle 和源码/产物配对保持有效。
 
@@ -76,7 +78,7 @@ Cargo summary 解析先调用 Node 原生 `stripVTControlCharacters` 规范化�
 
 [repo-hygiene](../../../scripts/node/repo-hygiene/core.js) 对第一方生产代码与测试采用相同结构边界：单文件超过 1500 行、单目录超过 15 个代码文件是 error；1200–1500 行仍为 warning，保留时须说明内聚职责、owner 和验证证据，不能靠截断、压行或挪动无关片段消除压力。计数针对扫描器定义的代码文件，不把全部资源文件数混作目录 finding。
 
-vendor 的规模 finding 仅在精确 `api/vendor/` 边界降为 warning，仍保留 inventory；`api/crates/vendor_named/` 等第一方路径不因此豁免。`api/plugins/installed/` 的安装副本按其可证明的来源排除文件规模检查，普通 plugin 源码继续受检。`warningFiles` 是日志文件数，不是 finding 数，也不能把含 vendor 的报告总数称为第一方问题数。
+vendor 的规模 finding 仅在精确 `api/vendor/` 边界降为 warning，仍保留 inventory；`api/crates/vendor_named/` 等第一方路径不因此豁免。`api/plugins/installed/` 的安装副本按其可证明的来源排除文件规模检查，普通 plugin 源码继续受检。该路径下只有确认未被 Git 跟踪的安装副本不报 `source-debt-marker`；跟踪状态未知时仍报告，契约和其他检查不变。`warningFiles` 是日志文件数，不是 finding 数，也不能把含 vendor 的报告总数称为第一方问题数。
 
 Rust 文件按领域职责收纳物理子目录时，Cargo package identity、逻辑 module 路径与既有导出保持稳定；不能以目录移动暗改 crate 依赖方向或业务所有权。例如 `domain/src/lib.rs` 将 extension/modeling 类型映射到子目录，`control-plane/src/lib.rs` 将扩展、网络与展示服务映射到职责目录，`storage/durable/postgres/src/lib.rs` 将 repository 映射到子目录，仍通过 `#[path]` 保留原模块入口。窄 Port 定义、业务状态写入与事务 owner 继续遵守 [crate 职责表](../../../api/crates/AGENTS.md)，不因物理拆分转移到调用方或 mapper。拆分测试保留真实场景、断言、mock 注册时序和资源回收边界。
 
@@ -111,6 +113,8 @@ Rust 文件按领域职责收纳物理子目录时，Cargo package identity、�
 [diagnostic-review](../../../scripts/node/react-doctor-gate/diagnostic-review.js) 从 `scripts/node/react-doctor-gate/reviews.json` 读取逐项证据。manifest 使用 `schemaVersion`、精确 `toolPackage` 和 `reviews`；每项由 `file + rule + sourceSha256` 绑定当前完整源文件，附明确 `reason` 和非空 `evidence` 仓库路径。重复 file/rule 身份不予授权。审查理由解释具体 contract 或合法反例，引用存在的源码/测试；文件存在不等于该测试已执行，也不能把一个 reviewed rule 扩展为文件级白名单。
 
 源码变化使 digest 失效；同文件新增 rule、工具版本不匹配、缺少理由或有效证据均需重新审查或修复。缺 diagnostics、总数不匹配、工具 error 或无效诊断身份不能形成完整 inventory。wrapper 对工具失败、未解决诊断、不完整报告以及配置中的任意 rule/file/override suppression 返回失败；缺失或无法解析配置也不能作为零 suppression。审查完整且无 suppression 是接受证据的前提，不能通过隐藏诊断使子进程 exit 0 等同门禁通过。
+
+一次诊断库存中的同步源码检查器复用同一路径的解析树；库存结束即丢弃缓存，下一次评估重新读源码。解析复用不改变原始诊断、证据散列、检查顺序或 fail-closed 条件。
 
 ## 持久化与 wire 契约
 

@@ -6,7 +6,19 @@
       "rule": "react-doctor/exhaustive-deps",
       "sourceSha256": "2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31",
       "reason": "active is a mutable factory lexical binding, not component state. The mount layout effect marks the existing runtime active once. createBlockNotificationRuntime has factory-scoped mutable active/api bindings. Lifecycle activates the factory and registers surface effect-resource disposal; cleanup destroys the current factory API. Those bindings are not reactive component props and cannot form meaningful React dependencies. Cleanup must destroy the factory current notification API and unregister its captured surface registration; depending on mutable api/active would not subscribe to assignment and would not improve ownership. createBlockNotificationRuntime has factory-scoped mutable active/api bindings. Lifecycle activates the factory and registers surface effect-resource disposal; cleanup destroys the current factory API. Those bindings are not reactive component props and cannot form meaningful React dependencies.",
-      "evidence": [{"file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-notification-runtime.test.tsx", "sha256": "937e13bd44d6cfecf9263491cd94878a837ef01e388cd81ceb0a85cf21562925"}, {"file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx", "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-notification-runtime.test.tsx",
+          "sha256": "937e13bd44d6cfecf9263491cd94878a837ef01e388cd81ceb0a85cf21562925",
+          "witnesses": ["11a66fb667e3060a53e1d61e84a6b3fde22090ab393da566797edb836ce214bb","83ca6389f3458acbe26ee22063250c6ad73a272409d4bdc087256afa43ab6da4","d133faf6a65a3dfc5c09675e317139dcf6021a1b77eb29ad70d714fa2c083547"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx",
+          "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34",
+          "witnesses": ["66ecfb6f3926b1d41fdc8ac1a8521a50440ee612b17f66f65e1fc4dc496681e7","74b6d6edaba706be1e93160e6de20e14fb12167c5b2c7eae4dae3a33127c8a85","8c8f828982f156fb077b6feed5c6a614fd79848e086eaf07419879a7aa46fe3b"]
+        }
+      ],
+      "targets": ["9712b82b4f45614b0402e8ad5eb2b7096d7116eac87b1113a6b6a9327e56156d"]
     }
   ]
 }

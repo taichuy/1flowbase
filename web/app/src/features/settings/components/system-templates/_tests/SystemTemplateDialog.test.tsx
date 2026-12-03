@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
+import type { PortableTemplatePreview } from '@1flowbase/api-client';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -77,17 +79,103 @@ function setup() {
     </App>
   );
 }
-function upload(container: HTMLElement, contents = JSON.stringify(body)) {
-  const file = new File([contents], 'template.json', {
+function jsonFile(
+  name: string,
+  contents: string,
+  read = () => Promise.resolve(contents)
+) {
+  const file = new File([contents], name, {
     type: 'application/json'
   });
-  Object.defineProperty(file, 'text', {
-    value: () => Promise.resolve(contents)
-  });
+  Object.defineProperty(file, 'text', { value: read });
+  return file;
+}
+function upload(container: HTMLElement, contents = JSON.stringify(body)) {
+  const file = jsonFile('template.json', contents);
   fireEvent.change(container.querySelector('input[type="file"]')!, {
     target: { files: [file] }
   });
 }
+const templateImportGrants = [
+  'system_templates.preview',
+  'system_templates.install'
+];
+
+const validPreview: PortableTemplatePreview = {
+  valid: true,
+  counts: {
+    pages: 1,
+    applications: 1,
+    data_models: 2,
+    mcp_instances: 0,
+    theme_presets: 0,
+    i18n_entries: 0
+  },
+  failures: [],
+  warnings: [],
+  dependencies: [],
+  effects: [],
+  mcp_shared_tool_impacts: []
+};
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason: Error) => void;
+  const promise = new Promise<T>((fulfill, fail) => {
+    resolve = fulfill;
+    reject = fail;
+  });
+  return { promise, resolve, reject };
+}
+
+function renderImportFile(file: File) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
+  });
+  const onClose = vi.fn();
+  const view = (selectedFile: File) => (
+    <App>
+      <QueryClientProvider client={client}>
+        <SystemTemplateDialog
+          mode="import"
+          file={selectedFile}
+          onClose={onClose}
+        />
+      </QueryClientProvider>
+    </App>
+  );
+  const { rerender } = render(view(file));
+  // Keep both the dialog and its mutation observers mounted across selection changes.
+  return { client, replaceFile: (nextFile: File) => rerender(view(nextFile)) };
+}
+
+function selectedArchive() {
+  return new File([new Uint8Array([80, 75, 3, 4, 0, 255])], 'selected.zip', {
+    type: 'application/zip'
+  });
+}
+
+async function expectSelectedArchiveInstalled() {
+  expect(screen.getByText('selected.zip')).toBeInTheDocument();
+  expect(screen.queryByText('old.json')).not.toBeInTheDocument();
+  expect(api.installSystemTemplate).not.toHaveBeenCalled();
+  api.installSystemTemplate.mockResolvedValue({
+    complete: true,
+    created: [],
+    updated: [],
+    skipped: [],
+    id_map: {},
+    failures: []
+  });
+  const install = screen.getByRole('button', { name: 'Install template' });
+  expect(install).toBeEnabled();
+  fireEvent.click(install);
+  expect(await screen.findByText('Template installed')).toBeInTheDocument();
+  expect(api.installSystemTemplate.mock.calls).toEqual([
+    [{ archive_base64: 'UEsDBAD/' }, 'csrf-token']
+  ]);
+}
+
 describe('portable template flow', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -95,36 +183,20 @@ describe('portable template flow', () => {
   beforeEach(async () => {
     Object.values(api).forEach((mock) => mock.mockReset());
     await appI18n.changeLanguage('en_US');
-    useAuthStore.setState({
-      csrfToken: 'csrf-token',
-      actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
-      me: null
-    });
+    setOperations([]);
     api.downloadSystemTemplate.mockResolvedValue(body);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: []
     });
-    api.previewSystemTemplate.mockResolvedValue({
-      valid: true,
-      counts: {
-        pages: 1,
-        applications: 1,
-        data_models: 2,
-        mcp_instances: 0,
-        i18n_entries: 0
-      },
-      failures: [],
-      warnings: [],
-      dependencies: [],
-      effects: [],
-      mcp_shared_tool_impacts: []
-    });
+    api.previewSystemTemplate.mockResolvedValue(validPreview);
   });
   test('clears a failed file read when a new template is selected in the same dialog', async () => {
+    setOperations([...templateImportGrants, 'system_templates.download']);
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
     });
@@ -165,6 +237,7 @@ describe('portable template flow', () => {
   });
 
   test('cancels a pending read when switching to a preloaded template', async () => {
+    setOperations([...templateImportGrants, 'system_templates.download']);
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
     });
@@ -201,7 +274,87 @@ describe('portable template flow', () => {
     client.clear();
   });
 
+  test.each(['resolves', 'rejects'] as const)(
+    'keeps the replacement installable when the old file read %s late',
+    async (outcome) => {
+      setOperations(templateImportGrants);
+      const pending = deferred<string>();
+      const read = vi.fn(() => pending.promise);
+      const old = jsonFile('old.json', JSON.stringify(body), read);
+      const { replaceFile } = renderImportFile(old);
+      expect(read).toHaveBeenCalledOnce();
+      expect(api.previewSystemTemplate).not.toHaveBeenCalled();
+      expect(screen.getByText('old.json')).toBeInTheDocument();
+      expect(
+        screen.queryByRole('button', { name: 'Install template' })
+      ).not.toBeInTheDocument();
+
+      replaceFile(selectedArchive());
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Install template' })
+        ).toBeEnabled()
+      );
+      await act(async () => {
+        if (outcome === 'resolves') pending.resolve(JSON.stringify(body));
+        else pending.reject(new Error('old file is unreadable'));
+        await pending.promise.catch(() => {});
+      });
+
+      expect(api.previewSystemTemplate.mock.calls).toEqual([
+        [{ archive_base64: 'UEsDBAD/' }, 'csrf-token']
+      ]);
+      expect(
+        screen.queryByText(
+          appI18n.t('invalid_file', { ns: 'settingsSystemTemplates' })
+        )
+      ).not.toBeInTheDocument();
+      await expectSelectedArchiveInstalled();
+    }
+  );
+
+  test('keeps the replacement preview when the old preview finishes last', async () => {
+    setOperations(templateImportGrants);
+    const pending = deferred<PortableTemplatePreview>();
+    const oldPreview = {
+      ...validPreview,
+      valid: false,
+      failures: ['Old package rejected']
+    };
+    api.previewSystemTemplate.mockReturnValueOnce(pending.promise);
+    const old = jsonFile('old.json', JSON.stringify(body));
+    const { client, replaceFile } = renderImportFile(old);
+    await waitFor(() =>
+      expect(api.previewSystemTemplate).toHaveBeenCalledWith(body, 'csrf-token')
+    );
+    const [oldRequest] = client.getMutationCache().getAll();
+    expect(oldRequest.state.status).toBe('pending');
+    expect(
+      screen.getByRole('button', { name: 'Install template' })
+    ).toBeDisabled();
+
+    replaceFile(selectedArchive());
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Install template' })
+      ).toBeEnabled()
+    );
+    await act(async () => {
+      pending.resolve(oldPreview);
+      await pending.promise;
+    });
+    // A must actually settle; do not pass on a negative assertion while it is pending.
+    await waitFor(() => expect(oldRequest.state.data).toEqual(oldPreview));
+    expect(screen.queryByText('Old package rejected')).not.toBeInTheDocument();
+    expect(api.previewSystemTemplate.mock.calls).toEqual([
+      [body, 'csrf-token'],
+      [{ archive_base64: 'UEsDBAD/' }, 'csrf-token']
+    ]);
+    await expectSelectedArchiveInstalled();
+  });
+
   test('export starts with no selected objects', async () => {
+    setOperations(['system_templates.export']);
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Export template' }));
     expect(
@@ -210,10 +363,12 @@ describe('portable template flow', () => {
     expect(api.exportSystemTemplateArchive).not.toHaveBeenCalled();
   });
   test('MCP instance alone can be selected for export', async () => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: [{ id: 'agent-tools', name: 'Agent tools' }]
     });
@@ -226,11 +381,16 @@ describe('portable template flow', () => {
     fireEvent.click(await screen.findByText('Agent tools'));
     expect(screen.getByRole('button', { name: 'Download ZIP' })).toBeEnabled();
   });
-  test('exports explicitly selected translation keys without selecting other objects', async () => {
+  test.each([
+    ['Translations', 'gateway.title', 'gateway.title', 'i18n_keys'],
+    ['Theme presets', 'Ocean', 'ocean-id', 'theme_preset_ids']
+  ])('exports %s without selecting other objects', async (label, option, id, field) => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [{ id: 'ocean-id', name: 'Ocean', parent_id: null, code: null }],
       mcp_instances: [],
       i18n_entries: [{ key: 'gateway.title' }, { key: 'gateway.description' }]
     });
@@ -239,12 +399,12 @@ describe('portable template flow', () => {
     setup();
     fireEvent.click(screen.getByRole('button', { name: 'Export template' }));
     fireEvent.mouseDown(
-      await screen.findByRole('combobox', { name: 'Translations' })
+      await screen.findByRole('combobox', { name: label })
     );
     // Virtual Select mirrors the label in an accessibility-only option.
     // Click the rendered choice, not that duplicate text node.
     fireEvent.click(
-      await screen.findByText('gateway.title', {
+      await screen.findByText(option, {
         selector: '.ant-select-item-option-content'
       })
     );
@@ -255,14 +415,17 @@ describe('portable template flow', () => {
           page_ids: [],
           application_ids: [],
           data_model_ids: [],
+          theme_preset_ids: [],
           mcp_instance_ids: [],
-          i18n_keys: ['gateway.title']
+          i18n_keys: [],
+          [field]: [id]
         },
         'csrf-token'
       )
     );
   });
   test('preview explains preserved resources and install reports skipped resources without blocking eligible changes', async () => {
+    setOperations(templateImportGrants);
     const skipped = [
       {
         kind: 'page',
@@ -296,6 +459,7 @@ describe('portable template flow', () => {
         applications: 1,
         data_models: 1,
         mcp_instances: 0,
+        theme_presets: 7,
         i18n_entries: 2
       },
       failures: [],
@@ -340,6 +504,7 @@ describe('portable template flow', () => {
         'A previous write has an unconfirmed outcome. This resource was skipped; check its state before retrying.'
       )
     ).toBeInTheDocument();
+    expect(screen.getByText('Theme presets').closest('td')).toHaveTextContent('Theme presets7');
     expect(screen.queryByText('pending_write')).not.toBeInTheDocument();
     expect(screen.getAllByText('Skip and preserve')).toHaveLength(4);
     expect(screen.queryByText('user_modified')).not.toBeInTheDocument();
@@ -357,6 +522,7 @@ describe('portable template flow', () => {
     expect(api.installSystemTemplate).toHaveBeenCalledWith(body, 'csrf-token');
   });
   test('imports a v2 JSON package without dropping translations or changing the version', async () => {
+    setOperations(templateImportGrants);
     const translatedBody = {
       ...body,
       schema_version: '1flowbase.portable-template/v2',
@@ -394,6 +560,7 @@ describe('portable template flow', () => {
     );
   });
   test('server rejection prevents installation and replacing the file clears stale preview', async () => {
+    setOperations(templateImportGrants);
     api.previewSystemTemplate.mockResolvedValue({
       valid: false,
       counts: {
@@ -401,30 +568,35 @@ describe('portable template flow', () => {
         applications: 0,
         data_models: 0,
         mcp_instances: 0,
+        theme_presets: 0,
         i18n_entries: 0
       },
-      failures: ['Route already exists'],
-      warnings: [],
+      failures: ['Route already exists', 'Route already exists'],
+      warnings: ['Duplicate route warning', 'Duplicate route warning'],
       dependencies: [],
       effects: [],
       mcp_shared_tool_impacts: []
     });
-    const { container } = setup();
-    upload(container);
-    expect(await screen.findByText('Route already exists')).toBeInTheDocument();
+    const { replaceFile } = renderImportFile(
+      jsonFile('initial.json', JSON.stringify(body))
+    );
+    expect(await screen.findAllByText('Route already exists')).toHaveLength(2);
+    expect(screen.getAllByText('Duplicate route warning')).toHaveLength(2);
     expect(
       screen.getByRole('button', { name: 'Install template' })
     ).toBeDisabled();
-    upload(container, 'not json');
+    replaceFile(jsonFile('invalid.json', 'not json'));
     expect(
       await screen.findByText(
         'Could not read this template file. Choose a ZIP archive or a legacy JSON file.'
       )
     ).toBeInTheDocument();
-    expect(screen.queryByText('Route already exists')).not.toBeInTheDocument();
+    expect(screen.queryAllByText('Route already exists')).toHaveLength(0);
+    expect(screen.queryAllByText('Duplicate route warning')).toHaveLength(0);
     expect(api.installSystemTemplate).not.toHaveBeenCalled();
   });
   test('installs the complete previewed package and preserves honest partial outcome', async () => {
+    setOperations(templateImportGrants);
     api.installSystemTemplate.mockResolvedValue({
       complete: false,
       updated: [],
@@ -437,10 +609,11 @@ describe('portable template flow', () => {
       ],
       skipped: [],
       id_map: { 'source-model': 'target-model' },
-      failures: ['Application publish failed']
+      failures: ['Application publish failed', 'Application publish failed']
     });
-    const { container } = setup();
-    upload(container);
+    const { replaceFile } = renderImportFile(
+      jsonFile('initial.json', JSON.stringify(body))
+    );
     await waitFor(() =>
       expect(
         screen.getByRole('button', { name: 'Install template' })
@@ -452,19 +625,24 @@ describe('portable template flow', () => {
       await screen.findByText('Template installation incomplete')
     ).toBeInTheDocument();
     expect(screen.getAllByText('target-model').length).toBeGreaterThan(0);
-    expect(screen.getByText('Application publish failed')).toBeInTheDocument();
+    expect(screen.getAllByText('Application publish failed')).toHaveLength(2);
     expect(api.installSystemTemplate).toHaveBeenCalledWith(body, 'csrf-token');
     expect(
       screen.getByRole('button', { name: 'Install template' })
     ).toBeDisabled();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+    replaceFile(selectedArchive());
+    expect(await screen.findByText('selected.zip')).toBeInTheDocument();
     expect(screen.queryByText('target-model')).not.toBeInTheDocument();
+    expect(screen.queryAllByText('Application publish failed')).toHaveLength(0);
+    expect(api.installSystemTemplate).toHaveBeenCalledOnce();
   });
   test('downloads the ZIP bytes and filename returned by archive export', async () => {
+    setOperations(['system_templates.catalog', 'system_templates.export']);
     api.getSystemTemplateCatalog.mockResolvedValue({
       pages: [],
       applications: [],
       data_models: [],
+      theme_presets: [],
       i18n_entries: [],
       mcp_instances: [{ id: 'agent-tools', name: 'Agent tools' }]
     });
@@ -501,6 +679,7 @@ describe('portable template flow', () => {
         page_ids: [],
         application_ids: [],
         data_model_ids: [],
+        theme_preset_ids: [],
         mcp_instance_ids: ['agent-tools'],
         i18n_keys: []
       },
@@ -519,6 +698,7 @@ describe('portable template flow', () => {
     expect(anchor.href).toBe('blob:template-archive');
   });
   test('previews and installs a ZIP using the same opaque archive bytes', async () => {
+    setOperations(templateImportGrants);
     api.installSystemTemplate.mockResolvedValue({
       complete: true,
       created: [],
@@ -554,6 +734,7 @@ describe('portable template flow', () => {
     );
   });
   test('archive validation failure never enables installation', async () => {
+    setOperations(templateImportGrants);
     api.previewSystemTemplate.mockRejectedValue(
       new Error('archive digest mismatch')
     );
@@ -598,9 +779,11 @@ describe('portable template flow', () => {
 
 });
 
-function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+function setOperations(permissions: readonly string[]) {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-token',
     actor: { id: 'member', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
-    me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', permissions }
+    me: { id: 'member', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });
+  seedAccessFixture(permissions);
 }

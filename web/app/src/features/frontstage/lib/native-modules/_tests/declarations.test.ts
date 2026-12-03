@@ -4,6 +4,7 @@ import { describe, expect, test, vi } from 'vitest';
 
 import { collectNativeModuleDeclarations } from '../../../../../../build/native-module-declarations';
 import { FRONTSTAGE_NATIVE_REACT_MODULE_EXTRA_LIBS as FRONTEND_DECLARATIONS } from '../editor-declarations';
+import { createFrontendModuleExtraLib } from '../declarations';
 import { FRONTSTAGE_NATIVE_REACT_MODULE_DEFINITIONS } from '../registry';
 import { isFrontstageNativeReactResolvedDeclarationSource } from '../resolved-dependency-sources';
 import { DAYJS_DECLARATION_SOURCES } from 'virtual:1flowbase-native-dayjs-modules';
@@ -42,6 +43,24 @@ const invalid = <ResizableDrawer open title="Admins" onClose={() => {}}><div>bod
 void drawer; void invalid;`
       })
     ).toEqual([]);
+  });
+
+  test('shell extensions expose typed host commands and namespace-specific preferences', () => {
+    expect(FRONTEND_DECLARATIONS.some(({source}) => source === '@1flowbase/shell-extension')).toBe(false);
+    expect(typeCheckSource({
+      extraLibs: [createFrontendModuleExtraLib('@1flowbase/shell-extension', [])],
+      source: `import { navigate, spotlight, useShellLocation, useShellTrigger, useShellAccess, useShellPreferences, useShellUiMode } from '@1flowbase/shell-extension';
+const prefs = useShellPreferences<{ done: boolean }>('tour');
+const ready: boolean = prefs.ready;
+const value: boolean | undefined = prefs.value?.done;
+useShellTrigger('tour', () => { spotlight.highlight('target'); spotlight.clear(); });
+const nav: Promise<void> = navigate(useShellLocation().pathname);
+useShellUiMode().setDesignMode(useShellAccess().can('frontstage.page.design'));
+const save: Promise<void> = prefs.patch({ done: true });
+// @ts-expect-error the namespace patch must match the declared schema.
+prefs.patch({ done: 'yes' });
+void ready; void value; void nav; void save;`
+    })).toEqual([]);
   });
 
   test('plugin settings exposes typed host-owned record permissions without caller overrides', () => {

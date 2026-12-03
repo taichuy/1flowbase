@@ -1283,11 +1283,11 @@
       },
       {
         "id": "events-pagination-size",
-        "selector": ".data-table__pagination .ant-pagination-options",
+        "selector": ".data-table__pagination-controls .ant-select",
         "propertyAssertions": [
           {
             "property": "display",
-            "expected": "block"
+            "expected": "flex"
           }
         ]
       }
@@ -1388,11 +1388,11 @@
       },
       {
         "id": "events-pagination-size",
-        "selector": ".data-table__pagination .ant-pagination-options",
+        "selector": ".data-table__pagination-controls .ant-select",
         "propertyAssertions": [
           {
             "property": "display",
-            "expected": "block"
+            "expected": "flex"
           }
         ]
       }

@@ -22,6 +22,7 @@ import {
   fetchConsoleDataModelScopeGrants,
   fetchConsoleAgentFlowDataModelOptions,
   fetchConsoleDataModels,
+  fetchConsoleDataModelsPage,
   fetchConsoleRuntimeModelRecord,
   fetchConsoleRuntimeModelRecords,
   mapConsoleDataSourceResourceToModel,
@@ -169,6 +170,25 @@ describe('console-data-models client', () => {
         }),
       expected: {
         path: '/api/console/settings/data-models/model-definitions?data_source_id=main&filter=%7B%22code%22%3A%7B%22%24includes%22%3A%22customer+profile%22%7D%7D'
+      }
+    },
+    {
+      name: 'paged model collection',
+      request: () => fetchConsoleDataModelsPage({ data_source_id: 'main', page: 2, page_size: 20 }),
+      expected: {
+        path: '/api/console/settings/data-models/model-definitions?data_source_id=main&page=2&page_size=20'
+      }
+    },
+    {
+      name: 'filtered paged model collection',
+      request: () => fetchConsoleDataModelsPage({
+        data_source_id: 'main',
+        page: 1,
+        page_size: 20,
+        filter: { code: { $includes: 'users' } }
+      }),
+      expected: {
+        path: '/api/console/settings/data-models/model-definitions?data_source_id=main&page=1&page_size=20&filter=%7B%22code%22%3A%7B%22%24includes%22%3A%22users%22%7D%7D'
       }
     },
     {
@@ -404,6 +424,24 @@ describe('console-data-models client', () => {
     ).resolves.toMatchObject({
       path: '/api/runtime/models/sales%2Forders/list?page=2&page_size=50&filter=%7B%22status%22%3A%7B%22%24eq%22%3A%22needs+review%22%7D%7D&sort=created_at%3Adesc&expand=customer%2Cline+items'
     });
+  });
+
+  test('passes the opaque cursor and preserves an unknown total', async () => {
+    const result = {
+      items: [],
+      total: null,
+      has_more: true,
+      next_cursor: 'cur-2'
+    };
+    vi.mocked(transport.apiFetch).mockResolvedValueOnce(result);
+    await expect(
+      fetchConsoleRuntimeModelRecords('orders', { cursor: 'cur+1' })
+    ).resolves.toEqual(result);
+    expect(transport.apiFetch).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        path: '/api/runtime/models/orders/list?cursor=cur%2B1'
+      })
+    );
   });
 
   test('runtime model record get encodes model code and record id', async () => {

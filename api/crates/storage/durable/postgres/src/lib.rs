@@ -51,6 +51,7 @@ pub mod plugin_repository;
 mod plugin_settings_template_repository;
 #[path = "extension_repositories/plugin_worker_repository.rs"]
 pub mod plugin_worker_repository;
+pub mod privacy_masking_repository;
 #[path = "integration_repositories/provider_protocol_capsule_store.rs"]
 mod provider_protocol_capsule_store;
 pub mod repositories;
@@ -61,6 +62,8 @@ pub mod runtime_record_repository;
 mod secret_crypto;
 #[path = "identity_repositories/system_branding_repository.rs"]
 mod system_branding_repository;
+#[path = "identity_repositories/system_theme_repository.rs"]
+mod system_theme_repository;
 pub use secret_crypto::AuthenticationSecretCipher;
 pub mod system_backup;
 pub mod system_recovery;

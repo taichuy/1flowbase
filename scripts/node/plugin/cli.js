@@ -6,7 +6,8 @@ const { createPluginPackage } = require('./package.js');
 const path = require('node:path');
 
 function packageUsage() {
-  process.stdout.write(`用法：node scripts/node/plugin/cli.js package <plugin-path> --out <output-dir> --runtime-binary <file> --target <triple> [signing options]
+  process.stdout.write(`用法：node scripts/node/plugin/cli.js package <plugin-path> --out <output-dir> [--runtime-binary <file> --target <triple>] [signing options]
+声明式插件默认生成 noarch 包；其他插件必须提供 runtime binary 和 target。
 
 签名 runtime core 选项：
   --signing-key-pem-file <file>
@@ -62,10 +63,6 @@ function parsePackageArgs(argv) {
   }
 
   if (!options.outputDir) throw new Error('package 需要提供 --out <output-dir>');
-  if (!options.runtimeBinaryFile) {
-    throw new Error('package 需要 --runtime-binary 指向已编译 provider 可执行文件');
-  }
-  if (!options.targetTriple) throw new Error('package 需要 --target 指定 rust target triple');
   if (Boolean(options.signingKeyPemFile) !== Boolean(options.signingKeyId)) {
     throw new Error('package 使用签名时需要同时提供 signing key PEM 与 signing key id');
   }

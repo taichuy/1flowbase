@@ -616,10 +616,11 @@ describe('instance directory confirmed tree and node form', { timeout: 30_000 },
       const firstCanonical = identityCommits.entries.slice(start).find((entry) =>
         entry.snapshot?.bindings.some((binding) => binding.id === saved.id)
       );
-      expect(firstCanonical).toBeDefined();
-      expect(firstCanonical?.binding?.id).toBe(saved.id);
-      expect(firstCanonical?.selectedKey).toBe(`binding:${saved.id}`);
-      expect(firstCanonical?.mountLabel).toBe(saved.tool_id);
+      expect(firstCanonical).toMatchObject({
+        binding: { id: saved.id },
+        selectedKey: `binding:${saved.id}`,
+        mountLabel: saved.tool_id
+      });
 
       const canonical = identityCommits.entries.at(-1)?.binding;
       expect(canonical?.id).toBe(saved.id);
@@ -684,9 +685,10 @@ describe('instance directory confirmed tree and node form', { timeout: 30_000 },
       const firstCanonical = identityCommits.entries.slice(start).find((entry) =>
         entry.snapshot?.bindings.some((binding) => binding.id === saved.id)
       );
-      expect(firstCanonical).toBeDefined();
-      expect(firstCanonical?.binding).toBeNull();
-      expect(firstCanonical?.selectedKey).toBe('group:/ops');
+      expect(firstCanonical).toMatchObject({
+        binding: null,
+        selectedKey: 'group:/ops'
+      });
       expect(within(dialog).getByLabelText('显示名称')).toHaveValue(
         'New selection buffer'
       );

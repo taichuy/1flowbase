@@ -40,7 +40,7 @@ const mocks = vi.hoisted(() => ({
   refetch: vi.fn()
 }));
 vi.mock('../../../../api/data-blocks', async (importOriginal) => ({
-  ...await importOriginal<typeof import('../../../../api/data-blocks')>(),
+  ...(await importOriginal<typeof import('../../../../api/data-blocks')>()),
   useDataBlockMetadata: mocks.metadata,
   useDataBlockRecords: mocks.records,
   useDataBlockWrites: () => ({ remove: { mutateAsync: mocks.remove } })
@@ -170,6 +170,43 @@ beforeEach(() => {
 });
 
 describe('TableBlock runtime boundaries', () => {
+  it('places the known total opposite the size and numbered controls', () => {
+    setup();
+    const controls = screen.getByText('data_blocks.table.total')
+      .nextElementSibling as HTMLElement;
+    const size = within(controls).getByRole('combobox');
+    expect(
+      size.compareDocumentPosition(within(controls).getByText('1')) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('uses cursor history to navigate external records in both directions', () => {
+    mocks.records.mockImplementation((_ctx, _binding, { cursor }) => ({
+      data: {
+        items: [],
+        total: null,
+        has_more: !cursor,
+        next_cursor: cursor ? null : 'c2'
+      },
+      isFetching: false
+    }));
+    setup();
+    expect(screen.getByText('pagination.page_indicator')).toBeInTheDocument();
+    const input = () => mocks.records.mock.lastCall?.[2];
+    fireEvent.click(
+      screen.getByRole('button', { name: 'pagination.next_page' })
+    );
+    expect(input()).toMatchObject({ page: 2, cursor: 'c2' });
+    expect(
+      screen.getByRole('button', { name: 'pagination.next_page' })
+    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole('button', { name: 'pagination.previous_page' })
+    );
+    expect(input()).toMatchObject({ page: 1, cursor: null });
+  });
+
   it('passes the actual backend primary key and persisted action target to the host', async () => {
     const { owner } = setup();
     fireEvent.click(

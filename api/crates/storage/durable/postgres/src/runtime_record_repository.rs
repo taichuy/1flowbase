@@ -250,10 +250,9 @@ impl RuntimeRecordRepository for PgControlPlaneStore {
         metadata: &ModelMetadata,
         query: RuntimeListQuery,
     ) -> Result<RuntimeListResult> {
-        let page = query.page.max(1);
-        let page_size = query.page_size.max(1);
+        let req = query.page_request()?;
         let table_name = quote_identifier(&metadata.physical_table_name)?;
-        let offset = (page - 1) * page_size;
+        let offset = req.offset_i64()?;
 
         let mut count_builder = QueryBuilder::<Postgres>::new(format!(
             "select count(*)::bigint from {table_name} where true"
@@ -279,7 +278,7 @@ impl RuntimeRecordRepository for PgControlPlaneStore {
         append_filter_clause(&mut list_builder, metadata, &query.filter)?;
         append_sort_clause(&mut list_builder, metadata, &query.sorts)?;
         list_builder.push(" limit ");
-        list_builder.push_bind(page_size);
+        list_builder.push_bind(req.limit_i64());
         list_builder.push(" offset ");
         list_builder.push_bind(offset);
         list_builder.push(") t");
@@ -314,7 +313,17 @@ impl RuntimeRecordRepository for PgControlPlaneStore {
             );
         }
 
-        Ok(RuntimeListResult { items, total })
+        let counted = domain::CountedPage {
+            items,
+            total: u64::try_from(total)?,
+        };
+        let has_more = counted.has_more(req);
+        Ok(RuntimeListResult {
+            items: counted.items,
+            total: Some(total),
+            has_more,
+            next_cursor: None,
+        })
     }
 
     async fn get_record(
@@ -712,6 +721,7 @@ impl PgControlPlaneStore {
                         self,
                         &target_metadata,
                         RuntimeListQuery {
+                            cursor: None,
                             scope_id,
                             owner_user_id,
                             filter: domain::ResourceFilterExpr::Field {
@@ -974,6 +984,14 @@ fn append_sort_clause(
         builder.push(sort_direction_sql(&sort.direction)?);
     }
 
+    if !sorts.iter().any(|sort| sort.field_code == "id") {
+        builder.push(", ");
+        let id = metadata
+            .field_by_code("id")
+            .ok_or_else(|| anyhow!("missing id field"))?;
+        builder.push(quote_identifier(&id.physical_column_name)?);
+        builder.push(" asc");
+    }
     Ok(())
 }
 

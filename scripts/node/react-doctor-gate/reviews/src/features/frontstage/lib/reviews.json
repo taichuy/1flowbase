@@ -5,15 +5,123 @@
       "file": "web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "dc9d54fef6ee6b49c42aa71b48d8c67913fb72fb79ca37083304d84aabd1e27c",
-      "reason": "web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts:59（react-doctor/js-combine-iterations）：projectedHtml 按 DOM attributes 排除 on*/data-react/value/srcdoc 后转义，按 childNodes 排除非 TEXT_NODE 后转义；两处过滤承担隐私/安全投影边界。它们每层各线性访问本元素的集合，不是重复 fetch 或重建 DOM；融合只能保留完全相同的排除与 escape 语义，不是无条件性能修复。 web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts:69（react-doctor/js-combine-iterations）：projectedHtml 按 DOM attributes 排除 on*/data-react/value/srcdoc 后转义，按 childNodes 排除非 TEXT_NODE 后转义；两处过滤承担隐私/安全投影边界。它们每层各线性访问本元素的集合，不是重复 fetch 或重建 DOM；融合只能保留完全相同的排除与 escape 语义，不是无条件性能修复。 P21d reassessed 2026-11-17: DOM projection source is unchanged: attribute filtering excludes event/data-react/value/srcdoc and text-node filtering precedes escaping. RenderPlanSlot adds data-block/settings providers while retaining that assistant projection boundary. Isolated realm source remains unchanged, but the exact exhaustive-deps diagnostic also names onRuntimeError; although propsRef and realm.update explain props, no callback update path was found. That partial prior rationale is held.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx","sha256":"d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c"},{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx","sha256":"1ec5042ccf5d3071cb6548fde785ab2caec13cbede1085192286733997109745"},{"file":"web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx","sha256":"805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/assistant-frontstage-runtime-dom.test.ts","sha256":"e2a5e79ad48f4d43c96b2a645eaeada646fbfafa5eee4ce78eff9d2759d46ae0"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts","sha256":"dc9d54fef6ee6b49c42aa71b48d8c67913fb72fb79ca37083304d84aabd1e27c"}]
+      "reason": "web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts:59（react-doctor/js-combine-iterations）：projectedHtml 按 DOM attributes 排除 on*/data-react/value/srcdoc 后转义，按 childNodes 排除非 TEXT_NODE 后转义；两处过滤承担隐私/安全投影边界。它们每层各线性访问本元素的集合，不是重复 fetch 或重建 DOM；融合只能保留完全相同的排除与 escape 语义，不是无条件性能修复。 web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts:69（react-doctor/js-combine-iterations）：projectedHtml 按 DOM attributes 排除 on*/data-react/value/srcdoc 后转义，按 childNodes 排除非 TEXT_NODE 后转义；两处过滤承担隐私/安全投影边界。它们每层各线性访问本元素的集合，不是重复 fetch 或重建 DOM；融合只能保留完全相同的排除与 escape 语义，不是无条件性能修复。 P21d reassessed 2026-11-17: DOM projection source is unchanged: attribute filtering excludes event/data-react/value/srcdoc and text-node filtering precedes escaping. RenderPlanSlot adds data-block/settings providers while retaining that assistant projection boundary. Isolated realm source remains unchanged, but the exact exhaustive-deps diagnostic also names onRuntimeError; although propsRef and realm.update explain props, no callback update path was found. That partial prior rationale is held. The slot’s color-token change leaves DOM markers and bounded Shadow DOM inspection/search unchanged.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-equal-row-height-fixture.tsx",
+          "sha256": "d8e2d143978480a0ee8f3e253097ebee8c82a38ae6432bb2b5b7e3c46201883c",
+          "witnesses": ["17997ff874e135d2beb256c52bebe83107588d97e2c93aa7d8a52164b5f33a26","17ec384160f0536b3f8bc4d4b8bd029ca51623b36cf759ce919b9f0b1ce11727","324f8a401b05c49d8a8b57add6d7f94db1c567e1966dfeee018924c9a107b1b8","3abddc6673edebdbe478ddb9abf9b38a4256532afe3c5f661e45cf76d46e55c4","3f211fbb6309e1a802ea5134929dc8605f7057f679e79727c113c35826c4ca2e","69bb432648a9746d7f0f8d0ed7a64de50d973be95438c8e24ed249b44b7221cf","99104a26c808ccd7e6ab43bfd4b909530e3f08efdd376c2c93645ffad2218ffb","cafff93084ca3bb25cecb846221afb10c5391c8fad8702e18d35bb389d7696fc","cbf985474e3c2af96e62e7c0f0fbdbb146fca491ed3bdc09a7ca972fa0a4441f","ce9d166148fbb0412b5a32b927c4c04e72ab5ac4997d977c81ffe9e7a15ec4f4","ea0deaba2d6cf22b8dd98346aa08d3d62bedfe0a9aa9dc78a2278157a256b117","f3d06c60ca6c94b9bfe3ca55d4c88ca8be99cc1d670b98544630ea7861dbe453"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/browser-fixtures/frontstage-two-dimensional-drag-projection-fixture.tsx",
+          "sha256": "1ec5042ccf5d3071cb6548fde785ab2caec13cbede1085192286733997109745",
+          "witnesses": ["035c1f170fc4edfe130401fe1a912068e809547af7f076867402ec019d146fc7","107bb9890e5687410f5744efecb95596389e9153f7a4ef2dcb06134aa468cd7d","15baa5b03551820fc30db7efd6a5fe06307faddc97668b4d2482f16c8077a33c","17997ff874e135d2beb256c52bebe83107588d97e2c93aa7d8a52164b5f33a26","3f211fbb6309e1a802ea5134929dc8605f7057f679e79727c113c35826c4ca2e","51f6c2721d7879ea7d5acbaac5407949740dd63ee686b6882db71383c39fb194","69bb432648a9746d7f0f8d0ed7a64de50d973be95438c8e24ed249b44b7221cf","77227ff6d99dc4d00cb000f66ad7a1c8d25ec9a1a5841585ca13c9cbe02cebde","7b807acc3f25a93fb8ad8cdc026c9389cd5e967498f0fec661bffd34256e61e4","8d58fa0d40abb8a4e47946fe71fa915a62d2d81003c018527767267ac22ecf77","99104a26c808ccd7e6ab43bfd4b909530e3f08efdd376c2c93645ffad2218ffb","ce9d166148fbb0412b5a32b927c4c04e72ab5ac4997d977c81ffe9e7a15ec4f4","d59d1a8eba80c5439fe81ff2fc22ce960bf2b7048cdb6daca7ea1419c908fde5","ea0deaba2d6cf22b8dd98346aa08d3d62bedfe0a9aa9dc78a2278157a256b117","eddbc6adc574530c3ca0a70e90c6633ed81f32af393097cb2e11f2ddba418f4e","fd0e3ba398befd2121462003607f37b60673d5762869cebf96c56291b1ae0a10"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+          "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82",
+          "witnesses": ["420124b5ea5a2304d668b92f4346ccb1eb35460dbc0aa697afb571e73eac5286","ce3e33dbe8cf685a2cb06b1223d7a1087431eb18debf30ec204dd97d1f0b8306"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/assistant-frontstage-runtime-dom.test.ts",
+          "sha256": "e2a5e79ad48f4d43c96b2a645eaeada646fbfafa5eee4ce78eff9d2759d46ae0",
+          "witnesses": ["4855f8e530e44385cb988b7dea6a0306640827bcde444dca14af29964a821be4","63771f3bab1bc3336794a3cea8404a83e2fabf672d100dca8a83c0ab7ebb97db","9d4eef8769f8a3635b9795163a5b7706a0193532535b3ff97aa17bc0de55d0ac"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+          "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/assistant-frontstage-runtime-dom.ts",
+          "sha256": "dc9d54fef6ee6b49c42aa71b48d8c67913fb72fb79ca37083304d84aabd1e27c",
+          "witnesses": ["9d2faf72c61a815aeac366c5a4a51e1ed7042c02f1f7c3654ed5f10a3bdf0295"]
+        }
+      ],
+      "targets": ["464b7c8df19bf478f7fb83614842980bd286312ecd680235cdaff843aac26237"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/isolated-frontend-block-react-adapter.tsx",
       "rule": "react-doctor/exhaustive-deps",
       "sourceSha256": "38c76b0577f5cba57e03680c04a1e4ce58ee83b687be6a73431bce43bc29db66",
       "reason": "realm 生命周期仅由 root/capabilityHandlers/contributionId/source 拥有；propsRef+第二 effect 走 realm.update，完整 preparation 引用会不必要重启 realm。 realm identity effect 与 props.update effect 分工明确；整个 preparation 引用不应定义资源重建。onRuntimeError 是否需要最新 callback 不在本条源码证明范围。 Reassessed 2026-10-29: The delta gives one automatic block an explicit viewport height and overflow contract, bypassing intrinsic measurement only in that mode. Width-lifecycle tests now assert viewport resizing, design footer allowance, fixed/free/multiple-block fallback and restoration. Page/session identities and runtime-error reset ownership remain unchanged. The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx","sha256":"660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"},{"file":"web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx","sha256":"805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/design-preview-boundary.test.tsx","sha256":"5487790f5289eaae45f3cabc34ce48eb31b86f3118cf0eef4022f6d87411fe5f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx","sha256":"59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/native-signals/page-canvas-native-signals.test.tsx","sha256":"c5827bf728283f8846120608520787f35c4e799c6155538a16d7989f0475dd71"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx","sha256":"6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/isolated-frontend-block-contribution.ts","sha256":"1304f783b5800f9ace84b05308a1c0f0599f0890872f8c7f94afc3cfe00a256e"},{"file":"web/app/src/features/frontstage/lib/isolated-frontend-block-react-adapter.tsx","sha256":"38c76b0577f5cba57e03680c04a1e4ce58ee83b687be6a73431bce43bc29db66"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
+          "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3",
+          "witnesses": ["075d53e85fb1b46a55fe38f1415875f0c10aaba416a62b9b7a2c85cf2f864afe","1988cd20b1e508ffc2fe5ce06ef0e17520965909324294fcdd237337f91ac669","42d9d1e15e09b55f4733cf78249255cf8c32989ecb020e55a12470789e39ec89","8c5cc4541e01738f368c834ab2fd485a6e916c267085f4f1888396ab6bf3d999","ad6dcf342d1da8fe042a635cff18d6222e705f864d11e957a9c46b66165d6bce","b062ed1eea3d9f898ed3326abebbb5713c201a740c2e0f6255a8debf5ecb4c9a","f0b3579873c67c67bc670ba016c3d838dc5f2d057a5fea317f3b17edd4181607","f78467b5589dd5d6ffb767fbcab2daea9190781092580dcea948cd100c63a118"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+          "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82",
+          "witnesses": ["420124b5ea5a2304d668b92f4346ccb1eb35460dbc0aa697afb571e73eac5286","ce3e33dbe8cf685a2cb06b1223d7a1087431eb18debf30ec204dd97d1f0b8306"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/design-preview-boundary.test.tsx",
+          "sha256": "5487790f5289eaae45f3cabc34ce48eb31b86f3118cf0eef4022f6d87411fe5f",
+          "witnesses": ["d534eb7c107880c0b432ef28c22474567fc244cbeb5f53e220f4e260faa3cb82"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx",
+          "sha256": "59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9",
+          "witnesses": ["0427417983055014c7e7627c22ceba855573fec70ec20d72739fb8dffe93e970","11eafaddb697ab2c341c81688c8f021ad9e9ed834cc038044d2c965612fba5db","1a780684f9ab1d9b51a8e56eb81e54c818dc123de6c074677ea40e066bf49cb3","1e9a9fafd931ea2d3b0bcc88c781cdd6debe609265f805c1b2cacb682c3f76b0","6215698f4fb9f678d9d345519b9bef46b47a7c75032462d4e8f1b0b7a0a5d8ad","9bae106203f56e09a12a345d993aeb10623374f50b1d24c1761a361a27b7c144","cd99b3900bc6e502c5bf14d5efba5dffcada89849b3daf805da3379ab51e00f2","d250966b54c5ee0dd018b453340ff5be823e0e4419bff4845d8684e57223cf4e","e2432ef5ba9c9318276179b6be16b35f5352439dbde53c67e0c4c3acfce0a0e4"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/native-signals/page-canvas-native-signals.test.tsx",
+          "sha256": "c5827bf728283f8846120608520787f35c4e799c6155538a16d7989f0475dd71",
+          "witnesses": ["31e9189bd7146c80219830495502ab866022f2bf15941454ab247d0b385a7beb","7f08a5933d14f6ed62f00b773444b44a3bad7aecef4a554a300a4cad6562e279","d1c20420d187a91cdf5e22dc611a18694c452ab45cf0636e8e5bc6519e852fe0","dda9ce1afd23c7106e09632ce50afdbb50dacd6d3eed5459d295b2174129de37","f6090eb9473ac9a26ca989360ebafd56b61874b58d97b947fcd70279ad0cea81"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx",
+          "sha256": "6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef",
+          "witnesses": ["3cdbbaf6e8c07fe19d6fbbdde9cf0e23efc21f02b8570c5bc6ad3792b13008fb","42945d49d3ae223a29d582b58465e5301609372a79506d1dd94d3b301209951c","4cd66127bc254f24a68285acbc3bce0ef8a4a70e089111f3cb97cb1cdc36045a","4e61ad82877bc7b339c5eff510f88ed4ba4d0891712ee24bc2601e082f4b42eb","6043423d8aaf69447255905cf4fbc9e3c76efa3812e042af4f5df6abccc8bcd2","62568898cd92c9fe223bf58ddda7fb445185e5cf8d50349ee4f92ac41069ae17","79af3f826e4912161640e3a7576a0b047442bc6c07d86f5c7b06a287b744d08d","8d9e1056da4adb05ff604b399a7ad8b558c7395f4b0d7e5fc2ee31c7344ed0bb","9167950a654083e7fb280e4c5f8ad43f80dbf60876729209abbaf090f4b9bf44","f95797cc69fbcceed938c1c9e708955abcb6a8e4f1e8c663152bc322bb64cef6"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
+          "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/isolated-frontend-block-contribution.ts",
+          "sha256": "1304f783b5800f9ace84b05308a1c0f0599f0890872f8c7f94afc3cfe00a256e",
+          "witnesses": ["6cd448e9aa0ac76f5b02db51b7977eb8af86108d417a1082a1112355f1b30d9c","7981b32a734cff91b97fc656479c60b73f1c00c34f6344724b4d72b1d0ab6dee","b8b5d7cb494be728ef469774aa7d364bc65603c0d8bcc3fde994a2140f4af1dd","c9f17dc3f78b53057ad32d34c577571d73432e4426aad9ed379ba909aa9f0961"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/isolated-frontend-block-react-adapter.tsx",
+          "sha256": "38c76b0577f5cba57e03680c04a1e4ce58ee83b687be6a73431bce43bc29db66",
+          "witnesses": ["29b37011ba506305cd8108e93b820b0c8e23a12262550ec039a5656654931234","37d2413085aaeabf84c796c9006afc9cc68e79eda0e69676eb00aea8a9b35a87"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+          "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
+        }
+      ]
     }
   ]
 }

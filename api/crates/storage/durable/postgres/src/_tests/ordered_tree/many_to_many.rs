@@ -78,6 +78,7 @@ async fn refreshed(store: &PgControlPlaneStore, id: Uuid) -> ModelMetadata {
 
 fn list_query(scope: Uuid, expand: bool) -> RuntimeListQuery {
     RuntimeListQuery {
+        cursor: None,
         scope_id: Some(scope),
         owner_user_id: None,
         filter: domain::ResourceFilterExpr::All(vec![]),
@@ -184,7 +185,7 @@ async fn many_to_many_general_roundtrip_replacement_atomicity_and_scope() {
             .await
             .unwrap()
             .total,
-        1
+        Some(1)
     );
     let replaced = store
         .update_record(

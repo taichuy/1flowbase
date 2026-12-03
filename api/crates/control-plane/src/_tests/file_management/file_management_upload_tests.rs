@@ -53,7 +53,9 @@ impl RuntimeRecordRepository for TestRuntimeRecordRepository {
             .cloned()
             .unwrap_or_default();
         Ok(RuntimeListResult {
-            total: items.len() as i64,
+            total: Some(items.len() as i64),
+            has_more: false,
+            next_cursor: None,
             items,
         })
     }

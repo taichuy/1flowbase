@@ -27,9 +27,9 @@ test('buildCommands can select repository gate slices for parallel CI jobs', () 
   assert.deepEqual(
     buildCommands({ repoRoot, target: 'tooling' }).map((command) => command.label),
     [
-      'repo-gate-router',
       'repo-hygiene',
       'repo-i18n-hygiene',
+      'repo-pagination-hygiene',
       'repo-data-contracts',
       'repo-frontstage-governance-hygiene',
       'repo-security-risk',
@@ -75,9 +75,9 @@ test('main runs repository full gate in order and captures advisory output', asy
   assert.deepEqual(
     calls.map((call) => call.args),
     [
-      [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'gate-router'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'repo-hygiene'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'i18n-hygiene'],
+      [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'pagination-hygiene'],
       [path.join(repoRoot, 'scripts', 'node', 'tooling.js'), 'data-contracts'],
       [
         path.join(repoRoot, 'scripts', 'node', 'tooling.js'),
@@ -96,7 +96,7 @@ test('main runs repository full gate in order and captures advisory output', asy
   const warningLogPath = path.join(repoRoot, 'tmp', 'test-governance', 'verify-repo.warnings.log');
   assert.equal(fs.existsSync(warningLogPath), true);
   const warningLog = fs.readFileSync(warningLogPath, 'utf8');
-  assert.match(warningLog, /warning: .*tooling\.js\/gate-router advisory/u);
+  assert.doesNotMatch(warningLog, /tooling\.js\/gate-router advisory/u);
   assert.match(warningLog, /warning: .*tooling\.js\/repo-hygiene advisory/u);
   assert.match(warningLog, /warning: .*tooling\.js\/i18n-hygiene advisory/u);
   assert.match(warningLog, /warning: .*tooling\.js\/data-contracts advisory/u);

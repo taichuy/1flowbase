@@ -25,6 +25,7 @@ const PRODUCT_DEFAULT_SETTINGS_FEATURE_ORDER: &[&str] = &[
     "system.memory-observation",
     "system.i18n-catalog",
     "system.branding",
+    "system.theme",
 ];
 
 // AC-008: a fresh workspace receives the product order confirmed for #1613. The stable
@@ -112,6 +113,16 @@ fn ac_001_explicit_core_settings_features_compile_exact_method_path_inventory() 
             .collect::<Vec<_>>()
     };
 
+    assert_eq!(
+        routes("system.theme"),
+        vec![
+            ("DELETE", "/api/console/settings/themes/{theme_id}"),
+            ("GET", "/api/console/settings/themes"),
+            ("POST", "/api/console/settings/themes"),
+            ("POST", "/api/console/settings/themes/{theme_id}/activate"),
+            ("PUT", "/api/console/settings/themes/{theme_id}"),
+        ]
+    );
     assert_eq!(
         routes("system.i18n-catalog"),
         vec![

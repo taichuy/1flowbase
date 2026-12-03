@@ -162,9 +162,9 @@ impl I18nCatalogManagementRepository for PgControlPlaneStore {
                      like '%' || lower($4) || '%')
                 and ($5::text is null or origin = $5)
             )
-            select *, count(*) over() as total
-            from filtered order by key, locale
-            offset $6 limit $7
+            select page.*, counted.total from (select count(*) as total from filtered) counted
+            left join (select * from filtered order by key, locale offset $6 limit $7) page on true
+            order by page.key, page.locale
             "#,
         )
         .bind(query.workspace_id)
@@ -185,6 +185,7 @@ impl I18nCatalogManagementRepository for PgControlPlaneStore {
         let revision = WorkspaceCatalogRevision::new(revision_value)?;
         let entries = rows
             .into_iter()
+            .filter(|row| row.get::<Option<&str>, _>("key").is_some())
             .map(|row| {
                 Ok(CatalogManagementEntry {
                     key: row.get("key"),

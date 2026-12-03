@@ -4,6 +4,8 @@ import * as transport from '../../../transport';
 import {
   createConsoleRole,
   deleteConsoleRole,
+  fetchConsoleRoleApplicationScope,
+  fetchConsoleRoleApplicationScopeApplications,
   fetchConsoleRoleDataPolicy,
   fetchConsoleRoleConsolePolicy,
   fetchConsoleRoleConsolePolicyCatalog,
@@ -11,11 +13,13 @@ import {
   fetchConsoleRolePermissions,
   listConsoleRoles,
   replaceConsoleRoleConsolePolicy,
+  replaceConsoleRoleApplicationScope,
   replaceConsoleRoleDataPolicy,
   replaceConsoleRoleFrontstageRoutes,
   replaceConsoleRolePermissions,
   updateConsoleRole,
   type ConsolePolicyCatalog,
+  type ReplaceConsoleRoleApplicationScopeInput,
   type ReplaceConsoleRoleDataPolicyInput
 } from '../../../console/identity/roles';
 
@@ -190,6 +194,57 @@ describe('console roles client', () => {
       csrfToken: 'csrf-123',
       body: input,
       baseUrl: undefined
+    });
+  });
+
+  test('fetches and replaces role application scope', async () => {
+    await expect(
+      fetchConsoleRoleApplicationScope('member', 'zh_Hans')
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/roles/member/application-scope?locale=zh_Hans'
+    });
+
+    const input: ReplaceConsoleRoleApplicationScopeInput = {
+      rules: [
+        {
+          kind: 'agent_flow',
+          mode: 'own_plus_allowlist',
+          application_ids: ['app-claude']
+        },
+        {
+          kind: 'workflow_extension',
+          mode: 'allowlist',
+          application_ids: ['app-ext-1']
+        }
+      ]
+    };
+    const savedScope = {
+      role_code: 'member',
+      kind_tree: [],
+      rules: input.rules
+    };
+    vi.mocked(transport.apiFetch).mockResolvedValueOnce(savedScope);
+    await expect(
+      replaceConsoleRoleApplicationScope('member', input, 'csrf-456', 'zh_Hans')
+    ).resolves.toBe(savedScope);
+    expect(transport.apiFetch).toHaveBeenLastCalledWith({
+      path: '/api/console/settings/roles/member/application-scope?locale=zh_Hans',
+      method: 'PUT',
+      csrfToken: 'csrf-456',
+      body: input,
+      baseUrl: undefined
+    });
+
+    await expect(
+      fetchConsoleRoleApplicationScopeApplications('member', {
+        kind: 'workflow_extension',
+        q: 'invoice',
+        selected_only: true,
+        page: 2,
+        page_size: 20
+      })
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/roles/member/application-scope/applications?kind=workflow_extension&q=invoice&selected_only=true&page=2&page_size=20'
     });
   });
 });

@@ -1,7 +1,13 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+        "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,21 +15,24 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. JsonConstantField deliberately holds invalid/uncommitted JSON text and parse/type errors separately from the committed value. Its value/type effect resets that draft only for owner input changes; deriving draft from value on each render would discard invalid typing. P17b reassessed 2026-11-17: The notification panel fixture only switches its store provider import to the analysis-aware fixture. JsonConstantField still owns raw possibly-invalid JSON independently from committed data; value/type changes reset its draft and error, and only parsed matching values reach onChange. Typed binding and instance-switch assertions remain.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["8791b027bb162925656c0e40e1f3c79503dc145aaed44d3c47ea64a5f5cb8ae0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/notification/NotificationInputField.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19",
       "reason": "The state retains draft/history/resource information beyond the latest input projection. JsonConstantField deliberately holds invalid/uncommitted JSON text and parse/type errors separately from the committed value. Its value/type effect resets that draft only for owner input changes; deriving draft from value on each render would discard invalid typing. P17b reassessed 2026-11-17: The notification panel fixture only switches its store provider import to the analysis-aware fixture. JsonConstantField still owns raw possibly-invalid JSON independently from committed data; value/type changes reset its draft and error, and only parsed matching values reach onChange. Typed binding and instance-switch assertions remain.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["8791b027bb162925656c0e40e1f3c79503dc145aaed44d3c47ea64a5f5cb8ae0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/notification/NotificationInputField.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "45c9b34868f1ee15506d91a85b0355f85416cec627bc4e0b8683de6530425c19",
       "reason": "The effect synchronizes a resource or independently editable draft with its external owner. JsonConstantField deliberately holds invalid/uncommitted JSON text and parse/type errors separately from the committed value. Its value/type effect resets that draft only for owner input changes; deriving draft from value on each render would discard invalid typing. P17b reassessed 2026-11-17: The notification panel fixture only switches its store provider import to the analysis-aware fixture. JsonConstantField still owns raw possibly-invalid JSON independently from committed data; value/type changes reset its draft and error, and only parsed matching values reach onChange. Typed binding and instance-switch assertions remain.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["8791b027bb162925656c0e40e1f3c79503dc145aaed44d3c47ea64a5f5cb8ae0"]
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../test/fixtures/console-access';
 import {
   act,
   fireEvent,
@@ -61,6 +62,26 @@ const rolesApi = vi.hoisted(() => ({
   fetchSettingsRoleFrontstageRoutes: vi.fn(),
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
+  settingsRoleApplicationScopeQueryKey: vi.fn(
+    (roleCode: string, locale?: string) =>
+      locale
+        ? ['settings', 'roles', roleCode, 'application-scope', locale]
+        : ['settings', 'roles', roleCode, 'application-scope']
+  ),
+  settingsRoleApplicationScopeApplicationsQueryKey: vi.fn(
+    (roleCode: string, query: { kind: string; page?: number }) => [
+      'settings',
+      'roles',
+      roleCode,
+      'application-scope',
+      'applications',
+      query.kind,
+      query.page ?? 1
+    ]
+  ),
+  fetchSettingsRoleApplicationScope: vi.fn(),
+  fetchSettingsRoleApplicationScopeApplications: vi.fn(),
+  replaceSettingsRoleApplicationScope: vi.fn(),
   replaceSettingsRoleDataPolicy: vi.fn()
 }));
 
@@ -160,6 +181,7 @@ const dataModelsApi = vi.hoisted(() => ({
   fetchSettingsDataSourceInstances: vi.fn(),
   fetchSettingsAllDataModels: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   fetchSettingsDataModelScopeGrants: vi.fn(),
   fetchSettingsDataModelAdvisorFindings: vi.fn(),
   fetchSettingsDataModelRecordPreview: vi.fn(),
@@ -328,9 +350,10 @@ function authenticateWithPermissions(
       avatar_url: null,
       introduction: '',
       effective_display_role: effectiveDisplayRole,
-      permissions
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(permissions);
 }
 
 function renderApp(pathname: string) {
@@ -396,6 +419,19 @@ describe('section shell routing', () => {
     rolesApi.fetchSettingsRoleConsolePolicy.mockResolvedValue({
       role_code: 'member',
       groups: []
+    });
+    rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
+      role_code: 'member',
+      kind_tree: [],
+      rules: []
+    });
+    rolesApi.fetchSettingsRoleApplicationScopeApplications.mockResolvedValue({
+      role_code: 'member',
+      kind: 'agent_flow',
+      page: 1,
+      page_size: 10,
+      has_more: false,
+      items: []
     });
     rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue({
       role_code: 'member',
@@ -497,6 +533,7 @@ describe('section shell routing', () => {
     dataModelsApi.fetchSettingsDataSourceInstances.mockResolvedValue([]);
     dataModelsApi.fetchSettingsAllDataModels.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModels.mockResolvedValue([]);
+    dataModelsApi.fetchSettingsDataModelsPage.mockResolvedValue({ items: [], total_count: 0 });
     dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModelAdvisorFindings.mockResolvedValue([]);
     dataModelsApi.fetchSettingsDataModelRecordPreview.mockResolvedValue({
@@ -870,6 +907,7 @@ describe('section shell routing', () => {
         ['动态路由', 'dynamic-routes'],
         ['表-单独配置', 'table-single-policy'],
         ['后台设置', 'console-policy'],
+        ['应用白名单', 'application-allowlist'],
         ['插件', 'plugin-policy'],
         ['其他', 'other-policy']
       ] as const;

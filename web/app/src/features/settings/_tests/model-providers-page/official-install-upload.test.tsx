@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { modelProviderManagerOperations } from './operation-permission-fixture';
 import {
   fireEvent,
@@ -6,6 +7,7 @@ import {
   waitFor,
   within
 } from '@testing-library/react';
+import { QueryObserver, type QueryClient } from '@tanstack/react-query';
 import { Grid } from 'antd';
 import { beforeAll, vi } from 'vitest';
 import {
@@ -152,7 +154,9 @@ vi.mock('@scalar/api-reference-react', () => ({
 }));
 
 import { AppProviders } from '../../../../app/AppProviders';
+import { createApplicationQueryClient } from '../../../../app/bootstrap/authenticated-navigation';
 import { AppRouterProvider } from '../../../../app/router';
+import { frontstageBlockCatalogQueryKey } from '../../../frontstage/api/block-catalog';
 import { resetAuthStore, useAuthStore } from '../../../../state/auth-store';
 import {
   buildMainInstanceSettings,
@@ -192,20 +196,21 @@ function authenticateWithPermissions(
       avatar_url: null,
       introduction: '',
       effective_display_role: effectiveDisplayRole,
-      permissions
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(permissions);
 }
 
 function authenticateAsModelProviderManager() {
   authenticateWithPermissions(modelProviderManagerOperations);
 }
 
-function renderApp(pathname: string) {
+function renderApp(pathname: string, queryClient?: QueryClient) {
   window.history.pushState({}, '', pathname);
 
   return render(
-    <AppProviders>
+    <AppProviders queryClient={queryClient}>
       <AppRouterProvider />
     </AppProviders>
   );
@@ -581,7 +586,7 @@ describe('ModelProvidersPage - official install and upload', () => {
     expect(screen.queryByText('0.1.0')).not.toBeInTheDocument();
   });
 
-  test('polls install task until the official plugin finishes installing', async () => {
+  test('refreshes the intended caches only after the official install poll succeeds', async () => {
     authenticateAsModelProviderManager();
     pluginsApi.fetchSettingsPluginFamilies.mockResolvedValue([]);
     pluginsApi.fetchSettingsOfficialPluginCatalog.mockResolvedValue({
@@ -638,35 +643,36 @@ describe('ModelProvidersPage - official install and upload', () => {
         finished_at: null
       }
     });
+    const runningTask = {
+      id: 'task-1',
+      installation_id: 'installation-1',
+      workspace_id: 'workspace-1',
+      provider_code: 'openai_compatible',
+      task_kind: 'assign',
+      status: 'running',
+      status_message: null,
+      detail_json: {},
+      created_at: '2026-04-18T21:00:00Z',
+      updated_at: '2026-04-18T21:00:00Z',
+      finished_at: null
+    };
+    const successfulTask = {
+      ...runningTask,
+      status: 'success',
+      status_message: 'assigned',
+      updated_at: '2026-04-18T21:00:01Z',
+      finished_at: '2026-04-18T21:00:01Z'
+    };
+    let finishPoll!: (task: typeof successfulTask) => void;
+    const terminalPoll = new Promise<typeof successfulTask>((resolve) => {
+      finishPoll = resolve;
+    });
     pluginsApi.fetchSettingsPluginTask
-      .mockResolvedValueOnce({
-        id: 'task-1',
-        installation_id: 'installation-1',
-        workspace_id: 'workspace-1',
-        provider_code: 'openai_compatible',
-        task_kind: 'assign',
-        status: 'running',
-        status_message: null,
-        detail_json: {},
-        created_at: '2026-04-18T21:00:00Z',
-        updated_at: '2026-04-18T21:00:00Z',
-        finished_at: null
-      })
-      .mockResolvedValueOnce({
-        id: 'task-1',
-        installation_id: 'installation-1',
-        workspace_id: 'workspace-1',
-        provider_code: 'openai_compatible',
-        task_kind: 'assign',
-        status: 'success',
-        status_message: 'assigned',
-        detail_json: {},
-        created_at: '2026-04-18T21:00:00Z',
-        updated_at: '2026-04-18T21:00:01Z',
-        finished_at: '2026-04-18T21:00:01Z'
-      });
+      .mockResolvedValueOnce(runningTask)
+      .mockReturnValueOnce(terminalPoll);
 
-    renderApp('/settings/model-providers');
+    const queryClient = createApplicationQueryClient();
+    renderApp('/settings/model-providers', queryClient);
     await waitFor(() => {
       expect(pluginsApi.fetchSettingsOfficialPluginCatalog).toHaveBeenCalled();
     });
@@ -684,30 +690,120 @@ describe('ModelProvidersPage - official install and upload', () => {
       { name: '安装到当前 workspace' },
       { timeout: 10000 }
     );
-    fireEvent.click(installButtons[installButtons.length - 1]!);
+    const activeProviderFamilies = [
+      modelProvidersApi.settingsModelProviderCatalogQueryKey,
+      modelProvidersApi.settingsModelProviderInstancesQueryKey,
+      modelProvidersApi.settingsModelProviderOptionsQueryKey,
+      pluginsApi.settingsPluginFamiliesQueryKey,
+      pluginsApi.settingsOfficialPluginsQueryKey
+    ];
+    // Inactive descendants retain their invalidation state after active queries refetch.
+    const providerCacheKeys = [
+      ...activeProviderFamilies.map((family) => [
+        ...family,
+        'inactive-install-cache-probe'
+      ]),
+      ['settings', 'model-providers', 'main-instance', 'openai_compatible'],
+      ['settings', 'model-providers', 'models', 'provider-1']
+    ];
+    const scope = { workspaceId: 'workspace-1', actorId: 'user-1' };
+    const activeBlockKey = frontstageBlockCatalogQueryKey({
+      ...scope,
+      permissionFingerprint: 'active-policy'
+    });
+    const inactiveBlockKey = frontstageBlockCatalogQueryKey({
+      ...scope,
+      permissionFingerprint: 'inactive-policy'
+    });
+    const unrelatedKeys = [
+      ['settings', 'model-providers', 'unrelated'],
+      ['settings', 'plugins', 'unrelated'],
+      ['frontstage', 'unrelated']
+    ];
+    for (const key of [...providerCacheKeys, ...unrelatedKeys]) {
+      queryClient.setQueryData(key, 'cached');
+    }
+    queryClient.setQueryData(activeBlockKey, 'old active catalog');
+    queryClient.setQueryData(inactiveBlockKey, 'old inactive catalog');
+    const fetchBlockCatalog = vi.fn().mockResolvedValue('fresh active catalog');
+    const unsubscribe = new QueryObserver(queryClient, {
+      queryKey: activeBlockKey,
+      queryFn: fetchBlockCatalog,
+      staleTime: Infinity
+    }).subscribe(() => {});
 
-    await waitFor(() => {
-      expect(pluginsApi.installSettingsOfficialPlugin).toHaveBeenCalledWith(
-        '1flowbase.openai_compatible',
-        'csrf-123'
-      );
-      expect(screen.getAllByText('安装中').length).toBeGreaterThanOrEqual(1);
+    const refreshedProviderKeys: (readonly unknown[])[] = [];
+    const unsubscribeCache = queryClient.getQueryCache().subscribe((event) => {
+      if (
+        event.type === 'updated' &&
+        event.action.type === 'fetch' &&
+        activeProviderFamilies.some((family) =>
+          family.every((part, index) => event.query.queryKey[index] === part)
+        )
+      ) {
+        refreshedProviderKeys.push(event.query.queryKey);
+      }
     });
 
-    await waitFor(
-      () => {
-        expect(pluginsApi.fetchSettingsPluginTask).toHaveBeenCalled();
-      },
-      { timeout: 4000 }
-    );
+    try {
+      fireEvent.click(installButtons[installButtons.length - 1]!);
+      await waitFor(() => {
+        expect(pluginsApi.installSettingsOfficialPlugin).toHaveBeenCalledWith(
+          '1flowbase.openai_compatible',
+          'csrf-123'
+        );
+        expect(screen.getAllByText('安装中').length).toBeGreaterThanOrEqual(1);
+      });
+      await waitFor(
+        () => expect(pluginsApi.fetchSettingsPluginTask).toHaveBeenCalledTimes(2),
+        { timeout: 4000 }
+      );
 
-    await waitFor(
-      () => {
-        expect(pluginsApi.fetchSettingsPluginTask).toHaveBeenCalledTimes(2);
+      for (const key of providerCacheKeys) {
+        expect(
+          queryClient.getQueryState(key)?.isInvalidated,
+          key.join('/')
+        ).toBe(false);
+      }
+      expect(refreshedProviderKeys).toEqual([]);
+      expect(fetchBlockCatalog).not.toHaveBeenCalled();
+      expect(queryClient.getQueryState(activeBlockKey)?.isInvalidated).toBe(false);
+      expect(queryClient.getQueryData(inactiveBlockKey)).toBe(
+        'old inactive catalog'
+      );
+      expect(queryClient.getQueryState(inactiveBlockKey)?.isInvalidated).toBe(false);
+
+      finishPoll(successfulTask);
+      await waitFor(() => {
         expect(screen.getByText('已安装到当前 workspace')).toBeInTheDocument();
-      },
-      { timeout: 4000 }
-    );
+        for (const key of providerCacheKeys) {
+          expect(
+            queryClient.getQueryState(key)?.isInvalidated,
+            key.join('/')
+          ).toBe(true);
+        }
+        expect(queryClient.getQueryData(activeBlockKey)).toBe(
+          'fresh active catalog'
+        );
+        expect(queryClient.getQueryState(inactiveBlockKey)).toBeUndefined();
+      });
+      for (const family of activeProviderFamilies) {
+        expect(
+          refreshedProviderKeys.some((key) =>
+            family.every((part, index) => key[index] === part)
+          ),
+          family.join('/')
+        ).toBe(true);
+      }
+      expect(fetchBlockCatalog).toHaveBeenCalledTimes(1);
+      for (const key of unrelatedKeys) {
+        expect(queryClient.getQueryData(key)).toBe('cached');
+        expect(queryClient.getQueryState(key)?.isInvalidated).toBe(false);
+      }
+    } finally {
+      unsubscribeCache();
+      unsubscribe();
+    }
   }, 15000);
 
   test('renders upload entry and removes the version management entry point', async () => {

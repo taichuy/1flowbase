@@ -1,22 +1,43 @@
 {
   "toolPackage": "react-doctor@0.2.16",
-  "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx","sha256":"364abd9cbf68230f7ab47d616bd468fbcbe0be4099935c7005b38b95e8edcaae"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx","sha256":"2ab231e2824e9f037b176da45dc52c85735b968e5ec2e32dd74913b667d17f67"}]
-  ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/fixture.tsx",
       "rule": "react-doctor/exhaustive-deps",
-      "sourceSha256": "812cd34ef19b76b1f4f185aae5224564bb32bef96db0870d178595b3ebcdc796",
-      "reason": "The mocked editor constructor is captured once by the mock factory, not supplied by a changing prop. The effect owns its installed editor, fences queued creation on disposal and resets a mutable readiness flag, not a DOM node retrieved during cleanup. Document changes use current refs without reinstantiating the editor.",
-      "evidenceSet": 0
+      "sourceSha256": "cbdffbefca1367fe1a2626056832bb3710cfd20e53f49c456edcdec5643e6a6c",
+      "reason": "Both reports are on the rich-text test double. The factory captures the one hoisted constructor for the module lifetime; changing value/onChange refreshes refs, not that constructor. Cleanup writes a boolean readiness ref (not a DOM ref), fences queued creation and destroys the installed editor. The tool-editor basic-step test mounts full_description and setupDirectoryEditorFixture asserts one destroy for each installed editor during teardown. The auth fixture diff only seeds policy access; it does not touch this lifetime.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
+          "sha256": "f72368a1212bbff60087143d15358bac1f8412d95cfbb3afca3268fb3d941c8a",
+          "witnesses": ["97aa759c9bd752ea6a7079cd1fb19512de5e313218221dd624a60e4c49111082"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
+          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994",
+          "witnesses": ["637dcfcaf10b10101388129e759415d8a403395fcd07ed5b3ef1f274044cd750","862637328bd1062aa1eaeb11322ccf07e83e73fc383970667ed8b280c8eac988","9d45e436a4e57da8c7901414bedb09ebc4e7ea51cc55886a0ea0823a33764f29","efe28e032ecbee62a05e2e86febdfe8c47ae31ef96f2d8f3829eadf4c8cb25f1"]
+        }
+      ],
+      "targets": ["ce20f8ec319cd7bcfbb9b63ce3c71e277c2948cb87b5f4111e2db58dc7e9d5a3"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/fixture.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "812cd34ef19b76b1f4f185aae5224564bb32bef96db0870d178595b3ebcdc796",
-      "reason": "ObservePanelQueries registers provider clients for fixture settling/cleanup. The directory and tool scenarios import fixture helpers rather than mounting a production Fast Refresh boundary.",
-      "evidenceSet": 0
+      "sourceSha256": "cbdffbefca1367fe1a2626056832bb3710cfd20e53f49c456edcdec5643e6a6c",
+      "reason": "ObservePanelQueries records the mounted provider QueryClient for waitForRequests and teardown. instance-contract opens the selected instance policy and tool-editor opens the actual proxy editor through the fixture render helpers; both await the lazy UI. The observer runs under Vitest and has no browser Fast Refresh consumer; exporting it is not needed to exercise those test boundaries.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/instance-contract.test.tsx",
+          "sha256": "f72368a1212bbff60087143d15358bac1f8412d95cfbb3afca3268fb3d941c8a",
+          "witnesses": ["97aa759c9bd752ea6a7079cd1fb19512de5e313218221dd624a60e4c49111082"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/tool-editor.test.tsx",
+          "sha256": "887f727a0064c321c7584004e9f4f436df4fee352c365c63f0a55e27140ec994",
+          "witnesses": ["637dcfcaf10b10101388129e759415d8a403395fcd07ed5b3ef1f274044cd750","862637328bd1062aa1eaeb11322ccf07e83e73fc383970667ed8b280c8eac988","9d45e436a4e57da8c7901414bedb09ebc4e7ea51cc55886a0ea0823a33764f29","efe28e032ecbee62a05e2e86febdfe8c47ae31ef96f2d8f3829eadf4c8cb25f1"]
+        }
+      ],
+      "targets": ["54c6a551d28fa4600fbba6ca0f6ba594b32c378a55a3f52c29cd325499b093af"]
     }
   ]
 }

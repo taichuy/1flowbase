@@ -3,6 +3,7 @@ import {
   act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor
 } from '@testing-library/react';
@@ -14,6 +15,7 @@ import type {
   ApplicationLogRecordConversationPage
 } from '@1flowbase/api-client';
 import { ApplicationRunDetailPanel } from '../../components/logs/ApplicationRunDetailPanel';
+import { useApplicationLogRecordConversation } from '../../hooks/useApplicationLogRecordConversation';
 import { appI18n } from '../../../../shared/i18n/app-i18n';
 
 const api = vi.hoisted(() => ({
@@ -252,5 +254,111 @@ test('a deferred after request survives multiple summary polls and drains later 
   } finally {
     view.unmount();
     vi.useRealTimers();
+  }
+});
+
+
+test('late forward page stays fenced after a record switch and retry uses the active record committed cursor', async () => {
+  let releaseForwardA!: (value: ApplicationLogRecordConversationPage) => void;
+  const forwardA = new Promise<ApplicationLogRecordConversationPage>((resolve) => {
+    releaseForwardA = resolve;
+  });
+  let releaseForwardB!: (value: ApplicationLogRecordConversationPage) => void;
+  const forwardB = new Promise<ApplicationLogRecordConversationPage>((resolve) => {
+    releaseForwardB = resolve;
+  });
+  let readsA = 0;
+  let readsB = 0;
+  let attemptsAtB29 = 0;
+  const fetch = api.fetchApplicationLogRecordConversationMessages;
+  fetch.mockImplementation(async (_app, record, input) => {
+    if (record === 'record-7') {
+      if (input.after === 'cursor-7') return forwardA;
+      if (!input.after) return ++readsA === 1 ? page([3, 4, 5, 6, 7]) : page([11, 12, 13, 14, 15]);
+    }
+    if (record === 'record-24') {
+      if (input.after === 'cursor-24') return forwardB;
+      if (input.after === 'cursor-29') {
+        if (++attemptsAtB29 === 1) throw new Error('temporary forward failure');
+        return page([30, 31, 32, 33, 34], true);
+      }
+      if (input.after === 'cursor-34') return page([35]);
+      if (!input.after) {
+        readsB += 1;
+        if (readsB === 1) return page([20, 21, 22, 23, 24]);
+        if (readsB === 2) return page([29, 30, 31, 32, 33]);
+        if (readsB === 3) return page([30, 31, 32, 33, 34]);
+        return page([31, 32, 33, 34, 35]);
+      }
+    }
+    throw new Error('unexpected forward request');
+  });
+  const afterRequests = () =>
+    fetch.mock.calls
+      .filter(([, , input]) => input.after)
+      .map(([, record, input]) => [record, input.after]);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const poll = () => act(async () => {
+    await client.refetchQueries({
+      queryKey: ['application-log-record-conversation'],
+      type: 'active'
+    });
+  });
+  // Rerender one hook instance: remounting would hide a broken identity fence.
+  const { result, rerender, unmount } = renderHook(
+    ({ recordId }) => useApplicationLogRecordConversation('app', recordId),
+    {
+      initialProps: { recordId: 'record-7' },
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      )
+    }
+  );
+  const recordIds = () => result.current.records.map((record) => record.record_id);
+  const firstRequests = [['record-7', 'cursor-7'], ['record-24', 'cursor-24']];
+  try {
+    await waitFor(() => expect(recordIds()).toContain('record-7'));
+    await poll();
+    await waitFor(() => expect(afterRequests()).toEqual([firstRequests[0]]));
+
+    rerender({ recordId: 'record-24' });
+    await waitFor(() => expect(recordIds()).toEqual([20, 21, 22, 23, 24].map((n) => `record-${n}`)));
+    await poll();
+    await waitFor(() => expect(afterRequests()).toEqual(firstRequests));
+
+    const beforeRelease = recordIds();
+    await act(async () => {
+      releaseForwardA(page([8, 9, 10, 11, 12], true));
+      await forwardA;
+    });
+    expect(recordIds()).toEqual(beforeRelease);
+    expect(result.current.isError).toBe(false);
+    // A's completion must not clear B's in-flight lock on a later summary.
+    await poll();
+    await waitFor(() => expect(recordIds()).toContain('record-34'));
+    expect(afterRequests()).toEqual(firstRequests);
+
+    await act(async () => {
+      releaseForwardB(page([25, 26, 27, 28, 29], true));
+      await forwardB;
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(recordIds()).toContain('record-25');
+    expect(afterRequests()).toEqual([...firstRequests, ['record-24', 'cursor-29']]);
+
+    await poll();
+    await waitFor(() => expect(recordIds()).toEqual(
+      Array.from({ length: 16 }, (_, i) => `record-${i + 20}`)
+    ));
+    expect(result.current.isError).toBe(false);
+    expect(afterRequests()).toEqual([
+      ...firstRequests,
+      ['record-24', 'cursor-29'],
+      ['record-24', 'cursor-29'],
+      ['record-24', 'cursor-34']
+    ]);
+  } finally {
+    unmount();
+    client.clear();
   }
 });

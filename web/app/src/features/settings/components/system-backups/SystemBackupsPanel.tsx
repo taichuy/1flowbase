@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../../shared/ui/data-table/LocalPagedTable';
 import {
   createSystemBackup,
   createSystemRecoveryIntent,
@@ -467,11 +468,12 @@ export function SystemBackupsPanel() {
           }
         />
       ) : null}
-      <Table<BackupSetSummaryResponse>
+      <LocalPagedTable<BackupSetSummaryResponse>
         className="system-backups__table"
         dataSource={filtered}
         loading={backups.isLoading}
-        pagination={{ pageSize: 20 }}
+        defaultPageSize={20}
+        pageSizeOptions={[10, 20, 50]}
         rowKey="backup_set_id"
         scroll={{ x: 980 }}
         onRow={(record) => ({

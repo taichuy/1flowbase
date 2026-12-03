@@ -62,6 +62,7 @@ pub(crate) fn migrated_core_console_route_assembly_with_interface_operations_and
         .merge(super::me_authentication_methods::route_assembly())
         .merge(super::assistant::route_assembly())
         .merge(super::navigation::route_assembly())
+        .merge(super::shell_surfaces::route_assembly())
         .merge(super::application_management::route_assembly())
         .merge(super::applications::route_assembly())
         .merge(super::application_api::route_assembly())
@@ -107,6 +108,7 @@ pub(crate) fn migrated_core_console_route_assembly_with_interface_operations_and
         ))
         .merge(super::auth_center::route_assembly())
         .merge(super::branding::route_assembly())
+        .merge(super::theme::route_assembly())
         .merge(super::system::route_assembly())
         .merge(super::system_backups::route_assembly())
         .merge(super::system_templates::route_assembly())
@@ -380,6 +382,10 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         })
         .collect::<Vec<_>>();
     let mut registrations = expand_core_interface_registrations(registrations)?;
+    registrations.push(access_control::WorkflowExtensionTarget::registration(
+        core_owner.clone(),
+        CORE_CONSOLE_OPERATION_SPECS.len() as i32,
+    ));
     let applications_resource = ResourceAccessRegistration {
         resource_code: APPLICATIONS_RESOURCE_CODE.to_string(),
         owner: core_owner.clone(),

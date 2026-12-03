@@ -1,4 +1,10 @@
 {
+  "pagination": {
+    "page_indicator": "第 {{page}} 页",
+    "page_size_option": "{{size}} 条/页",
+    "previous_page": "上一页",
+    "next_page": "下一页"
+  },
   "auto": {
     "all_categories": "全部分类",
     "all_interfaces": "全部接口",

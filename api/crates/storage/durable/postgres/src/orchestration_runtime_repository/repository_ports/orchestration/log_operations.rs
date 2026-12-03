@@ -128,10 +128,13 @@ async fn next_agent_log_pricing_record(
     async fn query_application_log_records(
         &self,
         scope_id: Uuid,
-        application_ids: &[Uuid],
+        actor_user_id: Uuid,
+        visibility: &domain::ApplicationVisibilityPlan,
+        application_ids: Option<&[Uuid]>,
         query: &control_plane_contracts::ports::ApplicationLogRecordsQuery,
     ) -> Result<control_plane_contracts::ports::ApplicationLogRecordsPage> {
-        log_query::records(self, scope_id, application_ids, query).await
+        log_query::records(self, scope_id, actor_user_id, visibility, application_ids, query)
+            .await
     }
     async fn query_conversation_client_trajectory(
         &self,
@@ -183,10 +186,13 @@ async fn next_agent_log_pricing_record(
     async fn query_application_log_conversations(
         &self,
         scope_id: Uuid,
-        application_ids: &[Uuid],
+        actor_user_id: Uuid,
+        visibility: &domain::ApplicationVisibilityPlan,
+        application_ids: Option<&[Uuid]>,
         query: &control_plane_contracts::ports::ApplicationLogConversationsQuery,
     ) -> Result<control_plane_contracts::ports::ApplicationLogConversationsPage> {
-        log_query::conversations(self, scope_id, application_ids, query).await
+        log_query::conversations(self, scope_id, actor_user_id, visibility, application_ids, query)
+            .await
     }
     async fn application_log_record_trace_tree(
         &self,

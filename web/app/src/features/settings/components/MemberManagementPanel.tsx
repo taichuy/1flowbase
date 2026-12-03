@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../shared/ui/data-table/NumberedPaginationBar';
 import { useDepartmentTree } from '../hooks/organization/useDepartmentTree';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -11,7 +12,6 @@ import {
   Input,
   Modal,
   Popconfirm,
-  Pagination,
   Select,
   Space,
   Switch,
@@ -780,16 +780,15 @@ export function MemberManagementPanel({
             />
           </div>
 
-          <Pagination
-            className="organization-pagination"
-            current={page}
+          <NumberedPaginationBar
+            page={page}
             pageSize={pageSize}
             total={membersQuery.data?.length ?? 0}
-            showSizeChanger
+            pageSizeOptions={[10, 20, 50, 100]}
             showTotal={(total) =>
               i18nText('settings', 'organization.records', { count: total })
             }
-            onChange={(nextPage, nextSize) => {
+            onPageChange={(nextPage, nextSize) => {
               setPage(nextPage);
               setPageSize(nextSize);
             }}

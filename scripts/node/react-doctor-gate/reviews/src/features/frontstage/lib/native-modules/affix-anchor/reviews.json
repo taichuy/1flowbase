@@ -1,7 +1,13 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-anchor-runtime.test.tsx","sha256":"1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-anchor-runtime.test.tsx",
+        "sha256": "1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899",
+        "witnesses": ["125b4cdaa50768aa55380d0f08792cb74b09f84c04bd21a841fce34664a414b5","2aa78fa15d7ed548bc8d7ebe2ed875eb3f68c666a9724e4017cbd2b512e5a3ca","4c53bb3ff5b9e1484dcfa3eb0c9392f59feeb259f4e5e07674efb2a34a1f064a","4db476b3ff652c11ac7d5ae5b8303a6d786cb043a9a0c964845329665f09064f","6f78b438ad63c6cc39165c686098b5bb6793dee41fd1f58eea1bdc3b3f74b1dc","7e7f39289b1ec8ae48b06c9c64b461575b5f1e607a560bb4d28a5b6c43d26596","afb3d290608203bb2e0f9b5c21c6d4bb0bf26b506dc047d9be4f7c87b3afc0df","c11fc0c13223b1bb935cc988bd55e3bc1770ed28820115d0eee517ecd94e9802","e1d9ff1300e399be67a16f2253a395e796c682b3af4d767c659fbf0315fe980d","efe303864cef34d2ae69231628325a9ff9dc3d00d1fe3d000cabb334c3da41c7","f24b9452e681de3afea705c9c976e679ab504372e2c9d2c6861e5e9380f5a865"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,28 +15,38 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "a7c2e8c34c1d175d5386a3209149bf098355a5a0c7c19a25b7a2e53404fffcee",
       "reason": "forwardRef/useContext remain supported React 19 APIs. The native/mock ABI explicitly consumes their ref/context behavior; this is only a migration hint. The affix native module uses forwardRef/useImperativeHandle to expose the Antd Affix imperative contract and useContext to consume its native surface. Both APIs remain supported in React 19; this migration hint does not identify a removed API or broken ref lifetime.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-affix-runtime.test.tsx","sha256":"f4efa09612f9bb7e930855ce70fbedd91bfba7b2ede85ffc9a7b7925c2a69661"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-affix-runtime.test.tsx",
+          "sha256": "f4efa09612f9bb7e930855ce70fbedd91bfba7b2ede85ffc9a7b7925c2a69661",
+          "witnesses": ["5e92093d0a7fb07bbaa22d2015f8f409fc1aba7845bf52333ac4ea6f43357516","6149ce27320fe519971d5ad7a5a9b10bbaa028f0c96a2c62d4e99e62db510f88","8609cb612771f0961241f9ec78c983b2892b33b0cd47161e18d4ead426d01907","a9cf3b166bc274a39db047c9844d4c97d06b9c0c3ecef9c7a5317f5d39a12390","f32f1bf86c29692acc5700a64bf8573bc6ababee59e3d10cd3896fe8bff5dcfd"]
+        }
+      ],
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51","c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/affix-anchor/native-anchor-runtime.tsx",
       "rule": "react-doctor/no-generic-handler-names",
       "sourceSha256": "bf0cefa5e6a36123066f5fbf7c3d3f53b5f4f42bf2ad708cd756af818d47a607",
       "reason": "The handler is scoped to a single anchor click and immediately connected to that element; renaming does not correct behavior. native-anchor-runtime exports a native module factory/registration contract as well as private components. Anchor measurement reports DOM-derived geometry to its native owner after layout. handleClick is local to the anchor click semantics, not an ambiguous exported event multiplexer.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["ed2e29b4b3c485ec8103dac18180b59413fa714c1cd3283b284768e47fea860d"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/affix-anchor/native-anchor-runtime.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "bf0cefa5e6a36123066f5fbf7c3d3f53b5f4f42bf2ad708cd756af818d47a607",
       "reason": "The callback synchronizes an external owner with committed validity, DOM geometry, focus or session state; it must also fire for externally supplied state changes. native-anchor-runtime exports a native module factory/registration contract as well as private components. Anchor measurement reports DOM-derived geometry to its native owner after layout. handleClick is local to the anchor click semantics, not an ambiguous exported event multiplexer.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["ed2e29b4b3c485ec8103dac18180b59413fa714c1cd3283b284768e47fea860d"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/affix-anchor/native-anchor-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "bf0cefa5e6a36123066f5fbf7c3d3f53b5f4f42bf2ad708cd756af818d47a607",
       "reason": "This module is a native runtime factory entrypoint; component-only Fast Refresh export conventions do not apply to its registration API. native-anchor-runtime exports a native module factory/registration contract as well as private components. Anchor measurement reports DOM-derived geometry to its native owner after layout. handleClick is local to the anchor click semantics, not an ambiguous exported event multiplexer.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7b2dc08665e4ceb389406e1ad5896f5e3917cabb3a552ca3b5aaa9232103a684"]
     }
   ]
 }

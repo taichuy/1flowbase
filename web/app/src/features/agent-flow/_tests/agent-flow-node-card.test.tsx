@@ -120,7 +120,7 @@ describe('AgentFlowNodeCard', () => {
     );
 
     expect(canvasStyles).toContain('.agent-flow-node-card--theme-unified');
-    expect(canvasStyles).toContain('--node-accent: #1677ff');
+    expect(canvasStyles).toContain('--node-accent: var(--color-accent)');
 
     render(
       <AppProviders>
@@ -568,7 +568,7 @@ describe('AgentFlowNodeCard', () => {
     expect(canvasControlStyles).toMatch(
       /\.agent-flow-node-handle--tool:hover\s+\.agent-flow-node-handle__tool-icon,[^{]*\.agent-flow-node-handle--tool\.react-flow__handle:focus-visible\s+\.agent-flow-node-handle__tool-icon\s*\{[^}]*opacity:\s*1;/s
     );
-    expect(canvasControlStyles).toContain('rgba(22, 119, 255, 0.18)');
+    expect(canvasControlStyles).toContain('rgba(var(--color-accent-rgb), 0.18)');
     expect(within(card).getByTestId('agent-flow-node-tool-handle-0')).toBe(
       firstToolHandleSlot
     );

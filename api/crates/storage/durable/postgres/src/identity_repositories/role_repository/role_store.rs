@@ -1,4 +1,8 @@
 use super::*;
+use control_plane_contracts::ports::{
+    ReplaceRoleApplicationScopeInput, RoleApplicationScopeApplicationsPage,
+    RoleApplicationScopePageQuery, RoleApplicationScopeView,
+};
 
 #[async_trait]
 impl RoleRepository for PgControlPlaneStore {
@@ -252,12 +256,14 @@ impl RoleRepository for PgControlPlaneStore {
             return Err(ControlPlaneError::InvalidInput("default_member_role_required").into());
         }
 
-        let binding_count: i64 =
-            sqlx::query_scalar("select count(*) from user_role_bindings where role_id = $1")
-                .bind(role.id)
-                .fetch_one(self.pool())
-                .await?;
-        if binding_count > 0 {
+        let in_use: bool = sqlx::query_scalar(
+            "select exists (select 1 from user_role_bindings where role_id = $1)
+                 or exists (select 1 from department_role_bindings where role_id = $1)",
+        )
+        .bind(role.id)
+        .fetch_one(self.pool())
+        .await?;
+        if in_use {
             return Err(ControlPlaneError::Conflict("role_in_use").into());
         }
 
@@ -370,6 +376,30 @@ impl RoleRepository for PgControlPlaneStore {
 
         self.get_role_console_policy(input.workspace_id, &input.role_code)
             .await
+    }
+
+    async fn list_role_application_scope_applications(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        query: &RoleApplicationScopePageQuery,
+    ) -> anyhow::Result<RoleApplicationScopeApplicationsPage> {
+        application_scope::list_applications(self.pool(), workspace_id, role_code, query).await
+    }
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        locale: &str,
+    ) -> Result<RoleApplicationScopeView> {
+        application_scope::read_view(self.pool(), workspace_id, role_code, locale).await
+    }
+
+    async fn replace_role_application_scope(
+        &self,
+        input: &ReplaceRoleApplicationScopeInput,
+    ) -> Result<RoleApplicationScopeView> {
+        application_scope::replace(self.pool(), input).await
     }
 
     async fn get_role_data_policy(

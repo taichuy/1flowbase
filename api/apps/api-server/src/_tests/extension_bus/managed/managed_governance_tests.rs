@@ -324,3 +324,7 @@ mod system_scope;
 mod activation_permissions;
 #[path = "managed_governance_tests/pause_revoke_retire.rs"]
 mod pause_revoke_retire;
+
+#[cfg_attr(test, api_test_selection::group(contracts))]
+#[path = "managed_governance_tests/shell_surfaces.rs"]
+mod shell_surfaces;

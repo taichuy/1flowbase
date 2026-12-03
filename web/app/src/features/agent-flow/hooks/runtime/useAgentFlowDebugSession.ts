@@ -119,6 +119,9 @@ export function useAgentFlowDebugSession({
   const streamAbortControllerRef = useRef<AbortController | null>(null);
   const streamGenerationRef = useRef(0);
   const variableSnapshotRestoreGenerationRef = useRef(0);
+  const pendingVariableCacheDeletesRef = useRef<Map<string, Promise<void>> | null>(
+    null
+  );
   const stoppingRef = useRef(false);
 
   useEffect(() => {
@@ -134,13 +137,13 @@ export function useAgentFlowDebugSession({
   }, [applicationId, debugSessionScope, draftId]);
 
   useEffect(() => {
+    const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
+    previousDraftScopeRef.current = debugSessionScope;
+
     setRunContext((currentRunContext) => {
-      const isSameDraft = previousDraftScopeRef.current === debugSessionScope;
       const nextValues = isSameDraft
         ? getRunContextValues(currentRunContext)
         : null;
-
-      previousDraftScopeRef.current = debugSessionScope;
 
       const nextRunContext = buildRunContextFromDocument(document, nextValues);
 
@@ -159,23 +162,30 @@ export function useAgentFlowDebugSession({
     const restoreGeneration =
       (variableSnapshotRestoreGenerationRef.current += 1);
 
+    const isCurrent = () =>
+      !disposed &&
+      restoreGeneration === variableSnapshotRestoreGenerationRef.current;
+
     setNodePreviewOutputCache({});
-    fetchDebugVariableSnapshot(applicationId)
-      .then((snapshot) => {
-        if (
-          disposed ||
-          restoreGeneration !== variableSnapshotRestoreGenerationRef.current
-        ) {
-          return;
-        }
+    async function restore() {
+      try {
+        // Both requests resolve the current draft on the server by application.
+        const pendingDelete =
+          pendingVariableCacheDeletesRef.current?.get(applicationId);
+        if (pendingDelete) await pendingDelete;
+        if (!isCurrent()) return;
+
+        const snapshot = await fetchDebugVariableSnapshot(applicationId);
+        if (!isCurrent() || snapshot.draft_id !== draftId) return;
 
         setNodePreviewOutputCache(
           projectVariableCache(document, snapshot.variable_cache)
         );
-      })
-      .catch(() => {
+      } catch {
         // Durable variable snapshots are a convenience cache; the editor still opens without them.
-      });
+      }
+    }
+    void restore();
 
     return () => {
       disposed = true;
@@ -915,9 +925,21 @@ export function useAgentFlowDebugSession({
     setNodePreviewOutputCache({});
     setVariableOverrides({});
     if (csrfToken) {
-      void deleteDebugVariableCacheEntries(applicationId, {}, csrfToken).catch(
-        () => {}
-      );
+      const pendingDeletes = (pendingVariableCacheDeletesRef.current ??= new Map());
+      const deletion = deleteDebugVariableCacheEntries(
+        applicationId,
+        {},
+        csrfToken
+      ).catch(() => {});
+      const pendingDelete = Promise.all([
+        pendingDeletes.get(applicationId),
+        deletion
+      ]).then(() => {
+        if (pendingDeletes.get(applicationId) === pendingDelete) {
+          pendingDeletes.delete(applicationId);
+        }
+      });
+      pendingDeletes.set(applicationId, pendingDelete);
     }
     setRunContext(buildRunContextFromDocument(document, null));
   }

@@ -1,3 +1,4 @@
+import { NumberedPaginationBar } from '../../../../shared/ui/data-table/NumberedPaginationBar';
 import type { ConsoleFrontstageComponent } from '@1flowbase/api-client';
 import {
   Alert,
@@ -159,14 +160,14 @@ export function JsxStudioComponentsPanel({
               />
             )
           }}
-          pagination={{
-            current: Math.floor(offset / PAGE_SIZE) + 1,
-            pageSize: PAGE_SIZE,
-            total: componentPage.data.total,
-            showSizeChanger: false,
-            size: 'small',
-            onChange: (page) => setOffset((page - 1) * PAGE_SIZE)
-          }}
+          pagination={false}
+        />
+        <NumberedPaginationBar
+          page={Math.floor(offset / PAGE_SIZE) + 1}
+          pageSize={PAGE_SIZE}
+          total={componentPage.data.total}
+          size="small"
+          onPageChange={(page) => setOffset((page - 1) * PAGE_SIZE)}
         />
       </section>
     </div>

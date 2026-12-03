@@ -1,8 +1,96 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableChip.tsx","sha256":"280ac73114d1aa8b94e0227562210caf1dc77daebc5d711f33df22d7689958cf"},{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableNode.tsx","sha256":"fb407fec32e8d41999614eed009a428e3bf7a7f0a2132a945241167f06590501"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx","sha256":"de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17"},{"file":"web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx","sha256":"34799862ec305faf68023c4239a98a120d2c652ea53328de30cca892dd566175"},{"file":"web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx","sha256":"4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168"},{"file":"web/app/src/features/agent-flow/components/bindings/TemplatedNamedBindingsField.tsx","sha256":"94626bf6024b0243780914981b4f49d13152cd8137e8204e6806b3bb36c56536"},{"file":"web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx","sha256":"da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3"},{"file":"web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx","sha256":"95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d"},{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx","sha256":"8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"},{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableTypeaheadPlugin.tsx","sha256":"285219647eb390dfcc0eacb4654fbd7735c9bc223ad9558ff3f8c07e2b5f5170"},{"file":"web/app/src/features/agent-flow/lib/selector-options.ts","sha256":"e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableChip.tsx",
+        "sha256": "280ac73114d1aa8b94e0227562210caf1dc77daebc5d711f33df22d7689958cf",
+        "witnesses": ["f2c6732e6d2d7236bdf945f00af1ea2e291be3e04cb972a6975431a5bce3d84a"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableNode.tsx",
+        "sha256": "fb407fec32e8d41999614eed009a428e3bf7a7f0a2132a945241167f06590501",
+        "witnesses": ["0ae4c625dbbcc01de1b57c285c7b4665dc0e61b92b2286190dd6406041b4aeae","62fc06948c0981a2d43934968d11a679fdf727f4dfec146d0e25548c28e6b8f1","a059b8d0b1513f2527541fcb92dd9f0310ed63cdd975284e78d18afe664166a7"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+        "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx",
+        "sha256": "de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+        "sha256": "34799862ec305faf68023c4239a98a120d2c652ea53328de30cca892dd566175"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx",
+        "sha256": "4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/TemplatedNamedBindingsField.tsx",
+        "sha256": "94626bf6024b0243780914981b4f49d13152cd8137e8204e6806b3bb36c56536"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
+        "sha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx",
+        "sha256": "95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+        "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableTypeaheadPlugin.tsx",
+        "sha256": "285219647eb390dfcc0eacb4654fbd7735c9bc223ad9558ff3f8c07e2b5f5170"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/selector-options.ts",
+        "sha256": "e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,35 +98,153 @@
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "280ac73114d1aa8b94e0227562210caf1dc77daebc5d711f33df22d7689958cf",
       "reason": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableChip.tsx:47（react-doctor/no-event-handler）：effect 的职责是 editor.registerCommand(KEY_BACKSPACE/KEY_DELETE) 并 mergeRegister cleanup，真正 handleDelete 只在 Lexical keyboard command 触发时执行。不是因 prop 变化伪造删除事件；不能把 registerCommand 放 render。",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["0e939a4e70a612ac82c446ec9c3ab2d058c1ce3f1c91e98f684eb0b648619d49"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableChip.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "280ac73114d1aa8b94e0227562210caf1dc77daebc5d711f33df22d7689958cf",
       "reason": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableChip.tsx:64（react-doctor/no-static-element-interactions）：chip 是 Lexical contentEditable=false decorator 子节点，mousedown 仅设 NodeSelection 并将焦点交还 editor，Backspace/Delete 通过 editor command 处理；不是独立按钮动作。加 button/tab stop 会破坏富文本键盘 owner，与独立 resize 控件的缺键盘问题不同。",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["72a9406d2d99387728a2e82c3beac4c9708622928255c83873ac3a4b0a6626a9"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableTypeaheadPlugin.tsx",
       "rule": "react-doctor/interactive-supports-focus",
-      "sourceSha256": "285219647eb390dfcc0eacb4654fbd7735c9bc223ad9558ff3f8c07e2b5f5170",
-      "reason": "Typeahead popup 有意保留 Lexical 编辑区焦点，mousedown preventDefault；LexicalTemplatedTextEditor 键盘插件处理 activeIndex/Enter，option 是 button。 键盘命令在 Lexical 输入 owner 处理 activeIndex/Enter，popup 有意不抢焦点，候选 button 可点击。 P21d reassessed 2026-11-17: Inspector witnesses migrate to the analysis-aware fixture provider and add the backend analysis envelope while retaining actual field and selector assertions. Current Lexical typeahead keeps editor focus by preventing popup mousedown, owns Enter/activeIndex through editor keyboard commands, and renders actual suggestion buttons. A native datalist is tied to input suggestions and cannot replace this portaled contentEditable Lexical selection protocol. Trigger utility stages compute match positions before dropping misses. Chip command-registration reviews already match current inputs and remain unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "047e9f9d83d3e4a243fd4f1a1ed08cb0d276e716185dea4f6a3b0788b288124a",
+      "reason": "The portaled suggestion wrapper intentionally does not take focus from the Lexical contenteditable. The editor owns arrow navigation and Enter selection (including one insertion for one Enter), and mouse option selection prevents the mousedown focus transfer. The wrapper handler is not the only keyboard path.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35",
+          "witnesses": ["46cc22dc93c48882390acb3313f00c3916624e70ca3c43e1ff615d74c348390f","a79ee3f1c0a3cda3fd6ae7b5f569f1fa6a3dd4863283edb49287cc78cd1219bb"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+          "sha256": "8fe7c4176b6b57ee03be85ef2e6e97a9b6b16b5d64c88f5f8936af0b1783c13b",
+          "witnesses": ["11cae4ffd5187080ab998b0b80eda9b5b2d0d50061e8ac6b064a1a210191ec5a","2e6161864b558adfffea6660c2bf554307b5a1abed1f9187b4ba1978e3dae198","3c189174235d7d489a0598ed3c7111b975a154f978d4b82954ba372da0b25cae","4afb20adcdc2494d5077421d730d02381257ed5748510fe6117ff13afeac744d","50cdcb81aae36da3b361df77e67dfe058a7b600052b67d647ac7a2a6c2ca8ae0","5565cc492e7cd341781980dcbeccd7c1428101d2929568dc457d4ca67506ceae","89defeec15e45e0a32473531d46f139cf70c4756ba22525999cd5e5066312fc6","8f0518908d56c9d06c4b1a381847e8e52160f1ec3d42c2c8891a95ad516fc455","908351e514c2eb7bc725f9930ae52978157dabcfd020d58d6381c81f30c2448c","ab1f06235d300eb837569561931aba9605ada21e3bdd444efd1f2d70c2004358","c5a1bcf33f3462434bd7329a2f11fa4ebc175a274bb67f10ed6727b6be249440","c6241e2abd720af73eda846be9f1e7478b26843082b8c2b655c65eb05eaf0ea1","ccd22b3ef36e875ae95e7d36a164f7f0e4a1580019f5208a15d153a28d183132","d8337d0e3ffd33d8b872fbcaa7492fc22941f720804514ff1d4c27dd39a5a263","df18f3ea17ab69f9a29377cbf90ce56608994044208467d293004d355375f642","e7d2b0f723ee96cb1f214bc52f2f62456fb28fc99ebf039e5c46d326378f3c40","f9e2e752d25f9c3caa0ab1ba194f499c0f3efb95a53017946d034b5192f72968"]
+        }
+      ],
+      "targets": ["11b63296224063e0808a6ec846dd0a4e1bcf5a364bece3a26ee2b37f7192d3f2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/template-editor/TemplateVariableTypeaheadPlugin.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "285219647eb390dfcc0eacb4654fbd7735c9bc223ad9558ff3f8c07e2b5f5170",
-      "reason": "Typeahead popup 有意保留 Lexical 编辑区焦点，mousedown preventDefault；LexicalTemplatedTextEditor 键盘插件处理 activeIndex/Enter，option 是 button。 命名 group/region、Popover dialog、可调 splitter/listbox 各有实际 role contract，机械原生标签替换无法保留生命周期和交互语义。 P21d reassessed 2026-11-17: Inspector witnesses migrate to the analysis-aware fixture provider and add the backend analysis envelope while retaining actual field and selector assertions. Current Lexical typeahead keeps editor focus by preventing popup mousedown, owns Enter/activeIndex through editor keyboard commands, and renders actual suggestion buttons. A native datalist is tied to input suggestions and cannot replace this portaled contentEditable Lexical selection protocol. Trigger utility stages compute match positions before dropping misses. Chip command-registration reviews already match current inputs and remain unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "047e9f9d83d3e4a243fd4f1a1ed08cb0d276e716185dea4f6a3b0788b288124a",
+      "reason": "This is a Lexical range-insertion popup, not an input datalist: its options and highlighted index come from the editor controller and Enter replaces the typed trigger at the caret. Native datalist does not provide that portaled contenteditable selection protocol.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35",
+          "witnesses": ["46cc22dc93c48882390acb3313f00c3916624e70ca3c43e1ff615d74c348390f","a79ee3f1c0a3cda3fd6ae7b5f569f1fa6a3dd4863283edb49287cc78cd1219bb"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+          "sha256": "8fe7c4176b6b57ee03be85ef2e6e97a9b6b16b5d64c88f5f8936af0b1783c13b",
+          "witnesses": ["11cae4ffd5187080ab998b0b80eda9b5b2d0d50061e8ac6b064a1a210191ec5a","2e6161864b558adfffea6660c2bf554307b5a1abed1f9187b4ba1978e3dae198","3c189174235d7d489a0598ed3c7111b975a154f978d4b82954ba372da0b25cae","4afb20adcdc2494d5077421d730d02381257ed5748510fe6117ff13afeac744d","50cdcb81aae36da3b361df77e67dfe058a7b600052b67d647ac7a2a6c2ca8ae0","5565cc492e7cd341781980dcbeccd7c1428101d2929568dc457d4ca67506ceae","89defeec15e45e0a32473531d46f139cf70c4756ba22525999cd5e5066312fc6","8f0518908d56c9d06c4b1a381847e8e52160f1ec3d42c2c8891a95ad516fc455","908351e514c2eb7bc725f9930ae52978157dabcfd020d58d6381c81f30c2448c","ab1f06235d300eb837569561931aba9605ada21e3bdd444efd1f2d70c2004358","c5a1bcf33f3462434bd7329a2f11fa4ebc175a274bb67f10ed6727b6be249440","c6241e2abd720af73eda846be9f1e7478b26843082b8c2b655c65eb05eaf0ea1","ccd22b3ef36e875ae95e7d36a164f7f0e4a1580019f5208a15d153a28d183132","d8337d0e3ffd33d8b872fbcaa7492fc22941f720804514ff1d4c27dd39a5a263","df18f3ea17ab69f9a29377cbf90ce56608994044208467d293004d355375f642","e7d2b0f723ee96cb1f214bc52f2f62456fb28fc99ebf039e5c46d326378f3c40","f9e2e752d25f9c3caa0ab1ba194f499c0f3efb95a53017946d034b5192f72968"]
+        }
+      ],
+      "targets": ["11b63296224063e0808a6ec846dd0a4e1bcf5a364bece3a26ee2b37f7192d3f2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/bindings/template-editor/template-editor-utils.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "09fbace55a1e65c6817ed8cec364aab657bf00f6d99bfb8fe90f6616fe2cbec2",
       "reason": "Lexical selection helper 对 triggers map 计算索引后 filter 未匹配项，后一步依赖前一步投影。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。 P21d reassessed 2026-11-17: Inspector witnesses migrate to the analysis-aware fixture provider and add the backend analysis envelope while retaining actual field and selector assertions. Current Lexical typeahead keeps editor focus by preventing popup mousedown, owns Enter/activeIndex through editor keyboard commands, and renders actual suggestion buttons. A native datalist is tied to input suggestions and cannot replace this portaled contentEditable Lexical selection protocol. Trigger utility stages compute match positions before dropping misses. Chip command-registration reviews already match current inputs and remain unchanged.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/template-editor/template-editor-utils.test.ts","sha256":"ce85893de9108a468f39f10e3d3dce1512086f971276342d68ff3e4de0c7a178"},{"file":"web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx","sha256":"de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17"},{"file":"web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx","sha256":"34799862ec305faf68023c4239a98a120d2c652ea53328de30cca892dd566175"},{"file":"web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx","sha256":"4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168"},{"file":"web/app/src/features/agent-flow/components/bindings/TemplatedNamedBindingsField.tsx","sha256":"94626bf6024b0243780914981b4f49d13152cd8137e8204e6806b3bb36c56536"},{"file":"web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx","sha256":"da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3"},{"file":"web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx","sha256":"95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d"},{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx","sha256":"8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35"},{"file":"web/app/src/features/agent-flow/components/bindings/template-editor/template-editor-utils.ts","sha256":"09fbace55a1e65c6817ed8cec364aab657bf00f6d99bfb8fe90f6616fe2cbec2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+          "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e",
+          "witnesses": ["28059e4c78a7ce0f9c13d4f57814ed1a6388d86a2147a6a747e6dc27027d5ceb","61f2ca88b707f32cb28f3b59c1230e675be638a7789044934d1c45e2c8dd4499","69d658cd28dc9c1ed607856e95b6d20fc8673b0473edd1144c19a1f12ff1c916","894d906e0b86975823955436fbc4326d0314f8cb89ef94f56f4bdd06cc5d44c3","c660b1556f14d32c77bac4f75ed777c9eb47d587997411ec78e26aa47b83064a","cc24553ccdec944e434effedbb3c0137a4ffdbbb710863d6245dc6d46dddc419","ecb4c1e93e8b8e7c51ab6e724fbb05c08312d06e7644915cd7bee5ce693f530c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8",
+          "witnesses": ["118632bd542e55909c74b30a45b8adca5d3fbec47e05589c95e4de8dbd06c03b","1592a0f86fb3350c7a476cfdcdfe8c8926612761e62573abd7b8700bf06baf09","3e75e9643e13597f259243a5c1f6d2259def868f72ac5e7aa47bbe1eb3d748d9","593e2b6bb0fd7342bfc317b1f0e3bbf2622e4490527cf04c146bb253d422e7b3","c67622265f4bae7abf0bc98af41b1122d4e272d985873c2acc030ce9445a5b79","d45392a6bd11fc882e94d5383c32a279d6707ea15a24f9b8e2a71bdfe5234ca4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+          "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+          "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f",
+          "witnesses": ["9147a90609195d45ebf0790f1e776750564e2ac301a282dda98bba85a3293edf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+          "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0",
+          "witnesses": ["17afb60c8de313c74bf96cd6a6b5043acad197d4142d16daebe74e95a4ef38bf","3c347d3f367d7b781a69ae1e6a277269c4f192ca9dc2e05f6a746e67adbae5eb","788b8fd7b29dfd7e1c631662ade3f3ea3ff82bfd3ff872c6e00f0b68e389dc33","a15a8f91fb1c98ace18764fbb11d477d0ccd8cc2b410bc77a4a368e094e32cf0","b44fa9904334d42ec194d6fd6e01f05724e46c3d78e9be660a7fab861c9933d2","d2963bcdda1deb2c8596caf828e22a8ea15124e10ca0c9eeb6516af88a4aed86","d2ad4fb8e38af81845adae3d1b3bf328cf868bf1eb8fcce0b66ce58794e2ecbd","e9b54bca7b589812a061f94b443c59fd37a9510996cae3897a86f53b726761af","eb7e1f902624fe1a1af6e804719dc982a44bc5bf67a866a86395e25955357910"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+          "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/template-editor/template-editor-utils.test.ts",
+          "sha256": "ce85893de9108a468f39f10e3d3dce1512086f971276342d68ff3e4de0c7a178",
+          "witnesses": ["69ec1647818cd7ad5d9c1ea54768bdae277b51ae8137aa3613e530705f927246"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field-focus-layout.test.tsx",
+          "sha256": "de1d5318350092918ad1ad153440d50fcfac595791836af99bcba899522dcd17",
+          "witnesses": ["2ac9f647578bfade0f844740edd7c79f2783a0da5714af6ce75794e4c6a1cdf5","3b2887a16fb691e4ad6c0afb3b9b5fd9bfb32b512af6b3703e738be3e4313ab0","41ca4ccfea5c93c0198d7209a3061e2519fe58d4ad8f03e66c9901510b548724","60ce76ed8ec64eaf7c96524316fb020350462600c2181e8dde3d8f7ffc6c952a","96d9d2ce59879d87c2939d222a48ae2a5008b83d06afb550ed7c254c50d4288a","c23099c39394a6fa4acb00cb26a93fb8f7dcf68307ab830f8ed05f31399a4049","e0c78de99c6e38128f8125e37e0e42796b22878f356c194ee285634914c51bf7","e2a3fd0e28fff3451294dc0c7dfafda03a4e6f82c96142ea4bf531fbdc38493a","f5b1ddcac2e521a30ee4391be9e1734277cd250a8cd8138e6c10f53e0d3d88c8"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/templating/templated-text-field.test.tsx",
+          "sha256": "34799862ec305faf68023c4239a98a120d2c652ea53328de30cca892dd566175",
+          "witnesses": ["2e6161864b558adfffea6660c2bf554307b5a1abed1f9187b4ba1978e3dae198","3c189174235d7d489a0598ed3c7111b975a154f978d4b82954ba372da0b25cae","4afb20adcdc2494d5077421d730d02381257ed5748510fe6117ff13afeac744d","50cdcb81aae36da3b361df77e67dfe058a7b600052b67d647ac7a2a6c2ca8ae0","5565cc492e7cd341781980dcbeccd7c1428101d2929568dc457d4ca67506ceae","89defeec15e45e0a32473531d46f139cf70c4756ba22525999cd5e5066312fc6","8f0518908d56c9d06c4b1a381847e8e52160f1ec3d42c2c8891a95ad516fc455","908351e514c2eb7bc725f9930ae52978157dabcfd020d58d6381c81f30c2448c","ab1f06235d300eb837569561931aba9605ada21e3bdd444efd1f2d70c2004358","c5a1bcf33f3462434bd7329a2f11fa4ebc175a274bb67f10ed6727b6be249440","c6241e2abd720af73eda846be9f1e7478b26843082b8c2b655c65eb05eaf0ea1","ccd22b3ef36e875ae95e7d36a164f7f0e4a1580019f5208a15d153a28d183132","d8337d0e3ffd33d8b872fbcaa7492fc22941f720804514ff1d4c27dd39a5a263","df18f3ea17ab69f9a29377cbf90ce56608994044208467d293004d355375f642","e7d2b0f723ee96cb1f214bc52f2f62456fb28fc99ebf039e5c46d326378f3c40","f9e2e752d25f9c3caa0ab1ba194f499c0f3efb95a53017946d034b5192f72968"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/variable-assignment-field.test.tsx",
+          "sha256": "4cbadd42dba2583f12119153efe152dd06d5566a902f465422d1cc47672b8168",
+          "witnesses": ["777aa4643d3ed46622ba782a9508da59d17ba62ecb8e9429d665a0aebc44af31","92306e4657164044ff323c69658e43d580c4aa563055380efeec278fb52657c4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/TemplatedNamedBindingsField.tsx",
+          "sha256": "94626bf6024b0243780914981b4f49d13152cd8137e8204e6806b3bb36c56536",
+          "witnesses": ["13227c70a832572053a1aa30e1b99349ee6370096cef55cfcac573e4b596423e","74dc897569bc05bb4d4618d8aaa37d1ae05deccc11c8f2ff59339b26a3b365a6"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/TemplatedTextField.tsx",
+          "sha256": "da43838584f9e02fd37038b01aaebcb15aebb51d9e2f3841f9358de848ebdef3",
+          "witnesses": ["0bac7e5d0e82807566266bde135f1d30cbfbfc7124832e5f480a72b23ac463be"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/VariableAssignmentField.tsx",
+          "sha256": "95cff46d8a1991f57ae91cec1e3eb21a318e3151f83f6d4fe39737aa795f0f8d",
+          "witnesses": ["784384f2fddaa4eef02079aeb8fc1c3ce9a5603bda0ac4c9ff90c6aae1158cc7","d5aa1c17021ebea3f8f2cf6d0b09a6997b9abe5eb6162867c74a09c8d7bfaf93","f37b9c22e06089cd8119815126098b84c6287610629d612a2ee81bc5822bc988"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/LexicalTemplatedTextEditor.tsx",
+          "sha256": "8309d26b39794e4a6fd23fad84302a0179599d5b7f7b3bddb84af2162f500c35",
+          "witnesses": ["46cc22dc93c48882390acb3313f00c3916624e70ca3c43e1ff615d74c348390f","a79ee3f1c0a3cda3fd6ae7b5f569f1fa6a3dd4863283edb49287cc78cd1219bb"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/bindings/template-editor/template-editor-utils.ts",
+          "sha256": "09fbace55a1e65c6817ed8cec364aab657bf00f6d99bfb8fe90f6616fe2cbec2",
+          "witnesses": ["6aaace428965ad1a62a58442b26653c03dba003dff46d9d8715c815194b7fc59","9253a4d9c6a0b9cdb42559d048b4fe9dd07216176d7224fe0dede00994a5158f","999feed98d4015e1986b43d9010a6f4b24ef6f3477238bb8aba5a4900872c4f7","cb518b637eb19ecf024a594c623544a4c5beb9bbc346284d7893d0b122dd2546","ff7e034479ce0b7db06262ef49fec89fc3dfe927247350cc7210e0fd8d537afa"]
+        }
+      ],
+      "targets": ["67f3235bc7b4b3fecb35dc8a2e5d23ca7fe3cfa84c121701aecc2703c6481778","dd62f38c49c1b862c2931e323efd1fbc04c5b0805ae3ef9fa463f1704b7b4eba"]
     }
   ]
 }

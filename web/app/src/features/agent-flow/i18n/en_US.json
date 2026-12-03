@@ -1,7 +1,7 @@
 {
   "analysis": {
-    "pending": "Analyzing variables and outputs…",
-    "unavailable": "Variable and output analysis is unavailable. Editing the draft will retry."
+    "candidates_after_save": "Variable suggestions will update after saving.",
+    "unavailable": "Variable and output analysis is unavailable. Save the draft to refresh."
   },
   "trajectory": {
     "range_start": "Range start",
@@ -225,6 +225,7 @@
     "adjust_width_right": "Adjust {{value1}} width from right",
     "edit_environment_variables": "Edit environment variables",
     "edit_conversation_variable": "Edit conversation variable",
+    "adjust_issues_drawer_width": "Adjust issues drawer width",
     "adjust_node_detail_width": "Adjust node detail width",
     "replace_node": "Replace node",
     "tool_callbacks": "{{value1}} tool callbacks",

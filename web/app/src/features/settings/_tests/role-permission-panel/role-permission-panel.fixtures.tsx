@@ -37,7 +37,27 @@ const rolesApi = vi.hoisted(() => ({
   fetchSettingsRoleFrontstageRoutes: vi.fn(),
   replaceSettingsRoleFrontstageRoutes: vi.fn(),
   fetchSettingsRoleDataPolicy: vi.fn(),
-  replaceSettingsRoleDataPolicy: vi.fn()
+  replaceSettingsRoleDataPolicy: vi.fn(),
+  settingsRoleApplicationScopeQueryKey: vi.fn(
+    (roleCode: string, locale?: string) =>
+      locale
+        ? ['settings', 'roles', roleCode, 'application-scope', locale]
+        : ['settings', 'roles', roleCode, 'application-scope']
+  ),
+  settingsRoleApplicationScopeApplicationsQueryKey: vi.fn(
+    (roleCode: string, query: { kind: string; page?: number }) => [
+      'settings',
+      'roles',
+      roleCode,
+      'application-scope',
+      'applications',
+      query.kind,
+      query.page ?? 1
+    ]
+  ),
+  fetchSettingsRoleApplicationScope: vi.fn(),
+  fetchSettingsRoleApplicationScopeApplications: vi.fn(),
+  replaceSettingsRoleApplicationScope: vi.fn()
 }));
 
 const permissionsApi = vi.hoisted(() => ({
@@ -147,6 +167,50 @@ beforeEach(async () => {
   });
   rolesApi.updateSettingsRole.mockResolvedValue(undefined);
   rolesApi.fetchSettingsRoleDataPolicy.mockResolvedValue(defaultDataPolicy);
+  rolesApi.fetchSettingsRoleApplicationScope.mockResolvedValue({
+    role_code: 'member',
+    kind_tree: [
+      {
+        key: 'agent_flow',
+        kind: 'agent_flow',
+        application_type: 'agent_flow',
+        workflow_trigger_type: null,
+        label: 'Agent 应用',
+        children: []
+      }
+    ],
+    rules: [
+      {
+        kind: 'agent_flow',
+        mode: 'unrestricted',
+        application_ids: []
+      }
+    ]
+  });
+  rolesApi.fetchSettingsRoleApplicationScopeApplications.mockResolvedValue({
+    role_code: 'member',
+    kind: 'agent_flow',
+    page: 1,
+    page_size: 10,
+    has_more: false,
+    items: []
+  });
+  rolesApi.replaceSettingsRoleApplicationScope.mockImplementation(
+    async (role_code, input) => ({
+      role_code,
+      kind_tree: [
+        {
+          key: 'agent_flow',
+          kind: 'agent_flow',
+          application_type: 'agent_flow',
+          workflow_trigger_type: null,
+          label: 'Agent 应用',
+          children: []
+        }
+      ],
+      rules: input.rules
+    })
+  );
   rolesApi.replaceSettingsRoleDataPolicy.mockImplementation(
     async (role_code, input) => ({ role_code, ...input })
   );

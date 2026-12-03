@@ -1,50 +1,117 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx","sha256":"90e61d210ffe7ea7d7bdfbf5bfdab80934d334d5a470295b736ff8ec056d5bd1"},{"file":"web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx","sha256":"de7352dbc6b4bb7a5c66209dc46300f92b1ddf34424fbe7263c3dd460682f0a8"},{"file":"web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx","sha256":"918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx",
+        "sha256": "90e61d210ffe7ea7d7bdfbf5bfdab80934d334d5a470295b736ff8ec056d5bd1",
+        "witnesses": ["1b19c0dca44d7d17dd4b76b9ff1d08cf3a972f7fbd70d3329e8f29f059a75e74","1f124c7f23e23209b6904388a4a7fc27978191d5bd2ce591e5a5b05b8a1f7571","5b66e117c3d40241765267100bdea3a1f7a57772fafb146380eea4bfc9e17f57","d79149dc820a9acebab24f606a6e1809cff464c3f0b90f86c89d562f1bcd3e8b","e088c8d93f9938eeeb03047c798f2af78f6b6922cfd8782dbad64a004cca0bdf"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+        "sha256": "de7352dbc6b4bb7a5c66209dc46300f92b1ddf34424fbe7263c3dd460682f0a8",
+        "witnesses": ["09d70a5c7df60a3a93b1d58b7093c6800f83f836034245a89069e5edc41c929a","0feef288bd87c73926a8ed0f7bd98d076e5dc9fe8d896eef937548f4fab40c36","1255d45a48fcda8cc9483374d39fb2eec3ca42865210a6eab535a79afc27e21b","1d9cc1b33810bfcb75720bce4eb3a018d4f4fd1d17f2953485dd1993af99cbf7","505dfbc8bb63df2a9f08aaf92c1cd85dc181d2b2686db5a47a652465ebf3de49","515c8a1d4efa949d80ae3f736d3b3ce62abce2a620968313b0439eb1485d3896","538f989df11dde40fd9a3c46ac18d1355f8a587b2e4339c8bb1fb61fbec1eeb5","656dca249d9e08e51be65005db190059e57b7ae2db27b6194c32aa44077d2273","67b391b73bd3fbbd4ef1de1b19399a0d03ec8130350aae0e9e048be8df95f987","6c3ecc8e8d09b02edcbd5eae30745961bf62ec1a488ce7afc209d921efd39d61","b7a58a17dc8d29335514661db543af41046277bbf9136d9da0b7700ee5fc163d","c85ace7e00d87a98a82dcc4ad78d030e39c1987a9220fac7e16c6cbf1e6eb390","c9a2980eedfd36d41a1630276399c4930adf2eefdfd784440deff840bdd87a30","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31","f553259c5e7480dba1bd8a0b993cf55e8e2cdaba2a13ffe318b30ec9a4446835","fa427adc1c9ccd8ae08fd7c06dc8ddb44be9de5109877c4a182d79359a36d51e","facc226b9f06cc8a1589b437b4ab8a168f9c1f76070b74bc8a6539542aaf4f45"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
+        "sha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
+        "witnesses": ["910e9f86454c6682b2923dcf18be67b48097acb5ae3d25d29accb8a6fb5cdb5c"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementImportButton.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "d71aa985419d4941d342e7d30ce22fc3abf56796a0ada43fa2b9b15efbae6316",
-      "reason": "previewApplicationArchive 是无状态解析预览，importApplicationArchive.onSuccess await onImported，由父级刷新列表。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidence": [{"file":"web/app/src/features/applications/api/applications.ts","sha256":"490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7"},{"file":"web/app/src/features/applications/components/archive/ApplicationArchiveImportModal.tsx","sha256":"dbbfdb0b2435d19241d4beef93849cb45f070f2c992fe133b695659bbb8c0af5"},{"file":"web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx","sha256":"90e61d210ffe7ea7d7bdfbf5bfdab80934d334d5a470295b736ff8ec056d5bd1"},{"file":"web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx","sha256":"de7352dbc6b4bb7a5c66209dc46300f92b1ddf34424fbe7263c3dd460682f0a8"},{"file":"web/app/src/features/settings/_tests/application-management-page/fixture.tsx","sha256":"607f03c25c46753bda00a464fbd2da0c15c659f0d703e9e6b3cf17e7d127d4e9"},{"file":"web/app/src/features/settings/components/application-management/ApplicationManagementImportButton.tsx","sha256":"d71aa985419d4941d342e7d30ce22fc3abf56796a0ada43fa2b9b15efbae6316"},{"file":"web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx","sha256":"918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "reason": "The preview only parses the selected archive and stages names; it does not write the application list. The real import awaits onImported on every returned result, including partial results; its panel call site supplies invalidateApplications, which refreshes management, application and catalog query keys. The successful preview must not cause a list refetch.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
+          "sha256": "daaed97f778c1dd6302986743de999ad17184d909b735c370d9c03912f3efc54",
+          "witnesses": ["0a304bbc5006fac5ff381a46057bf7160ed79b7d43db5422a2a4d0dbe88d904a"]
+        },
+        {
+          "file": "web/app/src/features/applications/api/applications.ts",
+          "sha256": "490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7",
+          "witnesses": ["0923135fd263e2fc948960dafbd8317b745c571b348791b6feca58031a44f673","1d5d5ab78bb631fe4c7a5ff79b3839704b86f5e992be83735593a8115a36dcde","1db582d03fde1c587a95c7ed86864bd511804f193266021529f8d4b1e1b3a929","22cddad56b5c9adad7c4c9ed1a4df17c34f99a7392507243e4a0b808f59572f9","232988be44c1892e99bf0aebc4b57bd3b3cce347c678bdfa9a12544f4e9b3f04","245dceabba88be0818fb0f47459003f8b72e68ca8b376633d017b5c638da9294","3013c4e286768a8264df10568f31875afcebd4c233ac296931166f8563c2e012","344331db16dc357d86a2ec791c6d5a73635fc7e54073e62ee555b74b3e08b61e","355ac5f3f1c00dc48ddf11714c8cb295c4cac0163a37cfb21eb2bade863dcd8e","3f3c398d6f28abd50b615da367d12b0a2bcf55f9a5208a7195bb30d22f82c8e7","3fd1a6c5fbbb5da35b5ee89a908a0b97a2fadb13bdd999b856f63993d58797a8","4beac6fc7a7f56bcc13f4a79c6ee3b20996aaaa779dd5e5b811943bbe458675c","4f043fdcf68141c7d1b33d6c4dadc053bf7bd1c64adb3d3446292117908b8b5d","508402dc08603ae20e70830d1bc24f22fea87c8d2f3cfb15b3b193a86b8f2659","5403951317abc4c0e399adeda6dace87c8e5110a0b092b2013c6776193ccbc72","58a02eb159cede8d23dc26e779de3a1d77b60fd99969d3e25383056022cfba7f","5d15e4d3da089e0e621adafda532c41fad3b1b7f9c3a7a4564f66ee454c73663","5f47e332ac127b28d3c9b9ca86d039c594d6ebaaebc3efc68c3ff342b6ad875c","6372906c60d2ef4deca08682d54ff643b5741418228d2b91e1249d7566a9f64f","64f40b024ceac9636a79a2a63aa44b2a26726f04f2d0c9cc1e3f06d601fc1745","677900dd489ab682bef73c870b65a2e77be6287567b7118f47699f264e996773","6a6c99dc33ba31403a052ef340b0525ddd16615ccb26eae12367f14036f09a09","6cf29b3f4769343af14cbff99838a46b7a8d0f9fa2478a887decabd384d7dfcf","6e8b2af9c6fce406989bbb45468c9f8fd5ba6b60aaa78d1f8483362ea92d63c9","7e76d1f7e541821572880ae283a664acd6e2fe6a533a8433bf1baebfccf73b98","83dc01a3edc1f4e05e1728255fe6059cf8727e99b85d91f58543614b0ef289ac","8b556cb63012b2e0a188204d44907449a9dda6343a4290892f01fa1e85476ac3","8c10ffc5eb1d02bd20e187839e1bcc9f6614f557a554503671129485dc627451","a15c02f8bb6922d0304ff3a51597b8be205271631de86fbe0cd90dd1a25e5b6b","a1a8c7f7d64f080e4965bce6bb9b9c8af91b4642d8e555d4e4d43218d0eca55d","a8dde8b7d5c3ae3269be96787879ec036f56271f0fb9f50f6c46f10c8aebcaf6","af8b87cbc04f2cdb30d3c32c14806f26b9fe3f7bc4a9a19d65ec47779466f7c5","b65d674acec8709ca2a8ca5044c81914026fbe3197571c3676513ccc4688fb09","bf659b26f044e11a0bc73f423d18f2523e35ffcc7f9c068a5e71ca18862d29d0","bf6bc1d764a682225a30c5880dbc6fffcf1644e7fe32487fff7ddc5541336f06","dde86e7a84816cef159c385e1bbbd4a0965ac7823a26088e381e986e39e1234a","df4b0f244873234df411dd42072e52a0fe759baee42a5972e1be8a315b0672c4","e50a9a89b57ed709f900a230edebea9090794af9ced5e7ae1c9cb8f6a1df55ca","f27660a54036bdc9817f4597d0e084a2e2302b0bec43e90f56ed4a7c17d1fa5e","f2ac189a805595a47434253fc6d4dc0907530883079dc3afe69898ea2cd94964","fb09ef578c2e890c61b704f2840b56431a8ecd3769a2ce87886a405d66d36f61","fc3647efd30a9645e0581b5613e7b064e045d95a99ae5f5128bd652e837191f5","fca96e9abc8104a4b6907d1151a23d4bbf5b6a4bd1880bd5fde5e6a0548ada6e"]
+        }
+      ],
+      "targets": ["c0e9fac8796e5c92801a7278abc44fb10b10edc1f495d79a0c488b37d4bcdcd0"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
-      "reason": "The source intentionally performs a per-item mutation/install sequence and records its individual receipt before advancing; request parallelization is a separate behavior/resource policy, not a missing await optimization. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidenceSet": 0
+      "sourceSha256": "daaed97f778c1dd6302986743de999ad17184d909b735c370d9c03912f3efc54",
+      "reason": "Deletion intentionally has one in-flight operation. The test holds the first request, checks that the second has not been dispatched, then verifies exact order and independent success/failure receipts. Promise.all would remove that contract.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
+          "witnesses": ["1255d45a48fcda8cc9483374d39fb2eec3ca42865210a6eab535a79afc27e21b"]
+        }
+      ],
+      "targets": ["d75a28201e67774c95362cc727e4aa8dacca24b7d0b305ea968990aef58c4ac9"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
       "reason": "The receiving DataTable/DataTableLayout/filter API defines this named ReactNode slot. It places filters/expanded fields/empty state in a different region from ordinary children. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["66319b5356bd344eab666d57725d1a9f3e4b3f631c1f1c0380352d1dc9356407"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidenceSet": 0
+      "sourceSha256": "daaed97f778c1dd6302986743de999ad17184d909b735c370d9c03912f3efc54",
+      "reason": "This panel is the settings application list owner for table query state, filter drafts and per-application/batch actions; the editing form is a separate drawer. The tests exercise committed filter changes independently of ordered deletion outcomes and preserve read/export selection when deletion is forbidden.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
+          "witnesses": ["1255d45a48fcda8cc9483374d39fb2eec3ca42865210a6eab535a79afc27e21b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
+          "witnesses": ["1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31"]
+        }
+      ],
+      "targets": ["3ac0773d2e6986e10ee91ce0d824be6ffdd979972885d141b20d4838fe753019"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
-      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidenceSet": 0
+      "sourceSha256": "daaed97f778c1dd6302986743de999ad17184d909b735c370d9c03912f3efc54",
+      "reason": "This panel is the settings application list owner for table query state, filter drafts and per-application/batch actions; the editing form is a separate drawer. The tests exercise committed filter changes independently of ordered deletion outcomes and preserve read/export selection when deletion is forbidden.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
+          "witnesses": ["1255d45a48fcda8cc9483374d39fb2eec3ca42865210a6eab535a79afc27e21b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
+          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
+          "witnesses": ["1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31"]
+        }
+      ],
+      "targets": ["3ac0773d2e6986e10ee91ce0d824be6ffdd979972885d141b20d4838fe753019"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "918bc8cde91b249e55f4cf4035f82ba2797bdf42db55e53b257a21e1ec1f653e",
-      "reason": "This action awaits invalidateApplications() on success. That helper invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey; batch delete does so after collecting all successes/failures. The cross-helper invalidation is explicit. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. exportMutation only reads a portable archive and downloads it; no server list/catalog changes. ApplicationManagementPanel composes application filters/table and archive/editor dialogs. invalidateApplications invalidates settingsApplicationManagementQueryPrefix, applicationsQueryKey and applicationCatalogQueryKey. Mutating actions call it on success; export is a read/download. Batch deletion records per-item successes/failures and continues in order before clearing only successful selections. P21b reassessed 2026-11-17: ApplicationManagementPanel replaces the shared Modal with canonical ApplicationFormDrawer (Git e4cc907f1 records a 92% rename), adds event trigger labels and declarative row actions. Current batch deletion still awaits items in order, records per-item failures, removes only successful selections and awaits invalidation of settings management, application and catalog keys; export remains read-only. Drawer consumer tests now assert drawer DOM and visual Cron editing while retaining read-only extension fields and save payloads. Fixture adds only the backend analysis envelope; import preview remains read-only and import success awaits the parent invalidator.",
-      "evidenceSet": 0
+      "sourceSha256": "daaed97f778c1dd6302986743de999ad17184d909b735c370d9c03912f3efc54",
+      "reason": "Export obtains a downloadable archive and passes it to downloadApplicationArchive. It is a snapshot operation, not an application inventory change; invalidating the list on archive delivery would add unrelated I/O.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/api/applications.ts",
+          "sha256": "490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7",
+          "witnesses": ["0923135fd263e2fc948960dafbd8317b745c571b348791b6feca58031a44f673","1d5d5ab78bb631fe4c7a5ff79b3839704b86f5e992be83735593a8115a36dcde","1db582d03fde1c587a95c7ed86864bd511804f193266021529f8d4b1e1b3a929","22cddad56b5c9adad7c4c9ed1a4df17c34f99a7392507243e4a0b808f59572f9","232988be44c1892e99bf0aebc4b57bd3b3cce347c678bdfa9a12544f4e9b3f04","245dceabba88be0818fb0f47459003f8b72e68ca8b376633d017b5c638da9294","3013c4e286768a8264df10568f31875afcebd4c233ac296931166f8563c2e012","344331db16dc357d86a2ec791c6d5a73635fc7e54073e62ee555b74b3e08b61e","355ac5f3f1c00dc48ddf11714c8cb295c4cac0163a37cfb21eb2bade863dcd8e","3f3c398d6f28abd50b615da367d12b0a2bcf55f9a5208a7195bb30d22f82c8e7","3fd1a6c5fbbb5da35b5ee89a908a0b97a2fadb13bdd999b856f63993d58797a8","4beac6fc7a7f56bcc13f4a79c6ee3b20996aaaa779dd5e5b811943bbe458675c","4f043fdcf68141c7d1b33d6c4dadc053bf7bd1c64adb3d3446292117908b8b5d","508402dc08603ae20e70830d1bc24f22fea87c8d2f3cfb15b3b193a86b8f2659","5403951317abc4c0e399adeda6dace87c8e5110a0b092b2013c6776193ccbc72","58a02eb159cede8d23dc26e779de3a1d77b60fd99969d3e25383056022cfba7f","5d15e4d3da089e0e621adafda532c41fad3b1b7f9c3a7a4564f66ee454c73663","5f47e332ac127b28d3c9b9ca86d039c594d6ebaaebc3efc68c3ff342b6ad875c","6372906c60d2ef4deca08682d54ff643b5741418228d2b91e1249d7566a9f64f","64f40b024ceac9636a79a2a63aa44b2a26726f04f2d0c9cc1e3f06d601fc1745","677900dd489ab682bef73c870b65a2e77be6287567b7118f47699f264e996773","6a6c99dc33ba31403a052ef340b0525ddd16615ccb26eae12367f14036f09a09","6cf29b3f4769343af14cbff99838a46b7a8d0f9fa2478a887decabd384d7dfcf","6e8b2af9c6fce406989bbb45468c9f8fd5ba6b60aaa78d1f8483362ea92d63c9","7e76d1f7e541821572880ae283a664acd6e2fe6a533a8433bf1baebfccf73b98","83dc01a3edc1f4e05e1728255fe6059cf8727e99b85d91f58543614b0ef289ac","8b556cb63012b2e0a188204d44907449a9dda6343a4290892f01fa1e85476ac3","8c10ffc5eb1d02bd20e187839e1bcc9f6614f557a554503671129485dc627451","a15c02f8bb6922d0304ff3a51597b8be205271631de86fbe0cd90dd1a25e5b6b","a1a8c7f7d64f080e4965bce6bb9b9c8af91b4642d8e555d4e4d43218d0eca55d","a8dde8b7d5c3ae3269be96787879ec036f56271f0fb9f50f6c46f10c8aebcaf6","af8b87cbc04f2cdb30d3c32c14806f26b9fe3f7bc4a9a19d65ec47779466f7c5","b65d674acec8709ca2a8ca5044c81914026fbe3197571c3676513ccc4688fb09","bf659b26f044e11a0bc73f423d18f2523e35ffcc7f9c068a5e71ca18862d29d0","bf6bc1d764a682225a30c5880dbc6fffcf1644e7fe32487fff7ddc5541336f06","dde86e7a84816cef159c385e1bbbd4a0965ac7823a26088e381e986e39e1234a","df4b0f244873234df411dd42072e52a0fe759baee42a5972e1be8a315b0672c4","e50a9a89b57ed709f900a230edebea9090794af9ced5e7ae1c9cb8f6a1df55ca","f27660a54036bdc9817f4597d0e084a2e2302b0bec43e90f56ed4a7c17d1fa5e","f2ac189a805595a47434253fc6d4dc0907530883079dc3afe69898ea2cd94964","fb09ef578c2e890c61b704f2840b56431a8ecd3769a2ce87886a405d66d36f61","fc3647efd30a9645e0581b5613e7b064e045d95a99ae5f5128bd652e837191f5","fca96e9abc8104a4b6907d1151a23d4bbf5b6a4bd1880bd5fde5e6a0548ada6e"]
+        }
+      ],
+      "targets": ["3ac0773d2e6986e10ee91ce0d824be6ffdd979972885d141b20d4838fe753019"]
     }
   ]
 }

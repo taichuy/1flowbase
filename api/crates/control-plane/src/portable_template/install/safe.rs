@@ -5,7 +5,8 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 pub(crate) fn native_kind(kind: &str) -> bool {
     matches!(
         kind,
-        "page"
+        "theme_preset"
+            | "page"
             | "tab"
             | "tab_document"
             | "block"
@@ -51,6 +52,7 @@ pub fn map_existing_template_identities(
             .and_then(|v| v.parse().ok())
             .unwrap_or(id)
     };
+    themes::map_theme_identities(package, target, identities);
     let model_ids = OnceCell::new();
     let builtin_codes = OnceCell::new();
     let page_ids = OnceCell::new();
@@ -200,7 +202,7 @@ pub fn plan_native_template(
     baselines: &[TemplateResourceBaseline],
     historical_identities: &BTreeMap<String, String>,
 ) -> Result<Vec<PlannedTemplateResource>> {
-    let desired: Vec<_> = project_template_resources(package, identities)?
+    let desired: Vec<_> = themes::project_desired_resources(package, identities)?
         .into_iter()
         .filter(|r| native_kind(&r.key.kind))
         .collect();
@@ -447,6 +449,9 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
                 });
             }
         }
+        self.install_themes(actor, package, &target, result)
+            .await
+            .context("themes")?;
         self.install_models(actor, package, &target, result)
             .await
             .context("data models")?;
@@ -473,7 +478,7 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
             .portable_template_snapshot(actor.user_id, actor.current_workspace_id)
             .await?;
         let current = project_template_resources(&final_target, &BTreeMap::new())?;
-        let desired = project_template_resources(package, &result.id_map)?;
+        let desired = themes::project_desired_resources(package, &result.id_map)?;
         result.created.clear();
         result.updated.clear();
         for item in plan

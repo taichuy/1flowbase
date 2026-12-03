@@ -27,6 +27,10 @@ pub mod network_egress;
 #[path = "extension_models/node_contribution.rs"]
 pub mod node_contribution;
 pub mod orchestration;
+pub mod pagination;
+pub use pagination::{
+    CountedPage, CursorPage, CursorRequest, PageRequest, PageSlice, PaginationError,
+};
 #[path = "extension_models/plugin_worker.rs"]
 pub mod plugin_worker;
 #[path = "modeling_types/resource.rs"]
@@ -41,10 +45,10 @@ pub mod ui_management;
 
 pub use ai_native_operation::{AiNativeCompactProfile, AiNativeGenerateProfile, AiNativeOperation};
 pub use application::{
-    ApplicationApiSection, ApplicationEnvironmentVariable, ApplicationLogsSection,
+    ApplicationApiSection, ApplicationEnvironmentVariable, ApplicationKind, ApplicationLogsSection,
     ApplicationMonitoringSection, ApplicationOrchestrationSection, ApplicationPublicationStatus,
     ApplicationRecord, ApplicationSections, ApplicationTag, ApplicationTagCatalogEntry,
-    ApplicationType, WorkflowTriggerType,
+    ApplicationType, WorkflowTriggerType, APPLICATION_KIND_TREE,
 };
 pub use audit::AuditLogRecord;
 pub use auth::{
@@ -63,9 +67,12 @@ pub use builtin_data_model::{
     DataModelFieldOwnership, DataModelRecordCapabilities,
 };
 pub use console_policy::{
-    effective_console_row_scope, effective_console_simple_operation, ConsoleOperationId,
-    ConsoleOperationPolicy, ConsoleOperationRowScope, ConsolePolicyGroup, ConsolePolicyGroupId,
-    ConsolePolicyGroupKind, ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy,
+    effective_console_row_scope, effective_console_simple_operation,
+    evaluate_application_row_access_plan, evaluate_application_simple_access_plan,
+    ApplicationVisibilityPlan, ConsoleOperationId, ConsoleOperationPolicy,
+    ConsoleOperationRowScope, ConsolePolicyGroup, ConsolePolicyGroupId, ConsolePolicyGroupKind,
+    ConsolePolicyIdentifierError, ConsolePolicyMode, ConsolePolicyStrategy, KindVisibilityPlan,
+    RoleApplicationKindScope, RoleApplicationScope, RoleApplicationScopeMode,
     RoleConsoleGroupPolicy, RoleConsolePolicy,
 };
 pub use data_source::{

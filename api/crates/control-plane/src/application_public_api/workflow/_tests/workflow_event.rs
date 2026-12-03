@@ -328,10 +328,33 @@ async fn event_invocation_freezes_publication_maps_context_and_deduplicates_sign
 async fn event_configuration_obeys_application_permissions_and_trigger_kind() {
     use crate::application_public_api::ApplicationPublicApiTestHarness;
     let user = Uuid::from_u128(0x11111111111111111111111111111111);
-    let harness = ApplicationPublicApiTestHarness::new_with_permissions(Vec::new());
+    let group = domain::ConsolePolicyGroup::settings_feature(
+        access_control::SYSTEM_APPLICATIONS_SETTINGS_FEATURE_ID,
+    )
+    .unwrap();
+    let row = |id: &str| {
+        domain::ConsoleOperationPolicy::row(
+            domain::ConsoleOperationId::try_from(id).unwrap(),
+            domain::ConsoleOperationRowScope::ScopeAll,
+        )
+    };
+    let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
+        domain::RoleConsolePolicy::new(
+            Uuid::now_v7(),
+            vec![domain::RoleConsoleGroupPolicy::custom(
+                group,
+                vec![row("get_workflow_event_trigger"), row("patch_application")],
+            )],
+        ),
+    ]);
     let application = harness.seed_workflow_application(user, "No event edit permission");
     harness.set_workflow_trigger_type(application.id, domain::WorkflowTriggerType::Event);
     let service = WorkflowEventTriggerService::new(harness.repository());
+    assert!(service
+        .get_trigger(user, application.id)
+        .await
+        .unwrap()
+        .is_none());
     let error = service
         .replace_trigger(user, application.id, configuration())
         .await

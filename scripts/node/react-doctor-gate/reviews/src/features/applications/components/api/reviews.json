@@ -5,24 +5,34 @@
       "file": "web/app/src/features/applications/components/api/ApplicationApiKeysPanel.tsx",
       "rule": "react-doctor/prefer-module-scope-pure-function",
       "sourceSha256": "e64322a66647dcb47e17c10d8db6e75bbac2c1c0f7dfc4f46d65fa8890097bb9",
-      "reason": "web/app/src/features/applications/components/api/ApplicationApiKeysPanel.tsx:114（react-doctor/prefer-module-scope-pure-function）：本地函数仅把传入数值格式化、window.location.assign 或 mask token 文本，使用点是同步调用/局部 event 闭包；函数本身不传给 memoized child，且未在 hot collection 内重复创建。模块化是代码整理选择，不能把局部分配直接认定为可见重绘错误。 Reassessed 2026-11-03: Create and revoke consume separate operations at mutation entry and both presentation variants. One query/form/one-time-secret owner remains; both mutations invalidate keys and application detail.",
-      "evidence": [{"file": "web/app/src/features/applications/_tests/application-api-page.test.tsx", "sha256": "eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d"}, {"file": "web/app/src/features/applications/components/api/ApplicationApiKeysPanel.tsx", "sha256": "e64322a66647dcb47e17c10d8db6e75bbac2c1c0f7dfc4f46d65fa8890097bb9"}, {"file": "web/app/src/features/applications/pages/ApplicationApiPage.tsx", "sha256": "9e7f7d3df8e760d8aef3aee0b944dba981d12c9486e1bcfae91f9efc2c171d0f"}]
+      "reason": "maskTokenPreview is allocated once per panel render and called synchronously by the token-prefix column formatter. It is not itself passed as a prop or compared by a memoized child. Hoisting is possible, but it would not stabilize the inline column renderer. The auth fixture is not evidence about this function identity.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/api/ApplicationApiKeysPanel.tsx",
+          "sha256": "e64322a66647dcb47e17c10d8db6e75bbac2c1c0f7dfc4f46d65fa8890097bb9",
+          "witnesses": ["0f9b9f9802cd6f372d8573fb4fe7aedbed89222ccf621fb31cce395317a4fcc7"]
+        }
+      ],
+      "targets": ["78283b2b2aac094c6a7f34b2eff04892855627eed6aa944b5f0fe1f71d9e5b44"]
     },
     {
       "file": "web/app/src/features/applications/components/api/ApplicationApiKeysPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "e64322a66647dcb47e17c10d8db6e75bbac2c1c0f7dfc4f46d65fa8890097bb9",
-      "reason": "ApplicationApiKeysPanel owns one application credential lifecycle: the scoped key query, create/revoke mutations, create form and one-time created token. Its panel and embedded variants share the same keyTable and transactions; the repeated JSX is presentation of those same modal states, not a second backend owner. Both writes guard their individual operation and invalidate applicationApiKeysQueryKey plus applicationDetailQueryKey. Closing the secret modal clears createdKey and no storage/URL persistence exists. application-api-page tests cover exact create/revoke grants, read-only key inspection and a token shown once without storage/URL writes. Source reassessed 2026-11-03; test source is contract evidence, not a new execution claim.",
+      "reason": "The embedded and panel layouts share one scoped keys query, table and create/revoke lifecycle, including one-time token display and clearing on close. Both mutations check their own operation and invalidate keys and application detail. The API-page fixture now seeds the same exact grant cases into the access cache rather than me.permissions; the read-only/create-only/revoke-only assertions and the separate no-storage/URL token scenario are unchanged.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/application-api-page.test.tsx",
-          "sha256": "eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d"
+          "sha256": "7224a0cc612acf3450a04f486d9907345e9eac5e9a6b69902ce1efdd36e57679",
+          "witnesses": ["2ee374a5d61c3bda03c2369aa9a329354c2f6dbfc793a7ff5ac2cf6275cd8677","856253a56975a3f25066b19d51d07d24fd24064abb244fdab68a76cc9520da00","88d5d2a51ec8f1e700b4c6e365e7edc4790c998b83b242dc20156b5a831a8bec","92c3abda639abde63745b02c201c3d8cfad08b4a9429a5177c90d462f0a9f0d6","9e3b1daf4edf6bd5688ca382abc0b56f54775b8d040137a7485d3e985897070b","b0a44079fdf592cfdfab5c8e9abcd79483e51439b57e4b2fbeac65cc93cd8cda","c3faf6ccebe41351a42d6aed5c4f7e59f187b63636798b9e9226ca99811b2b24","c72f7808e028bfa8343308ab48547698d05fe36446ac74b74d907eb92cc72974","ca7d6ebcd79b9052d420add8a23dc71ed5628ff98d4dbc0482dca084d085a579","d74f45fb43ac995a95b2ca7aece48b07613c1757d7f77a3f04cd5cdea46c13fe","ff835fbc723eb80576b497ccafdd20854b727cbf322166aa029ab4e6f1022b3c"]
         },
         {
           "file": "web/app/src/features/applications/pages/ApplicationApiPage.tsx",
-          "sha256": "9e7f7d3df8e760d8aef3aee0b944dba981d12c9486e1bcfae91f9efc2c171d0f"
+          "sha256": "9e7f7d3df8e760d8aef3aee0b944dba981d12c9486e1bcfae91f9efc2c171d0f",
+          "witnesses": ["c25903982e927c97342d33910512357e976b457385cb634ad9dedd685b885257"]
         }
-      ]
+      ],
+      "targets": ["2a17852e57aa31570bb9e1a48fbccfdabc0a2fab650b0f323f6bb3b551cc4557"]
     }
   ]
 }

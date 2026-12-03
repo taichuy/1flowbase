@@ -993,3 +993,49 @@ fn write_fake_runtime_binary(path: &Path) {
         fs::set_permissions(path, permissions).unwrap();
     }
 }
+
+#[tokio::test]
+async fn binaryless_archive_still_requires_package_owned_entries_and_source() {
+    let root =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../plugins/fixtures/acme.shell-surface");
+    let policy = PackageIntakePolicy {
+        source_kind: "uploaded".into(),
+        trust_mode: "allow_unsigned".into(),
+        expected_artifact_sha256: None,
+        trusted_public_keys: vec![],
+        original_filename: Some("overlay.zip".into()),
+    };
+    let installed = intake_package_bytes(&pack_zip(&root), &policy)
+        .await
+        .unwrap();
+    plugin_framework::ensure_package_runtime_target_compatible(
+        &installed.extracted_root,
+        &installed.manifest,
+    )
+    .unwrap();
+    fs::remove_dir_all(&installed.extracted_root).unwrap();
+    let fixture = TempFixtureDir::new();
+    let manifest = fs::read_to_string(root.join("manifest.yaml")).unwrap();
+    fs::write(fixture.path().join("manifest.yaml"), &manifest).unwrap();
+    assert!(intake_package_bytes(&pack_zip(fixture.path()), &policy)
+        .await
+        .is_err());
+    fs::create_dir_all(fixture.path().join("ui")).unwrap();
+    fs::copy(
+        root.join("ui/overlay.tsx"),
+        fixture.path().join("ui/overlay.tsx"),
+    )
+    .unwrap();
+    for raw in [
+        format!("{manifest}\nruntime: {{protocol: stdio_json, entry: missing}}"),
+        manifest.replace(
+            "      payload:",
+            "      runtime: {protocol: stdio_json, entry: missing}\n      payload:",
+        ),
+    ] {
+        fs::write(fixture.path().join("manifest.yaml"), raw).unwrap();
+        assert!(intake_package_bytes(&pack_zip(fixture.path()), &policy)
+            .await
+            .is_err());
+    }
+}

@@ -42,12 +42,13 @@ describe('console-file-management client', () => {
       2,
       10,
       controller.signal,
-      { filename: 'a&b.png', sort: 'size:asc' }
+      { filename: 'a&b.png', sort: 'size:asc', cursor: 'cur+1/=' }
     )) as unknown as transport.ApiRequestOptions;
     const url = new URL(result.path, 'https://example.test');
     expect(url.pathname).toBe('/api/runtime/models/files%2Fdemo/list');
     expect(url.searchParams.get('page')).toBe('2');
     expect(url.searchParams.get('page_size')).toBe('10');
+    expect(url.searchParams.get('cursor')).toBe('cur+1/=');
     expect(JSON.parse(url.searchParams.get('filter')!)).toEqual({
       filename: { $includes: 'a&b.png' }
     });

@@ -1,69 +1,423 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx","sha256":"26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx","sha256":"10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/hooks/use-agent-flow-canvas-elements.ts","sha256":"2fa937d312d12206dca808368a81752a2b9400c4e1d8124e77913fbfd18628b4"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/canvas-frame-layout.test.ts","sha256":"6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx","sha256":"4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx","sha256":"0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx","sha256":"ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx","sha256":"ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"},{"file":"web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx","sha256":"dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"},{"file":"web/app/src/features/applications/_tests/workflow-application-page.test.tsx","sha256":"2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"},{"file":"web/app/src/features/applications/pages/ApplicationDetailPage.tsx","sha256":"dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"},{"file":"web/app/src/features/flow-editor/index.ts","sha256":"15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx","sha256":"91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857"},{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx","sha256":"20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx","sha256":"d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9"},{"file":"web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx","sha256":"15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d"},{"file":"web/app/src/features/agent-flow/lib/variables/application-environment-variables.ts","sha256":"f15795df2c2d237f492b5370285319ecf77c0c9470d10f562c77cdf810d4628d"},{"file":"web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx","sha256":"3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx","sha256":"20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx","sha256":"02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17"},{"file":"web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts","sha256":"6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx","sha256":"4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx","sha256":"0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx","sha256":"ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx","sha256":"ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"},{"file":"web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx","sha256":"dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"},{"file":"web/app/src/features/applications/_tests/workflow-application-page.test.tsx","sha256":"2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"},{"file":"web/app/src/features/applications/pages/ApplicationDetailPage.tsx","sha256":"dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"},{"file":"web/app/src/features/flow-editor/index.ts","sha256":"15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx",
+        "sha256": "26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
+        "sha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/hooks/use-agent-flow-canvas-elements.ts",
+        "sha256": "2fa937d312d12206dca808368a81752a2b9400c4e1d8124e77913fbfd18628b4"
+      },
+      {
+        "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+        "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/canvas-frame-layout.test.ts",
+        "sha256": "6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+        "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf",
+        "witnesses": ["db3ecb5e4b61583477f16680cb9aa07d32bf87912e90e038b37074803d7b77b7"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx",
+        "sha256": "4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d",
+        "witnesses": ["0711624ac90d0605673eac195e7c430cb5dce86a543806b16780240a9769812c","1c3bed631ae97a276cc9917dd61c36226793ac6b376f78b86f24fff810ef4e23"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748",
+        "witnesses": ["b2a97889e289af39cac211e56bc874e75608598352467989263bae3a3c33921d","cb51b8cedd698a50208315d37d0401e5988bdd75b4230cb6a68ee74d8aa30e5d","d0c0c045e4704ad23fc3f001f7c0d890eb036d85652117a851be259d6d969713"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6",
+        "witnesses": ["4683fc06adc69bc6e26e5b25a2ffe7275f03f83b3f27c8d5aab27de8534f3099","d90107a61d9f1dcbc79ab272abd20ab85759f523395e9adc0d9da7789c6f4a9f","ea9ca7fa592cb3bf3d8bba2774f170f12f7234ed18c969276b78b49271666b2d","efc58b6a450b8d9ae08c64aa79161378491c99174484a16795e3fac1ff253a49"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+        "sha256": "0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859",
+        "witnesses": ["102516f73089af186aca1b366da6ce054043082c9491b2425f1f0f2166d5bc50","2694088387f9cebfc8d40a5e89fed5858f1fdcc6973be5b399af74630278e3bb","277f1baa8287a115b9301c3a52ee9b6a0def51640eac9ae6c148d8c88f78b99a","28939a9161256f9b6786302c7b76c7a87b7012f6be89242cc806d67e819e4aa9","3baa43575627245983544c2574b1084422171ce183c1ee705ee7b588fcecabe5","3d476f045eb5963f4d8ffa48ac955c50b6b8c67dfa476898bfbc7cc672f5ac3c","462ac99bda23e3426ef50f4c262d05c4f1b71b9ed7a6918cf223a2cbe35af5bd","598f3b6dc2fdeeb8e847517734ff6918f15695c6fc2385d29cf276137a7cd126","5e214221bb744dba64b312c2684986c86cae8ce57f4cd2eb57d0e1370370a48c","635a3111d5aa72d54fe11ea5156232f26e3663f704990376159b5408a77ad06d","6da9f6311ebe4ac9960e734082aedc7db7cde5cfe241a9406c3901ed9dfb7da2","710df3f3ccbee23eb8cc8d16d73a40374dd77111dbb2d3c26eacca8479bc8d31","78af1bb9b9e6b90c30c01bfb8dd8c6e5a7c2d0ea5d11171a89051fe4d7ca794f","94a8e12d45f8f456567a9466f9f88035ed51d3e47a50b9fd0eeb461fe84d4e40","9afb8261e45f110feaa03e8c3ee80f3cd3003b0ed96eb31784b5c23a70b17cfb","9d482ca3231c3b9aab9b7450bdd0aac340657e6d7b5dff011b6c53f095e0004c","a6af16f7e47109aeace48a513ea39042b1939160e5663a1e3f4aa4bb55e989b3","c9fd72dc5f20e69ba79d562501e0ceb6d6860cdce4665b474df196700fefbcc8","dad09dcb1910062e28e1b19d1fb91bfaf2a112356d31166b1563c0f8744bce2a","df6a3319d4f082d1d7e9f0a2cfc2bfa7476138dd2a16a3f495af6c6081f9c2cf","e18f9b24bb03d416e02287e58acda45f1f5ca5507a00b93b8e9efd91d5dd4504","f002c0671ae7e01fc9d8f34147aeea871d1fee7728020f88750863386e4bc22e","f1f126c743fa8942d07ec39f7bcd4c9f285e621a75d87a9973762f88e6a61e7c","fd186a053745cf79e7c4c524cd8e0e40c9a04c169076edcb7701f71e6decb077"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx",
+        "sha256": "ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90",
+        "witnesses": ["12237ab3e27dc7271ca68057f9f5214adbab60118b31a2a8fa252efa4c956a82","31f29e2a53b57227a03c0b432fd348d8f6ebc18e7b7cf40bd6dc95771a46e424","5a37992803b1da938a8f783f1e8e9573460c4f3d36b69818e03ae28d5ea16a56","7a9a772d660024ab2e2a1f2b6ea695a40dfc3677cb5f23a6bc883b28e93d6653","910e682ee482d50c431b04ebd8ea97f95dd15bd97f1d0efec8565bcd076e4c8c","b5d8ebbc1ac459aa7d35f741be01e2160c28af9a4a20027a649508f06329c28c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3",
+        "witnesses": ["20eab6c3d0119ef7dcb507c16a50634371d362151cb55a21b30e016f5543b10c","9effdeed39054496c4189df6457e68bd65687c09774c7d56ed90d3e979b9c273","d992a3a54e0afc3aeba6973b172cfcdaaa0643244336e147f8a85ec721581714"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+        "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+        "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
+        "witnesses": ["34498bb461ba437c3acb41ec97c35c905d93f6c867e10eef00ed2cc7646bd7ec","995089f20089a83f9fd5ca4633d7289cd6e170ee46f4ac88fc99423fb1aa729b"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx",
+        "sha256": "ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f",
+        "witnesses": ["3c07eb22cfe86c0d5dd335409262fafee41d3942781c9da414e74255a34ef976"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx",
+        "sha256": "dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9",
+        "witnesses": ["ac29aee4b21c730bc81fe4d5e4efeaad9289dfc3f7515f349dc343b708651d94"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/workflow-application-page.test.tsx",
+        "sha256": "2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028",
+        "witnesses": ["53cbed16b83fcc3fdb0e4bd19de410339775ec1a09d5cc6e176c8168d01671dd","aaae94fae8af5a78a2669eaaf8fc8133da230d85b01c420ef56a6981ebf0b043","b29d09d465d6dbb09ce9637b49fed4b2d27f44914477dcd013e20f33e1bcaeed"]
+      },
+      {
+        "file": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
+        "sha256": "dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65",
+        "witnesses": ["0343b5b5b2ca6cc531b92bdbead98289e6d81df2a7de733b098eb1f6ffd3f505"]
+      },
+      {
+        "file": "web/app/src/features/flow-editor/index.ts",
+        "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267",
+        "witnesses": ["05f0e832a7ea409491737a5495a1d1346e75e4b7f2541c665c790317ce91b23f","09b3fff8fe78167c46f344d01f8c3c88cc93deb16dab9272d295712d70149f57","175304ac71b35cc0b5b4bbaafa2497f2614693cfd93731a18416419db7e4d4a7","4aed561146c712f53ad87b6959aedf690142abfe63d4ad514564afff56770a7b","4b645adbccb856247a49673a654f5de98a9bc27b245e64d19ac94980d8308946","6c9840c8f3ab5aae8f9a1023bd402902ec1b54eb2d8403752bb096a55d54d693","6d548682cc3ad7bcee35e919c811641e50d4b835d9113e4937e16240f21b945d","88682e9792b3961fc17fb4eae985811369ab80c37d94b34bd11117328a7cafa4","8affcb5148eefa36b08b786ebb3b516e2c0dcec14250dbc3ff34954980c223c0","a3dca0e3d9d03cc8a789406d3ea95e4f789dab588195fc999e6b645640349081","d6b86e4c70634d8acd18f7e924ff6fdcedd4b7fa41f0c3d98b349dbbe3ff1445","dd77f5c3c3470684d461f88d79683ce0d3d311f3e9aabaab210a772d23ffb739"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx",
+        "sha256": "91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857",
+        "witnesses": ["06bfd8cb82127b4137b0aac37c1e14063ccb52d5dd53cfe9c64facb743a3b7f3","5044ddb9b396c4b371f345112d497f18a4a689bff6dbc735adea3a693164e3c1","612c0a0dec972857a38793b457914eb35c4b62627942a1f40df26bdfaadb625d","7b463b1e3f3173a80a2b23327a12462e470bf1186a48a0005195e5cf9f762036","9672fdc42c15f8e2c2d2ed9cf7bfc98998568d6f45088034623c70a88148e49e","a666a4d3acb6af65ee7ba4f3e9d2066be87b4a94e10983df710cfbf7b121a841","aa7e01c2926f6b3d4322b0ca631bb8421d492a0db8e0aae9e868ebbcde3ae383","e73ed051482bbee6047feced6a9c898ef9314bb381cdfef093d00ac15182bff4"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+        "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81",
+        "witnesses": ["f4fb64d852f71fc25461b68616482a35e921537f4b74912f5df6f07065308786"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+        "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx",
+        "sha256": "d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9",
+        "witnesses": ["a5461c8faebbbf8b2a4153649f0bd54c3b8beaa015738e086959b0c31a77f27f"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx",
+        "sha256": "15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d",
+        "witnesses": ["897c3f6e2c2d76b28654e1493e4f4b14e47c0110b927d374c2417be765dd3c18"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/variables/application-environment-variables.ts",
+        "sha256": "f15795df2c2d237f492b5370285319ecf77c0c9470d10f562c77cdf810d4628d",
+        "witnesses": ["1de0c2871e6b48df128b4c32edceca77c0899253d972d1c48d3f6d850c9685e5","5980a4522c75d49e5830935eb07647f00ef544a4cba0fce1dba6fefe88547a2b","c3ff162cac7c8b2f66fe111ddb61637b038d3ec763d90b15f4f77bd94a495d28"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608",
+        "witnesses": ["18b9bb43632f1141baeb94c55b2a9115f48616f77945842b3a02e1ac5fb9b922","279a1f0ab739654df533b9794d8be1d66fbe4a8360b3931b3ba5fe398e3c98ea","4640cffdb87bc0904a084987877ddfdc4bd2bcff0358c6a134126ac9126f7929","4a33f325d79f8e43d7f2b1c9365bf2055d1b14dd254eda59c8daf8fcc89d9066","4db48c913591bce2a75e6b3969c5ce65fa217dc241c0e9ddb75329cb85ff1987","5ee9b82f344f299d37a79625decc72c83ede0ba9995f955c8f16da8fca3de547","63600b886f728d52c4128e26b117fb400e456da14a575ce8451d8b94f9dd6abb","835a34a399a9180ac296484f8e87fe225ee4251cec8e471e6f0bae0b7ba47e44","8f3f64c4a18650dfbe94f48c6cac9729bdd2c9b275d29da1ed8afdc47fed97ec","ce38121002f036d4d32fe433e465f8e4b2469e54637135f1b147969d0c9b650b","dd17fb8aaf190ce94944dfeb2904f912f32eb20ebbbe445ca4762f6bb8374b83","de7bfc64efd3348746de0d118469a04aeb537cb52c61cc45dc79795273b19e92","e7b0ff07666968b155d364a6a1add272849101a30169d1e1496b3df8f1a1927f","e98ea26307a0ad657f156b3a0a7e2177ea315d7bcc1b0c41849d40ffb2ac9f72","eb1bce15ca49de4749c5a0aa4da0ffc1ef5b4bf2605affa07ddef35d61ca7895"]
+      },
+      {
+        "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+        "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf",
+        "witnesses": ["468763a4797f7625f618951ba028b07e9e96c3d32052580db33701821401cc83"]
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+        "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
+        "sha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17"
+      },
+      {
+        "file": "web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts",
+        "sha256": "6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx",
+        "sha256": "4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+        "sha256": "0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx",
+        "sha256": "ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+        "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx",
+        "sha256": "ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx",
+        "sha256": "dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/workflow-application-page.test.tsx",
+        "sha256": "2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"
+      },
+      {
+        "file": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
+        "sha256": "dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"
+      },
+      {
+        "file": "web/app/src/features/flow-editor/index.ts",
+        "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-lifecycle.test.tsx",
+        "sha256": "80a8107c326884460b4e12707faf5227a0b33f7419cad331efaf2cc825744372",
+        "witnesses": ["aab711c52491dbb05f965219c26a9fae790efe343d9db8b63676159a0f75e87c"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "AgentFlowCanvas keeps ZoomToolbar, ViewportObserver, PendingLocateNodeEffect, the inner canvas and the ReactFlowProvider wrapper at module scope. These component types remain stable across renders; element projection and ReactFlow synchronization belong to useAgentFlowCanvasElements. P116 reassessed 2026-11-17: the complete P115 Workflow witness diff only moves canonical transient cleanup into the validated synchronous run-start callback and revises its adjacent detail comment. Canvas source, helper bodies and its Workflow JSX are byte-identical. P114 restricts setSelection to six selection fields; neither change creates render-local component definitions or changes provider/helper ownership.",
-      "evidenceSet": 0
+      "reason": "The outer canvas owns ReactFlowProvider; the inner canvas and ViewportObserver need that provider to consume XYFlow context. These are module-level types, not nested unstable component identities. The assembly/canvas witness exercises the exported canvas across this provider boundary.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+          "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748",
+          "witnesses": ["b2a97889e289af39cac211e56bc874e75608598352467989263bae3a3c33921d","cb51b8cedd698a50208315d37d0401e5988bdd75b4230cb6a68ee74d8aa30e5d","d0c0c045e4704ad23fc3f001f7c0d890eb036d85652117a851be259d6d969713"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+          "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
+          "witnesses": ["34498bb461ba437c3acb41ec97c35c905d93f6c867e10eef00ed2cc7646bd7ec","995089f20089a83f9fd5ca4633d7289cd6e170ee46f4ac88fc99423fb1aa729b"]
+        }
+      ],
+      "targets": ["3840f2e25f10f77d2ed48fb9543fcf1c44c8e3db70d1a5f1a4d52b5e73c06fbe"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "ViewportObserver observes the external ReactFlow provider viewport and sends x/y/zoom snapshots to the existing parent refs used by save/restore. Its effect depends on the viewport primitives and callback, and the Workflow callback only assigns viewportSnapshotRef.current. P116 reassessed 2026-11-17: P115 moves canonical transient cleanup to validated run start; the full old/new Frame diff leaves both viewport callbacks and the save/restore ref consumers unchanged. Canvas source and observer effects are byte-identical. P114 narrows setSelection without changing viewport ownership. The callback synchronizes an external viewport snapshot and does not establish parent React state derived from child state.",
-      "evidenceSet": 0
+      "reason": "ViewportObserver mirrors x/y/zoom from the XYFlow provider subscription into CanvasFrame.viewportSnapshotRef, not lifted render state. This is input to the existing draft save pipeline; viewport changes can originate inside XYFlow without a parent click.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
+          "sha256": "c4d3ee4d77101b17962293388aa6360795812b873a4cf30cc45307a8caaef8bf",
+          "witnesses": ["10ae42e951d2ebd110f98361688e0e454fc9be636a903e8bbab0ef5043de5095","2294017a7a0dc02ad66a0ff5af25c723269b5770d4fc87a1834b20834156b756","265f7dfc4adc7060b53d20036e2dc7536f0dc70363074b0103e1fbd7d6a7224d","2b094769ec6322418ebfabd6414bb698f532b5315fb0c0e623ff9d15c6ffd2da","6f95831403fb09c024689d54342785073ae7b75eb4a0ac038889b66dd151e0a1","7bc49f7df965847e8010d9c8068625050a43245ca746b9d1bc05032b9bf53883","914d98fc987919ab398a4c08452c886809269f484252f4db2250c560a858dc9c","978aed7e31c9c05ca334fbbc939d961bfc256bb5e7850b60985e346722baf053","dcfc09b2f12af9752a8d20432451fbd8f46d765d21c9d830483c708d2c5adcb7","e111107135a574778b65002a73804cd4e546ceffe13aa95966996c4b2bfa94c4","e5f4cf119571d6e96e21e94206d2fdec8393544e5d9bbd7527ebb5ce2ad1c791","f01a4fe390a19b75f53bf273949833850607f06395b211137760bc2c7a4a31e7","f65abe75c057fa7285fc630a05a829c3f787572bdac2f182fa454a39035f78e4"]
+        }
+      ],
+      "targets": ["33e03eff6f7bb11139749b9590ed92c856948623a484ce5ea4da54e86bc557de"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458",
-      "reason": "ViewportObserver registers the mounted ReactFlow provider getter with onViewportGetterReady and releases it with null in cleanup. Its separate viewport effect reports external x/y/zoom snapshots; existing consumers store the getter and snapshots in refs used by save/restore. P116 reassessed 2026-11-17: P115 only moves canonical transient cleanup to validated run start; the full old/new Workflow diff preserves both viewport callback bodies. Canvas source and observer dependencies remain unchanged. P114 changes selection projection only. These effects maintain an external-provider registration/snapshot lifecycle rather than mirroring local child React state into parent React state.",
-      "evidenceSet": 0
+      "reason": "ViewportObserver registers the mounted provider getter and clears it on cleanup. Its other callback copies the provider viewport into an imperative ref in CanvasFrame; neither callback writes React state. Manual save consumes the latest getter and detached provider lifetime must not leak a getter.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
+          "sha256": "c4d3ee4d77101b17962293388aa6360795812b873a4cf30cc45307a8caaef8bf",
+          "witnesses": ["10ae42e951d2ebd110f98361688e0e454fc9be636a903e8bbab0ef5043de5095","2294017a7a0dc02ad66a0ff5af25c723269b5770d4fc87a1834b20834156b756","265f7dfc4adc7060b53d20036e2dc7536f0dc70363074b0103e1fbd7d6a7224d","2b094769ec6322418ebfabd6414bb698f532b5315fb0c0e623ff9d15c6ffd2da","6f95831403fb09c024689d54342785073ae7b75eb4a0ac038889b66dd151e0a1","7bc49f7df965847e8010d9c8068625050a43245ca746b9d1bc05032b9bf53883","914d98fc987919ab398a4c08452c886809269f484252f4db2250c560a858dc9c","978aed7e31c9c05ca334fbbc939d961bfc256bb5e7850b60985e346722baf053","dcfc09b2f12af9752a8d20432451fbd8f46d765d21c9d830483c708d2c5adcb7","e111107135a574778b65002a73804cd4e546ceffe13aa95966996c4b2bfa94c4","e5f4cf119571d6e96e21e94206d2fdec8393544e5d9bbd7527ebb5ce2ad1c791","f01a4fe390a19b75f53bf273949833850607f06395b211137760bc2c7a4a31e7","f65abe75c057fa7285fc630a05a829c3f787572bdac2f182fa454a39035f78e4"]
+        }
+      ],
+      "targets": ["33e03eff6f7bb11139749b9590ed92c856948623a484ce5ea4da54e86bc557de"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "This existing handler is a live controller callback, not a component type. It updates selectedVariable only when key matches and invokes debugSession.setVariableCacheValue; no child effect or memo compares this callback to own a native lifetime. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "The selected-value handler is passed to a plain, non-memoized cache panel and forwarded to a plain, non-memoized DebugVariablesPane. It is invoked only on blur or explicit full-value loading and is not a dependency of an effect or subscription. Its identity does not invalidate a memoized render or reconnect an external resource.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
+          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74",
+          "witnesses": ["5adb884458ae0e412861e0b18ceb997aa6a91703514ced8c7264e59ea654b0b1","ec41d429c755515004a3c23dbee5ab7b252f8f4497c2de43eb028feecdc5cbd6"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
+          "sha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
+          "witnesses": ["8949c00a73f32447e466b9c54e4388b9739389536135a360fe92aa73b5ae1f76","f97d9bfd0bd54d85e25acafb85a781c86edc2459027c436bb152d6b3898f06e9"]
+        }
+      ],
+      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "CanvasFrame owns page composition; dock resize and layout are owned by useCanvasDockLayout, node preview planning and receipt handling by useCanvasNodePreview, and node catalog reconciliation by useNodeVariableCatalog. Saved diagnostics are projected from the editor store rather than a second frame-owned analysis snapshot. The composed page witness verifies that selecting/editing does not request analysis and that a save receipt updates issues and the publish gate. Declaration length alone does not show that these owners need to move.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080",
+          "witnesses": ["012bfa99b446f38be10984d41ba1838508bfbfa7d44002f51f6e848f1b911e99"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-node-preview.ts",
+          "sha256": "89990aabf1d941735c31baa45c33065d859d04234cd17c26d59c054fa38e969e",
+          "witnesses": ["1dd13cb6df1ef04bce3a86bb61f6223da22ab7924b2f95887ed6bcb43f3cddd7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/api/analysis/use-node-variable-catalog.ts",
+          "sha256": "bb79440eff4539d5e2824b365bcfc0a36ac364aaa8abbd4606a297f4b186b357",
+          "witnesses": ["e083dcff8151f51370ec42ddccaa96dd31fbf2caabc52b1a59fc7075454b6863"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2",
+          "witnesses": ["00e03e3b9e92fa0bed7a958e9223ae215bbc101bb67f029af9527202fe2de06d","02fd5498cda4cebcbb7c8df09bb038607427432a42581d8779ca2400ca50e945","0a898649dc12e3b5a0dc20a1b8ac5d8d244356c88d6a503c74196b0047f0d0cf","1455d150cb05409025ff97faf143765e5c523eac97f7adf7214e7542c57fb591","29840e400895a63adbf000ac32d5f20a7eb8400d2a4d675dd1f2071275720fe4","29851597cb15e53e284386fd810e9f5e457b2f6ec870099c31e8b89b14f82e0d","2c09b54f4d1c9505b2a4ecb27d27a86ea421cc57727170c99c7ae1fbb7ae8646","36eb59c7c6a6942b6ac2c18eeac62b8bc15e5010f573fc7af0291f3e81531d1e","3b640c9efa5a90cbf9b19f134c2cc362094514dc7c64d174814de8bc4e7ad0db","3bbc4fb033808203f0c10de4e1c30b02f6655320c6d2bfaf6a760d2eedf42630","3c7552a26d9026a3a6e8114b30e04d94aca5b39d6ac18868ab3afdc3ca57cc3a","46dcf483e0ff68a5fa8da4b0e42bc0d9979243fedfae09c51125991cb3885ca9","4c652b67b51b811844ba73ab895c924042914e6b1018c4e4a115bdd5bcc04dbb","77c5d78ab39de4c8c9b22b84a2cec5bf92aabf9278d2695457b5722318be3f91","79887f6848e0e070bec3b688f8f4a56fdafec36b9ea6e88ffb910bb8e5c6a379","7e720453feef72e5a6fac37b7fa400b24e1c1e9c6070ea573fb34446d76eb940","80a95535e25a511aa71e429b6e4ce1984ae9634f69ead7fa9659364973bb8664","8ea56039489e60620641ce41d0295dfc8b52df0f6683787c45165f4dd51c6850","90578d31e64bf9b9e131c0223ae136daa8a5441559a3bb60458269bd2fb418ec","982bf1b525abf54f11b9dc89a345e6cc94bc1fa875d7a4e747db8997cc583bdc","9fbb26fea7b4750c0bf9c9e122b4f9e041807dc572535ffdedb038ee90cf66cd","ef295d7581ec315d65919e89a961a5bc2c71e0f017d0a245b89e2f23b1f26e61","f13f08f3e47a7decda169215abbd9e70940ea12a66230a7faee556aa7a55ffd3","f2db7e3f3db433ab1140090226546545532506a5f610e31953d0677b958fd6d4","fe20eab9137d0537b56449f734af61906fcd40b3f7735ef3d5089552b66892c5"]
+        }
+      ],
+      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "This vertical separator is the focusable Inspector splitter, not a static rule. Its ArrowLeft and ArrowRight handlers change the actual dock width and its mouse handler retains drag resizing. A static hr without these custom widget semantics fails the composed resize witness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080",
+          "witnesses": ["012bfa99b446f38be10984d41ba1838508bfbfa7d44002f51f6e848f1b911e99"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/detail-panel-width.ts",
+          "sha256": "f8b49912583421831070ea3a449eea2bf80b7a5c66946ad2aac5a5c6da0b8084",
+          "witnesses": ["27165ce2f9fe13976d10e562599bd33fba9fca5821b5b9cf8c565788f6f0d9ce","515f28de5e5130efed301147de0dfe8fd24b4dc9c5e87a10c3e0d6df83876c0d","8ea87289c9099cde16b3a1904f72b8625ac298493850e4f6dee399cff7fba24f","e2f4844091cfb3c40ffae8f3b6b0d7e4681482d166cefda91b939679853d8fe4","e4efa910e26117db696a55032bd8ce0bddfe5ce95b82df61f4a973acad946bf2","f598237e046c6e8acc31751dff8d25a03fefc62208267b36c6e32ac8bfdffd29"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2",
+          "witnesses": ["00e03e3b9e92fa0bed7a958e9223ae215bbc101bb67f029af9527202fe2de06d","02fd5498cda4cebcbb7c8df09bb038607427432a42581d8779ca2400ca50e945","0a898649dc12e3b5a0dc20a1b8ac5d8d244356c88d6a503c74196b0047f0d0cf","1455d150cb05409025ff97faf143765e5c523eac97f7adf7214e7542c57fb591","29840e400895a63adbf000ac32d5f20a7eb8400d2a4d675dd1f2071275720fe4","29851597cb15e53e284386fd810e9f5e457b2f6ec870099c31e8b89b14f82e0d","2c09b54f4d1c9505b2a4ecb27d27a86ea421cc57727170c99c7ae1fbb7ae8646","36eb59c7c6a6942b6ac2c18eeac62b8bc15e5010f573fc7af0291f3e81531d1e","3b640c9efa5a90cbf9b19f134c2cc362094514dc7c64d174814de8bc4e7ad0db","3bbc4fb033808203f0c10de4e1c30b02f6655320c6d2bfaf6a760d2eedf42630","3c7552a26d9026a3a6e8114b30e04d94aca5b39d6ac18868ab3afdc3ca57cc3a","46dcf483e0ff68a5fa8da4b0e42bc0d9979243fedfae09c51125991cb3885ca9","4c652b67b51b811844ba73ab895c924042914e6b1018c4e4a115bdd5bcc04dbb","77c5d78ab39de4c8c9b22b84a2cec5bf92aabf9278d2695457b5722318be3f91","79887f6848e0e070bec3b688f8f4a56fdafec36b9ea6e88ffb910bb8e5c6a379","7e720453feef72e5a6fac37b7fa400b24e1c1e9c6070ea573fb34446d76eb940","80a95535e25a511aa71e429b6e4ce1984ae9634f69ead7fa9659364973bb8664","8ea56039489e60620641ce41d0295dfc8b52df0f6683787c45165f4dd51c6850","90578d31e64bf9b9e131c0223ae136daa8a5441559a3bb60458269bd2fb418ec","982bf1b525abf54f11b9dc89a345e6cc94bc1fa875d7a4e747db8997cc583bdc","9fbb26fea7b4750c0bf9c9e122b4f9e041807dc572535ffdedb038ee90cf66cd","ef295d7581ec315d65919e89a961a5bc2c71e0f017d0a245b89e2f23b1f26e61","f13f08f3e47a7decda169215abbd9e70940ea12a66230a7faee556aa7a55ffd3","f2db7e3f3db433ab1140090226546545532506a5f610e31953d0677b958fd6d4","fe20eab9137d0537b56449f734af61906fcd40b3f7735ef3d5089552b66892c5"]
+        }
+      ],
+      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
-      "reason": "This operation is read/export-only or delegates success to the concrete query-owner callback documented below; the source call chain is attached. AgentFlowCanvasFrame retains editor UI composition and draft/session orchestration; useCanvasDockLayout owns all dock state/ResizeObserver/resize cleanup, and useCanvasNodePreview owns missing-variable planning and run receipts. The export mutation only reads a generated archive and saves it locally; it does not change backend catalog data. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 1
+      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "reason": "The permission-checked export requests an archive and downloads the returned bytes; it does not update an application or cache-backed catalog. The editor fixture asserts the exact archive request and browser download. The backend archive handler establishes the read-only contract; a POST method is not proof of a write.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2",
+          "witnesses": ["00e03e3b9e92fa0bed7a958e9223ae215bbc101bb67f029af9527202fe2de06d","02fd5498cda4cebcbb7c8df09bb038607427432a42581d8779ca2400ca50e945","0a898649dc12e3b5a0dc20a1b8ac5d8d244356c88d6a503c74196b0047f0d0cf","1455d150cb05409025ff97faf143765e5c523eac97f7adf7214e7542c57fb591","29840e400895a63adbf000ac32d5f20a7eb8400d2a4d675dd1f2071275720fe4","29851597cb15e53e284386fd810e9f5e457b2f6ec870099c31e8b89b14f82e0d","2c09b54f4d1c9505b2a4ecb27d27a86ea421cc57727170c99c7ae1fbb7ae8646","36eb59c7c6a6942b6ac2c18eeac62b8bc15e5010f573fc7af0291f3e81531d1e","3b640c9efa5a90cbf9b19f134c2cc362094514dc7c64d174814de8bc4e7ad0db","3bbc4fb033808203f0c10de4e1c30b02f6655320c6d2bfaf6a760d2eedf42630","3c7552a26d9026a3a6e8114b30e04d94aca5b39d6ac18868ab3afdc3ca57cc3a","46dcf483e0ff68a5fa8da4b0e42bc0d9979243fedfae09c51125991cb3885ca9","4c652b67b51b811844ba73ab895c924042914e6b1018c4e4a115bdd5bcc04dbb","77c5d78ab39de4c8c9b22b84a2cec5bf92aabf9278d2695457b5722318be3f91","79887f6848e0e070bec3b688f8f4a56fdafec36b9ea6e88ffb910bb8e5c6a379","7e720453feef72e5a6fac37b7fa400b24e1c1e9c6070ea573fb34446d76eb940","80a95535e25a511aa71e429b6e4ce1984ae9634f69ead7fa9659364973bb8664","8ea56039489e60620641ce41d0295dfc8b52df0f6683787c45165f4dd51c6850","90578d31e64bf9b9e131c0223ae136daa8a5441559a3bb60458269bd2fb418ec","982bf1b525abf54f11b9dc89a345e6cc94bc1fa875d7a4e747db8997cc583bdc","9fbb26fea7b4750c0bf9c9e122b4f9e041807dc572535ffdedb038ee90cf66cd","ef295d7581ec315d65919e89a961a5bc2c71e0f017d0a245b89e2f23b1f26e61","f13f08f3e47a7decda169215abbd9e70940ea12a66230a7faee556aa7a55ffd3","f2db7e3f3db433ab1140090226546545532506a5f610e31953d0677b958fd6d4","fe20eab9137d0537b56449f734af61906fcd40b3f7735ef3d5089552b66892c5"]
+        },
+        {
+          "file": "api/crates/api/applications/src/routes/applications/application_orchestration.rs",
+          "sha256": "186482592edfb1971fb5a825eb182269a0e13c63cf54a388a71ab35c2993dacc"
+        }
+      ],
+      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
       "rule": "react-doctor/no-barrel-import",
       "sourceSha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c",
-      "reason": "AgentFlowEditorAssembly imports FlowEditorKernel through the public flow-editor facade required by the kernel-import-boundary; a deep import would cross that owner. The separate omitted-default counterexample was false and is not approved by this import-boundary review. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 5
+      "reason": "AgentFlow adopts the shared FlowEditorKernel through the flow-editor feature public entry, which re-exports the named kernel; importing its private implementation would break the feature boundary. The assembly test exercises the real kernel’s public slot composition.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/flow-editor/index.ts",
+          "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267",
+          "witnesses": ["05f0e832a7ea409491737a5495a1d1346e75e4b7f2541c665c790317ce91b23f","09b3fff8fe78167c46f344d01f8c3c88cc93deb16dab9272d295712d70149f57","175304ac71b35cc0b5b4bbaafa2497f2614693cfd93731a18416419db7e4d4a7","4aed561146c712f53ad87b6959aedf690142abfe63d4ad514564afff56770a7b","4b645adbccb856247a49673a654f5de98a9bc27b245e64d19ac94980d8308946","6c9840c8f3ab5aae8f9a1023bd402902ec1b54eb2d8403752bb096a55d54d693","6d548682cc3ad7bcee35e919c811641e50d4b835d9113e4937e16240f21b945d","88682e9792b3961fc17fb4eae985811369ab80c37d94b34bd11117328a7cafa4","8affcb5148eefa36b08b786ebb3b516e2c0dcec14250dbc3ff34954980c223c0","a3dca0e3d9d03cc8a789406d3ea95e4f789dab588195fc999e6b645640349081","d6b86e4c70634d8acd18f7e924ff6fdcedd4b7fa41f0c3d98b349dbbe3ff1445","dd77f5c3c3470684d461f88d79683ce0d3d311f3e9aabaab210a772d23ffb739"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+          "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6",
+          "witnesses": ["4683fc06adc69bc6e26e5b25a2ffe7275f03f83b3f27c8d5aab27de8534f3099","d90107a61d9f1dcbc79ab272abd20ab85759f523395e9adc0d9da7789c6f4a9f","ea9ca7fa592cb3bf3d8bba2774f170f12f7234ed18c969276b78b49271666b2d","efc58b6a450b8d9ae08c64aa79161378491c99174484a16795e3fac1ff253a49"]
+        }
+      ],
+      "targets": ["1f6a46094cfe7d171f439ff804e9848fa779249c4fc131c3596822aea253889f"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
@@ -77,21 +431,76 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b",
       "reason": "The labelled overlay is a region grouping editor tools, not a button or document section heading. role=region is valid for this positioned overlay container and no native control tag implements the same role. Reassessed 2026-10-30: Frame removes active-container breadcrumb and return-to-root UI. Existing dock controller, draft/session orchestration, read-only export, variable callback and resize separator remain. Reassessed 2026-11-03: Preview/export disabled flags affect their existing buttons only; the labelled overlay remains a tool region.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx","sha256":"f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"},{"file":"web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts","sha256":"9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/_tests/NodeRunPayloadSections.lazy.test.tsx","sha256":"1a13cb229ff0a6fe0c65bf442bae0c16d737a10fe11210a7b13658ce4482d16b"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowOverlay.tsx","sha256":"b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7",
+          "witnesses": ["849de5ae9eddba79f1e44bd60f24e1837e3a8c6fef6e848a681aff4c76a69a74","9b0dd13afd52252e9a674c84e48f08c10994df1de7b2002ce5a0559a9a28807d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts",
+          "sha256": "9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9",
+          "witnesses": ["1e1a4ff198822f306e2c0cf0f68badc1f7857b5fbfc207af4fe545c398bca138"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/last-run/_tests/NodeRunPayloadSections.lazy.test.tsx",
+          "sha256": "1a13cb229ff0a6fe0c65bf442bae0c16d737a10fe11210a7b13658ce4482d16b",
+          "witnesses": ["54f919f22cec3695a89e953cd57937224f05bbfe6d0d0ddfe338e7a174f62c76","b6e81aa3d65b166fc2cd56504cc65c83d517873f4c6639080f9d0820b1eaca38","fb1e2799ed75874fe83500a60c3fc2b6a055c989e254f4ff6fd809da42a75754"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+          "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowOverlay.tsx",
+          "sha256": "b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b",
+          "witnesses": ["e2a2c9bdf7105af92749b4023031eee5613c410be66e7de5f3177e43e9352705"]
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowSideDock.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "863cb08481f576f4eb22f5d91876c4185665fc9bd7557a8092e5023407a6e475",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx","sha256":"f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowSideDock.tsx","sha256":"863cb08481f576f4eb22f5d91876c4185665fc9bd7557a8092e5023407a6e475"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}]
+      "reason": "This focusable separator resizes its adjacent pane with pointer and keyboard handlers, exposes current width/min/max, and is absent for non-resizable docks. A bare hr represents a static divider, not this interactive splitter. The test verifies focus across owner width changes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx",
+          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61",
+          "witnesses": ["022f30d23b55a0867e9c467900f8382bf0dcb793052b03a0810ae8ba39042614","4f7c85c7cbc968c75a15a2c3da83ce32abb63a60dc4f2f1d4071ade91f6e61f6","e1c1e6436e6e00f7ca016c8ecc1da5d8645a240d284012b6f960d8e8e2badb9e"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/resize-handlers.ts",
+          "sha256": "e09efbe8bef84cecd6caba5b15dc9c26354b2c619598697fc1406b5b5cb7b9a7",
+          "witnesses": ["81cd03aba671e74606b5ce4830ae2f878683465e29f3bca593766259d5474e41"]
+        }
+      ],
+      "targets": ["5a1de1cef7f35be1f7bf47fdfd39f47ed418f2c0437f0e8423f4f20e2c56b1c8"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74",
-      "reason": "The reviewed element is an adjustable splitter with current mouse and keyboard resize callbacks, focusability and orientation/value state. The external dock controller owns resize bounds and cleanup. The diagnostic treats it as a static horizontal rule; preserving the existing adjustable widget contract is independent of native-output claims. P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx","sha256":"5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"}]
+      "reason": "The horizontal separator is the keyboard and pointer height control for the variable cache, exposing height and bounds. It is not a static hr: CanvasFrame supplies both resize handlers from the dock layout owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+          "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080",
+          "witnesses": ["012bfa99b446f38be10984d41ba1838508bfbfa7d44002f51f6e848f1b911e99"]
+        }
+      ],
+      "targets": ["55ce01a193700467413c52d8d9e86ad93a4e0578ff86fa22a4a57266b199a318"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx",
@@ -111,36 +520,52 @@
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
-      "reason": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx:62（react-doctor/js-combine-iterations）：existingNames 只对当前草稿集合 memo，排除正在编辑的 editingIndex 后取 name 放 Set，用于唯一性校验；两个阶段表达忽略自身与提取字段，既不重复验证别的行也不在每行循环内重建集合。此处实际 membership 已是 Set。 P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 4
+      "reason": "This canvas variable editor memoizes its name Set by draft list and edit index instead of rebuilding it in the validator. The two steps separately exclude the row being edited and project the remaining names. The actual name validator accepts a new name or the edited row’s own name, but rejects a name held by another row. This review keeps that readable bounded-form projection; it does not claim that a correctly fused pass would change behavior or be slower.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+          "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81",
+          "witnesses": ["f4fb64d852f71fc25461b68616482a35e921537f4b74912f5df6f07065308786"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+        }
+      ],
+      "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
-      "reason": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx:50（react-doctor/no-derived-state）：ConversationVariablesPanel 的 draftVariables 允许修改字段名/值后显式保存或取消，effect 在外部 variables 更新时重置草稿。把它改为直接 variables 会把临时输入立即变成提交值或禁止编辑；不是无独立写入的 prop 镜像。 P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 4
+      "reason": "An explicitly saved definition updates the local list without waiting for prop echo; the modal form is separate, and Cancel does not publish. The fixture then replaces the authoritative list and requires the local row to converge without another save.",
+      "evidenceSet": 6,
+      "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
       "rule": "react-doctor/no-derived-state-effect",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
-      "reason": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx:49（react-doctor/no-derived-state-effect）：ConversationVariablesPanel 的 draftVariables 允许修改字段名/值后显式保存或取消，effect 在外部 variables 更新时重置草稿。把它改为直接 variables 会把临时输入立即变成提交值或禁止编辑；不是无独立写入的 prop 镜像。 P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 4
+      "reason": "Prop replacement updates the local definition list after an explicit save; it does not publish a save or reset an open modal form. The fixture withholds prop echo, then supplies a different list and checks rows and callback count.",
+      "evidenceSet": 6,
+      "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
-      "reason": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx:44（react-doctor/no-derived-useState）：ConversationVariablesPanel 的 draftVariables 允许修改字段名/值后显式保存或取消，effect 在外部 variables 更新时重置草稿。把它改为直接 variables 会把临时输入立即变成提交值或禁止编辑；不是无独立写入的 prop 镜像。 P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 4
+      "reason": "The initial prop list seeds definitions, but the modal can save an edit locally while the prop remains unchanged. The fixture asserts the exact updated list, including the untouched definition and order, and asserts the saved row appears before the prop echo.",
+      "evidenceSet": 6,
+      "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
       "rule": "react-doctor/no-mirror-prop-effect",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
-      "reason": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx:49（react-doctor/no-mirror-prop-effect）：ConversationVariablesPanel 的 draftVariables 允许修改字段名/值后显式保存或取消，effect 在外部 variables 更新时重置草稿。把它改为直接 variables 会把临时输入立即变成提交值或禁止编辑；不是无独立写入的 prop 镜像。 P21b reassessed 2026-11-17: Canvas changes add run locking, stable action refs and functional node/edge synchronization while retaining module-level ViewportObserver registration/cleanup and x/y/zoom notification. Frame and Workflow witnesses now consume backend analysis and fence running interactions; canvas interaction tests retain readable selection and assert graph writes stay blocked during a run. Separate dock and preview hooks retain resource ownership. P21c stabilizes omitted assembly defaults after proving downstream identity consumers; that default-value tuple stays held. The public flow-editor facade remains the kernel boundary. Environment/conversation panels still own editable commit/cancel drafts, and current resize handles include keyboard callbacks and orientation/value semantics.",
-      "evidenceSet": 4
+      "reason": "Modal Cancel discards the typed name on reopen while the visible list stays unchanged. After an explicit local save, external definitions supplied with the modal closed replace the list without another save.",
+      "evidenceSet": 6,
+      "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]
     }
   ]
 }

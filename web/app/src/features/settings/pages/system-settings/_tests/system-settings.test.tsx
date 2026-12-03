@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { useQueryClient } from '@tanstack/react-query';
@@ -5,7 +6,7 @@ const { fetchSettings, saveSettings } = vi.hoisted(() => ({
   fetchSettings: vi.fn(),
   saveSettings: vi.fn()
 }));
-vi.mock('../../../api/system-branding', () => ({
+vi.mock('../../../api/system/system-branding', () => ({
   fetchConsoleSystemSettings: fetchSettings,
   saveConsoleSystemSettings: saveSettings,
   systemSettingsQueryKey: ['settings', 'system-branding']
@@ -38,11 +39,7 @@ function PublicBrandObserver() {
 beforeEach(() => {
   fetchSettings.mockReset().mockResolvedValue(initial);
   saveSettings.mockReset().mockImplementation(async (value) => value);
-  useAuthStore.setState({
-    csrfToken: 'csrf-test',
-    actor: { id: 'user-1', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace-1' },
-    me: null
-  });
+  setOperations(['system.branding.get', 'system.branding.save']);
 });
 test('saves the entire form, preserves HTML and publishes updated public metadata', async () => {
   render(
@@ -107,10 +104,12 @@ test('reset restores persisted values and a blank system name does not save', as
 });
 
 function setOperations(permissions: string[]) {
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'csrf-test',
     actor: { id: 'user-1', account: 'member', effective_display_role: 'member', current_workspace_id: 'workspace-1' },
-    me: { id: 'user-1', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', permissions }
+    me: { id: 'user-1', account: 'member', email: '', phone: null, nickname: '', name: '', avatar_url: null, introduction: '', effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
   });
+  seedAccessFixture(permissions);
 }
 
 test('view access preserves branding data while save and upload stay disabled', async () => {

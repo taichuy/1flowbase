@@ -63,11 +63,16 @@ function collectSpecifiers(source) {
 }
 
 function buildSourceGraph(sourceRoot) {
+  return scanSourceGraph(sourceRoot);
+}
+
+function scanSourceGraph(sourceRoot, onSource) {
   const files = listSourceFiles(sourceRoot);
   const fileSet = new Set(files);
   const graph = new Map(files.map((filePath) => [filePath, []]));
   for (const filePath of files) {
     const source = fs.readFileSync(filePath, "utf8");
+    onSource?.(filePath, source);
     for (const specifier of collectSpecifiers(source)) {
       const resolved = resolveRelativeImport(filePath, specifier);
       if (resolved && fileSet.has(resolved)) {
@@ -255,13 +260,8 @@ function parseOptimizeDepsInclude(source) {
 
 function analyzeStatic({ repoRoot = getRepoRoot() } = {}) {
   const sourceRoot = path.join(repoRoot, "web", "app", "src");
-  const graph = buildSourceGraph(sourceRoot);
-  const components = stronglyConnectedComponents(graph);
-  const condensation = buildCondensation(graph, components);
-  const reachable = reachableComponentSets(condensation.edges);
   const findings = [];
-  for (const filePath of graph.keys()) {
-    const source = fs.readFileSync(filePath, "utf8");
+  const graph = scanSourceGraph(sourceRoot, (filePath, source) => {
     ANT_ICON_BARREL_IMPORT.lastIndex = 0;
     let match = ANT_ICON_BARREL_IMPORT.exec(source);
     while (match) {
@@ -272,7 +272,10 @@ function analyzeStatic({ repoRoot = getRepoRoot() } = {}) {
       });
       match = ANT_ICON_BARREL_IMPORT.exec(source);
     }
-  }
+  });
+  const components = stronglyConnectedComponents(graph);
+  const condensation = buildCondensation(graph, components);
+  const reachable = reachableComponentSets(condensation.edges);
   const viteSource = fs.readFileSync(
     path.join(repoRoot, "web", "app", "vite.config.ts"),
     "utf8",

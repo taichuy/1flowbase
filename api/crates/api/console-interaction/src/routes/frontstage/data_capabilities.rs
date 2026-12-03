@@ -43,6 +43,7 @@ struct DataModelCapabilityParams {
     #[serde(default)]
     page: Option<i64>,
     #[serde(default)]
+    cursor: Option<String>,
     page_size: Option<i64>,
 }
 
@@ -209,6 +210,7 @@ pub(crate) fn register_data_model_query_handlers(
                 let result = dependencies
                     .runtime_engine
                     .list_records(runtime_core::runtime_engine::RuntimeListInput {
+                        cursor: context.params.cursor,
                         actor: context.actor,
                         model_code: context.params.model.clone(),
                         scope_grant,
@@ -224,6 +226,8 @@ pub(crate) fn register_data_model_query_handlers(
                     "model": context.params.model,
                     "items": result.items,
                     "total": result.total,
+                    "has_more": result.has_more,
+                    "next_cursor": result.next_cursor,
                 }))
             }
         },
@@ -460,14 +464,18 @@ fn capability_descriptors() -> (
                     }
                 },
                 "page": { "type": "integer", "minimum": 1 },
+                "cursor": { "type": "string" },
                 "page_size": { "type": "integer", "minimum": 1 }
             })),
             result_schema: json!({
                 "type": "object",
+                "required": ["model", "items", "total", "has_more", "next_cursor"],
                 "properties": {
                     "model": { "type": "string" },
                     "items": { "type": "array", "items": { "type": "object" } },
-                    "total": { "type": "integer" }
+                    "total": { "type": ["integer", "null"], "format": "int64" },
+                    "has_more": { "type": "boolean" },
+                    "next_cursor": { "type": ["string", "null"] }
                 }
             }),
         },
@@ -736,6 +744,9 @@ pub fn compile_catalog_registry(
 }
 
 fn map_engine_error(error: anyhow::Error) -> anyhow::Error {
+    if error.is::<domain::PaginationError>() {
+        return ControlPlaneError::InvalidInput("pagination").into();
+    }
     if error
         .downcast_ref::<runtime_core::runtime_acl::RuntimeAclError>()
         .is_some()

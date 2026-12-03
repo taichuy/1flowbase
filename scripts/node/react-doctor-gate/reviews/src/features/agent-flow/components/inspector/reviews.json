@@ -1,7 +1,43 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx","sha256":"4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"},{"file":"web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx","sha256":"bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"},{"file":"web/app/src/features/agent-flow/schema/node-schema-fragments.ts","sha256":"418af31cf7bf89cc763265d62885c655dae0def9556863466af22199c51d1eb0"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+        "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+        "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+        "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+        "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx",
+        "sha256": "4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704",
+        "witnesses": ["0e59a7483e640bb7f4fecf77c41993d8c498d06386d26db05353fc8f1d404b13","196f1b922bfaaa960fd673441eeb30f51aa31144e7e588a8368f621dc628438e","235d9612c13943fa3e663887aaa39315394cc77bb3cfb10ed518d7177bf948d3","2c57e0b448fe807adef520362451ce14aa0fa796a5542c5c2596ad3fb051b917","311383f1b6f93784e9cc8f2a290185ffbfa9c9acbb24f3292a664b728eb418f3","3a5a8c326fc87d91a7522f5d2aecf135d2fc83e25cc1907fa6e94328484a16a2","4a56303957f051e2f7d902077a2493b35fae3379b6e5f528137f8f0e428c7f62","4df231dbce6afde5c465b647bc7d17a8e91bc774a763b5e264496b2c7a543cb9","4ef560d5370cb1c79b0ec8414450a24a0e2da82df0a8e11b9f04b75507016eed","5453d15d1e453388e4a37927fb09808fc37bd144e6b47bf98dccb9ed8273907a","5e6c35e7f67a94f4cad31acf6b693d449226593e5180e4eb15d4cb8a2f466cef","6190747de009e96938762148551566490069fd07250e81c672fa5e5a07f41099","6382f9fdd071eb066f8014fac931e5c09d8bf92029a488ad9215d651346e1bed","6387835a3d2ae45aefb71290b6cf41ea3c36a70ca8740fe4049cdf65a584b3b4","6ff7adce0ec36bfc4029696e77ac69412f547f7987b623f01c5829a41a39de8f","70bbc8bd063e7d1ce47cd0066f10b6df886edf54a00a806938127c770d1cceb1","7f138edce736af27bf1d3af879d3c82b5d265f2eed2168bc2d364d33f644030a","87e08eb7056e81ab789280bc1f0464375250ac02ce96e01c164673f799f4cc69","8cacfc091bb1ee195e469d83f9945e35c0d850d76bbfe7bb26b8664a7008166f","9d3866f22e18ce9d9ab13dc90d9298dc237981fd5b69d69b7f3b2c99184dd69f","a22d1f691be3d7a7fd8e92645b150b2d335a8af67cb188cb2ac3b1350c0c71ba","be39f023fb072533dfbaf03439c137e65c4db17b353566d795ea2ca47660b8d7","c6205af2afafb3259f43f1b602959291c05cd808854b08b8b9b53869a8fabbfc","d0267492028339ba6e6f3027c2a19027db9ef5acef0124deedd954d81faff52d","ddd597e95fcf99ba097bc4ad724c8d6c89b477b7985921a9b41a51d73296f1e3","e5f0bfb7c75fbaf03c0f8c4bd1c43b3b9b25200b20678b27dba7408853fa8c41","e7e4a8bfda949bdbacdd8c5f3f13c897fe409aba43e7c7b07a38337bd325a3e1","f3e3581aa99bf9bc92ebca572b4001629f9749d08ae21ef67654be124395767b","f437ef121fd91ed0563d152bd4ea65651e17abbffc4a8a58759bb46f6fd0fc2e","f4947b651511354d3a81a6d3c1ffa386496e7bc2825e5a48bd4b7cc73cdb40e8","f81f5914274af92a1dcc81712b16212512df333caf679fd6f058e3726d319a72","fba91f4537b81cda8718ee787a6599af3e2e58894ba5dd0a09bfacfff4f6e7b9","fc7007bd699bc574e9f6b3eb5633297aef50c3a9c5641f4a679c133ca1c38913"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
+        "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
+        "witnesses": ["211392a036b98a8aa4058c45dd6c054cf86261341a7f553442b28ed7586e2e8c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/node-schema-fragments.ts",
+        "sha256": "418af31cf7bf89cc763265d62885c655dae0def9556863466af22199c51d1eb0",
+        "witnesses": ["3e1a293deaa4f980e23b21858aca042117642b043e48e06299249c21721ecc3c","3e3fa614fb85966dd625d431d34dd29463f13eca549a43349e79830c1e8a4a91","a808c56e67196faf4e3b021c47c33e7f166e2e040ec30e800fc32d8be1639190","c4473e0baa3c0bc9d9376a45284091ec0f8de8afaa867f3b3758f1f44253762c","e2202610a4b60fe348f1d0b91f554c778bc27ec49b4114977de61fed4e8651fa"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,14 +45,16 @@
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
       "reason": "The active node type supplies a fixed schema layout from buildCommonConfigBlocks. This fallback SchemaRenderer branch is not user-sortable/filterable data; field blocks that can be hidden keep path keys. No current producer reorders these structural schema slots within one node-type editor. NodeInspector consumes the fixed per-node-type config layout from node-schema-registry/buildCommonConfigBlocks. Editable field children are already keyed by childBlock.path; the index fallbacks are structural/view blocks in the fixed schema, not an editable/reordered record list. The current registry constructs the order from the builtin contract and has no interactive insertion/reordering of these blocks. P21d reassessed 2026-11-17: NodeInspector source is unchanged. Current config layout is fixed by the node schema registry; editable field children use childBlock.path, while index fallback applies to structural/schema-view blocks. Changed fixtures add analysis-aware provider and backend envelopes while preserving branch/code-schema/protocol/schema-key assertions. There is no user-driven insertion/reorder of those structural blocks in this producer; this does not certify unrelated editable index-key lists.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7613cf328c7bd90c6d6fdd853181bfdd36e02ba157583706353603eccc3a4977"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
       "reason": "The active node type supplies a fixed schema layout from buildCommonConfigBlocks. This fallback SchemaRenderer branch is not user-sortable/filterable data; field blocks that can be hidden keep path keys. No current producer reorders these structural schema slots within one node-type editor. NodeInspector consumes the fixed per-node-type config layout from node-schema-registry/buildCommonConfigBlocks. Editable field children are already keyed by childBlock.path; the index fallbacks are structural/view blocks in the fixed schema, not an editable/reordered record list. The current registry constructs the order from the builtin contract and has no interactive insertion/reordering of these blocks. P21d reassessed 2026-11-17: NodeInspector source is unchanged. Current config layout is fixed by the node schema registry; editable field children use childBlock.path, while index fallback applies to structural/schema-view blocks. Changed fixtures add analysis-aware provider and backend envelopes while preserving branch/code-schema/protocol/schema-key assertions. There is no user-driven insertion/reorder of those structural blocks in this producer; this does not certify unrelated editable index-key lists.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7613cf328c7bd90c6d6fdd853181bfdd36e02ba157583706353603eccc3a4977"]
     }
   ]
 }

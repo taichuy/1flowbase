@@ -166,12 +166,15 @@ pub(super) fn data_source_context(
     }
 }
 
-pub(super) fn data_source_page(page: i64, page_size: i64) -> DataSourceRecordPage {
-    let page = page.max(1) as u64;
-    let page_size = page_size.max(1) as u64;
-    DataSourceRecordPage {
-        limit: Some(page_size.min(u32::MAX as u64) as u32),
-        cursor: None,
-        offset: Some((page - 1) * page_size),
-    }
+pub(super) fn data_source_page(query: &mut RuntimeListQuery) -> Result<DataSourceRecordPage> {
+    let offset = if query.cursor.is_none() {
+        Some(query.page_request()?.offset_u64()?)
+    } else {
+        None
+    };
+    Ok(DataSourceRecordPage {
+        limit: Some(query.limit()?),
+        cursor: query.cursor.take(),
+        offset,
+    })
 }

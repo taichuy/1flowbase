@@ -439,6 +439,25 @@ test("duplicate title review allows shared suite names in split scenario files",
   }
 });
 
+test("only untracked installed plugin copies omit non-blocking source debt markers", () => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), "oneflowbase-repo-hygiene-plugin-debt-"));
+  const installed = "api/plugins/installed/vendor/example/src/copied.js";
+  const source = "api/plugins/capability-plugins/example/src/runtime.js";
+  const scan = (trackedFiles, rule) => collectRepoHygieneFindings({ repoRoot, trackedFiles })
+    .filter((finding) => finding.rule === rule)
+    .map((finding) => finding.file);
+  try {
+    for (const file of [installed, source]) writeFile(repoRoot, file, "// TODO: resolve upstream issue\n");
+    writeFile(repoRoot, installed, "// TODO: resolve upstream issue\n// @field-contract-compat invalid\n");
+    assert.deepEqual(scan(new Set(), "source-debt-marker"), [source]);
+    assert.deepEqual(scan(new Set([installed]), "source-debt-marker"), [source, installed]);
+    assert.deepEqual(scan(null, "source-debt-marker"), [source, installed]);
+    assert.deepEqual(scan(new Set(), "invalid-field-contract-compat-marker"), [installed]);
+  } finally {
+    fs.rmSync(repoRoot, { recursive: true, force: true });
+  }
+});
+
 test("file size pressure excludes installed plugin copies", () => {
   const repoRoot = fs.mkdtempSync(
     path.join(os.tmpdir(), "oneflowbase-repo-hygiene-size-boundary-"),

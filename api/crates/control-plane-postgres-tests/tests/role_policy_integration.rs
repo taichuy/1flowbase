@@ -335,3 +335,6 @@ async fn role_data_policy_migration_seeds_builtin_roles_and_new_roles_get_restri
     .await;
     assert!(duplicate_default.is_err());
 }
+
+#[path = "_tests/role_application_scope/mod.rs"]
+mod role_application_scope;

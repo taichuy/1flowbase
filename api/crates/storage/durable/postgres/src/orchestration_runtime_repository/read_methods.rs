@@ -599,7 +599,8 @@ impl PgControlPlaneStore {
     ) -> Result<control_plane_contracts::ports::ModelProviderRequestLogsPage> {
         let page = input.page.max(1);
         let page_size = input.page_size.clamp(1, 100);
-        let offset = (page - 1) * page_size;
+        let offset = domain::pagination::checked_page_offset_i64(page, page_size)
+            .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
         let mut count_query = QueryBuilder::<Postgres>::new(
             "select count(*) as total_count from model_provider_request_logs logs",
         );
@@ -769,7 +770,8 @@ impl PgControlPlaneStore {
     ) -> Result<control_plane_contracts::ports::ApplicationRunSummaryPage> {
         let page = input.page.max(1);
         let page_size = input.page_size.clamp(1, 100);
-        let offset = (page - 1) * page_size;
+        let offset = domain::pagination::checked_page_offset_i64(page, page_size)
+            .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
         let created_after = input.created_after;
         let order_by = Self::application_runs_page_order_by(
             input.sort_by.as_deref(),

@@ -1,4 +1,7 @@
-import { useConsoleOperationAccess, useProjectedConsoleOperationAccess } from '../../../../state/console-operation-access';
+import {
+  useConsoleOperationAccess,
+  useProjectedConsoleOperationAccess
+} from '../../../../state/console-operation-access';
 import { useEffect, useMemo, useState } from 'react';
 
 import { Select, Space, Table, Tag, Typography } from 'antd';
@@ -97,7 +100,9 @@ export function DataModelFormDrawer({
   ) => void;
 }) {
   const can = useConsoleOperationAccess();
-  const canSave = can(mode === 'create' ? 'model_definitions.create' : 'model_definitions.update');
+  const canSave = can(
+    mode === 'create' ? 'model_definitions.create' : 'model_definitions.update'
+  );
   const [selectedTemplate, setSelectedTemplate] =
     useState<SettingsCompatibleDataModelTemplate | null>(null);
   const [storages, setStorages] = useState<SettingsFileStorage[]>([]);
@@ -251,12 +256,16 @@ export function DataModelFormDrawer({
                   label: i18nText('settings', 'auto.follow_default_storage'),
                   value: ''
                 },
-                ...storages
-                  .filter((storage) => storage.enabled)
-                  .map((storage) => ({
-                    label: `${storage.title} (${storage.code})`,
-                    value: storage.id
-                  }))
+                ...storages.flatMap((storage) =>
+                  storage.enabled
+                    ? [
+                        {
+                          label: `${storage.title} (${storage.code})`,
+                          value: storage.id
+                        }
+                      ]
+                    : []
+                )
               ]}
               onChange={(value) => setBoundStorageId(value || null)}
             />

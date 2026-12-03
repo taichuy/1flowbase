@@ -3,7 +3,7 @@ mod managed_projection;
 use std::{collections::HashSet, sync::Arc};
 
 use control_plane::{
-    application::ApplicationService, errors::ControlPlaneError,
+    application::ApplicationOperation as Operation, errors::ControlPlaneError,
     ports::OrchestrationRuntimeRepository,
 };
 use interface_runtime::{InterfaceContract, UserPrincipal};
@@ -59,17 +59,6 @@ struct ApplicationRuntimeDebugArtifactsAdapter {
 }
 
 impl ApplicationRuntimeDebugArtifactsAdapter {
-    async fn visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<(), ApiError> {
-        ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await?;
-        Ok(())
-    }
-
     async fn execute_inner(
         &self,
         principal: &UserPrincipal,
@@ -81,7 +70,13 @@ impl ApplicationRuntimeDebugArtifactsAdapter {
                 application_id,
                 artifact_id,
             } => {
-                self.visible_application(actor, application_id).await?;
+                super::application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetRuntimeDebugArtifact,
+                )
+                .await?;
                 Ok(ApplicationRuntimeDebugArtifactsOutput::Content(
                     load_runtime_debug_artifact_content(
                         &self.reads,
@@ -96,7 +91,13 @@ impl ApplicationRuntimeDebugArtifactsAdapter {
                 application_id,
                 body,
             } => {
-                self.visible_application(actor, application_id).await?;
+                super::application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::ResolveRuntimeDebugArtifacts,
+                )
+                .await?;
                 if body.artifact_refs.len() > RUNTIME_DEBUG_ARTIFACT_RESOLVE_MAX_REFS {
                     return Err(ControlPlaneError::InvalidInput("artifact_refs").into());
                 }
@@ -126,9 +127,13 @@ impl ApplicationRuntimeDebugArtifactsAdapter {
                 application_id,
                 run_id,
             } => {
-                let application = ApplicationService::new(self.store.for_actor(actor.clone()))
-                    .get_application(actor.user_id, application_id)
-                    .await?;
+                let application = super::application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetFlowDebugRunSnapshot,
+                )
+                .await?;
                 let detail = <_ as OrchestrationRuntimeRepository>::get_application_run_detail(
                     &self.store,
                     application_id,

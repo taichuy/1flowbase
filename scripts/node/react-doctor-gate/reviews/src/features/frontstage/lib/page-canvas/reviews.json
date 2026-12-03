@@ -1,8 +1,80 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/native-react-trial/NativeReactTrialFixture.tsx","sha256":"ede050d8a370a2c905c25359df38d8e4de419ce3366c76df6508820a452877fb"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/fixtures/native-preparation-source.ts","sha256":"b43ce2701d9c136613079b66eb07466ed560ba14b86592ea9cd5190240c2b251"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx","sha256":"ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx","sha256":"59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/native-signals/page-canvas-native-signals.test.tsx","sha256":"c5827bf728283f8846120608520787f35c4e799c6155538a16d7989f0475dd71"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx","sha256":"6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx","sha256":"c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-native-block-instance.ts","sha256":"a7ecceee3e46d9635408060b957c5bf2ad96112c72052dc212b30c66d436d992"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts","sha256":"bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9"},{"file":"web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts","sha256":"61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c"}],
-    [{"file":"web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts","sha256":"80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/native-react-trial/NativeReactTrialFixture.tsx",
+        "sha256": "ede050d8a370a2c905c25359df38d8e4de419ce3366c76df6508820a452877fb",
+        "witnesses": ["60757cf54d2ddaa0a3c28d6eb1d6f5f923877b145454a7cec424fcc049aefc7c"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+        "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
+        "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/fixtures/native-preparation-source.ts",
+        "sha256": "b43ce2701d9c136613079b66eb07466ed560ba14b86592ea9cd5190240c2b251",
+        "witnesses": ["75047f634a2043d4d83391793188aa28c270c58e53890851d876e735dad160d9"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx",
+        "sha256": "e932c1648d267d198bfee334f688ea36bc60e481df03317848f60af0b1afb1c5",
+        "witnesses": ["0ccb98c5f9dfca217d7b067f4d584b3c0d7663d13798da668c7f7ce0e5935d3d","38fd1b4915e0ef9418cee0c04727d7203068816e1386638fe41ada97fe50408a","590bb4495e522d4913ac60a3a379be04449d05f71312fa9f509fe299ce03d780","c737e1955402c4e597bda3749748438e676622872362da05dd42eafb8e5e5038","e2eb76dae10b74cd3358557a8cddf81e5a0c4bed4da7c7d672caf1108bad5d6f"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx",
+        "sha256": "59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9",
+        "witnesses": ["0427417983055014c7e7627c22ceba855573fec70ec20d72739fb8dffe93e970","11eafaddb697ab2c341c81688c8f021ad9e9ed834cc038044d2c965612fba5db","1a780684f9ab1d9b51a8e56eb81e54c818dc123de6c074677ea40e066bf49cb3","1e9a9fafd931ea2d3b0bcc88c781cdd6debe609265f805c1b2cacb682c3f76b0","6215698f4fb9f678d9d345519b9bef46b47a7c75032462d4e8f1b0b7a0a5d8ad","9bae106203f56e09a12a345d993aeb10623374f50b1d24c1761a361a27b7c144","cd99b3900bc6e502c5bf14d5efba5dffcada89849b3daf805da3379ab51e00f2","d250966b54c5ee0dd018b453340ff5be823e0e4419bff4845d8684e57223cf4e","e2432ef5ba9c9318276179b6be16b35f5352439dbde53c67e0c4c3acfce0a0e4"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/native-signals/page-canvas-native-signals.test.tsx",
+        "sha256": "c5827bf728283f8846120608520787f35c4e799c6155538a16d7989f0475dd71",
+        "witnesses": ["31e9189bd7146c80219830495502ab866022f2bf15941454ab247d0b385a7beb","7f08a5933d14f6ed62f00b773444b44a3bad7aecef4a554a300a4cad6562e279","d1c20420d187a91cdf5e22dc611a18694c452ab45cf0636e8e5bc6519e852fe0","dda9ce1afd23c7106e09632ce50afdbb50dacd6d3eed5459d295b2174129de37","f6090eb9473ac9a26ca989360ebafd56b61874b58d97b947fcd70279ad0cea81"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx",
+        "sha256": "6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef",
+        "witnesses": ["3cdbbaf6e8c07fe19d6fbbdde9cf0e23efc21f02b8570c5bc6ad3792b13008fb","42945d49d3ae223a29d582b58465e5301609372a79506d1dd94d3b301209951c","4cd66127bc254f24a68285acbc3bce0ef8a4a70e089111f3cb97cb1cdc36045a","4e61ad82877bc7b339c5eff510f88ed4ba4d0891712ee24bc2601e082f4b42eb","6043423d8aaf69447255905cf4fbc9e3c76efa3812e042af4f5df6abccc8bcd2","62568898cd92c9fe223bf58ddda7fb445185e5cf8d50349ee4f92ac41069ae17","79af3f826e4912161640e3a7576a0b047442bc6c07d86f5c7b06a287b744d08d","8d9e1056da4adb05ff604b399a7ad8b558c7395f4b0d7e5fc2ee31c7344ed0bb","9167950a654083e7fb280e4c5f8ad43f80dbf60876729209abbaf090f4b9bf44","f95797cc69fbcceed938c1c9e708955abcb6a8e4f1e8c663152bc322bb64cef6"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+        "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
+        "sha256": "c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d",
+        "witnesses": ["5cf44c75c54213fb4f2539ba9d9fd65e7c4d29966e94f40066b19297fa7a7d40","b01eccb589d6d66832bf0417c32f60d5a1c144a4a6d4e8a9d23c9c0ffe945e58"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/hooks/use-frontstage-native-block-instance.ts",
+        "sha256": "a7ecceee3e46d9635408060b957c5bf2ad96112c72052dc212b30c66d436d992",
+        "witnesses": ["6c3ef3c3a34b64607ac9f8b5edc8beae6f6e0ff8e683b7b4d20b5b6594c215bc","939934c39d654e22e8f98d3e9d3d4c28c4395852ca7b988d22779bbe885ef0cd","9e88d83fdd5b238341563d4c1d83d3ffe273c70a3558bd3e696f7ed01e7e38ef","c9cb6c88c45e3f75a82fc1903dd370414227abced95f04c5c35c31a7a89a2b78"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
+        "sha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
+        "witnesses": ["a28241d0d92fd94b8611bb7dec85a2ce7958b19ed619c2942cab4b5da2eb75ee","a90105c8a6508dc0a8c1c1c7b2efcbd83e2334f92941884cde893a04a10a567f","ad3c3a275a93f7f7720c47f3da955bedda05531178198c0daa1ac67538c008d1"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
+        "sha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
+        "witnesses": ["1f615598aa38b147ff1c0e620f0e03070ccefafad9a52e0cdc801532caf32820","2ac8210b3a639e3ec289cdd227d2f3e2e1cbe00475da23990b6bdab4aa5add6c","34289c7465605bec7c3271bf19d8d34001b1a6f5bf8b8dcbc9961fd5dceb0f5d","3b8f8af619577769c71cee2f6f059297d21b5b8a0289e192773353df77bcd3b0","4c8e9164205606aafc48b547d4eb69e42dd3baad2cce3fb0c0fd85f7be77c185","53997a7cee9f2678e45d9a54ea0fd943343f78fa743951461dbbb51d31fd8174","69f52229191bbe7a217d959cf56059ff3f2c52007b79aa9659d7ba43b0816f01","8cd8efd240936db59e0d0516b9aaddcaf08fc94dbad8abf261426423e71935c4","8e4a45b6988d2698b7449a2486844fc1c4ef58e2ddac0bfa600f90c75d2e398a","a1a1b765c25de181ebeacbed41febb1658516642d1eafc68548734d78c93e641","b268d6a95a1705e48649ec87b9efbe2fde72277effeedbb5466491c0c254d0c3","eef4b1209c1ca9f671d6cbd44cc88263d5c1136f0ed28870c5c5298b06076db9","f8f410a0d7fb96c93586836dc420e814ed71ea376473c897071debbbc316b5f9"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts",
+        "sha256": "80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7",
+        "witnesses": ["0cad45f72097e1428af5c9331221d1bd65590b5dc1adb444bb203541ff3a1a89","1896aad47ac1b44e4850866e8149a10a7e4e8591232fff8a001eeea424b40c7a","464b04ee67a51fb6f07512c3b1f2aa6d87c9dea9876f618414066805b4f8fdf9","46a92f6f63b275adc9eb6502663bd99e9e2ffb316becb6e592e0f24286a76176","4997136972fdb67116d273eef555a537ba37e7299aec84de0abb2247b1a55a4b","579583196020dd6cc7c7e78f21a77024800ffd4a570c3c2a8a54f89e61a13fc6","5b2542182110622f0687c136d7039d0334c7627aeaa4e3107ba238166b0814f3","5ef7b3927ba7411219dc75803af5b08a12efa77603a9f6ae31d9c48972fe5b31","61bb1fffa63d65b61fe054ff36557d44db16f7ab585ce4a6821ad4df0816b243","6459ad531ceeda8ab9d50ff04f0e0c1fb772538241820b5f4273fdd215b5aa29","767f4a6dd8344cb29c02eface988a3314ce2726413e13134909727e273c4b9a2","876a2e1bd5b87ade1130af2fdf526b476f5590ebbe61a9a4c90f55c9f3724f3c","8e6f046b783491675ecca5cd5f5b1c0e6a39a38bd182e91781fa7791f2947ba1","95f3a8e17c3306440d54e9f5c39c23f812faa85fbc2727999b33ff759610295a","96794c5a8a2a0f059463e91513796d5220836570981adb294d875355ef078203","9c6369ed973aa91b502c3c9b3d1b1faff89a0d3a9227c45ee8048d5f6a53dc18","a7710f7aad7a171ef29fee90114250061c4d01bc89a43864c4f622f755677fea","ba0378ec55a72b7d435f22bc680f50c8b282ed9734fa47e0b7a956133c46c974","bdacd409b4bbaded376873cb2a4a67f3cc126645f63d80c14ad686371c74b75f","cf6ef8ccebd320da0092c7a426bd77932d2f3bd0f12c0500f2356e21dfc5def0","d30ba350630a1c71da17dd2fc2b234b059d21877e150a4be66c6c4bec7ed82aa","e1a27b8933a5d2e9d3667f814d94a40503e358de07fe35c00e46c0be1550ab49","f9589f418a620fb30e429592a6d00f2c96da1795fcfdc513b53284c0bc80773a","f95d76f3562023762f4388524e3fce49feaf61f7885d46ed5fa7d5c0627366da"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,56 +82,171 @@
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "1f24581b0fe609054b49fc6074914bd8d26074ae8c1f6c0ee3dc7aa1853aa313",
       "reason": "The sort receiver is a new array made from spread/Map values/Set values, not an aliased input prop or shared state array. Sorting this owned temporary already preserves source immutability; the exact allocation/sort chain is captured below. P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts","sha256":"b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.test.ts","sha256":"80a85fc8c8a2894326d79a2bce75286899eb1a6b91af635c96a5c75de41186e7"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/native-modules/surface/_tests/native-block-surface-runtime.test.ts","sha256":"57733071d4f2af0be0eeacd6865fbfbb6eb73951edc2ef321375218cc428221c"},{"file":"web/app/src/features/frontstage/lib/page-canvas/frontstage-block-interaction.ts","sha256":"1f24581b0fe609054b49fc6074914bd8d26074ae8c1f6c0ee3dc7aa1853aa313"},{"file":"web/app/src/features/frontstage/lib/page-canvas/frontstage-row-layout.ts","sha256":"0269999c2fadbc3f4ca1fcb1621a945feeeef20d8669a5ff11b870f5d13184bc"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts",
+          "sha256": "b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f",
+          "witnesses": ["ee863b25183522da2806e00adb25ac01088628963288cf24c8e3c08703933a88"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.test.ts",
+          "sha256": "80a85fc8c8a2894326d79a2bce75286899eb1a6b91af635c96a5c75de41186e7",
+          "witnesses": ["0734131c6f156ea121fdd72ea448eaeba0c492481b24e69b55eb6ca3f9d9556b","1380bb0886db8c57e90673ee34b0432b94c2ac4c8cce8314d350f9e5d3af4bbe","449d4c97a49b3852622fc4d30d635ba97a8539dad60648b82e0bc075984b8921","4a915fedded770ede4fb15af50047f6b639ecb2a86e9efb0ae657906083688e4","61099be69c2e2f4d95e306ae550006eed51f665c4994f6f306fe04411c9c0fb6","767e5d1d52b01306300958dea4fe4c8add0996385bb4e40c22741fb2f73c7749","7ace92eb371c0bafe8130cae0df15643cc0cbd0c36e757362ebb77ea94aa7b07","8b4f7fb62bb692019b81c282926faf4da1e98d427cf7b69269b30d09e8e1c57d","c52a66a7902cad9a983a3e44482c855d4d86935c7fce38eae8d1bd1815012401","d78140128cdb69187a3eee4a3cca6f7b9445787280ccd49ca3856a1411b92419","de4a1eac022e5e968e9665cb985869b3a657904ba405e98234fbf9b029584772","e2ea0c8211c1e78305e0614170980743d27e4e08072c0ebe95c124a799975a6d","e90ea1c35b9d8aa3dc2dd1a4419e0c21500106b0abcc8f70dd5ab2cb894ad594","ed6a2191767ec16cde810c1ac357f3258fa7cac667740cd1472169c79c0b825c","f17479fab55f0af2a6ed98df7b21c69dd78a9210d04904eaa2b0cc72a42b7108","f46212823addecba9c2e5373c9bfe2a140854a2ed096cc764ab54e93547d273d","fdcac497a65f9c3c2635ab4772c36248a4354e9ae0a2f6b82107c1908ab55a99"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
+          "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/surface/_tests/native-block-surface-runtime.test.ts",
+          "sha256": "57733071d4f2af0be0eeacd6865fbfbb6eb73951edc2ef321375218cc428221c",
+          "witnesses": ["1141bb17656b5ad8abc6213634dccb99f378ff714e80c70ca660860e1a259414","13b9d5762e4f9aad27040217710e6b950595a65759a6439b4661a91e916e99bd","177fe3a4b0798dcabcfa557fc707c8d307155acfe42b9a7ae5042c5411f8cd78","52bc92c3e6cc8352cbfea1df4cce760f34b7e527e612af17a46f083d95854d6e","70d252dabbe8456f63bb72205308aeaf6d1e245efbf62e71842dfdc0683c780f","9495d75d695f64148390427f22d06433886aef742740734fc5840cb130cf0185","a1c40dbe4c695608469ebfaebd0787ecf8f24bd9326aebffdea975dc37338c7a","aba3af6a1417a6d2e2925f64f53a51a8c1e7f7e0bfabb8ad8d7d2616875cc3f0","ae4e5287e3a641bd835e22e650c77094f1f7d2fe4019f1fa63a8688d89e41ac9","b3f3d7a4100335f62d331e49966cbaece4b8dad507bf27d3669da875e366fc55","be7ea0f1cd73527e0e08ab7168d8626cf87260b4b955db5d9ad9d2e3b8fcf1cd","d76a38b1b2096a6b87d18e01f174cf8a8cb11874a8e8d7167b66289b083b561a"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/frontstage-block-interaction.ts",
+          "sha256": "1f24581b0fe609054b49fc6074914bd8d26074ae8c1f6c0ee3dc7aa1853aa313",
+          "witnesses": ["2c1414bed8fcaefa2dc009bfd25755faaaa76bbd23fbbb366ec507336096ec04","433da3f0430f1a43791e20b7c9c1ec535e51aa4634c4e2a67b40c4773d586665","538a92903282c0fa3a9241a30592ebff0f19ec9bab078140c22753acac9e301a","5bd2605f8b7f200cb660eccadc3c68fe3eca4c2ff1da9a93a08b89665e41f078","67a3cbcc7dba656514966b8929da0a07bc6db8dab0c895cb0fb5538d9c0bb58e","9574a1bef29b34ad17463ad3655d6ae059519ba5c46c6a44a82208c0bff67787","9b24fba13145667d8dc73d8154dd077c04b64b50e66804ecfc073af82bedc274","b91b278cffb0a0edaaf10fb1ab994ec9015bfdb8d34eddb9bedaa041704e5317","cd6715265f3aaaef9e2beea2d6de19dfd568a2ccc6ae6f5ee2de806ca183ca5f","e4842d65a698c674d63713bb2fffd931399dcb7bbdf7904c42cf845f608a7d2d"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/frontstage-row-layout.ts",
+          "sha256": "0269999c2fadbc3f4ca1fcb1621a945feeeef20d8669a5ff11b870f5d13184bc",
+          "witnesses": ["30393dfbbe0e5c99d46f84a708be167fc73179f22d5a0cd07e7c7ffe44038f50","dfd735b45d9a7b7eb90f7f27cbc9fc6967847069554d5703a3324de4ea48505c"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-document.ts",
+          "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a",
+          "witnesses": ["0a82c8e73375238b160694af0129aab5566eae4c3fb7e6f28c71e7bced8531ee","2312f400cbd6ec63bc510485fb3586f6ed922527d67a03231b34fcf323659ea6","255195c2329f5692e980e75b64b359272841a787b6c41d30e8ee7b8c811a4bf4","25e25d93d2d53f03677c5f6b10c071c819164951ef0e364ab44083dcf7898e78","2e2fcd744ca702be4321baf9426638e4032afafe2c7be9f8dcd24eb2de344c91","319fe9b97fef10dbbb06ff08bdde69dffbcbf2e5eaa2af8046b2aecb754cfeee","32dc113438cf83a87a2a5406c05386f42892a2aba34e2c12efa9c33f39bd960c","36c3e85a3769f20b5bad3e0767fda8494bdbc5bf90664c9bc77f0a3ef58d2472","39780efa9b992e52d1cef9b56e8c6ac858263a5ded880e7f239da1b2cbfaf403","5c212850f7671d368115027ea70eb43ed5c36de213b38f298cfeacb413a7370a","b2fe66c67b96596ac24648c24a4b895e3f89e9cc72afee1253e6e6a242f583a2","bbbfc12ce9eefea7ba4a1811f30fc9142f83390f3e0ba7f6786bf7c27083a925","e212269a2f6e95ec8e8983b57e65e79508b10c8deb54e194d4bd01b734e700a9","f39dcdd2f39a9cba9aef6da06768258c27ef99b41c2f4bff1d1b265f67bd0799"]
+        }
+      ],
+      "targets": ["370396b3b53920d247e517bd426c45307cb8e8a0e64b95ac7ad989b132e550eb"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/frontstage-row-layout.ts",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "0269999c2fadbc3f4ca1fcb1621a945feeeef20d8669a5ff11b870f5d13184bc",
       "reason": "row layout 按 y/x 排序后分配宽度，输入 Layout 不能原地排序；allocateFrontstageRowWidths 在同文件内部被调用。 排序目标是 spread/Array.from 新数组，未更改生产者集合，已满足输入不可变语义。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx","sha256":"805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts","sha256":"fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts","sha256":"b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.test.ts","sha256":"80a85fc8c8a2894326d79a2bce75286899eb1a6b91af635c96a5c75de41186e7"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/responsive-grid-layout.test.ts","sha256":"8476cdc4f99eb781c72e901d96842610bc8e9c7993d3e78cea64abe3d44bd3a2"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx","sha256":"6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/page-canvas/frontstage-block-interaction.ts","sha256":"1f24581b0fe609054b49fc6074914bd8d26074ae8c1f6c0ee3dc7aa1853aa313"},{"file":"web/app/src/features/frontstage/lib/page-canvas/frontstage-row-layout.ts","sha256":"0269999c2fadbc3f4ca1fcb1621a945feeeef20d8669a5ff11b870f5d13184bc"},{"file":"web/app/src/features/frontstage/lib/responsive-grid-layout.ts","sha256":"d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+          "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82",
+          "witnesses": ["420124b5ea5a2304d668b92f4346ccb1eb35460dbc0aa697afb571e73eac5286","ce3e33dbe8cf685a2cb06b1223d7a1087431eb18debf30ec204dd97d1f0b8306"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts",
+          "sha256": "fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc",
+          "witnesses": ["41c914604365248cabcdae7ea0ba738e571446b786934c20b6499853d4d5093b","53c4abc6281c70fa736c064a0157119ef33e34a13ed831e036ade87832d51ab8","7a8609e0919f8e69479f2749d768445da654cde01dba1405f08eed5d2b118a76","82cc58c96f92528d5ed218961d7007adfbb3b5ff6bf537b7e443675d2ee0c267","963bb0df3e19cdee5a8ae5aea18762f7b0503bf17f1679122020e089e25113cd","9e886a5632eecd47cb3dcb1e9adc1a567e6f4bf6d0ac6a54b6ab3768596d59c1","b77037302e7214bdc2fc80a384b618222f106fafc4e8ddb0692e6c518ab14b6e","c04aa9e94ffb1bf00b6b12a35de48c5869ffdd4a70e487054880c966dd5e95d2","ca7b1a34d28a56cf4b4c84245cfb8120d6d0af31d40233f09fe579a9a4be5f07"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts",
+          "sha256": "b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f",
+          "witnesses": ["ee863b25183522da2806e00adb25ac01088628963288cf24c8e3c08703933a88"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.test.ts",
+          "sha256": "80a85fc8c8a2894326d79a2bce75286899eb1a6b91af635c96a5c75de41186e7",
+          "witnesses": ["0734131c6f156ea121fdd72ea448eaeba0c492481b24e69b55eb6ca3f9d9556b","1380bb0886db8c57e90673ee34b0432b94c2ac4c8cce8314d350f9e5d3af4bbe","449d4c97a49b3852622fc4d30d635ba97a8539dad60648b82e0bc075984b8921","4a915fedded770ede4fb15af50047f6b639ecb2a86e9efb0ae657906083688e4","61099be69c2e2f4d95e306ae550006eed51f665c4994f6f306fe04411c9c0fb6","767e5d1d52b01306300958dea4fe4c8add0996385bb4e40c22741fb2f73c7749","7ace92eb371c0bafe8130cae0df15643cc0cbd0c36e757362ebb77ea94aa7b07","8b4f7fb62bb692019b81c282926faf4da1e98d427cf7b69269b30d09e8e1c57d","c52a66a7902cad9a983a3e44482c855d4d86935c7fce38eae8d1bd1815012401","d78140128cdb69187a3eee4a3cca6f7b9445787280ccd49ca3856a1411b92419","de4a1eac022e5e968e9665cb985869b3a657904ba405e98234fbf9b029584772","e2ea0c8211c1e78305e0614170980743d27e4e08072c0ebe95c124a799975a6d","e90ea1c35b9d8aa3dc2dd1a4419e0c21500106b0abcc8f70dd5ab2cb894ad594","ed6a2191767ec16cde810c1ac357f3258fa7cac667740cd1472169c79c0b825c","f17479fab55f0af2a6ed98df7b21c69dd78a9210d04904eaa2b0cc72a42b7108","f46212823addecba9c2e5373c9bfe2a140854a2ed096cc764ab54e93547d273d","fdcac497a65f9c3c2635ab4772c36248a4354e9ae0a2f6b82107c1908ab55a99"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/responsive-grid-layout.test.ts",
+          "sha256": "8476cdc4f99eb781c72e901d96842610bc8e9c7993d3e78cea64abe3d44bd3a2",
+          "witnesses": ["463dfac990d1fbb1b6b4f86cf57e643a38324c12565c3b8a0b06a0844ff7dbbc","4e42b2796eebf35aefd97dae496a3ffece312de616417bcebba86538b92c4f17","52bd5e0722db61cb91bd4ecc1b29367935c5526ebbad2d33a71efc731ebb6ebe","5878c342ef2a6c99624870897acf1102e4c31287e48482f4aa2d3fb9a0f586ad","5943882395b08a27699dc392dc7c52b85e83fb69b1107c308e616752f041e255","67d2e313a6fc5ad523e5c136ac93437cdd5ad22340002e4edb99763140ee89e1","796bf29b594a3f7538f067ebf8889531ce7e86cb666ffd9a69dc6deae07aba9d","8c2db15f71418fd6929d38edc11a47cf9f7a02024f5f19d12d620e185073acec","922df2f50f0a7ed8641a5ec81246917bde3dc0ed29dc9e98d7e9d6694827af0c","c63ae9848e33a166f90c29742e04446410fc790027f1cda0be0af4b8e61e9979","de63d53ca292caf364b47d0e5519fc639f438dd989b7aa25d2802be6d504feb2","f630797608b9aa8346e30d26712e315cdb1eec1bc122dfb465be1c9a1e41a673"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx",
+          "sha256": "6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef",
+          "witnesses": ["3cdbbaf6e8c07fe19d6fbbdde9cf0e23efc21f02b8570c5bc6ad3792b13008fb","42945d49d3ae223a29d582b58465e5301609372a79506d1dd94d3b301209951c","4cd66127bc254f24a68285acbc3bce0ef8a4a70e089111f3cb97cb1cdc36045a","4e61ad82877bc7b339c5eff510f88ed4ba4d0891712ee24bc2601e082f4b42eb","6043423d8aaf69447255905cf4fbc9e3c76efa3812e042af4f5df6abccc8bcd2","62568898cd92c9fe223bf58ddda7fb445185e5cf8d50349ee4f92ac41069ae17","79af3f826e4912161640e3a7576a0b047442bc6c07d86f5c7b06a287b744d08d","8d9e1056da4adb05ff604b399a7ad8b558c7395f4b0d7e5fc2ee31c7344ed0bb","9167950a654083e7fb280e4c5f8ad43f80dbf60876729209abbaf090f4b9bf44","f95797cc69fbcceed938c1c9e708955abcb6a8e4f1e8c663152bc322bb64cef6"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+          "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+          "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
+          "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/frontstage-block-interaction.ts",
+          "sha256": "1f24581b0fe609054b49fc6074914bd8d26074ae8c1f6c0ee3dc7aa1853aa313",
+          "witnesses": ["2c1414bed8fcaefa2dc009bfd25755faaaa76bbd23fbbb366ec507336096ec04","433da3f0430f1a43791e20b7c9c1ec535e51aa4634c4e2a67b40c4773d586665","538a92903282c0fa3a9241a30592ebff0f19ec9bab078140c22753acac9e301a","5bd2605f8b7f200cb660eccadc3c68fe3eca4c2ff1da9a93a08b89665e41f078","67a3cbcc7dba656514966b8929da0a07bc6db8dab0c895cb0fb5538d9c0bb58e","9574a1bef29b34ad17463ad3655d6ae059519ba5c46c6a44a82208c0bff67787","9b24fba13145667d8dc73d8154dd077c04b64b50e66804ecfc073af82bedc274","b91b278cffb0a0edaaf10fb1ab994ec9015bfdb8d34eddb9bedaa041704e5317","cd6715265f3aaaef9e2beea2d6de19dfd568a2ccc6ae6f5ee2de806ca183ca5f","e4842d65a698c674d63713bb2fffd931399dcb7bbdf7904c42cf845f608a7d2d"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/frontstage-row-layout.ts",
+          "sha256": "0269999c2fadbc3f4ca1fcb1621a945feeeef20d8669a5ff11b870f5d13184bc",
+          "witnesses": ["30393dfbbe0e5c99d46f84a708be167fc73179f22d5a0cd07e7c7ffe44038f50","dfd735b45d9a7b7eb90f7f27cbc9fc6967847069554d5703a3324de4ea48505c"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/responsive-grid-layout.ts",
+          "sha256": "d6fb0457194926e3265a8d1c489bf633213e40999c23f38282b598e3417dd246",
+          "witnesses": ["15785730ce7662fb05ac5bb28d09e2b0f26de97a4cef94fd087de322b2d241be","18063f48742f4b9ed41dd0e62bb1dc89c1148a3f9b7db2e5186d90b5173a84d9","199820dad968359813fbdf56490280024ac652ac3ab56bad047739a8ff03f312","2714ea4fe747cf0df5f28ce6d49fba2333a0f20a8c7f70ff32495be39be21eb5","3eb597b4e0028d6a49c6a3c5b6e43d499c30091bbed1fce956a380bf8c0f3fb2","44332d086411929390352d9df140a87d5bbf215f55b4393c4aeb675580c35691","4d39ce55da1ec9e61c2032786b8685155b8b5d666b671ec339e0a70f7784f5c7","50dbc329b334598e8ce7b839b6200a4ad6c9d29eddd83f87d884a18bd85182f6","6783c028815816ebf8df56c1ffd1f0909b09e3a3d7c233aa1e2cb9e04a168a7a","7b4305d50c4e0db95bc3c44b55615f19d1fee4cd87dfa9f2a93d02ac8fb28dd0","7fef270e01f245cc399a970115b55a612882dc3b92298ed477e133fb0b679789","9f546dc06eb7af2bdc466ef4c5bb0835a12da5dfc3f31ddbc3f60768f7026e0e","b242b1e365e5794e1956749393b9c8f8627ab53d37917229f66a7321e26df70a","b346202d73844870be809c50e0d1f5f313c3f82d69e426f96333c1d7905d1085","e6ece5d61cb879ea7f38770a107e2208bdbcb1763ab14c409fbf85844b00f398","eb7f6b7abf4a68d413c6f5eef2245f74e311d789279b1479d6dfedcb4f6f421c"]
+        }
+      ],
+      "targets": ["45cd24f879d783eda77ecf6f2fcd24651708515e2ccac828832892e5a282246a"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:516（react-doctor/async-await-in-loop）：while 中 await 是限时租约等待/开发缓存 ready 重试；下一轮条件依赖上一轮等待后时间或 cache 状态，存在 abort/generation/timeout 边界。并行 Promise.all 无法表达该轮询与等待顺序，可能忙循环或突破超时资源控制。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
-      "evidenceSet": 0
+      "reason": "The active interaction lease can be extended or the queue can be reprioritized during the wait. Each iteration waits abortably, reads the current time and re-sorts before checking the next candidate. The lease tests cover deferral and explicit refresh; concurrent waits would not preserve this admission sequence.",
+      "evidenceSet": 1,
+      "targets": ["bd48949325f6c1d95e91530abba5466d4e6e00c0af8f34bc393beb5fb41b49bf"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-cache-property-access",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:291（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
-      "evidenceSet": 0
+      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:291（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details. The current target reads prepared and mountIntent from the same ready snapshot in one synchronous branch. Moving permission setup to the access fixture leaves the scheduler assertions unchanged.",
+      "evidenceSet": 0,
+      "targets": ["9d4501c9d141b1d036b8d76ef9fca7f3d8e726765ddadcf7c20bfab3bf710a1a"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:353（react-doctor/js-combine-iterations）：revalidate 对 ready 且无 abortController 的 scheduled 条目过滤后，通过 Promise.all 并发 start；filter 保证非 ready/活动任务不会启动，map 只构造待等待的 promise。这里已并发且由 scheduler 控制资源；合并线性遍历不改变并发/租约性能风险。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
-      "evidenceSet": 0
+      "reason": "Revalidation selects ready entries without an active abort controller, then starts those validations in parallel and awaits them. The unchanged-source and cancellation/revocation tests exercise the validation lifecycle. Loop fusion is not a fix for serial work, and it must not broaden the allowed input set.",
+      "evidenceSet": 1,
+      "targets": ["e92fd44c7f988d8c1dfdbf8d236239a0ea0870a0e6e30b0c1e1a4847b95237fd"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:227（react-doctor/js-tosorted-immutable）：[...array].sort() 对原始输入先复制，保证不原地改变调用方数据/权限集合/排序编辑计划；toSorted() 也必须分配一个结果数组，并不消除排序的复制成本。当前写法已满足不变性，改 ES2023 方法不是修复源码中可见的重复副作用。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
-      "evidenceSet": 0
+      "reason": "getSnapshots spreads a Map values iterator to materialize the list before sorting by priority and slot, without mutating the scheduler map. The source iterator has no Array.toSorted method. The scheduler ordering assertions cover use of the ordered snapshot list.",
+      "evidenceSet": 1,
+      "targets": ["ebdc6778468cbd33971ad68e355d0fc42c18934db3859732d789445fb9dac304"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-demand.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "14b65f74bb974c8e2f4d803f550784bb5d7536218ad393cb24622c6eae569325",
-      "reason": "runtime-demand 先计算 priority/inputIndex，再剔 dormant，再按 priority/slotIndex/inputIndex 排序，后阶段依赖前阶段结果。 逐阶段线性选择/投影保持顺序与类型缩窄，后续过滤可能依赖前一步计算；没有由组合产生重复副作用或错误结果。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The eager slot limit is private. The candidate projection still filters out entries lacking a valid preparation kind without affecting slot-order priority.",
-      "evidence": [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx","sha256":"ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx","sha256":"59adedfc75bc5d3f38128b8c5b270f3bb2fddf96f86a67b8edc9ca23c99eb1b9"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/native-runtime-preparation.test.ts","sha256":"80feb7256a0850bab64522dfac590d9549edf5a4360644b53a9652c82389b6c7"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/native-signals/page-canvas-native-signals.test.tsx","sha256":"c5827bf728283f8846120608520787f35c4e799c6155538a16d7989f0475dd71"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/runtime-session/use-frontstage-runtime-assembly.test.tsx","sha256":"242d839e190ecd047d9f4e684a3378c579ecb0f9db72092aeea971fe597b9055"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-native-block-instance.test.tsx","sha256":"6feff4620fd6ef37b65d1226298a0670353065c8dba3192cfd99113d05903fef"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx","sha256":"2bd42e7bdfb50f5da0d3d38ca0d04ce2f7fb6c1e80d38db0e62e27cdf689393c"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts","sha256":"bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-runtime-assembly.ts","sha256":"2aef35c388778696f2b651543b146e8b280fa128a6e63de3904862fb1046ba54"},{"file":"web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts","sha256":"61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c"},{"file":"web/app/src/features/frontstage/lib/page-canvas/runtime-demand.ts","sha256":"14b65f74bb974c8e2f4d803f550784bb5d7536218ad393cb24622c6eae569325"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"}]
+      "reason": "The demand planner resolves each priority with the original input index, discards dormant entries, and orders the rest by priority, slot, then index before projecting the output. The demand case verifies stable order and that dormant work is not admitted. A fused linear pass would not eliminate the sort or change that contract.",
+      "evidenceSet": 1,
+      "targets": ["d2c2c2579fb3bf054061a2c3c287abdba5e667043851a61fbcd5b6c19f304eb3"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-set-map-lookups",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
       "reason": "The scheduler needs the exact queue index to remove the reserved item; a Set can only test membership. Keeping the priority queue and removal in one owner prevents the position index becoming stale after priority promotion or abort.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["bd48949325f6c1d95e91530abba5466d4e6e00c0af8f34bc393beb5fb41b49bf"]
     }
   ]
 }

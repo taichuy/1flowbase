@@ -103,6 +103,7 @@ fn ac_003_every_console_route_is_owned_by_a_compiled_authorization_operation() {
         }
     }
 
+    expected_operation_ids.insert(access_control::WorkflowExtensionTarget::ID);
     let compiled_operation_ids = registry
         .inventory()
         .operations

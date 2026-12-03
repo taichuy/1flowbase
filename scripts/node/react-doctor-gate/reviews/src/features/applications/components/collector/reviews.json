@@ -6,7 +6,14 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "f6a42884a02ccdbd21a7753ca6ca794d7fa4858bf01ca2e552ad0baaf34c43c7",
       "reason": "CollectorInstallation 负责同一 collector 密钥/安装/卸载命令/系统切换；命令构建已抽到 installer-command，非混合无关页面。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。",
-      "evidence": [{"file":"web/app/src/features/applications/_tests/collector/collector-page.test.tsx","sha256":"161e3e711e5871a249b84e5ca04172598f500690e2ec8a98effb64af677afc48"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/_tests/collector/collector-page.test.tsx",
+          "sha256": "161e3e711e5871a249b84e5ca04172598f500690e2ec8a98effb64af677afc48",
+          "witnesses": ["0834e0fe749be1c528037a74d08ad25e33fcbc90448516bf47e62438c49cf669","216c1ce9fb26aa21ce586b3a659a0db5a00bd658a9a4c1c9c46d105ee170454a","2f6ddb6018df0bbc2742fe5602edecfee2e70cafe4cd1e4ad75b82cb0ec4204e","4e681179c40c022bead1cff458e390ce43a10140f55b6da97472a3f6e8c6a188","4fbe2014ae4151eae4745d59eba8fedf1215f754d9adc86896d91c7743e3974a","66d04b7078561dbd6b57245375f7de2cf6dae54645bef069f3beafce00832d1c","673e07c9b893d9c5b967804728f92f2498fe5d5dad59900078b745da2de709d0","680e3b9a8620e1e4e39c4b4318a2317fdb9ef6f3457f7976c36d2e94447b2e89","76d668b65453b3321026c6ac127ebdb344da691254d9d9ba89400324adfb4676","7fc39f13b3e0bdcb7bb7f871ebf122f89d315e66f79463af5857aff44cce1367","839bc53eef931790c8f8e906e1001eef5415e03a56c8d973da7f3a763b622d41","8498fdc9c477dae9f889e13245baf0ccd73729930225cf3d65c3fa8311834156","928b9e8e16c88635efeca604d9d20cbe60e984f2a96460499bc38eeda5289075","9dd036916b01cd438ca2c86c5fd11a3e2b65b183de575b77ec9a319d25f527fb","a194aa64295631f844786403a5e8d57e6e25865a81466629afb239281311a928","a840aa3b8cc3240633241d45bffd57a8c4160a7a6d5d452d31de326dacb02a50","b933dba9e8ebf68de84bc9de76aaefa581fea858a2dfa522e88e58380613d645","bae33d8ae6021f0513bf75a3f6fd92a0b12f0a1f4eac4ad5652c4d6e4b8291a4","d08f0bf3bc3ae70d526c9f0d25ef30d46a325f150c22a48bf6430b46b021f73a","da2a56347d89932e0eebb92016d9ef204d90d90ffe542db53b03e8f5ac5e4fc8"]
+        }
+      ],
+      "targets": ["6c5eb21df5ba9403f25dadb94b2016cd4c2f58694c2e0c39b14df4ea17516ea7"]
     }
   ]
 }

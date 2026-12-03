@@ -1,12 +1,13 @@
 import '../../../../test/fixtures/rc-util-unique-ids';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { App } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
 import type { ConsoleApplicationLogRecordOverview } from '@1flowbase/api-client';
 import type { AgentFlowDebugMessage } from '../../../agent-flow/api/runtime';
 import { appI18n } from '../../../../shared/i18n/app-i18n';
 import { ApplicationRunDetailPanel } from '../../components/logs/ApplicationRunDetailPanel';
+import { useApplicationLogRecordConversation } from '../../hooks/useApplicationLogRecordConversation';
 
 const api = vi.hoisted(() => ({
   fetchApplicationLogRecordConversationMessages: vi.fn()
@@ -168,4 +169,84 @@ test('older-page failure stays visible without losing already loaded conversatio
   fireEvent.click(screen.getByRole('button', { name: 'older turns' }));
   expect(await screen.findByRole('alert')).toBeInTheDocument();
   expect(screen.getByText('answer 7')).toBeInTheDocument();
+});
+
+test('late older page from the previous record cannot change the active record history', async () => {
+  let releaseOlderA!: (value: ReturnType<typeof page>) => void;
+  const olderA = new Promise<ReturnType<typeof page>>((resolve) => {
+    releaseOlderA = resolve;
+  });
+  let releaseOlderB!: (value: ReturnType<typeof page>) => void;
+  const olderB = new Promise<ReturnType<typeof page>>((resolve) => {
+    releaseOlderB = resolve;
+  });
+  const fetch = api.fetchApplicationLogRecordConversationMessages;
+  fetch.mockImplementation(async (_app, record, input) => {
+    if (record === 'record-7' && !input.before) return page([6, 7], true);
+    if (record === 'record-7' && input.before === 'cursor-6') return olderA;
+    if (record === 'record-17' && !input.before) return page([16, 17], true);
+    if (record === 'record-17' && input.before === 'cursor-16') {
+      return olderB;
+    }
+    throw new Error('unexpected history request');
+  });
+
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  // Keep the same hook mounted so the panel's React key cannot do the fencing.
+  const { result, rerender } = renderHook(
+    ({ recordId }) => useApplicationLogRecordConversation('app-1', recordId),
+    {
+      initialProps: { recordId: 'record-7' },
+      wrapper: ({ children }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      )
+    }
+  );
+  const recordIds = () => result.current.records.map((record) => record.record_id);
+  await waitFor(() => expect(recordIds()).toEqual(['record-6', 'record-7']));
+  let requestA!: Promise<void>;
+  act(() => {
+    requestA = result.current.fetchNextPage();
+  });
+  expect(fetch).toHaveBeenCalledWith('app-1', 'record-7', {
+    before: 'cursor-6',
+    limit: 5
+  });
+  expect(result.current.isFetchingNextPage).toBe(true);
+
+  rerender({ recordId: 'record-17' });
+  await waitFor(() => expect(recordIds()).toEqual(['record-16', 'record-17']));
+  expect(result.current.isFetchingNextPage).toBe(false);
+  let requestB!: Promise<void>;
+  act(() => {
+    requestB = result.current.fetchNextPage();
+  });
+  const olderRequestB = ['app-1', 'record-17', { before: 'cursor-16', limit: 5 }];
+  expect(fetch).toHaveBeenLastCalledWith(...olderRequestB);
+  expect(result.current.isFetchingNextPage).toBe(true);
+
+  await act(async () => {
+    releaseOlderA(page([4, 5], false));
+    await requestA;
+  });
+  expect(recordIds()).toEqual(['record-16', 'record-17']);
+  expect(result.current.hasNextPage).toBe(true);
+  expect(result.current.isFetchingNextPage).toBe(true);
+  expect(result.current.isError).toBe(false);
+
+  // A's completion must not unlock duplicate requests while B is pending.
+  act(() => {
+    void result.current.fetchNextPage();
+  });
+  expect(
+    fetch.mock.calls.filter(([, record, input]) => record === 'record-17' && input.before)
+  ).toEqual([olderRequestB]);
+
+  await act(async () => {
+    releaseOlderB(page([14, 15], false));
+    await requestB;
+  });
+  expect(recordIds()).toEqual(['record-14', 'record-15', 'record-16', 'record-17']);
+  expect(result.current.hasNextPage).toBe(false);
+  expect(result.current.isFetchingNextPage).toBe(false);
 });

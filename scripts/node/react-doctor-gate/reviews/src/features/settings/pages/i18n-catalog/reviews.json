@@ -1,7 +1,23 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx","sha256":"2756f2d18f1fe57b44609c7f34bf991607785bfea717140bf8db4882c64e4627"},{"file":"web/app/src/features/settings/api/i18n-catalog.ts","sha256":"cd8d13955c779c6e8ec5f904e0ec1fac38e484858e418f51e8a454341ed79757"},{"file":"web/app/src/shared/ui/section-page-layout/SectionPageLayout.tsx","sha256":"f2c7d7cd5c1f1b82c5639baf4a7c69e2502129ec2121991ec9c683ecfbb0e9eb"}]
+    [
+      {
+        "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
+        "sha256": "2756f2d18f1fe57b44609c7f34bf991607785bfea717140bf8db4882c64e4627",
+        "witnesses": ["08d34049ffb38ffe0eafe0ac3b24fc536017382c1fc52cdf398329be9ed21442","3d7938253c8681d46f8a4254d3b9cffd7a58d170d2aa81501c6d6b366f83e992","4deab7228368768e8bb0c1b806bbaa420f941df309eefe3868aefbc9ac50f84f","5c01c2255b19a0cc0a9354562604b1615972190c6886f5a8386029dd9843db50","93716faad97d90776ce04b1c6cdce18302755ac14ead886b8ebc43b69e743cd8","afbfb44cff37c81089601b32726bd7acb3f810050c3b563461e23872058b0659","bee316f71c87075b6f57f0b5fd6fcd5e6857f51642cb7cdee2c262805ad21d3d","c178c5a320fa352523c28422414e388480b0e261145b4aa0572a5a43375c1e41","e6087908ba9822748c4c7bc527c74ba64c978c195898ef91b1c424fe9b837e7b","f43e5381e82eb61dda743db15db53acce88bcc3cf3291821b6f328b60969325b"]
+      },
+      {
+        "file": "web/app/src/features/settings/api/i18n-catalog.ts",
+        "sha256": "cd8d13955c779c6e8ec5f904e0ec1fac38e484858e418f51e8a454341ed79757",
+        "witnesses": ["0e6622926244bfb1fc18445ccaff2310affe38075551886618a9ccc8ce343953","110ced6473a02ab4171f11663dd9f408d8863cc3496b07f296d980d37d5c7b4c","231f46e46291747ec5c138636a0ac2dc693ab277adc6208663e124b497f24592","2405b36b337697993dde9742cdff02906816e418c862111808d1121f5a238180","4bf3460db90effc72f33875abb53745749babe6a65f84d37ae805ba4e3493617","83d689d29234b1e6ebe7a26ccbd7ad980c9f50414f928d4ecc8d503224c3ae67","a8a30b0c443d45416b0e4f70b5b3b05d75d09c1167bf4ef909d38cd2c15a9fb5","cdc37de31a57f1e93ecf9afd5dad729e4a680f4882387b4c21df50fdeee9f361","e3d7279ae29249222ba5f1e46dffddd9f7cdd57e94ef7f6aaabc30290e8284fe","e64e1e1e7d18ae2a1e211618baacef009577ff4c4b08b4d11b54ae5331dc4294","e72dd71e9c63e780dd8c21e04d477ab7847894c2d6cfa564ab13199c8c7b1f55"]
+      },
+      {
+        "file": "web/app/src/shared/ui/section-page-layout/SectionPageLayout.tsx",
+        "sha256": "f2c7d7cd5c1f1b82c5639baf4a7c69e2502129ec2121991ec9c683ecfbb0e9eb",
+        "witnesses": ["6a78062611fb0891288f3a2ed9ef643e9ded1fa30571a1ccc96b9f9e8c4c7298","7f1d125b2946f7aa01ad6eb61e6f1a76370c90e15500da7297c7e726eb8ee553","ba95193872276f162fc608371803dca5f05e0a101b7181fe2a1fb4b119ed8d8e"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,28 +25,44 @@
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
       "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "The route composes catalog browse, version activation and revision-scoped edits as independent interactions; detail and activation are separate views. A conflict refetches the catalog instead of overwriting and restore-all and key deletion have distinct confirmations, so the number of local dialog states alone is not a reducer requirement.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
+          "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e",
+          "witnesses": ["01d02cee603b457df6827e8c73291427b18a77fbdaefae6d6f10938b090542ed","65befcc1e045c9b66841bfc947c630d80de79ffcd45b54a90041cfe6ef58e925","a413902a5929dc22212aa207d8344721298aaca5a57d08e3672be74f8f7ebf20"]
+        }
+      ],
+      "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
-      "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "reason": "The route composes catalog browse, version activation and revision-scoped edits as independent interactions; detail and activation are separate views. A conflict refetches the catalog instead of overwriting and restore-all and key deletion have distinct confirmations, so the number of local dialog states alone is not a reducer requirement.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
+          "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e",
+          "witnesses": ["01d02cee603b457df6827e8c73291427b18a77fbdaefae6d6f10938b090542ed","65befcc1e045c9b66841bfc947c630d80de79ffcd45b54a90041cfe6ef58e925","a413902a5929dc22212aa207d8344721298aaca5a57d08e3672be74f8f7ebf20"]
+        }
+      ],
+      "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     },
     {
       "file": "web/app/src/features/settings/pages/i18n-catalog/I18nCatalogPage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "59ea4a6546bcb367f5a0c06361ecaf9abcdbe8ce3dde39064eb91f5f5703a479",
       "reason": "I18nCatalogPage 分开过滤草稿/已应用过滤/分页/编辑/确认；mutation 成功通过 refreshCatalog helper invalidate settingsI18nCatalogQueryKey；filters 是组合 slot。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 Reassessed 2026-11-03: Translation save chooses custom-upsert versus override-upsert, with separate restore/delete/create/activate grants. refreshCatalog still invalidates the catalog owner; filter/edit/confirmation state axes remain independent.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fe71ecd040e08b3d6228fcd216ab074956c5baf85a551842776050111c0a7dce"]
     }
   ]
 }

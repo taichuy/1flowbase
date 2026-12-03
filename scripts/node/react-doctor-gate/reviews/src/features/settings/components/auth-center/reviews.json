@@ -1,7 +1,13 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx","sha256":"4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
+        "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f",
+        "witnesses": ["03e28a678555d916bbe77c135daec7487ced43526c008455628f85d49c3dad8e","05bb2791d3ae5e1e11842ee126c0a92ac09563b312409c9d01db59113676c7be","706656a56401275f0c8c44653f52a114594c890f301a5c9f1ccd1a546a76bf13","a3713d1ed9ec53106ed6b20f7c35c215d4762e2c795228d9a1b902f49c2d13c6","d65c26c189ae4bd1b902b6f801b35f7a0ac8f3b35a677dd30c4f0288caaa6e1f","dede8607e19372d3cf29c821f83e97ba117d202f31910e97b701bca824c6d486"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,28 +15,32 @@
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
       "reason": "The receiving shared component defines this named ReactNode slot; it is part of the layout API. LoginEntryUiBlockStudio retains an unsaved editable source/authoring snapshot and preview independently. loginEntryId/open/source changes reset the selected editor owner, while local typing does not change the incoming source. BlockSourceStudio.editorNotice is a deliberate named JSX slot. Reassessed 2026-11-03: Read-only and saving guards now also cover insertion, restore-default, preview and authoring callbacks. Login-entry/source/open identity still resets only the retained studio draft; editorNotice remains a named ReactNode slot. Reassessed: Lazy declarations are now conditional on authoring demand; the Studio keeps the source draft and the login entry identity outside that data request.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a159fd19a5fb9938c3d84d3c3bb68568da9c09e1a673e6c94d40c33ae54f401c"]
     },
     {
       "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. LoginEntryUiBlockStudio retains an unsaved editable source/authoring snapshot and preview independently. loginEntryId/open/source changes reset the selected editor owner, while local typing does not change the incoming source. BlockSourceStudio.editorNotice is a deliberate named JSX slot. Reassessed 2026-11-03: Read-only and saving guards now also cover insertion, restore-default, preview and authoring callbacks. Login-entry/source/open identity still resets only the retained studio draft; editorNotice remains a named ReactNode slot. Reassessed: Lazy declarations are now conditional on authoring demand; the Studio keeps the source draft and the login entry identity outside that data request.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a159fd19a5fb9938c3d84d3c3bb68568da9c09e1a673e6c94d40c33ae54f401c"]
     },
     {
       "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
       "reason": "The state retains draft/history/resource information beyond the latest input projection. LoginEntryUiBlockStudio retains an unsaved editable source/authoring snapshot and preview independently. loginEntryId/open/source changes reset the selected editor owner, while local typing does not change the incoming source. BlockSourceStudio.editorNotice is a deliberate named JSX slot. Reassessed 2026-11-03: Read-only and saving guards now also cover insertion, restore-default, preview and authoring callbacks. Login-entry/source/open identity still resets only the retained studio draft; editorNotice remains a named ReactNode slot. Reassessed: Lazy declarations are now conditional on authoring demand; the Studio keeps the source draft and the login entry identity outside that data request.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a159fd19a5fb9938c3d84d3c3bb68568da9c09e1a673e6c94d40c33ae54f401c"]
     },
     {
       "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
       "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. LoginEntryUiBlockStudio retains an unsaved editable source/authoring snapshot and preview independently. loginEntryId/open/source changes reset the selected editor owner, while local typing does not change the incoming source. BlockSourceStudio.editorNotice is a deliberate named JSX slot. Reassessed 2026-11-03: Read-only and saving guards now also cover insertion, restore-default, preview and authoring callbacks. Login-entry/source/open identity still resets only the retained studio draft; editorNotice remains a named ReactNode slot. Reassessed: Lazy declarations are now conditional on authoring demand; the Studio keeps the source draft and the login entry identity outside that data request.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a159fd19a5fb9938c3d84d3c3bb68568da9c09e1a673e6c94d40c33ae54f401c"]
     }
   ]
 }

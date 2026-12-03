@@ -1,9 +1,22 @@
 import { useAuthStore } from '../../../state/auth-store';
+import { seedConsoleOperationAccessForTests } from '../../../state/console-operation-access';
 import * as billingApi from '../api/billing';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor
+} from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { modelProviderCatalogEntries } from '../../../test/model-provider-contract-fixtures';
+import {
+  modelProviderCatalogEntries,
+  primaryContractProviderModels
+} from '../../../test/model-provider-contract-fixtures';
 import { ModelProviderInstanceDrawer } from '../components/model-providers/ModelProviderInstanceDrawer';
+import type { ModelProviderInstanceDrawerProps } from '../components/model-providers/model-provider-instance-config';
+import { useModelProviderInstanceController } from '../components/model-providers/useModelProviderInstanceController';
 import {
   MODEL_CONTEXT_WINDOW_PRESET_OPTIONS,
   MODEL_CONTEXT_WINDOW_VALIDATION_MESSAGE,
@@ -91,21 +104,58 @@ function buildProgressivePricingTargetsResponse(
   };
 }
 
-beforeEach(() => {
-  useAuthStore.setState({
+function authenticateDrawerActor(role = 'root') {
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'provider-drawer-fixture-csrf',
     actor: {
       id: 'root',
       account: 'root',
-      effective_display_role: 'root',
+      effective_display_role: role,
       current_workspace_id: 'workspace'
     },
     me: null
   });
+}
+
+beforeEach(() => {
+  authenticateDrawerActor();
   listSettingsPricingTargetsSpy.mockReset();
   listSettingsPricingTargetsSpy.mockImplementation(async (filter = {}) =>
     buildProgressivePricingTargetsResponse(filter)
   );
 });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((fulfill) => {
+    resolve = fulfill;
+  });
+  return { promise, resolve };
+}
+
+function drawerProps(
+  overrides: Partial<ModelProviderInstanceDrawerProps> = {}
+): ModelProviderInstanceDrawerProps {
+  return {
+    open: true,
+    mode: 'edit',
+    catalogEntry: modelProviderCatalogEntries[0],
+    instance: buildSettingsModelProviderInstances()[0],
+    cachedModelCatalog: null,
+    defaultIncludedInMain: true,
+    submitting: false,
+    onClose: vi.fn(),
+    onSubmit: vi.fn(async () => undefined),
+    onPreviewModels: vi.fn(async () => ({
+      models: [],
+      preview_token: 'preview',
+      expires_at: '2026-12-03T00:00:00Z'
+    })),
+    onRevealSecret: vi.fn(async () => 'fixture-secret'),
+    onAuthenticate: unsupportedAuthentication,
+    ...overrides
+  };
+}
 
 describe('model-context-window helpers', () => {
   test.each([
@@ -151,6 +201,262 @@ describe('model-context-window helpers', () => {
 });
 
 describe('ModelProviderInstanceDrawer', () => {
+  test.each(['switch', 'ABA'] as const)(
+    'an old reveal cannot populate or clear a replacement reveal (%s)',
+    async (transition) => {
+      const [a] = buildSettingsModelProviderInstances();
+      const b = { ...a, id: 'replacement-instance' };
+      const oldReveal = deferred<string>();
+      const currentReveal = deferred<string>();
+      const props = drawerProps({ onRevealSecret: () => oldReveal.promise });
+      const view = render(<ModelProviderInstanceDrawer {...props} />);
+      const show = () => screen.getByRole('button', { name: '显示 API Key' });
+      fireEvent.click(show());
+      view.rerender(
+        <ModelProviderInstanceDrawer
+          {...props}
+          instance={b}
+          onRevealSecret={() => currentReveal.promise}
+        />
+      );
+      if (transition === 'ABA') {
+        view.rerender(
+          <ModelProviderInstanceDrawer
+            {...props}
+            instance={a}
+            onRevealSecret={() => currentReveal.promise}
+          />
+        );
+      }
+      fireEvent.click(show());
+      await act(async () => oldReveal.resolve('old-owner-plaintext'));
+      expect(
+        screen.getByRole('button', { name: /^(?:loading )?显示 API Key$/ })
+      ).toHaveClass('ant-btn-loading');
+      expect(screen.getByLabelText('API Key')).not.toHaveValue(
+        'old-owner-plaintext'
+      );
+      fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+      await waitFor(() => expect(props.onSubmit).toHaveBeenCalledOnce());
+      expect(
+        vi.mocked(props.onSubmit).mock.calls[0][0].config
+      ).not.toHaveProperty('api_key');
+      await act(async () => currentReveal.resolve('current-owner-plaintext'));
+      expect(screen.getByLabelText('API Key')).toHaveValue(
+        'current-owner-plaintext'
+      );
+    }
+  );
+
+  test.each(['pending', 'revealed', 'manually replaced'] as const)(
+    'access loss retires only reveal-origin secrets (%s)',
+    async (state) => {
+      authenticateDrawerActor('provider-editor');
+      const grantReveal = (allowed: boolean) =>
+        seedConsoleOperationAccessForTests({
+          'model_providers.instances.update': true,
+          'model_providers.instances.validate': false,
+          'model_providers.instances.secrets.reveal': allowed
+        });
+      grantReveal(true);
+      const reveal = deferred<string>();
+      const props = drawerProps({ onRevealSecret: () => reveal.promise });
+      const view = render(<ModelProviderInstanceDrawer {...props} />);
+      fireEvent.click(screen.getByRole('button', { name: '显示 API Key' }));
+      if (state !== 'pending') {
+        await act(async () => reveal.resolve('fetched-plaintext'));
+        view.rerender(
+          <ModelProviderInstanceDrawer
+            {...props}
+            instance={{ ...props.instance! }}
+          />
+        );
+        expect(screen.getByLabelText('API Key')).toHaveValue(
+          'fetched-plaintext'
+        );
+        if (state === 'manually replaced') {
+          fireEvent.change(screen.getByLabelText('API Key'), {
+            target: { value: 'manual-replacement' }
+          });
+        }
+      }
+      act(() => grantReveal(false));
+      expect(
+        screen.getByRole('button', { name: '显示 API Key' })
+      ).toBeDisabled();
+      expect(screen.getByLabelText('API Key')).not.toHaveValue(
+        'fetched-plaintext'
+      );
+      act(() => grantReveal(true));
+      if (state === 'pending') {
+        await act(async () => reveal.resolve('fetched-plaintext'));
+      }
+      expect(
+        screen.getByRole('button', { name: '显示 API Key' })
+      ).toBeEnabled();
+      expect(screen.getByLabelText('API Key')).not.toHaveValue(
+        'fetched-plaintext'
+      );
+      fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+      await waitFor(() => expect(props.onSubmit).toHaveBeenCalledOnce());
+      const { config } = vi.mocked(props.onSubmit).mock.calls[0][0];
+      if (state === 'manually replaced') {
+        expect(config).toHaveProperty('api_key', 'manual-replacement');
+      } else {
+        expect(config).not.toHaveProperty('api_key');
+      }
+    }
+  );
+
+  test.each(['save', 'preview', 'create-begin'] as const)(
+    'does not dispatch deferred %s validation after replacement or close',
+    async (action) => {
+      const createDraft = vi.fn(async () => ({
+        instance: buildSettingsModelProviderInstances()[0],
+        status: 'authorized' as const,
+        message: null,
+        user_action: null
+      }));
+      const props = drawerProps({
+        mode: 'create',
+        instance: null,
+        onCreateDraft: createDraft,
+        catalogEntry: {
+          ...modelProviderCatalogEntries[0],
+          auth: {
+            actions: [{ code: 'begin', label: 'Begin', user_action_kinds: [] }]
+          }
+        }
+      });
+      const { result, rerender, unmount } = renderHook(
+        useModelProviderInstanceController,
+        { initialProps: props }
+      );
+      const values = {
+        display_name: 'Validated draft',
+        included_in_main: true,
+        config: { api_key: 'entered-key' }
+      };
+      const validation = deferred<typeof values>();
+      const validateFields = vi
+        .spyOn(result.current.form, 'validateFields')
+        .mockReturnValue(validation.promise);
+      const start = () => {
+        if (action === 'save') return result.current.handleSubmit();
+        if (action === 'preview') return result.current.handlePreviewModels();
+        result.current.renderAuthenticationCard()!.props.onBegin('begin');
+      };
+      const dispatch = {
+        save: props.onSubmit,
+        preview: props.onPreviewModels,
+        'create-begin': createDraft
+      }[action];
+      let request: Promise<void> | undefined;
+      act(() => {
+        request = start();
+      });
+      rerender({
+        ...props,
+        mode: 'edit',
+        instance: buildSettingsModelProviderInstances()[1]
+      });
+      rerender(props);
+      await act(async () => {
+        validation.resolve(values);
+        await request;
+      });
+      expect(dispatch).not.toHaveBeenCalled();
+
+      await act(async () => {
+        await start();
+      });
+      expect(dispatch).toHaveBeenCalledOnce();
+
+      const closingValidation = deferred<typeof values>();
+      validateFields.mockReturnValueOnce(closingValidation.promise);
+      act(() => {
+        request = start();
+      });
+      unmount();
+      await act(async () => {
+        closingValidation.resolve(values);
+        await request;
+      });
+      expect(dispatch).toHaveBeenCalledOnce();
+    }
+  );
+
+  test.each(['same draft', 'reopened draft'] as const)(
+    'ignores a late preview without clearing the newer request (%s)',
+    async (transition) => {
+      type Preview = Awaited<
+        ReturnType<ModelProviderInstanceDrawerProps['onPreviewModels']>
+      >;
+      const oldPreview = deferred<Preview>();
+      const currentPreview = deferred<Preview>();
+      const onPreviewModels = vi
+        .fn<ModelProviderInstanceDrawerProps['onPreviewModels']>()
+        .mockReturnValueOnce(oldPreview.promise)
+        .mockReturnValueOnce(currentPreview.promise);
+      const props = drawerProps({
+        mode: 'create',
+        instance: null,
+        onPreviewModels
+      });
+      const { result, rerender } = renderHook(useModelProviderInstanceController, {
+        initialProps: props
+      });
+      vi.spyOn(result.current.form, 'validateFields').mockResolvedValue({
+        display_name: 'Draft provider',
+        included_in_main: false,
+        config: { api_key: 'entered-key' }
+      });
+
+      let first!: Promise<void>;
+      act(() => {
+        first = result.current.handlePreviewModels();
+      });
+      await waitFor(() => expect(onPreviewModels).toHaveBeenCalledTimes(1));
+      if (transition === 'reopened draft') {
+        rerender({ ...props, open: false });
+        rerender(props);
+      }
+      let second!: Promise<void>;
+      act(() => {
+        second = result.current.handlePreviewModels();
+      });
+      await waitFor(() => expect(onPreviewModels).toHaveBeenCalledTimes(2));
+
+      const currentResult = {
+        models: primaryContractProviderModels.slice(0, 1),
+        preview_token: 'current-preview',
+        expires_at: '2026-12-03T00:00:00Z'
+      };
+      await act(async () => {
+        oldPreview.resolve({
+          ...currentResult,
+          models: currentResult.models.map((model) => ({
+            ...model,
+            model_id: 'stale-model'
+          })),
+          preview_token: 'old-preview'
+        });
+        await first;
+      });
+      expect(result.current.previewModels).toEqual([]);
+      expect(result.current.previewingModels).toBe(true);
+
+      await act(async () => {
+        currentPreview.resolve(currentResult);
+        await second;
+      });
+      expect(result.current.previewModels.map((model) => model.model_id)).toEqual([
+        primaryContractProviderModels[0].model_id
+      ]);
+      expect(result.current.previewingModels).toBe(false);
+    }
+  );
+
   test('validates an existing provider without querying account usage', async () => {
     const validate = vi.fn().mockResolvedValue(undefined);
     const refreshUsage = vi.fn().mockResolvedValue({
@@ -774,83 +1080,102 @@ describe('ModelProviderInstanceDrawer', () => {
     }
   );
 
-  test('AC-002 creates a draft before starting provider-owned callback authorization', async () => {
-    const createDraft = vi.fn().mockResolvedValue({
-      instance: buildSettingsModelProviderInstances()[0],
-      status: 'pending',
-      message: null,
-      user_action: {
-        kind: 'paste_callback_url',
-        open_url: 'https://auth.openai.example/authorize',
-        user_code: null,
-        expires_at: '2026-08-20T10:10:00Z',
-        poll_interval_seconds: null,
-        prompt: 'Authorize this draft.'
-      }
-    });
-    const catalogEntry = {
-      ...modelProviderCatalogEntries[0],
-      auth: {
-        actions: [
-          {
-            code: 'pkce_callback',
-            label: '生成授权链接',
-            user_action_kinds: ['paste_callback_url']
-          }
-        ]
-      }
-    };
+  test.each(['before', 'after', 'wrong draft'] as const)(
+    'AC-002 only keeps the authorized same-draft handoff (%s)',
+    async (hydration) => {
+      const draft = buildSettingsModelProviderInstances()[0];
+      const auth =
+        deferred<
+          Awaited<
+            ReturnType<ModelProviderInstanceDrawerProps['onAuthenticate']>
+          >
+        >();
+      const createDraft = vi.fn(() => auth.promise);
+      const receipt = {
+        instance: draft,
+        status: 'pending' as const,
+        message: null,
+        user_action: {
+          kind: 'paste_callback_url',
+          open_url: 'https://auth.openai.example/authorize',
+          user_code: null,
+          expires_at: '2026-08-20T10:10:00Z',
+          poll_interval_seconds: null,
+          prompt: 'Authorize this draft.'
+        }
+      };
+      const catalogEntry = {
+        ...modelProviderCatalogEntries[0],
+        auth: {
+          actions: [
+            {
+              code: 'pkce_callback',
+              label: '生成授权链接',
+              user_action_kinds: ['paste_callback_url']
+            }
+          ]
+        }
+      };
 
-    render(
-      <ModelProviderInstanceDrawer
-        open
-        mode="create"
-        catalogEntry={catalogEntry}
-        instance={null}
-        cachedModelCatalog={null}
-        defaultIncludedInMain={true}
-        submitting={false}
-        onClose={() => undefined}
-        onSubmit={async () => undefined}
-        onPreviewModels={async () => ({
-          models: [],
-          preview_token: 'preview-1',
-          expires_at: '2026-04-22T12:00:00Z'
-        })}
-        onRevealSecret={async () => 'super-secret'}
-        onAuthenticate={unsupportedAuthentication}
-        onCreateDraft={createDraft}
-      />
-    );
-
-    fireEvent.change(await screen.findByLabelText('API Endpoint'), {
-      target: { value: 'https://api.openai.com/v1' }
-    });
-    fireEvent.change(screen.getByLabelText('API Key'), {
-      target: { value: 'super-secret' }
-    });
-    fireEvent.change(screen.getByLabelText('名称'), {
-      target: { value: 'ChatGPT Codex Draft' }
-    });
-    fireEvent.click(screen.getByRole('button', { name: '生成授权链接' }));
-
-    await waitFor(() => {
-      expect(createDraft).toHaveBeenCalledWith({
-        display_name: 'ChatGPT Codex Draft',
-        included_in_main: true,
-        config: {
-          base_url: 'https://api.openai.com/v1',
-          api_key: 'super-secret'
-        },
-        operation: { type: 'begin', action: 'pkce_callback' }
+      const props = drawerProps({
+        mode: 'create',
+        catalogEntry,
+        instance: null,
+        onCreateDraft: createDraft
       });
-    });
-    expect(
-      await screen.findByRole('link', {
-        name: /打开授权页面|Open authorization page/
-      })
-    ).toHaveAttribute('href', 'https://auth.openai.example/authorize');
-  });
+      const view = render(<ModelProviderInstanceDrawer {...props} />);
+      const hydrate = () =>
+        view.rerender(
+          <ModelProviderInstanceDrawer {...props} instance={draft} />
+        );
+
+      fireEvent.change(await screen.findByLabelText('API Endpoint'), {
+        target: { value: 'https://api.openai.com/v1' }
+      });
+      fireEvent.change(screen.getByLabelText('API Key'), {
+        target: { value: 'super-secret' }
+      });
+      fireEvent.change(screen.getByLabelText('名称'), {
+        target: { value: 'ChatGPT Codex Draft' }
+      });
+      fireEvent.click(screen.getByRole('button', { name: '生成授权链接' }));
+
+      await waitFor(() => {
+        expect(createDraft).toHaveBeenCalledWith({
+          display_name: 'ChatGPT Codex Draft',
+          included_in_main: true,
+          config: {
+            base_url: 'https://api.openai.com/v1',
+            api_key: 'super-secret'
+          },
+          operation: { type: 'begin', action: 'pkce_callback' }
+        });
+      });
+      if (hydration === 'wrong draft') {
+        view.rerender(
+          <ModelProviderInstanceDrawer
+            {...props}
+            instance={buildSettingsModelProviderInstances()[1]}
+          />
+        );
+      } else if (hydration === 'before') hydrate();
+      await act(async () => auth.resolve(receipt));
+      if (hydration === 'after') hydrate();
+      if (hydration === 'wrong draft') {
+        expect(
+          screen.queryByRole('link', {
+            name: /打开授权页面|Open authorization page/
+          })
+        ).not.toBeInTheDocument();
+        return;
+      }
+      expect(
+        await screen.findByRole('link', {
+          name: /打开授权页面|Open authorization page/
+        })
+      ).toHaveAttribute('href', 'https://auth.openai.example/authorize');
+    }
+  );
 
   test('progressively loads pricing organizations and models only after opening the model config modal', async () => {
     const submit = vi.fn().mockResolvedValue(undefined);

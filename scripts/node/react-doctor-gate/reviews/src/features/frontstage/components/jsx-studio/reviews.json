@@ -1,190 +1,561 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx","sha256":"660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx","sha256":"93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx","sha256":"f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx","sha256":"ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx","sha256":"3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx","sha256":"fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx","sha256":"012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx","sha256":"ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx","sha256":"c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx","sha256":"528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"},{"file":"web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx","sha256":"03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx","sha256":"4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioTemplatesPanel.tsx","sha256":"72eba199f2f47eb9d303d0d08e89303d344d4e52f852499680ce728369cb9f07"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/FrontstageBlockCodeTabs.tsx","sha256":"46fcd757de60731e2686316b91f1e1d076e3531b12289925538484456fcf6c56"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts","sha256":"1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/use-frontstage-block-tabs.ts","sha256":"19b08b0b9342f7ee3fba42fecd707600ccf8c7a2f89b7a1a4325627655b4f9a8"},{"file":"web/app/src/features/frontstage/lib/api-errors.ts","sha256":"695661287c8c458d3be66437e9e0a63485cc3e66bc5015178bfe97a23d07a210"},{"file":"web/app/src/features/frontstage/lib/block-catalog.ts","sha256":"4bd682afab528e3f2673f43bc1413ca7335027b31dffb1db07d09be2b2817edb"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/context-injection.ts","sha256":"d953db4600247a5a6f6e85e636d5336f0de320d7756dfa953616d884ebbdf206"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts","sha256":"16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts","sha256":"fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"},{"file":"web/app/src/features/frontstage/lib/page-canvas/runtime-assembly.ts","sha256":"9846cb185c799df5d1e899f2c5ef058358ddd6edff662f88209c3eeb5880a221"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/block-catalog-helpers.ts","sha256":"c6f4a78fe564143c8d635586d3e3c3848e2d743347332fee438933b863a21791"},{"file":"web/app/src/shared/code-block/BlockSourceStudio.tsx","sha256":"436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/ui/PermissionDeniedState.tsx","sha256":"321fb182a09600afc0385d064a04bb9a9a9909b1cc5e3926d6c6aa7f6c2b2a0a"}],
-    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx","sha256":"660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx","sha256":"93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx","sha256":"fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx","sha256":"012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx","sha256":"c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx","sha256":"528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx","sha256":"e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a"},{"file":"web/app/src/features/frontstage/api/interface-capabilities.ts","sha256":"9e8783531f8d38bb46a44318711f1d4d7edfd1abf0efc38821684fa3dd297ebc"},{"file":"web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx","sha256":"ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb"},{"file":"web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx","sha256":"03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioComponentsPanel.tsx","sha256":"4944cba8c2617791f16783fb4752a626f5ebef12953f45d648f9810c3e0d9444"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioConfigurationPanel.tsx","sha256":"42fcaee91c5afa8ea78aa6a4d98341a861c3c1b6e948f1dc9dadde4352b37d68"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx","sha256":"4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts","sha256":"1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce"},{"file":"web/app/src/features/frontstage/hooks/use-frontstage-interface-capabilities.ts","sha256":"d145e454358b7ac422a2f7e30ee754dd287e0471dd7c290c75254e20e8ccc0f2"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts","sha256":"16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/openapi-codegen.ts","sha256":"62865cf948104cdcd281cd790644a207ed23e7c4de3a0297de4fb636f789a6c4"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts","sha256":"fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"},{"file":"web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx","sha256":"4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"},{"file":"web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx","sha256":"46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5"},{"file":"web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx","sha256":"51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440"},{"file":"web/app/src/shared/code-block/BlockStudioWorkspace.tsx","sha256":"db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
-    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx","sha256":"660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx","sha256":"93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx","sha256":"f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx","sha256":"ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx","sha256":"3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx","sha256":"fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx","sha256":"012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx","sha256":"ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx","sha256":"c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx","sha256":"56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"},{"file":"web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx","sha256":"528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"},{"file":"web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx","sha256":"03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx","sha256":"4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"},{"file":"web/app/src/features/frontstage/components/jsx-studio/JsxStudioTemplatesPanel.tsx","sha256":"72eba199f2f47eb9d303d0d08e89303d344d4e52f852499680ce728369cb9f07"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/FrontstageBlockCodeTabs.tsx","sha256":"46fcd757de60731e2686316b91f1e1d076e3531b12289925538484456fcf6c56"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts","sha256":"1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce"},{"file":"web/app/src/features/frontstage/components/jsx-studio/block-tabs/use-frontstage-block-tabs.ts","sha256":"19b08b0b9342f7ee3fba42fecd707600ccf8c7a2f89b7a1a4325627655b4f9a8"},{"file":"web/app/src/features/frontstage/lib/api-errors.ts","sha256":"695661287c8c458d3be66437e9e0a63485cc3e66bc5015178bfe97a23d07a210"},{"file":"web/app/src/features/frontstage/lib/block-catalog.ts","sha256":"4bd682afab528e3f2673f43bc1413ca7335027b31dffb1db07d09be2b2817edb"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/context-injection.ts","sha256":"d953db4600247a5a6f6e85e636d5336f0de320d7756dfa953616d884ebbdf206"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts","sha256":"16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0"},{"file":"web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts","sha256":"fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"},{"file":"web/app/src/features/frontstage/lib/page-canvas/runtime-assembly.ts","sha256":"9846cb185c799df5d1e899f2c5ef058358ddd6edff662f88209c3eeb5880a221"},{"file":"web/app/src/features/frontstage/lib/page-document.ts","sha256":"27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/block-catalog-helpers.ts","sha256":"c6f4a78fe564143c8d635586d3e3c3848e2d743347332fee438933b863a21791"},{"file":"web/app/src/shared/code-block/BlockSourceStudio.tsx","sha256":"436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/ui/PermissionDeniedState.tsx","sha256":"321fb182a09600afc0385d064a04bb9a9a9909b1cc5e3926d6c6aa7f6c2b2a0a"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
+        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
+        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
+        "sha256": "f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
+        "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+        "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
+        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
+        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+        "sha256": "ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx",
+        "sha256": "c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+        "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx",
+        "sha256": "528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
+        "sha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+        "sha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioTemplatesPanel.tsx",
+        "sha256": "72eba199f2f47eb9d303d0d08e89303d344d4e52f852499680ce728369cb9f07"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/FrontstageBlockCodeTabs.tsx",
+        "sha256": "46fcd757de60731e2686316b91f1e1d076e3531b12289925538484456fcf6c56"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts",
+        "sha256": "1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/use-frontstage-block-tabs.ts",
+        "sha256": "19b08b0b9342f7ee3fba42fecd707600ccf8c7a2f89b7a1a4325627655b4f9a8"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/api-errors.ts",
+        "sha256": "695661287c8c458d3be66437e9e0a63485cc3e66bc5015178bfe97a23d07a210"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/block-catalog.ts",
+        "sha256": "4bd682afab528e3f2673f43bc1413ca7335027b31dffb1db07d09be2b2817edb"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/context-injection.ts",
+        "sha256": "d953db4600247a5a6f6e85e636d5336f0de320d7756dfa953616d884ebbdf206"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts",
+        "sha256": "16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
+        "sha256": "fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-assembly.ts",
+        "sha256": "9846cb185c799df5d1e899f2c5ef058358ddd6edff662f88209c3eeb5880a221"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-document.ts",
+        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/frontstage-page/block-catalog-helpers.ts",
+        "sha256": "c6f4a78fe564143c8d635586d3e3c3848e2d743347332fee438933b863a21791"
+      },
+      {
+        "file": "web/app/src/shared/code-block/BlockSourceStudio.tsx",
+        "sha256": "436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/shared/ui/PermissionDeniedState.tsx",
+        "sha256": "321fb182a09600afc0385d064a04bb9a9a9909b1cc5e3926d6c6aa7f6c2b2a0a"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
+        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
+        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
+        "sha256": "f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
+        "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+        "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
+        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
+        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+        "sha256": "ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx",
+        "sha256": "c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+        "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx",
+        "sha256": "528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
+        "sha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+        "sha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioTemplatesPanel.tsx",
+        "sha256": "72eba199f2f47eb9d303d0d08e89303d344d4e52f852499680ce728369cb9f07"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/FrontstageBlockCodeTabs.tsx",
+        "sha256": "46fcd757de60731e2686316b91f1e1d076e3531b12289925538484456fcf6c56"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts",
+        "sha256": "1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce"
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/use-frontstage-block-tabs.ts",
+        "sha256": "19b08b0b9342f7ee3fba42fecd707600ccf8c7a2f89b7a1a4325627655b4f9a8"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/api-errors.ts",
+        "sha256": "695661287c8c458d3be66437e9e0a63485cc3e66bc5015178bfe97a23d07a210"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/block-catalog.ts",
+        "sha256": "4bd682afab528e3f2673f43bc1413ca7335027b31dffb1db07d09be2b2817edb"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/context-injection.ts",
+        "sha256": "d953db4600247a5a6f6e85e636d5336f0de320d7756dfa953616d884ebbdf206"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts",
+        "sha256": "16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
+        "sha256": "fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-assembly.ts",
+        "sha256": "9846cb185c799df5d1e899f2c5ef058358ddd6edff662f88209c3eeb5880a221"
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-document.ts",
+        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a"
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/frontstage-page/block-catalog-helpers.ts",
+        "sha256": "c6f4a78fe564143c8d635586d3e3c3848e2d743347332fee438933b863a21791"
+      },
+      {
+        "file": "web/app/src/shared/code-block/BlockSourceStudio.tsx",
+        "sha256": "436c9ea3694af74ddc8b5aa3db88709ac5444719f2e2445fba43558510e506a4"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/shared/ui/PermissionDeniedState.tsx",
+        "sha256": "321fb182a09600afc0385d064a04bb9a9a9909b1cc5e3926d6c6aa7f6c2b2a0a"
+      }
+    ]
   ],
   "reviews": [
+    {
+      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
+      "reason": "Dispatch already requires a visible selection and no active request. The guard after fetching is a different check: filtering or a committed destination change can retire this exact request during the await. React witnesses complete an old success with a newer insert pending, and reject an old same-operation request after a block round trip; only the current request can insert or release loading. Checking only before awaiting would admit the retired result.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf",
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975",
+            "92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"
+          ]
+        }
+      ],
+      "targets": [
+        "60859936995d0df508e2b415b42dd171eb7df856015d1516a85a6c4163808c88"
+      ]
+    },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "editorNotice is a conditional ReactNode slot, not a newly defined component type; the shared workspace places it next to the editor. The permission decision is outside this review.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
+          "sha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
+          "witnesses": [
+            "3674e85f8831ac7331a0995b50c1d990ea91a5fdb2757651c09b4928fdc0c2e6",
+            "998c40c40bbbab6fe872705a0d2ea6bcd50e7f45ea4f828bd171e3d3fe665b72"
+          ]
+        }
+      ],
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
+        }
+      ],
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The run revision is an explicit Run event result, not a pure projection of activeBlockId. A block-tab switch or Drawer reopen resets the old run revision even when there is no Run event. The run and save controls in the Drawer runtime suite show that starting a run is independent of save persistence.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
+        }
+      ],
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 2
+      "reason": "The effect resets only the run revision when the active block changes or the Drawer opens; it does not reset the draft or remount the editor. The runtime test asserts that running a draft does not save it.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
+        }
+      ],
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
       "rule": "react-doctor/rerender-memo-with-default-value",
       "sourceSha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-      "reason": "activeBlockId/open 由多标签和宿主共同改变；runRevision 表示最后主动运行版本，切目标应失效。BlockStudioWorkspace.editorNotice 是 ReactNode slot。 缺省数组只作读取/渲染/透传，不在相关 effect/memo 身份依赖中触发副作用；没有凭默认数组创建资源身份。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The page settings menu expectation adds the title toggle; existing design-control assertions remain. The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree. P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Move fixtures now carry backend placement and expect topbar placement for root moves; existing move, permission and pending assertions remain. Title-bearing route fixture explicitly sets backend show_title=true; route fallback and runtime assertions remain. Assertions are source evidence; centralized QA owns execution results. Reassessed: Authoring declarations now load on demand independently of the runtime catalog; the drawer still owns the editable source buffer and resets it only on the editor session transition.",
-      "evidenceSet": 0
+      "reason": "The optional empty pageBlocks array is only passed through to the resource panel, not used as a memo or effect dependency in the Drawer. The consumer reads the list for variable sources.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
+          "sha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
+          "witnesses": [
+            "0241140a43c2df451f884d77f606019edecbdff4c985de663926875fd0357e12",
+            "05c01da3d7e4927599f09f30cbf07b0903c9fedd4d99992c91dbbb3564e66ad9",
+            "6d40c7fd999ef099365d23bc9bdb2c3c99509e9216e55a0dde5145e04096b4db"
+          ]
+        }
+      ],
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioPreviewConsole.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "62778828b734c0814acfb77138d4f7c5e4704bb3a36ac268e980358c51138d20",
-      "reason": "JsxStudioPreviewConsole separator 已 tabIndex/aria值域/Arrow/Home/End，可交互 splitter 无法用无交互 hr 替代。 命名 group/region、Popover dialog、可调 splitter/listbox 各有实际 role contract，机械原生标签替换无法保留生命周期和交互语义。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
+      "reason": "This is a focusable, keyboard-operated splitter for the preview and console with an ARIA value range. The run-surface test exercises ArrowDown, Home and End with live aria-valuenow changes. A passive hr would not preserve the resize control.",
       "evidence": [
         {
-          "file": "web/app/src/features/frontstage/_tests/browser-fixtures/r5-studio-catalog/R5StudioCatalogFixture.tsx",
-          "sha256": "45d0a241bc5cb3900dc1b87fecfff1149d0532abd62f36f1a6420b716113ccfa"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
-          "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
-          "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
-          "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
-          "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
-          "sha256": "ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
-        },
-        {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx",
-          "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioPreviewConsole.tsx",
-          "sha256": "62778828b734c0814acfb77138d4f7c5e4704bb3a36ac268e980358c51138d20"
+          "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596",
+          "witnesses": [
+            "080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680",
+            "0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c",
+            "1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010",
+            "23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37",
+            "319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b",
+            "7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09",
+            "7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438",
+            "7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4",
+            "d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a",
+            "ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c",
+            "ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b",
+            "ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"
+          ]
         },
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
-          "sha256": "072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/jsx-studio/studio-run-console.ts",
-          "sha256": "4af52ef84c8ecd82e40cd43004ecd6403e0669fccec11569ab957483f043e76d"
-        },
-        {
-          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
-          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
-        },
-        {
-          "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
-          "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"
-        },
-        {
-          "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
-          "sha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5"
-        },
-        {
-          "file": "web/app/src/shared/i18n/text.ts",
-          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+          "sha256": "072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd",
+          "witnesses": [
+            "4ca2454a8bed5cca8e5688aaa91c0489d7a16cda86e14e0b22da556a221f17f3",
+            "ad46b16f173a03ff2218d7e65e3de90c08350a8c6b1dd9c2e0ea038a9750d6a0",
+            "de491c83df293c9b9a9415020eaf72ddef25ef503aa70ad7d56c99caece1201c"
+          ]
         }
+      ],
+      "targets": [
+        "57c0d1e1d135fa301e70a492760b2d54b0674f73b106e8f5e7c07e001814a8f6"
       ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The list derives visibleSelection from current rows before rendering, so an absent selection cannot enable Insert while the effect waits. The effect forgets the old user choice rather than allowing it to silently reappear on a later page. The page-two filter witness checks that the removed row is no longer actionable.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf"
+          ]
+        }
+      ],
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "Clearing an invalidated selected ID does not update the catalog query or its page. It ends the old choice after an externally driven list change. The deferred-detail witness checks that the retired selection cannot insert and that the replacement can.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
+          "witnesses": [
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975"
+          ]
+        }
+      ],
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "Configuration fields are an editable snapshot, not a projection of current props. The effect replaces the whole snapshot when a committed configuration scalar or the block ID changes. Saving is separate. The direct configuration test witnesses draft survival across unrelated props, reset after a committed change or block switch, and no save on reset.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "e251c30f9bf80edf996a1b6743c0641c9911294c64b3929a87b00fa50fb2b674"
+          ]
+        }
+      ],
+      "targets": [
+        "22ebec0fa5c9e9a6606375c9f2383313fa068a19b2a9b42f024fdcbead53ea82"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The flagged expressions feed the external catalog query or react to rows changing, not a user action. A cancellable debounce commits the trimmed path and the first-page offset together; selection invalidation must also run when the query result changes without a row click. The page-two and pending-detail witnesses cover those transitions.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
+          "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf",
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975"
+          ]
+        }
+      ],
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "VariablesPanel owns one context and port surface. Both context modes use the same table renderer, and separate input/output drafts commit ports through one save callback. The registered-group and typed-output tests witness the view and the write boundary. Component length is not evidence of a render or write defect.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e"
+          ]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
+          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26"
+          ]
+        }
+      ],
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 helper 仅返回 JSX，不声明新 React 组件类型、不直接调用含 Hooks 组件，真实子组件类型稳定，无因此 remount。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "renderVariablesTable returns an element tree with the same Table component type; it is not a component definition invoked at either call site. Flat context and registered groups both use it, as witnessed by their resource-panel tests.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e",
+            "d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070"
+          ]
+        }
+      ],
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 groups 包含 i18nText 的当前语言 label，模块级静态值会冻结语言切换前文本。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/rerender-lazy-state-init",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 readString 对一个 description 类型检查并返回字符串，常数开销，无 storage/外部读取或大对象计算。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The group keys are constant but the labels are translated at render time, not static values. Hoisting the complete group records would freeze their labels in the module-load locale. The registered-context test checks the displayed localized groups.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e"
+          ]
+        }
+      ],
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
@@ -194,8 +565,25 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx",
-          "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596"
+          "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596",
+          "witnesses": [
+            "080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680",
+            "0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c",
+            "1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010",
+            "23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37",
+            "319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b",
+            "7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09",
+            "7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438",
+            "7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4",
+            "d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a",
+            "ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c",
+            "ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b",
+            "ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"
+          ]
         }
+      ],
+      "targets": [
+        "42d18cdfc4c138549eccbc5f6325ae25657ffb877a3827bb235820a3c7697ba6"
       ]
     }
   ]

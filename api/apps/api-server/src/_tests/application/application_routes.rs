@@ -375,6 +375,29 @@ async fn application_routes_support_catalog_tags_and_patching_metadata() {
         catalog_payload["data"]["types"].as_array().unwrap().len(),
         3
     );
+    let values = |field: &str| {
+        catalog_payload["data"][field]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|item| item["value"].as_str().unwrap())
+            .collect::<std::collections::BTreeSet<_>>()
+    };
+    assert_eq!(
+        values("types"),
+        domain::APPLICATION_KIND_TREE
+            .iter()
+            .map(|n| n.application_type.as_str())
+            .collect()
+    );
+    assert_eq!(
+        values("workflow_triggers"),
+        domain::APPLICATION_KIND_TREE
+            .iter()
+            .flat_map(|n| n.children)
+            .map(|n| n.workflow_trigger_type.unwrap().as_str())
+            .collect()
+    );
     assert_eq!(catalog_payload["data"]["types"][0]["label"], "Agent Flow");
     assert_eq!(catalog_payload["data"]["types"][1]["label"], "Workflow");
     // AC-001: the product catalog exposes selectable values and labels, not MCP guidance.

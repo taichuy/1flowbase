@@ -459,6 +459,7 @@ describe('useAgentFlowDebugSession streaming', () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({ variable_cache: {} })
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '请总结退款政策'

@@ -4,11 +4,8 @@ use super::*;
 async fn workflow_http_operation_runs_with_authenticated_user_api_key_principal() {
     let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![
         application_console_policy(vec![
-            application_simple_operation(access_control::APPLICATIONS_PUBLISH_OPERATION_ID, true),
-            application_row_operation(
-                access_control::APPLICATIONS_VIEW_OPERATION_ID,
-                domain::ConsoleOperationRowScope::Own,
-            ),
+            application_simple_operation("publish_application_api", true),
+            application_row_operation("get_application", domain::ConsoleOperationRowScope::Own),
         ]),
     ]);
     let application = harness.seed_workflow_application(actor_user_id(), "Ticket Workflow");
@@ -39,9 +36,37 @@ async fn workflow_http_operation_runs_with_authenticated_user_api_key_principal(
         .await
         .unwrap();
 
+    harness.set_application_policies(vec![(
+        application_console_policy(vec![application_simple_operation(
+            "invoke_workflow_extension",
+            true,
+        )]),
+        domain::RoleApplicationScope(
+            [(
+                domain::ApplicationKind::WorkflowExtension,
+                domain::RoleApplicationKindScope::OwnPlusAllowlist(Default::default()),
+            )]
+            .into(),
+        ),
+    )]);
+    WorkflowExtensionRunService::new(repository.clone())
+        .authorize_operation(
+            &domain::ActorContext::scoped(
+                actor_user_id(),
+                application.workspace_id,
+                "member",
+                Vec::new(),
+            ),
+            WorkflowExtensionHttpMethod::Post,
+            "open-ticket",
+        )
+        .await
+        .expect("invoke plus own_plus_allowlist(empty) admits the owner");
+
     let forbidden = WorkflowExtensionRunService::new(repository.clone())
         .create_run(CreateWorkflowExtensionRunCommand {
             actor: domain::ActorContext {
+                console_policy_fingerprint: None,
                 user_id: other_user_id(),
                 tenant_id: Uuid::nil(),
                 current_workspace_id: application.workspace_id,
@@ -101,6 +126,86 @@ async fn workflow_http_operation_runs_with_authenticated_user_api_key_principal(
     );
     assert_eq!(stored.compatibility_mode, None);
     assert_eq!(run.api_key_id, Some(api_key_id));
+}
+
+#[tokio::test]
+async fn workflow_extension_invocation_intersects_the_dedicated_operation_with_its_own_kind() {
+    use control_plane::application_public_api::workflow_extension::WorkflowExtensionRunError;
+    use domain::{ConsoleOperationRowScope::ScopeAll, RoleApplicationScope};
+
+    let harness = ApplicationPublicApiTestHarness::new();
+    let app = harness.seed_workflow_application(other_user_id(), "Role-granted workflow");
+    let mut mapping = workflow_extension_mapping("role-access");
+    mapping.extension.as_mut().unwrap().invoke_role_codes = vec!["operator".into()];
+    ApplicationPublicationService::new(harness.repository())
+        .publish_active_version(PublishApplicationCommand {
+            actor_user_id: root_user_id(),
+            application_id: app.id,
+            mapping,
+            api_enabled: true,
+        })
+        .await
+        .unwrap();
+    let get_policy =
+        application_console_policy(vec![application_row_operation("get_application", ScopeAll)]);
+    let service = WorkflowExtensionRunService::new(harness.repository());
+    let invoke = |actor| {
+        let service = &service;
+        async move {
+            service
+                .authorize_operation(&actor, WorkflowExtensionHttpMethod::Post, "role-access")
+                .await
+        }
+    };
+    let actor = |workspace, role: &str| {
+        domain::ActorContext::scoped(actor_user_id(), workspace, role, Vec::new())
+    };
+    use domain::{ApplicationKind::WorkflowExtension, RoleApplicationKindScope as Rule};
+    let invoke_policy = application_console_policy(vec![application_simple_operation(
+        "invoke_workflow_extension",
+        true,
+    )]);
+    let scoped = |rule| RoleApplicationScope([(WorkflowExtension, rule)].into());
+    for (policy, rule, allowed) in [
+        (get_policy, Rule::Allowlist([app.id].into()), false),
+        (
+            invoke_policy.clone(),
+            Rule::Allowlist(Default::default()),
+            false,
+        ),
+        (
+            invoke_policy.clone(),
+            Rule::OwnPlusAllowlist(Default::default()),
+            false,
+        ),
+        (
+            invoke_policy.clone(),
+            Rule::OwnPlusAllowlist([app.id].into()),
+            true,
+        ),
+        (invoke_policy, Rule::Allowlist([app.id].into()), true),
+    ] {
+        harness.set_application_policies(vec![(policy, scoped(rule))]);
+        for role in ["operator", "unlisted"] {
+            let result = invoke(actor(app.workspace_id, role)).await;
+            if allowed {
+                result.unwrap();
+            } else {
+                assert!(matches!(result, Err(WorkflowExtensionRunError::Forbidden)));
+            }
+        }
+    }
+    invoke(domain::ActorContext::root(
+        root_user_id(),
+        app.workspace_id,
+        "root",
+    ))
+    .await
+    .unwrap();
+    assert!(matches!(
+        invoke(actor(Uuid::now_v7(), "operator")).await,
+        Err(WorkflowExtensionRunError::Forbidden)
+    ));
 }
 
 async fn frozen_operation_fixture() -> (ApplicationPublicApiTestHarness, domain::ApplicationRecord)

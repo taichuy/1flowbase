@@ -235,6 +235,8 @@ vi.mock('@1flowbase/api-client', () => ({
   }),
   getConsoleApplicationRuns: vi.fn().mockResolvedValue([]),
   fetchConsoleRuntimeModelRecords: vi.fn().mockResolvedValue({
+    has_more: false,
+    next_cursor: null,
     items: [],
     total: 0
   }),
@@ -669,6 +671,8 @@ describe('applications runtime api', () => {
 
   test('reads run log summaries from Runtime Data Model records', async () => {
     vi.mocked(fetchConsoleRuntimeModelRecords).mockResolvedValueOnce({
+      has_more: false,
+      next_cursor: null,
       items: [
         {
           id: 'run-1',
@@ -766,6 +770,8 @@ describe('applications runtime api', () => {
 
   test('reads conversation messages from Runtime Data Model records', async () => {
     vi.mocked(fetchConsoleRuntimeModelRecords).mockResolvedValueOnce({
+      has_more: false,
+      next_cursor: null,
       items: [
         {
           id: 'message-1',

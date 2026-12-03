@@ -213,13 +213,13 @@ fn array_schema() -> Value {
     json!({ "type": "array", "items": { "type": "object" } })
 }
 fn list_records_schema() -> Value {
-    json!({ "type": "object", "properties": { "filter": { "type": "string" }, "sort": { "type": "string" }, "expand": { "type": "string" }, "page": { "type": "integer", "minimum": 1, "default": 1 }, "page_size": { "type": "integer", "minimum": 1, "default": 20 } } })
+    json!({ "type": "object", "properties": { "filter": { "type": "string" }, "sort": { "type": "string" }, "expand": { "type": "string" }, "page": { "type": "integer", "minimum": 1, "default": 1 }, "cursor": {"type":"string"}, "page_size": { "type": "integer", "minimum": 1, "default": 20 } } })
 }
 fn get_record_schema() -> Value {
     json!({ "type": "object", "properties": { "expand": { "type": "string" } } })
 }
 fn list_records_output_schema() -> Value {
-    json!({ "type": "object", "required": ["items", "total"], "properties": { "items": { "type": "array", "items": { "type": "object" } }, "total": { "type": "integer" } } })
+    json!({ "type": "object", "required": ["items", "total", "has_more", "next_cursor"], "properties": { "items": { "type": "array", "items": { "type": "object" } }, "total": { "type": ["integer","null"] }, "has_more":{"type":"boolean"},"next_cursor":{"type":["string","null"]} } })
 }
 fn nullable_uuid_property() -> Value {
     json!({ "anyOf": [{ "type": "string", "format": "uuid" }, { "type": "null" }] })

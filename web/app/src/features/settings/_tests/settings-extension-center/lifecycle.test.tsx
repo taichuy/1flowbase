@@ -14,6 +14,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 import { Modal } from 'antd';
 import type { ReactNode } from 'react';
+import { shellSurfacesQueryKey } from '../../../../shared/api/shell-surfaces';
 import { ApiClientError } from '@1flowbase/api-client';
 
 describe('SettingsExtensionCenterSection', () => {
@@ -80,7 +81,9 @@ describe('SettingsExtensionCenterSection', () => {
   });
 
   test('Root-AC-003 manages executable plugin activation from the installed table', async () => {
-    await renderSection('installed');
+    const { queryClient } = await renderSection('installed');
+    const surfaceKey = [...shellSurfacesQueryKey, 'fixture-scope'];
+    queryClient.setQueryData(surfaceKey, { items: [] });
 
     const row = await screen.findByRole('row', { name: /openai/ });
     const activation = within(row).getByRole('switch', {
@@ -94,6 +97,7 @@ describe('SettingsExtensionCenterSection', () => {
         extensionsApi.disableSettingsInstalledExtension
       ).toHaveBeenCalledWith('extension-installation-1', 'csrf-123');
     });
+    await waitFor(() => expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true));
   });
 
   test('AC-001 exposes direct uninstall for a runtime extension and hides legacy version deletion', async () => {
@@ -545,38 +549,81 @@ describe('SettingsExtensionCenterSection', () => {
       ],
       compatibility: null
     };
+    const installResult = {
+      installation: installedEntry,
+      local_artifact_was_present: false,
+      node_plugin_installation_id: 'plugin-installation-1',
+      application_action: 'configure_model_provider' as const,
+      application_status: 'available' as const
+    };
+    const acceptedInstall = deferred<typeof installResult>();
     extensionsApi.installSettingsExtension
       .mockRejectedValueOnce(riskError)
-      .mockResolvedValueOnce({});
+      .mockReturnValueOnce(acceptedInstall.promise);
     extensionsApi.getSettingsExtensionRiskChallenge.mockImplementation(
       (error: unknown) => (error === riskError ? challenge : null)
     );
-    await renderSection('runtime-extensions');
+    const { queryClient } = await renderSection('runtime-extensions');
     const row = await screen.findByRole(
       'row',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
-    await click(within(row).getByRole('button', { name: '更新' }));
-
-    await waitFor(() => expect(Modal.confirm).toHaveBeenCalledTimes(1));
-    expect(
-      within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
-        'button',
-        { name: /更新$/ }
-      )
-    ).toHaveClass('ant-btn-loading');
-    const riskConfirmation = vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0];
-    await renderSettled(riskConfirmation?.content as ReactNode);
-    expect(
-      screen.getByText('签名与产物内容不一致，但仍可继续。')
-    ).toBeInTheDocument();
-    expect(screen.getByText('该警告不可由用户确认覆盖。')).toBeInTheDocument();
-    await act(async () => {
-      await riskConfirmation?.onOk?.();
+    const installedKey = extensionsApi.settingsInstalledExtensionsQueryKey(
+      undefined,
+      'runtime-extensions'
+    );
+    const catalogKey = extensionsApi.settingsExtensionCatalogQueryKey(
+      'runtime-extensions',
+      {}
+    );
+    const surfaceKey = [...shellSurfacesQueryKey, 'fixture-scope'];
+    queryClient.setQueryData(surfaceKey, { items: [] });
+    const keys = [installedKey, catalogKey, surfaceKey];
+    await waitFor(() => {
+      for (const key of keys) {
+        expect(queryClient.getQueryState(key)).toMatchObject({
+          status: 'success',
+          fetchStatus: 'idle',
+          isInvalidated: false
+        });
+      }
     });
 
-    await waitFor(() => {
+    // Active local queries can clear isInvalidated on refetch; record the transition.
+    const watchedKeys = new Set(keys.map((key) => JSON.stringify(key)));
+    const invalidatedKeys = new Set<string>();
+    const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
+      if (event.type === 'updated' && event.action.type === 'invalidate') {
+        const key = JSON.stringify(event.query.queryKey);
+        if (watchedKeys.has(key)) invalidatedKeys.add(key);
+      }
+    });
+
+    try {
+      await click(within(row).getByRole('button', { name: '更新' }));
+      await waitFor(() => expect(Modal.confirm).toHaveBeenCalledTimes(1));
+      expect(
+        within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
+          'button',
+          { name: /更新$/ }
+        )
+      ).toHaveClass('ant-btn-loading');
+      const riskConfirmation = vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0];
+      await renderSettled(riskConfirmation?.content as ReactNode);
+      expect(
+        screen.getByText('签名与产物内容不一致，但仍可继续。')
+      ).toBeInTheDocument();
+      expect(screen.getByText('该警告不可由用户确认覆盖。')).toBeInTheDocument();
+      expect(invalidatedKeys.size).toBe(0);
+
+      let retry: unknown;
+      await act(async () => {
+        retry = riskConfirmation?.onOk?.();
+      });
+      await waitFor(() =>
+        expect(extensionsApi.installSettingsExtension).toHaveBeenCalledTimes(2)
+      );
       expect(extensionsApi.installSettingsExtension).toHaveBeenLastCalledWith(
         catalogEntry,
         'csrf-123',
@@ -588,15 +635,25 @@ describe('SettingsExtensionCenterSection', () => {
         },
         true
       );
-    });
-    await waitFor(() => {
-      expect(
-        within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
-          'button',
-          { name: /更新$/ }
-        )
-      ).not.toHaveClass('ant-btn-loading');
-    });
+      expect(invalidatedKeys.size).toBe(0);
+
+      await acceptedInstall.resolve(installResult);
+      await act(async () => {
+        await retry;
+      });
+      expect(invalidatedKeys).toEqual(watchedKeys);
+      expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true);
+      await waitFor(() => {
+        expect(
+          within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
+            'button',
+            { name: /更新$/ }
+          )
+        ).not.toHaveClass('ant-btn-loading');
+      });
+    } finally {
+      unsubscribe();
+    }
   });
 
   test('exposes the upload modal while keeping failed update status visible', async () => {

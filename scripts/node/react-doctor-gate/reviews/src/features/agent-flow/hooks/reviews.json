@@ -1,44 +1,71 @@
 {
   "toolPackage": "react-doctor@0.2.16",
-  "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/assistant-fixture.tsx","sha256":"f126d80efbb1a546411c281908a66ab0e5c6d1f9fc7c22406d1bab842d5ceb90"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx","sha256":"8206e67466948ba2217b26811fd6cc782c819ac02b529b4f3050c325416b4acb"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/assistant-conversation-presentation.tsx","sha256":"101bd9950459ec9cf5791cb89ab3c63b2d244f3fde1f0a9c2729ec41766b28ce"},{"file":"web/app/src/features/agent-flow/components/embedded-assistant/AssistantConversationSubtitle.tsx","sha256":"7622500c5a5e126181cf9f424c337616d51c073ae627c5850867b89177718ac8"},{"file":"web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts","sha256":"54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx","sha256":"05591c29fb0d89f3e33ba6157f5b3b29e8edcd63c01e611b2f49eb2c0dd538c4"}]
-  ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-      "reason": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts:284（react-doctor/async-defer-await）：await 之后的 early return 是 stream/run/page generation 的并发失效检查：必须在异步网络/stream/hydration 完成后再次检查，才能防止旧响应覆盖新会话。把 return 提前并删除完成后的检查无法检测等待期间发生的切换；这些 await 的结果或完成顺序被后续映射/refresh 使用。 web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts:334（react-doctor/async-defer-await）：await 之后的 early return 是 stream/run/page generation 的并发失效检查：必须在异步网络/stream/hydration 完成后再次检查，才能防止旧响应覆盖新会话。把 return 提前并删除完成后的检查无法检测等待期间发生的切换；这些 await 的结果或完成顺序被后续映射/refresh 使用。 web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts:525（react-doctor/async-defer-await）：await 之后的 early return 是 stream/run/page generation 的并发失效检查：必须在异步网络/stream/hydration 完成后再次检查，才能防止旧响应覆盖新会话。把 return 提前并删除完成后的检查无法检测等待期间发生的切换；这些 await 的结果或完成顺序被后续映射/refresh 使用。 web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts:668（react-doctor/async-defer-await）：await 之后的 early return 是 stream/run/page generation 的并发失效检查：必须在异步网络/stream/hydration 完成后再次检查，才能防止旧响应覆盖新会话。把 return 提前并删除完成后的检查无法检测等待期间发生的切换；这些 await 的结果或完成顺序被后续映射/refresh 使用。 HTTP 取消响应同样在 await 后检查 streamGeneration，防止等待期间切换会话后旧响应覆盖新运行；后端终态与 stopping 清理分别按返回结果和当前 generation 处理。assistant-transport.test.tsx 覆盖完成/取消竞争及 application、conversation、run 切换。",
-      "evidenceSet": 0
+      "reason": "At 525 the chosen history endpoint suspends after capturing streamGenerationRef. The line 534 comparison must re-read that mutable generation after either endpoint returns: cancelActiveStream increments it and reset/session changes can happen while the read is pending. Hoisting would admit the obsolete receipt. The other four raw awaits are handled by independent upstream completion-fence proofs.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
+        }
+      ],
+      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
-      "reason": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts:262（react-doctor/no-derived-state）：resetSession 不仅 setConversationId，还 cancelActiveStream、清 liveTraceItemsRef/run id/status/messages 并按 applicationId 重建 RunContext。它是应用会话 owner 切换的生命周期，不能从一个当前 prop 派生这些历史状态，也不能只放某一个 UI event。",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
-      "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "ebc0eeb24a64c4bfba1ee950e89fbbd63e138bee8c31cf24631dbb12e0a66740",
-      "reason": "workspaceId 变化调用 setSettings(null) 同时增加 generation，防旧 workspace pending read 覆盖；refresh 由 open/visibility/poll 管理。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Automatic model/effort correction writes only with assistant_update_settings, checked against current auth. Published model catalog remains readable without mutating unauthorized preferences.",
-      "evidenceSet": 1
+      "reason": "At 261–263 resetSession reacts to the application-keyed callback identity. The command aborts and invalidates the hook-owned stream, clears refs and resets accumulated server/user session state (217–259); none of those external operations or messages is a render expression of applicationId.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
+        }
+      ],
+      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "ebc0eeb24a64c4bfba1ee950e89fbbd63e138bee8c31cf24631dbb12e0a66740",
-      "reason": "workspaceId 变化调用 setSettings(null) 同时增加 generation，防旧 workspace pending read 覆盖；refresh 由 open/visibility/poll 管理。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Automatic model/effort correction writes only with assistant_update_settings, checked against current auth. Published model catalog remains readable without mutating unauthorized preferences.",
-      "evidenceSet": 1
+      "sourceSha256": "c57c5612d3c1d32647f149a1fe201be4211847c1c219f0f4c88b54617dd2935e",
+      "reason": "At 21–29 render already masks the receipt if its workspace does not match. At 40–49 setSettings(null) checks the live auth owner, advances the asynchronous read generation, clears the old receipt and resets the old error. The auth-switch fixture changes the authenticated actor before rerendering with the new workspace and resolves the old request after the new one. A workspace ID cannot derive API settings or retire an in-flight read during render.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2",
+          "witnesses": ["23070d3ad3c0ddae74beb9c67d3fb4e20e1f3865269e5650b9601599dfa02cc3","696ba27be22ba01c638a017c9167b9caca489735685a9cc21e4ba6f6417d11c7","79d7df0a72098391bf2e6a4031103645813768b6d92d3fbf0b8f23ef64df627e","9b3d319dcc9a70ba91b71a081cb3e442e3c57d7cac8c739b87196566e8c54292","9f75e2a7bea4630872e53b0fd20c85b5283152c518245576f28c76c1cd3e1c41","b265f686569ddc21922079c4eb2a0f4a00e024864c87aba4b7db9843c75c5506","ce5e29c3fd8610917c6cc619613e1ccafadf964229f8cfe82b065eda1372cf53","d0810f3eac3c153e632d06d52bbf5371c3f30311f982196318997550a4055c56","e646d922d2d9a1094726a8398e5332e927c1bdfe7c8d1720b138324f19a8a302","eb061ba495d6f4bb38f8ec8add47111d8cca7612c6fa2a3a8a91f5451e21ee24","eeb60dc28c494a45695c4876f4fcced570581232afd1633d1998e4f2b62f7b66","f8fd8c26dde163b4e8575cddf030b48e32c9d0def4b53961c1a828e762a29bc0","fb2a2b0fcd492918948292a0c1e23081fc47c9c5c799f48eed6c9ab9ea80bbf5"]
+        }
+      ],
+      "targets": ["ee8fb6c1f46a40ab788a1dcd69741c4e537380002921ddaa7abcb860e90e3729"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "ebc0eeb24a64c4bfba1ee950e89fbbd63e138bee8c31cf24631dbb12e0a66740",
-      "reason": "workspaceId 变化调用 setSettings(null) 同时增加 generation，防旧 workspace pending read 覆盖；refresh 由 open/visibility/poll 管理。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: Automatic model/effort correction writes only with assistant_update_settings, checked against current auth. Published model catalog remains readable without mutating unauthorized preferences.",
-      "evidenceSet": 1
+      "sourceSha256": "c57c5612d3c1d32647f149a1fe201be4211847c1c219f0f4c88b54617dd2935e",
+      "reason": "At 21–29 render already masks the receipt if its workspace does not match. At 40–49 setSettings(null) checks the live auth owner, advances the asynchronous read generation, clears the old receipt and resets the old error. The auth-switch fixture changes the authenticated actor before rerendering with the new workspace and resolves the old request after the new one. A workspace ID cannot derive API settings or retire an in-flight read during render.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2",
+          "witnesses": ["23070d3ad3c0ddae74beb9c67d3fb4e20e1f3865269e5650b9601599dfa02cc3","696ba27be22ba01c638a017c9167b9caca489735685a9cc21e4ba6f6417d11c7","79d7df0a72098391bf2e6a4031103645813768b6d92d3fbf0b8f23ef64df627e","9b3d319dcc9a70ba91b71a081cb3e442e3c57d7cac8c739b87196566e8c54292","9f75e2a7bea4630872e53b0fd20c85b5283152c518245576f28c76c1cd3e1c41","b265f686569ddc21922079c4eb2a0f4a00e024864c87aba4b7db9843c75c5506","ce5e29c3fd8610917c6cc619613e1ccafadf964229f8cfe82b065eda1372cf53","d0810f3eac3c153e632d06d52bbf5371c3f30311f982196318997550a4055c56","e646d922d2d9a1094726a8398e5332e927c1bdfe7c8d1720b138324f19a8a302","eb061ba495d6f4bb38f8ec8add47111d8cca7612c6fa2a3a8a91f5451e21ee24","eeb60dc28c494a45695c4876f4fcced570581232afd1633d1998e4f2b62f7b66","f8fd8c26dde163b4e8575cddf030b48e32c9d0def4b53961c1a828e762a29bc0","fb2a2b0fcd492918948292a0c1e23081fc47c9c5c799f48eed6c9ab9ea80bbf5"]
+        }
+      ],
+      "targets": ["ee8fb6c1f46a40ab788a1dcd69741c4e537380002921ddaa7abcb860e90e3729"]
     }
   ]
 }

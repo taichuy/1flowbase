@@ -101,6 +101,7 @@ async fn creates_flow_run_shell_and_attaches_compiled_plan() {
                 store,
                 model,
                 storage_durable::runtime_record_repository::RuntimeListQuery {
+                    cursor: None,
                     scope_id: None,
                     owner_user_id: None,
                     filter: domain::ResourceFilterExpr::Field {
@@ -116,7 +117,7 @@ async fn creates_flow_run_shell_and_attaches_compiled_plan() {
             )
             .await
             .unwrap();
-        assert_eq!(visible.total, 1);
+        assert_eq!(visible.total, Some(1));
         assert_eq!(visible.items[0]["id"], json!(run_id));
         assert_eq!(visible.items[0]["status"], json!(status.as_str()));
     }

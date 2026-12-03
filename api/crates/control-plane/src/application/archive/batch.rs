@@ -89,17 +89,12 @@ where
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_non_crud_creation_operation(
-                &actor,
-                &policies,
-                ApplicationNonCrudConsoleOperation::OrchestrationTemplateImport,
-            )?;
-        }
+        authorize_workspace_operation(
+            &self.repository,
+            &actor,
+            ApplicationOperation::ApplicationsOrchestrationTemplateImport,
+        )
+        .await?;
         // Each application follows the existing import write path. Report every outcome;
         // a later failure must not hide applications already created by this request.
         let mut outcomes = Vec::with_capacity(selections.len());

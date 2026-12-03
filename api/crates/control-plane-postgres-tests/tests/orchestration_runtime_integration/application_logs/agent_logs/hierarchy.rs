@@ -1,4 +1,5 @@
 use super::*;
+use domain::ApplicationVisibilityPlan;
 
 fn declared(task: &str, session: &str, parent: Option<&str>) -> AgentLogEvent {
     let mut e = event(
@@ -552,7 +553,13 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
         page_size: 1,
     };
     let first = store
-        .query_application_log_conversations(scope, &[app], &query)
+        .query_application_log_conversations(
+            scope,
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
+            &query,
+        )
         .await
         .unwrap();
     assert_eq!(first.total, 2);
@@ -573,7 +580,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let filtered = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
                     field: "id".into(),
@@ -591,7 +600,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let child_filter = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
                     field: "id".into(),
@@ -607,7 +618,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let source_filter = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 filter: domain::ResourceFilterExpr::Field {
                     field: "source_id".into(),
@@ -623,7 +636,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     assert!(store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 sort_field: "raw".into(),
                 ..query.clone()
@@ -634,7 +649,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     assert!(store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: i64::MAX,
                 page_size: 2,
@@ -646,7 +663,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let large = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page_size: 107,
                 ..query.clone()
@@ -658,7 +677,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let second = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: 2,
                 ..query.clone()
@@ -670,7 +691,9 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     let past = store
         .query_application_log_conversations(
             scope,
-            &[app],
+            Uuid::nil(),
+            &ApplicationVisibilityPlan::all(),
+            Some(&[app]),
             &ApplicationLogConversationsQuery {
                 page: 3,
                 ..query.clone()
@@ -682,7 +705,13 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     assert!(past.items.is_empty());
     assert_eq!(
         store
-            .query_application_log_conversations(Uuid::now_v7(), &[app], &query)
+            .query_application_log_conversations(
+                Uuid::now_v7(),
+                Uuid::nil(),
+                &ApplicationVisibilityPlan::all(),
+                Some(&[app]),
+                &query
+            )
             .await
             .unwrap()
             .total,
@@ -690,7 +719,13 @@ async fn agent_logs_conversations_grouped_paging_filter_usage_and_backfill() {
     );
     assert_eq!(
         store
-            .query_application_log_conversations(scope, &[Uuid::now_v7()], &query)
+            .query_application_log_conversations(
+                scope,
+                Uuid::nil(),
+                &ApplicationVisibilityPlan::all(),
+                Some(&[Uuid::now_v7()]),
+                &query
+            )
             .await
             .unwrap()
             .total,

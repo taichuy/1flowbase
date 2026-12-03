@@ -1,6 +1,6 @@
 {
   "packet": "D3-P3",
-  "projected_interface_count": 512,
+  "projected_interface_count": 519,
   "description_template": "{summary} in the system backend.",
   "boundary": "Role-configurable interfaces projected by the roles console-policy catalog; authenticated-only interfaces are not DTO consumers.",
   "consumer_mapping": {
@@ -254,6 +254,12 @@
       "DELETE",
       "/api/console/settings/system-backups/:backup_set_id",
       "Delete system backups"
+    ],
+    [
+      "system.theme.delete",
+      "DELETE",
+      "/api/console/settings/themes/:theme_id",
+      "Delete system theme preset"
     ],
     [
       "ui_management.blocks.delete",
@@ -1402,6 +1408,12 @@
       "Read plugin record permissions"
     ],
     [
+      "roles.application_scope.view",
+      "GET",
+      "/api/console/settings/roles/:id/application-scope",
+      "View role application scope"
+    ],
+    [
       "roles.console_policy.view",
       "GET",
       "/api/console/settings/roles/:id/console-policy",
@@ -1472,6 +1484,12 @@
       "GET",
       "/api/console/settings/system-templates/catalog",
       "List portable template resources"
+    ],
+    [
+      "system.theme.list",
+      "GET",
+      "/api/console/settings/themes",
+      "List system theme presets"
     ],
     [
       "ui_management.blocks.list",
@@ -2686,6 +2704,18 @@
       "Preview portable template installation"
     ],
     [
+      "system.theme.create",
+      "POST",
+      "/api/console/settings/themes",
+      "Create system theme preset"
+    ],
+    [
+      "system.theme.activate",
+      "POST",
+      "/api/console/settings/themes/:theme_id/activate",
+      "Activate system theme preset"
+    ],
+    [
       "ui_management.blocks.create",
       "POST",
       "/api/console/settings/ui-management/blocks",
@@ -3034,6 +3064,12 @@
       "Replace plugin record permissions"
     ],
     [
+      "roles.application_scope.replace",
+      "PUT",
+      "/api/console/settings/roles/:id/application-scope",
+      "Replace role application scope"
+    ],
+    [
       "roles.console_policy.replace",
       "PUT",
       "/api/console/settings/roles/:id/console-policy",
@@ -3062,6 +3098,12 @@
       "PUT",
       "/api/console/settings/system",
       "Save system settings"
+    ],
+    [
+      "system.theme.update",
+      "PUT",
+      "/api/console/settings/themes/:theme_id",
+      "Update system theme preset"
     ],
     [
       "ui_management.blocks.update",

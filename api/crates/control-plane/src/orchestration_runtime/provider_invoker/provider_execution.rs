@@ -115,16 +115,64 @@ where
         if let Some(scope) = &self.transport_connection_scope_override {
             apply_transport_connection_scope_override(&mut input, scope.as_deref());
         }
+        let privacy_kernel = self.runtime.privacy_masking_kernel();
+        let unmasked_input_for_capture = match privacy_kernel.as_ref() {
+            Some(kernel) if kernel.has_active_policies(self.workspace_id).await? => {
+                Some(input.clone())
+            }
+            _ => None,
+        };
+        let privacy_prepared = if let Some(kernel) = privacy_kernel.as_ref() {
+            let privacy_ctx = crate::privacy_masking::PrivacyInvocationContext {
+                workspace_id: self.workspace_id,
+                flow_run_id: self.flow_run_id,
+                application_id: self
+                    .flow_execution_context
+                    .as_ref()
+                    .map(|context| context.data_model.application_id),
+                provider_instance_id: instance.id,
+                provider_instance_name: instance.display_name.clone(),
+                model_id: input.model.clone(),
+                protocol: input.protocol.clone(),
+            };
+            kernel.prepare_invocation(&privacy_ctx, &mut input).await?
+        } else {
+            None
+        };
+        let capture_input = match privacy_prepared.as_ref() {
+            Some(prepared) if prepared.all_stages_restore => {
+                unmasked_input_for_capture.as_ref().unwrap_or(&input)
+            }
+            Some(prepared) => prepared.persisted_input_override.as_ref().unwrap_or(&input),
+            None => &input,
+        };
         let active_node = self.active_runtime_node().await?;
         let capture = native_trajectory::start(
             self.repository.clone(),
             self.flow_run_id,
             active_node.map(|node| (node.node_id, node.node_run_id)),
-            &input,
+            capture_input,
             self.observation_context.as_ref(),
         )
         .await;
-        let result = self.runtime.compact(&installation, input).await;
+        let mut result = self.runtime.compact(&installation, input).await;
+        if let (Some(prepared), Ok(compact_result)) = (privacy_prepared.as_ref(), result.as_mut()) {
+            if prepared.should_restore_output() {
+                if let plugin_framework::provider_contract::ProviderCompactResult::ResponseItems {
+                    response_items,
+                    ..
+                } = compact_result
+                {
+                    for item in response_items.iter_mut() {
+                        prepared.restoration_stack.restore_json(item);
+                    }
+                }
+            }
+        }
+        if let (Some(kernel), Some(prepared)) = (privacy_kernel.as_ref(), privacy_prepared.as_ref())
+        {
+            kernel.finalize_invocation(prepared, None).await;
+        }
         capture
             .finish_compact(result.as_ref().ok(), result.is_err())
             .await;
@@ -136,6 +184,35 @@ where
         runtime: &orchestration_runtime::compiled_plan::CompiledLlmRuntime,
         mut input: plugin_framework::provider_contract::ProviderCountTokensInput,
     ) -> Result<plugin_framework::provider_contract::ProviderCountTokensResult> {
+        let privacy_kernel = self.runtime.privacy_masking_kernel();
+        let privacy_prepared = if let Some(kernel) = privacy_kernel.as_ref() {
+            if kernel.has_active_policies(self.workspace_id).await? {
+                let instance = self.resolve_llm_instance(runtime).await?;
+                let mut inv = input.into_invocation();
+                let privacy_ctx = crate::privacy_masking::PrivacyInvocationContext {
+                    workspace_id: self.workspace_id,
+                    flow_run_id: self.flow_run_id,
+                    application_id: self
+                        .flow_execution_context
+                        .as_ref()
+                        .map(|context| context.data_model.application_id),
+                    provider_instance_id: instance.id,
+                    provider_instance_name: instance.display_name.clone(),
+                    model_id: inv.model.clone(),
+                    protocol: inv.protocol.clone(),
+                };
+                let prepared = kernel.prepare_invocation(&privacy_ctx, &mut inv).await?;
+                input =
+                    plugin_framework::provider_contract::ProviderCountTokensInput::from_invocation(
+                        inv,
+                    );
+                prepared
+            } else {
+                None
+            }
+        } else {
+            None
+        };
         let attempted = async {
             let instance = self.resolve_llm_instance(runtime).await?;
             let installation = self.ready_installation(instance.installation_id).await?;
@@ -156,6 +233,10 @@ where
                 .await
         }
         .await;
+        if let (Some(kernel), Some(prepared)) = (privacy_kernel.as_ref(), privacy_prepared.as_ref())
+        {
+            kernel.finalize_invocation(prepared, None).await;
+        }
 
         match attempted {
             Ok(result) => Ok(result),
@@ -305,6 +386,37 @@ where
             })
     }
 
+    async fn project_persisted_llm_input(
+        &self,
+        _runtime: &orchestration_runtime::compiled_plan::CompiledLlmRuntime,
+        resolved_route: &orchestration_runtime::execution_engine::ResolvedProviderRoute,
+        input: &ProviderInvocationInput,
+    ) -> Result<Option<ProviderInvocationInput>> {
+        let Some(kernel) = self.runtime.privacy_masking_kernel() else {
+            return Ok(None);
+        };
+        if !kernel.has_active_policies(self.workspace_id).await? {
+            return Ok(None);
+        }
+        let Some(pin) = resolved_route.invocation_pin::<RuntimeProviderInvocationPin>() else {
+            return Ok(None);
+        };
+        let mut cloned = input.clone();
+        let ctx = crate::privacy_masking::PrivacyInvocationContext {
+            workspace_id: self.workspace_id,
+            flow_run_id: self.flow_run_id,
+            application_id: self
+                .flow_execution_context
+                .as_ref()
+                .map(|context| context.data_model.application_id),
+            provider_instance_id: pin.instance.id,
+            provider_instance_name: pin.instance.display_name.clone(),
+            model_id: cloned.model.clone(),
+            protocol: cloned.protocol.clone(),
+        };
+        kernel.project_persisted_input(&ctx, &mut cloned).await
+    }
+
     async fn invoke_resolved_llm(
         &self,
         runtime: &orchestration_runtime::compiled_plan::CompiledLlmRuntime,
@@ -434,6 +546,37 @@ where
                 effective_context_window,
             )
             .await?;
+        let privacy_kernel = self.runtime.privacy_masking_kernel();
+        let unmasked_input_for_capture = match privacy_kernel.as_ref() {
+            Some(kernel) if kernel.has_active_policies(self.workspace_id).await? => {
+                Some(input.clone())
+            }
+            _ => None,
+        };
+        let privacy_prepared = if let Some(kernel) = privacy_kernel.as_ref() {
+            let privacy_ctx = crate::privacy_masking::PrivacyInvocationContext {
+                workspace_id: self.workspace_id,
+                flow_run_id: self.flow_run_id,
+                application_id: self
+                    .flow_execution_context
+                    .as_ref()
+                    .map(|context| context.data_model.application_id),
+                provider_instance_id: instance.id,
+                provider_instance_name: instance.display_name.clone(),
+                model_id: input.model.clone(),
+                protocol: input.protocol.clone(),
+            };
+            kernel.prepare_invocation(&privacy_ctx, &mut input).await?
+        } else {
+            None
+        };
+        let capture_input = match privacy_prepared.as_ref() {
+            Some(prepared) if prepared.all_stages_restore => {
+                unmasked_input_for_capture.as_ref().unwrap_or(&input)
+            }
+            Some(prepared) => prepared.persisted_input_override.as_ref().unwrap_or(&input),
+            None => &input,
+        };
         let provider_invoke_started_at = OffsetDateTime::now_utc();
         let provider_invoke_started = std::time::Instant::now();
         let first_token_timing = Arc::new(Mutex::new(None::<FirstTokenTiming>));
@@ -536,7 +679,7 @@ where
             active_node
                 .as_ref()
                 .map(|node| (node.node_id.clone(), node.node_run_id)),
-            &input,
+            capture_input,
             self.observation_context.as_ref(),
             selected_native_transport.then(|| {
                 json!({
@@ -560,7 +703,7 @@ where
                         active_node
                             .as_ref()
                             .map(|node| (node.node_id.clone(), node.node_run_id)),
-                        &input,
+                        capture_input,
                     ),
                 )
             } else {
@@ -598,6 +741,14 @@ where
                 presentation_source_node_id.as_deref(),
                 &node_id,
             ) && self.flow_execution_context.is_some();
+            let privacy_stream_restorer = privacy_prepared
+                .as_ref()
+                .filter(|prepared| prepared.should_restore_output())
+                .map(|prepared| prepared.new_stream_restorer());
+            let diagnostic_restoration_stack = privacy_prepared
+                .as_ref()
+                .filter(|prepared| prepared.should_restore_output())
+                .map(|prepared| prepared.restoration_stack.clone_without_shared_counters());
             required_forward_handle = Some(tokio::spawn(async move {
                 let mut canonical_writer = RuntimeCanonicalStreamWriter::new(node_id.clone());
                 let mut client_progress = client_progress::ClientProgress::new(
@@ -605,236 +756,256 @@ where
                     response_round_id_for_task,
                     progress_source_active,
                 );
+                let mut stream_restorer = privacy_stream_restorer;
                 let mut ingress_sequence = 0_u64;
-                while let Some(mut event) = required_receiver.recv().await {
-                    ingress_sequence += 1;
-                    let ingress_ms = provider_invoke_started.elapsed().as_millis() as u64;
-                    let event_kind = provider_stream_event_kind(&event);
-                    let size_bytes = serialized_frame_size(&event);
-                    orchestration_runtime::execution_engine::canonicalize_provider_stream_event_tool_call_name(
+                loop {
+                    let batch = match required_receiver.recv().await {
+                        Some(raw_event) => match stream_restorer.as_mut() {
+                            Some(restorer) => restorer.process_event(raw_event),
+                            None => vec![raw_event],
+                        },
+                        None => match stream_restorer.as_mut() {
+                            Some(restorer) => {
+                                let flushed = restorer.flush_all();
+                                if flushed.is_empty() {
+                                    break;
+                                }
+                                flushed
+                            }
+                            None => break,
+                        },
+                    };
+                    for mut event in batch {
+                        ingress_sequence += 1;
+                        let ingress_ms = provider_invoke_started.elapsed().as_millis() as u64;
+                        let event_kind = provider_stream_event_kind(&event);
+                        let size_bytes = serialized_frame_size(&event);
+                        orchestration_runtime::execution_engine::canonicalize_provider_stream_event_tool_call_name(
                             &mut event,
                             &canonical_tool_registry_for_task,
                         );
-                    native_observer.observe(&event);
-                    record_first_token_timing(
-                        &first_token_timing_for_task,
-                        &event,
-                        provider_invoke_started_at,
-                        provider_invoke_started,
-                    );
-                    let canonical_deltas = canonical_writer.write(&event)?;
-                    if capture_native_history {
-                        if let ProviderStreamEvent::OutputItem {
-                            phase,
-                            output_index,
-                            item,
-                        } = &event
-                        {
-                            let mut items = native_output_items_for_task
-                                .lock()
-                                .map_err(|_| anyhow!("native output history lock poisoned"))?;
-                            // The canonical writer above owns phase/identity validation.
-                            // Keep open slots so Added without Done cannot look like empty prewarm.
-                            items.insert(
-                                *output_index,
-                                match phase {
-                                    ProviderOutputItemPhase::Added => None,
-                                    ProviderOutputItemPhase::Done => Some(item.clone()),
-                                },
-                            );
-                        }
-                    }
-                    let progress_event = client_progress.observe(&node_id, node_run_id, &event);
-                    let mut tool_delivery =
-                        committed_tool_delivery_candidate(&node_id, node_run_id, &event)?;
-                    if let Some(delivery) = tool_delivery.as_mut() {
-                        client_progress.bind_delivery(delivery);
-                    }
-                    if let Some(delivery) = &tool_delivery {
-                        let context =
-                            flow_execution_context_for_task.as_ref().ok_or_else(|| {
-                                anyhow!("tool delivery requires a flow execution context")
-                            })?;
-                        context
-                            .tool_delivery_events
-                            .lock()
-                            .map_err(|_| anyhow!("tool delivery buffer lock is poisoned"))?
-                            .push(delivery.clone());
-                    }
-                    if let (
-                        true,
-                        None,
-                        Some(flow_run_id),
-                        ProviderStreamEvent::OutputItem {
-                            phase: ProviderOutputItemPhase::Done,
-                            output_index,
-                            item,
-                        },
-                    ) = (
-                        capture_native_history,
-                        tool_delivery.as_ref(),
-                        flow_run_id,
-                        &event,
-                    ) {
-                        let mut fact = debug_stream_events::provider_output_item_done(
-                            &node_id,
-                            node_run_id,
-                            *output_index,
-                            item.clone(),
+                        native_observer.observe(&event);
+                        record_first_token_timing(
+                            &first_token_timing_for_task,
+                            &event,
+                            provider_invoke_started_at,
+                            provider_invoke_started,
                         );
-                        fact.payload["response_round_id"] = json!(response_round_id_for_task);
-                        runtime_event_persister::persist_runtime_event_payload_for_generation(
-                            &repository_for_events,
-                            flow_run_id,
-                            &fact,
-                            generation_writer_for_task.as_deref(),
-                        )
-                        .await?;
-                    }
-                    project_canonical_provider_deltas(
-                        runtime_event_stream.as_ref(),
-                        flow_run_id,
-                        answer_presentation.as_ref(),
-                        &node_id,
-                        node_run_id,
-                        &canonical_deltas,
-                    )
-                    .await;
-                    if let (Some(stream), Some(flow_run_id)) = (&runtime_event_stream, flow_run_id)
-                    {
-                        let mut runtime_events = match &event {
-                            ProviderStreamEvent::TextDelta { .. }
-                            | ProviderStreamEvent::ReasoningDelta { .. }
-                            | ProviderStreamEvent::Finish { .. }
-                            | ProviderStreamEvent::Error { .. } => Vec::new(),
-                            ProviderStreamEvent::ReasoningSignatureDelta { signature } => {
-                                vec![debug_stream_events::reasoning_signature_delta(
-                                    &node_id,
-                                    node_run_id,
-                                    signature.clone(),
-                                )]
-                            }
-                            ProviderStreamEvent::ResponsesOutputDelta { event } => {
-                                vec![debug_stream_events::provider_responses_output_delta(
-                                    &node_id,
-                                    node_run_id,
-                                    event.clone(),
-                                )]
-                            }
-                            ProviderStreamEvent::OutputItem {
+                        let canonical_deltas = canonical_writer.write(&event)?;
+                        if capture_native_history {
+                            if let ProviderStreamEvent::OutputItem {
                                 phase,
                                 output_index,
                                 item,
-                            } if tool_delivery.is_none() => vec![match phase {
-                                ProviderOutputItemPhase::Added => {
-                                    debug_stream_events::provider_output_item_added(
-                                        &node_id,
-                                        node_run_id,
-                                        *output_index,
-                                        item.clone(),
-                                    )
-                                }
-                                ProviderOutputItemPhase::Done => {
-                                    debug_stream_events::provider_output_item_done(
-                                        &node_id,
-                                        node_run_id,
-                                        *output_index,
-                                        item.clone(),
-                                    )
-                                }
-                            }],
-                            ProviderStreamEvent::OutputItem { .. } => Vec::new(),
-                            ProviderStreamEvent::UsageSnapshot { usage } => {
-                                vec![debug_stream_events::usage_snapshot(
-                                    &node_id,
-                                    node_run_id,
-                                    usage,
-                                )]
-                            }
-                            _ => Vec::new(),
-                        };
-                        if let Some(progress_event) = progress_event {
-                            runtime_events.insert(0, progress_event);
-                        }
-                        for runtime_event in runtime_events {
-                            let event_type = runtime_event.event_type.clone();
-                            let source = runtime_event.source;
-                            let mut stream_event = runtime_event;
-                            if capture_native_history
-                                && stream_event.event_type == "provider_output_item_done"
+                            } = &event
                             {
-                                stream_event.payload["response_round_id"] =
-                                    json!(response_round_id_for_task);
+                                let mut items = native_output_items_for_task
+                                    .lock()
+                                    .map_err(|_| anyhow!("native output history lock poisoned"))?;
+                                // The canonical writer above owns phase/identity validation.
+                                // Keep open slots so Added without Done cannot look like empty prewarm.
+                                items.insert(
+                                    *output_index,
+                                    match phase {
+                                        ProviderOutputItemPhase::Added => None,
+                                        ProviderOutputItemPhase::Done => Some(item.clone()),
+                                    },
+                                );
                             }
-                            if debug_stream_events::is_answer_presentation_delta_payload(
-                                &stream_event.payload,
-                            ) {
-                                stream_event.persist_required = false;
-                            }
-                            let durable_log_fact =
-                                stream_event.event_type == "provider_output_item_done";
-                            if durable_log_fact {
-                                // Non-tool native items were committed above; executable
-                                // items are committed with their callback wait or sampling terminal.
-                                stream_event.persist_required = false;
-                            }
-                            match runtime_events::forward_required_runtime_event(
+                        }
+                        let progress_event = client_progress.observe(&node_id, node_run_id, &event);
+                        let mut tool_delivery =
+                            committed_tool_delivery_candidate(&node_id, node_run_id, &event)?;
+                        if let Some(delivery) = tool_delivery.as_mut() {
+                            client_progress.bind_delivery(delivery);
+                        }
+                        if let Some(delivery) = &tool_delivery {
+                            let context =
+                                flow_execution_context_for_task.as_ref().ok_or_else(|| {
+                                    anyhow!("tool delivery requires a flow execution context")
+                                })?;
+                            context
+                                .tool_delivery_events
+                                .lock()
+                                .map_err(|_| anyhow!("tool delivery buffer lock is poisoned"))?
+                                .push(delivery.clone());
+                        }
+                        if let (
+                            true,
+                            None,
+                            Some(flow_run_id),
+                            ProviderStreamEvent::OutputItem {
+                                phase: ProviderOutputItemPhase::Done,
+                                output_index,
+                                item,
+                            },
+                        ) = (
+                            capture_native_history,
+                            tool_delivery.as_ref(),
+                            flow_run_id,
+                            &event,
+                        ) {
+                            let mut fact = debug_stream_events::provider_output_item_done(
+                                &node_id,
+                                node_run_id,
+                                *output_index,
+                                item.clone(),
+                            );
+                            fact.payload["response_round_id"] = json!(response_round_id_for_task);
+                            runtime_event_persister::persist_runtime_event_payload_for_generation(
                                 &repository_for_events,
-                                stream.as_ref(),
                                 flow_run_id,
-                                stream_event,
+                                &fact,
                                 generation_writer_for_task.as_deref(),
                             )
-                            .await
-                            {
-                                Ok(_) => {}
-                                Err(error) => {
-                                    if durable_log_fact {
-                                        return Err(error);
+                            .await?;
+                        }
+                        project_canonical_provider_deltas(
+                            runtime_event_stream.as_ref(),
+                            flow_run_id,
+                            answer_presentation.as_ref(),
+                            &node_id,
+                            node_run_id,
+                            &canonical_deltas,
+                        )
+                        .await;
+                        if let (Some(stream), Some(flow_run_id)) =
+                            (&runtime_event_stream, flow_run_id)
+                        {
+                            let mut runtime_events = match &event {
+                                ProviderStreamEvent::TextDelta { .. }
+                                | ProviderStreamEvent::ReasoningDelta { .. }
+                                | ProviderStreamEvent::Finish { .. }
+                                | ProviderStreamEvent::Error { .. } => Vec::new(),
+                                ProviderStreamEvent::ReasoningSignatureDelta { signature } => {
+                                    vec![debug_stream_events::reasoning_signature_delta(
+                                        &node_id,
+                                        node_run_id,
+                                        signature.clone(),
+                                    )]
+                                }
+                                ProviderStreamEvent::ResponsesOutputDelta { event } => {
+                                    vec![debug_stream_events::provider_responses_output_delta(
+                                        &node_id,
+                                        node_run_id,
+                                        event.clone(),
+                                    )]
+                                }
+                                ProviderStreamEvent::OutputItem {
+                                    phase,
+                                    output_index,
+                                    item,
+                                } if tool_delivery.is_none() => vec![match phase {
+                                    ProviderOutputItemPhase::Added => {
+                                        debug_stream_events::provider_output_item_added(
+                                            &node_id,
+                                            node_run_id,
+                                            *output_index,
+                                            item.clone(),
+                                        )
                                     }
-                                    if is_expected_runtime_event_stream_closed_error(&error) {
-                                        tracing::debug!(
-                                            flow_run_id = %flow_run_id,
-                                            event_type = %event_type,
-                                            source = ?source,
-                                            error = %error,
-                                            "provider runtime event append skipped because stream is already closed"
-                                        );
-                                    } else {
-                                        tracing::warn!(
-                                            flow_run_id = %flow_run_id,
-                                            event_type = %event_type,
-                                            source = ?source,
-                                            error = %error,
-                                            "failed to append provider runtime event"
-                                        );
+                                    ProviderOutputItemPhase::Done => {
+                                        debug_stream_events::provider_output_item_done(
+                                            &node_id,
+                                            node_run_id,
+                                            *output_index,
+                                            item.clone(),
+                                        )
+                                    }
+                                }],
+                                ProviderStreamEvent::OutputItem { .. } => Vec::new(),
+                                ProviderStreamEvent::UsageSnapshot { usage } => {
+                                    vec![debug_stream_events::usage_snapshot(
+                                        &node_id,
+                                        node_run_id,
+                                        usage,
+                                    )]
+                                }
+                                _ => Vec::new(),
+                            };
+                            if let Some(progress_event) = progress_event {
+                                runtime_events.insert(0, progress_event);
+                            }
+                            for runtime_event in runtime_events {
+                                let event_type = runtime_event.event_type.clone();
+                                let source = runtime_event.source;
+                                let mut stream_event = runtime_event;
+                                if capture_native_history
+                                    && stream_event.event_type == "provider_output_item_done"
+                                {
+                                    stream_event.payload["response_round_id"] =
+                                        json!(response_round_id_for_task);
+                                }
+                                if debug_stream_events::is_answer_presentation_delta_payload(
+                                    &stream_event.payload,
+                                ) {
+                                    stream_event.persist_required = false;
+                                }
+                                let durable_log_fact =
+                                    stream_event.event_type == "provider_output_item_done";
+                                if durable_log_fact {
+                                    // Non-tool native items were committed above; executable
+                                    // items are committed with their callback wait or sampling terminal.
+                                    stream_event.persist_required = false;
+                                }
+                                match runtime_events::forward_required_runtime_event(
+                                    &repository_for_events,
+                                    stream.as_ref(),
+                                    flow_run_id,
+                                    stream_event,
+                                    generation_writer_for_task.as_deref(),
+                                )
+                                .await
+                                {
+                                    Ok(_) => {}
+                                    Err(error) => {
+                                        if durable_log_fact {
+                                            return Err(error);
+                                        }
+                                        if is_expected_runtime_event_stream_closed_error(&error) {
+                                            tracing::debug!(
+                                                flow_run_id = %flow_run_id,
+                                                event_type = %event_type,
+                                                source = ?source,
+                                                error = %error,
+                                                "provider runtime event append skipped because stream is already closed"
+                                            );
+                                        } else {
+                                            tracing::warn!(
+                                                flow_run_id = %flow_run_id,
+                                                event_type = %event_type,
+                                                source = ?source,
+                                                error = %error,
+                                                "failed to append provider runtime event"
+                                            );
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    provider_stream_timing_for_task
-                        .lock()
-                        .map_err(|_| anyhow!("provider stream timing lock is poisoned"))?
-                        .observe(
-                            ingress_sequence,
-                            event_kind,
-                            size_bytes,
-                            ingress_ms,
-                            provider_invoke_started.elapsed().as_millis() as u64,
-                        )?;
-                    if tool_delivery.is_none() {
-                        if let Some(sender) = &live_sender {
-                            sender
-                                .send(LiveProviderStreamEvent {
-                                    node_id: node_id.clone(),
-                                    node_run_id,
-                                    event: event.clone(),
-                                })
-                                .await
-                                .map_err(|_| {
-                                    anyhow!("required live provider event writer closed")
-                                })?;
+                        provider_stream_timing_for_task
+                            .lock()
+                            .map_err(|_| anyhow!("provider stream timing lock is poisoned"))?
+                            .observe(
+                                ingress_sequence,
+                                event_kind,
+                                size_bytes,
+                                ingress_ms,
+                                provider_invoke_started.elapsed().as_millis() as u64,
+                            )?;
+                        if tool_delivery.is_none() {
+                            if let Some(sender) = &live_sender {
+                                sender
+                                    .send(LiveProviderStreamEvent {
+                                        node_id: node_id.clone(),
+                                        node_run_id,
+                                        event: event.clone(),
+                                    })
+                                    .await
+                                    .map_err(|_| {
+                                        anyhow!("required live provider event writer closed")
+                                    })?;
+                            }
                         }
                     }
                 }
@@ -854,9 +1025,16 @@ where
             let diagnostic_flow_run_id = self.flow_run_id;
             diagnostic_forward_handle = Some(tokio::spawn(async move {
                 while let Some(event) = diagnostic_receiver.recv().await {
-                    let ProviderStreamEvent::NativeEvent { protocol, event } = event else {
+                    let ProviderStreamEvent::NativeEvent {
+                        protocol,
+                        mut event,
+                    } = event
+                    else {
                         continue;
                     };
+                    if let Some(stack) = diagnostic_restoration_stack.as_ref() {
+                        stack.restore_json(&mut event);
+                    }
                     if let (Some(stream), Some(flow_run_id)) =
                         (&diagnostic_stream, diagnostic_flow_run_id)
                     {
@@ -949,6 +1127,7 @@ where
             provider_invoke_ms = provider_invoke_started.elapsed().as_millis() as u64,
             "provider invoke finished"
         );
+        let had_live_event_forwarding = required_forward_handle.is_some();
         let (canonical_stream_state, forwarding_error) =
             if let Some(handle) = required_forward_handle {
                 match handle.await {
@@ -964,26 +1143,43 @@ where
             } else {
                 (None, None)
             };
+        let (mut invocation_output, mut invocation_error) = match invocation_result {
+            Ok(output) => (Some(output), None),
+            Err(error) => (None, Some(error)),
+        };
+        if let (Some(prepared), Some(output)) =
+            (privacy_prepared.as_ref(), invocation_output.as_mut())
+        {
+            if had_live_event_forwarding {
+                prepared.restore_completed_output(&mut output.events, &mut output.result);
+            } else {
+                prepared.restore_completed_output_counting(&mut output.events, &mut output.result);
+            }
+        }
+        if let (Some(kernel), Some(prepared)) = (privacy_kernel.as_ref(), privacy_prepared.as_ref())
+        {
+            kernel
+                .finalize_invocation(
+                    prepared,
+                    invocation_output
+                        .as_ref()
+                        .and_then(|output| output.result.response_id.as_deref()),
+                )
+                .await;
+        }
         native_capture
             .finish(
-                invocation_result.as_ref().ok().map(|output| &output.result),
-                invocation_result
-                    .as_ref()
-                    .err()
-                    .map(|_| "invocation failed"),
+                invocation_output.as_ref().map(|output| &output.result),
+                invocation_error.as_ref().map(|_| "invocation failed"),
                 forwarding_error.is_none(),
             )
             .await;
-        protocol_completion.finish(invocation_result.is_ok() && forwarding_error.is_none());
+        protocol_completion.finish(invocation_output.is_some() && forwarding_error.is_none());
         if let Some(handle) = diagnostic_forward_handle {
             if let Err(error) = handle.await {
                 tracing::warn!(error = %error, "provider diagnostic event forwarding task panicked");
             }
         }
-        let (mut invocation_output, mut invocation_error) = match invocation_result {
-            Ok(output) => (Some(output), None),
-            Err(error) => (None, Some(error)),
-        };
         // Validate the provider-owned typed receipt before any host metadata wrapping.
         // Keep the validation result until settlement completes so invalid metadata does
         // not skip accounting for upstream usage that has already occurred.
@@ -1015,8 +1211,12 @@ where
                         | plugin_framework::provider_contract::ProviderFinishReason::McpCall))
                 {
                     if let Some(output_items) = completed_native_output_items(&items) {
+                        let history_wire_body = privacy_prepared
+                            .as_ref()
+                            .and_then(|prepared| prepared.persisted_native_wire_body.as_ref())
+                            .unwrap_or_else(|| transport.wire_body());
                         crate::application_public_api::compat::openai::history::completed_history(
-                            transport.wire_body(),
+                            history_wire_body,
                             self.native_history.as_ref(),
                             &output_items,
                         )?

@@ -19,9 +19,7 @@ use uuid::Uuid;
 pub use extension_contracts::semantic_terminal::count_tokens_input_tokens_from_output_payload;
 
 use crate::{
-    application::{
-        ensure_existing_application_non_crud_console_operation, ApplicationNonCrudConsoleOperation,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     audit::audit_log,
     capability_plugin_runtime::{CapabilityPluginRuntimePort, ExecuteCapabilityNodeInput},
     errors::ControlPlaneError,
@@ -423,6 +421,7 @@ struct ResumeExecutionSegmentOutput {
 }
 
 pub struct OrchestrationRuntimeService<R, H> {
+    console_operator: Option<Box<domain::ActorContext>>,
     communication_execution_resolver: Option<Arc<dyn CommunicationExecutionResolver>>,
     communication_execution: Option<(
         Uuid,
@@ -447,6 +446,14 @@ pub struct OrchestrationRuntimeService<R, H> {
     provider_install_root: Option<PathBuf>,
     runtime_internal_tool_invoker:
         Option<Arc<dyn orchestration_runtime::execution_engine::RuntimeInternalToolInvoker>>,
+}
+
+// Only Console entry points participate in target allowlists. Runtime ownership is
+// selected by trusted call sites, never by request fields, run modes or API-key presence.
+#[derive(Clone, Copy)]
+enum RunEntry {
+    Console(ApplicationOperation),
+    PublishedCallback,
 }
 
 pub(super) struct ApplicationRunContext {
@@ -479,6 +486,7 @@ where
     ) -> Self {
         Self {
             repository,
+            console_operator: None,
             communication_execution: None,
             communication_execution_resolver: None,
             runtime,
@@ -498,6 +506,13 @@ where
             provider_install_root: None,
             runtime_internal_tool_invoker: None,
         }
+    }
+
+    /// Communication resumes execute as the validated binding owner. Authorize the
+    /// Console target as the actual operator, without changing the execution principal.
+    pub fn with_console_operator(mut self, operator: domain::ActorContext) -> Self {
+        self.console_operator = Some(Box::new(operator));
+        self
     }
 
     pub fn with_node_artifact_context(
@@ -968,6 +983,7 @@ where
         &self,
         actor_user_id: Uuid,
         application_id: Uuid,
+        entry: RunEntry,
     ) -> Result<ApplicationRunContext> {
         let actor =
             ApplicationRepository::load_actor_context_for_user(&self.repository, actor_user_id)
@@ -977,17 +993,43 @@ where
             .get_application(actor.current_workspace_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
+        if application.workspace_id != actor.current_workspace_id {
+            return Err(ControlPlaneError::NotFound("application").into());
+        }
+        match entry {
+            RunEntry::Console(operation) => {
+                let operator = self.console_operator.as_deref().unwrap_or(&actor);
+                authorize_application_operation(
+                    &self.repository,
+                    operator,
+                    &application,
+                    operation,
+                )
                 .await?;
-            ensure_existing_application_non_crud_console_operation(
-                &actor,
-                &application,
-                &policies,
-                ApplicationNonCrudConsoleOperation::Run,
-            )?;
+            }
+            RunEntry::PublishedCallback if !actor.is_root => {
+                // Public ingress owns the credential and reservation. Preserve the existing
+                // non-root execution-owner gate: after migration only an enabled Full
+                // applications group can satisfy it. Neither a Console endpoint grant nor
+                // its target allowlist participates in bearer execution.
+                let applications = domain::ConsolePolicyGroup::settings_feature(
+                    access_control::SYSTEM_APPLICATIONS_SETTINGS_FEATURE_ID,
+                )?;
+                let policies = self
+                    .repository
+                    .load_role_application_access_policies_for_user(&actor)
+                    .await?;
+                if !policies.iter().any(|(role, _scope)| {
+                    role.groups().iter().any(|group| {
+                        group.group() == &applications
+                            && group.enabled()
+                            && group.strategy() == domain::ConsolePolicyStrategy::Full
+                    })
+                }) {
+                    return Err(ControlPlaneError::PermissionDenied("permission_denied").into());
+                }
+            }
+            RunEntry::PublishedCallback => (),
         }
 
         Ok(ApplicationRunContext { actor, application })
@@ -1001,7 +1043,11 @@ where
         R: ApplicationJsDependencySelectionRepository,
     {
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::StartFlowDebugRun),
+            )
             .await?;
         live_debug_run::start_flow_debug_run(self, command, &context).await
     }
@@ -1011,7 +1057,11 @@ where
         command: StartFlowDebugRunCommand,
     ) -> Result<domain::FlowRunRecord> {
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::StartFlowDebugRunStream),
+            )
             .await?;
         live_debug_run::open_flow_debug_run_shell(self, command, &context).await
     }
@@ -1024,7 +1074,11 @@ where
         R: ApplicationJsDependencySelectionRepository,
     {
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::StartFlowDebugRunStream),
+            )
             .await?;
         live_debug_run::prepare_flow_debug_run_from_shell(self, command, &context).await
     }

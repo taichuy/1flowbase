@@ -9,25 +9,31 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
-          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c"
+          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c",
+          "witnesses": ["f122554ccaeb017a60c3def23cd9ebafbf6f6c816c518137008b943559482091"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerFields.tsx",
-          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d"
+          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d",
+          "witnesses": ["0ec5b0b38283def8c2abfd5120bacdfdbc542a14e1890fb7c858b871e1a12b5f","406698ed0017d157b8b26f51085993cfa6d1f5e383f19b49d9b42b33e7da5721","6ae153eff8d39675d9709166e0ca7cc57bae50fd33bbc60d1c84544b468cda5b","bc3a1bd4aa9163519d14ee6588aab0564cfa1acbf855d2bd7643045f0c19159c","eba94aa0cb3d76e0284ec02dd10c31ca4c157928a5a4f9f82d07150d10e321e9"]
         },
         {
           "file": "web/app/src/features/agent-flow/schema/node-schema-adapter.ts",
-          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622"
+          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622",
+          "witnesses": ["0e580c7a1bc7356b136a3ea365c7209b252cfa4571db542e7d8467f178eb7763"]
         },
         {
           "file": "web/app/src/features/agent-flow/hooks/interactions/use-stable-list-item-keys.ts",
-          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6"
+          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6",
+          "witnesses": ["55f9e1d880b420156da8d71a83e538f9522007aacc17e75fb1cd220090fbb89c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
-          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+          "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
         }
-      ]
+      ],
+      "targets": ["8ac2be286274067cf923e0c9ba532512dd6d7d9d503e90bf027a1cc7ad484c43"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
@@ -37,25 +43,31 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
-          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c"
+          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c",
+          "witnesses": ["f122554ccaeb017a60c3def23cd9ebafbf6f6c816c518137008b943559482091"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerFields.tsx",
-          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d"
+          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d",
+          "witnesses": ["0ec5b0b38283def8c2abfd5120bacdfdbc542a14e1890fb7c858b871e1a12b5f","406698ed0017d157b8b26f51085993cfa6d1f5e383f19b49d9b42b33e7da5721","6ae153eff8d39675d9709166e0ca7cc57bae50fd33bbc60d1c84544b468cda5b","bc3a1bd4aa9163519d14ee6588aab0564cfa1acbf855d2bd7643045f0c19159c","eba94aa0cb3d76e0284ec02dd10c31ca4c157928a5a4f9f82d07150d10e321e9"]
         },
         {
           "file": "web/app/src/features/agent-flow/schema/node-schema-adapter.ts",
-          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622"
+          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622",
+          "witnesses": ["0e580c7a1bc7356b136a3ea365c7209b252cfa4571db542e7d8467f178eb7763"]
         },
         {
           "file": "web/app/src/features/agent-flow/hooks/interactions/use-stable-list-item-keys.ts",
-          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6"
+          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6",
+          "witnesses": ["55f9e1d880b420156da8d71a83e538f9522007aacc17e75fb1cd220090fbb89c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
-          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+          "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
         }
-      ]
+      ],
+      "targets": ["8ac2be286274067cf923e0c9ba532512dd6d7d9d503e90bf027a1cc7ad484c43"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
@@ -65,25 +77,31 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
-          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c"
+          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c",
+          "witnesses": ["f122554ccaeb017a60c3def23cd9ebafbf6f6c816c518137008b943559482091"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerFields.tsx",
-          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d"
+          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d",
+          "witnesses": ["0ec5b0b38283def8c2abfd5120bacdfdbc542a14e1890fb7c858b871e1a12b5f","406698ed0017d157b8b26f51085993cfa6d1f5e383f19b49d9b42b33e7da5721","6ae153eff8d39675d9709166e0ca7cc57bae50fd33bbc60d1c84544b468cda5b","bc3a1bd4aa9163519d14ee6588aab0564cfa1acbf855d2bd7643045f0c19159c","eba94aa0cb3d76e0284ec02dd10c31ca4c157928a5a4f9f82d07150d10e321e9"]
         },
         {
           "file": "web/app/src/features/agent-flow/schema/node-schema-adapter.ts",
-          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622"
+          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622",
+          "witnesses": ["0e580c7a1bc7356b136a3ea365c7209b252cfa4571db542e7d8467f178eb7763"]
         },
         {
           "file": "web/app/src/features/agent-flow/hooks/interactions/use-stable-list-item-keys.ts",
-          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6"
+          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6",
+          "witnesses": ["55f9e1d880b420156da8d71a83e538f9522007aacc17e75fb1cd220090fbb89c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
-          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+          "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
         }
-      ]
+      ],
+      "targets": ["8ac2be286274067cf923e0c9ba532512dd6d7d9d503e90bf027a1cc7ad484c43"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
@@ -93,23 +111,28 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerValueField.tsx",
-          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c"
+          "sha256": "e619e22c6d0a5c7d6c5cbb8b0c35dc5c53f748811b4e1ced34a787c5bce4cd9c",
+          "witnesses": ["f122554ccaeb017a60c3def23cd9ebafbf6f6c816c518137008b943559482091"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerFields.tsx",
-          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d"
+          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d",
+          "witnesses": ["0ec5b0b38283def8c2abfd5120bacdfdbc542a14e1890fb7c858b871e1a12b5f","406698ed0017d157b8b26f51085993cfa6d1f5e383f19b49d9b42b33e7da5721","6ae153eff8d39675d9709166e0ca7cc57bae50fd33bbc60d1c84544b468cda5b","bc3a1bd4aa9163519d14ee6588aab0564cfa1acbf855d2bd7643045f0c19159c","eba94aa0cb3d76e0284ec02dd10c31ca4c157928a5a4f9f82d07150d10e321e9"]
         },
         {
           "file": "web/app/src/features/agent-flow/schema/node-schema-adapter.ts",
-          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622"
+          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622",
+          "witnesses": ["0e580c7a1bc7356b136a3ea365c7209b252cfa4571db542e7d8467f178eb7763"]
         },
         {
           "file": "web/app/src/features/agent-flow/hooks/interactions/use-stable-list-item-keys.ts",
-          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6"
+          "sha256": "e68e2e61cf653f6a640fb0194c0aba506c2b1c0279506d65b94ad4c338812ce6",
+          "witnesses": ["55f9e1d880b420156da8d71a83e538f9522007aacc17e75fb1cd220090fbb89c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/panels.test.tsx",
-          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840"
+          "sha256": "13f3c8ac4d1665e0bb49f284813f51e26bae04a52ad91c8f418a19bfa1f70840",
+          "witnesses": ["02e0a38b907e347a00e0388cae2af08e2e912881817bbdd5eec6bdddbca72beb","189e9c9df4cd7de2f6e2227a262ec902822ba486264122129b7a54eb4be2c9b7","32ef6a20c5285fc2572f8d50d2723760418dde377eac63ca4e0aeda1fdd414c1","39a79b4903066b971b9183381e03bf9ae22a3c23de941a2db6cc303e8dc3987a","4ab83c69a667412659075161ec85bc7f07ecd9093b4a205584b63a602f61da37"]
         }
       ]
     }

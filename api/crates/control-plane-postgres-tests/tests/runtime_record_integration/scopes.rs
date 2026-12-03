@@ -102,6 +102,7 @@ async fn runtime_record_repository_scopes_dynamic_rows_without_workspace_row() {
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(default_scope_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -113,13 +114,14 @@ async fn runtime_record_repository_scopes_dynamic_rows_without_workspace_row() {
     )
     .await
     .unwrap();
-    assert_eq!(default_list.total, 1);
+    assert_eq!(default_list.total, Some(1));
     assert_eq!(default_list.items[0]["title"], json!("default-scope"));
 
     let alternate_list = RuntimeRecordRepository::list_records(
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(alternate_scope_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -131,7 +133,7 @@ async fn runtime_record_repository_scopes_dynamic_rows_without_workspace_row() {
     )
     .await
     .unwrap();
-    assert_eq!(alternate_list.total, 1);
+    assert_eq!(alternate_list.total, Some(1));
     assert_eq!(alternate_list.items[0]["title"], json!("alternate-scope"));
 
     let cross_scope_get = RuntimeRecordRepository::get_record(
@@ -310,6 +312,7 @@ async fn runtime_record_repository_uses_default_scope_id_without_workspace_row()
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(DEFAULT_SCOPE_ID),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -321,13 +324,14 @@ async fn runtime_record_repository_uses_default_scope_id_without_workspace_row()
     )
     .await
     .unwrap();
-    assert_eq!(default_list.total, 1);
+    assert_eq!(default_list.total, Some(1));
     assert_eq!(default_list.items[0]["title"], json!("default-scope"));
 
     let future_scope_list = RuntimeRecordRepository::list_records(
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(future_scope_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -339,7 +343,7 @@ async fn runtime_record_repository_uses_default_scope_id_without_workspace_row()
     )
     .await
     .unwrap();
-    assert_eq!(future_scope_list.total, 1);
+    assert_eq!(future_scope_list.total, Some(1));
     assert_eq!(
         future_scope_list.items[0]["title"],
         json!("future-provider-scope")

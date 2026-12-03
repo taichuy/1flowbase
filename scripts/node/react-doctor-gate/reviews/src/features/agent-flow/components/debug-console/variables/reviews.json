@@ -1,78 +1,105 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-variables-pane.test.tsx","sha256":"6b72896eb1717d76850aca29d57ad1305a1a021e1459a5e281c9502e0ba841a0"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/api/runtime.ts","sha256":"6524ee4658e9c8c79fd918c5b03093e3c3896511d8a9ff343f2cc13e2290c431"},{"file":"web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx","sha256":"755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx","sha256":"5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-variables-pane.test.tsx",
+        "sha256": "6baf3915e3b34589e4e9a5e5ae2850626da77e76a951c0e306102d3032ee30a6",
+        "witnesses": ["59a95e20048ab6b8aec1091c1697c8e4126572e86d9f6bbcc9f5bd64d94d16cc","67e7bbb169a8d45f2d597561c27a13e896981a55f52b415075e1d7dc000224ce","6a3e14241bc8ad4df8613cf71bc3c0af2b02e190d1cc25aa6a19d38415347223"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "Runtime group changes can remove the selected variable or clear all variables without a click. The pane fixture verifies selected text and published payload for a refreshed item, fallback, and an empty source.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "The selection and editable text must stay synchronized with runtime snapshots and user selection. The fixture observes refresh, fallback and null selection after removal, and checks editable text can differ from the published source until blur. It does not infer commit counts.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "The current selection can be lost when groups arrive or disappear. The fixture proves refreshed selection, fallback to the first remaining item and clearing the value editor and selected payload when the source becomes empty.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "Selected identity depends on the prior click, and text is an editable draft until blur. The fixture checks text editing without a value commit, an exact parsed blur commit, and replacement by the refreshed runtime value later.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-effect-chain",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "Selected payloads are published when runtime values change independently of input events; the fixture refreshes a selected source value without a click and checks the exact updated payload, then fallback and null.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "Inputs can change asynchronously without a click. The direct fixture distinguishes duplicate paths across groups, keeps the selected item on refresh and clears selection for empty groups.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "The optional callback publishes the selected item and canonical value rather than a new runtime input. The fixture checks exact contents after refresh, fallback and clear, including without a click.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "Typing changes the pane draft only; the selection observer retains the source value and a value change is committed on blur. The pane fixture requires the exact parsed commit and no value callback while typing.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "groups→allItems→selectedItem，选择丢失回落首项；selectedValueText 是 blur 提交的编辑草稿。AgentFlowVariableCachePanel 透传 onSelectedChange 到 AgentFlowCanvasFrame.setSelectedVariable，流式 groups 变化也须通知父级。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 P21d reassessed 2026-11-17: Only the P21c assembly witness changed since P21: typed stable omitted environment/catalog defaults replace inline arrays/objects. DebugVariablesPane itself is unchanged. Current source retains user selection, fallbacks after external groups disappear, blur-committed editable text, and committed selected-item notification through VariableCachePanel to CanvasFrame. Existing duplicate-path/full-artifact assertions and resize-controller ownership are unchanged. P77 reassessed 2026-11-17: The only changed assembly witness is the canonical applicationId key on the existing public FlowEditorKernel. Imports, slots and all other assembly bytes are unchanged. The unchanged review concerns the documented owner contract; this key fixes cross-application draft ownership (12 actual consumer cases pass) and does not establish new exceptions.",
-      "evidenceSet": 0
+      "reason": "The selected item observer must see refreshed and removed runtime values independent of clicks. The pane fixture requires a changed source payload, first remaining item and null from settled external snapshots.",
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-      "reason": "真实消费者VariableCachePanel→CanvasFrame→useCanvasDockLayout提供sidebar键盘与鼠标resize，当前pane暴露当前宽度和min/max；这不是静态分割线，不应以hr取消调整能力。 P21 reassessed 2026-11-17: The frame witness now consumes backend analysis and the three test fixtures add the analysis envelope. The variable pane still reconciles selection after externally streamed groups change, retains a blur-committed text draft and reports selected data through VariableCachePanel to CanvasFrame.setSelectedVariable. Resize callbacks still come from the dock controller. Unchanged pane tests retain duplicate-path selection and explicit full-artifact loading; they do not prove every asynchronous race.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx","sha256":"755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx","sha256":"5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}]
+      "reason": "VariableCachePanel supplies keyboard and pointer handlers for the width splitter, not a static divider. The accessibility witness checks the focusable separator’s width/bounds and that its resize key is dispatched.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
+          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74",
+          "witnesses": ["5adb884458ae0e412861e0b18ceb997aa6a91703514ced8c7264e59ea654b0b1","ec41d429c755515004a3c23dbee5ab7b252f8f4497c2de43eb028feecdc5cbd6"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx",
+          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61",
+          "witnesses": ["022f30d23b55a0867e9c467900f8382bf0dcb793052b03a0810ae8ba39042614","4f7c85c7cbc968c75a15a2c3da83ce32abb63a60dc4f2f1d4071ade91f6e61f6","e1c1e6436e6e00f7ca016c8ecc1da5d8645a240d284012b6f960d8e8e2badb9e"]
+        }
+      ],
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     }
   ]
 }

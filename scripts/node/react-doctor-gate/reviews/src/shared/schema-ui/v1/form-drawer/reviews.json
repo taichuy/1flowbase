@@ -1,7 +1,13 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/shared/schema-ui/v1/_tests/schema-form-drawer.test.tsx","sha256":"99acb9460f798b164b453c839ae8cfd6dc077912de8d158bc6ab2523938c0e37"}]
+    [
+      {
+        "file": "web/app/src/shared/schema-ui/v1/_tests/schema-form-drawer.test.tsx",
+        "sha256": "99acb9460f798b164b453c839ae8cfd6dc077912de8d158bc6ab2523938c0e37",
+        "witnesses": ["46504e08d35e092ff648d65e7c68de6e63a8174fb6b90277d4c19f2acf4857d6","468673becd7fd9f208f1b5adeae4f219f52c2d91e31fe690ccdc669c4781202f","52a3f75d32263ca9c61a68843691aae6902992000507fe937fbc0b26a60d870d","888f19883f24892e76f260d50290c197bf6bf068c025a521cf4074320a2a0f24","91cc350d73999f1a7cc3c9df6f0326bf46f2b114cd3c4f27d255db980a962eef","c448235dc7be5e53c8c48da3971b6ac98abb1f5642b495cacbe3684803774eb9","cd2c319655eda656dcdd58eb5e08d441b8241d50850b272246a8a98fd789b46a","d987c3d11d4c37719abd441b6a63feb794c043f3a5b9b2402fc8d19a146d35bf","df7648dfd1cfb83c04a5064bbdb4b2c3ec8144b771f3b238ec783fdc6abaad24","e62806a46ba21eaa05f964576b9e1aac26299d32c097706c8a1eac3234008714"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,14 +15,16 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "74e08123080fab5592fe93236cdb947b4478ffc87d1f3a29d32988c0489150b1",
       "reason": "The external owner/identity changed, so previous draft/error/resource state is explicitly invalidated; the nearest fixture/source demonstrates that lifecycle. SchemaFormDrawer clears submitError when open/resolvedInitialValues changes, after two-step root-store clear then new values to prevent nested merge leaks. The error belongs to the previous submit/record owner and must not remain on the next record; schema-form-drawer tests cover both omitted root/nested values and retained input identity.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a5f9051ad1b5dd23ef4b0e50130391e8b40eba90010ece3917cd79cdc3026339"]
     },
     {
       "file": "web/app/src/shared/schema-ui/v1/form-drawer/SchemaFormDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "74e08123080fab5592fe93236cdb947b4478ffc87d1f3a29d32988c0489150b1",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. SchemaFormDrawer owns Antd form-store initialization, submission status and actions. Its owner-input effect must replace record values while retaining mounted custom controls; schema fields and action/status slots are distinct owners, not a reason to create a reducer or remount the entire drawer.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["a5f9051ad1b5dd23ef4b0e50130391e8b40eba90010ece3917cd79cdc3026339"]
     }
   ]
 }

@@ -26,8 +26,8 @@ mod topology;
 pub(crate) mod variable_aggregator_contract;
 
 pub use analysis::{
-    analyze_flow_document, analyze_flow_document_for_application, analyze_flow_document_for_node,
-    ensure_flow_analysis_valid, validate_flow_output_contracts,
+    analyze_flow_document, analyze_flow_document_for_application, analyze_flow_document_for_editor,
+    analyze_flow_document_for_node, ensure_flow_analysis_valid, validate_flow_output_contracts,
 };
 pub use diagnostics::{FlowValidationError, NodeDiagnostic};
 pub use node_compilation::js_dependency_lookup_key;

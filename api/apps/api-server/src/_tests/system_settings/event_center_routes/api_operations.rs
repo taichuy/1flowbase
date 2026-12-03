@@ -97,7 +97,7 @@ async fn event_center_api_directory_matches_complete_shared_catalog_including_mc
         (
             "GET",
             "/api/console/settings/data-models/model-definitions",
-            &["data_source_id", "filter"][..],
+            &["data_source_id", "filter", "page", "page_size"][..],
         ),
         ("GET", "/v1/models", &["client_version"][..]),
         (

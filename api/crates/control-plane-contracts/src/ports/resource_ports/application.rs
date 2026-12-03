@@ -1,12 +1,6 @@
 use super::*;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum ApplicationVisibility {
-    Own,
-    All,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApplicationManagementSortField {
     UpdatedAt,
     CreatedAt,
@@ -218,15 +212,16 @@ pub trait ApplicationRepository: Send + Sync {
         &self,
         actor_user_id: Uuid,
     ) -> anyhow::Result<domain::ActorContext>;
-    async fn load_role_console_policies_for_user(
+    /// Only effective roles, paired with their own application scopes in the same snapshot.
+    async fn load_role_application_access_policies_for_user(
         &self,
         actor: &domain::ActorContext,
-    ) -> anyhow::Result<Vec<domain::RoleConsolePolicy>>;
+    ) -> anyhow::Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>>;
     async fn list_applications(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> anyhow::Result<Vec<domain::ApplicationRecord>>;
     async fn create_application(
         &self,
@@ -252,18 +247,11 @@ pub trait ApplicationRepository: Send + Sync {
     ) -> anyhow::Result<Option<domain::ApplicationRecord>> {
         self.get_application(workspace_id, application_id).await
     }
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
-    ) -> anyhow::Result<Option<domain::ApplicationRecord>>;
     async fn list_application_tags(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> anyhow::Result<Vec<domain::ApplicationTagCatalogEntry>>;
     async fn create_application_tag(
         &self,
@@ -292,6 +280,8 @@ pub trait ApplicationManagementRepository: Send + Sync {
     async fn list_application_management(
         &self,
         workspace_id: Uuid,
+        actor_user_id: Uuid,
+        visibility: domain::ApplicationVisibilityPlan,
         query: &ApplicationManagementQuery,
     ) -> anyhow::Result<ApplicationManagementPage>;
 }

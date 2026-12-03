@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { AppProviders, applicationManagementApi, applicationsApi, applicationsPublicApi, membersApi, setupApplicationManagementFixture } from './fixture';
 import { ApiClientError } from '@1flowbase/api-client';
 import { ApplicationManagementPanel } from '../../components/application-management/ApplicationManagementPanel';
@@ -7,6 +8,39 @@ import { describe, expect, test } from 'vitest';
 
 describe('ApplicationManagementPanel', () => {
   setupApplicationManagementFixture();
+
+  test('restores the page size from the URL and resets the page when it changes', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/settings/applications?page=2&page_size=10'
+    );
+    render(
+      <AppProviders>
+        <ApplicationManagementPanel />
+      </AppProviders>
+    );
+    await waitFor(() =>
+      expect(
+        applicationManagementApi.fetchSettingsApplicationManagement
+      ).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 2, page_size: 10 })
+      )
+    );
+    const footer = document.querySelector(
+      '.data-table__pagination'
+    ) as HTMLElement;
+    fireEvent.mouseDown(within(footer).getByRole('combobox'));
+    fireEvent.click(await screen.findByText('50 条/页'));
+    await waitFor(() =>
+      expect(
+        applicationManagementApi.fetchSettingsApplicationManagement
+      ).toHaveBeenLastCalledWith(
+        expect.objectContaining({ page: 1, page_size: 50 })
+      )
+    );
+    expect(window.location.search).toBe('?page_size=50');
+  });
 
   test.each(['success', 'partial', 'failure'] as const)(
     'batch delete AC-001 AC-002 AC-004 confirms the selection and handles %s',
@@ -177,8 +211,9 @@ describe('ApplicationManagementPanel', () => {
       useAuthStore.getState().setAuthenticated({
         csrfToken: 'csrf-123',
         actor: { ...actor!, effective_display_role: 'member' },
-        me: { ...me!, effective_display_role: 'member', permissions }
+        me: { ...me!, effective_display_role: 'member', policy_fingerprint: 'fixture-policy' }
       });
+      seedAccessFixture(permissions);
       render(
         <AppProviders>
           <ApplicationManagementPanel />
@@ -314,7 +349,7 @@ describe('ApplicationManagementPanel', () => {
         avatar_url: null,
         introduction: '',
         effective_display_role: 'member',
-        permissions: []
+        policy_fingerprint: 'fixture-policy'
       }
     });
 

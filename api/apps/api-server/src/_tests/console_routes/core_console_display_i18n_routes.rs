@@ -32,7 +32,21 @@ async fn seed_translation(state: &crate::app_state::ApiState, key: &str, value: 
     .unwrap();
 }
 
-const USER_API_KEY_INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
+const INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
+    (
+        "roles.application_scope.view",
+        "View role application scope",
+        "Read the role's per-kind application scope rules and registered kind tree in the current workspace.",
+        "查看角色应用范围",
+        "读取当前工作区中角色按类型配置的应用范围规则和已注册类型树。",
+    ),
+    (
+        "roles.application_scope.replace",
+        "Replace role application scope",
+        "Replace an editable role's application scope in the current workspace and return the saved rules and registered kind tree.",
+        "替换角色应用范围",
+        "替换当前工作区中可编辑角色的应用范围，并返回已保存的规则和已注册类型树。",
+    ),
     (
         "list_user_api_keys",
         "List user API keys",
@@ -107,7 +121,14 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "zh_Hans",
     )
     .await;
-    for (operation_id, summary, description, _, _) in USER_API_KEY_INTERFACE_TEXTS {
+    let target = policy_operation(&fallback_policy, "invoke_workflow_extension");
+    assert_eq!(target["summary"], "调用工作流扩展");
+    assert_eq!(
+        target["description"],
+        "在角色的工作流扩展范围内调用已发布的 HTTP 扩展。"
+    );
+    assert_eq!(target["route"]["path"], "/api/ex/{slug}");
+    for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&fallback_policy, operation_id);
         assert_eq!(operation["summary"], *summary);
         assert_eq!(operation["description"], *description);
@@ -122,9 +143,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
     ] {
         seed_translation(&state, key, value).await;
     }
-    for (_, summary, description, translated_summary, translated_description) in
-        USER_API_KEY_INTERFACE_TEXTS
-    {
+    for (_, summary, description, translated_summary, translated_description) in INTERFACE_TEXTS {
         seed_translation(&state, summary, translated_summary).await;
         seed_translation(&state, description, translated_description).await;
     }
@@ -187,9 +206,7 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         .unwrap();
     assert_eq!(applications["label"], "应用管理（动态）");
     assert_eq!(applications["description"], "应用管理操作（动态）");
-    for (operation_id, _, _, translated_summary, translated_description) in
-        USER_API_KEY_INTERFACE_TEXTS
-    {
+    for (operation_id, _, _, translated_summary, translated_description) in INTERFACE_TEXTS {
         let operation = policy_operation(&policy, operation_id);
         assert_eq!(operation["summary"], *translated_summary);
         assert_eq!(operation["description"], *translated_description);
@@ -213,7 +230,17 @@ async fn core_console_display_routes_resolve_dynamic_zh_hans_and_fallback_to_eng
         "en_US",
     )
     .await;
-    for (operation_id, summary, description, _, _) in USER_API_KEY_INTERFACE_TEXTS {
+    let target = policy_operation(&english_policy, "invoke_workflow_extension");
+    assert_eq!(target["summary"], "Invoke a workflow extension");
+    assert_eq!(
+        target["description"],
+        "Invoke a published workflow HTTP extension within the role's workflow extension scope."
+    );
+    assert_eq!(
+        target["full_profile"],
+        serde_json::json!({"kind":"simple","enabled":true})
+    );
+    for (operation_id, summary, description, _, _) in INTERFACE_TEXTS {
         let operation = policy_operation(&english_policy, operation_id);
         assert_eq!(operation["summary"], *summary);
         assert_eq!(operation["description"], *description);

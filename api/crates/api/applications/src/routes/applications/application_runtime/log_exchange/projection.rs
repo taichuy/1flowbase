@@ -49,7 +49,7 @@ impl InterfaceContract for ExchangeInput {
             Self::OtlpImport { .. } => Value::Null,
         };
         Some(
-            json!({"application_id":self.identity().0,"action":self.action(),"selected_items":count}),
+            json!({"application_id":self.application_id(),"action":self.action(),"selected_items":count}),
         )
     }
 }

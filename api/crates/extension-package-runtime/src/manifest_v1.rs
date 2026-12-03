@@ -270,6 +270,8 @@ pub struct PluginManifestV1 {
     #[serde(default)]
     pub authentication_providers: Vec<extension_contracts::AuthenticationProviderDescriptor>,
     #[serde(default)]
+    pub shell_surfaces: Vec<PluginShellSurfaceManifest>,
+    #[serde(default)]
     pub settings_pages: Vec<crate::PluginSettingsPageManifest>,
     #[serde(default)]
     pub managed: Option<crate::managed_manifest::ManagedManifest>,
@@ -312,6 +314,23 @@ pub struct PluginManifestV1 {
 }
 
 impl PluginManifestV1 {
+    /// All code modules retained and verified by installation, regardless of UI entry point.
+    pub fn frontend_code_modules(&self) -> impl Iterator<Item = &FrontendBlockCodeModuleManifest> {
+        self.block_contributions
+            .iter()
+            .flat_map(|entry| &entry.code_modules)
+            .chain(
+                self.settings_pages
+                    .iter()
+                    .flat_map(|entry| &entry.code_modules),
+            )
+            .chain(
+                self.shell_surfaces
+                    .iter()
+                    .flat_map(|entry| &entry.code_modules),
+            )
+    }
+
     pub fn plugin_code(&self) -> FrameworkResult<&str> {
         plugin_code_from_identity(&self.plugin_id, &self.version)
     }
@@ -335,8 +354,23 @@ fn parse_plugin_manifest_with_contract_policy(
     raw: &str,
     contract_policy: ManifestContractPolicy,
 ) -> FrameworkResult<PluginManifestV1> {
-    let manifest: PluginManifestV1 = serde_yaml::from_str(raw)
+    let mut manifest: PluginManifestV1 = serde_yaml::from_str(raw)
+        .or_else(|error| binaryless::parse_with_declarative_defaults(raw, error))
         .map_err(|error| PluginFrameworkError::invalid_provider_package(error.to_string()))?;
+    // Mounting is itself a host-governed capability, independent of the audience's
+    // operation permissions. A plain shell declaration must enter normal grant/revoke.
+    if let Some(managed) = &mut manifest.managed {
+        for contribution in &mut managed.module.contributions {
+            if contribution.point_id.as_str() == extension_contracts::SHELL_SURFACE_POINT {
+                contribution.required_permissions.insert(
+                    extension_contracts::extension_bus::PermissionCode::new(
+                        extension_contracts::SHELL_SURFACE_MOUNT_PERMISSION,
+                    )
+                    .expect("static shell mount permission"),
+                );
+            }
+        }
+    }
     validate_plugin_manifest(&manifest, contract_policy)?;
     Ok(manifest)
 }
@@ -479,6 +513,7 @@ fn validate_plugin_manifest(
     validate_execution_runtime_pair(manifest)?;
     validate_permission_values(&manifest.permissions)?;
     validate_binding_targets(&manifest.binding_targets)?;
+    shell_surfaces::validate_shell_surfaces(manifest)?;
     crate::validate_plugin_settings_pages(manifest.plugin_code()?, &manifest.settings_pages)?;
     if !manifest.settings_pages.is_empty()
         && manifest.managed_service.is_none()
@@ -1179,6 +1214,12 @@ fn validate_required_auth(required_auth: &[String]) -> FrameworkResult<()> {
     Ok(())
 }
 
+mod binaryless;
+mod shell_surfaces;
+pub use shell_surfaces::{
+    read_plugin_shell_surface_source, PluginShellSurfaceManifest,
+    PluginShellSurfaceMenuEntryManifest,
+};
 mod frontend_blocks;
 mod frontend_sources;
 pub(crate) use frontend_blocks::{

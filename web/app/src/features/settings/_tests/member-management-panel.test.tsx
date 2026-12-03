@@ -1,4 +1,6 @@
+import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -6,6 +8,7 @@ import {
   within
 } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { QueryClient } from '@tanstack/react-query';
 
 const membersApi = vi.hoisted(() => ({
   settingsMembersQueryKey: ['settings', 'members'],
@@ -69,14 +72,15 @@ function authenticate() {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'root',
-      permissions: ['user.view.all', 'user.manage.all']
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(['user.view.all', 'user.manage.all']);
 }
 
-function renderPanel(withDepartments = false, canCreateDepartments = false) {
+function renderPanel(withDepartments = false, canCreateDepartments = false, queryClient?: QueryClient) {
   return render(
-    <AppProviders>
+    <AppProviders queryClient={queryClient}>
       <MemberManagementPanel
         canManageMembers
         canManageRoleBindings
@@ -438,6 +442,40 @@ describe('MemberManagementPanel', () => {
       screen.queryByRole('button', { name: /新增部门/ })
     ).not.toBeInTheDocument();
   });
+  test('starts a new department on page one and recovers an out-of-range page after refetch', async () => {
+    const memberPage = (scope: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: `${scope}-${i}`, account: `${scope}-${i}`, name: `${scope} Person ${i}`,
+        nickname: '', email: null, phone: null, introduction: '',
+        default_display_role: 'member', email_login_enabled: true,
+        phone_login_enabled: false, status: 'active', department_ids: [],
+        primary_department_id: null, role_codes: ['member']
+      }));
+    let engineeringSize = 12;
+    membersApi.fetchSettingsMembers.mockImplementation(async (departmentId) =>
+      departmentId ? memberPage('Engineering', engineeringSize) : memberPage('Root', 12)
+    );
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderPanel(true, false, client);
+
+    expect(await screen.findByText('Root Person 0')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByTitle('2')).getByRole('button'));
+    expect(await screen.findByText('Root Person 10')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByRole('tree')).getByText('Engineering'));
+    expect(await screen.findByText('Engineering Person 0')).toBeInTheDocument();
+    expect(screen.queryByText('Engineering Person 10')).not.toBeInTheDocument();
+    expect(membersApi.fetchSettingsMembers).toHaveBeenLastCalledWith('department-1');
+
+    fireEvent.click(within(screen.getByTitle('2')).getByRole('button'));
+    expect(await screen.findByText('Engineering Person 10')).toBeInTheDocument();
+    engineeringSize = 3;
+    await act(async () => {
+      await client.invalidateQueries({ queryKey: [...membersApi.settingsMembersQueryKey, 'department-1'] });
+    });
+    expect(await screen.findByText('Engineering Person 0')).toBeInTheDocument();
+    expect(screen.queryByText('Engineering Person 10')).not.toBeInTheDocument();
+  });
+
   test('nested departments select the API subtree without filtering or duplicating its response', async () => {
     departmentsApi.fetchSettingsDepartments.mockResolvedValue(
       departmentPage([

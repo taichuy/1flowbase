@@ -3,6 +3,37 @@
   --color-primary-strong: #00c283;
   --color-primary-hover: #00c283;
 
+  --color-primary-bright: #00d084;
+  --color-primary-text: #008f5f;
+  --color-primary-soft: #e6f7f2;
+  --color-primary-rgb: 0, 171, 115;
+  --color-primary-btn-bg: rgba(0, 171, 115, 0.06);
+  --color-primary-btn-bg-hover: rgba(0, 171, 115, 0.12);
+  --color-primary-btn-bg-active: rgba(0, 171, 115, 0.18);
+  --color-primary-btn-text: #008f5f;
+  --color-primary-btn-border: rgba(0, 171, 115, 0.24);
+  --color-primary-btn-border-hover: rgba(0, 171, 115, 0.45);
+  --color-primary-btn-border-active: rgba(0, 171, 115, 0.58);
+  --color-accent: #1677ff;
+  --color-accent-strong: #1d4ed8;
+  --color-accent-rgb: 59, 130, 246;
+  --color-accent-text: #2563eb;
+  --bg-page-top: #f8fcfa;
+  --bg-page-bottom: #eef4f0;
+  --bg-header: rgba(248, 252, 250, 0.45);
+  --color-primary-highlight: #2ed39b;
+  --color-primary-emphasis: #00a86b;
+  --color-primary-nav-hover: #059669;
+  --color-primary-link-hover: #007a55;
+  --color-primary-link-active: #006a4a;
+  --hero-glow: #a3f5d5;
+  --leaf-mid: #34d399;
+  --leaf-light: #d1fae5;
+  --leaf-vein: #10b981;
+  --focus-ring: #64d1a2;
+  --hero-accent: #00a2ff;
+  --page-glow: #2fd6a1;
+
   --status-running: #00ab73;
   --status-waiting: #ffba00;
   --status-failed: #fb565b;

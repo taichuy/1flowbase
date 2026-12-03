@@ -16,7 +16,7 @@ fn fixture() -> PortableTemplatePackage {
     let page_id = Uuid::new_v4();
     let tab_id = Uuid::new_v4();
     let block_id = Uuid::new_v4().to_string();
-    PortableTemplatePackage { i18n_entries: vec![], release: None,schema_version:PORTABLE_TEMPLATE_SCHEMA_VERSION.into(),plugins:vec![],mcp_bundle:None,applications:vec![],
+    PortableTemplatePackage { theme_presets: vec![], i18n_entries: vec![], release: None,schema_version:PORTABLE_TEMPLATE_SCHEMA_VERSION.into(),plugins:vec![],mcp_bundle:None,applications:vec![],
         data_models:vec![PortableDataModel {id:model_id,code:"portable_orders".into(),title:"Portable orders".into(),description:None,scope_kind:domain::DataModelScopeKind::Workspace,template_provider:"core".into(),template_code:"general".into(),template_version:"v1".into(),status:domain::DataModelStatus::Published,builtin:false,fields:vec![PortableModelField {id:Uuid::new_v4(),code:"label".into(),title:"Label".into(),description:None,field_kind:domain::ModelFieldKind::String,is_system:false,is_required:false,api_required:false,is_unique:false,default_value:None,display_interface:None,display_options:json!({"page_id":page_id}),relation_target_model_id:None,relation_options:json!({})}]}],
         pages:vec![PortablePage {id:page_id,parent_id:None,kind:domain::FrontstagePageKind::Page,title:Some("Portable".into()),icon:None,tooltip:None,is_hidden:false,placement:domain::frontstage::FrontstageNavigationPlacement::Topbar,content_presentation:domain::frontstage::FrontstagePageContentPresentation::Single,slug:Some("portable".into()),rank:"a".into(),visibility_rules:vec![],tabs:vec![PortableTab {id:tab_id,title:Some("Default".into()),rank:"a".into(),is_default:true,route_segment:None,document_root_uid:format!("source-tab-{tab_id}"),document_payload:json!({"root":format!("source-tab-{tab_id}"),"model":model_id,"page":page_id,"tab":tab_id}),blocks:vec![PortableBlock {block_id:block_id.clone(),parent_block_id:None,rank:"a".into(),presentation:domain::frontstage::FrontstageBlockPresentation::Inline,title:Some("Orders".into()),description:None,code_ref:format!("frontstage.block.{block_id}"),schema_version:1,input_mapping:BTreeMap::new(),output_mapping:BTreeMap::new(),runtime_descriptor:json!({"props":{"model_id":model_id}}),source_code:format!("export default function Component() {{ return '{model_id}:{page_id}:{tab_id}:{block_id}'; }}")}]}]}]}
 }
@@ -275,6 +275,7 @@ async fn published_workflow_is_compiled_and_draft_remains_independent() {
         response_mode: WorkflowExtensionResponseMode::Sync,
     });
     let mut package = PortableTemplatePackage {
+        theme_presets: vec![],
         i18n_entries: Vec::new(),
         release: None,
         mcp_bundle: None,
@@ -777,6 +778,17 @@ async fn scoped_native_transaction_savepoints_rollback_and_editor_write_exclusio
         .parse()
         .unwrap();
     let transaction = store.begin_portable_template_transaction().await.unwrap();
+    // A theme editor must not change the snapshot between planning and receipt.
+    let mut editor_tx = store.pool().begin().await.unwrap();
+    let conflict = sqlx::query("LOCK TABLE system_theme_presets IN ROW EXCLUSIVE MODE NOWAIT")
+        .execute(&mut *editor_tx)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        conflict.as_database_error().unwrap().code().as_deref(),
+        Some("55P03")
+    );
+    editor_tx.rollback().await.unwrap();
     // The native owner opens and commits its own transaction, which must be a savepoint.
     FrontstagePageService::new(transaction.repository.clone())
         .update_metadata(UpdateFrontstagePageMetadataCommand {
@@ -1096,3 +1108,6 @@ async fn mcp_owner_failure_rolls_back_tools_and_baseline_intents_together() {
 
 #[path = "portable_template_install/mcp_forks.rs"]
 mod mcp_forks;
+
+#[path = "portable_template_install/themes.rs"]
+mod themes;

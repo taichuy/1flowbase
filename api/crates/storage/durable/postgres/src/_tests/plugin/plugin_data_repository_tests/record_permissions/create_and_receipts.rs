@@ -140,11 +140,15 @@ async fn receipts_never_replay_rows_after_policy_change_or_effective_role_revoca
     assert_eq!(count_with(&f, &f.binding).await, 0);
     policy(&f, "host-a", Some(f.department_role), &["view"]).await;
     department(&f).await;
+    let active = department_role_binding(&f);
     read.idempotency_key = Some("department-list".into());
+    let first = f.store.execute(&active, &read).await.unwrap();
+    assert!(!first.replayed);
     assert_eq!(
-        f.store.execute(&f.binding, &read).await.unwrap().results,
+        first.results,
         vec![PluginDataOperationResult::Count { count: 1 }]
     );
+    assert!(f.store.execute(&active, &read).await.unwrap().replayed);
     sqlx::query("delete from department_role_bindings where scope_id=$1 and role_id=$2")
         .bind(f.workspace)
         .bind(f.department_role)
@@ -152,11 +156,11 @@ async fn receipts_never_replay_rows_after_policy_change_or_effective_role_revoca
         .await
         .unwrap();
     assert_eq!(
-        f.store.execute(&f.binding, &read).await.unwrap_err().kind,
+        f.store.execute(&active, &read).await.unwrap_err().kind,
         PluginDataErrorKind::Conflict
     );
-    assert_eq!(count_with(&f, &f.binding).await, 0);
-    let mut other = f.binding.clone();
+    assert_eq!(count_with(&f, &active).await, 0);
+    let mut other = active;
     other
         .record_permissions
         .as_mut()

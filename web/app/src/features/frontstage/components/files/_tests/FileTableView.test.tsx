@@ -103,7 +103,9 @@ async function mount(
 // File rows arrive after the selected table enables its records query. Wait for
 // that query and its rendered row before inspecting a single preview cell.
 async function findPreviewCell(filename: string) {
-  await waitFor(() => expect(client.fetchConsoleFileRecords).toHaveBeenCalled());
+  await waitFor(() =>
+    expect(client.fetchConsoleFileRecords).toHaveBeenCalled()
+  );
   const link = await screen.findByText(filename, { selector: 'a[href]' });
   return within(link.closest('tr')!).getAllByRole('cell')[0];
 }
@@ -122,6 +124,8 @@ beforeEach(() => {
   vi.mocked(client.fetchConsoleFileTables).mockResolvedValue([table]);
   vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
     items: [],
+    has_more: false,
+    next_cursor: null,
     total: 0
   });
 });
@@ -179,6 +183,8 @@ describe('FileTableView', () => {
       ]);
       vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
         items: [record],
+        has_more: false,
+        next_cursor: null,
         total: 1
       });
       await mount();
@@ -233,6 +239,8 @@ describe('FileTableView', () => {
   test('edits the filename through the selected model and confirms deletion before sending it', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [record],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     vi.mocked(client.updateConsoleRuntimeModelRecord).mockResolvedValue({
@@ -278,6 +286,8 @@ describe('FileTableView', () => {
   test('reports failed URL copying instead of showing a success message', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [record],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     vi.mocked(copy).mockResolvedValueOnce(false);
@@ -290,6 +300,8 @@ describe('FileTableView', () => {
   test('keeps the editor and existing record when the server rejects a rename', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [record],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     vi.mocked(client.updateConsoleRuntimeModelRecord).mockRejectedValue(
@@ -315,6 +327,8 @@ describe('FileTableView', () => {
     async (mimetype) => {
       vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
         items: [{ ...record, mimetype }],
+        has_more: false,
+        next_cursor: null,
         total: 1
       });
       await mount();
@@ -329,20 +343,24 @@ describe('FileTableView', () => {
   test('falls back to the access URL when the preview image cannot load', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [{ ...record, preview_url: '/unavailable-image.png' }],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     await mount();
     const cell = await findPreviewCell(record.filename);
     await error(within(cell).getByRole('img', { name: record.filename }));
-    expect(await within(cell).findByRole('link', { name: record.url })).toHaveAttribute(
-      'href', record.url
-    );
+    expect(
+      await within(cell).findByRole('link', { name: record.url })
+    ).toHaveAttribute('href', record.url);
     expect(within(cell).queryByRole('img')).not.toBeInTheDocument();
   });
 
   test('shows two-decimal binary size and exact bytes on hover', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [{ ...record, size: 1_667_307 }],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     await mount();
@@ -362,11 +380,15 @@ describe('FileTableView', () => {
     };
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [imageRecord, record],
+      has_more: false,
+      next_cursor: null,
       total: 2
     });
     await mount();
     const cell = await findPreviewCell(imageRecord.filename);
-    const thumbnail = within(cell).getByRole('img', { name: imageRecord.filename });
+    const thumbnail = within(cell).getByRole('img', {
+      name: imageRecord.filename
+    });
     expect(thumbnail).toHaveAttribute('src', imageRecord.preview_url);
     expect(thumbnail).toHaveAttribute('loading', 'lazy');
     expect(
@@ -388,6 +410,8 @@ describe('FileTableView', () => {
     vi.mocked(client.uploadConsoleFile).mockImplementation(async () => {
       vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
         items: [record],
+        has_more: false,
+        next_cursor: null,
         total: 1
       });
       return { file_table_id: table.id, storage_id: record.storage_id, record };
@@ -468,6 +492,8 @@ describe('FileTableView', () => {
       ],
       {
         items: [record],
+        has_more: true,
+        next_cursor: null,
         total: 21
       }
     );
@@ -482,9 +508,20 @@ describe('FileTableView', () => {
     fetchRecords.mockImplementation(async (_, page) => {
       if (page === 2) {
         await secondPagePending;
-        return { items: [second], total: 21 };
+        return {
+          items: [second],
+          total: 21,
+          has_more: true,
+          next_cursor: null
+        };
       }
-      if (page === 1) return { items: [uploaded ? newest : record], total: 21 };
+      if (page === 1)
+        return {
+          items: [uploaded ? newest : record],
+          total: 21,
+          has_more: true,
+          next_cursor: null
+        };
       throw new Error(`Unexpected file page: ${page}`);
     });
     vi.mocked(client.uploadConsoleFile).mockImplementation(async () => {
@@ -541,6 +578,8 @@ describe('FileTableView', () => {
       const stored = { ...record, url: '/files/persisted/hello.txt' };
       vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
         items: [stored],
+        has_more: false,
+        next_cursor: null,
         total: 1
       });
       vi.mocked(client.createConsoleFileShareLink).mockResolvedValue({
@@ -603,6 +642,8 @@ describe('FileTableView', () => {
   test('closes a pending link request on workspace change and ignores its late result', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [record],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     let resolve!: (value: client.FileShareLink) => void;
@@ -648,6 +689,8 @@ describe('FileTableView', () => {
   test('reports a failed link request without displaying a stale link', async () => {
     vi.mocked(client.fetchConsoleFileRecords).mockResolvedValue({
       items: [record],
+      has_more: false,
+      next_cursor: null,
       total: 1
     });
     vi.mocked(client.createConsoleFileShareLink).mockRejectedValue(

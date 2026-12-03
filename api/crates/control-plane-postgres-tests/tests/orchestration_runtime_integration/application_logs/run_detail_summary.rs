@@ -159,6 +159,29 @@ async fn application_run_log_list_projects_count_tokens_result_without_usage() {
     assert_eq!(generate.count_tokens_input_tokens, None);
     assert_eq!(count_tokens.input_tokens, None);
     assert_eq!(count_tokens.output_tokens, None);
+
+    let second_page = ListApplicationRunsPageInput {
+        page: 2,
+        page_size: 1,
+        created_after: None,
+        sort_by: Some("started_at".into()),
+        sort_order: Some("desc".into()),
+    };
+    let runs = store
+        .list_application_runs_page(seeded.application_id, second_page.clone())
+        .await
+        .unwrap();
+    assert_eq!(runs.total, 2);
+    assert_eq!(runs.items.len(), 1);
+    assert_eq!(runs.items[0].id, count_tokens_run.id);
+
+    let task_logs = store
+        .list_application_run_logs_page(seeded.application_id, second_page)
+        .await
+        .unwrap();
+    assert_eq!(task_logs.total, 2);
+    assert_eq!(task_logs.items.len(), 1);
+    assert_eq!(task_logs.items[0].run.id, count_tokens_run.id);
 }
 
 #[tokio::test]

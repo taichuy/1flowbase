@@ -68,6 +68,70 @@ test('a truly cold English frontstage load excludes Chinese and route-only setti
   expect(instance.hasResourceBundle('en_US', 'settingsBilling')).toBe(false);
 });
 
+test.each([
+  {
+    locale: 'zh_Hans',
+    labels: {
+      name: '名称',
+      description: '简介',
+      drawerTitle: '新建应用',
+      type: '类型',
+      tags: '标签',
+      submit: '创建应用',
+      importButton: '导入应用',
+      triggerType: '触发方式',
+      published: '发布成功',
+      typeFilter: '应用类型'
+    }
+  },
+  {
+    locale: 'en_US',
+    labels: {
+      name: 'Name',
+      description: 'Introduction',
+      drawerTitle: 'New application',
+      type: 'Type',
+      tags: 'Tags',
+      submit: 'Create app',
+      importButton: 'Import application',
+      triggerType: 'Trigger type',
+      published: 'Posted successfully',
+      typeFilter: 'Application type'
+    }
+  }
+] as const)('loads application management translations on a cold $locale route entry', async ({
+  locale,
+  labels
+}) => {
+  const instance = coldInstance();
+  const loader = createApplicationResourceLoader(
+    instance,
+    applicationTranslationLoaders
+  );
+  expect(Object.keys(instance.store.data)).toEqual([]);
+
+  await loader.activatePrimary(
+    locale,
+    applicationNamespacesForPath('/settings/applications')
+  );
+
+  const app = instance.getFixedT(locale, 'applications');
+  expect({
+    name: app('auto.name'),
+    description: app('auto.description'),
+    drawerTitle: app('auto.new_application'),
+    type: app('auto.type'),
+    tags: app('auto.tags'),
+    submit: app('auto.create_application'),
+    importButton: app('auto.import_template'),
+    triggerType: instance.t('auto.workflow_trigger_type', { ns: 'workflow' }),
+    published: instance.t('auto.posted_successfully', { ns: 'agentFlow' }),
+    typeFilter: instance.t('auto.application_management_type', {
+      ns: 'settingsApplicationManagement'
+    })
+  }).toEqual(labels);
+});
+
 test('loads only requested locale/namespace and fallback, deduplicates cold flights and reuses warm bundles', async () => {
   const instance = coldInstance();
   const chinese = deferred<object>();

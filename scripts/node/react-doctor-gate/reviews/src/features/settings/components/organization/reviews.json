@@ -6,14 +6,33 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "0316aa7a077aa625df6b0ea3bcf8ea441bce7d8abc26a6409ba3e5307270b8d8",
       "reason": "Select options exclude the currently edited department ID to prevent choosing self as parent before mapping unchanged backend identifiers to label/value. These paginated option transformations are linear and side-effect-free; combining passes does not remove a repeated lookup or fix a behavioral failure. Select options exclude the protected root role code from assignable role choices before mapping unchanged backend identifiers to label/value. These paginated option transformations are linear and side-effect-free; combining passes does not remove a repeated lookup or fix a behavioral failure.",
-      "evidence": [{"file": "web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx", "sha256": "08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/DepartmentEditorDrawer.test.tsx",
+          "sha256": "08710941018ec9f048ed5c920ef7213b008303c9943296dfb65e376dbb72c14e",
+          "witnesses": ["2c41480f7756d449d2e124fc49462f6d1447147c9acec12577943deb32cd4622","9de6c36a72c386cb48162dcdce04dbed7cc2972f41c30bcf6c02d9b23ad28ec6","b75fef97eefa59785877a389594f076005b615bc5b563279956daa66926ed07a","bc508af42241d02f8c5cebd1d842d1eedfbf5022e1b3efbe80bc3bdb6eff1443","e26758afa3a1a417b35e7f3385d9ebf4d005e0d5c34880180acc513039e97e4a"]
+        }
+      ],
+      "targets": ["4cb2f60cdcaa9e853980beb27df6af77ad587414bad88d822fee940ee8397535"]
     },
     {
       "file": "web/app/src/features/settings/components/organization/DepartmentManagementPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "8bfaa7730382a5c2adb15abf4f14bd19f45622b438bf098ba86235c85f1bbe79",
       "reason": "The mutation delegates success invalidation to refresh, which invalidates both department and member query prefixes; the rule does not follow the helper. DepartmentManagementPanel delete mutation uses onSuccess: refresh; refresh invalidates both settingsDepartmentsQueryKey and settingsMembersQueryKey through Promise.all. Department-tree and member queries share these prefixes, so invalidation exists across the helper boundary.",
-      "evidence": [{"file": "web/app/src/features/settings/components/organization/DepartmentManagementPanel.tsx", "sha256": "8bfaa7730382a5c2adb15abf4f14bd19f45622b438bf098ba86235c85f1bbe79"}, {"file": "web/app/src/features/settings/components/organization/_tests/DepartmentManagementPanel.test.tsx", "sha256": "e0ca246e6a5d42bb6473ef48d63fce621cd03028117bf798d9bfe28fefa2b4f5"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/organization/DepartmentManagementPanel.tsx",
+          "sha256": "8bfaa7730382a5c2adb15abf4f14bd19f45622b438bf098ba86235c85f1bbe79",
+          "witnesses": ["71fde0155b1fbcd8be906bdc67b5bc4d8104090f05728bb2d4da0823bc35dc5a","84858e83fe00648a1601df44c3723e1ff7f8bb2bd3d8fd3c343f212c28e6f6f1"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/organization/_tests/DepartmentManagementPanel.test.tsx",
+          "sha256": "e0ca246e6a5d42bb6473ef48d63fce621cd03028117bf798d9bfe28fefa2b4f5",
+          "witnesses": ["287d59a26c1ad7ab14391796700db1d6fc648370c33a603b0125a7d1a89fd63c","3554d7423cae8568b04aad628d2408d57a4c208843bf9fd7b1f41602394209c1","3fb4cf511b22ef6443f2d98ae176e51677c5dc71541aa74f6581d3026dc270d6","722896f57ac527b47d6a75b2d312dbf376c5e7ab2b835db063b71ac1aad95110","bc683ea66f25ab9064c9eb3a55dce3ed59a531b9e0515845932268f5ca8163d2","e2e05f8c5f401a4a7bfb617e9ffe030fdf76c907936afcf813ac611289c2a75d"]
+        }
+      ],
+      "targets": ["8fe9b8fe921878ddd04ab705ef7272250c0c5371e6c8eb3658398a2bfaa83503"]
     }
   ]
 }

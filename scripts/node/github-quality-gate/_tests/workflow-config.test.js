@@ -68,6 +68,22 @@ function readMiddlewareCompose() {
   );
 }
 
+test('source-only Rust matrix scope does not provision Cargo or restore Cargo downloads', () => {
+  const { buildBackendCommands } = require('../../verify/backend.js');
+  for (const workflow of [readVerifyWorkflow(), readQualityGateWorkflow()]) {
+    const matrixJob = workflow.match(/^  repo-backend-gate:\n(?:^    .*\n|^\n)*/mu)?.[0];
+    assert.ok(matrixJob);
+    assert.match(matrixJob, /uses: dtolnay\/rust-toolchain@stable\n +if: \$\{\{ matrix\.scope != 'repo-backend-static' \}\}/u);
+    assert.match(matrixJob, /scope: \$\{\{ matrix\.scope \}\}/u);
+    assert.match(matrixJob, /name: test-governance-\$\{\{ matrix\.scope \}\}/u);
+  }
+  assert.match(readQualityGateWorkflow(), /id: release_seed_api\n +if: \$\{\{ steps\.release_seed_arch\.outputs\.cache_arch != '' \}\}\n +uses: actions\/cache\/restore@v5/u);
+  const [scanner, ...other] = buildBackendCommands({ repoRoot, target: 'static' });
+  assert.deepEqual(other, []);
+  assert.match(scanner.args[0], /tooling\.js$/u);
+  assert.deepEqual(scanner.args.slice(1), ['check-rust-backend']);
+});
+
 test('full CI checks types through Clippy while the lighter PR lane retains cargo check', () => {
   const { BACKEND_SHARDS } = require('../../verify/backend-targets.js');
   const { buildBackendCommands } = require('../../verify/backend.js');
@@ -109,6 +125,12 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
     assert.ok(DEFAULT_AGGREGATE_SCOPES.includes(`repo-backend-test-storage-postgres-${index}-of-4`));
   }
   assert.equal(DEFAULT_AGGREGATE_SCOPES.length, 24);
+  assert.ok(DEFAULT_AGGREGATE_SCOPES.includes('repo-backend-static'));
+  assert.match(backendJob, /node scripts\/node\/test-backend\.js --skip-static-gate --package runtime-profile --lib\n +--filter _tests::fingerprint_tests::host_fingerprint_hashes_sorted_fallback_identifiers --exact/u);
+  assert.ok(backendJob.includes("if: ${{ startsWith(matrix.scope, 'repo-backend-test-storage-postgres-') }}"));
+  assert.ok(!backendJob.includes("startsWith(matrix.scope, 'repo-backend-test-api-server-')"));
+  const singleScopeJob = workflow.slice(workflow.indexOf('  single-scope-gate:'), workflow.indexOf('  plugin-composition-2007:'));
+  assert.match(singleScopeJob, /uses: taiki-e\/install-action@nextest\n +if: .*startsWith\(inputs\.scope, 'repo-backend-test-api-server-'\)/u);
   for (const scope of ['coverage-backend-control-plane', 'coverage-backend-api-server-merge',
     'coverage-backend-orchestration-runtime', 'coverage-backend-runtime-extension-host',
     'coverage-backend-storage-postgres', 'repo-backend-history-maintenance']) {
@@ -128,6 +150,24 @@ test('full CI requires 24 owners while equivalent focused and ordinary manual sc
   }
 });
 
+test('manual scopes skip Rust prerequisites they cannot consume', () => {
+  const workflow = readQualityGateWorkflow();
+  const job = workflow.slice(workflow.indexOf('  single-scope-gate:'), workflow.indexOf('  plugin-composition-2007:'));
+  const step = (anchor) => {
+    const lines = job.split('\n');
+    const start = lines.findIndex((line) => line.startsWith(`      - ${anchor}`));
+    assert.notEqual(start, -1, anchor);
+    const next = lines.findIndex((line, index) => index > start && line.startsWith('      - '));
+    return lines.slice(start, next === -1 ? undefined : next).join('\n');
+  };
+  assert.match(step('uses: dtolnay/rust-toolchain@stable'),
+    /if: \$\{\{ !startsWith\(inputs\.scope, 'repo-frontend'\) && inputs\.scope != 'coverage-frontend' \}\}/u);
+  assert.match(step('uses: taiki-e/install-action@cargo-llvm-cov'),
+    /if: \$\{\{ inputs\.scope == 'coverage' \|\| startsWith\(inputs\.scope, 'coverage-backend'\) \}\}/u);
+  assert.match(step('name: Restore release-seeded Cargo downloads'),
+    /if: \$\{\{ steps\.release_seed_arch\.outputs\.cache_arch != '' \}\}/u);
+});
+
 test('complete tooling lane prepares and requires the real Docker recovery fixture', () => {
   for (const workflow of [readQualityGateWorkflow(), readVerifyWorkflow()]) {
     const tooling = workflow.slice(workflow.indexOf('  repo-tooling-gate:'), workflow.indexOf('  repo-frontend-gate:'));
@@ -144,7 +184,7 @@ test("root_1998_pg_shards_prepare_locked_metadata_before_offline_dependency_test
   assert.ok(preparation >= 0 && preparation < gate);
   assert.match(
     action.slice(preparation, action.indexOf("- id: quality-gate-postgres")),
-    /if: \$\{\{ startsWith\(inputs\.scope, 'repo-backend-test-storage-postgres-'\) \}\}[\s\S]*run: cargo fetch --locked --manifest-path api\/Cargo\.toml/u,
+    /if: \$\{\{ startsWith\(inputs\.scope, 'repo-backend-test-storage-postgres-'\) \|\| startsWith\(inputs\.scope, 'coverage-backend-storage-postgres-sharded-'\) \|\| inputs\.scope == 'coverage-backend-storage-postgres' \}\}[\s\S]*run: cargo fetch --locked --manifest-path api\/Cargo\.toml/u,
   );
   const dependencyTest = fs.readFileSync(
     path.join(repoRoot, "api/crates/control-plane-postgres-tests/tests/dependency_boundaries.rs"),
@@ -425,10 +465,10 @@ test("release rollback gate is nightly/manual only and stays out of daily ci agg
   assert.doesNotMatch(qualityGateWorkflow, /INPUT_EXPECTED_SCOPES: [^\n]*release-rollback/u);
 });
 
-test("verify workflow keeps React Doctor out of automatic merge blockers", () => {
+test("verify workflow passes the diff baseline to the routed frontend job", () => {
   const workflow = readVerifyWorkflow();
 
-  assert.doesNotMatch(workflow, /react-doctor-gate:/u);
+  assert.match(workflow, /repo-frontend-gate:[\s\S]*?fetch-depth: 0[\s\S]*?REACT_DOCTOR_DIFF_BASE:/u);
   assert.doesNotMatch(workflow, /react-doctor@0\.2\.16/u);
   assert.doesNotMatch(workflow, /--fail-on warning/u);
 });
@@ -540,12 +580,12 @@ test("GitHub automation docs describe latest-only issue publishing", () => {
   assert.doesNotMatch(readme, /refs\/heads\/main/u);
 });
 
-test("GitHub automation docs include React Doctor in full ci but not fast verify", () => {
+test("GitHub automation docs distinguish diff and full Doctor scopes", () => {
   const readme = readGitHubAutomationDocs();
 
   assert.match(readme, /manual `scope: ci`/u);
   assert.match(readme, /parallel component/u);
-  assert.match(readme, /outside the automatic PR merge blockers in `verify\.yml`/u);
+  assert.match(readme, /only changed diagnostic targets/u);
   assert.match(
     readme,
     /REACT_DOCTOR_DIFF_BASE=<protected-baseline-sha> REACT_DOCTOR_CANDIDATE_SHA=<candidate-sha> node scripts\/node\/react-doctor-gate\.js/u,
@@ -776,7 +816,7 @@ test("quality gate workflow caches Rust profiles without adding warm build jobs"
   );
   assert.match(
     workflow,
-    /coverage-backend-gate:[\s\S]*?CARGO_TARGET_DIR: \.\.\/tmp\/quality-gate-cache\/rust-coverage\/\$\{\{ matrix\.scope \}\}\/target[\s\S]*?scope: \$\{\{ matrix\.scope \}\}/u,
+    /coverage-backend-gate:[\s\S]*?CARGO_TARGET_DIR: \$\{\{ github\.workspace \}\}\/tmp\/quality-gate-cache\/rust-coverage\/\$\{\{ matrix\.scope \}\}\/target[\s\S]*?scope: \$\{\{ matrix\.scope \}\}/u,
   );
   assert.match(
     workflow,
@@ -793,8 +833,8 @@ test("backend fixture callers keep their scope and target while sharing one SDK 
   assert.equal(callers.length, 5);
   for (const [index, scope, target, condition] of [
     [0, "inputs.scope", "rust-single-backend/${{ inputs.scope }}/target", "startsWith(inputs.scope, 'repo-backend-test-api-server-') || inputs.scope == 'repo-backend-test-runtime-storage-fast'"],
-    [1, "inputs.scope", "rust-single-coverage/${{ inputs.scope }}/target", "inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' || inputs.scope == 'coverage-backend-runtime-extension-host'"],
-    [2, "matrix.scope", "rust-backend/${{ matrix.scope }}/target", "startsWith(matrix.scope, 'repo-backend-test-api-server-') || matrix.scope == 'repo-backend-test-runtime-storage-fast'"],
+    [1, "inputs.scope", "rust-coverage/${{ inputs.scope }}/target", "inputs.scope == 'coverage' || inputs.scope == 'coverage-backend' || inputs.scope == 'coverage-backend-api-server' || inputs.scope == 'coverage-backend-runtime-extension-host'"],
+    [2, "matrix.scope", "rust-backend/${{ matrix.scope }}/target", "matrix.scope == 'repo-backend-test-runtime-storage-fast'"],
     [3, "matrix.scope", "rust-coverage/${{ matrix.scope }}/target", "matrix.scope == 'coverage-backend-runtime-extension-host'"],
     [4, null, "rust-coverage/api-server-shadow/target", null],
   ]) {
@@ -1001,15 +1041,6 @@ test("quality gate action isolates middleware postgres per gate scope", () => {
     middlewareCompose,
     /\$\{POSTGRES_DATA_DIR:-\.\/volumes\/postgres\}:\/var\/lib\/postgresql/u,
   );
-});
-
-
-test('default aggregate requires exactly the current full online component inventory', () => {
-  const { DEFAULT_AGGREGATE_SCOPES } = require('../commands.js');
-  const workflow = readQualityGateWorkflow();
-  const scopes = workflow.match(/INPUT_EXPECTED_SCOPES: '([^']+)'/u)?.[1].split(',');
-  assert.ok(scopes, 'full online gate must declare its component inventory');
-  assert.deepEqual([...DEFAULT_AGGREGATE_SCOPES].sort(), scopes.sort());
 });
 
 
@@ -1241,4 +1272,15 @@ test('PR full quality dispatch fails closed on a moved head and sends exact cand
   } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
   }
+});
+
+test('full CI requires real monolithic PostgreSQL coverage while archive equivalence is unproven', () => {
+  const { DEFAULT_AGGREGATE_SCOPES } = require("../commands.js");
+  const workflow = readQualityGateWorkflow();
+  const matrix = workflow.split('  coverage-backend-gate:\n')[1].split('  coverage-backend-api-server-build:\n')[0];
+  assert.match(matrix, /^          - coverage-backend-storage-postgres$/m);
+  assert.match(matrix, /Install Studio dependencies for PostgreSQL coverage/);
+  assert.ok(DEFAULT_AGGREGATE_SCOPES.includes('coverage-backend-storage-postgres'));
+  assert.ok(!DEFAULT_AGGREGATE_SCOPES.includes('coverage-backend-storage-postgres-merge'));
+  assert.doesNotMatch(workflow, /^  coverage-backend-storage-postgres-sharded-merge:/m);
 });

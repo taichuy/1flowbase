@@ -19,9 +19,7 @@ use super::{
     },
 };
 use crate::{
-    application_public_api::{
-        ensure_application_edit_permission, ensure_application_view_permission,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     errors::ControlPlaneError,
     event_center::EventCenterConfigurationService,
     ports::{
@@ -62,7 +60,13 @@ impl<R: ApplicationRepository + EventCenterRepository + Clone> WorkflowEventTrig
             .get_application(actor.current_workspace_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_view_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::GetWorkflowEventTrigger,
+        )
+        .await?;
         ensure_event_workflow(&application)?;
         self.repository
             .get_workflow_event_trigger(actor.current_workspace_id, application_id)
@@ -87,7 +91,13 @@ impl<R: ApplicationRepository + EventCenterRepository + Clone> WorkflowEventTrig
             .get_application(actor.current_workspace_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceWorkflowEventTrigger,
+        )
+        .await?;
         ensure_event_workflow(&application)?;
         // Retain the persisted legacy field, but it is not an independent activation switch.
         configuration.enabled = true;
@@ -156,7 +166,13 @@ impl<R: ApplicationRepository + EventCenterRepository + Clone> WorkflowEventTrig
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
         ensure_event_workflow(&application)?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceWorkflowEventTrigger,
+        )
+        .await?;
         EventCenterConfigurationService::with_registered_events(
             self.repository.clone(),
             trigger.workspace_id,
@@ -233,7 +249,13 @@ impl<R: ApplicationRepository + EventCenterRepository + Clone> WorkflowEventTrig
                 reason: "workspace_changed",
             });
         }
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceWorkflowEventTrigger,
+        )
+        .await?;
         EventCenterConfigurationService::with_registered_events(
             self.repository.clone(),
             snapshot.workspace_id,

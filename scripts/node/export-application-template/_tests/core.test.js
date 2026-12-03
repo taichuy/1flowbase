@@ -27,7 +27,7 @@ function fixture(t) {
       return { ok: true, json: async () => ({ data: structuredClone(pkg) }) };
     } };
   const initial = { target, selection: { page_ids: ['page-1'], mcp_instance_ids: ['1flowbase'] }, name: 'Demo' };
-  return { target, initial, dependencies, archiveTools, requests, disposed: () => disposed,
+  return { target, initial, dependencies, archiveTools, requests, pkg, disposed: () => disposed,
     change: () => { pkg.pages[0].title = 'after'; }, translate: () => { pkg.schema_version = '1flowbase.portable-template/v2'; pkg.i18n_entries = [{ key: 'Reports', locale: 'zh_Hans', translation: '报表' }]; }, fail: () => { exportFailure = true; } };
 }
 
@@ -83,7 +83,7 @@ test('translation-only selection is persisted and forwarded without changing mes
   await exportApplicationTemplate({ ...f.initial, selection }, f.dependencies);
   assert.deepEqual(f.requests[0], {
     page_ids: [], application_ids: [], data_model_ids: [], mcp_instance_ids: [],
-    i18n_keys: ['Reports', 'Daily reports'],
+    i18n_keys: ['Reports', 'Daily reports'], theme_preset_ids: [],
   });
   await exportApplicationTemplate({ target: f.target }, f.dependencies);
   assert.deepEqual(f.requests[1], f.requests[0]);
@@ -166,4 +166,19 @@ test('localized page template export rejects missing bilingual translations for 
   }
   const ok = await exportApplicationTemplate({ ...f.initial, selection }, deps);
   assert.equal(ok.release_version, 1);
+});
+
+
+test('theme-only selection is saved and v3 preserves the preset definition', async (t) => {
+  const f = fixture(t);
+  const preset = { id: '019f0000-0000-7000-8000-000000000002', name: 'Ocean', description: '',
+    primary_color: '#112233', accent_color: '#334455', surface_tint_mode: 'auto', bg_page: null, button_style: 'soft' };
+  Object.assign(f.pkg, { schema_version: '1flowbase.portable-template/v3', pages: [], theme_presets: [preset] });
+  await exportApplicationTemplate({ ...f.initial, selection: { theme_preset_ids: [preset.id] } }, f.dependencies);
+  const exported = await f.archiveTools.readPackage(f.target);
+  assert.equal(exported.schema_version, f.pkg.schema_version);
+  assert.deepEqual(exported.theme_presets, [preset]);
+  assert.deepEqual(f.requests[0].theme_preset_ids, [preset.id]);
+  assert.equal((await exportApplicationTemplate({ target: f.target }, f.dependencies)).changed, false);
+  assert.deepEqual(f.requests[1], f.requests[0]);
 });

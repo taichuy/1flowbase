@@ -85,6 +85,13 @@ pub(super) async fn app_and_runtime_host_from_config(
             .activate(&active_host_extensions)?,
         )?;
     let store = store.with_lifecycle_publication_catalog(lifecycle_publication_catalog.clone());
+    let privacy_masking_kernel =
+        Arc::new(control_plane::privacy_masking::PrivacyMaskingKernel::new(
+            Arc::new(store.clone()),
+            &config.provider_secret_master_key,
+        )?);
+    let store = store.with_privacy_masking_invalidation_observer(privacy_masking_kernel.clone()
+        as Arc<dyn control_plane::ports::PrivacyMaskingInvalidationObserver>);
     notification_publication.activate(Arc::new(store.clone()))?;
     let session_store = infrastructure
         .session_store()
@@ -208,12 +215,21 @@ pub(super) async fn app_and_runtime_host_from_config(
                 )?),
             ),
         )).with_workspace_governance(Arc::new(
-            control_plane::plugin_management::ManagedWorkspaceGovernanceService::new(Arc::new(store.clone()), Arc::new(store.clone())),
+            control_plane::plugin_management::ManagedWorkspaceGovernanceService::new(Arc::new(store.clone()), Arc::new(store.clone()))
+                .with_navigation_cache(control_plane::navigation_cache::NavigationCache(infrastructure.cache_store())),
         )).with_execution_gate(Arc::new(
             control_plane::plugin_management::ManagedPluginExecutionGateAuthority::new(Arc::new(store.clone())),
         )).with_plugin_ephemeral(Arc::new(
             control_plane::plugin_management::ManagedPluginEphemeralService::new(
                 Arc::new(store.clone()), infrastructure.ephemeral_kv_store(),
+            ),
+        )).with_privacy_masking(Arc::new(
+            control_plane::plugin_management::ManagedPrivacyMaskingService::new(
+                Arc::new(store.clone()),
+                Arc::new(store.clone()),
+                Arc::new(store.clone()),
+                Arc::new(store.clone()),
+                Arc::clone(&privacy_masking_kernel),
             ),
         )),
     );
@@ -230,7 +246,8 @@ pub(super) async fn app_and_runtime_host_from_config(
                     runtime_backend,
                     Arc::clone(&extension_graph),
                     config.transport_session_registry.clone(),
-                )?,
+                )?
+                .with_privacy_masking_kernel(Arc::clone(&privacy_masking_kernel)),
             ),
             store.clone(),
             config.api_node_id.clone(),
@@ -379,9 +396,9 @@ pub(super) async fn app_and_runtime_host_from_config(
         .interface_registry()
         .ok_or_else(|| anyhow::anyhow!("interface registry is absent at production boot"))?
         .snapshot();
-    let managed_services = crate::managed_services::load(&store, &config.api_node_id).await?;
+    let contributions = crate::managed_services::load(&store, &config.api_node_id).await?;
     let mut docs_document = serde_json::to_value(openapi::ApiDoc::openapi())?;
-    crate::managed_services::append_openapi(&mut docs_document, &managed_services);
+    crate::managed_services::append_openapi(&mut docs_document, &contributions.services);
     let api_docs = Arc::new(
         openapi_docs::build_api_docs_registry_with_cookie_name(docs_document, &config.cookie_name)?
             .with_default_cache()?,
@@ -390,7 +407,7 @@ pub(super) async fn app_and_runtime_host_from_config(
         console_host_extensions,
         Some(interface_snapshot.as_ref()),
         config.plugin_upload_max_bytes,
-        managed_services,
+        contributions.services,
     )?;
     control_plane::role::sync_console_permission_catalog(
         &store,
@@ -402,6 +419,7 @@ pub(super) async fn app_and_runtime_host_from_config(
             .console_surface_registry
             .as_ref()
             .clone()
+            .with_shell_surfaces(contributions.shell_surfaces)?
             .with_native_targets(prepared_host_extensions.native_targets()),
     );
     prepared_host_extensions
@@ -446,10 +464,18 @@ pub(super) async fn app_and_runtime_host_from_config(
     }
     runtime_extension_host.mark_ready()?;
 
+    let policy_cache = control_plane::navigation_cache::NavigationCache(infrastructure.cache_store());
+    let console_policy_reader: Arc<dyn control_plane::ports::RoleConsolePolicyReader> = Arc::new(
+        control_plane::navigation_cache::CachedRoleConsolePolicyReader::new(Arc::new(store.clone()), policy_cache.clone()),
+    );
+    let console_policy_projector = api_host_kernel::middleware::console_policy_projection::ConsolePolicyProjector::new(
+        bootstrap_result.workspace_id, compiled_console_plan.console_operation_registry.clone(), compiled_console_plan.settings_feature_registry.clone(), console_policy_reader.clone(), policy_cache,
+    );
     let state = Arc::new(ApiState {
         #[cfg(any(test,feature="test-support"))]
         test_resources: None,
-        console_policy_reader: Arc::new(store.clone()),
+        console_policy_reader,
+        console_policy_projector,
         store: store.clone(),
         system_backup,
         system_maintenance,

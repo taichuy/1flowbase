@@ -6,7 +6,19 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "ae4940e2122be9e28f04c4ae3c5a916581f04d8a1ddc364f03edd63e663b01c3",
       "reason": "The style-only command catalogue filters a missing declaration for new-channel requests, then overlays persisted enabled flags and model availability on retained declarations. This deliberate two-stage fixture projection preserves declarations and source metadata; it is not production per-row I/O or a repeated whole-catalogue lookup for rendering. P21f reassessed 2026-11-17: Style command fixture replaces command_settings with canonical discriminated commands of kind registered; enabled lookup now checks that discriminator. It still filters the missing declaration only for new-channel views before overlaying persisted enabled/model availability. Communication binding assertions cover canonical registered/event payloads and readonly/save draft behavior; no production request-loop optimization is inferred.",
-      "evidence": [{"file":"web/app/src/features/settings/pages/notifications/_tests/communication-binding.test.tsx","sha256":"87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c"},{"file":"web/app/src/style-boundary/scene-fixtures/notifications/data.ts","sha256":"16632214299b5b396a40df4c97c7c4589a8dad0eff04d17e44928bfc70a3b092"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/notifications/_tests/communication-binding.test.tsx",
+          "sha256": "87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c",
+          "witnesses": ["0493f362a43defa8aef95aa6642d8017383c224a59f60f677dd4e8900c3497b3","049a132ccac7b6035a4732382057bef122aa3b6c7479835572fef22e37c90126","0e1ba03f683a00e409360e9116f61a419f6c9fa35bca15999bc6b36709f40d1d","14d300fcab13e0ee01424d70677a51566dcc62d6fc0152c86c874ae371aee713","1cce657499a1d67627336bbd67ee971e6916f29e192696ae84986c4d7c759598","397cba63d384525e71b78f79c641febb8f1ba9a31990c2b78d14b270a3b67462","3ea887afe77cf155ae2a918895d7a5d70053815c427d2ce574f9fe0e2a176336","400dfa9c8fc8ede7bb0027302d915e34fafc10c2b3e08c4a4905f4f6f4899c89","67a4ddbbf15346d20d4f94171a9fe4412544069d1327ce7ab0bf8f26c06ac4ef","7aff8e50bec7f781222da9047c30c3b81e93c5a524bd1fe58339eff0e30d01da","8cd19efaf4bc00828a6732dd32d28af89dcb353942e816a1fe71fad0f1272af3","ba2a42233498a8f8bd8b98ab7f7f5d1df32f725c525a4ccd39b0e5d30d0979d9","dc4db3272b32cad28d9732ed4eda587177bb4fc5c5302da92302739d9d3d5425","e3a39dddf6621f143c54fca9e5a9be67d61a57ad6a2d1cecca2837e40c7adab3","ed8a09ff340afa9f25068ec183d4b52a57be0f5b5bc4186dc26abd3e631629af","f7bde999f967c5c591ad55d9bda81462322e96d99a3404c62f52b806d99ee77d"]
+        },
+        {
+          "file": "web/app/src/style-boundary/scene-fixtures/notifications/data.ts",
+          "sha256": "16632214299b5b396a40df4c97c7c4589a8dad0eff04d17e44928bfc70a3b092",
+          "witnesses": ["1bfd1c5b147ef67c2106502f851346c967d7da72879950c0e022531e52c5b42b","1dca6b809742d3e39ce1af16a953c0158a8630fd63533a75a89482789e8c653f","5cc8cca9002801a91c6a12c7a64cd8fb6ebb0f5c405fb68659b311430a593930","a3284ccc74ce2cd3be01bfdbee1676e21b370fb906500d3b68bbbdad9806792f","b1619cef26e2767e6e9c0edcc02c0891a6a7c99cac943088cf575332daa67a53"]
+        }
+      ],
+      "targets": ["3a16d46e4cacea8880bbc4fa96a8212c49e09ce2c7aefe31fb748748e52eff05"]
     }
   ]
 }

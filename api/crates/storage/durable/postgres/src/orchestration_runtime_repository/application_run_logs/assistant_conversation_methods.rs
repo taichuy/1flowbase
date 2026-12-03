@@ -63,7 +63,8 @@ impl PgControlPlaneStore {
     {
         let page = input.page.max(1);
         let page_size = input.page_size.clamp(1, 50);
-        let offset = (page - 1) * page_size;
+        let offset = domain::pagination::checked_page_offset_i64(page, page_size)
+            .map_err(|_| ControlPlaneError::InvalidInput("pagination"))?;
         let total = sqlx::query_scalar::<_, i64>(
             r#"
             select

@@ -28,7 +28,11 @@ where
             return Err(anyhow!("input payload must be an object"));
         }
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(
+                command.actor_user_id,
+                command.application_id,
+                RunEntry::Console(ApplicationOperation::StartNodeDebugPreview),
+            )
             .await?;
         let editor_state = self
             .repository

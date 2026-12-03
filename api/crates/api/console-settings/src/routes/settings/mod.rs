@@ -28,10 +28,12 @@ pub mod release_status;
 pub mod role_access_interface;
 #[path = "identity_access/roles.rs"]
 pub mod roles;
+pub mod shell_surfaces;
 #[path = "runtime_status/system.rs"]
 pub mod system;
 pub mod system_backups;
 pub mod system_templates;
+pub mod theme;
 pub mod ui_management;
 pub mod ui_management_interface;
 #[path = "workspace_management/workspace.rs"]

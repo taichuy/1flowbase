@@ -934,7 +934,7 @@ test('runQualityGateAggregate publishes one report from parallel quality gate ar
     });
   }
 
-  for (const scope of ['repo-frontend-react-doctor', 'coverage-backend-api-server-merge',
+  for (const scope of ['repo-frontend-react-doctor', 'coverage-backend-api-server-merge', 'coverage-backend-storage-postgres-merge',
     'container-images', 'ai-gateway-protocol-conformance', 'foundation-contracts']) {
     writeArtifact(`test-governance-${scope}`, {
       reportType: 'ci', status: 'passed', scope, exitCode: 0,

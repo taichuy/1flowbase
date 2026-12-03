@@ -80,9 +80,9 @@ test('compresses final Vite/publicDir bytes after post HTML/manifest emission an
       'nested/public.json', 'nested/public.wasm'
     ]));
     expect(originals.some((name) => name.endsWith('.css'))).toBe(true);
-    const script = originals.find((name) => name.endsWith('.js'));
-    expect(script).toBeDefined();
-    expect(await readFile(join(output, script!), 'utf8')).toContain('final post-generated code');
+    const scripts = originals.filter((name) => name.endsWith('.js'));
+    expect(scripts).toHaveLength(1);
+    expect(await readFile(join(output, scripts[0]), 'utf8')).toContain('final post-generated code');
     for (const name of originals) {
       const file = join(output, name);
       const bytes = await readFile(file);

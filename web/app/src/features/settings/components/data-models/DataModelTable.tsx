@@ -5,16 +5,15 @@ import {
   Button,
   Flex,
   Form,
+  Input,
   Grid,
   Modal,
   Space,
   Switch,
-  Table,
   Tag,
   Typography,
   App
 } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import EditOutlined from '@ant-design/icons/es/icons/EditOutlined';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -38,6 +37,11 @@ import {
 import { DataModelFormDrawer } from './DataModelFormDrawer';
 import { DataModelHelpTooltip } from './DataModelHelpTooltip';
 import { i18nText } from '../../../../shared/i18n/text';
+
+import { DataTable, NumberedPaginationBar, type DataTableColumn } from '../../../../shared/ui/data-table/DataTable';
+import { usePersistedDataTableConfiguration } from '../../../../shared/ui/data-table/data-table-state';
+
+const MODEL_PAGE_SIZES = [10, 20, 50, 100];
 
 const dataModelStatusHelp = i18nText(
   'settings',
@@ -115,6 +119,11 @@ function useDataModelTableController({
   onUpdateModel
 }: {
   models: SettingsDataModel[];
+  page: number;
+  pageSize: number;
+  total: number;
+  onPageChange: (page: number, pageSize: number) => void;
+  onSearch?: (value: string) => void;
   selectedSource: SettingsDataSource | null;
   selectedModelId: string | null;
   loading: boolean;
@@ -177,21 +186,29 @@ function useDataModelTableController({
       selectedSource?.id === 'main'
   });
 
-  const columns: ColumnsType<SettingsDataModel> = [
+  const columns: Array<DataTableColumn<SettingsDataModel>> = [
     {
-      title: 'Data Model',
+      title: i18nText('settings', 'auto.data_model_table_name'),
       dataIndex: 'title',
       key: 'title',
       width: 220,
+      sizing: 'fill',
       render: (_, model) => (
-        <Space orientation="vertical" size={2}>
-          <Typography.Text strong className="data-model-panel__model-title">
-            {model.title}
-          </Typography.Text>
-          <Typography.Text type="secondary" style={{ fontSize: 12 }}>
-            <code className="data-model-panel__code-badge">{model.code}</code>
-          </Typography.Text>
-        </Space>
+        <Typography.Text strong className="data-model-panel__model-title">
+          {model.title}
+        </Typography.Text>
+      )
+    },
+    {
+      title: 'Code',
+      dataIndex: 'code',
+      key: 'code',
+      width: 280,
+      ellipsis: true,
+      render: (_, model) => (
+        <code className="data-model-panel__code-badge" title={model.code}>
+          {model.code}
+        </code>
       )
     },
     {
@@ -199,7 +216,7 @@ function useDataModelTableController({
       dataIndex: 'status',
       key: 'status',
       width: 140,
-      render: (value: string) => getStatusTag(value)
+      render: (_, model) => getStatusTag(model.status)
     },
     {
       title: i18nText('settings', 'auto.external_resource_key'),
@@ -284,11 +301,23 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
     onCreateModel, onUpdateModel, deleteTarget, onDeleteModel
   } = useDataModelTableController(props);
 
+  const configuration = usePersistedDataTableConfiguration({
+    columns,
+    storageKey: 'settings.data-models'
+  });
+  const pagination = {
+    page: props.page,
+    pageSize: props.pageSize,
+    total: props.total,
+    onPageChange: props.onPageChange,
+    pageSizeOptions: MODEL_PAGE_SIZES
+  };
+
   return (
     <Flex vertical gap={16} className="data-model-panel__table-container">
       <Flex
         align="center"
-        justify="flex-start"
+        justify="space-between"
         className="data-model-panel__table-head"
         wrap="wrap"
         gap={16}
@@ -296,10 +325,70 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
         <span className="data-model-panel__sr-only">
           {i18nText('settings', 'auto.data_sheet')}
         </span>
+        <Flex align="center" gap={12} wrap="wrap" className="data-model-panel__table-filters">
+          {selectedSource && (
+            <Input.Search
+              key={selectedSource.id}
+              allowClear
+              aria-label={i18nText('settings', 'auto.search_data_models')}
+              placeholder={i18nText('settings', 'auto.search_data_models')}
+              className="data-model-panel__table-search"
+              onSearch={props.onSearch}
+            />
+          )}
+          {selectedSource && (
+            <Form
+              layout="inline"
+              style={{
+                margin: 0,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 12
+              }}
+            >
+              <Form.Item style={{ margin: 0 }}>
+                <Flex align="center" gap={6}>
+                  <label
+                    htmlFor="data-source-default-api-open"
+                    className="data-model-panel__sr-only"
+                  >
+                    {i18nText('settings', 'auto.default_open_api')}
+                  </label>
+                  <Switch
+                    id="data-source-default-api-open"
+                    aria-label={i18nText('settings', 'auto.default_open_api')}
+                    checked={isApiOpen(selectedSource.default_data_model_status)}
+                    checkedChildren={i18nText('settings', 'auto.open')}
+                    unCheckedChildren={i18nText('settings', 'auto.closed')}
+                    disabled={
+                      !can('data_sources.defaults.update') ||
+                      !selectedSource.capabilities.can_update_defaults ||
+                      updateDefaultsMutation.isPending
+                    }
+                    onChange={(value) =>
+                      can('data_sources.defaults.update') && updateDefaultsMutation.mutate({
+                        source: selectedSource,
+                        patch: {
+                          default_data_model_status: apiOpenStatus(value)
+                        }
+                      })
+                    }
+                  />
+                  <DataModelHelpTooltip
+                    decorative
+                    label={i18nText('settings', 'auto.default_open_api')}
+                    title={dataModelStatusHelp}
+                  />
+                </Flex>
+              </Form.Item>
+            </Form>
+          )}
+        </Flex>
         {selectedSource?.id === 'main' &&
         selectedSource.capabilities.can_create_data_model ? (
           <Button
             type="primary"
+            className="data-model-panel__table-create"
             icon={<PlusOutlined aria-hidden="true" />}
             disabled={!can('model_definitions.create')}
             onClick={() =>
@@ -309,64 +398,15 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
             {i18nText('settings', 'auto.create_new_data_table')}
           </Button>
         ) : null}
-
-        {selectedSource && (
-          <Form
-            layout="inline"
-            style={{
-              margin: 0,
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 12
-            }}
-          >
-            <Form.Item style={{ margin: 0 }}>
-              <Flex align="center" gap={6}>
-                <label
-                  htmlFor="data-source-default-api-open"
-                  className="data-model-panel__sr-only"
-                >
-                  {i18nText('settings', 'auto.default_open_api')}
-                </label>
-                <Switch
-                  id="data-source-default-api-open"
-                  aria-label={i18nText('settings', 'auto.default_open_api')}
-                  checked={isApiOpen(selectedSource.default_data_model_status)}
-                  checkedChildren={i18nText('settings', 'auto.open')}
-                  unCheckedChildren={i18nText('settings', 'auto.closed')}
-                  disabled={
-                    !can('data_sources.defaults.update') ||
-                    !selectedSource.capabilities.can_update_defaults ||
-                    updateDefaultsMutation.isPending
-                  }
-                  onChange={(value) =>
-                    can('data_sources.defaults.update') && updateDefaultsMutation.mutate({
-                      source: selectedSource,
-                      patch: {
-                        default_data_model_status: apiOpenStatus(value)
-                      }
-                    })
-                  }
-                />
-                <DataModelHelpTooltip
-                  decorative
-                  label={i18nText('settings', 'auto.default_open_api')}
-                  title={dataModelStatusHelp}
-                />
-              </Flex>
-            </Form.Item>
-          </Form>
-        )}
       </Flex>
       {!useMobileList ? (
-        <Table
+        <DataTable
+          {...pagination}
+          configuration={configuration}
           rowKey="id"
-          size="middle"
           loading={loading}
           columns={columns}
           dataSource={models}
-          pagination={false}
-          scroll={{ x: 640 }}
           className="data-model-panel__models-table"
           rowSelection={{
             type: 'radio',
@@ -475,6 +515,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
           ))}
         </div>
       ) : null}
+      {useMobileList && <NumberedPaginationBar {...pagination} size="small" />}
       <DataModelFormDrawer
         open={drawerState.open}
         mode={drawerState.mode}

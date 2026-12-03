@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../../shared/ui/data-table/LocalPagedTable';
 import FileTextOutlined from '@ant-design/icons/es/icons/FileTextOutlined';
 import DatabaseOutlined from '@ant-design/icons/es/icons/DatabaseOutlined';
 import DollarOutlined from '@ant-design/icons/es/icons/DollarOutlined';
@@ -15,7 +16,6 @@ import {
   Select,
   Space,
   Spin,
-  Table,
   Typography,
   theme
 } from 'antd';
@@ -191,12 +191,13 @@ export function ApplicationTaskStatistics({
               )}
             </div>
             <div className="application-statistics__distribution-table">
-              <Table<T>
+              <LocalPagedTable<T>
                 scroll={{ x: 420 }}
                 size="small"
                 rowKey={identity}
                 dataSource={rows}
-                pagination={{ pageSize: 8, hideOnSinglePage: true }}
+                defaultPageSize={8}
+                hideOnSinglePage
                 columns={[
                   {
                     title,

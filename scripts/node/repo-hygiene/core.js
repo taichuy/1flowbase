@@ -517,7 +517,7 @@ function hasMutableJsxListKey(line) {
   );
 }
 
-function scanSourceFile({ relativePath, content, today = new Date().toISOString().slice(0, 10) }) {
+function scanSourceFile({ relativePath, content, reportSourceDebt = true, today = new Date().toISOString().slice(0, 10) }) {
   if (VENDORED_RUST_SOURCE_PATTERN.test(relativePath)) {
     return [];
   }
@@ -567,7 +567,7 @@ function scanSourceFile({ relativePath, content, today = new Date().toISOString(
         }),
       );
     } else if (
-      DEBT_MARKER_PATTERN.test(debtScanText.text) &&
+      reportSourceDebt && DEBT_MARKER_PATTERN.test(debtScanText.text) &&
       !isBenignMarkerLine(line)
     ) {
       findings.push(
@@ -779,7 +779,7 @@ function collectDuplicateTestTitleFindings(fileContents) {
     );
 }
 
-function* scanFileContents(files, findings) {
+function* scanFileContents(files, findings, trackedFiles) {
   // Keep only the current body and its scan temporaries, rather than all bodies.
   // The file inventory, findings and duplicate-title index retain their existing costs.
   for (const { absolutePath, relativePath } of files) {
@@ -787,7 +787,10 @@ function* scanFileContents(files, findings) {
       relativePath,
       content: fs.readFileSync(absolutePath, "utf8"),
     };
-    findings.push(...scanSourceFile(fileContent));
+    // Only omit advisory debt from local installation copies, never from source or unknown provenance.
+    const reportSourceDebt = !INSTALLED_PLUGIN_COPY_PATTERN.test(relativePath)
+      || trackedFiles === null || trackedFiles.has(relativePath);
+    findings.push(...scanSourceFile({ ...fileContent, reportSourceDebt }));
     findings.push(...collectLinePressureFindings(fileContent));
     yield fileContent;
   }
@@ -867,7 +870,7 @@ function collectRepoHygieneFindings({
 
   // Exhaust the single-pass scan through the existing iterable title collector.
   const duplicateTitleFindings = collectDuplicateTestTitleFindings(
-    scanFileContents(files, findings),
+    scanFileContents(files, findings, trackedFiles),
   );
 
   findings.push(...collectDirectoryPressureFindings(files));

@@ -1,26 +1,138 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"}],
-    [{"file":"web/app/src/features/settings/_tests/auth-center-drawer-layout.test.ts","sha256":"760f646a545f674bbb8119e897f3fec17d03fa7eb19fb42d3f07eebbd284f176"},{"file":"web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx","sha256":"0087d042e06b62bea717375d6fe9586fc91240f610c27ea5785c764e598875ac"},{"file":"web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx","sha256":"4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx","sha256":"b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209"}],
-    [{"file":"web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx","sha256":"a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec"},{"file":"web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx","sha256":"71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0"},{"file":"web/app/src/features/settings/api/data-models.ts","sha256":"98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8"},{"file":"web/app/src/features/settings/components/SettingsSectionSurface.tsx","sha256":"a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"}],
-    [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx","sha256":"3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"}],
-    [{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"},{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx","sha256":"3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"},{"file":"web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx","sha256":"d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+        "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/auth-center-drawer-layout.test.ts",
+        "sha256": "760f646a545f674bbb8119e897f3fec17d03fa7eb19fb42d3f07eebbd284f176",
+        "witnesses": ["bb51fa29f7e85c951626bfd6037665fb716e372938b858009f3a5d73a0c62b9d"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx",
+        "sha256": "d4aed8812b168950993395ca8445bf4e2d55fc2856289a7640abe4ad206384a9",
+        "witnesses": ["2b97d662ae1261a0fa8aa6c4b9bd782cba4cb3dec25a2569c759de74ece857e1","3641d4140cd0dca22ea9836034e6c1c757a8f91b28de9bb2474cfd23d7553fb0","44fb8e90a6a97f83d81443699be29b09dd0bd82de45882ffba7ce011de24b1fd","4848c098dd666e17202a25d76c2d449253c622e082a05de641451a0a4f837d26","49144cfe4d4ac42bb6e56973e1b00c4e09a6262e39bdc3e797c4f944ad2d5cbf","66a8d7d040e96cf79bd664556fb151211fa10f827c94558955431066dbc653ce","8e178bb729ebdd5de6448221d8d7c75ca6c6f29ec64b96b64a5c90f53267102a","df6866e98290e477dc41bfbaa8f12ba2c33ff93e6a3b5cd6a44a486452ec75b0"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
+        "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f",
+        "witnesses": ["03e28a678555d916bbe77c135daec7487ced43526c008455628f85d49c3dad8e","05bb2791d3ae5e1e11842ee126c0a92ac09563b312409c9d01db59113676c7be","706656a56401275f0c8c44653f52a114594c890f301a5c9f1ccd1a546a76bf13","a3713d1ed9ec53106ed6b20f7c35c215d4762e2c795228d9a1b902f49c2d13c6","d65c26c189ae4bd1b902b6f801b35f7a0ac8f3b35a677dd30c4f0288caaa6e1f","dede8607e19372d3cf29c821f83e97ba117d202f31910e97b701bca824c6d486"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
+        "sha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+        "witnesses": ["9a2974b4b1ac52a17c739277e3c27273e3520e30c13feabaabf8d3db1f485bc8"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+        "sha256": "a36bfec13399779ab4558c201dd67f1ae1100ff3037b63562c731f4132ca61ec",
+        "witnesses": ["02058425c855290390cba6154a72d0064c52bcb053645f83cb9fa336fd69b285","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","2cc70775b8097e667b214d360a3ff9d152a40e083bb595844d45d7c305cbe092","2f9df8ef7f32f4a3a498b55b10a67cc2f3fd2591f03f5ef326c03105d8c91156","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","74c2675fde055893bd7da444dfd614022435e0833d958a8f26f7274a73ab8021","9acd17a5a67c5c8aab2e8328995b875f71822d64be8edc66173d1d047d1fb705","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+        "sha256": "71e321ebffb1ec049a9ec13aa7b43a5b8548ebb2eb7fd619458b15722cb97bf0",
+        "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","391d9f4e9a8ae28019da1126a05640b757ae37b83eb0610c4f014eb16bc830c0","477cc12a7e14595d8253b30921bdc15ef237dd00330cdc7a625c75c4b44e6b9b","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
+      },
+      {
+        "file": "web/app/src/features/settings/api/data-models.ts",
+        "sha256": "98b558808e07cbb186af8115634378f497380e91851014a23b3121628a361ab8",
+        "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
+        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b",
+        "witnesses": ["2856af5b819264b618ed5f47a5bdacf0c64eeedeb9dc096a722e45ffbbff7097"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+        "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
+        "sha256": "3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+        "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+        "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+        "sha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
+        "sha256": "d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
+        "sha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9",
+        "witnesses": ["7fb2630ed2d383cd5766f20997efe2b4c556aaec3ba599b64a1d6366a5892da3"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+        "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+        "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","0f11de847f86f8fb4beef29f555485dddda8b5b01f6578d0a0a63c7197fd12dd","14b063524341d22d62761398730128f337c01fb7db7a10c1d154c8f67d003cfc","6a985c5f809e0de0a6156fedc3c9b85f47e5c0e62c7839eb0a6f0c9b7895a2ba","6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","77e13570ab01399028368337551ba6e08e1641e49d3ec85481f237b6d9107c54","794ce7def3ae6701ea2682fa62e506e9371fcff3a454d874a2e147fedf497b06","7b47dee208c11e8450f23f115f143a576b41cd148b050e2bb4dcd46362e87875","7ef8eb879770f72aa29f5873b66d1ee6c9385572bed6ffffaeb19d834de335d3","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
+        "sha256": "3b516ae59a5eaf0c79e4168f6cbbb22b7b0a4d4bc4c778aa07b61cb171a4833d",
+        "witnesses": ["1f6a12e2d4ad4ad160e72aa72863c5b429e4a125359a082b1560c6db19cbb938","3bfe4eaeae677e070c6342b728884220a7a7b9798d8b3c5788315c9cee9fe87c","d73446a705ae8e708ac425bf08b21825548452e2de1c82985585ccab5d1489ee","e4e0fdf2ce566555e779df5a7b6c255a5c6026631137ebc8e7aa89c8fd371f5f"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+        "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950",
+        "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
+        "sha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
+        "witnesses": ["045889f2c37c2523a271fbe6170926126d7899d9efa8a5f63e8202fa7ff43a7b"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
+        "sha256": "d429a779d2a657dccda9bc0f941d00dea736c800663941f5772876530f58b7c7",
+        "witnesses": ["0626a52080f34ba824182332c42785570252d365a8827bd0a0a03542a62aa2f2","216529ee43260844ef0a4ed07b72982679078c11c09199f66140f028e35dd699","5e01ac3dac3ba64266447dc91a113fda877a8e5347d87d7e57eefa47f92f252e","6a8d92428e4c596ca58388683ffd5a3acbb1e017c3e4f1b2e3299e6fb839b942","6e610222d38ff5b7cf4f8eeb46636fb0b59f0b4e6c49967312a9c0aff30828ed","78b0e4bbe6b371620ee0c722ebec8b97fcb016ec534abd635ebc2ba1cc3e09a0","90b686fa422f3b13463ea0794f33597b4f7ad17841f9c9918480b9bbae04bdea","a54b26c9dd92e1b0d4ce6eb5596fa5f48568fdf2f823b78ebcf51df5c360d945","b89d931a0f5e8f76c3ecf3da52489d3b4ad1725a56ede1a153062587096ae83b","bf59149b491c7647589605e6a485582ada4d99de2bab36a298910b7a42126018","c177cb0effdfd8dcf885708997d3f6d29b2e0269f9755e169aa20ed3bfacf77e","d46e1755eeb553bbc30d99df953010d34682a39b9ba3d287509a482fbc064b3f","db1f87839d16b4666f2ee4142ab9e413b2cec062a6f221bd9be7a87f37ee5f99","db584ebbe48bb7fa153a4705d366b0199d331dd3c6d18c2ba835d2f6fd4a74af","e8058888ddc1e5543fad42e905dfac2f227605b7f1d12ae6145dc74c5404c71a","ea2659190b0c2dfb4fbee609afc76c364789dcdba45a7418c4b5d0a5c9e98cdc","f1103f50d23c06dfb5ce7099ebcc0134b4fec0c200c0f0d3234a7fdd7074a1d1","f2baae1c81861741eed5128f4222eedb54d6a477d629e407b6af3b1a0e7b4e4e"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+        "sha256": "7eb656c1e3d2a3900307d13b289b544f8c642c9e2e10030f0e702c73faf77158",
+        "witnesses": ["041faaf2e95d08350dbc97d14537ac43e6459c4e2ccd56e18bb7ba0d838d2319","0a493ea9fb7777bc10764d01c305351ca67f9467a4522155e90e4484a623a069","272a948a85d295498ecbe89a02bbaaf9bfea425982a9948268da655417465f51","2e83a2b616b52f9538fab348b5e26708ee5764374542c998ab5fdff2b8450232","313786a51895858227c0bdd44ecae2d5663e3d4ada26021b33eaa38594a09065","47f6c060ffc617607b87da44f5e2a2db03b1499bc32c8151cb420708a18e7683","7f30ba9d8a26a11f0f7869e3f09b0157d8d0f21eee2c32075ea8c425049e46c7","806ccd1ba7769efcb45b9752995fd5523a6c73dcea7ac3dba435a082aee3ec6b","8fc81389def330953dd066f40a7efd760fc6900ecf44886b4ccb9c9e3af94ce5","ad26afc5768130d1ad20176bb7a5cdd9c294681fb4c54cf2e517e8c13e6e04ad","b92822dc88209f19c27966723ad0cd9c2c69aad5a03e7fa21ee253b334edc1b4","c37ae8cf3c8722dd460628ea1e5c7e1a90a6146c37aca23872f0a3852e0bace1","c6466df4671475472b5bc78ce75e2b9624cb9e49d1447bb5a17a8f12a32c06fc","cdaabe0cf2a688ad996d86b0c63013c4062078c098ed792ae24b8b986054b4ea","ddd7590feaeadc9c13647efa9a8fa382eb2591bb6ac0a5e404b482a036e2571a","e3b58edeaeb0b40f2590c8960ff0fe71ab63235a978a45db309a044f3ec95508","e9753c5055b69a3ace9d36cbccd9df9852e885468950042cf807e210f2f32b28","f3b6021602f9493ec3f419bc8e6f24742028fe2444d234b417fce06e6eff44ec"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidenceSet": 0
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "evidenceSet": 5,
+      "targets": ["b718408528ea540a5c4f477cc960e024b54f6c426b740a5fdbefc8d76fade0a4"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d",
-      "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. PluginSettingsPage owns an asynchronous fetched native-module registry for route/version/source. Its effect clears the previous prepared/error state, fences promise results with current and disposes loader on cleanup. These are native preparation-resource transitions, not redundant derivation from page. Reassessed 2026-11-03: Plugin currentUser is a frozen permission/isRoot snapshot, without granting API capabilities. Source/route/version preparation still clears old receipts, fences completion and disposes its loader. Reassessed: The native drawer portal changed to the active surface. Page-level selection and draft initialization still respond to source/route changes without requiring a second click.",
-      "evidenceSet": 0
+      "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "evidenceSet": 5,
+      "targets": ["b718408528ea540a5c4f477cc960e024b54f6c426b740a5fdbefc8d76fade0a4"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
@@ -32,128 +144,291 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain. The lazy UI Studio is mounted only for the selected authoring flow; the lifecycle fixture waits for that real dialog and separately verifies readonly, regular-save and public-source failure behavior. The prior drag-order and save contracts remain checked.",
+      "evidenceSet": 1,
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "The concrete independently edited axes below do not require one shared transition invariant; changing useState to a reducer would not fix a demonstrated defect. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain. The lazy UI Studio is mounted only for the selected authoring flow; the lifecycle fixture waits for that real dialog and separately verifies readonly, regular-save and public-source failure behavior. The prior drag-order and save contracts remain checked.",
+      "evidenceSet": 1,
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "b40618911a5d8bc23163ff16d3dfce4bcfd1c57fa0b2a4afeac9b36b3f2af209",
-      "reason": "dragOverLoginEntryId is read in Table.onRow to choose settings-auth-center__row--drag-over (line718); draggedLoginEntryId is read by the rendered row drag/drop handlers to resolve the dragged item (line501). Removing these reactive values would disconnect row interaction/highlight state; the rule misses callback-returned props. SettingsAuthCenterSection composes login-entry lifecycle and authoring flows. extension_config deliberately filters only backend-declared non-common schema fields before creating the payload. Drag ids drive table onRow handlers and the drag-over CSS class, so the state changes do affect rendered row properties. Draft selection, lifecycle modal and drag state have distinct owners. Reassessed 2026-11-03: Auth-center create/delete/enabled/order/config/public-source writes now check exact operations. Login-entry form/studio inspection remains readable; schema payload filtering, drag row state and existing editor/modal owners remain.",
-      "evidenceSet": 1
+      "sourceSha256": "b36cfc51479dd4d5d703572b108ab4b4a46e3dcf68fa2796b862e42884e1ca59",
+      "reason": "Drag-over is read by the rendered row styling, so it cannot be stored only in a ref for handlers. The lifecycle witness drags and drops the row and observes the committed backend order.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/auth-center-lifecycle.test.tsx",
+          "sha256": "acaf16ee311f774aecb67bb3eae0a3aed39281968e10c67c2a91a7d75db5e365",
+          "witnesses": ["2b97d662ae1261a0fa8aa6c4b9bd782cba4cb3dec25a2569c759de74ece857e1"]
+        }
+      ],
+      "targets": ["ac944e883a3180b9322e2684d21e7cd17e5f89734746237b18c11957256778ed"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
       "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 接收方公开 ReactNode slot 专用于 status/filters/notice 组合，JSX 是接口的实际用途。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bf7b80dfb024d4ee27b2a27529693a22a3b45651688f3191cf475a508061b97b"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The source transition effect clears selection, editor and source-scoped pagination in response to external history or a newly resolved source; it does not observe the states it writes. Route fixtures assert reset after history navigation. Preview results now use the current scoped mutation observer instead of a second effect-driven state slot. No render count is inferred.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["0fae0943bb993c12ae26f7007732b68892ba6e1c656edf8cf21cf004516751d6","1c3f89309e6f33473e5a83de8554cffb0b824b1740d0a235b459f9a362a4be0a","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","35073c8d6ae600b7596f0e5cc2cf79bafadfa503420a1ae0607141d29552dd7a","422b432a6adb2c77958248cacdd3fec25140b83a6c6447e479c2182319910054","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","ed1b1ff809007e99b373b3d6224ae887b2fc2dde936509dfda48599eb342b9c9","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","203671b187c379d485d6b41f758770faad54d61b20cbb0fe4bd44e35991b8c8f","34c0bef8ccd6b432bb735c44c44d5629d4390832944affd14bf4a6a380f7fdd0","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","770f81b1fb45a55756689c561b4a10571b8d1e123414532f900a176522c61a69","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","a6006b4c7e54b6df444210ea3e17da8737bbd892517f42361ec250f5a142a975","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "On an effective source change selection and edit state clear together with the page and search. Clearing an unknown URL source waits for catalog settlement; these writes do not drive their own input dependencies. Route fixtures assert selection/editor do not revive after history navigation and an unknown source leaves other URL state unchanged.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["0fae0943bb993c12ae26f7007732b68892ba6e1c656edf8cf21cf004516751d6","1c3f89309e6f33473e5a83de8554cffb0b824b1740d0a235b459f9a362a4be0a","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","35073c8d6ae600b7596f0e5cc2cf79bafadfa503420a1ae0607141d29552dd7a","422b432a6adb2c77958248cacdd3fec25140b83a6c6447e479c2182319910054","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","ed1b1ff809007e99b373b3d6224ae887b2fc2dde936509dfda48599eb342b9c9","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","203671b187c379d485d6b41f758770faad54d61b20cbb0fe4bd44e35991b8c8f","34c0bef8ccd6b432bb735c44c44d5629d4390832944affd14bf4a6a380f7fdd0","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","770f81b1fb45a55756689c561b4a10571b8d1e123414532f900a176522c61a69","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","a6006b4c7e54b6df444210ea3e17da8737bbd892517f42361ec250f5a142a975","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 实际依赖含外部 Query/路由/流式更新或可编辑草稿 lifecycle，可在无点击时改变；保留外部资源同步/草稿重置，不能机械移到原始点击。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "These effects synchronize query scope and URL with browser history and the resolved source list, which can change without a click. Route fixtures exercise history with a submitted search and delay the authoritative source list; there is no request under the unknown source.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["0fae0943bb993c12ae26f7007732b68892ba6e1c656edf8cf21cf004516751d6","1c3f89309e6f33473e5a83de8554cffb0b824b1740d0a235b459f9a362a4be0a","27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","35073c8d6ae600b7596f0e5cc2cf79bafadfa503420a1ae0607141d29552dd7a","422b432a6adb2c77958248cacdd3fec25140b83a6c6447e479c2182319910054","58a3867f258f3175e86e3d3de4b6940c0c3bc74e08e3ae5cec0faa68eab57a0f","6dc4d2107bd32a883da1b4adc1f998a9b47319bb682ff2c912ddaeccaa939def","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2","cdf58612e78c3e99409090987b617eae45ff0820873907cd5783645c5ba06e3c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b","eb57a8ed083ebc7466bf63d2725f1380db650804bac2a2761b0483452472c315","ed1b1ff809007e99b373b3d6224ae887b2fc2dde936509dfda48599eb342b9c9","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","203671b187c379d485d6b41f758770faad54d61b20cbb0fe4bd44e35991b8c8f","34c0bef8ccd6b432bb735c44c44d5629d4390832944affd14bf4a6a380f7fdd0","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","770f81b1fb45a55756689c561b4a10571b8d1e123414532f900a176522c61a69","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","a6006b4c7e54b6df444210ea3e17da8737bbd892517f42361ec250f5a142a975","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
+        },
+        {
+          "file": "web/app/src/features/settings/api/data-models.ts",
+          "sha256": "d8d8e1fe10a4e0619370c53bad4486b55717914478efdbb5a2607557096cb1a3",
+          "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","514bab5942912840d1b8deb79abed4254febc3d6dd2361ee21affde5a1a8388f","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The settings section owns one source-scoped route: query counts determine pagination recovery, history selects the source, and table/editor/preview are separate rendered owners. Clearing the old editor and preview on source changes is checked independently of pagination; size and state count do not show that these inputs should be one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "Preview reads the selected external resource and creates a short-lived preview session and audit entry; it does not modify the sources, resources or model lists watched by this section. The route fixture verifies the exact scoped request, unchanged mounted list request counts, dismissal, failure, source-visit and latest-request result ownership. This does not describe mapping or discovery writes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["0666422aa780c1825abc41076e16f37ef569e57eb2441bbea9036cb3a16d8c9c","0d5a774e1db5f06e04cdf660d2495435f0bb35c6485332c5fd8b544b4bd1bb21","203671b187c379d485d6b41f758770faad54d61b20cbb0fe4bd44e35991b8c8f","34c0bef8ccd6b432bb735c44c44d5629d4390832944affd14bf4a6a380f7fdd0","5694e53eac6ba441893c822cd4a4f90dd08bbd8306d6471902e7b0c5a16c4059","5b873152ba11ed9f25588ce89f74cccbcac34d0b1f6010761e6a9a07357debf5","5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","770f81b1fb45a55756689c561b4a10571b8d1e123414532f900a176522c61a69","7c1a9eb730dfee4e465f166644436f8559877549754f0d4985c5e70e4dccb814","816494069e9bdb6c376308e12ad103b5816932c40c9ec0299653aa3fb9c10232","a6006b4c7e54b6df444210ea3e17da8737bbd892517f42361ec250f5a142a975","c4df8d724e232066bb62b5e359ef988357f40d8fc4aa2282b97732979fbe78fc","deb9735be61d8bf0965260cafad1bb64e0d1c926b2fce97e4428c2158cd604fd"]
+        },
+        {
+          "file": "web/app/src/features/settings/api/data-models.ts",
+          "sha256": "d8d8e1fe10a4e0619370c53bad4486b55717914478efdbb5a2607557096cb1a3",
+          "witnesses": ["021cdab718ff9f8c5185e5566bf0461749416e7fbc8f30b9e71368d8a5ced229","03552b039bc00bf4c5f9b3d606b370870a1ccd38ee20b829480d9161bd5986fb","05bc74883f406c3f42722f9790427f5cccb610f59bb7083b96f611b3c7f928da","102d1a3a032e86a156aee0ff55a666fb8ec8824c1130079a8083d82fb73f8baf","1b45997a89a76ea7336dc0e500b43b472cd5f7bba4e015b25448ebd48a7ed061","1e494888a8960edc811a9d9dd89bf698a843429c7142adf2fdd89d6836e87636","2931b51afd431bc3621ff6ed36a9a1d46658ab97dd8071de3502e0897da6c736","29c2d8fe211a3441de1259fa6a731e4270dca9060ef6eaf405be4ced451f5571","32bbc826c60a22b9f56b86fc4f0b31c25d2188bc18327ebebe7c43f7f2619a38","33c836316a703d618199c6a80a27440f64086297f927e57061e8b5df60fd88c4","3c3b0ed512a9ab27050818e699daa8ac3d88175a504322663a8fe0b445d99073","3f903164e4e3fa6d8063fa3dee1518c77ad18eab743594981f616852d0097eb4","415155413086dc24fa61db64fa49c0afeef58df628495aec348c6c8593f415d8","4b4ec7142508c1c85689df402b09ff15f94154a84796f7b4ec9222e1d034b56e","4b9c843fd681b9ffa2c4c47a523f1d1ac75c790ca4fb70fa5115b594e2c99a6e","514bab5942912840d1b8deb79abed4254febc3d6dd2361ee21affde5a1a8388f","56bbf10b9caeb3be49e07d42a155ffed07e902191188f85be0d100c89eb75aee","59532987e89b9af778fc3d2a47e7114a43955b683de3e31b239e42909032df89","649775847736466f5e8438b080ad44048733bd48ab166c2dececce32a131b48f","65b11f84bb9a56ba790c92f0430fe964816d4024c69254bc4597c9c7a17ffa15","6e4fb3f3f56969e29dbb464727cb58dbda9cf3a4d9d5f48c3903353caf8cac18","6f0fb22cce58de369d0043a3341f8b3b9beb2e84362ed1becbad214991b3a8c1","783a08624b46ac20d23006913c29d47489f6ef7874b8eaa25fc9308146f5bbbc","787e638a41e8a2ee6d4428bacc22a4667ea2b7499c7b89c8367e3b9fc62f9984","7b5e71faccc44a16f436f7d66a302d37f1bbdeba22554491655507c85dad44c6","7dcc6930ac788c4b15e636ce4896b2f467e903ca6fda50982b73f0e21564efed","7e413ab4a4ae623d09da61275eb9e19f00824d87bafc44d8e5d71f37b1112b94","85a6bff535296f2bb834c7356e342f04e744d4aeb671bf30cb1983fe74ec145d","85fb3b699ce6e8bab05004412cb899f04371f7efc891bd182d7c230fe3a02dcb","870c225b5ff668b0ae2e043a3b6d1caac5ed505f2ba8e5ebf395bb0ded79c489","ace91b5b42d3eeae1fd272bf2f4117712aadbb0fecee472826c952d589bdd2b8","b24fc5ad144fd9a110665a76e8a55e603499d060be00eac7d7ca51dc80bc0dde","b3af41d3d33d884e63fea943825e87106e4e62a9a16ae864198100b303c65684","b4369e45482cb64a24bed36aeead82161e1f21831f056b7d518531e181505ef7","cb0f9033b450496102f074f92a28e5e7f8bb99b6243a36778491dac49b93263c","d4a2ebc4d2bb0623b03a6351b4198afef7e9d82258372f75cb3e84f9a72712ce","d743b220121f6c1dc7c66a48c7cb2b831d49154cab0a8a7f0a8a1408309095f4","e2e762755f22d4618e333a5fa390556cb4da065fb58d39dcae6a3c78cf356426","e538ebe7ee601eee11273dbbab8c9d3a0b861de5e81fe65599eb3b1009e9aa6c","eb0c43736231bfe7b68a26f07de337fdd0301e5b68010b89fb8ef5f27a4dff16","f53be7d9ced00a9b9060a8b1307945c57dc61a2199251643492c001b2f21ede0","f5600eb6952431bfbd344f84d57eb410d198668f3b2b46be689f0fd3d837530b"]
+        },
+        {
+          "file": "api/crates/api/plugins-models/src/routes/plugins_and_models/data_sources.rs",
+          "sha256": "87796232226abbe3996c8432b3c8deea72b0cc26d02f289d60ea7ea2baa5b42a"
+        },
+        {
+          "file": "api/crates/control-plane/src/data_source/mod.rs",
+          "sha256": "323ee95bce8c02c1fb6a23e70ce158cb501fc1cb3e76591da6958ba925b9571c"
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
-      "reason": "DataTable.emptyText and toolbar are ReactNode slots, not component constructors. The section places Empty and the search controls into those slots. The section test submits padded analytics through the toolbar, verifies trimmed q and cleared cursor, and checks the installed tab omits the remote search control.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/shared/ui/data-table/DataTable.tsx","sha256":"c7fdd19a87c446ec0bcbeaa780a43f187d8e1e519407a85266eb795f97507f9a"}]
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state belongs to the extension table; the search toolbar is also a node slot.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+          "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e",
+          "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
+        }
+      ],
+      "targets": ["ac95c1793b1e61ebb6acbaab8e5e4a0aa6465d673616d458305452849cc2f952"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef",
-      "reason": "GenericExtensionCenterSection composes one category inventory, its selection drawer and operation controls. Query/mutation ownership is in useExtensionCenterController; version switching and application flows have child owners. Section tests distinguish installed inventory from remote search and lifecycle tests operate the selected version from its drawer. Length alone does not establish a competing owner.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx","sha256":"351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90"}]
-    },
-    {
-      "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-      "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "9d2918ee911b945d0868105eb75d9c36c55c15342e0398db4e5f27a0c665bb8b",
-      "reason": "The named owner and extracted child/controller boundaries below explain this component; declaration length alone is not a demonstrated competing responsibility or behavior failure. SettingsModelProvidersSection composes catalog/main-instance management with existing use-model-provider-data/use-model-provider-mutations and dedicated instance/configuration modals. Section reducer chooses the active catalog and draft editor; query/mutation controllers already hold backend state ownership. Reassessed 2026-11-03: The section no longer distributes broad manage access. Draft drawer cleanup authenticates/deletes only with corresponding operations; dedicated query/mutation controllers and modals still own backend state. Reassessed: Pricing is paginated inside its picker; the outer provider-catalog section still composes query and modal owners without taking over their transaction state.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/model-providers-page/catalog-family-version.test.tsx","sha256":"a0c2a48471fb8f95b761c6a0b852c8f80ed85adee57eb88ac65d6906849ad62a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.test.tsx","sha256":"a7b7760cf81f3d5ea5676f891398af7301922442de8f794825b636917d8dfa7a"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx","sha256":"1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx","sha256":"4f74ec176f181c4872103f263664b0d03530a908eb1ad2a9f5cf245f63bfcaf0"},{"file":"web/app/src/features/settings/_tests/model-providers-page/layout-style.test.tsx","sha256":"114f9232b3237753c6412b5c2195beb8fa17b6d20d05815efdffa7a48d9235ba"},{"file":"web/app/src/features/settings/_tests/model-providers-page/main-instance-selection.test.tsx","sha256":"65a9d7ab2188800a9d04b22372692c7eddf50e4a36249dfb560e26a8332bd4e1"},{"file":"web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx","sha256":"04d27394827e2472c1f422379405893d8d037048a9ea6eaf9ef0f71b32f174b2"}]
+      "reason": "The route composes catalog navigation and extension actions while its controller owns query and operation state; installed inventory remains usable without the remote catalog, and MCP is routed to its library instead of a generic installer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+          "witnesses": ["077649076c8588f55780c8f9f7178f9e2160995b2165550dc747a0880c207a9b","c30619bfbd94327bc304676c399579144dad8b4f5c79288fe1de66db707e7d01"]
+        }
+      ],
+      "targets": ["ac95c1793b1e61ebb6acbaab8e5e4a0aa6465d673616d458305452849cc2f952"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "selected is a user-opened detail and updateStates contains asynchronous row receipts; neither is computable from category/cursor/q. The route effect clears the old selection and receipts while advancing the generation checked by update completion. Lifecycle tests open the drawer; section tests assert pending check completion updates a row and a cursor change fetches the new catalog.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"}]
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+        }
+      ],
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "A single route-boundary effect advances the outstanding check generation, clears detail and row receipts, and initializes searchText. None of its setters changes the effect dependencies. The section tests show a new cursor fetch without a duplicate local inventory check, and a separately submitted search draft.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"}]
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+        }
+      ],
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "q is the committed URL query; searchText is an editable draft reset on navigation. The section test starts with postgres/cursor-2, types padded analytics, and asserts navigation to analytics with no cursor while the original catalog query used postgres.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx","sha256":"abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59"},{"file":"web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx","sha256":"65c8f560f72d2bc55cadd105cff4bcb83a41c35a2f1f93571d4b46471e1d8aef"}]
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
+          "sha256": "abade4cc77bff2d242e541665c94e05be4414f11882cf9a2f859a17f9978ba59",
+          "witnesses": ["6fc7dca215852180e2ec8baf980dc5d69260eb97c66bc08cbe85365ccfa7e81c","a67b3d7fcb9a24cc604c36517c0969a48390cae47559388c262684d502369172","de0bbb25b179224bcbc28aa952f1112c5a99d31c4a6dbd21fecb7e4e80b85f81"]
+        }
+      ],
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "90d706a4ca591e8665d86dcaa9ecf63297dfa3d670618421797baf0920cfd4e9",
       "reason": "The next step consumes the awaited grouped server result and checks request generation before applying it; postponing the await would use unresolved/stale data. GenericExtensionCenterSection owns the category-scoped installed/installable catalog and selected extension operation lifecycle. Navigation invalidates outstanding update-check generation, detail selection and filter draft. operation/delete/activation invalidate the broad application state helper; update checks await grouped server results before generation checking and applying per-row states. Reassessed at the migrated owner: Category/cursor/q changes increment updateCheckRequestRef and invalidate selected detail, update receipts and filter draft together. Update checks await grouped server results before checking generation and applying row outcomes. Committed operation/delete/activation success awaits invalidateExtensionApplicationState(), including extension, navigation, MCP, template, docs/policy and i18n cache keys; a risk challenge return has not committed an operation. Warning filtering selects only explicitly overridable backend warning codes. Reassessed 2026-11-03: Update checks and installed/installable actions use exact grants, including can in memo/callback dependencies. Generation-fenced update receipts and committed-success invalidateExtensionApplicationState remain unchanged.",
-      "evidenceSet": 4
+      "evidenceSet": 4,
+      "targets": ["19d010a77a1ce1343ba41c0dccfa3c6ed8b7725d82b9c03365962ea559d1f14c"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
-      "reason": "A challenge returns before commit; confirmed install retries with overrides. The normal success path awaits invalidateExtensionApplicationState, now including instance and tool query prefixes. The lifecycle test asserts the exact retry payload; the version-switch test exercises those two invalidations through the same helper, not the install branch.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"},{"file":"web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx","sha256":"0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e"}]
+      "sourceSha256": "f98d56a7ce6e6d9bb3feb3e6620bf876f066607f8d1db2280e1eb2ec0d19970d",
+      "reason": "Risk challenge has not committed, and retry is still pending before the install promise resolves. Neither updates cached inventory. After a committed install the controller awaits invalidation of the actual installed, catalog and shell query keys. The lifecycle test also checks only the explicitly overridable warning is sent in the retry; the version-switch fixture exercises the shared invalidator on two MCP families.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "510020e53d3b6731f8cde24d5f74d016eac33a887c7075606f27ed97165250b1",
+          "witnesses": ["32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","cf0f6e732204c1ec52fd764696cce7e93478af40ef86ed98f2d4bdad02f51fcb","db0aef39b52a995cf2a22f52f1ba91a4ede5f4de901801d94f23b9a388b97b23","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
+          "sha256": "0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e",
+          "witnesses": ["857eb140d9e7b4a0ca4c6bd66c098287cc17881c491ddeae5ea409e1ac84766b"]
+        }
+      ],
+      "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "351103dd31e9c3b37f5fca8126f69ddce3b864d9f4418d929633dc9884248f90",
       "reason": "The challenge dialog lists all warnings but the retry payload must contain only overridable codes. filter then map builds that ordered subset without mutating the receipt. The lifecycle test displays both signature_invalid and policy_locked messages yet expects only signature_invalid in acknowledged_warnings.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx","sha256":"93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
+          "sha256": "93f6afcbb0948b631ab3253ea73675e22d28cebf43f24becb1daed6cc8ea8950",
+          "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The settings section owns one source-scoped route: query counts determine pagination recovery, history selects the source, and table/editor/preview are separate rendered owners. Clearing the old editor and preview on source changes is checked independently of pagination; size and state count do not show that these inputs should be one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e8a6afe5e2ee2cf23cd8102895d18d2fdba41f4d8fa6e3a55aed40a6533546e0",
+          "witnesses": ["5da843dd4d294b7e5cee00b4c70338a876c8d63adbd449040694d78fb4c8e390","6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/no-derived-state",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "Pagination represents user intent scoped to a source, not a read-only projection of the current source. A settled server count can retire an out-of-range request, and returning through history must not revive the old filter or editor. The witness checks actual API queries and visible table rows.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "c19fee0f6e8312710469d93f5fe8d48717e8fa48fa279dd1cef345f39b31ea1e",
+          "witnesses": ["761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","95c9be449e15b0e329f42f550356a22bf1dc7c876a04f8146fd6e5d99986134c","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     }
   ]
 }

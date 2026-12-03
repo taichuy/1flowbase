@@ -1,6 +1,6 @@
 {
   "name": "@1flowbase/rich-text",
-  "version": "0.6.8",
+  "version": "0.6.9",
   "private": true,
   "type": "module",
   "main": "./src/index.tsx",
@@ -10,7 +10,8 @@
       "types": "./dist/index.d.ts",
       "default": "./src/index.tsx"
     },
-    "./styles.css": "./src/styles.css"
+    "./styles.css": "./src/styles.css",
+    "./highlight": "./src/runtime-assets.ts"
   },
   "dependencies": {
     "vditor": "3.11.2"

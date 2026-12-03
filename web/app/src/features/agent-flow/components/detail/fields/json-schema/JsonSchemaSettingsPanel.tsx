@@ -45,7 +45,7 @@ import {
   type SchemaFieldTypeOptionValue
 } from './schema-row-model';
 
-const MonacoEditor = lazy(loadMonacoEditorModule);
+const MonacoEditor = lazy(() => loadMonacoEditorModule('json'));
 
 function JsonSchemaEditorFallback() {
   return (

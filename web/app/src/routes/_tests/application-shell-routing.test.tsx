@@ -1,7 +1,4 @@
-import type { FlowAuthoringDocument } from '@1flowbase/flow-schema';
-import {
-  historicalAnalysisFixture
-} from '../../features/agent-flow/_tests/fixtures/analysis-fixture';
+import { seedAccessFixture } from '../../test/fixtures/console-access';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { Grid } from 'antd';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -127,7 +124,6 @@ const orchestrationApi = vi.hoisted(() => ({
     'orchestration'
   ],
   fetchOrchestrationState: vi.fn(),
-  analyzeDocument: vi.fn(),
   saveDraft: vi.fn(),
   restoreVersion: vi.fn()
 }));
@@ -169,9 +165,10 @@ function authenticate(permissions = ['application.view.all']) {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'member',
-      permissions
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(permissions);
 }
 
 function renderApplicationRouter() {
@@ -322,11 +319,6 @@ describe('application shell routing', () => {
     publicApi.fetchApplicationApiDocsOperationSpec.mockResolvedValue({});
     publicApi.getApplicationApiDocsLocale.mockReset();
     publicApi.getApplicationApiDocsLocale.mockReturnValue('zh_Hans');
-    orchestrationApi.analyzeDocument.mockReset();
-    orchestrationApi.analyzeDocument.mockImplementation(
-      async (_applicationId: string, document: FlowAuthoringDocument) =>
-        historicalAnalysisFixture(document)
-    );
     orchestrationApi.fetchOrchestrationState.mockReset();
     orchestrationApi.fetchOrchestrationState.mockResolvedValue({
       flow_id: 'flow-1',

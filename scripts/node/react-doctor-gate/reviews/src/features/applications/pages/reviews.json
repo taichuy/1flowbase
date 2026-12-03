@@ -6,21 +6,86 @@
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "9e7f7d3df8e760d8aef3aee0b944dba981d12c9486e1bcfae91f9efc2c171d0f",
       "reason": "publish/unpublish 共用 invalidatePublication，明确 invalidate publication/detail query，onSuccess 不是缺失缓存更新。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 Reassessed 2026-11-03: API reception and publish/unpublish use exact operations at controls and mutation entry. Existing invalidatePublication still refreshes publication/detail keys after committed writes.",
-      "evidence": [{"file":"web/app/src/features/applications/_tests/application-api-page.test.tsx","sha256":"eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d"},{"file":"web/app/src/features/applications/api/public-api.ts","sha256":"15389c4416a2b3cc1b9996e2ceb11f4b3c9b7ac6d27a7e04df89502880459215"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/_tests/application-api-page.test.tsx",
+          "sha256": "eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d",
+          "witnesses": ["2ee374a5d61c3bda03c2369aa9a329354c2f6dbfc793a7ff5ac2cf6275cd8677","88d5d2a51ec8f1e700b4c6e365e7edc4790c998b83b242dc20156b5a831a8bec","92c3abda639abde63745b02c201c3d8cfad08b4a9429a5177c90d462f0a9f0d6","9e3b1daf4edf6bd5688ca382abc0b56f54775b8d040137a7485d3e985897070b","b0a44079fdf592cfdfab5c8e9abcd79483e51439b57e4b2fbeac65cc93cd8cda","c3faf6ccebe41351a42d6aed5c4f7e59f187b63636798b9e9226ca99811b2b24","c72f7808e028bfa8343308ab48547698d05fe36446ac74b74d907eb92cc72974","ca7d6ebcd79b9052d420add8a23dc71ed5628ff98d4dbc0482dca084d085a579","cc08a7ac0650a7525017c38e023680156f46662dc7763562920fc1bda1cc6ed3","d74f45fb43ac995a95b2ca7aece48b07613c1757d7f77a3f04cd5cdea46c13fe","ff835fbc723eb80576b497ccafdd20854b727cbf322166aa029ab4e6f1022b3c"]
+        },
+        {
+          "file": "web/app/src/features/applications/api/public-api.ts",
+          "sha256": "15389c4416a2b3cc1b9996e2ceb11f4b3c9b7ac6d27a7e04df89502880459215",
+          "witnesses": ["02a7da1e403cb35a6036089262f737ab65dece6598d845738c6ccce9e722ada7","3147fa4659e4a3ddf294cd2968e6b60011cab584eebfb43593de645b2d00aca6","361f3fa11f9189f690aa2f39f287ee5c9ebd583c9aefdf66ed3f1ecc20f6fd6b","381385a025332d6d9b20ac63bf5d21b30dc18f6c83efa15db633fd9de4261f5e","39dafb113e043b9dbc8dba71960f2e75dbc3c34ef1d21c6fda39677e89ebf44a","3b158917ead2142c3850ed58b3c66a69d95fb949839023acf26c0b6729345a3f","3bcd6e280cf34c274fbc54e23a32e44629a964ccb47f2ee7190801c2f9908935","53d82738e37b257eeb7a5fb56bda36049618039a5ac531b25fb5d8405f40fe7e","6889949440eef9ebffa9993f211360c3510c8bbcb04837e5a3f3cd9906c9bade","6a88a8c08c5bf4fc754741e3fc29c230880dfda5d7c26c9e7343e4945460b450","73a53af6dc1094b11245b4f710ab1c460216201b9322497d3bd8c36c99da2629","747c234fe0f0225cc283debf730c682153d39480b1f4a4a65eb94a838fd2b7e6","7d2adf454795a114c904ca4b5c1b50f31a8e7590eaf617e66de2b4388b5edf6a","7e4e50f626011a008645d112066bb53141b850ad98a7c488759dc79cb15c4100","82e243e30bd2149b5a5c3669a3da484f7d78ff2f19417a1d9e390e16b97307cd","895495fbb4a9f6e55231cb0d3e0ce7edaf1fb25b7933c053913ad33f7332f822","9bf459daa6ab830ff5a1e554fc6648a2b2ee03e1fe64b2724421197a3653f9d0","b5def8049175159a6d8f2ebcb9f81c51ee200a1d70d85645a02ce90f907854d5","b9d32b5b5fb97a1af61a754e9d480228257155afe79323926d30d8d35d45ba0e","ba6e3391d23941372885f2159d1bc66112029b91ee8821c11a9328aa8329dbe4","c37d974a5abb5f07235ce1a2679436316c6f239efde34395d2738f0ae2cdc1a0","c72d6cb6ee58250de7a30d30c92a3318c62b09cf7e2265ae9029bc080a77582b","cc52a98acb0d34a36b0d0c05dad0adb3134874448bb7d81253543ecf0cd5d8d7","cf69e8b8c3c0ad8effa70cff137d7db2fe75a3564b11ab5d11bee6b991e14bd6","cffec00a35743cb48e033f6bc769357a79219c4c26fcf2a4de77d17908e02642","d0fd366fb9078cbbd9baae41bddcbefdcb5ed792852bc5906984aa7aa59df9f8","e11f7becea862ae4b80bfd3e8e0bd5b5303867d7ed29337e276c0f1bbffe3d0c","e7699e27b4b0cbeaceaf2549c28fa23ec5a79e45c027e6e372a275126382beff","f844fd5d45b7987d7656c139d4c03e31bc7f2227d114b7052707763cab78bea2"]
+        }
+      ],
+      "targets": ["e36cf5274e5cd3843f7100593a8569282ca73f3e55525e65fc739219d4692066"]
     },
     {
       "file": "web/app/src/features/applications/pages/ApplicationCollectorPage.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "7c3087027f18f40a08c4d509709012d021fd0217fdd0272b60cc56315e114976",
       "reason": "While the collector catalog query is pending, the localized collectors_loading name identifies a polite status that wraps the visual Skeleton. AntD 6.6.2 renders this active Skeleton as a div (es/skeleton/Skeleton.js); output has implicit status semantics but only permits phrasing content and cannot wrap this host.",
-      "evidence": [{"file":"web/pnpm-lock.yaml","sha256":"c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"},{"file":"web/app/src/features/applications/_tests/collector/collector-page.test.tsx","sha256":"161e3e711e5871a249b84e5ca04172598f500690e2ec8a98effb64af677afc48"}]
+      "evidence": [
+        {
+          "file": "web/pnpm-lock.yaml",
+          "sha256": "c35ba2f1102bcac7d986b09ba234061edc138ae75d7ff1e2b4fc44c1805b556f"
+        },
+        {
+          "file": "web/app/src/features/applications/_tests/collector/collector-page.test.tsx",
+          "sha256": "161e3e711e5871a249b84e5ca04172598f500690e2ec8a98effb64af677afc48",
+          "witnesses": ["0834e0fe749be1c528037a74d08ad25e33fcbc90448516bf47e62438c49cf669","216c1ce9fb26aa21ce586b3a659a0db5a00bd658a9a4c1c9c46d105ee170454a","2f6ddb6018df0bbc2742fe5602edecfee2e70cafe4cd1e4ad75b82cb0ec4204e","4e681179c40c022bead1cff458e390ce43a10140f55b6da97472a3f6e8c6a188","4fbe2014ae4151eae4745d59eba8fedf1215f754d9adc86896d91c7743e3974a","66d04b7078561dbd6b57245375f7de2cf6dae54645bef069f3beafce00832d1c","673e07c9b893d9c5b967804728f92f2498fe5d5dad59900078b745da2de709d0","680e3b9a8620e1e4e39c4b4318a2317fdb9ef6f3457f7976c36d2e94447b2e89","76d668b65453b3321026c6ac127ebdb344da691254d9d9ba89400324adfb4676","7fc39f13b3e0bdcb7bb7f871ebf122f89d315e66f79463af5857aff44cce1367","839bc53eef931790c8f8e906e1001eef5415e03a56c8d973da7f3a763b622d41","8498fdc9c477dae9f889e13245baf0ccd73729930225cf3d65c3fa8311834156","928b9e8e16c88635efeca604d9d20cbe60e984f2a96460499bc38eeda5289075","9dd036916b01cd438ca2c86c5fd11a3e2b65b183de575b77ec9a319d25f527fb","a194aa64295631f844786403a5e8d57e6e25865a81466629afb239281311a928","a840aa3b8cc3240633241d45bffd57a8c4160a7a6d5d452d31de326dacb02a50","b933dba9e8ebf68de84bc9de76aaefa581fea858a2dfa522e88e58380613d645","bae33d8ae6021f0513bf75a3f6fd92a0b12f0a1f4eac4ad5652c4d6e4b8291a4","d08f0bf3bc3ae70d526c9f0d25ef30d46a325f150c22a48bf6430b46b021f73a","da2a56347d89932e0eebb92016d9ef204d90d90ffe542db53b03e8f5ac5e4fc8"]
+        }
+      ],
+      "targets": ["f1190a2eb349b8ffa7344b4838fc55d82aa03c642d664a747a03bb065ac9060b"]
     },
     {
       "file": "web/app/src/features/applications/pages/WorkflowExtensionApiPage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "62689824ec4ebc8c629b75eb2a94cacd7a54bcae495efc31bcce07809447b749",
       "reason": "The mutation onSuccess delegates to a local callback/helper: invalidate refreshes API mapping/publication keys. The query client invalidation call is outside the useMutation object but the success path reaches it. P21d reassessed 2026-11-17: WorkflowExtensionApiPage is unchanged: successful writes reach its explicit invalidate helper for API mapping/publication. Changed applications API only adds event-trigger query/update and input-mapping normalization; workflow fixture adds analysis. Collector status record is held because its old native-output exclusion has no proven consumer constraint. Current ApplicationApiPage review is not changed.",
-      "evidence": [{"file":"web/app/src/features/applications/_tests/application-api-page.test.tsx","sha256":"eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d"},{"file":"web/app/src/features/applications/_tests/workflow-application-page.test.tsx","sha256":"2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"},{"file":"web/app/src/features/applications/api/applications.ts","sha256":"490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7"},{"file":"web/app/src/features/applications/api/public-api.ts","sha256":"15389c4416a2b3cc1b9996e2ceb11f4b3c9b7ac6d27a7e04df89502880459215"},{"file":"web/app/src/features/applications/pages/ApplicationDetailPage.tsx","sha256":"dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"},{"file":"web/app/src/features/applications/pages/WorkflowExtensionApiPage.tsx","sha256":"62689824ec4ebc8c629b75eb2a94cacd7a54bcae495efc31bcce07809447b749"},{"file":"web/app/src/features/workflow/_tests/workflow-editor-page.test.tsx","sha256":"99eaf488b62c1ed68b9a52270c9e49e645fdd68ca9bf103a563c21f007796be5"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/_tests/application-api-page.test.tsx",
+          "sha256": "eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d",
+          "witnesses": ["2ee374a5d61c3bda03c2369aa9a329354c2f6dbfc793a7ff5ac2cf6275cd8677","88d5d2a51ec8f1e700b4c6e365e7edc4790c998b83b242dc20156b5a831a8bec","92c3abda639abde63745b02c201c3d8cfad08b4a9429a5177c90d462f0a9f0d6","9e3b1daf4edf6bd5688ca382abc0b56f54775b8d040137a7485d3e985897070b","b0a44079fdf592cfdfab5c8e9abcd79483e51439b57e4b2fbeac65cc93cd8cda","c3faf6ccebe41351a42d6aed5c4f7e59f187b63636798b9e9226ca99811b2b24","c72f7808e028bfa8343308ab48547698d05fe36446ac74b74d907eb92cc72974","ca7d6ebcd79b9052d420add8a23dc71ed5628ff98d4dbc0482dca084d085a579","cc08a7ac0650a7525017c38e023680156f46662dc7763562920fc1bda1cc6ed3","d74f45fb43ac995a95b2ca7aece48b07613c1757d7f77a3f04cd5cdea46c13fe","ff835fbc723eb80576b497ccafdd20854b727cbf322166aa029ab4e6f1022b3c"]
+        },
+        {
+          "file": "web/app/src/features/applications/_tests/workflow-application-page.test.tsx",
+          "sha256": "2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028",
+          "witnesses": ["53cbed16b83fcc3fdb0e4bd19de410339775ec1a09d5cc6e176c8168d01671dd","aaae94fae8af5a78a2669eaaf8fc8133da230d85b01c420ef56a6981ebf0b043","b29d09d465d6dbb09ce9637b49fed4b2d27f44914477dcd013e20f33e1bcaeed"]
+        },
+        {
+          "file": "web/app/src/features/applications/api/applications.ts",
+          "sha256": "490a1622922dc004987716d3dc72801081fcaaf5e3e6ed777665ed499708e3d7",
+          "witnesses": ["0923135fd263e2fc948960dafbd8317b745c571b348791b6feca58031a44f673","1d5d5ab78bb631fe4c7a5ff79b3839704b86f5e992be83735593a8115a36dcde","1db582d03fde1c587a95c7ed86864bd511804f193266021529f8d4b1e1b3a929","22cddad56b5c9adad7c4c9ed1a4df17c34f99a7392507243e4a0b808f59572f9","232988be44c1892e99bf0aebc4b57bd3b3cce347c678bdfa9a12544f4e9b3f04","245dceabba88be0818fb0f47459003f8b72e68ca8b376633d017b5c638da9294","3013c4e286768a8264df10568f31875afcebd4c233ac296931166f8563c2e012","344331db16dc357d86a2ec791c6d5a73635fc7e54073e62ee555b74b3e08b61e","355ac5f3f1c00dc48ddf11714c8cb295c4cac0163a37cfb21eb2bade863dcd8e","3f3c398d6f28abd50b615da367d12b0a2bcf55f9a5208a7195bb30d22f82c8e7","3fd1a6c5fbbb5da35b5ee89a908a0b97a2fadb13bdd999b856f63993d58797a8","4beac6fc7a7f56bcc13f4a79c6ee3b20996aaaa779dd5e5b811943bbe458675c","4f043fdcf68141c7d1b33d6c4dadc053bf7bd1c64adb3d3446292117908b8b5d","508402dc08603ae20e70830d1bc24f22fea87c8d2f3cfb15b3b193a86b8f2659","5403951317abc4c0e399adeda6dace87c8e5110a0b092b2013c6776193ccbc72","58a02eb159cede8d23dc26e779de3a1d77b60fd99969d3e25383056022cfba7f","5d15e4d3da089e0e621adafda532c41fad3b1b7f9c3a7a4564f66ee454c73663","5f47e332ac127b28d3c9b9ca86d039c594d6ebaaebc3efc68c3ff342b6ad875c","6372906c60d2ef4deca08682d54ff643b5741418228d2b91e1249d7566a9f64f","64f40b024ceac9636a79a2a63aa44b2a26726f04f2d0c9cc1e3f06d601fc1745","677900dd489ab682bef73c870b65a2e77be6287567b7118f47699f264e996773","6a6c99dc33ba31403a052ef340b0525ddd16615ccb26eae12367f14036f09a09","6cf29b3f4769343af14cbff99838a46b7a8d0f9fa2478a887decabd384d7dfcf","6e8b2af9c6fce406989bbb45468c9f8fd5ba6b60aaa78d1f8483362ea92d63c9","7e76d1f7e541821572880ae283a664acd6e2fe6a533a8433bf1baebfccf73b98","83dc01a3edc1f4e05e1728255fe6059cf8727e99b85d91f58543614b0ef289ac","8b556cb63012b2e0a188204d44907449a9dda6343a4290892f01fa1e85476ac3","8c10ffc5eb1d02bd20e187839e1bcc9f6614f557a554503671129485dc627451","a15c02f8bb6922d0304ff3a51597b8be205271631de86fbe0cd90dd1a25e5b6b","a1a8c7f7d64f080e4965bce6bb9b9c8af91b4642d8e555d4e4d43218d0eca55d","a8dde8b7d5c3ae3269be96787879ec036f56271f0fb9f50f6c46f10c8aebcaf6","af8b87cbc04f2cdb30d3c32c14806f26b9fe3f7bc4a9a19d65ec47779466f7c5","b65d674acec8709ca2a8ca5044c81914026fbe3197571c3676513ccc4688fb09","bf659b26f044e11a0bc73f423d18f2523e35ffcc7f9c068a5e71ca18862d29d0","bf6bc1d764a682225a30c5880dbc6fffcf1644e7fe32487fff7ddc5541336f06","dde86e7a84816cef159c385e1bbbd4a0965ac7823a26088e381e986e39e1234a","df4b0f244873234df411dd42072e52a0fe759baee42a5972e1be8a315b0672c4","e50a9a89b57ed709f900a230edebea9090794af9ced5e7ae1c9cb8f6a1df55ca","f27660a54036bdc9817f4597d0e084a2e2302b0bec43e90f56ed4a7c17d1fa5e","f2ac189a805595a47434253fc6d4dc0907530883079dc3afe69898ea2cd94964","fb09ef578c2e890c61b704f2840b56431a8ecd3769a2ce87886a405d66d36f61","fc3647efd30a9645e0581b5613e7b064e045d95a99ae5f5128bd652e837191f5","fca96e9abc8104a4b6907d1151a23d4bbf5b6a4bd1880bd5fde5e6a0548ada6e"]
+        },
+        {
+          "file": "web/app/src/features/applications/api/public-api.ts",
+          "sha256": "15389c4416a2b3cc1b9996e2ceb11f4b3c9b7ac6d27a7e04df89502880459215",
+          "witnesses": ["02a7da1e403cb35a6036089262f737ab65dece6598d845738c6ccce9e722ada7","3147fa4659e4a3ddf294cd2968e6b60011cab584eebfb43593de645b2d00aca6","361f3fa11f9189f690aa2f39f287ee5c9ebd583c9aefdf66ed3f1ecc20f6fd6b","381385a025332d6d9b20ac63bf5d21b30dc18f6c83efa15db633fd9de4261f5e","39dafb113e043b9dbc8dba71960f2e75dbc3c34ef1d21c6fda39677e89ebf44a","3b158917ead2142c3850ed58b3c66a69d95fb949839023acf26c0b6729345a3f","3bcd6e280cf34c274fbc54e23a32e44629a964ccb47f2ee7190801c2f9908935","53d82738e37b257eeb7a5fb56bda36049618039a5ac531b25fb5d8405f40fe7e","6889949440eef9ebffa9993f211360c3510c8bbcb04837e5a3f3cd9906c9bade","6a88a8c08c5bf4fc754741e3fc29c230880dfda5d7c26c9e7343e4945460b450","73a53af6dc1094b11245b4f710ab1c460216201b9322497d3bd8c36c99da2629","747c234fe0f0225cc283debf730c682153d39480b1f4a4a65eb94a838fd2b7e6","7d2adf454795a114c904ca4b5c1b50f31a8e7590eaf617e66de2b4388b5edf6a","7e4e50f626011a008645d112066bb53141b850ad98a7c488759dc79cb15c4100","82e243e30bd2149b5a5c3669a3da484f7d78ff2f19417a1d9e390e16b97307cd","895495fbb4a9f6e55231cb0d3e0ce7edaf1fb25b7933c053913ad33f7332f822","9bf459daa6ab830ff5a1e554fc6648a2b2ee03e1fe64b2724421197a3653f9d0","b5def8049175159a6d8f2ebcb9f81c51ee200a1d70d85645a02ce90f907854d5","b9d32b5b5fb97a1af61a754e9d480228257155afe79323926d30d8d35d45ba0e","ba6e3391d23941372885f2159d1bc66112029b91ee8821c11a9328aa8329dbe4","c37d974a5abb5f07235ce1a2679436316c6f239efde34395d2738f0ae2cdc1a0","c72d6cb6ee58250de7a30d30c92a3318c62b09cf7e2265ae9029bc080a77582b","cc52a98acb0d34a36b0d0c05dad0adb3134874448bb7d81253543ecf0cd5d8d7","cf69e8b8c3c0ad8effa70cff137d7db2fe75a3564b11ab5d11bee6b991e14bd6","cffec00a35743cb48e033f6bc769357a79219c4c26fcf2a4de77d17908e02642","d0fd366fb9078cbbd9baae41bddcbefdcb5ed792852bc5906984aa7aa59df9f8","e11f7becea862ae4b80bfd3e8e0bd5b5303867d7ed29337e276c0f1bbffe3d0c","e7699e27b4b0cbeaceaf2549c28fa23ec5a79e45c027e6e372a275126382beff","f844fd5d45b7987d7656c139d4c03e31bc7f2227d114b7052707763cab78bea2"]
+        },
+        {
+          "file": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
+          "sha256": "dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65",
+          "witnesses": ["0343b5b5b2ca6cc531b92bdbead98289e6d81df2a7de733b098eb1f6ffd3f505"]
+        },
+        {
+          "file": "web/app/src/features/applications/pages/WorkflowExtensionApiPage.tsx",
+          "sha256": "62689824ec4ebc8c629b75eb2a94cacd7a54bcae495efc31bcce07809447b749",
+          "witnesses": ["e6b2f8bbfe4baa9c664a087bdda60ada82eb0e95bbb7879a7db80851b0a66019"]
+        },
+        {
+          "file": "web/app/src/features/workflow/_tests/workflow-editor-page.test.tsx",
+          "sha256": "99eaf488b62c1ed68b9a52270c9e49e645fdd68ca9bf103a563c21f007796be5",
+          "witnesses": ["70aeaeff8abdd5d0c382c3b70104378f91f4bd52550df0bfd8a655fc169bc3d0"]
+        },
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        }
+      ],
+      "targets": ["751f9b119f91c74e2f86486a5ad976874774f0831e93e5868ab746fe30fbd498"]
     }
   ]
 }

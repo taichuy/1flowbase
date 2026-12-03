@@ -7,7 +7,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         query: ApplicationRunsQuery,
     ) -> Result<FlowRunSummaryPageResponse, ApiError> {
-        let application = self.visible_application(actor, application_id).await?;
+        let application = application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::ListApplicationRuns,
+        )
+        .await?;
         let page = query.page.unwrap_or(1).max(1);
         let page_size = query.page_size.unwrap_or(20).clamp(1, 100);
         let created_after = application_runs_created_after(&query);
@@ -92,7 +98,13 @@ impl ApplicationRuntimeReadsAdapter {
         conversation_id: String,
         query: ApplicationConversationMessagesQuery,
     ) -> Result<ApplicationConversationMessagesPageResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::ListApplicationConversationMessages,
+        )
+        .await?;
         let page = <_ as OrchestrationRuntimeRepository>::list_application_conversation_runs_page(
             &self.store,
             application_id,
@@ -150,7 +162,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: ApplicationConversationMessagesQuery,
     ) -> Result<ApplicationConversationMessagesPageResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::ListApplicationRunConversationMessages,
+        )
+        .await?;
         let projection_page = <_ as OrchestrationRuntimeRepository>::list_application_run_conversation_message_items_page(
             &self.store,
             application_id,
@@ -188,7 +206,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         run_id: Uuid,
     ) -> Result<ApplicationRunOverviewResponse, ApiError> {
-        let application = self.visible_application(actor, application_id).await?;
+        let application = application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunOverview,
+        )
+        .await?;
         let overview = <_ as OrchestrationRuntimeRepository>::get_application_run_overview(
             &self.store,
             application_id,
@@ -214,7 +238,13 @@ impl ApplicationRuntimeReadsAdapter {
         application_id: Uuid,
         run_id: Uuid,
     ) -> Result<ApplicationRunTraceTreeResponse, ApiError> {
-        let application = self.visible_application(actor, application_id).await?;
+        let application = application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunTraceTree,
+        )
+        .await?;
         let status = self.trace_projection_status(application_id, run_id).await?;
         let flow_run = <_ as OrchestrationRuntimeRepository>::get_flow_run_metadata(
             &self.store,
@@ -278,7 +308,13 @@ impl ApplicationRuntimeReadsAdapter {
         run_id: Uuid,
         query: ApplicationRunTraceNodeChildrenQuery,
     ) -> Result<ApplicationRunTraceNodeChildrenResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunTraceNodeChildren,
+        )
+        .await?;
         let status = self.trace_projection_status(application_id, run_id).await?;
         let projection_status = to_trace_projection_status_response(&status);
         let page_size = application_run_trace_children_page_size(query.page_size);

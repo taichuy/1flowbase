@@ -2,7 +2,7 @@ use std::{collections::BTreeMap, fs::File, io::Read, path::Path};
 
 use super::*;
 
-const TEMPLATE_SOURCE_LIMIT: usize = 256 * 1024;
+pub(super) const TEMPLATE_SOURCE_LIMIT: usize = 256 * 1024;
 const TYPE_DECLARATIONS_LIMIT: usize = 2 * 1024 * 1024;
 
 pub(crate) fn validate_package_source_path(path: &str) -> FrameworkResult<()> {
@@ -140,6 +140,9 @@ pub fn resolve_plugin_frontend_sources(
             block.code_template_file = None;
         }
         resolve_module_sources(package_root, &mut block.code_modules, &mut types)?;
+    }
+    for surface in &mut manifest.shell_surfaces {
+        resolve_module_sources(package_root, &mut surface.code_modules, &mut types)?;
     }
     for page in &mut manifest.settings_pages {
         resolve_module_sources(package_root, &mut page.code_modules, &mut types)?;

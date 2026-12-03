@@ -4,9 +4,8 @@ use control_plane_contracts::ports::{
     ApplicationArchiveRelease, ApplicationArchiveReleaseDigest, ApplicationManagementPage,
     ApplicationManagementQuery, ApplicationManagementRecord, ApplicationManagementRepository,
     ApplicationManagementSortDirection, ApplicationManagementSortField, ApplicationRepository,
-    ApplicationVisibility, AuthRepository, CreateApplicationInput, CreateApplicationTagInput,
-    CreateWorkflowTriggerConfig, DeleteApplicationInput,
-    ReplaceApplicationEnvironmentVariablesInput, UpdateApplicationInput,
+    AuthRepository, CreateApplicationInput, CreateApplicationTagInput, CreateWorkflowTriggerConfig,
+    DeleteApplicationInput, ReplaceApplicationEnvironmentVariablesInput, UpdateApplicationInput,
 };
 use control_plane_contracts::ControlPlaneContractError as ControlPlaneError;
 use serde_json::Value;
@@ -46,18 +45,65 @@ fn map_application_record(row: sqlx::postgres::PgRow) -> Result<domain::Applicat
     })
 }
 
+/// SQL equivalent of `ApplicationVisibilityPlan::allows_application`. All list,
+/// management, tag-count and log queries alias their candidate application as `a`.
+pub(crate) fn append_application_visibility(
+    sql: &mut QueryBuilder<Postgres>,
+    actor_user_id: Uuid,
+    visibility: &domain::ApplicationVisibilityPlan,
+) {
+    use domain::{ApplicationKind, KindVisibilityPlan};
+    if visibility.is_all() {
+        return;
+    }
+    if visibility.is_none() {
+        sql.push(" and false");
+        return;
+    }
+    sql.push(" and (");
+    let mut separator = "";
+    for kind in ApplicationKind::ALL {
+        let predicate = visibility.for_kind(kind);
+        if predicate == &KindVisibilityPlan::None {
+            continue;
+        }
+        sql.push(separator)
+            .push("(a.application_type = ")
+            .push_bind(kind.application_type().as_str());
+        separator = " or ";
+        if let Some(trigger) = kind.workflow_trigger_type() {
+            sql.push(" and a.workflow_trigger_type = ")
+                .push_bind(trigger.as_str());
+        } else {
+            sql.push(" and a.workflow_trigger_type is null");
+        }
+        if let KindVisibilityPlan::Scoped {
+            unrestricted_own,
+            any_owner_ids,
+            own_only_ids,
+        } = predicate
+        {
+            sql.push(" and (a.id = any(")
+                .push_bind(any_owner_ids.iter().copied().collect::<Vec<_>>())
+                .push(") or (a.created_by = ")
+                .push_bind(actor_user_id)
+                .push(" and (")
+                .push_bind(*unrestricted_own)
+                .push(" or a.id = any(")
+                .push_bind(own_only_ids.iter().copied().collect::<Vec<_>>())
+                .push("))))");
+        }
+        sql.push(")");
+    }
+    sql.push(")");
+}
+
 async fn find_application(
     pool: &sqlx::PgPool,
     workspace_id: Uuid,
     application_id: Uuid,
-    actor_user_id: Option<Uuid>,
-    visibility: ApplicationVisibility,
     api_key_tenant_id: Option<Uuid>,
 ) -> Result<Option<domain::ApplicationRecord>> {
-    let visibility_value = match visibility {
-        ApplicationVisibility::Own => "own",
-        ApplicationVisibility::All => "all",
-    };
     let row = sqlx::query(
         r#"
         select
@@ -116,14 +162,11 @@ async fn find_application(
         ) tags on true
         where a.workspace_id = $1
           and a.id = $2
-          and ($3::uuid is null or $4 = 'all' or a.created_by = $3)
-          and ($5::uuid is null or t.id = $5)
+          and ($3::uuid is null or t.id = $3)
         "#,
     )
     .bind(workspace_id)
     .bind(application_id)
-    .bind(actor_user_id)
-    .bind(visibility_value)
     .bind(api_key_tenant_id)
     .fetch_optional(pool)
     .await?;
@@ -263,29 +306,47 @@ impl ApplicationRepository for PgControlPlaneStore {
         AuthRepository::load_actor_context(self, actor_user_id, tenant_id, workspace_id, None).await
     }
 
-    async fn load_role_console_policies_for_user(
+    async fn load_role_application_access_policies_for_user(
         &self,
         actor: &domain::ActorContext,
-    ) -> Result<Vec<domain::RoleConsolePolicy>> {
-        self.load_console_policy_for_bound_role(
+    ) -> Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
+        let mut tx = self.pool().begin().await?;
+        // Membership, console grants and the application scope are one decision.
+        // READ COMMITTED could combine grants and a scope that never coexisted.
+        sqlx::query("set transaction isolation level repeatable read read only")
+            .execute(&mut *tx)
+            .await?;
+        let workspace_id = actor.current_workspace_id;
+        let role_ids = crate::auth_repository::effective_roles::effective_role_ids_in_transaction(
+            &mut tx,
             actor.user_id,
-            actor.current_workspace_id,
+            workspace_id,
             &actor.effective_display_role,
         )
-        .await
+        .await?;
+        let mut policies = Vec::with_capacity(role_ids.len());
+        for role_id in role_ids {
+            let policy =
+                crate::role_repository::role_console_policy_by_id(&mut *tx, role_id).await?;
+            let scope = crate::role_repository::role_application_scope_by_id(
+                &mut *tx,
+                workspace_id,
+                role_id,
+            )
+            .await?;
+            policies.push((policy, scope));
+        }
+        tx.commit().await?;
+        Ok(policies)
     }
 
     async fn list_applications(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationRecord>> {
-        let visibility_value = match visibility {
-            ApplicationVisibility::Own => "own",
-            ApplicationVisibility::All => "all",
-        };
-        let rows = sqlx::query(
+        let mut query = QueryBuilder::<Postgres>::new(
             r#"
             select
                 a.id,
@@ -335,16 +396,13 @@ impl ApplicationRepository for PgControlPlaneStore {
                 join application_tags tag on tag.id = binding.tag_id
                 where binding.application_id = a.id
             ) tags on true
-            where a.workspace_id = $1
-              and ($3 = 'all' or a.created_by = $2)
-            order by a.updated_at desc, a.id desc
+            where a.workspace_id =
             "#,
-        )
-        .bind(workspace_id)
-        .bind(actor_user_id)
-        .bind(visibility_value)
-        .fetch_all(self.pool())
-        .await?;
+        );
+        query.push_bind(workspace_id);
+        append_application_visibility(&mut query, actor_user_id, &visibility);
+        query.push(" order by a.updated_at desc, a.id desc");
+        let rows = query.build().fetch_all(self.pool()).await?;
 
         rows.into_iter().map(map_application_record).collect()
     }
@@ -790,15 +848,7 @@ impl ApplicationRepository for PgControlPlaneStore {
         workspace_id: Uuid,
         application_id: Uuid,
     ) -> Result<Option<domain::ApplicationRecord>> {
-        find_application(
-            self.pool(),
-            workspace_id,
-            application_id,
-            None,
-            ApplicationVisibility::All,
-            None,
-        )
-        .await
+        find_application(self.pool(), workspace_id, application_id, None).await
     }
 
     async fn get_application_for_api_key(
@@ -807,68 +857,31 @@ impl ApplicationRepository for PgControlPlaneStore {
         workspace_id: Uuid,
         application_id: Uuid,
     ) -> Result<Option<domain::ApplicationRecord>> {
-        find_application(
-            self.pool(),
-            workspace_id,
-            application_id,
-            None,
-            ApplicationVisibility::All,
-            Some(tenant_id),
-        )
-        .await
-    }
-
-    async fn get_application_for_visibility(
-        &self,
-        workspace_id: Uuid,
-        application_id: Uuid,
-        actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
-    ) -> Result<Option<domain::ApplicationRecord>> {
-        find_application(
-            self.pool(),
-            workspace_id,
-            application_id,
-            Some(actor_user_id),
-            visibility,
-            None,
-        )
-        .await
+        find_application(self.pool(), workspace_id, application_id, Some(tenant_id)).await
     }
 
     async fn list_application_tags(
         &self,
         workspace_id: Uuid,
         actor_user_id: Uuid,
-        visibility: ApplicationVisibility,
+        visibility: domain::ApplicationVisibilityPlan,
     ) -> Result<Vec<domain::ApplicationTagCatalogEntry>> {
-        let visibility_value = match visibility {
-            ApplicationVisibility::Own => "own",
-            ApplicationVisibility::All => "all",
-        };
-
-        let rows = sqlx::query(
+        let mut query = QueryBuilder::<Postgres>::new(
             r#"
-            select
-                tag.id,
-                tag.name,
-                count(app.id)::bigint as application_count
+            select tag.id, tag.name, count(a.id)::bigint as application_count
             from application_tags tag
             left join application_tag_bindings binding on binding.tag_id = tag.id
-            left join applications app
-                on app.id = binding.application_id
-               and app.workspace_id = $1
-               and ($3 = 'all' or app.created_by = $2)
-            where tag.workspace_id = $1
-            group by tag.id, tag.name
-            order by tag.name asc, tag.id asc
+            left join applications a on a.id = binding.application_id and a.workspace_id = tag.workspace_id
             "#,
-        )
-        .bind(workspace_id)
-        .bind(actor_user_id)
-        .bind(visibility_value)
-        .fetch_all(self.pool())
-        .await?;
+        );
+        // Filter the joined applications, not the tag rows: an unused or wholly
+        // invisible tag still belongs to the workspace catalog with count zero.
+        append_application_visibility(&mut query, actor_user_id, &visibility);
+        query
+            .push(" where tag.workspace_id = ")
+            .push_bind(workspace_id);
+        query.push(" group by tag.id, tag.name order by tag.name asc, tag.id asc");
+        let rows = query.build().fetch_all(self.pool()).await?;
 
         Ok(rows
             .into_iter()

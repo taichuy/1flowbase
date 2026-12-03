@@ -1,43 +1,75 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx","sha256":"9dce7130e3293a6ccb6b0ea5ee7bf070df3546b8a947acb59994df4d619146cc"}]
+    [
+      {
+        "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+        "sha256": "699d91fba212e49940f1ec580c5f4e1f57d6851d5276f536c784add68324db27",
+        "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","59cbdddfd154bfaedc489767baf6937afa5a0a172cddba9b407cfdf69a02fba4","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d811d27f4f4d5dbb57cc54a28e039c5ee0376d71a3b82589598a1da6cdf77f65","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The loop intentionally serializes browser archive downloads and their per-owner success/failure progression. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "sourceSha256": "74559740c2f8cf2a2ec6e6eb5477783d31a613368d03b4f751afff946ae91864",
+      "reason": "The export loop serializes browser saves and appends each owner receipt before advancing to the next owner; a failed owner is handled locally. Promise.all would change that observable progression. The multi-owner fixture still asserts owner request order and preservation of the successful download after the second owner rejects; its only change is authenticated operation setup. The serial-in-flight guarantee comes from the loop source, not that assertion alone.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
+        }
+      ],
+      "targets": ["9d7efdb0f3b290e49e735153b054f17f2892a4841249a8f671123bfbfd921fe4"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The awaited result is consumed by the immediately following validation/preparation step; it is a data dependency. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
-    },
-    {
-      "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
-      "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "sourceSha256": "74559740c2f8cf2a2ec6e6eb5477783d31a613368d03b4f751afff946ae91864",
+      "reason": "The no-file guard already precedes file.text(). A different file selection can supersede this attempt during the await, so the version check must still run after the read before committing the parsed object or setting an error; moving the await below that check would remove its protection. The import fixture still observes the parsed object reaching the API unchanged; it is not a file-race test.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
+        }
+      ],
+      "targets": ["1e6559bddc7d1754319c11da7ebf1b042fd95e89a8df10273d7e2e4799333692"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "sourceSha256": "74559740c2f8cf2a2ec6e6eb5477783d31a613368d03b4f751afff946ae91864",
+      "reason": "ExchangeModal owns one open-to-close exchange transaction: format choice and input validation feed one guarded execute action, with in-flight dismissal protection and per-owner receipts. Native save is delegated to onExportArchive and OTLP transport to the API helpers. The unchanged pending-dismissal, format-choice and receipt assertions cover that shared lifecycle; the fixture edit only establishes authenticated access for the three operation paths.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
+        }
+      ],
+      "targets": ["1e6559bddc7d1754319c11da7ebf1b042fd95e89a8df10273d7e2e4799333692"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "sourceSha256": "74559740c2f8cf2a2ec6e6eb5477783d31a613368d03b4f751afff946ae91864",
+      "reason": "Operation and target are form edits, while file payload/error resets are paired in the file-selection handler. Busy/receipts span actual awaited I/O: busy prevents dismissal while per-owner results can become visible one at a time. A reducer would not eliminate those async commits; same-handler setters do not establish independently committed renders. A fixed application is current prop data, while only an explicit picker selection is local state. The two destination tests exercise both modes.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
+          "sha256": "74559740c2f8cf2a2ec6e6eb5477783d31a613368d03b4f751afff946ae91864",
+          "witnesses": ["44bd5a96fe0c49955523892d5ca6971db1fc64761ba265d02963416a65735b56"]
+        },
+        {
+          "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
+        }
+      ],
+      "targets": ["1e6559bddc7d1754319c11da7ebf1b042fd95e89a8df10273d7e2e4799333692"]
     }
   ]
 }

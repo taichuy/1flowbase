@@ -96,6 +96,7 @@ async fn state_data_view_own_filters_list_by_created_by() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: manager,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -108,7 +109,7 @@ async fn state_data_view_own_filters_list_by_created_by() {
         .await
         .unwrap();
 
-    assert_eq!(listed.total, 1);
+    assert_eq!(listed.total, Some(1));
     assert_eq!(listed.items.len(), 1);
     assert_eq!(listed.items[0]["title"], json!("manager-order"));
 }
@@ -223,6 +224,7 @@ async fn scope_without_grant_cannot_call_runtime_crud() {
 
     let error = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -267,6 +269,7 @@ async fn owner_permission_only_returns_actor_owned_records() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: owner,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -279,7 +282,7 @@ async fn owner_permission_only_returns_actor_owned_records() {
         .await
         .unwrap();
 
-    assert_eq!(listed.total, 1);
+    assert_eq!(listed.total, Some(1));
     assert_eq!(listed.items[0]["title"], json!("owner-order"));
 }
 
@@ -315,6 +318,7 @@ async fn scope_all_returns_all_records_inside_granted_scope_id() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: owner,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -327,7 +331,7 @@ async fn scope_all_returns_all_records_inside_granted_scope_id() {
         .await
         .unwrap();
 
-    assert_eq!(listed.total, 2);
+    assert_eq!(listed.total, Some(2));
 }
 
 #[tokio::test]
@@ -372,6 +376,7 @@ async fn system_all_read_is_global_only_for_root_in_the_system_workspace() {
 
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: system_actor,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -383,10 +388,11 @@ async fn system_all_read_is_global_only_for_root_in_the_system_workspace() {
         })
         .await
         .unwrap();
-    assert_eq!(listed.total, 2);
+    assert_eq!(listed.total, Some(2));
 
     let delegated = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: scoped_actor(Uuid::now_v7(), scope_a, Vec::<&'static str>::new()),
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -401,11 +407,12 @@ async fn system_all_read_is_global_only_for_root_in_the_system_workspace() {
         })
         .await
         .unwrap();
-    assert_eq!(delegated.total, 1);
+    assert_eq!(delegated.total, Some(1));
     assert_eq!(delegated.items[0]["title"], "scope-a");
 
     let error = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: non_system_actor,
             model_code: "orders".into(),
             filter: domain::ResourceFilterExpr::All(vec![]),

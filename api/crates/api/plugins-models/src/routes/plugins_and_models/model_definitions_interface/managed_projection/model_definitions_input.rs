@@ -17,6 +17,14 @@ impl InterfaceContract for ModelDefinitionsInput {
                             "filter",
                             serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]}),
                         ),
+                        (
+                            "page",
+                            serde_json::json!({"anyOf":[{"type":"integer"},{"type":"null"}]}),
+                        ),
+                        (
+                            "page_size",
+                            serde_json::json!({"anyOf":[{"type":"integer"},{"type":"null"}]}),
+                        ),
                     ]),
                 ),
             ]),
@@ -285,6 +293,8 @@ impl InterfaceContract for ModelDefinitionsInput {
                                 None => serde_json::Value::Null,
                             },
                         ),
+                        ("page", serde_json::json!(_field_query.page)),
+                        ("page_size", serde_json::json!(_field_query.page_size)),
                     ]),
                 ),
             ]),

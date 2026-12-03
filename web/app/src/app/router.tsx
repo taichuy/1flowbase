@@ -61,6 +61,7 @@ import {
   loadAppShellFrameModule,
   loadFrontstageWorkspacePageModule
 } from './bootstrap/authenticated-shell-preload';
+import { SettingsRoutePage } from '../features/settings/pages/settings-page/shell/settings-section-loaders';
 import { recoverDevModuleGraph } from './bootstrap/dev-module-recovery';
 
 let applicationDetailPageFlight:
@@ -109,11 +110,6 @@ const FrontstageWorkspacePage = lazy(() =>
 const MePage = lazy(() =>
   import('../features/me/pages/MePage').then((module) => ({
     default: module.MePage
-  }))
-);
-const SettingsPage = lazy(() =>
-  import('../features/settings/pages/SettingsPage').then((module) => ({
-    default: module.SettingsPage
   }))
 );
 const McpAuthorizePage = lazy(() =>
@@ -427,7 +423,7 @@ function renderSettingsRoute(
 ) {
   return (
     <RouteGuard routeId="settings">
-      <SettingsPage
+      <SettingsRoutePage
         requestedSectionKey={requestedSectionKey}
         modelProviderTab={modelProviderTab}
         rolePermissionTab={rolePermissionTab}
@@ -536,6 +532,13 @@ const settingsSystemRoute = createRoute({
   path: '/settings/system',
   notFoundComponent: NotFoundPage,
   component: () => renderSettingsRoute('system')
+});
+
+const settingsThemeRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings/theme',
+  notFoundComponent: NotFoundPage,
+  component: () => renderSettingsRoute('theme')
 });
 
 const settingsSystemRuntimeRoute = createRoute({
@@ -805,6 +808,14 @@ const settingsRolesConsolePolicyRoute = createRoute({
   component: () => renderSettingsRoute('roles', undefined, 'console-policy')
 });
 
+const settingsRolesApplicationAllowlistRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings/roles/application-allowlist',
+  notFoundComponent: NotFoundPage,
+  component: () =>
+    renderSettingsRoute('roles', undefined, 'application-allowlist')
+});
+
 const settingsRolesPluginPolicyRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/settings/roles/plugin-policy',
@@ -982,6 +993,7 @@ const shellChildRoutes = [
   settingsApiKeyAuthenticationRoute,
   settingsAuthCenterRoute,
   settingsSystemRoute,
+  settingsThemeRoute,
   settingsSystemRuntimeRoute,
   settingsHostInfrastructureRoute,
   settingsMemoryObservationRoute,
@@ -1011,6 +1023,7 @@ const shellChildRoutes = [
   settingsRolesTableGeneralPolicyRoute,
   settingsRolesTableSinglePolicyRoute,
   settingsRolesConsolePolicyRoute,
+  settingsRolesApplicationAllowlistRoute,
   settingsRolesPluginPolicyRoute,
   settingsRolesOtherPolicyRoute,
   settingsDynamicRoute,

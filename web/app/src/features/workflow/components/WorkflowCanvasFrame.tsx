@@ -1,4 +1,4 @@
-import { useDocumentAnalysis } from '../../agent-flow/api/analysis/use-document-analysis';
+import { useNodeVariableCatalog } from '../../agent-flow/api/analysis/use-node-variable-catalog';
 import { analysisIssues } from '../../agent-flow/api/analysis/presentation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { FlowAuthoringDocument } from '@1flowbase/flow-schema';
@@ -272,16 +272,17 @@ function useWorkflowCanvasController({
       ),
     getLastSavedDocument: () => lastSavedDocumentRef.current
   });
-  const documentAnalysis = useDocumentAnalysis(
+  const analysis = useAgentFlowEditorStore((state) => state.analysis);
+  const documentAnalysis = useNodeVariableCatalog(
     applicationId,
     workingDocument,
-    selectedNodeId,
-    environmentVariables,
-    triggerContext
+    lastSavedDocument,
+    nodeDetailTab === 'config' && !testRun.active ? selectedNodeId : null,
+    analysis
   );
   const issues = useMemo(
-    () => analysisIssues(documentAnalysis.analysis, workingDocument),
-    [documentAnalysis.analysis, workingDocument]
+    () => analysisIssues(analysis, workingDocument),
+    [analysis, workingDocument]
   );
   const issueCountByNodeId = useMemo(
     () => countIssuesByNodeId(issues),

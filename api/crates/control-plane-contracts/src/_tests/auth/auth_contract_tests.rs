@@ -70,3 +70,18 @@ where
     Role: RoleRepository + ?Sized,
 {
 }
+
+#[test]
+fn role_application_scope_view_preserves_typed_application_metadata() {
+    let tree = crate::RoleApplicationScopeKind::for_locale("zh_Hans");
+    assert_eq!(tree[2].label, "工作流");
+    assert_eq!(tree[2].kind, None);
+    let child = &tree[2].children[0];
+    assert_eq!(child.label, "API 扩展");
+    assert_eq!(child.kind, Some(domain::ApplicationKind::WorkflowExtension));
+    assert_eq!(child.application_type, domain::ApplicationType::Workflow);
+    assert_eq!(
+        child.workflow_trigger_type,
+        Some(domain::WorkflowTriggerType::Extension)
+    );
+}

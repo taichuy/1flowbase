@@ -75,7 +75,11 @@ function renderPanel(
 }
 
 beforeEach(() => {
-  useAuthStore.setState({ actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' }, me: null });
+  useAuthStore.getState().setAuthenticated({
+    csrfToken: 'fixture-csrf',
+    actor: { id: 'root', account: 'root', effective_display_role: 'root', current_workspace_id: 'workspace' },
+    me: null
+  });
 });
 
 describe('OfficialPluginInstallPanel', () => {

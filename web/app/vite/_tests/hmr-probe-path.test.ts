@@ -21,12 +21,12 @@ test('the HMR probe imports a real file inside the served app, not the private r
     const specifier = /import \{ generation \} from "([^"]+)"/.exec(
       String(source)
     )?.[1];
-    expect(specifier).toBeTruthy();
-    const file = specifier!.startsWith('/@fs/')
-      ? specifier!.slice('/@fs/'.length)
-      : path.join(root, specifier!);
+    if (!specifier) throw new Error('HMR probe did not import a generation module');
+    const file = specifier.startsWith('/@fs/')
+      ? specifier.slice('/@fs/'.length)
+      : path.join(root, specifier);
     expect(path.relative(root, file)).not.toMatch(/^\.\.(?:[/\\]|$)/);
-    expect(readFileSync(file, 'utf8')).toContain('export const generation');
+    expect(readFileSync(file, 'utf8')).toBe('export const generation = "boot";\n');
   } finally {
     rmSync(repo, { recursive: true, force: true });
   }

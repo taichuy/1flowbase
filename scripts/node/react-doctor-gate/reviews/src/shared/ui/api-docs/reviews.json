@@ -1,7 +1,58 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/_tests/application-api-docs.test.tsx","sha256":"bf8962c6946b5157b4eaabf53921e200f3dc16c40c3c74a8d1280d9f2296a922"},{"file":"web/app/src/features/applications/_tests/application-api-page.test.tsx","sha256":"eaba60cdcdc3c4f6a05e5fe7b12dfb76668df51efecbfad1e99a3226df30b54d"},{"file":"web/app/src/features/applications/components/api/ApplicationApiDocsPanel.tsx","sha256":"d74a0bda1d536412a588f9847b4dcec727b8504551e7920fe17158f059012859"},{"file":"web/app/src/features/settings/_tests/api-docs-panel.test.tsx","sha256":"bd4a7dc8a42d8d644ac9ab9024318e662a86a7816a835612af8be22f2a896992"},{"file":"web/app/src/features/settings/components/ApiDocsPanel.tsx","sha256":"096d2d6bed62a4c524a49cd6e230842e0fde0b85ba74c8c452aab7954d53f8c1"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx","sha256":"2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488"},{"file":"web/app/src/shared/ui/api-docs/ApiDocsOperationListPane.tsx","sha256":"ce5c2fb25bd8954ffc6537d81625e1f7d403e221eddf2d279699651a21227aa5"},{"file":"web/app/src/shared/ui/api-docs/_tests/ApiDocsExplorer.test.tsx","sha256":"9909387663fa66550655ff86e673e729f53090bff2fbc5ba1cd3ab4b9fc63174"},{"file":"web/app/src/shared/ui/clipboard/copy-text.ts","sha256":"7637d76b2f91fe54458aa7bcf22e7cf5a4f98d6841d888f359ea2955302c5ff8"}]
+    [
+      {
+        "file": "web/app/src/features/applications/_tests/application-api-docs.test.tsx",
+        "sha256": "bf8962c6946b5157b4eaabf53921e200f3dc16c40c3c74a8d1280d9f2296a922",
+        "witnesses": ["fb75c63d215103dda3f5420c5bb8b9a1287e6ed615432b9e4a64cf8f11d004bc"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/application-api-page.test.tsx",
+        "sha256": "7224a0cc612acf3450a04f486d9907345e9eac5e9a6b69902ce1efdd36e57679",
+        "witnesses": ["2ee374a5d61c3bda03c2369aa9a329354c2f6dbfc793a7ff5ac2cf6275cd8677","856253a56975a3f25066b19d51d07d24fd24064abb244fdab68a76cc9520da00","88d5d2a51ec8f1e700b4c6e365e7edc4790c998b83b242dc20156b5a831a8bec","92c3abda639abde63745b02c201c3d8cfad08b4a9429a5177c90d462f0a9f0d6","9e3b1daf4edf6bd5688ca382abc0b56f54775b8d040137a7485d3e985897070b","b0a44079fdf592cfdfab5c8e9abcd79483e51439b57e4b2fbeac65cc93cd8cda","c3faf6ccebe41351a42d6aed5c4f7e59f187b63636798b9e9226ca99811b2b24","c72f7808e028bfa8343308ab48547698d05fe36446ac74b74d907eb92cc72974","ca7d6ebcd79b9052d420add8a23dc71ed5628ff98d4dbc0482dca084d085a579","d74f45fb43ac995a95b2ca7aece48b07613c1757d7f77a3f04cd5cdea46c13fe","ff835fbc723eb80576b497ccafdd20854b727cbf322166aa029ab4e6f1022b3c"]
+      },
+      {
+        "file": "web/app/src/features/applications/components/api/ApplicationApiDocsPanel.tsx",
+        "sha256": "d74a0bda1d536412a588f9847b4dcec727b8504551e7920fe17158f059012859",
+        "witnesses": ["c6bf8eb6ea756d1cc5a1c1ba51dd57a691ba04ebec6c57244758dbc5c91fb8e3"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/api-docs-panel.test.tsx",
+        "sha256": "b8269792ba24e701b88ce4a89f8ea488420f81a58b2314e0dab014cb35a9d867",
+        "witnesses": ["4f191a55076fcadd91a0b50e26ebf79e54880cf009c214359b81aed2e652481d","59073b89f54ae9b4484834d469330df9d138253b54e4035ab031af8d2b404c85","5d559d3fc8b72e0cf3a049325c1035f14be45b60e38c24cf7614375003e67fd4","6f27262440073f6798eb352e3f584ad88d080c9f850334e34e3100ee5e95f0f6","7e7ec2871c3e88a436d8d4c23b9c3cfd7333fd0af207dc6a464db19ee846d94c","ab2e2f7dbde18e408d755653cd2ff8015415e438e46c9fe03b3f317557a81d9b","b8f22052197cae7c434ee2a7d2f3f2d475ed9c3bc90cd275a4ff7e8c7acc1bac","bfeda161f0dc82690b7eb80c964eea76edb7fdfa9585d070ef444573492bb136","c914f72c21be04e5055d5ae0e03cd3b43ca8520de9851cfd18987a2858ee2536","e2e4cf1e07a0775d5f7db593fff16cef02da5a8ecfbd85ded4da33e46380e0e5","f99b0a049059d4750cb9f7a7b7869709ae838628b2f3f0bda41026cb6a20acb4"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/ApiDocsPanel.tsx",
+        "sha256": "096d2d6bed62a4c524a49cd6e230842e0fde0b85ba74c8c452aab7954d53f8c1",
+        "witnesses": ["a7ad9355a3b88b2663b83ae68bc9267a2970b15503ba789fa5fbb27a1dcd33bd"]
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+      },
+      {
+        "file": "web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx",
+        "sha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
+        "witnesses": ["5a7ece8fb6e6cbbc16c96050dcad519125eae9a4f54e6d341d23086cbf592146","8847ee18c124fc69d9ccca6d05a877f427ed7bd9f5e95a11a40105a33bd0678d","94abfb7f0166364be0b27dbcaf4b4fa93d20bac59c51721e42e96b51c50122b9","a8a8ee85dbe09c7b6335ad280fef93ec2de0a60174f8b427ec1367a9f11a9249","d97646f994e41cbcc7d110f73aa61d5e57074a2a00717d0baefe0c573daa5e9a","dbac5ad6806cfe9cfb47ce0f6dc78e941400307ce3f7bd8717d5a57ac2644170","dd1c9c5ab77cfa1465c1da23b310acfa9b9b29a39a969f875923e40963ce0d98","fa0dbdf68bbcd2046bdcc5ef4a03b426594f431afa2b4dbf036a4e61b0f56133","fc1708a0146a31dfafef57ddef916140526a25828c0bef4a8e625350346092f9"]
+      },
+      {
+        "file": "web/app/src/shared/ui/api-docs/ApiDocsOperationListPane.tsx",
+        "sha256": "ce5c2fb25bd8954ffc6537d81625e1f7d403e221eddf2d279699651a21227aa5",
+        "witnesses": ["0368f2b1e5af1a50cae27aad498e7f6682790225542919448696bbbe2c8113d0","9d46ce7a0e4e0c22f5062886239a72143d2d68affe9c4cf0f2ac81226341cb58"]
+      },
+      {
+        "file": "web/app/src/shared/ui/api-docs/_tests/ApiDocsExplorer.test.tsx",
+        "sha256": "9909387663fa66550655ff86e673e729f53090bff2fbc5ba1cd3ab4b9fc63174",
+        "witnesses": ["1c297213005aefef5475d4f49fb6eb4573275e32d8b02af71c4b86b882c9647e","d7d0f5515eac852b112736352d05a337c463bc3a7c9914fb01cdd6d44e44a697","d9c2fa64d661d122bcb294798b1f6a82124a5c0cc8d8e1b234263a85678ce1b4","fa801225a31588ab259747b4a134e04538d01cec7a7cff79c55b895034464156"]
+      },
+      {
+        "file": "web/app/src/shared/ui/clipboard/copy-text.ts",
+        "sha256": "7637d76b2f91fe54458aa7bcf22e7cf5a4f98d6841d888f359ea2955302c5ff8",
+        "witnesses": ["ad10a16776c7b5fd4e5f0714c886a705cbdd306277cf5976b8ca2a3b31249da1"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,35 +60,40 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
       "reason": "toolbarPortalId names an external DOM mount target. getElementById is resolved after commit and cleared when the target is absent; it is not a value computable from React props alone.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5365ba48ab6b6b692f21d3bb57ccc4a2ab5e6176cb415b78b1ea56c05c0135d0"]
     },
     {
       "file": "web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
       "reason": "toolbarPortalId names an external DOM mount target. getElementById is resolved after commit and cleared when the target is absent; it is not a value computable from React props alone.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5365ba48ab6b6b692f21d3bb57ccc4a2ab5e6176cb415b78b1ea56c05c0135d0"]
     },
     {
       "file": "web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
       "reason": "This expression configures deferred search/remote query selection. Catalog arrival and category pagination are external async inputs; useQuery/useInfiniteQuery owns fetching and the loading/selection dependencies are required beyond event handlers.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["00d9eb6b7d6b38274053a4ee9ba62d2c5b28c7f69409401e0c4e23c2a2157975","5365ba48ab6b6b692f21d3bb57ccc4a2ab5e6176cb415b78b1ea56c05c0135d0"]
     },
     {
       "file": "web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
       "reason": "The effect reconciles route category/operation IDs against asynchronously loaded catalog/paginated operations and writes replace navigation only after loading guards. Remote deletion, initial catalog load and exhausted pagination can occur without a local click, so an event handler cannot cover the trigger.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5365ba48ab6b6b692f21d3bb57ccc4a2ab5e6176cb415b78b1ea56c05c0135d0"]
     },
     {
       "file": "web/app/src/shared/ui/api-docs/ApiDocsExplorer.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "2950a1005501c28f90e21f67180adc9bcf50b4c5e071c385f74892dee98fb488",
       "reason": "The named render helper is called as an ordinary function returning ReactNode, not instantiated as a new component type. It has no nested hook owner and therefore does not remount a subtree on each parent render.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5365ba48ab6b6b692f21d3bb57ccc4a2ab5e6176cb415b78b1ea56c05c0135d0"]
     }
   ]
 }

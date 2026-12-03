@@ -6,21 +6,52 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370",
       "reason": "The correction replaces browser history when a server total makes the requested page impossible, preserving the rest of the route filters. The query is keyed by the corrected page; simply deriving a displayed page count would leave the URL and request on the missing page. The guard requires a returned page.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/McpToolsTab/route-state.ts","sha256":"200f0884b951f863219e40195881a181a032aff3474ad02d4143a4a9729338a5"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx","sha256":"5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/route-state.ts",
+          "sha256": "200f0884b951f863219e40195881a181a032aff3474ad02d4143a4a9729338a5",
+          "witnesses": ["3f989d2c641878d5b587a654e2fa3f8fa4768a22ffe8f5c5e99fa2addb2c4602","5ec31824beeece501b66e0f1a320ca78e4c4d5a3f6938f5ccab4995e3d1c1e33","9b46948d48efeaff415bc96d29bf4ed210ba534fd2d82bd5d0ec47a0ac1a3891","dc4620b1380dcd2f84e35f378f545fc9a01e5ffe767f753f9b8a2ae109f49f40"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-progressive-loading.test.tsx",
+          "sha256": "5559320ab47ab75e56c5098370bd6fd8a0aaf7745613a8e9b2848071ac16d7fe",
+          "witnesses": ["524e026fe231a091670d1e74e05862f80ff26bd74082c266a9ab07bc04d02944","b2e7cf8b10faf3a34c5c0cebf210b80158dfbe46a57c5542c4926018274a021d"]
+        }
+      ],
+      "targets": ["fd18642d481ec4fbf95884d23172c8abde52dc3ad0ddb355722c38347f793a51"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tools-catalog.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "72c4a674fb1fda07fa47a9ac09cea6f9907512a74f60d9f4338499a566227370",
       "reason": "Both Delete and Refresh Description explicitly await invalidateSettingsMcpInstancesAndTools on success. The helper invalidates the list prefixes (including paginated list keys) and the catalog. This source call chain, not an assertion about a success toast, is the counterexample.",
-      "evidence": [{"file":"web/app/src/features/settings/api/mcp-management.ts","sha256":"7ee0da945fa60e31b471b974e87ee8758086bcf879048fdd829dc048c034d7ab"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/mcp-management.ts",
+          "sha256": "7ee0da945fa60e31b471b974e87ee8758086bcf879048fdd829dc048c034d7ab",
+          "witnesses": ["0ba15005f955fcdd68deabb9830a8f1dc8d2b6290b815c87f10e4cbb598e9817","0d71b88ae5ebbbf63177d04acc04c5628c34d9b043850c59c98cdedb205e7eef","0f867c9dcc9ef705870cf6e68ae86e648b0fd0aa171aaab6482592e5c0bf215f","14493e2d33a6fa17cca2e3a50752c51c018cc43a6d2ff2f3b5cfe3ecd2ed16f8","209d6504fd4926f124722d2a1ae9ab14078c2040b8b6814c0ba178bac86a7c3c","2607d36b7875d2dd2898a61f88900ddfa65abfaacb7457e92ba9fa073e330fff","28987b9a1e3cec71a6a9a49071ba513c55b894680d99b8d2461b75f4e00022b1","2f624fe346e810fb6df0419ae7da42e98f358fc4c9144ad948ec6a48ca90aff9","33842535016ae7568d104cecb60d841805fad667eef52a7c3fa06965a9d50d38","3d5018894c472a1dfcb90fe5810a9095176af31996669c0b88ef056c6a9339b9","3e94f095db67f0e73e362f8d9e8167c0f40e794a6504ea4d446e7f8173b276bf","42d58c5bed6cd3bf4b9839da332dc7f61e27d971f55a2a2a6b6b246b918be855","4355e2c0be2966736546cb55a59251267ccfbaca08574c062bf98e1e5dd868e6","4f071e252c48e91cad3bc0505452b5eddfb312bddc9fc48456ccd0b08851f8e3","4f6a8b8830e1ef00e44ed0b5f89a96c289074ede1c991c5f169557fb1a6cfc49","533a4b75c79622daf11a4cd7d214fe6d8f782cdcffd9364df6605a3aa1da71e9","56704e49dd5808b613d0a55e6b73d1a38830f6b36a17ac54365b251e28f09b54","5702dbab10f06dd78cf2c635794f7c09b32b42e2a0992be453b42697352f0cd5","5751626a6cf78297f01f7f5b2199b6f6b53b0d6d3eaf0f2a25650e46919ad787","73e723988b247b2e26f96b00112cd44ab11a54bed1bae64f313d93463d6d1319","7490119741f1ba7141184a2221de7eb3c4001a15b1c96f9953a8656e07deeeb9","78e02f7ad40356b0e7511e39b0120a33f1a3143b99ffd5b0714b3e2762563bdb","797f7dcf07a398f6e61437bccdfeef32c0662f31a265e1f4dfc6e3049c133f2b","7c74f98bedbdfae6e5a31baabaaff8ac1c0f3712ccc0cd1fae6cf9b707d52d63","7e84a13ed4a45c0467b7724ba5f6cee3ad66d5a9f656a823a7dc97300cd3f859","82169e12fad193f4d1740c440024405b550ac0b4aa6cd008452b6db9ce19e8ba","8f1ea3caf19583c9828ecd25aee3425218d5cf73aa56079125904194cd0c3b7c","8f205fe76171231ddfcf5da837d0aaa469708405de86cebe828e35e095a7c8ba","9d54f0fdca1c44a558bbb6d9c095cc8239f2d02a8cb41045c93cd572be6d313f","a36d5294cad4080272e9bc765cf113fee032968d132505627b2aa5a29bae1104","a567cfd7630833d6549cbcf2602bae28f1b53b73b93915f9a6fb91da830f584b","aca3368a05f87c7bfdba1bd5795b01a0bf533326c2a294af8fceffca530248b9","b10395c0076b31d37bd2117f9f01fe0336c0096a3c9c57a52302c722f6b7ef9c","b2ceddc7b8f8182da34e1763e7ed9dc5d527a90f924ef91a4608acc747179064","b311db5e19ac98a1fe5c59207e8c1e1b96b7db50286a251aeec36034698ba8f5","b3eacfb85dd683bd916c45dfdbc74e23c3a68ef9cc5477a98af387bbf7ac30a6","b5b7141c530a1c145495fbc681835215b7735fa3eab359cc54b333ce311c1686","b998de52fba7760ccf55c4983789a2bda1e426ab0c5682bbc6083815367a179d","bce526c1e9612035cad161118673e6787d1ff618736842e472cd4428d2a4eb4c","db1fae2427d134c9bdadbd98a1e3cc7e209d1556363b676de3aebc89efc731c8","e0641a27bc3d4cb384079e7e61093bb095f57e4a53d94f9be016884ecf4dc7eb","e07c2b88b104d3d84002603f8dac428a4a4b74f25b54e3a08bf2b119b1dca279","f025c34a125079d7cbfede5fedce052c6ff32c9b4e23561c033d37a00ec15b38","f04efb8c8c3d5bf81f1b758bffd749ffd4183bc9f3b36f12fe03221d66699af6","f76404b09eb87922486e218ea2dcc999ba15f933a6b6ec9e692fd03b522af323"]
+        }
+      ],
+      "targets": ["fd18642d481ec4fbf95884d23172c8abde52dc3ad0ddb355722c38347f793a51"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93",
       "reason": "Create and update share saveToolMutation.onSuccess: after closing the edit session it awaits invalidateSettingsMcpInstancesAndTools. That helper invalidates the instance, tool and catalog query prefixes, including page keys. A reopened detail is explicitly fetched with staleTime: 0, not restored as an editable cached value. The edit-session test asserts a second read and the outgoing updated draft; prefix invalidation is established by the helper source.",
-      "evidence": [{"file":"web/app/src/features/settings/api/mcp-management.ts","sha256":"7ee0da945fa60e31b471b974e87ee8758086bcf879048fdd829dc048c034d7ab"},{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/tool-edit-session.test.tsx","sha256":"ce3a855d23e3b69bf4b1576f9a73b1fa5ab5935529d7bd3715103ef548791f4d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/api/mcp-management.ts",
+          "sha256": "7ee0da945fa60e31b471b974e87ee8758086bcf879048fdd829dc048c034d7ab",
+          "witnesses": ["0ba15005f955fcdd68deabb9830a8f1dc8d2b6290b815c87f10e4cbb598e9817","0d71b88ae5ebbbf63177d04acc04c5628c34d9b043850c59c98cdedb205e7eef","0f867c9dcc9ef705870cf6e68ae86e648b0fd0aa171aaab6482592e5c0bf215f","14493e2d33a6fa17cca2e3a50752c51c018cc43a6d2ff2f3b5cfe3ecd2ed16f8","209d6504fd4926f124722d2a1ae9ab14078c2040b8b6814c0ba178bac86a7c3c","2607d36b7875d2dd2898a61f88900ddfa65abfaacb7457e92ba9fa073e330fff","28987b9a1e3cec71a6a9a49071ba513c55b894680d99b8d2461b75f4e00022b1","2f624fe346e810fb6df0419ae7da42e98f358fc4c9144ad948ec6a48ca90aff9","33842535016ae7568d104cecb60d841805fad667eef52a7c3fa06965a9d50d38","3d5018894c472a1dfcb90fe5810a9095176af31996669c0b88ef056c6a9339b9","3e94f095db67f0e73e362f8d9e8167c0f40e794a6504ea4d446e7f8173b276bf","42d58c5bed6cd3bf4b9839da332dc7f61e27d971f55a2a2a6b6b246b918be855","4355e2c0be2966736546cb55a59251267ccfbaca08574c062bf98e1e5dd868e6","4f071e252c48e91cad3bc0505452b5eddfb312bddc9fc48456ccd0b08851f8e3","4f6a8b8830e1ef00e44ed0b5f89a96c289074ede1c991c5f169557fb1a6cfc49","533a4b75c79622daf11a4cd7d214fe6d8f782cdcffd9364df6605a3aa1da71e9","56704e49dd5808b613d0a55e6b73d1a38830f6b36a17ac54365b251e28f09b54","5702dbab10f06dd78cf2c635794f7c09b32b42e2a0992be453b42697352f0cd5","5751626a6cf78297f01f7f5b2199b6f6b53b0d6d3eaf0f2a25650e46919ad787","73e723988b247b2e26f96b00112cd44ab11a54bed1bae64f313d93463d6d1319","7490119741f1ba7141184a2221de7eb3c4001a15b1c96f9953a8656e07deeeb9","78e02f7ad40356b0e7511e39b0120a33f1a3143b99ffd5b0714b3e2762563bdb","797f7dcf07a398f6e61437bccdfeef32c0662f31a265e1f4dfc6e3049c133f2b","7c74f98bedbdfae6e5a31baabaaff8ac1c0f3712ccc0cd1fae6cf9b707d52d63","7e84a13ed4a45c0467b7724ba5f6cee3ad66d5a9f656a823a7dc97300cd3f859","82169e12fad193f4d1740c440024405b550ac0b4aa6cd008452b6db9ce19e8ba","8f1ea3caf19583c9828ecd25aee3425218d5cf73aa56079125904194cd0c3b7c","8f205fe76171231ddfcf5da837d0aaa469708405de86cebe828e35e095a7c8ba","9d54f0fdca1c44a558bbb6d9c095cc8239f2d02a8cb41045c93cd572be6d313f","a36d5294cad4080272e9bc765cf113fee032968d132505627b2aa5a29bae1104","a567cfd7630833d6549cbcf2602bae28f1b53b73b93915f9a6fb91da830f584b","aca3368a05f87c7bfdba1bd5795b01a0bf533326c2a294af8fceffca530248b9","b10395c0076b31d37bd2117f9f01fe0336c0096a3c9c57a52302c722f6b7ef9c","b2ceddc7b8f8182da34e1763e7ed9dc5d527a90f924ef91a4608acc747179064","b311db5e19ac98a1fe5c59207e8c1e1b96b7db50286a251aeec36034698ba8f5","b3eacfb85dd683bd916c45dfdbc74e23c3a68ef9cc5477a98af387bbf7ac30a6","b5b7141c530a1c145495fbc681835215b7735fa3eab359cc54b333ce311c1686","b998de52fba7760ccf55c4983789a2bda1e426ab0c5682bbc6083815367a179d","bce526c1e9612035cad161118673e6787d1ff618736842e472cd4428d2a4eb4c","db1fae2427d134c9bdadbd98a1e3cc7e209d1556363b676de3aebc89efc731c8","e0641a27bc3d4cb384079e7e61093bb095f57e4a53d94f9be016884ecf4dc7eb","e07c2b88b104d3d84002603f8dac428a4a4b74f25b54e3a08bf2b119b1dca279","f025c34a125079d7cbfede5fedce052c6ff32c9b4e23561c033d37a00ec15b38","f04efb8c8c3d5bf81f1b758bffd749ffd4183bc9f3b36f12fe03221d66699af6","f76404b09eb87922486e218ea2dcc999ba15f933a6b6ec9e692fd03b522af323"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/tool-edit-session.test.tsx",
+          "sha256": "ce3a855d23e3b69bf4b1576f9a73b1fa5ab5935529d7bd3715103ef548791f4d",
+          "witnesses": ["897921804e1a2b4a9da707ac726cc9bd0187da51e33be06ba0f81289d49ae7c5","9a85577f2ee231324108dcaaf4b87804a7b6838bd0355e62cea63c14dffbf880","a6eb9f910ba220179cc24d45c50acdfe051380f27e8d00699af36033825d55de"]
+        }
+      ],
+      "targets": ["bcab040f5e436f594356dc40022aed559bad825f36832c739f9d1b8b66ccf4df"]
     }
   ]
 }

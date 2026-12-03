@@ -6,7 +6,32 @@
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "af4138461cd69a4b47903cdc91f9add885299b9caf837c5ff51675c3e25992f3",
       "reason": "navigationQueryScope 复制权限后排序构造顺序无关 cache scope，不修改 auth store 数组。 排序目标是 spread/Array.from 新数组，未更改生产者集合，已满足输入不可变语义。",
-      "evidence": [{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}, {"file":"web/app/src/routes/_tests/home-redirect.test.tsx","sha256":"cbb32842a20e993fb74104c0edd93d7447210c5bb89d59b9bc80ef59b2a1595c"}]
+      "evidence": [
+        {
+          "file": "web/app/src/state/auth-store.ts",
+          "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+          "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+        },
+        {
+          "file": "web/app/src/routes/_tests/home-redirect.test.tsx",
+          "sha256": "cbb32842a20e993fb74104c0edd93d7447210c5bb89d59b9bc80ef59b2a1595c",
+          "witnesses": ["164f405f21d247259f220804b7e0b4974487b5e7c169dd3613c63d05bc30c89c","2b6c2a32e25829d64e3dacbbf92bfe37123332e7e3ef973cad23eef9d29ae627","d4869fdc3aaafb6dd4aefe61f4e7f9795af2f6ab082538f33deda93b9c860e9d","dc671826bf8790fd5d8c3437398971e460075b0e8905162aa733103576964416","e51c19d5b4bd42dcef392a84e94d06d4c636de9a3365893c2b9ce38aa18f1a8d"]
+        }
+      ]
+    },
+    {
+      "file": "web/app/src/state/console-operation-access.ts",
+      "rule": "react-doctor/async-defer-await",
+      "sourceSha256": "326d1ec1b0cb47a9d74500747c37e7128e5d8ab23e0b625328410fbc1ff5a067",
+      "reason": "The response must be checked against the workspace/auth scope that started the batch. Prechecking alone cannot reject a grant that arrives after switching workspace. The test resolves an old allow after a workspace switch, then verifies a fresh batch returns its own denial.",
+      "evidence": [
+        {
+          "file": "web/app/src/state/_tests/console-operation-access.test.ts",
+          "sha256": "b49d953d5549b0981931eabd9b6a6f25ca1682eed04dd3bc5e9d61b8861475dd",
+          "witnesses": ["1caa51194762f0addc9fe877e052655c3275be0674f2f5f7554962fe5de5246b"]
+        }
+      ],
+      "targets": ["a4ee516d065ab48fe12d9231b66d9984bc5a477ce0a148b18defa7ff2a42d31e"]
     }
   ]
 }

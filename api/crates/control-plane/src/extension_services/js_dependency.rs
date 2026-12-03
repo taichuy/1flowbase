@@ -2,14 +2,11 @@ use anyhow::Result;
 use uuid::Uuid;
 
 use crate::{
-    application::{
-        effective_application_row_scope, ensure_application_console_row_scope,
-        resolve_application_console_visibility,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     errors::ControlPlaneError,
     ports::{
-        ApplicationJsDependencySelectionRepository, ApplicationRepository, ApplicationVisibility,
-        AuthRepository, JsDependencyRepository, ReplaceApplicationJsDependencySelectionInput,
+        ApplicationJsDependencySelectionRepository, ApplicationRepository, AuthRepository,
+        JsDependencyRepository, ReplaceApplicationJsDependencySelectionInput,
         RoleConsolePolicyReader,
     },
 };
@@ -98,28 +95,18 @@ where
             .repository
             .load_actor_context_for_user(actor_user_id)
             .await?;
-        let visibility = if actor.is_root {
-            ApplicationVisibility::All
-        } else {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            resolve_application_console_visibility(
-                &policies,
-                access_control::APPLICATIONS_VIEW_OPERATION_ID,
-            )?
-        };
         let application = self
             .repository
-            .get_application_for_visibility(
-                actor.current_workspace_id,
-                application_id,
-                actor_user_id,
-                visibility,
-            )
+            .get_application(actor.current_workspace_id, application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ListApplicationJsDependencySelections,
+        )
+        .await?;
 
         self.repository
             .list_application_js_dependency_selections(actor.current_workspace_id, application.id)
@@ -140,20 +127,13 @@ where
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
 
-        if !actor.is_root {
-            let policies = self
-                .repository
-                .load_role_console_policies_for_user(&actor)
-                .await?;
-            ensure_application_console_row_scope(
-                &actor,
-                &application,
-                effective_application_row_scope(
-                    &policies,
-                    access_control::APPLICATIONS_UPDATE_OPERATION_ID,
-                ),
-            )?;
-        }
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ReplaceApplicationJsDependencySelection,
+        )
+        .await?;
 
         let catalog_entry = self
             .repository

@@ -123,7 +123,7 @@
 }
 
 .application-runs-table .application-runs-table__row--active > td {
-  background: rgba(0, 171, 115, 0.08);
+  background: var(--bg-hover);
 }
 
 .application-logs-page__conversation-log-panel,

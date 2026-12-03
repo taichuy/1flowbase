@@ -9,7 +9,11 @@ pub struct FrontstageModelListResultSchema {
     pub model: String,
     /// Actual RuntimeListResult.items values governed by the selected runtime model's fields.
     pub items: Vec<Value>,
-    pub total: i64,
+    #[schema(required = true)]
+    pub total: Option<i64>,
+    pub has_more: bool,
+    #[schema(required = true)]
+    pub next_cursor: Option<String>,
 }
 #[derive(ToSchema)]
 pub struct FrontstageModelRecordResultSchema {

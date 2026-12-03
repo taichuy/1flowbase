@@ -339,7 +339,6 @@ function successCallback(options) {
     if (
       property.type !== "Property" ||
       property.kind !== "init" ||
-      property.method ||
       property.computed
     )
       return null;
@@ -347,7 +346,12 @@ function successCallback(options) {
       property.key.type === "Identifier"
         ? property.key.name
         : property.key.value;
-    if (typeof name !== "string" || properties.has(name)) return null;
+    if (
+      typeof name !== "string" ||
+      properties.has(name) ||
+      (property.method && name !== "onSuccess")
+    )
+      return null;
     properties.set(name, property.value);
   }
   return properties.has("mutationFn") ? properties.get("onSuccess") : null;

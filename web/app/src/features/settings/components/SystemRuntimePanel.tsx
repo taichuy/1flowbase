@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../shared/ui/data-table/LocalPagedTable';
 import {
   useCallback,
   useEffect,
@@ -23,7 +24,6 @@ import {
   Progress,
   Segmented,
   Splitter,
-  Table,
   Tabs,
   Tag,
   Tree,
@@ -244,8 +244,8 @@ function MetricGauge({
         type="circle"
         percent={percent ?? 0}
         size={78}
-        strokeColor="#00ab73"
-        railColor="#e8edea"
+        strokeColor="var(--color-primary)"
+        railColor="var(--border-subtle)"
         strokeWidth={8}
         format={() => display}
       />
@@ -262,7 +262,17 @@ function MetricGauge({
   );
 }
 
+type ProcessSort = {
+  field:
+    | 'pid'
+    | 'cpu_usage_percent'
+    | 'memory_bytes'
+    | 'start_time_unix_seconds';
+  order: 'ascend' | 'descend';
+} | null;
+
 function processColumns(
+  sort: ProcessSort,
   onTerminate: (pid: number) => void,
   terminating: boolean
 ): TableColumnsType<RuntimeProcess> {
@@ -272,7 +282,8 @@ function processColumns(
       dataIndex: 'pid',
       key: 'pid',
       width: 84,
-      sorter: (left, right) => left.pid - right.pid
+      sortOrder: sort?.field === 'pid' ? sort.order : null,
+      sorter: true
     },
     {
       title: i18nText('settings', 'auto.process_column_name'),
@@ -294,8 +305,8 @@ function processColumns(
       dataIndex: 'cpu_usage_percent',
       key: 'cpu_usage_percent',
       width: 110,
-      defaultSortOrder: 'descend',
-      sorter: (left, right) => left.cpu_usage_percent - right.cpu_usage_percent,
+      sortOrder: sort?.field === 'cpu_usage_percent' ? sort.order : null,
+      sorter: true,
       render: (value: number) => formatPercent(value)
     },
     {
@@ -303,7 +314,8 @@ function processColumns(
       dataIndex: 'memory_bytes',
       key: 'memory_bytes',
       width: 110,
-      sorter: (left, right) => left.memory_bytes - right.memory_bytes,
+      sortOrder: sort?.field === 'memory_bytes' ? sort.order : null,
+      sorter: true,
       render: (value: number) => formatBytes(value)
     },
     {
@@ -319,8 +331,8 @@ function processColumns(
       dataIndex: 'start_time_unix_seconds',
       key: 'start_time_unix_seconds',
       width: 156,
-      sorter: (left, right) =>
-        left.start_time_unix_seconds - right.start_time_unix_seconds,
+      sortOrder: sort?.field === 'start_time_unix_seconds' ? sort.order : null,
+      sorter: true,
       render: (seconds: number) => formatStartedAt(seconds)
     },
     {
@@ -411,6 +423,7 @@ export function SystemRuntimePanel() {
     queryFn: fetchSettingsSystemRuntimeProfile,
     enabled: pageVisible,
     retry: false,
+    staleTime: 0,
     refetchInterval: pageVisible ? POLL_INTERVAL_MILLISECONDS : false,
     refetchIntervalInBackground: false
   });
@@ -420,6 +433,7 @@ export function SystemRuntimePanel() {
     queryFn: fetchSettingsSystemRuntimeProcesses,
     enabled: pageVisible,
     retry: false,
+    staleTime: 0,
     refetchInterval: pageVisible ? POLL_INTERVAL_MILLISECONDS : false,
     refetchIntervalInBackground: false
   });
@@ -461,24 +475,31 @@ export function SystemRuntimePanel() {
     });
   }, [monitoredTarget]);
 
+  const [processSort, setProcessSort] = useState<ProcessSort>({ field: 'cpu_usage_percent', order: 'descend' });
   const visibleProcesses = useMemo(() => {
     const processes = processesQuery.data?.processes ?? [];
     const query = processQuery.trim().toLowerCase();
-    if (!query) {
-      return processes;
-    }
-    return processes.filter((process) =>
-      [
-        String(process.pid),
-        process.name,
-        process.command ?? '',
-        process.user ?? ''
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(query)
-    );
-  }, [processesQuery.data, processQuery]);
+    const filtered = !query
+      ? processes
+      : processes.filter((process) =>
+          [
+            String(process.pid),
+            process.name,
+            process.command ?? '',
+            process.user ?? ''
+          ]
+            .join(' ')
+            .toLowerCase()
+            .includes(query)
+        );
+    return processSort
+      ? [...filtered].sort(
+          (a, b) =>
+            (a[processSort.field] - b[processSort.field]) *
+            (processSort.order === 'ascend' ? 1 : -1)
+        )
+      : filtered;
+  }, [processesQuery.data, processQuery, processSort]);
 
   const terminateProcess = useMutation({
     mutationFn: (pid: number) => terminateSettingsSystemRuntimeProcess(pid),
@@ -517,8 +538,8 @@ export function SystemRuntimePanel() {
     [terminateProcess]
   );
   const columns = useMemo(
-    () => processColumns(handleTerminate, terminateProcess.isPending),
-    [handleTerminate, terminateProcess.isPending]
+    () => processColumns(processSort, handleTerminate, terminateProcess.isPending),
+    [processSort, handleTerminate, terminateProcess.isPending]
   );
 
   const backendProcesses = useMemo(
@@ -782,7 +803,7 @@ export function SystemRuntimePanel() {
         <Flex align="center" gap={8}>
           <DashboardOutlined className="system-runtime-panel__section-icon" />
           <Badge
-            color={pageVisible ? '#00ab73' : '#7b8982'}
+            color={pageVisible ? 'var(--status-running)' : 'var(--text-tertiary)'}
             text={liveStatus}
           />
         </Flex>
@@ -980,16 +1001,27 @@ export function SystemRuntimePanel() {
           onChange={(event) => setProcessQuery(event.target.value)}
         />
       </Flex>
-      <Table<RuntimeProcess>
+      <LocalPagedTable<RuntimeProcess>
         columns={columns}
+        onChange={(_, __, sorter) => {
+          const current = Array.isArray(sorter) ? sorter[0] : sorter;
+          const field = current?.columnKey;
+          setProcessSort(
+            current?.order &&
+              (field === 'pid' ||
+                field === 'cpu_usage_percent' ||
+                field === 'memory_bytes' ||
+                field === 'start_time_unix_seconds')
+              ? { field, order: current.order }
+              : null
+          );
+        }}
         dataSource={visibleProcesses}
         rowKey="pid"
         size="small"
-        pagination={{
-          pageSize: PROCESS_TABLE_PAGE_SIZE,
-          showSizeChanger: false,
-          hideOnSinglePage: true
-        }}
+        defaultPageSize={PROCESS_TABLE_PAGE_SIZE}
+        pageSizeOptions={[]}
+        hideOnSinglePage
         scroll={{ x: 1034, y: 420 }}
         locale={{
           emptyText: i18nText('settings', 'auto.process_empty')

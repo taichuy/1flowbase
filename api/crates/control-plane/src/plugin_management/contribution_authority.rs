@@ -107,6 +107,13 @@ impl HostContributionGrantPolicy {
             point_contract_version: extension_contracts::WORKSPACE_POLICY_CONTRACT_V1,
             resource_scope: ContributionResourceScope::System,
         });
+        rules.push(HostContributionPermissionRule {
+            point_id: extension_contracts::SHELL_SURFACE_POINT.into(),
+            permission: extension_contracts::SHELL_SURFACE_MOUNT_PERMISSION.into(),
+            permission_contract_id: "shell-surface",
+            point_contract_version: extension_contracts::SHELL_SURFACE_CONTRACT_V1,
+            resource_scope: ContributionResourceScope::System,
+        });
         // Only this Boot Core-owned frontend point may delegate trusted host mounting.
         // Workspace assignment and durable authority remain enforced by their existing owners.
         rules.push(HostContributionPermissionRule {
@@ -133,7 +140,7 @@ impl HostContributionGrantPolicy {
             base16ct::HexDisplay(&sha2::Sha256::digest(
                 [
                     bytes.as_slice(),
-                    b"canonical-interface-managed-hook/v1;managed-event-schema/v2;application-logs/v1;plugin-resource-imports/v1;http-egress/v1;plugin-ephemeral/v1;execution-gate/v1;authentication/v1;workspace-governance/v1;workspace-policy/v1;frontend-block-trusted-host/v1"
+                    b"canonical-interface-managed-hook/v1;managed-event-schema/v2;application-logs/v1;plugin-resource-imports/v1;http-egress/v1;plugin-ephemeral/v1;execution-gate/v1;authentication/v1;workspace-governance/v1;workspace-policy/v1;privacy-masking/v1;frontend-block-trusted-host/v1;shell-surface-ui-mount/v1"
                 ]
                 .concat()
             ))
@@ -195,6 +202,12 @@ impl HostContributionGrantPolicy {
         contribution: &plugin_framework::extension_bus::ContributionDescriptor,
         request: &GrantContributionPermission,
     ) -> bool {
+        if contribution.point_id.as_str() == extension_contracts::SHELL_SURFACE_POINT
+            && domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
+                != domain::SYSTEM_SCOPE_ID
+        {
+            return false;
+        }
         if contribution.point_id.as_str()
             == crate::frontend_block_catalog::FRONTEND_BLOCK_CONTRIBUTION_POINT_ID
             && (contribution.mode != plugin_framework::extension_bus::ContributionMode::Append
@@ -238,6 +251,14 @@ impl HostContributionGrantPolicy {
                     WORKSPACE_GOVERNANCE_READ_PERMISSION
                     | WORKSPACE_GOVERNANCE_MANAGE_PERMISSION => {
                         request.permission_contract_id == WORKSPACE_GOVERNANCE_CONTRACT_ID
+                            && request.resource_scope == ContributionResourceScope::System
+                    }
+                    PRIVACY_SUBJECTS_READ_PERMISSION
+                    | PRIVACY_POLICY_SYNC_PERMISSION
+                    | PRIVACY_LOGS_READ_PERMISSION
+                        if !is_policy =>
+                    {
+                        request.permission_contract_id == PRIVACY_MASKING_CONTRACT_ID
                             && request.resource_scope == ContributionResourceScope::System
                     }
                     "service.execute" if !is_policy => {

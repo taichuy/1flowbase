@@ -41,6 +41,7 @@ export interface FlowEditorState
   autosaveIntervalMs: number;
   userProtectionLimit: number;
   messages: ConsoleApplicationOrchestrationState['messages'];
+  analysis: ConsoleApplicationOrchestrationState['analysis'];
   setWorkingDocument: (
     update:
       | FlowAuthoringDocument
@@ -128,6 +129,7 @@ export function createFlowEditorStore(
     autosaveIntervalMs: state.autosave_interval_seconds * 1000,
     userProtectionLimit: state.user_protection_limit,
     messages: state.messages,
+    analysis: state.analysis,
     setWorkingDocument: (update) =>
       set((current) => {
         const workingDocument =
@@ -367,7 +369,8 @@ export function createFlowEditorStore(
           ),
           autosaveIntervalMs: nextState.autosave_interval_seconds * 1000,
           userProtectionLimit: nextState.user_protection_limit,
-          messages: nextState.messages
+          messages: nextState.messages,
+          analysis: nextState.analysis
         };
       });
     },
@@ -418,7 +421,8 @@ export function createFlowEditorStore(
         lastChangeSummary: null,
         autosaveIntervalMs: nextState.autosave_interval_seconds * 1000,
         userProtectionLimit: nextState.user_protection_limit,
-        messages: nextState.messages
+        messages: nextState.messages,
+        analysis: nextState.analysis
       }));
     },
     clearRunEntryTransientState: () =>

@@ -511,6 +511,11 @@ pub(super) fn compile_console_interface_metadata(
         let summary = match interface_id.as_str() {
             "system.branding.get" => "Read system settings".to_owned(),
             "system.branding.save" => "Save system settings".to_owned(),
+            "system.theme.list" => "List system theme presets".to_owned(),
+            "system.theme.create" => "Create system theme preset".to_owned(),
+            "system.theme.update" => "Update system theme preset".to_owned(),
+            "system.theme.delete" => "Delete system theme preset".to_owned(),
+            "system.theme.activate" => "Activate system theme preset".to_owned(),
             _ => static_english_interface_summary(&interface_id),
         };
         let description = match interface_id.as_str() {
@@ -575,7 +580,7 @@ pub(super) fn compile_console_interface_metadata(
 
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),
-            "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read the latest five main-session turns initially. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected system/user/final messages and each real record trajectory locator. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),
+            "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read the latest five main-session turns initially. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected user and final assistant messages, native system context when available, and each real record trajectory locator. Imported summaries omit system context. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),
             "applications.runtime.conversations.query" => "Query canonical conversations in readable applications of the current workspace. Filter main task facts, aggregate each member task once, and return exact totals with numbered paging and the latest main record locator. Sort only declared fields.".to_owned(),
             "applications.runtime.record.trace-tree.get" => "Read one selected task root as trace metadata with explicit record_id, parent identity, own usage and lazy child counts. No transcripts, raw bodies or fabricated native flow identities.".to_owned(),
             "applications.runtime.record.trace-tree.children.list" => "Page direct child metadata for a descendant of the selected record in the same source namespace. Cursors are bound to the selected record and node. Load content through each child's explicit record_id.".to_owned(),
@@ -601,6 +606,11 @@ pub(super) fn compile_console_interface_metadata(
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),
             "system.branding.get" => "Read installation-wide logo, system name, login tagline visibility, description and filing HTML.".to_owned(),
             "system.branding.save" => "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.".to_owned(),
+            "system.theme.list" => "Read the built-in default and all custom installation theme presets.".to_owned(),
+            "system.theme.create" => "Add an inactive custom preset to the installation.".to_owned(),
+            "system.theme.update" => "Replace the editable name, description, colors and styles of a custom preset.".to_owned(),
+            "system.theme.delete" => "Remove an inactive custom preset from the installation.".to_owned(),
+            "system.theme.activate" => "Switch the installation to a custom preset or back to the built-in default.".to_owned(),
             _ => format!("{summary} in the system backend."),
         };
         let external_auth_metadata = super::super::external_auth::interface::bindings_metadata()
@@ -609,27 +619,29 @@ pub(super) fn compile_console_interface_metadata(
                 metadata.method.eq_ignore_ascii_case(&binding.route.method)
                     && metadata.path == binding.route.path
             });
-        let methods_metadata = super::super::me_authentication_methods::interface::metadata(
+        let owner_metadata = super::super::me_authentication_methods::interface::metadata(
             &binding.route.method,
             &binding.route.path,
-        );
-        let record_metadata = crate::managed_services::record_permissions::metadata(&interface_id);
+        )
+        .or_else(|| super::super::shell_surfaces::metadata(&interface_id));
+        let role_metadata = super::super::roles::application_scope::metadata(&interface_id)
+            .or_else(|| crate::managed_services::record_permissions::metadata(&interface_id));
         interfaces.push(ConsoleInterfaceRegistration {
             interface_id,
             route: binding.route.clone(),
-            description: methods_metadata
+            description: owner_metadata
                 .map(|(_, description)| description.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.description.to_owned()))
                 .or_else(|| {
-                    record_metadata
+                    role_metadata
                         .as_ref()
                         .map(|(_, description)| description.clone())
                 })
                 .unwrap_or(description),
-            summary: methods_metadata
+            summary: owner_metadata
                 .map(|(summary, _)| summary.to_owned())
                 .or_else(|| external_auth_metadata.map(|metadata| metadata.summary.to_owned()))
-                .or_else(|| record_metadata.as_ref().map(|(summary, _)| summary.clone()))
+                .or_else(|| role_metadata.as_ref().map(|(summary, _)| summary.clone()))
                 .unwrap_or(summary),
         });
     }

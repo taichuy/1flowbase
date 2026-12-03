@@ -1,4 +1,10 @@
 {
+  "pagination": {
+    "page_indicator": "Page {{page}}",
+    "page_size_option": "{{size}} / page",
+    "previous_page": "Previous page",
+    "next_page": "Next page"
+  },
   "auto": {
     "all_categories": "All categories",
     "all_interfaces": "All interfaces",

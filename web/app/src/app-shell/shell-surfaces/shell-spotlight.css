@@ -1,0 +1,43 @@
+.shell-surface-spotlight {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483641;
+  border-radius: var(--ant-border-radius, 8px);
+  outline: 3px solid var(--ant-color-primary, Highlight);
+  outline-offset: 2px;
+  transition:
+    left 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shell-surface-spotlight--backdrop {
+  outline: none;
+  box-shadow:
+    0 0 0 2px #00ab73,
+    0 0 0 6px rgba(0, 171, 115, 0.24);
+}
+
+.shell-surface-spotlight-backdrop {
+  position: fixed;
+  background: rgba(15, 23, 42, 0.54);
+  z-index: 2147483640;
+  pointer-events: auto;
+  transition:
+    left 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shell-surface-spotlight-backdrop--full {
+  inset: 0;
+}
+
+.shell-surface-spotlight-blocker {
+  position: fixed;
+  z-index: 2147483640;
+  background: transparent;
+  pointer-events: auto;
+}

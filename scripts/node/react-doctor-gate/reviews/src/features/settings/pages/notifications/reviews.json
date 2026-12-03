@@ -1,10 +1,139 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"},{"file":"web/app/src/features/notifications/api/queries.ts","sha256":"67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6"},{"file":"web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx","sha256":"ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0"},{"file":"web/app/src/features/settings/pages/notifications/NotificationDeliveryWindow.tsx","sha256":"013f3bbba42eae50aee828125d750243baa2c3ed61ba06c6539a8b47bc17c382"},{"file":"web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx","sha256":"b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx","sha256":"70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}],
-    [{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx","sha256":"70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6"}],
-    [{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx","sha256":"70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6"},{"file":"web/app/src/features/notifications/api/queries.ts","sha256":"67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6"},{"file":"web/app/src/shared/ui/section-page-layout/SectionPageLayout.tsx","sha256":"f2c7d7cd5c1f1b82c5639baf4a7c69e2502129ec2121991ec9c683ecfbb0e9eb"}],
-    [{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"}]
+    [
+      {
+        "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+        "sha256": "003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42",
+        "witnesses": ["089802d7ed50d86818ee261d79e2281e3514c7dd1f4c722f422a6fa6e064b1bf","093bdf48de0f1f19b03201bda4a3df1d1f62761ebce7efec111d4bf7eb3abaf8","0aa6efe4ebccbc5154cc161b173d5f9c9592f8e33813272186b1a304d4466c66","1893d6b9f37cc99d52af944f1b34804c021e0fe41af8257386ee013936c5e8f9","1aad55487920b4fb817f61a290a83071eab6772267848607a207aa3cff725950","1ab09cecc284a3409956177033daf9e522e3ae6ceed86dbdc310309bd7a5ef5e","403d072a7b762b181ab3b795068e14461a825c79770eb042ae281d89978907f2","4434164083ab2de74a27896dec22fdcc2ed1c494fc973872233209dec119113b","4ec22f8189c6c6cad757ca9c0a5650e877961e3e77d20063c1ef3c128aaa2523","4ee367d5ddaf4c4c2de1aec6de617e18577a25c49b1e0d490c7ad3a03d14def7","4f3102664a34ddc411d41042b7a8f58c823104f567898ba0cd43dbf442891798","56ac0e97c3815e626b6763f45efbcb3a039ca8ea473de8f58218913415f6bd2d","89941bbd56ea319db5eb8f49014aafb1ecc9e7f0138ff5dfee30ca6914c0d5ec","b96cf1be7e7073eff3ca78d69ebcd9ff628782a864abf0cae308b4a330a4fdf5","dab0ed18e190bdd4d3512cd06dd423843ae79aad8329252c3a2f4e968ef39fde","e995419c0e21a565281a687c3d74a4f3f704a0e3fac6ec3ad739f64c07e02ad8","ee4b9ae4d81ad6616e8781c9cbf0c4a5508cd8ba07bf9524dc42dc44364fe7c8","f39067f41b3b591c7aba00443659461f6de7b30167b99322566a0a01d8e6786c","f883fc088740abb46af57bac9f910a5597c0a02262197cedc6fe97dea9fd6f4f"]
+      },
+      {
+        "file": "web/app/src/features/notifications/api/queries.ts",
+        "sha256": "67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6",
+        "witnesses": ["2f8995a7ec1cad05aeb6228ab4460c2628286b7e1235109ef33b978351ffa000","466246a3ba3bba767d25ead8382e60a328d3ceeef631f6895e7b5ddf0f493947","48ab50c9d90d95f04d230c4c66a3a0c8ebcdd87b42cce1a5d9b5b5026c0567f6","5efc0f0b6ee67dad7ef7165d09a045e482c4e9b6597ee6796688b3d0443e0c92","5f7a3a242e74a07d2d5569c1bc9aebf8260e42376969ac071a97768baaa240ee","9fa5d3adc401ab1120cb04b9da699d186d170e300d0c1da173637a697ac3f2bc","a2ceb414ef4df70d70b2dd53c591e9c3b9be28eb33159b547ba848036e1f2632","e6af14bc1823bb285df1121d5af2ca0f7649235ef1eac0f0606a8c635df08322","f121f73eda6765c963bebb24c25931a16352e472277fb36861ab69ef770134d6"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
+        "sha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
+        "witnesses": ["1e089028397292c6d2e4c438f553d3f2855bbb68611efb2a3351b2f430e2a618"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationDeliveryWindow.tsx",
+        "sha256": "013f3bbba42eae50aee828125d750243baa2c3ed61ba06c6539a8b47bc17c382",
+        "witnesses": ["1dc9efebcfcede817acfd6a5f63f6f2c0701ab82592bad9ff3199bd90e24d9d6"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
+        "sha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
+        "witnesses": ["8c89fbd6869a20ca58f78f760e03586da97194959f87cc057ff748971bbbae5f"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx",
+        "sha256": "70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6",
+        "witnesses": ["1476d2a64ba04b219ab34a46f21c3b7b55576d0512637f69bdf85193726dd31b","2085a44e6d5564d3f3c4936974694cf5c2dbd88ddfa7e8c0c68c1a2f2c739b4b","268f2f8d43cac6531cc2539c466d491f01b798808a2037c2900951fe4e01ad67","385923b4e8383d203bf9dfaf1faddbb9d633592fbb1731e84b60c3156a081617","5299ebbfc6164ecbada82bef54bea7cfecd9e036dc867f1a67501cc1e6306562","6c68ffa781aa1ded4d13879017c73e2bf001aa33bb02f93641953dc27bf2a14f","6e0fb45e58e5848aafced2126571ad2fa51966d37d17bbda16bb624bfd3245bb","81d8ed9e3846ba0823994baff7b2080b9fb16f5ac5c5c460db82ba64e1fe2b82","8dfb2023138d5f9a5253dcc1de9c030f0f3d1994f363edecf0b1a48ecb2387f5","afac8aabad5603dae67c4dab22df096d3c2e7ea1b977b300c6d522e2f6cee37b","c7b9fd7fdecb72a7745ef6a78c2fb8fa2216219ab246ef8615a2032fd57a4d78","deac0e5093af7a8c78899abec9955b83dd798a41f4b720cc67e1307137707cd1","e298cb944f9ab198d7013cbb0a41ea18ca707a5ca0aee6b9ca042810c0051343","eaf846453eb589692cbe4b75f7610ecbd3ac13bb3c7ce9decd4e7b4d54f183f1","fdf35b94a9811660f1696ed56df3cc33ff92376e04a76b943cbe895dc5594bb3"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx",
+        "sha256": "98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe",
+        "witnesses": ["12d428778a3f910e58953d3262ad8db6a3064d74f35acbf3deb55cec6c8ae543","2be201ae6722e6b1daee35da6d929ed150e07cc1abd6edd280e769be6cab3dab","49eac087fe0d46eff47d6d4f16c463f2e7c11096fdf490cea1f9662cf2668dab","5c264f21334457b0715d98124714a68297e4b5f32ee8af723ad2dc7df5badb99","95ecb8d6f46491277595fd3b5c6ec4b17b8f84dc815d45f518e26afdeb0443eb","cb3bb4b4f2ad81718f148ccf46e1618fc9e2cb241b8f5fe9afa36571ce30a59c","e16a80ecba36e12ef6756ed641198202d2d8a02c27dc08a190db1bb03994a210"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx",
+        "sha256": "70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx",
+        "sha256": "70b8e6dd7ae2a38b96b360603bc742228a91701fba8c550fb3d20b0a7fe4afd6",
+        "witnesses": ["1476d2a64ba04b219ab34a46f21c3b7b55576d0512637f69bdf85193726dd31b","2085a44e6d5564d3f3c4936974694cf5c2dbd88ddfa7e8c0c68c1a2f2c739b4b","268f2f8d43cac6531cc2539c466d491f01b798808a2037c2900951fe4e01ad67","385923b4e8383d203bf9dfaf1faddbb9d633592fbb1731e84b60c3156a081617","5299ebbfc6164ecbada82bef54bea7cfecd9e036dc867f1a67501cc1e6306562","6c68ffa781aa1ded4d13879017c73e2bf001aa33bb02f93641953dc27bf2a14f","6e0fb45e58e5848aafced2126571ad2fa51966d37d17bbda16bb624bfd3245bb","81d8ed9e3846ba0823994baff7b2080b9fb16f5ac5c5c460db82ba64e1fe2b82","8dfb2023138d5f9a5253dcc1de9c030f0f3d1994f363edecf0b1a48ecb2387f5","afac8aabad5603dae67c4dab22df096d3c2e7ea1b977b300c6d522e2f6cee37b","c7b9fd7fdecb72a7745ef6a78c2fb8fa2216219ab246ef8615a2032fd57a4d78","deac0e5093af7a8c78899abec9955b83dd798a41f4b720cc67e1307137707cd1","e298cb944f9ab198d7013cbb0a41ea18ca707a5ca0aee6b9ca042810c0051343","eaf846453eb589692cbe4b75f7610ecbd3ac13bb3c7ce9decd4e7b4d54f183f1","fdf35b94a9811660f1696ed56df3cc33ff92376e04a76b943cbe895dc5594bb3"]
+      },
+      {
+        "file": "web/app/src/features/notifications/api/queries.ts",
+        "sha256": "67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6",
+        "witnesses": ["2f8995a7ec1cad05aeb6228ab4460c2628286b7e1235109ef33b978351ffa000","466246a3ba3bba767d25ead8382e60a328d3ceeef631f6895e7b5ddf0f493947","48ab50c9d90d95f04d230c4c66a3a0c8ebcdd87b42cce1a5d9b5b5026c0567f6","5efc0f0b6ee67dad7ef7165d09a045e482c4e9b6597ee6796688b3d0443e0c92","5f7a3a242e74a07d2d5569c1bc9aebf8260e42376969ac071a97768baaa240ee","9fa5d3adc401ab1120cb04b9da699d186d170e300d0c1da173637a697ac3f2bc","a2ceb414ef4df70d70b2dd53c591e9c3b9be28eb33159b547ba848036e1f2632","e6af14bc1823bb285df1121d5af2ca0f7649235ef1eac0f0606a8c635df08322","f121f73eda6765c963bebb24c25931a16352e472277fb36861ab69ef770134d6"]
+      },
+      {
+        "file": "web/app/src/shared/ui/section-page-layout/SectionPageLayout.tsx",
+        "sha256": "f2c7d7cd5c1f1b82c5639baf4a7c69e2502129ec2121991ec9c683ecfbb0e9eb",
+        "witnesses": ["6a78062611fb0891288f3a2ed9ef643e9ded1fa30571a1ccc96b9f9e8c4c7298","7f1d125b2946f7aa01ad6eb61e6f1a76370c90e15500da7297c7e726eb8ee553","ba95193872276f162fc608371803dca5f05e0a101b7181fe2a1fb4b119ed8d8e"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx",
+        "sha256": "98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe",
+        "witnesses": ["12d428778a3f910e58953d3262ad8db6a3064d74f35acbf3deb55cec6c8ae543","2be201ae6722e6b1daee35da6d929ed150e07cc1abd6edd280e769be6cab3dab","49eac087fe0d46eff47d6d4f16c463f2e7c11096fdf490cea1f9662cf2668dab","5c264f21334457b0715d98124714a68297e4b5f32ee8af723ad2dc7df5badb99","95ecb8d6f46491277595fd3b5c6ec4b17b8f84dc815d45f518e26afdeb0443eb","cb3bb4b4f2ad81718f148ccf46e1618fc9e2cb241b8f5fe9afa36571ce30a59c","e16a80ecba36e12ef6756ed641198202d2d8a02c27dc08a190db1bb03994a210"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+        "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d",
+        "witnesses": ["029292cf3eee97e807acea47a677bf3e8789c40083ffeef80aa2dbf43b31e58e","08338a3d746a6f7dccb3d7136ea2db4bcff6bcb3be4a4927ccdbd1c236b0aaee","0f495f5fa0002be09fedad7c7d94788795d4132a7b8b8e9798ef09c48ab06b41","10d94acfad21006b2a8c7576472df9959b89245651250071b0dbbdc4e53e22fa","1847f09dafdee017e21e5494d222ca0cbc7a43a426ab0ea9faed6d5a9fcc63e7","308c72f40427fc3b775a1af982bb7eee97ecb10579705d0f109b3282f8ae169e","32ca2e60dbc6e9a1eecd7eaebe5d8979109c99114e3b74dade08903e368c7718","36e12c1ceba381246031b507382b9a29eb13b6912f3678244db3c11b4675cdb3","40c00f43dfb72ae0eb7e6b655b47987bb61a2ad99e8593868defae89efa15101","5083cee97eae8f6de2981834f5f21b5312032233c5e4109521cc23cb7d2a0323","587dfcc9fec52f5aece54bee0cfd4a20157e288493747b197d3fbaab957aa9e7","675639c8276785664222a23be6758861a4e18162c5aaf8d331e21084c6289b7d","702005f00a010233b358cdea845fdbce333092a7b60e93ead801d71c9d666877","7c9ddba6a225f25f54aef801504c3b6c5e4e31fe8d820203539f8c85e35d6b66","b1904eb51042e28a7b535776af0aab5ba1ff23c3c3ae89568b307ca7b0940118","c46cbfc0be482314c8e937ff3985cb5a7199f58b52271e458b379f5efcc46a97","cf05cf375a7c06e1462fda3e8c0023aad480095f165c186cdf7f1b010a98f1e5","d32bb6a273f34fc87ac3ecf3c733318382e0e6428f112c7a808ca9ce75ea4b06","e2e3d4d90db30b1930a9483b417936c7e1217281c80b7ad04518e4be982b4db1"]
+      },
+      {
+        "file": "web/app/src/features/notifications/api/queries.ts",
+        "sha256": "67415a4209a7471aa4fc8e3778421f1ed2b2e4b2da814c11c5487e560a427fb6",
+        "witnesses": ["2f8995a7ec1cad05aeb6228ab4460c2628286b7e1235109ef33b978351ffa000","466246a3ba3bba767d25ead8382e60a328d3ceeef631f6895e7b5ddf0f493947","48ab50c9d90d95f04d230c4c66a3a0c8ebcdd87b42cce1a5d9b5b5026c0567f6","5efc0f0b6ee67dad7ef7165d09a045e482c4e9b6597ee6796688b3d0443e0c92","5f7a3a242e74a07d2d5569c1bc9aebf8260e42376969ac071a97768baaa240ee","9fa5d3adc401ab1120cb04b9da699d186d170e300d0c1da173637a697ac3f2bc","a2ceb414ef4df70d70b2dd53c591e9c3b9be28eb33159b547ba848036e1f2632","e6af14bc1823bb285df1121d5af2ca0f7649235ef1eac0f0606a8c635df08322","f121f73eda6765c963bebb24c25931a16352e472277fb36861ab69ef770134d6"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
+        "sha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
+        "witnesses": ["1e089028397292c6d2e4c438f553d3f2855bbb68611efb2a3351b2f430e2a618"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationDeliveryWindow.tsx",
+        "sha256": "013f3bbba42eae50aee828125d750243baa2c3ed61ba06c6539a8b47bc17c382",
+        "witnesses": ["1dc9efebcfcede817acfd6a5f63f6f2c0701ab82592bad9ff3199bd90e24d9d6"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
+        "sha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
+        "witnesses": ["8c89fbd6869a20ca58f78f760e03586da97194959f87cc057ff748971bbbae5f"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx",
+        "sha256": "d8b29f1cad3b4db976d593bc6282431ec2beaca65e8e84b4a73fe30428e44bf4",
+        "witnesses": ["062e2b3fbc4269644aa60a831e9f4bf60cd304ec55ae2f396465d5a194ec0a3e","06856fa5e35f4e7400de72e3c31378deeda78df503d4d22f7cc77cde2b84ad73","3c092948447dfddb47d2ffd75be532b55147d6acf45eccc86699b2dc116c8a9d","42a1a8481211b1685995252c819a6b39e5216ee34d79ef2cdfba0adc1e901190","65be4eb492ed38fd62f05d6d91bf9454ee939cd82b9325b285eca1a2a8a8ad5c","6a5d40b95b91f6a5fe69ea2844fc8e3835330bcb93b78c6be2ebc6db869350a4","6bc45d7033bfb6cac3b87dff8ebfec412016f1bdaa428fd7a86968826dd60a68","7551e2b8917c411244560ed1885c5e093ae2266862c51d989493743510adee7f","83757a7076e01b2e0b5a4c0875967f291d93954d246dc0b94b5d95404b4db980","8f4f427a35082e4c801ebd1003b28b4e439a926128926de75848753278281ea4","92dff021d1c88e4237ebb14bfab541afd7eb292d2ed788bf4aa2a566b2c2fd66","9eb91dabcb380ddb3906770a4561932f5e3402190a78140f7777e33fe26f1d28","afabcdc306ec04930792f865ca048a0a1d3f76a4c8c805b003e2c5fff69e4642","cdf95bf91411d2912e723225af5f521db52882d8fe44369cd867dee34409e6dc","ecbdb9f04d8269f3f47304c801408320c3b5958c1b7fedb20f9f0394d950ebe7"]
+      },
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx",
+        "sha256": "98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe",
+        "witnesses": ["12d428778a3f910e58953d3262ad8db6a3064d74f35acbf3deb55cec6c8ae543","2be201ae6722e6b1daee35da6d929ed150e07cc1abd6edd280e769be6cab3dab","49eac087fe0d46eff47d6d4f16c463f2e7c11096fdf490cea1f9662cf2668dab","5c264f21334457b0715d98124714a68297e4b5f32ee8af723ad2dc7df5badb99","95ecb8d6f46491277595fd3b5c6ec4b17b8f84dc815d45f518e26afdeb0443eb","cb3bb4b4f2ad81718f148ccf46e1618fc9e2cb241b8f5fe9afa36571ce30a59c","e16a80ecba36e12ef6756ed641198202d2d8a02c27dc08a190db1bb03994a210"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/pages/notifications/_tests/notification-authorization.test.tsx",
+        "sha256": "d8b29f1cad3b4db976d593bc6282431ec2beaca65e8e84b4a73fe30428e44bf4",
+        "witnesses": ["062e2b3fbc4269644aa60a831e9f4bf60cd304ec55ae2f396465d5a194ec0a3e","06856fa5e35f4e7400de72e3c31378deeda78df503d4d22f7cc77cde2b84ad73","3c092948447dfddb47d2ffd75be532b55147d6acf45eccc86699b2dc116c8a9d","42a1a8481211b1685995252c819a6b39e5216ee34d79ef2cdfba0adc1e901190","65be4eb492ed38fd62f05d6d91bf9454ee939cd82b9325b285eca1a2a8a8ad5c","6a5d40b95b91f6a5fe69ea2844fc8e3835330bcb93b78c6be2ebc6db869350a4","6bc45d7033bfb6cac3b87dff8ebfec412016f1bdaa428fd7a86968826dd60a68","7551e2b8917c411244560ed1885c5e093ae2266862c51d989493743510adee7f","83757a7076e01b2e0b5a4c0875967f291d93954d246dc0b94b5d95404b4db980","8f4f427a35082e4c801ebd1003b28b4e439a926128926de75848753278281ea4","92dff021d1c88e4237ebb14bfab541afd7eb292d2ed788bf4aa2a566b2c2fd66","9eb91dabcb380ddb3906770a4561932f5e3402190a78140f7777e33fe26f1d28","afabcdc306ec04930792f865ca048a0a1d3f76a4c8c805b003e2c5fff69e4642","cdf95bf91411d2912e723225af5f521db52882d8fe44369cd867dee34409e6dc","ecbdb9f04d8269f3f47304c801408320c3b5958c1b7fedb20f9f0394d950ebe7"]
+      },
+      {
+        "file": "web/app/src/features/notifications/_tests/notification-ui.test.tsx",
+        "sha256": "65f3d32bdbdbfd0369298cd2f76253cadb8a9ebf2bda48e1f49de8bb5e78326d",
+        "witnesses": ["029292cf3eee97e807acea47a677bf3e8789c40083ffeef80aa2dbf43b31e58e","08338a3d746a6f7dccb3d7136ea2db4bcff6bcb3be4a4927ccdbd1c236b0aaee","0f495f5fa0002be09fedad7c7d94788795d4132a7b8b8e9798ef09c48ab06b41","10d94acfad21006b2a8c7576472df9959b89245651250071b0dbbdc4e53e22fa","1847f09dafdee017e21e5494d222ca0cbc7a43a426ab0ea9faed6d5a9fcc63e7","308c72f40427fc3b775a1af982bb7eee97ecb10579705d0f109b3282f8ae169e","32ca2e60dbc6e9a1eecd7eaebe5d8979109c99114e3b74dade08903e368c7718","36e12c1ceba381246031b507382b9a29eb13b6912f3678244db3c11b4675cdb3","40c00f43dfb72ae0eb7e6b655b47987bb61a2ad99e8593868defae89efa15101","5083cee97eae8f6de2981834f5f21b5312032233c5e4109521cc23cb7d2a0323","587dfcc9fec52f5aece54bee0cfd4a20157e288493747b197d3fbaab957aa9e7","675639c8276785664222a23be6758861a4e18162c5aaf8d331e21084c6289b7d","702005f00a010233b358cdea845fdbce333092a7b60e93ead801d71c9d666877","7c9ddba6a225f25f54aef801504c3b6c5e4e31fe8d820203539f8c85e35d6b66","b1904eb51042e28a7b535776af0aab5ba1ff23c3c3ae89568b307ca7b0940118","c46cbfc0be482314c8e937ff3985cb5a7199f58b52271e458b379f5efcc46a97","cf05cf375a7c06e1462fda3e8c0023aad480095f165c186cdf7f1b010a98f1e5","d32bb6a273f34fc87ac3ecf3c733318382e0e6428f112c7a808ca9ce75ea4b06","e2e3d4d90db30b1930a9483b417936c7e1217281c80b7ad04518e4be982b4db1"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
+        "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e",
+        "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,119 +141,136 @@
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
       "reason": "The awaited command result is consumed before success UI/callback state is committed (upload result or notification authorization). Moving the await later would use a result before completion or report success before the command settles. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
       "reason": "authorization initializes an editable authorization command/poll result, while prop replacement aborts the previous request and resets busy/failure state. The component also commits command responses to view. This is a cancellable external-resource state machine, not a pure copy used only for rendering. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
-      "reason": "authorization initializes an editable authorization command/poll result, while prop replacement aborts the previous request and resets busy/failure state. The component also commits command responses to view. This is a cancellable external-resource state machine, not a pure copy used only for rendering. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "reason": "The three independent writes in the authorization replacement effect mirror the external command lifetime: abort the previous request, install the server view and clear prior busy/failure flags. None of the writes triggers the next one or changes the effect dependency. The authorization suite preserves explicit cancellation, unmount cleanup and late-poll rejection while changing only the access fixture; this review does not assert that the passive effect fences the first replacement render.",
+      "evidenceSet": 4,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
-      "reason": "authorization initializes an editable authorization command/poll result, while prop replacement aborts the previous request and resets busy/failure state. The component also commits command responses to view. This is a cancellable external-resource state machine, not a pure copy used only for rendering. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "reason": "The server prop seeds the command session; successful begin, poll and Maintain responses update the displayed view without changing the prop. The fixture still proves pending-to-authorized and refreshed delivery-window rendering from command responses. Rendering only the incoming prop would discard those results; the access-evaluation fixture does not change that data flow.",
+      "evidenceSet": 4,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
-      "reason": "authorization initializes an editable authorization command/poll result, while prop replacement aborts the previous request and resets busy/failure state. The component also commits command responses to view. This is a cancellable external-resource state machine, not a pure copy used only for rendering. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "reason": "Authorization is the initial server view, not a continuously derived prop: command responses replace it locally, and the authorization effect separately handles new inputs. The create/QR/poll and Maintain fixtures still prove the view can change without a new prop. This counterexample concerns the initializer, not the timing of the passive replacement effect.",
+      "evidenceSet": 4,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationAuthorization.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "ceff9b9fce02197e81e81152cddcc3da696ba1050622b4e4b0c51972081c09b0",
       "reason": "authorization initializes an editable authorization command/poll result, while prop replacement aborts the previous request and resets busy/failure state. The component also commits command responses to view. This is a cancellable external-resource state machine, not a pure copy used only for rendering. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["48cee450e9a421e301738347c3112c9fa64a8ef0ea65361ee0dd5d2e02b835e8"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
-      "reason": "Notification type options first exclude unavailable backend types and then localize display labels while preserving the [type_code,installation_id] identity value. The filter limits the localizeType calls to selectable records; this is linear and does not duplicate localization for rejected types. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 1
+      "reason": "Creation options first exclude unavailable backend types, then localize only selectable records; both passes are linear, and option values retain the exact type_code/installation_id tuple rather than the display label. The notification UI fixture still checks unavailable choices and distinct installations with the same type code under evaluated access grants.",
+      "evidenceSet": 5,
+      "targets": ["93dcd91d758b02f43cec19a396fce2736106903d21d23c78f8d7ca2db094920b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
-      "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. NotificationInstanceDrawer retains savedInstance after creating a notification while the drawer remains open, so it cannot be derived solely from initial instance. NotificationsPage keys the drawer by editing.instance.id or new. Type options filter backend available types before localizing their display name; type_code/installation_id remain the value. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 1
+      "reason": "The keyed editor owns the selected or newly persisted instance during one drawer session. A successful create stores the returned instance while the original prop is absent, so the drawer can authorize the persisted ID without closing. The authorization fixture still asserts create-before-QR, saved ID and preserved draft/payload with the new authenticated evaluator setup.",
+      "evidenceSet": 5,
+      "targets": ["93dcd91d758b02f43cec19a396fce2736106903d21d23c78f8d7ca2db094920b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
-      "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. NotificationInstanceDrawer retains savedInstance after creating a notification while the drawer remains open, so it cannot be derived solely from initial instance. NotificationsPage keys the drawer by editing.instance.id or new. Type options filter backend available types before localizing their display name; type_code/installation_id remain the value. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 1
+      "reason": "Selected type, name/validation and the stored instance/poll-start flag have explicit local writers. The create-to-authorization path assigns the saved result and begin flag in the same success path; a reducer is not required to prevent an observed invalid transition. Tests retain create-to-poll, locale/draft preservation and authorization-only (no instance save) coverage with evaluated grants.",
+      "evidenceSet": 5,
+      "targets": ["93dcd91d758b02f43cec19a396fce2736106903d21d23c78f8d7ca2db094920b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a",
-      "reason": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx:192（react-doctor/jsx-no-jsx-as-prop）：JSX 作为 antd/共享布局的 title/toolbar/emptyText/indicator slot 是该组件的公开 ReactNode 合同。节点被 React 正常按 type/key 对账，创建 element 不等于重挂载或完整子树重算；调用方本次状态改变本来也要更新 slot 内容，不能无依赖地 hoist 活数据。 P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidence": [{"file":"web/app/src/features/notifications/_tests/notification-ui.test.tsx","sha256":"003f9e800b287b61872bf25c9281b3da7666cbaef70baa45a3886d2a74412a42"},{"file":"web/app/src/features/settings/pages/notifications/NotificationLogs.tsx","sha256":"ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a"},{"file":"web/app/src/features/settings/pages/notifications/NotificationsPage.tsx","sha256":"1974b93faed9b5d2ae3f71d8aaefdae5a7fbaad375c35ad5117b5496e60c4d41"},{"file":"web/app/src/features/settings/pages/notifications/_tests/notification-logs.test.tsx","sha256":"98d6b41801b3c67f80455a47bffc28847053fad17fcfe310df731976b96802fe"},{"file":"web/app/src/style-boundary/scene-fixtures/notifications.tsx","sha256":"9e66420c5ba1e0fa5d0b7b849ce96c0486078f2129541b7f06c915f22398e79e"}]
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state uses the notification log namespace and follows translation changes.",
+      "evidenceSet": 6,
+      "targets": ["b380b1597394f6376393fc30b137187d9d2ff52456312140d04c76a22b9847f4"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationsPage.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "1974b93faed9b5d2ae3f71d8aaefdae5a7fbaad375c35ad5117b5496e60c4d41",
-      "reason": "emptyText is a ReactNode presentation slot and receives the intended localized Empty/empty-content JSX. The receiving table API renders this slot; JSX is the required content contract rather than a component identity prop. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 2
+      "sourceSha256": "293e1a820d07143dc3bed52da549956ddfbca47df32cd7e8f73c9693a58d215f",
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state depends on the responsive breakpoint; freezing the element would stale that branch. The redundant inner scope reset was removed; the responsive emptyText slot and exact existing view witness did not change.",
+      "evidenceSet": 6,
+      "targets": ["b2ab95adb3dd11555693633e55e13061ffdf00b302b5c89a7b0f20c9d143b77b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationsPage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "1974b93faed9b5d2ae3f71d8aaefdae5a7fbaad375c35ad5117b5496e60c4d41",
       "reason": "Notification settings clears editing/filter/page state on notification scope replacement. This prevents a previous auth scope edit or page selection leaking into the next session; scope changes are not local table events. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["61a920fd845574014f17c775d63e40d6f58ae5d5a8e6d1992461ecfbd29eba3e"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationsPage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "1974b93faed9b5d2ae3f71d8aaefdae5a7fbaad375c35ad5117b5496e60c4d41",
       "reason": "The mutation onSuccess delegates to a local callback/helper: refresh invalidates notificationQueryKey(scope). The query client invalidation call is outside the useMutation object but the success path reaches it. P21b reassessed 2026-11-17: NotificationInstanceDrawer adds App.useApp success feedback after save; it still retains savedInstance so authorization can proceed after creating an instance without closing the drawer. Type options filter available backend identities before localization. Authorization still owns abortable commands/poll state and resets on external owner replacement. Notification test changes add the required App provider and use the Save all label; locale-edited draft, authorization-only permission and persisted payload assertions remain. Stateless structured-log arrays, empty markers and named group contracts are unchanged.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["61a920fd845574014f17c775d63e40d6f58ae5d5a8e6d1992461ecfbd29eba3e"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a",
       "reason": "NotificationLogValue renders backend extra arrays as stateless recursive text/list/definition-list nodes. It has no per-entry input, hooks, effect, uncontrolled DOM or editing callbacks; JSON array entries may repeat and have no record ID. On detail replacement React reconciles current text at each position, so index identity cannot retain a prior row draft or submit incorrect data. Structured-extra tests cover nested arrays/objects and escaped markup.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["621c216d02c6411ae025fe315de18346b3ae877892d023f1f8a113586c3dd7cf"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a",
       "reason": "NotificationLogValue renders backend extra arrays as stateless recursive text/list/definition-list nodes. It has no per-entry input, hooks, effect, uncontrolled DOM or editing callbacks; JSON array entries may repeat and have no record ID. On detail replacement React reconciles current text at each position, so index identity cannot retain a prior row draft or submit incorrect data. Structured-extra tests cover nested arrays/objects and escaped markup.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["621c216d02c6411ae025fe315de18346b3ae877892d023f1f8a113586c3dd7cf"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx",
       "rule": "react-doctor/design-no-em-dash-in-jsx-text",
       "sourceSha256": "ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a",
       "reason": "The standalone em dash is the existing empty-value presentation for empty arrays/objects and null values, not sentence punctuation. Tests explicitly assert three empty markers and legacy missing-title/body markers in the structured log contract; changing this approved presentation solely to satisfy an AI-style heuristic would change user-visible output.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["621c216d02c6411ae025fe315de18346b3ae877892d023f1f8a113586c3dd7cf"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationLogs.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "ba9efeaaf80bbf3b2fd692e4771babf6db0d06e72c03bea1dd557e67597c6b9a",
       "reason": "The flagged groups contain stored message title, body and extra values, each with an aria-label used by detail consumers. These are not contact information; replacing role=group with address would assert incorrect HTML semantics. Current tests query the named groups and verify complete escaped backend text.",
-      "evidenceSet": 3
+      "evidenceSet": 3,
+      "targets": ["adb6b9e62f0f30a89047fd095b00c2e703d41d4fd598f7c4e08aa55570b26813"]
     }
   ]
 }

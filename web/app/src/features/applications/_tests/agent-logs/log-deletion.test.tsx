@@ -92,14 +92,15 @@ beforeEach(async () => {
   for (const item of Object.values(api)) item.mockReset();
   currentJob = null;
   await appI18n.changeLanguage('zh_Hans');
-  useAuthStore.setState({
+  useAuthStore.getState().setAuthenticated({
     csrfToken: 'fixture-csrf',
     actor: {
       id: 'root-1',
       account: 'root',
       effective_display_role: 'root',
       current_workspace_id: 'workspace-1'
-    }
+    },
+    me: null
   });
   api.getConsoleApplicationLogDeletionJob.mockImplementation(async () => ({
     job: currentJob

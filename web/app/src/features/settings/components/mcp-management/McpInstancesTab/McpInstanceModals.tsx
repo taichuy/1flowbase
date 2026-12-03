@@ -74,7 +74,7 @@ export function McpCopyInstanceModal({
     <Modal
       open={Boolean(source)}
       title={i18nText('settingsMcpManagement', 'auto.copy_instance_title')}
-      okText={i18nText('settingsMcpManagement', 'auto.copy_instance_action')}
+      okText={i18nText('settingsMcpManagement', 'auto.copy_action')}
       okButtonProps={{ disabled: !can('mcp.instances.copy') }}
       confirmLoading={saving}
       onCancel={onClose}

@@ -69,6 +69,8 @@ struct Paths258;
     crate::routes::model_definitions::CreateScopeGrantBody,
     crate::routes::model_definitions::UpdateScopeGrantBody,
     crate::routes::model_definitions::ModelDefinitionResponse,
+    crate::routes::model_definitions::ListModelsResponse,
+    crate::routes::model_definitions::ListModelsPageResponse,
     crate::routes::model_definitions::CompatibleTemplateCatalogEntryResponse,
     crate::routes::model_definitions::CompatibleTemplateSystemFieldResponse,
     crate::routes::model_definitions::AgentFlowDataModelFieldOptionResponse,

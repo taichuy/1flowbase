@@ -47,6 +47,11 @@ struct Paths68;
     crate::routes::branding::get_system_settings,
     crate::routes::branding::save_system_settings,
     crate::routes::branding::public_interface::get_system_metadata,
+    crate::routes::theme::list_system_theme_presets,
+    crate::routes::theme::create_system_theme_preset,
+    crate::routes::theme::update_system_theme_preset,
+    crate::routes::theme::delete_system_theme_preset,
+    crate::routes::theme::activate_system_theme_preset,
 ))]
 struct Paths88;
 
@@ -127,6 +132,9 @@ struct Paths165;
     crate::routes::roles::delete_role,
     crate::routes::roles::get_role_console_policy,
     crate::routes::roles::replace_role_console_policy,
+    crate::routes::roles::application_scope::list_role_application_scope_applications,
+    crate::routes::roles::application_scope::get_role_application_scope,
+    crate::routes::roles::application_scope::replace_role_application_scope,
     crate::routes::roles::get_role_frontstage_routes,
     crate::routes::roles::replace_role_frontstage_routes,
     crate::routes::roles::get_role_permissions,
@@ -137,6 +145,9 @@ struct Paths165;
     crate::routes::roles::get_console_policy_catalog,
     crate::routes::roles::replace_console_settings_order,
     crate::routes::navigation::get_console_navigation,
+    crate::routes::shell_surfaces::list_shell_surfaces,
+    crate::routes::shell_surfaces::get_shell_surface_document,
+    crate::routes::shell_surfaces::get_shell_surface_module_asset,
     crate::routes::permissions::list_permissions,
 ))]
 struct Paths241;
@@ -189,6 +200,10 @@ struct Schemas44;
 #[derive(OpenApi)]
 #[openapi(components(schemas(
     crate::routes::navigation::ConsoleNavigationItemResponse,
+    crate::routes::shell_surfaces::ShellSurfaceMenuEntry,
+    crate::routes::shell_surfaces::ShellSurfaceSummary,
+    crate::routes::shell_surfaces::ShellSurfaceList,
+    crate::routes::shell_surfaces::ShellSurfaceDocument,
     crate::routes::navigation::ConsoleNavigationResponse,
     crate::routes::navigation::ConsolePermissionBindingResponse,
     crate::routes::navigation::ConsoleRouteDefinitionResponse,
@@ -206,6 +221,17 @@ struct Schemas44;
     crate::routes::roles::RoleConsolePolicyResponse,
     crate::routes::roles::RoleConsolePolicyGroupResponse,
     crate::routes::roles::RoleConsolePolicyOperationResponse,
+    crate::routes::roles::application_scope::ReplaceRoleApplicationScopeBody,
+    crate::routes::roles::application_scope::RoleApplicationScopeApplicationsPageResponse,
+    crate::response::ApiSuccess<crate::routes::roles::application_scope::RoleApplicationScopeApplicationsPageResponse>,
+    crate::routes::roles::application_scope::RoleApplicationScopeResponse,
+    crate::response::ApiSuccess<crate::routes::roles::application_scope::RoleApplicationScopeResponse>,
+    crate::routes::roles::application_scope::RoleApplicationScopeItemResponse,
+    crate::routes::roles::application_scope::RoleApplicationScopeKindResponse,
+    crate::routes::roles::application_scope::RoleApplicationScopeRule,
+    crate::routes::roles::application_scope::ApplicationScopeLocale,
+    domain::ApplicationKind,
+    domain::RoleApplicationScopeMode,
     crate::routes::roles::ReplaceRoleFrontstageRoutesBody,
     crate::routes::roles::RoleFrontstageRoutesResponse,
     crate::routes::roles::RoleFrontstageRouteNodeResponse,
@@ -218,6 +244,11 @@ struct Schemas44;
     crate::routes::roles::RolePermissionsResponse,
     crate::routes::roles::RoleResponse,
     crate::routes::roles::UpdateRoleBody,
+    crate::routes::theme::ThemeSurfaceTintModeSchema,
+    crate::routes::theme::ThemeButtonStyleSchema,
+    crate::routes::theme::SystemThemePresetBody,
+    crate::routes::theme::SystemThemePresetResponse,
+    crate::routes::theme::ActiveSystemThemeResponse,
 )))]
 struct Schemas88;
 

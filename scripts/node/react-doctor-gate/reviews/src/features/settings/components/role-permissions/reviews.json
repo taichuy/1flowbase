@@ -1,43 +1,124 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/components/role-permissions/SortablePolicyTable.tsx","sha256":"1e0361a13fe6b806e0022b3ee5681c5459bd9a45d440cb419905849dc92769f4"}]
+    [
+      {
+        "file": "web/app/src/features/settings/components/role-permissions/SortablePolicyTable.tsx",
+        "sha256": "1e0361a13fe6b806e0022b3ee5681c5459bd9a45d440cb419905849dc92769f4",
+        "witnesses": ["0f1a8409f1fafdaa8bf636e71ce9acf32b6313ca5b1f1eb84cd576a42d98d909","2e749516a7cc4adbb5286d6ec09fb25dfef416109cb4092ccebd892ac81604ba","a7689ccde87649b9dea0836fc617d23eb51c23254b64dcfcfd8f895de8e30875"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/settings/components/role-permissions/RoleDataPolicySection.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "6194ac6324c4c3f1799882c7632ebe49fbb3838f526c067040301832537a4cbf",
-      "reason": "The size diagnostic identifies RoleDataPolicyDraft, the private owner of one role data-policy edit/submission lifecycle. RoleDataPolicySection keys that owner by roleCode. Only locally edited fields and their revisions are retained; untouched fields follow the current server snapshot. Readiness requires a matching returned role_code and loaded model data, and mutation/submission gates check readiness and edit permission. Success publishes the saved snapshot and retires only submitted revisions so later edits survive. These concrete boundaries explain the cohesive owner; the previous claim that drafts lacked role/readiness guards is contradicted by current source, not a current product defect. P21d reassessed 2026-11-17: Console catalog table now filters settings_feature via isConsoleSettingsCatalogGroup and adds plugin row labels; display_key is still assigned after filtering, preserving sortable survivor order. Role controller adds plugin tab fallback and fixtures add settings_feature_id:null. RoleDataPolicyDraft itself retains roleCode-keyed readiness, per-field local revisions and submission retirement that preserves edits arriving during save. Its no-giant review still describes one cohesive role data-policy transaction owner.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"},{"file":"web/app/src/features/settings/components/RolePermissionPanel.tsx","sha256":"cd4782344698cc8bf89378ad01ff8b100667e1139f908746ea211288b48f8cc9"},{"file":"web/app/src/features/settings/components/role-permissions/useRolePermissionController.tsx","sha256":"76c1bd8a28a7f41b5498d236b063817a39e902e1102c49a83c68757aa166e0ae"},{"file":"web/app/src/features/settings/components/role-permissions/role-permission-tabs.ts","sha256":"a6be403845b15039dbedbce612312388fbd0f41529245047e5da3a2a75d9c781"},{"file":"web/app/src/features/settings/components/role-permissions/RoleDataPolicySection.tsx","sha256":"6194ac6324c4c3f1799882c7632ebe49fbb3838f526c067040301832537a4cbf"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx","sha256":"43fba9bb89ddc1465f9484163c23515b07550df896613328aa822323f7d130b9"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/data-policy-save-revisions.test.tsx","sha256":"d8999659b4b13dc73c8f2d02765382a3a11e96932858bc7f027084dd7282fbdb"}]
+      "reason": "The flagged RoleDataPolicyDraft is the keyed owner for one role draft and submission lifecycle. The delayed role-switch test proves submission is blocked until the matching role loads; draft tests preserve server values for untouched fields. The permissions-fixture diff seeds the non-root grant without changing those revision checks.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772",
+          "witnesses": ["2ff1619608d0493d14fb0edf1870e55a11a89155baaee856b93fe46ae0b71652","9ca8e14cf6fa71bae21aee6a93e20e6105382a40610ec379eac11bbb0c4621fb","f9026d0842c8c780063a6efbb7617586dcffa8e3fab094f5f78b39ada4c5a2f5","ffe7818fc89558b875d2d05c4f0a703efd27bc534e0fd7686dafcd95b3c9ebb6"]
+        }
+      ],
+      "targets": ["90cd66a0ca2775c34a7ef4ffe54e2a595ca4e0367e997dcc16b865bbfa0d6b5d"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/SortablePolicyTable.tsx",
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "1e0361a13fe6b806e0022b3ee5681c5459bd9a45d440cb419905849dc92769f4",
       "reason": "The components are cohesive private provider/consumer or explicitly separate scene fixtures; no shared state/lifecycle defect is identified. SortablePolicyTable keeps sortable row, drag handle and table together because they share the private row-handle context and DndContext provider contract. These are cohesive cooperating components, not unrelated exports. useContext is supported in React 19. Reassessed 2026-11-03: A private reorder context propagates roles.console_settings_order.replace and pending/disabled state to row, handle and drag-end. Module-level context consumers remain cohesive and supported in React 19.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["3dfbca4b7121338346b603e02cf44b5ab11493bb617bdd456ceb9fed93d379e0"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/SortablePolicyTable.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "1e0361a13fe6b806e0022b3ee5681c5459bd9a45d440cb419905849dc92769f4",
       "reason": "The installed rule labels this a migration hint. The API remains supported; ref/context ABI is intentional. SortablePolicyTable keeps sortable row, drag handle and table together because they share the private row-handle context and DndContext provider contract. These are cohesive cooperating components, not unrelated exports. useContext is supported in React 19. Reassessed 2026-11-03: A private reorder context propagates roles.console_settings_order.replace and pending/disabled state to row, handle and drag-end. Module-level context consumers remain cohesive and supported in React 19.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/console-policy-catalog-table.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "9b586b157400b763462049a428bf448cc1919290be99dcfe8816838e5646916d",
       "reason": "The displayed source uses two linear semantic stages (select valid/authorized items, then project payload/UI) with no repeated expensive effect; original ordering and identity are intentional. policyTableRows filters catalogGroups by kind and only then assigns display_key to the filtered display order. SortablePolicyTable uses this display order; combining passes with the original catalog index would change drag/reorder positions. It is a linear projection, not repeated expensive lookup. P21d reassessed 2026-11-17: Console catalog table now filters settings_feature via isConsoleSettingsCatalogGroup and adds plugin row labels; display_key is still assigned after filtering, preserving sortable survivor order. Role controller adds plugin tab fallback and fixtures add settings_feature_id:null. RoleDataPolicyDraft itself retains roleCode-keyed readiness, per-field local revisions and submission retirement that preserves edits arriving during save. Its no-giant review still describes one cohesive role data-policy transaction owner.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx","sha256":"b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx","sha256":"698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c"},{"file":"web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx","sha256":"e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.fixtures.tsx",
+          "sha256": "b5e5a247a7e38e6cf9758ab0b57cff0de21592e5a7b392d05ed9520628f251af",
+          "witnesses": ["e482fb1fc602be74479e92be3f300d08ef822f5190063df060d90f505175fa4b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel-policy-and-data.test.tsx",
+          "sha256": "698d4343bf9ec6028f2d02224195ccc213fa2c58e8ee40cc01aa2dff662c572c",
+          "witnesses": ["07b1ebd78c5db1f12b4d5db2346d4bff8694f628abebb2ba5b3e26019c385163","330c6ed256cb2fc741ffc4ea9ca8d437aec3a07c2bd31911c2101eabb02140be","3d0d74f1fc45cdcebc5a6d6e157b6d406520bd10f8d3fd07516b8ee6ac53d633","6b7a6ab3ac5a7d707d36d9971f31d4564b9c61a113c32b9de19f8a06454d1a3d","757983a275ad9b1fdf412f6815dea6e82cd953823dc7ee78931b4c8eb9714162","7f72f1819eef4c075cb346031cd2d64033e0731e0ea4620d2683fcfb51c3ab85","a4a160feee2d17531cfc567e6cac0243abe8491f1fd33ee9555a246b7d148053","abe805fd80aacd8633d5568b679b04d8bb1819578633b385d35ad3ead62c18a8","b0d0de91eb708c231e14cf71f5dbbdce153d78013b3934fb209e469ab6c17cd9","ca9c84f019e0dc96ff688e612b077cb98840eb1df2571fbcea6ef94d613b7dd3","e5180a7be6cba15f17684f7c39ebf029bd4e5e6b2ba4c7fc30dd33faf99213bc","e7d5f3b6211f72214df5111d062cf616a97fe359d499971f90f28437e4c99c3f"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/role-permission-panel.test.tsx",
+          "sha256": "e7f851748193a00de5237483695560d1ca744ec175a994f877d8001705d2090d",
+          "witnesses": ["5cf69a6b03833879cf8ab12729e64352d31b286489cf496e487f6b5fb8b04a45","62489c0c3496e399c6d14a9119026b2ceb3a6e6035eaae12fb0413f10fc6a990","7506db5beed3c3ecc7244965d3e4def415f932e829cbe4a91a011319b57c2d86","7d75a2927ab286c0d9174b90a7f55fc18137d266dc6052a4269a121de50e028e","941905ce3ca27258ccd95538620c5acb612f610c4f15be2d16ebdb00aa1231f6","bd50468fcc9af23d1860ed48439d0da3ef2fe2ed5f74fd28ef6ffb8f1cd803f5","fb80752dc8c1cb41a0fb12f37b21f888fe2ba15075d1835822ba2c1840a6398a"]
+        }
+      ],
+      "targets": ["07a15417a0a98acfce121e0d92985f339ffe065a955d50a3d91e25692e24e909"]
     },
     {
       "file": "web/app/src/features/settings/components/role-permissions/RoleDataPolicySection.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "6194ac6324c4c3f1799882c7632ebe49fbb3838f526c067040301832537a4cbf",
-      "reason": "defaultPolicyScopes is a fixed three-entry option catalog; filtering excludes system_all from update/delete before projecting label/value for one action Select. The view action intentionally retains system_all, matching separate read/write scope types and the analogous model-override filter. These pure bounded passes preserve option order and do no I/O or repeated per-record scanning; fusing is an allocation choice, not a demonstrated policy error. data-policy-draft tests explicitly exercise default and per-model view/update/delete, save system_all only for view and retain ordinary write scopes, including authorized non-root managers. Reassessed 2026-11-03; no runtime pass is claimed here.",
-      "evidence": [{"file":"web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx","sha256":"43fba9bb89ddc1465f9484163c23515b07550df896613328aa822323f7d130b9"},{"file":"web/app/src/features/settings/api/identity-access/roles.ts","sha256":"b1315c6f6808367beeddef04c1da21673c7742d5add9c58bfb39e59379f38116"}]
+      "reason": "The source filters a fixed three-choice scope catalog before label/value projection. The parameterized default/model-policy test proves system_all is offered for view, excluded for update/delete and persisted only as view scope, preserving separate backend types. This bounded two-stage projection is not a repeated large-data lookup.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/role-permission-panel/data-policy-draft.test.tsx",
+          "sha256": "64392adf93ebe0267be574e635d957ebbab43a7a6f406517fb3ceb36eff9d772",
+          "witnesses": ["2ff1619608d0493d14fb0edf1870e55a11a89155baaee856b93fe46ae0b71652","9ca8e14cf6fa71bae21aee6a93e20e6105382a40610ec379eac11bbb0c4621fb","f9026d0842c8c780063a6efbb7617586dcffa8e3fab094f5f78b39ada4c5a2f5","ffe7818fc89558b875d2d05c4f0a703efd27bc534e0fd7686dafcd95b3c9ebb6"]
+        }
+      ],
+      "targets": ["a9cdb4e0a83201a4fe74d60b9aac7c42fc330b877935fc3f62bb3498725ea98b"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/no-multi-comp",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["3475cdbefa37ed8333dcea68f4128b05e26054fc23eb39cabc949dc651951fc8"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/no-giant-component",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["4439600c323f1cd07518031cf6d6840e9b6e0788283ea355007e09620958e71a"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/role-permissions/RoleApplicationScopeSection.tsx",
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "2a13ba61558dcd02f73f3e57d5b28758bbe592dd109b7ca8605c737c4db1b7c1",
+      "reason": "Pager and add modal are module-local components specific to a role-scope editor. Per-kind saved rules, independently paged candidates and the cancelable add draft are different lifetimes. The tests cover backend query fields, retained selections across pages, cancellation and read-only permissions; those boundaries do not require merging draft and committed rules into one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/role-permissions/_tests/role-application-scope.test.tsx",
+          "sha256": "ce8ffb7a6bcc88bc27b810038de441780447d3a21473619d0adac31745b7c1ae",
+          "witnesses": ["2f2d6217bfbccc4dbc743bc924b34a7283c55daf128ed95bde23a62791da4a2a","5bb58086751cf0c864a942fcad703639d864939acbd340b871e69d87039135cb","5e243950a30b566caa48d155254d4b27d59edb272f16b89ef2b6b599de2c2b24","b3a742f4d98dc8e55ac638a1e0ac542dc3ab8dc0e030dabcbcce573d8d94a157"]
+        }
+      ],
+      "targets": ["4439600c323f1cd07518031cf6d6840e9b6e0788283ea355007e09620958e71a"]
     }
   ]
 }

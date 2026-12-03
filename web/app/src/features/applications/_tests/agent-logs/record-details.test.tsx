@@ -6,6 +6,7 @@ import { App } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { appI18n } from '../../../../shared/i18n/app-i18n';
 import { ApplicationLogsWorkspace } from '../../components/logs/workspace/ApplicationLogsWorkspace';
+import { ApplicationRunLogViewer } from '../../components/logs/ApplicationRunLogViewer';
 import { ApplicationRunDetailPanel } from '../../components/logs/ApplicationRunDetailPanel';
 import { ConversationLogPanel } from '../../../agent-flow/components/debug-console/ConversationLogPanel';
 import {
@@ -55,7 +56,6 @@ const record = {
   title: 'Question',
   outcome: 'final_answer_observed',
   messages: [
-    { role: 'system', content: 'System context', sequence: 1 },
     { role: 'user', content: 'Question', sequence: 2 },
     { role: 'assistant', content: 'Final answer', sequence: 4 }
   ],
@@ -122,7 +122,7 @@ beforeEach(async () => {
     integrity: 'complete'
   });
 });
-test('existing message UI renders backend system/question/final projection and never reads native conversation', async () => {
+test('existing message UI renders backend question/final projection and never reads native conversation', async () => {
   renderWithClient(
     <ApplicationRunDetailPanel
       applicationId="app-1"
@@ -134,7 +134,7 @@ test('existing message UI renders backend system/question/final projection and n
   );
   expect(await screen.findByText('Final answer')).toBeInTheDocument();
   expect(screen.getByText('Question')).toBeInTheDocument();
-  expect(screen.getByText('System context')).toBeInTheDocument();
+  expect(screen.queryByText('System context')).not.toBeInTheDocument();
   expect(native.fetchApplicationRunConversationMessages).not.toHaveBeenCalled();
   expect(api.fetchApplicationLogRecordClientTrajectory).not.toHaveBeenCalled();
   expect(screen.queryByText('Intermediate reasoning')).not.toBeInTheDocument();
@@ -152,6 +152,60 @@ test('existing message UI renders backend system/question/final projection and n
   expect(api.fetchApplicationLogRecordTraceTree).not.toHaveBeenCalled();
   expect(api.fetchApplicationLogRecordClientTrajectory).not.toHaveBeenCalled();
   expect(screen.queryByText('内部调用')).not.toBeInTheDocument();
+});
+test('viewer opens the record conversation and places a status between unanswered and answered turns', async () => {
+  api.fetchApplicationLogRecordConversationMessages.mockResolvedValue({
+    items: [
+      {
+        ...record,
+        record_id: 'earlier',
+        started_at: '2026-10-11T00:00:00Z',
+        status: 'failed',
+        messages: [{ role: 'user', content: 'Earlier question', sequence: 1 }]
+      },
+      {
+        ...record,
+        messages: [
+          record.messages[0],
+          {
+            role: 'assistant',
+            content: '## Final heading\\n\\nFinal body',
+            sequence: 4
+          }
+        ]
+      }
+    ],
+    page: {
+      has_before: false,
+      has_after: false,
+      newest_cursor: record.record_id
+    }
+  });
+  renderWithClient(
+    <ApplicationRunLogViewer
+      applicationId="app-1"
+      runId="unused-run"
+      recordId={record.record_id}
+      view="detail"
+      onClose={vi.fn()}
+    />
+  );
+  const heading = await screen.findByRole('heading', { name: 'Final heading' });
+  const status = screen.getByText('failed');
+  expect(status.closest('article')).toHaveClass(
+    'agent-flow-editor__debug-message--status'
+  );
+  expect(
+    screen.getByText('Earlier question').compareDocumentPosition(status) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(
+    status.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(
+    document.querySelectorAll('.agent-flow-editor__debug-message--status')
+  ).toHaveLength(1);
+  expect(native.fetchApplicationRunConversationMessages).not.toHaveBeenCalled();
 });
 test('original detail panel shows zero fee with existing formatting and uses record overview', async () => {
   renderWithClient(

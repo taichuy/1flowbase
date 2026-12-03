@@ -303,3 +303,26 @@ test("tooling index rejects unknown subcommands", async () => {
     /Unknown tooling command: unknown/u,
   );
 });
+
+test("gate planning does not initialize unrelated command owners", () => {
+  const { execFileSync } = require("node:child_process");
+  // Use a fresh process: other tests legitimately load multiple commands.
+  execFileSync(process.execPath, ["-e", `
+    (async () => {
+      const { main } = require(${JSON.stringify(require.resolve("../index.js"))});
+      await main(['gate-router', '--help'], {writeStdout() {}});
+      if (require.cache[${JSON.stringify(require.resolve("../../page-debug/core.js"))}]) {
+        throw new Error('planner loaded the browser debugger');
+      }
+    })();
+  `]);
+});
+
+test("every advertised command loads its real owner in the tooling gate", async () => {
+  const { resolveToolingCommand } = require("../index.js");
+  let help;
+  await main(["--help"], { writeStdout(text) { help = text; } });
+  for (const command of help.match(/<([^>]+)>/u)[1].split("|")) {
+    assert.equal(typeof resolveToolingCommand(command), "function", command);
+  }
+});

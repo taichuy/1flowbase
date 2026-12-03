@@ -3,7 +3,7 @@ mod managed_projection;
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use control_plane::{
-    application::ApplicationService,
+    application::ApplicationOperation as Operation,
     errors::ControlPlaneError,
     orchestration_runtime::{
         debug_artifacts::{
@@ -275,17 +275,6 @@ pub(crate) fn trace_payloads_port(
 }
 
 impl ApplicationRuntimeTracePayloadsAdapter {
-    async fn visible_application(
-        &self,
-        actor: &domain::ActorContext,
-        application_id: Uuid,
-    ) -> Result<(), ApiError> {
-        ApplicationService::new(self.store.for_actor(actor.clone()))
-            .get_application(actor.user_id, application_id)
-            .await?;
-        Ok(())
-    }
-
     async fn projection_status(
         &self,
         application_id: Uuid,
@@ -425,7 +414,13 @@ impl ApplicationRuntimeTracePayloadsAdapter {
         trace_node_id: String,
         raw_query: Option<String>,
     ) -> Result<ApplicationRunTraceNodeContentResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        super::application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunTraceNodeContent,
+        )
+        .await?;
         let status = self.projection_status(application_id, run_id).await?;
         let projection_status = to_trace_projection_status_response(&status);
         let trace_node_uuid = parse_trace_projection_node_id(&trace_node_id)?;
@@ -480,7 +475,13 @@ impl ApplicationRuntimeTracePayloadsAdapter {
         detail_ref_id: String,
         raw_query: Option<String>,
     ) -> Result<ApplicationRunTraceNodeDetailResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        super::application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunTraceNodeDetail,
+        )
+        .await?;
         let status = self.projection_status(application_id, run_id).await?;
         let projection_status = to_trace_projection_status_response(&status);
         let trace_node_uuid = parse_trace_projection_node_id(&trace_node_id)?;
@@ -585,7 +586,13 @@ impl ApplicationRuntimeTracePayloadsAdapter {
         trace_node_id: String,
         tool_call_id: String,
     ) -> Result<ApplicationRunTraceToolCallbackContentResponse, ApiError> {
-        self.visible_application(actor, application_id).await?;
+        super::application_for_operation(
+            &self.store,
+            actor,
+            application_id,
+            Operation::GetApplicationRunTraceToolCallbackContent,
+        )
+        .await?;
         let status = self.projection_status(application_id, run_id).await?;
         let projection_status = to_trace_projection_status_response(&status);
         let trace_node_uuid = parse_trace_projection_node_id(&trace_node_id)?;

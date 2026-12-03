@@ -1,6 +1,7 @@
 import { apiFetch, apiFetchVoid } from '../transport/json';
 
 export interface ConsoleSessionActor {
+  is_root?: boolean;
   id: string;
   account: string;
   effective_display_role: string;
@@ -25,7 +26,7 @@ export interface ConsoleSessionSnapshot {
   actor: ConsoleSessionActor;
   session: ConsoleSessionRecord;
   available_roles: ConsoleAvailableRole[];
-  active_role_permissions: string[];
+  policy_fingerprint: string;
   csrf_token: string;
   cookie_name: string;
 }

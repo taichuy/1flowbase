@@ -9,10 +9,10 @@
   color: #ffffff !important;
   line-height: 0 !important;
   vertical-align: middle !important;
-  background: #3b82f6 !important;
+  background: var(--color-accent) !important;
   border: none !important;
   border-radius: 3px !important;
-  box-shadow: 0 1px 2px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 1px 2px rgba(var(--color-accent-rgb), 0.15);
   cursor: pointer;
   transition:
     background 150ms ease,
@@ -21,13 +21,13 @@
 
 .frontstage-node-action-button:hover {
   color: #ffffff !important;
-  background: #2563eb !important;
+  background: var(--color-accent-text) !important;
   transform: scale(1.05);
 }
 
 .frontstage-node-action-button:active {
   color: #ffffff !important;
-  background: #1d4ed8 !important;
+  background: var(--color-accent-strong) !important;
   transform: scale(0.95);
 }
 

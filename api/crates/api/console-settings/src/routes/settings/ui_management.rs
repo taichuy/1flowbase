@@ -57,7 +57,7 @@ pub struct PluginSettingsModuleAssetQuery {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
-pub struct PluginSettingsPageResponse {
+pub struct PluginSettingsPageDocument {
     pub route_id: String,
     pub feature_id: String,
     pub template_id: String,
@@ -71,6 +71,46 @@ pub struct PluginSettingsPageResponse {
     pub overwrite_on_plugin_upgrade: bool,
     #[schema(value_type = Vec<Object>)]
     pub code_modules: Vec<plugin_framework::FrontendBlockCodeModuleManifest>,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PluginSettingsAccessScope {
+    pub user_id: uuid::Uuid,
+    pub current_workspace_id: uuid::Uuid,
+    pub effective_display_role: String,
+    pub policy_fingerprint: String,
+}
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct PluginSettingsPageResponse {
+    #[serde(flatten)]
+    pub document: PluginSettingsPageDocument,
+    pub access_scope: PluginSettingsAccessScope,
+    /// Display hints for the authorized published page, not API capabilities.
+    pub permissions: Vec<String>,
+}
+
+impl PluginSettingsPageResponse {
+    pub(super) fn for_actor(
+        document: PluginSettingsPageDocument,
+        actor: &domain::ActorContext,
+    ) -> Self {
+        let mut permissions: Vec<_> = actor.permissions.iter().cloned().collect();
+        permissions.sort_unstable();
+        Self {
+            document,
+            access_scope: PluginSettingsAccessScope {
+                user_id: actor.user_id,
+                current_workspace_id: actor.current_workspace_id,
+                effective_display_role: actor.effective_display_role.clone(),
+                policy_fingerprint:
+                    api_host_kernel::middleware::console_policy_projection::policy_fingerprint(
+                        actor,
+                    ),
+            },
+            permissions,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, ToSchema, Serialize)]
@@ -435,7 +475,6 @@ pub async fn plugin_settings_module_asset(
     headers: HeaderMap,
     Query(query): Query<PluginSettingsModuleAssetQuery>,
 ) -> Result<axum::response::Response, ApiError> {
-    use axum::response::IntoResponse;
     let UiManagementOutput::PluginSettingsModuleAsset(asset) = invoke_ui_management(
         state,
         headers,
@@ -451,9 +490,17 @@ pub async fn plugin_settings_module_asset(
     else {
         unreachable!()
     };
-    Ok((
+    Ok(module_asset_response(asset.media_type, asset.bytes))
+}
+
+pub(super) fn module_asset_response(
+    media_type: String,
+    bytes: Vec<u8>,
+) -> axum::response::Response {
+    use axum::response::IntoResponse;
+    (
         [
-            (axum::http::header::CONTENT_TYPE, asset.media_type),
+            (axum::http::header::CONTENT_TYPE, media_type),
             (
                 axum::http::header::CACHE_CONTROL,
                 "private, no-store".to_string(),
@@ -463,9 +510,9 @@ pub async fn plugin_settings_module_asset(
                 "nosniff".to_string(),
             ),
         ],
-        asset.bytes,
+        bytes,
     )
-        .into_response())
+        .into_response()
 }
 
 #[utoipa::path(get, path = "/api/console/settings/ui-management/templates", responses((status = 200, body = TemplateListResponse), (status = 403, body = crate::error_response::ErrorBody)))]

@@ -9,7 +9,7 @@
 }
 .data-form-block.is-design:hover,
 .data-form-block.is-design:focus-within {
-  outline-color: var(--editor-color-primary, #1677ff);
+  outline-color: var(--editor-color-primary, var(--color-accent));
 }
 .data-form-block-tools {
   position: absolute;
@@ -42,7 +42,7 @@
 }
 .data-form-layout-item.is-design:hover,
 .data-form-layout-item.is-design:focus-within {
-  outline-color: var(--editor-color-primary, #1677ff);
+  outline-color: var(--editor-color-primary, var(--color-accent));
 }
 .data-form-field-tools {
   position: absolute;
@@ -113,7 +113,7 @@
 }
 .data-form-drop.is-over {
   background: rgb(22 119 255 / 12%);
-  border-color: var(--editor-color-primary, #1677ff);
+  border-color: var(--editor-color-primary, var(--color-accent));
 }
 .data-form-rule {
   margin-bottom: 12px;
@@ -165,7 +165,7 @@
 .data-form-layout-item:hover > .data-form-resize,
 .data-form-resize:focus-visible {
   opacity: 1;
-  background: var(--editor-color-primary, #1677ff);
+  background: var(--editor-color-primary, var(--color-accent));
 }
 .data-form-config-actions {
   display: flex;

@@ -82,6 +82,62 @@ fn root_activation_materializes_declared_host_permissions_and_owned_collections(
 }
 
 #[test]
+fn root_activation_keeps_owned_data_read_and_write_grants_exact() {
+    let (installation, mut manifest) = fixture();
+    let policy = HostContributionGrantPolicy::root_composition();
+    manifest.data_models[0]
+        .owned_collections
+        .push(serde_json::from_value(json!({"collection_code":"settings","fields":[]})).unwrap());
+    manifest.managed.as_mut().unwrap().module.contributions = [
+        ("managed_fixture.list", "plugin_data.owned.read"),
+        ("managed_fixture.update", "plugin_data.owned.write"),
+    ]
+    .into_iter()
+    .map(|(contribution_id, permission)| {
+        serde_json::from_value(json!({
+            "contribution_id": contribution_id, "contributor_module_id": "managed_fixture",
+            "point_id": "1flowbase.managed-service.operation", "contract_version": "1",
+            "mode": "append", "required_permissions": [permission]
+        }))
+        .unwrap()
+    })
+    .collect();
+
+    let grants = policy
+        .declared_activation_grants(&installation, &manifest)
+        .unwrap();
+    assert_eq!(grants.len(), 4);
+    for (contribution_id, permission) in [
+        ("managed_fixture.list", "plugin_data.owned.read"),
+        ("managed_fixture.update", "plugin_data.owned.write"),
+    ] {
+        for collection_code in ["connections", "settings"] {
+            assert!(grants.iter().any(|grant| {
+                grant.contribution_id == contribution_id
+                    && grant.permission == permission
+                    && grant.permission_contract_id == "plugin-data"
+                    && grant.permission_contract_version == "1"
+                    && grant.resource_scope
+                        == ContributionResourceScope::OwnedCollection {
+                            collection_code: collection_code.into(),
+                        }
+            }));
+        }
+    }
+
+    manifest.data_models.clear();
+    let error = policy
+        .declared_activation_grants(&installation, &manifest)
+        .expect_err("a read declaration without collections must not receive a broader grant");
+    assert!(matches!(
+        error.downcast_ref::<ControlPlaneError>(),
+        Some(ControlPlaneError::PermissionDenied(
+            "contribution_permission_not_delegable"
+        ))
+    ));
+}
+
+#[test]
 fn root_activation_does_not_invent_collections_or_override_host_capability_contracts() {
     let (mut installation, mut manifest) = fixture();
     let policy = HostContributionGrantPolicy::root_composition();

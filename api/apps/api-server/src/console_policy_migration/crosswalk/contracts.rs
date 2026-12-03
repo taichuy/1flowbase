@@ -21,6 +21,21 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
         "system.branding",
         &["system.branding.get", "system.branding.save"],
     ),
+    core_simple_settings(
+        "system.theme",
+        &[
+            "system.theme.list",
+            "system.theme.create",
+            "system.theme.update",
+            "system.theme.delete",
+            "system.theme.activate",
+        ],
+    ),
+    ExpectedOperationGroup {
+        group: super::ExpectedPolicyGroup::SettingsFeature("system.roles"),
+        authorization: super::ExpectedAuthorization::Authenticated,
+        operation_ids: &["roles.application_scope.applications.list"],
+    },
     core_authenticated_other(
         "core.authenticated",
         &["core.authenticated", "roles.record_capabilities.get"],
@@ -176,6 +191,7 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
             "applications.logs.delete.jobs.get",
             "applications.logs.delete.jobs.latest",
             "applications.logs.delete.jobs.stop",
+            access_control::WorkflowExtensionTarget::ID,
             "applications.logs.export",
             "applications.logs.import",
             "applications.logs.otlp.export",
@@ -450,6 +466,8 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
     core_simple_settings(
         "system.roles",
         &[
+            "roles.application_scope.replace",
+            "roles.application_scope.view",
             "roles.console_policy.replace",
             "roles.console_policy.view",
             "roles.console_policy_catalog.view",
@@ -603,6 +621,12 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     // Installation branding did not exist in the audited historic permission baseline.
     "system.branding.get",
     "system.branding.save",
+    // Theme presets are new and have no historic role grants.
+    "system.theme.list",
+    "system.theme.create",
+    "system.theme.update",
+    "system.theme.delete",
+    "system.theme.activate",
     // UI configuration now requires an explicit UI-management grant. Legacy design grants
     // do not open the new role-configurable menu operations.
     "frontstage.groups.create",
@@ -646,6 +670,8 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     "applications.logs.delete.jobs.get",
     "applications.logs.delete.jobs.latest",
     "applications.logs.delete.jobs.stop",
+    // Direct invocation is not inherited from a historical application read/run permission.
+    access_control::WorkflowExtensionTarget::ID,
     // Source exchange is independently granted, never inferred from historic CRUD/archive grants.
     "applications.logs.otlp.export",
     "applications.logs.otlp.import",
@@ -691,6 +717,9 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     "roles.console_policy.view",
     "roles.console_policy_catalog.view",
     "roles.console_settings_order.replace",
+    // Legacy grants predate application allowlists; neither read nor write is inherited.
+    "roles.application_scope.replace",
+    "roles.application_scope.view",
     // Existing roles-feature grants must not acquire per-record permission management.
     "roles.record_permissions.replace",
     "roles.record_permissions.view",

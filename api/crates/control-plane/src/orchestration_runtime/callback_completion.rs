@@ -56,7 +56,12 @@ where
         R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
     {
         let application_id = command.application_id;
-        let flow_run = self.complete_callback_task_run(command).await?;
+        let flow_run = self
+            .complete_callback_for_entry(
+                command,
+                RunEntry::Console(ApplicationOperation::CompleteCallbackTask),
+            )
+            .await?;
         self.repository
             .get_application_run_detail(application_id, flow_run.id)
             .await?
@@ -70,7 +75,22 @@ where
     where
         R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
     {
-        match self.prepare_callback_task_execution(command, None).await? {
+        self.complete_callback_for_entry(command, RunEntry::PublishedCallback)
+            .await
+    }
+
+    async fn complete_callback_for_entry(
+        &self,
+        command: CompleteCallbackTaskCommand,
+        entry: RunEntry,
+    ) -> Result<domain::FlowRunRecord>
+    where
+        R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
+    {
+        match self
+            .prepare_callback_for_entry(command, None, entry)
+            .await?
+        {
             PreparedCallbackTask::NoExecution(run) => Ok(*run),
             PreparedCallbackTask::Execution(prepared) => {
                 let renew = prepared.renew_input();
@@ -88,8 +108,21 @@ where
 
     pub(crate) async fn prepare_callback_task_execution(
         &self,
+        command: CompleteCallbackTaskCommand,
+        admission: Option<&crate::ports::CallbackResumeAdmissionFence>,
+    ) -> Result<PreparedCallbackTask>
+    where
+        R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
+    {
+        self.prepare_callback_for_entry(command, admission, RunEntry::PublishedCallback)
+            .await
+    }
+
+    async fn prepare_callback_for_entry(
+        &self,
         mut command: CompleteCallbackTaskCommand,
         admission: Option<&crate::ports::CallbackResumeAdmissionFence>,
+        entry: RunEntry,
     ) -> Result<PreparedCallbackTask>
     where
         R: crate::ports::BillingRepository + crate::ports::FileManagementRepository,
@@ -133,7 +166,7 @@ where
             .as_ref()
             .map(|grant| (command.callback_task_id, grant.input_history().clone()));
         let context = self
-            .load_application_run_context(command.actor_user_id, command.application_id)
+            .load_application_run_context(command.actor_user_id, command.application_id, entry)
             .await?;
         let ApplicationRunContext { actor, application } = context;
         let resume_context = self

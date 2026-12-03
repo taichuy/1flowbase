@@ -8,18 +8,18 @@
 }
 
 .ant-btn-primary {
-  border: 1px solid rgba(0, 171, 115, 0.24) !important;
+  border: 1px solid var(--color-primary-btn-border) !important;
   text-shadow: none !important;
-  transition: all 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 .ant-btn-primary:hover,
 .ant-btn-primary:focus-visible {
-  border-color: rgba(0, 171, 115, 0.45) !important;
+  border-color: var(--color-primary-btn-border-hover) !important;
 }
 
 .ant-btn-primary:active {
-  border-color: rgba(0, 171, 115, 0.58) !important;
+  border-color: var(--color-primary-btn-border-active) !important;
 }
 
 .ant-btn-dangerous.ant-btn-default {

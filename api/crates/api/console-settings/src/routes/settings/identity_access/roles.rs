@@ -1,5 +1,8 @@
 use std::sync::Arc;
 
+#[path = "roles/application_scope.rs"]
+pub mod application_scope;
+
 use axum::{
     extract::{Path, State},
     http::{HeaderMap, StatusCode},
@@ -391,6 +394,26 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             .put(
                 replace_role_permissions,
                 ConsoleOperation("roles.permissions.replace".to_string()),
+            ),
+        )
+        .route(
+            "/settings/roles/:id/application-scope/applications",
+            console_get(
+                application_scope::list_role_application_scope_applications,
+                ConsoleOperation(
+                    control_plane::role::ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST.to_owned(),
+                ),
+            ),
+        )
+        .route(
+            "/settings/roles/:id/application-scope",
+            console_get(
+                application_scope::get_role_application_scope,
+                ConsoleOperation(control_plane::role::ROLE_APPLICATION_SCOPE_VIEW.to_owned()),
+            )
+            .put(
+                application_scope::replace_role_application_scope,
+                ConsoleOperation(control_plane::role::ROLE_APPLICATION_SCOPE_REPLACE.to_owned()),
             ),
         )
         .route(

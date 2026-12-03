@@ -52,6 +52,7 @@ pub mod plugin_isolation;
 pub mod plugin_lifecycle;
 pub mod plugin_management;
 pub mod ports;
+pub mod privacy_masking;
 pub mod profile;
 pub mod resource_action;
 pub mod resource_crud;
@@ -69,6 +70,8 @@ pub mod system_branding;
 pub mod system_metadata;
 pub mod system_recovery;
 pub mod system_runtime;
+#[path = "system_services/system_theme.rs"]
+pub mod system_theme;
 #[path = "presentation_catalogs/ui_component_catalog.rs"]
 pub mod ui_component_catalog;
 #[path = "presentation_catalogs/ui_management.rs"]

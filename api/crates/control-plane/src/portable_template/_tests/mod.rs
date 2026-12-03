@@ -37,6 +37,7 @@ fn group(id: u128, parent: Option<u128>) -> PortablePage {
 }
 fn snapshot() -> PortableTemplatePackage {
     PortableTemplatePackage {
+        theme_presets: vec![],
         i18n_entries: Vec::new(),
         release: None,
         schema_version: PORTABLE_TEMPLATE_SCHEMA_VERSION.into(),
@@ -622,3 +623,5 @@ fn event_trigger_package_preflight_accepts_current_identity_and_rejects_invalid_
         "portable_template_invalid_event_trigger:{application_id}"
     )));
 }
+
+mod theme_presets;

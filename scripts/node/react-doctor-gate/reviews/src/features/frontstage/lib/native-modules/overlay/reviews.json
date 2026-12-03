@@ -1,8 +1,20 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-generic-overlay-runtime.test.tsx","sha256":"a315e2f12793049c7079861f7aebbf3e3a8d2736fad8330fddc6dfeb317de5cb"}],
-    [{"file":"web/app/src/features/frontstage/lib/native-modules/_tests/overlay-and-chart-demand.test.tsx","sha256":"3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-generic-overlay-runtime.test.tsx",
+        "sha256": "a315e2f12793049c7079861f7aebbf3e3a8d2736fad8330fddc6dfeb317de5cb",
+        "witnesses": ["0667cbca6611eb0dd33c1970a5aecb12181ccd9c38dff2b3b2660ea0597ed437","84585b050ed4a5f2c9acaa4b69a6da77dbacccc67275b056fc2cc14227be314b","b11b97499395209b446aeae7a2c1d2fc90a37896c88670cdd66cced56e998b6b","b46a72e1984ec755db196c269ef85251d450be1527a6e5d7fbd36d45759c6359","bb9cc8448d47504a584cf34133e1f4695b5592cc14f7f1f0bd827b2dcae619d1","bcb7615db6045b5493df66e9080ba8850bacc58dcfc688db655fa5cfb724ca1c","edc00b60a964211db1f69db785e7a6f01b620d492159d076f8e6905e2baff14b"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/lib/native-modules/_tests/overlay-and-chart-demand.test.tsx",
+        "sha256": "3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084",
+        "witnesses": ["31d2a11e70d09ef4a72c90545d3ef89d0eb14370e1270aab80c0f1f33b41522a","ea452ae807f95a5cce1ebdcad77418f65f8eccaa33dacadb6035d3e33ce11ee3"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,105 +22,120 @@
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "8da7d1a000307d461e2ecf4247c101f421532d68818fd6fec212d09d1f55ebe8",
       "reason": "Popover merges its trigger handle with the surface layout connection and preserves scoped popup ownership. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["930cd30b46ce3e08867e60ea589a04efe89321c9d23106cec4d01c6e8c7ab5b2"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-popover-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "8da7d1a000307d461e2ecf4247c101f421532d68818fd6fec212d09d1f55ebe8",
       "reason": "Popover merges its trigger handle with the surface layout connection and preserves scoped popup ownership. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-tooltip-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "34b6d225be93e9f8b6fd7a5d05a98bb668bda321348d61faba57d5794240deeb",
       "reason": "Tooltip preserves its public trigger handle while registering position changes in the active surface. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["981fcdeee4b5268edb59cd40cf459ffb16c4c99990b873908bdb80fbd34dcb7f"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-tooltip-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "34b6d225be93e9f8b6fd7a5d05a98bb668bda321348d61faba57d5794240deeb",
       "reason": "Tooltip preserves its public trigger handle while registering position changes in the active surface. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-popconfirm-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "961f626185e29b61fb96a07a02f1259a89d53a4cf7afcdc3e420a492d53d260b",
       "reason": "Popconfirm bridges Antd’s trigger handle and the scoped surface while keeping authored-container behavior. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5ede0d0928c4adeb950640cd1baf1202668fab6d82f39bb685ae4b97a0a0c367"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-popconfirm-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "961f626185e29b61fb96a07a02f1259a89d53a4cf7afcdc3e420a492d53d260b",
       "reason": "Popconfirm bridges Antd’s trigger handle and the scoped surface while keeping authored-container behavior. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-select-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "583e94749970289f83ef018c78d7cdaa3ba2499172bb541d244fb78d4c05db63",
       "reason": "Select forwards Antd’s input handle while setting the default surface container and retains its static runtime API. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["bdd598d8375cab2e8dc84f550929aa9d1985fa6c28f5c3a0ea23bf2cc622b50b"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-select-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "583e94749970289f83ef018c78d7cdaa3ba2499172bb541d244fb78d4c05db63",
       "reason": "Select forwards Antd’s input handle while setting the default surface container and retains its static runtime API. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-tree-select-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "9b6aa5acd9717a055b2a12890d2375f2118aefb8d0deaf5e069e8a66ec6b0303",
       "reason": "TreeSelect forwards the control handle and preserves its static tree API while choosing the surface container. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9c3c69b9649fd711f035a32f35c6496a9cbf70e174816d104f4a54d5f0392965"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-tree-select-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "9b6aa5acd9717a055b2a12890d2375f2118aefb8d0deaf5e069e8a66ec6b0303",
       "reason": "TreeSelect forwards the control handle and preserves its static tree API while choosing the surface container. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-cascader-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "eebc60fb5b9365cfcda17af5a68f7cea724e870213cd5b031f11fc7047fb521b",
       "reason": "Cascader forwards the upstream control handle and keeps leaf-specific popup ownership in the native module. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["fed6489c8e5e006f07d4f54a7be0fb459fccce7636f576524f3c3a7cdad44f3d"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-cascader-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "eebc60fb5b9365cfcda17af5a68f7cea724e870213cd5b031f11fc7047fb521b",
       "reason": "Cascader forwards the upstream control handle and keeps leaf-specific popup ownership in the native module. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-date-picker-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "1415fce9472376bea968c2f0fdd0ba5955aaa3d44422768c660a4a607c9a86d0",
       "reason": "DatePicker exposes the selective leaf and imperative input ref while loading the implementation on demand. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["44157a216747dd2a49fb6fde3c5a4dbf10b5dc7e93e62fbba9589cdeb0d6c665"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-date-picker-runtime.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "1415fce9472376bea968c2f0fdd0ba5955aaa3d44422768c660a4a607c9a86d0",
       "reason": "DatePicker exposes the selective leaf and imperative input ref while loading the implementation on demand. forwardRef is still supported and deliberately bridges the native adapter to the Antd imperative handle; this diagnostic is not evidence that the ref is broken.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/overlay/native-drawer-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "60cd46b8520a0beb924e71af43008a7212a3e935b1d877cf1649c9f247b28b3c",
       "reason": "Drawer injects the active block surface container while preserving explicit authored overrides and close motion. Only the assembled adapter is a public runtime export. The private render function is an implementation detail of the native contribution, not a refresh entry point.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9a72bbc52fd0d0680e16146fda7a42d727b168eea85424f6ed405f43e286a146"]
     }
   ]
 }

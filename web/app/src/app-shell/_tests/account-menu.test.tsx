@@ -7,6 +7,7 @@ import type { ConsoleMe, ConsoleSessionActor } from '@1flowbase/api-client';
 
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
 import { AccountMenu } from '../AccountMenu';
+import { SurfaceMenuContext } from '../shell-surfaces/menu-context';
 import {
   createAccountMenuClickHandler,
   selectAccountLabel
@@ -42,7 +43,8 @@ function buildMe(overrides: Partial<ConsoleMe> = {}): ConsoleMe {
     avatar_url: null,
     introduction: '',
     effective_display_role: 'root',
-    permissions: [],
+    policy_fingerprint: 'fixture-policy',
+
     ...overrides
   };
 }
@@ -191,29 +193,20 @@ describe('createAccountMenuItems', () => {
     const workspaceSubmenu = multiChildren.find(
       (item) => item?.key === 'active-workspace'
     );
-    expect(workspaceSubmenu).toBeDefined();
-    const workspaceOptions = Reflect.get(
-      workspaceSubmenu ?? {},
-      'children'
-    ) as Array<Record<string, unknown>>;
-    expect(
-      workspaceOptions.map((option) => ({
-        key: option.key,
-        label: option.label,
-        disabled: option.disabled
-      }))
-    ).toEqual([
-      {
-        key: 'workspace:workspace-1',
-        label: 'Alpha Workspace',
-        disabled: true
-      },
-      {
-        key: 'workspace:workspace-2',
-        label: 'Beta Workspace',
-        disabled: false
-      }
-    ]);
+    expect(workspaceSubmenu).toMatchObject({
+      children: [
+        {
+          key: 'workspace:workspace-1',
+          label: 'Alpha Workspace',
+          disabled: true
+        },
+        {
+          key: 'workspace:workspace-2',
+          label: 'Beta Workspace',
+          disabled: false
+        }
+      ]
+    });
   });
 });
 
@@ -270,6 +263,48 @@ describe('AccountMenuBase', () => {
     expect(useAuthStore.getState().sessionStatus).toBe('anonymous');
   });
 
+  test('switches active role and stores the projected me response', async () => {
+    const queryClient = new QueryClient();
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf-token',
+      actor,
+      me: buildMe({ policy_fingerprint: 'root-policy' }),
+      availableRoles: [
+        { code: 'root', name: 'Root', scope_kind: 'system' },
+        { code: 'manager', name: 'Manager', scope_kind: 'workspace' }
+      ]
+    });
+    sessionApi.fetchAccessibleWorkspaces.mockResolvedValue([]);
+    sessionApi.switchActiveRole.mockResolvedValue({
+      actor: { ...actor, effective_display_role: 'manager' },
+      csrf_token: 'next-csrf',
+      policy_fingerprint: 'manager-policy',
+      available_roles: [{ code: 'manager', name: 'Manager', scope_kind: 'workspace' }]
+    });
+    const nextMe = buildMe({
+      effective_display_role: 'manager',
+      policy_fingerprint: 'manager-policy'
+    });
+    sessionApi.fetchCurrentMe.mockResolvedValue(nextMe);
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <App>
+          <AccountMenu />
+        </App>
+      </QueryClientProvider>
+    );
+
+    fireEvent.mouseEnter(screen.getByLabelText('Root User'));
+    fireEvent.mouseEnter(await screen.findByText('当前角色'));
+    fireEvent.click(await screen.findByText('Manager'));
+
+    await waitFor(() => expect(useAuthStore.getState().me).toEqual(nextMe));
+    expect(sessionApi.switchActiveRole).toHaveBeenCalledWith('manager', 'csrf-token');
+    expect(sessionApi.fetchCurrentMe).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().csrfToken).toBe('next-csrf');
+  });
+
   test('AC-002 switches workspace, refreshes me and csrf, clears query cache, and returns home', async () => {
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false } }
@@ -314,14 +349,14 @@ describe('AccountMenuBase', () => {
       available_roles: [
         { code: 'member', name: 'Member', scope_kind: 'workspace' }
       ],
-      active_role_permissions: ['applications.read'],
+      policy_fingerprint: 'fixture-policy',
       csrf_token: 'csrf-token-ws2',
       cookie_name: 'flowbase_console_session'
     });
     sessionApi.fetchCurrentMe.mockResolvedValue(
       buildMe({
         effective_display_role: 'member',
-        permissions: ['applications.read']
+        policy_fingerprint: 'fixture-policy'
       })
     );
 
@@ -354,4 +389,22 @@ describe('AccountMenuBase', () => {
     });
     expect(queryClient.getQueryData(['stale-workspace-data'])).toBeUndefined();
   });
+});
+
+
+test('localized surface item follows current role and triggers the exact contribution', async () => {
+  const trigger = vi.fn();
+  const surface = { surface_id: 'example:overlay', plugin_code: 'example', contribution_code: 'overlay',
+    title: 'Overlay', plugin_version: '1', slot: 'global_overlay' as const, source_sha256: 'fixture',
+    menu_entry: { slot: 'account_menu' as const, label: 'Contribution', label_zh: '测试入口', icon: 'book' as const } };
+  useAuthStore.getState().setAuthenticated({ csrfToken: 'csrf', actor, me: buildMe() });
+  render(<QueryClientProvider client={new QueryClient()}><App>
+    <SurfaceMenuContext.Provider value={{ surfaces: [surface], trigger }}><AccountMenu /></SurfaceMenuContext.Provider>
+  </App></QueryClientProvider>);
+  fireEvent.mouseEnter(screen.getByLabelText('Root User'));
+  const action = await screen.findByText('测试入口');
+  expect(screen.getByText('当前角色').compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  expect(action.compareDocumentPosition(screen.getByText('退出登录')) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  fireEvent.click(action);
+  expect(trigger).toHaveBeenCalledWith('example:overlay');
 });

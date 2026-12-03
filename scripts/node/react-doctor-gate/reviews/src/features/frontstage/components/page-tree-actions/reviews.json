@@ -1,9 +1,46 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"}],
-    [{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx","sha256":"809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"},{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}],
-    [{"file":"web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx","sha256":"edb9d1218f853506e7ca8e75436b7dbcfb76d419a5ca5f56c419a03c9bc0c95e"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx",
+        "sha256": "809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b",
+        "witnesses": ["203317fcd5fdecbcd1d196ea0377f8bb52957e25e118d4800889495726a6764a","25ce24c63868aea9951f9e413fe37c95f8b80b14e75153cdf87a2f9960fc9fc3","653e1f787ea6e4d78472f692828e94bab3a5316c9a35f535f46db03669fb44f7","ee0c49a974bc83dcf67bad4774e821d8c63885a338106069a3abba6e5218e3d6"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx",
+        "sha256": "809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b"
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+        "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+        "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/page-tree-actions/_tests/NavigationMoveTree.test.tsx",
+        "sha256": "809fe8b13445dbf73740c599a9efe0bb246bfac55ef3a730f5d29ec39b3d1b7b",
+        "witnesses": ["203317fcd5fdecbcd1d196ea0377f8bb52957e25e118d4800889495726a6764a","25ce24c63868aea9951f9e413fe37c95f8b80b14e75153cdf87a2f9960fc9fc3","653e1f787ea6e4d78472f692828e94bab3a5316c9a35f535f46db03669fb44f7","ee0c49a974bc83dcf67bad4774e821d8c63885a338106069a3abba6e5218e3d6"]
+      },
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+        "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b",
+        "witnesses": ["0aaf655d64ac875cee07e2d0184512541f7df7955503d9c0c43c9fd91f25f703","11bce630dc00f7fd79f451c49e7f227424ff38bcdd7cdab6b9d0535ca47f8c35","125949a49f3fce880d79d810aafe524e060d09b51483371ec4469971680e5a85","1b3978888602d489e12b50b6ab2f0002f6bfb50d230c0218a635cc286e759d07","1df0b4d01711346f778b62a92683ce1f37cf4c1f756342f3e2859855dc0cbd33","314c5ba0fa54070055f2ddb6eeb74ddc9603460d793cd0af5d8614961e825520","3ab11ca029c3183f3488d610a02fa32deac38fd7e90957c3d6759e503376079d","3e80598ee38bd3c4d76622f68c3a0d5519107bcff164cf3d862b9cf3a3816721","4e48f1c5b401948f0055b5dd1c14814069528dba021c8d7a9b2114aa02d9a2b7","5a7ff89c992cfb92ace99ce7c5b3e1e3c86583e5a8b500f87cf492b8fa6dcd01","5c25d73649f77fe02fcd6d1228ee6286fa0790b5c7c4815e2d4f658ba9c601e0","754c1698a3fab75d68492e6bf9efe7cbc86f843c0264efbbac1f2fef0f9b96aa","a073891fa9760f03dc5df3e82e1d891d13f90960fda8fae7866ac703cbb75932","a3cddc373d6f04d7b222744f0b7b3b8ee5f8280fac655169e72e5a694dc2ea8b","d682bbaba1a45b07657e9bbef90392d30cb1a7b1071acb07cb3bcabcff1e7c5f","de3d25717e7b5623e05b03e33749f8669d48412794afd3f095ea47da218b11f3","e32082d807ccad7cdd1acb80b4eee93e9a8ae2b050a25d4a09a7e3764b409c08","e5c411ceebc9127cfa8782f7a4dae61a0fc1f2ed5b11f2fe6622af2846ac4976","e65693b91a9aab9724dc229419eb424fd44dcf4555f8091a47d52ccc8b100e83"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
+        "sha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
+        "witnesses": ["132f39e61ec4905f17600962ae3440623d6709e7d81bf0191b6fcc42155f1594"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -11,70 +48,91 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
       "reason": "Initial expandedKeys filters top-level groups then projects their IDs once in a lazy state initializer. This separates eligible group selection from ID projection, preserves input order and is not a per-render repeated traversal of descendants.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "Expanded keys retain the user expansion history and merge in the ancestors of an externally located node; they are not simply a projection of locateNodeId. The local move tests expand and drag a nested row; the Settings descendant search exposes the same kind of nested row without that click.",
+      "evidenceSet": 3,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "Search can supply locateNodeId from outside this Tree. Merging ancestors and scrolling after the new rows commit is external synchronization, not a delayed local click. The Settings search case exercises the external path; move-tree interactions remain local.",
+      "evidenceSet": 3,
+      "targets": ["2a6bb2bdb37f506c198bf2b5e2bf1a0de50d50d6586cc265082e31deec649fbc","9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "expandedKeys is a user-editable expansion history, not a pure projection of pageTree. The locate effect merges ancestors for externally supplied locateNodeId after query refresh; Tree.onExpand also changes that history. setExpandedKeys is this component own setter, not a parent data callback. The separate scroll effect must wait until expanded descendants have been materialized before calling the Tree scrollTo imperative API. A click-only handler would miss restored/externally selected nodes.",
-      "evidenceSet": 1
+      "reason": "The flagged expansion call uses this Tree’s own setExpandedKeys, not a parent callback. The Settings search test exposes and marks the descendant and asserts that no move request is sent.",
+      "evidenceSet": 3,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-effect-chain",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "The locate effect opens ancestors in controlled expandedKeys; the subsequent scrollTo is a DOM/virtual Tree operation after expanded rows commit, not a second state derivation. It never sets expandedKeys or feeds back to the first effect. Search-location tests retain all original nodes while locating a descendant.",
-      "evidenceSet": 2
+      "reason": "The locate effect can expand an ancestor; the following effect calls Tree.scrollTo after the expanded keys commit. It does not set more React state or feed a value back. The Settings search case locates a collapsed descendant while keeping its sibling visible and issuing no move request.",
+      "evidenceSet": 3,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "NavigationMoveTree is the shared move-projection/expanded Tree owner. Drag source, user expansion history, staged move, hover projection and drag activity have separate lifetimes. resolveNavigationMove owns move validity, projectNavigationPosition owns geometry, and parent mutation owners save the result. Existing tests cover immediate drops, repeated independent sources, invalid descendant/self destinations, cancel and disabled writes; a reducer or file split alone does not repair an identified transition.",
-      "evidenceSet": 1
+      "reason": "The locally owned drag source, user expansion and staged/hover projection belong to the same move tree; move validity and geometry are delegated. Independent drops, cancellation, invalid destinations and disabled writes are covered. Component length alone does not show a failing move.",
+      "evidenceSet": 0,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "NavigationMoveTree is the shared move-projection/expanded Tree owner. Drag source, user expansion history, staged move, hover projection and drag activity have separate lifetimes. resolveNavigationMove owns move validity, projectNavigationPosition owns geometry, and parent mutation owners save the result. Existing tests cover immediate drops, repeated independent sources, invalid descendant/self destinations, cancel and disabled writes; a reducer or file split alone does not repair an identified transition.",
-      "evidenceSet": 1
+      "reason": "Expanded keys outlive a drag; the drag source and hover/draft projections do not. Independent sources, cancel and disabled writes are covered by the move tests. The review does not treat externally selected locateNodeId as a local drag transition.",
+      "evidenceSet": 0,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
       "reason": "isDragging is read by render-created dragOver/drop/projection handlers; the committed drag-start render gives subsequent event handlers the active session flag. It gates hover projection and accepted drops alongside dragSource, which is itself rendered in the projection label. It is not an unused write-only state; retaining these callback closures without rerendering would leave the initial false guard active.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9ab6169e43a178c777b3697a10215d250034cd228d005aaafde67bee378bb1a0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
       "reason": "The projection is a draggable live status describing a proposed destination and before/inside/after position. role=status supplies that live-region contract. It is not a form calculation result; replacing the div with output is not required to announce this status and would not fix a missing accessible label.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fd26f25d22c611afb62a87e8c0f8e5463b3776d85c93dd1329a89daebe07cc23"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-tree-actions/NavigationMoveTree.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "577329e4c0f588fab75e6c8b4fbafefd10b7c0c02ab42c937eaecaf50936bdd1",
-      "reason": "renderActions is a ReactNode-returning slot callback passed by RouteManagementContent. It is invoked as a normal function; returned Space/Button types are stable module imports, not an inline component mounted with a new type. Row identities remain backend item.id keys. Route tests exercise row action, readonly and visibility behavior.",
-      "evidenceSet": 2
+      "reason": "The Settings caller supplies a ReactNode row-action slot. NavigationMoveTree invokes it as a function, not as a component type; the caller returns imported element types for rows keyed by node ID. The route tests exercise real row actions and read-only links/visibility.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/ui-management/ui-management-routes.test.tsx",
+          "sha256": "3f044e4aa3dd433802bfca53fa6e7e926b41587ac93f9e5ccc7150e64f6f7f2b",
+          "witnesses": ["0aaf655d64ac875cee07e2d0184512541f7df7955503d9c0c43c9fd91f25f703","11bce630dc00f7fd79f451c49e7f227424ff38bcdd7cdab6b9d0535ca47f8c35","125949a49f3fce880d79d810aafe524e060d09b51483371ec4469971680e5a85","1b3978888602d489e12b50b6ab2f0002f6bfb50d230c0218a635cc286e759d07","1df0b4d01711346f778b62a92683ce1f37cf4c1f756342f3e2859855dc0cbd33","314c5ba0fa54070055f2ddb6eeb74ddc9603460d793cd0af5d8614961e825520","3ab11ca029c3183f3488d610a02fa32deac38fd7e90957c3d6759e503376079d","3e80598ee38bd3c4d76622f68c3a0d5519107bcff164cf3d862b9cf3a3816721","4e48f1c5b401948f0055b5dd1c14814069528dba021c8d7a9b2114aa02d9a2b7","5a7ff89c992cfb92ace99ce7c5b3e1e3c86583e5a8b500f87cf492b8fa6dcd01","5c25d73649f77fe02fcd6d1228ee6286fa0790b5c7c4815e2d4f658ba9c601e0","754c1698a3fab75d68492e6bf9efe7cbc86f843c0264efbbac1f2fef0f9b96aa","a073891fa9760f03dc5df3e82e1d891d13f90960fda8fae7866ac703cbb75932","a3cddc373d6f04d7b222744f0b7b3b8ee5f8280fac655169e72e5a694dc2ea8b","d682bbaba1a45b07657e9bbef90392d30cb1a7b1071acb07cb3bcabcff1e7c5f","de3d25717e7b5623e05b03e33749f8669d48412794afd3f095ea47da218b11f3","e32082d807ccad7cdd1acb80b4eee93e9a8ae2b050a25d4a09a7e3764b409c08","e5c411ceebc9127cfa8782f7a4dae61a0fc1f2ed5b11f2fe6622af2846ac4976","e65693b91a9aab9724dc229419eb424fd44dcf4555f8091a47d52ccc8b100e83"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/ui-management/RouteManagementTab.tsx",
+          "sha256": "06dde9614d88f7289ad853688718c6beb133c33a4a6f947ea4f0eb5ed5a7f6f9",
+          "witnesses": ["132f39e61ec4905f17600962ae3440623d6709e7d81bf0191b6fcc42155f1594"]
+        }
+      ],
+      "targets": ["07b6cd13a7dcaf098b9741746a1e616f8d36f507f16b4a7d93ded9950895605a"]
     }
   ]
 }

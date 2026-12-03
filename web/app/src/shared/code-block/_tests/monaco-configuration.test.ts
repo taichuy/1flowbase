@@ -8,7 +8,9 @@ vi.mock('@monaco-editor/loader', () => ({
   default: { config: monacoHarness.config }
 }));
 
-vi.mock('monaco-editor', () => ({
+vi.mock('monaco-editor/esm/vs/editor/edcore.main.js', () => ({}));
+
+vi.mock('monaco-editor/esm/vs/editor/editor.api.js', () => ({
   editor: { create: vi.fn() }
 }));
 
@@ -30,7 +32,7 @@ beforeEach(() => {
   monacoHarness.config.mockClear();
 });
 
-test('AC-002 initializes Monaco from bundled assets instead of the public CDN', () => {
+test('AC-002 initializes Monaco from bundled assets instead of the public CDN', async () => {
   initializeMonacoEditor();
 
   expect(monacoHarness.config).toHaveBeenCalledOnce();
@@ -41,12 +43,12 @@ test('AC-002 initializes Monaco from bundled assets instead of the public CDN', 
   const environment = self.MonacoEnvironment;
   expect(environment).toEqual({ getWorker: expect.any(Function) });
   const getWorker = environment!.getWorker!;
-  expect(getWorker('', 'json').constructor.name).toBe('JsonWorker');
-  expect(getWorker('', 'typescript').constructor.name).toBe(
+  expect((await getWorker('', 'json')).constructor.name).toBe('JsonWorker');
+  expect((await getWorker('', 'typescript')).constructor.name).toBe(
     'TypeScriptWorker'
   );
-  expect(getWorker('', 'javascript').constructor.name).toBe(
+  expect((await getWorker('', 'javascript')).constructor.name).toBe(
     'TypeScriptWorker'
   );
-  expect(getWorker('', 'plaintext').constructor.name).toBe('EditorWorker');
+  expect((await getWorker('', 'plaintext')).constructor.name).toBe('EditorWorker');
 });

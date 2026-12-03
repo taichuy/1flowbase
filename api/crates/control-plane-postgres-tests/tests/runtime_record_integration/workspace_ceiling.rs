@@ -94,6 +94,7 @@ async fn runtime_list(
         .expect("fixture actor has an enabled model grant");
     let listed = engine
         .list_records(RuntimeListInput {
+            cursor: None,
             actor: actor.clone(),
             model_code: model.model_code.clone(),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -105,7 +106,10 @@ async fn runtime_list(
         })
         .await
         .unwrap_or_else(|err| panic!("{}: {err:#}", model.model_code));
-    assert_eq!(listed.total.min(200) as usize, listed.items.len());
+    assert_eq!(
+        listed.total.expect("local total").min(200) as usize,
+        listed.items.len()
+    );
     (grant, listed.items)
 }
 
@@ -438,6 +442,7 @@ async fn customer_workspace_caps_admin_and_switched_root_including_unscoped_buil
         .list_records(
             applications,
             RuntimeListQuery {
+                cursor: None,
                 scope_id: Some(workspace_b),
                 owner_user_id: None,
                 filter: domain::ResourceFilterExpr::All(vec![]),

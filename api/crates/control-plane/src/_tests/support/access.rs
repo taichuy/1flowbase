@@ -106,6 +106,7 @@ impl MemberRepository for MemoryMemberRepository {
             email_login_enabled: true,
             phone_login_enabled: false,
             status: UserStatus::Active,
+            department_roles: Vec::new(),
             session_version: 1,
             roles: vec![BoundRole {
                 name: default_role_code.clone(),
@@ -133,6 +134,7 @@ impl MemberRepository for MemoryMemberRepository {
             email_login_enabled: true,
             phone_login_enabled: false,
             status: UserStatus::Active,
+            department_roles: Vec::new(),
             session_version: 1,
             roles: vec![BoundRole {
                 code: "member".to_string(),
@@ -209,6 +211,9 @@ pub struct MemoryRoleRepository {
     audit_events: Arc<RwLock<Vec<String>>>,
     touched_workspaces: Arc<RwLock<Vec<Uuid>>>,
     console_policies: Arc<RwLock<std::collections::BTreeMap<String, domain::RoleConsolePolicy>>>,
+    application_scopes: Arc<
+        RwLock<std::collections::BTreeMap<(Uuid, String), crate::ports::RoleApplicationScopeView>>,
+    >,
     actor_console_policies: Arc<RwLock<Vec<domain::RoleConsolePolicy>>>,
 }
 
@@ -221,6 +226,7 @@ impl Default for MemoryRoleRepository {
             audit_events: Arc::new(RwLock::new(Vec::new())),
             touched_workspaces: Arc::new(RwLock::new(Vec::new())),
             console_policies: Arc::new(RwLock::new(std::collections::BTreeMap::new())),
+            application_scopes: Default::default(),
             actor_console_policies: Arc::new(RwLock::new(Vec::new())),
         }
     }
@@ -420,6 +426,60 @@ impl RoleRepository for MemoryRoleRepository {
             .await
             .insert(input.role_code.clone(), policy.clone());
         Ok(policy)
+    }
+
+    async fn list_role_application_scope_applications(
+        &self,
+        _workspace_id: Uuid,
+        role_code: &str,
+        query: &crate::ports::RoleApplicationScopePageQuery,
+    ) -> anyhow::Result<crate::ports::RoleApplicationScopeApplicationsPage> {
+        Ok(crate::ports::RoleApplicationScopeApplicationsPage {
+            role_code: role_code.into(),
+            kind: query.kind,
+            page: query.page(),
+            page_size: query.page_size(),
+            has_more: false,
+            items: vec![],
+        })
+    }
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        locale: &str,
+    ) -> Result<crate::ports::RoleApplicationScopeView> {
+        Ok(self
+            .application_scopes
+            .read()
+            .await
+            .get(&(workspace_id, role_code.to_string()))
+            .cloned()
+            .unwrap_or_else(|| crate::ports::RoleApplicationScopeView {
+                role_code: role_code.to_string(),
+                kind_tree: crate::ports::RoleApplicationScopeKind::for_locale(locale),
+                rules: vec![],
+            }))
+    }
+
+    async fn replace_role_application_scope(
+        &self,
+        input: &crate::ports::ReplaceRoleApplicationScopeInput,
+    ) -> Result<crate::ports::RoleApplicationScopeView> {
+        // This role fixture has no seeded applications. Real application references are tested in PG.
+        if input.rules.iter().any(|r| !r.application_ids.is_empty()) {
+            return Err(crate::errors::ControlPlaneError::InvalidInput("application_ids").into());
+        }
+        let view = crate::ports::RoleApplicationScopeView {
+            role_code: input.role_code.clone(),
+            kind_tree: crate::ports::RoleApplicationScopeKind::for_locale(&input.locale),
+            rules: input.rules.clone(),
+        };
+        self.application_scopes
+            .write()
+            .await
+            .insert((input.workspace_id, input.role_code.clone()), view.clone());
+        Ok(view)
     }
 
     async fn get_role_data_policy(

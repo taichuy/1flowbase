@@ -34,6 +34,7 @@ mod native_sql_tests;
 #[path = "extension_repositories/node_contribution_repository_tests.rs"]
 mod node_contribution_repository_tests;
 mod ordered_tree;
+mod pagination;
 #[path = "resource_models/physical_schema_repository_tests.rs"]
 mod physical_schema_repository_tests;
 mod plugin;

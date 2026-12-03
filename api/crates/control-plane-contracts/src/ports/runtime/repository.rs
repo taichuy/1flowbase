@@ -221,12 +221,17 @@ pub trait OrchestrationRuntimeRepository: Send + Sync {
     ) -> anyhow::Result<Vec<serde_json::Value>> {
         anyhow::bail!("read_native_agent_log_messages not implemented")
     }
+    /// Intersect the workspace visibility plan with an optional explicit selector.
+    /// `None` imposes no additional filter; `Some(&[])` selects no applications.
     async fn query_application_log_records(
         &self,
-        _scope_id: Uuid,
-        _application_ids: &[Uuid],
-        _query: &ApplicationLogRecordsQuery,
+        scope_id: Uuid,
+        actor_user_id: Uuid,
+        visibility: &domain::ApplicationVisibilityPlan,
+        application_ids: Option<&[Uuid]>,
+        query: &ApplicationLogRecordsQuery,
     ) -> anyhow::Result<ApplicationLogRecordsPage> {
+        let _ = (scope_id, actor_user_id, visibility, application_ids, query);
         anyhow::bail!("query_application_log_records not implemented")
     }
     async fn query_conversation_client_trajectory(
@@ -267,12 +272,17 @@ pub trait OrchestrationRuntimeRepository: Send + Sync {
         anyhow::bail!("application_log_record_conversation_page not implemented")
     }
 
+    /// Intersect the workspace visibility plan with an optional explicit selector.
+    /// `None` imposes no additional filter; `Some(&[])` selects no applications.
     async fn query_application_log_conversations(
         &self,
-        _scope_id: Uuid,
-        _application_ids: &[Uuid],
-        _query: &ApplicationLogConversationsQuery,
+        scope_id: Uuid,
+        actor_user_id: Uuid,
+        visibility: &domain::ApplicationVisibilityPlan,
+        application_ids: Option<&[Uuid]>,
+        query: &ApplicationLogConversationsQuery,
     ) -> anyhow::Result<ApplicationLogConversationsPage> {
+        let _ = (scope_id, actor_user_id, visibility, application_ids, query);
         anyhow::bail!("query_application_log_conversations not implemented")
     }
     async fn application_log_record_trace_tree(

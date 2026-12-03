@@ -8,9 +8,9 @@ use control_plane::{
     model_definition::ModelDefinitionService,
     role::{
         CreateRoleCommand, DeleteRoleCommand, ReplaceConsoleSettingsOrderCommand,
-        ReplaceRoleConsolePolicyCommand, ReplaceRoleDataPolicyCommand,
-        ReplaceRoleFrontstageRoutesCommand, ReplaceRolePermissionsCommand, RoleService,
-        UpdateRoleCommand,
+        ReplaceRoleApplicationScopeCommand, ReplaceRoleConsolePolicyCommand,
+        ReplaceRoleDataPolicyCommand, ReplaceRoleFrontstageRoutesCommand,
+        ReplaceRolePermissionsCommand, RoleService, UpdateRoleCommand,
     },
 };
 use interface_runtime::{InterfaceContract, UserPrincipal};
@@ -68,6 +68,22 @@ pub enum RoleAccessInput {
         role_code: String,
         body: roles::ReplaceRolePermissionsBody,
     },
+    ListRoleApplicationScopeApplications {
+        query: control_plane::ports::RoleApplicationScopePageQuery,
+        #[serde(rename = "id")]
+        role_code: String,
+    },
+    GetRoleApplicationScope {
+        query: roles::application_scope::RoleApplicationScopeQuery,
+        #[serde(rename = "id")]
+        role_code: String,
+    },
+    ReplaceRoleApplicationScope {
+        query: roles::application_scope::RoleApplicationScopeQuery,
+        #[serde(rename = "id")]
+        role_code: String,
+        body: roles::application_scope::ReplaceRoleApplicationScopeBody,
+    },
     GetRoleFrontstageRoutes {
         #[serde(rename = "id")]
         role_code: String,
@@ -98,6 +114,10 @@ pub enum RoleAccessOutput {
     Roles(Vec<roles::RoleResponse>),
     Role(roles::RoleResponse),
     RolePermissions(roles::RolePermissionsResponse),
+    RoleApplicationScopeApplicationsPage(
+        roles::application_scope::RoleApplicationScopeApplicationsPageResponse,
+    ),
+    RoleApplicationScope(roles::application_scope::RoleApplicationScopeResponse),
     RoleFrontstageRoutes(roles::RoleFrontstageRoutesResponse),
     RoleDataPolicy(roles::RoleDataPolicyResponse),
     PermissionOptions(Vec<permissions::PermissionResponse>),
@@ -108,6 +128,7 @@ fn affects_event_subscriptions(input: &RoleAccessInput) -> bool {
     match input {
         RoleAccessInput::DeleteRole { .. }
         | RoleAccessInput::ReplaceRolePermissions { .. }
+        | RoleAccessInput::ReplaceRoleApplicationScope { .. }
         | RoleAccessInput::ReplaceRoleConsolePolicy { .. }
         | RoleAccessInput::ReplaceRoleDataPolicy { .. } => true,
         // A default role change affects principals without an explicit role binding.
@@ -119,6 +140,8 @@ fn affects_event_subscriptions(input: &RoleAccessInput) -> bool {
         | RoleAccessInput::GetRoleConsolePolicy { .. }
         | RoleAccessInput::ListRoles
         | RoleAccessInput::GetRolePermissions { .. }
+        | RoleAccessInput::ListRoleApplicationScopeApplications { .. }
+        | RoleAccessInput::GetRoleApplicationScope { .. }
         | RoleAccessInput::GetRoleFrontstageRoutes { .. }
         | RoleAccessInput::ReplaceRoleFrontstageRoutes { .. }
         | RoleAccessInput::GetRoleDataPolicy { .. }
@@ -256,6 +279,7 @@ impl RoleAccessAdapter {
             }
             RoleAccessInput::ReplaceRoleConsolePolicy { role_code, body } => {
                 RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
                     .replace_console_policy(
                         ReplaceRoleConsolePolicyCommand {
                             actor_user_id: actor.user_id,
@@ -281,6 +305,7 @@ impl RoleAccessAdapter {
             }
             RoleAccessInput::CreateRole(body) => {
                 RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
                     .create_role(CreateRoleCommand {
                         actor_user_id: actor.user_id,
                         code: body.code.clone(),
@@ -306,6 +331,7 @@ impl RoleAccessAdapter {
             }
             RoleAccessInput::UpdateRole { role_code, body } => {
                 RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
                     .update_role(UpdateRoleCommand {
                         actor_user_id: actor.user_id,
                         role_code,
@@ -319,6 +345,7 @@ impl RoleAccessAdapter {
             }
             RoleAccessInput::DeleteRole { role_code } => {
                 RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
                     .delete_role(DeleteRoleCommand {
                         actor_user_id: actor.user_id,
                         role_code,
@@ -339,6 +366,7 @@ impl RoleAccessAdapter {
             }
             RoleAccessInput::ReplaceRolePermissions { role_code, body } => {
                 RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
                     .replace_permissions(ReplaceRolePermissionsCommand {
                         actor_user_id: actor.user_id,
                         role_code,
@@ -346,6 +374,36 @@ impl RoleAccessAdapter {
                     })
                     .await?;
                 Ok(RoleAccessOutput::NoContent)
+            }
+            RoleAccessInput::ListRoleApplicationScopeApplications { role_code, query } => {
+                let page = RoleService::new(self.store.for_actor(actor.clone()))
+                    .list_role_application_scope_applications(actor.user_id, &role_code, &query)
+                    .await?;
+                Ok(RoleAccessOutput::RoleApplicationScopeApplicationsPage(
+                    page.into(),
+                ))
+            }
+            RoleAccessInput::GetRoleApplicationScope { role_code, query } => {
+                let view = RoleService::new(self.store.for_actor(actor.clone()))
+                    .get_role_application_scope(actor.user_id, &role_code, query.locale())
+                    .await?;
+                Ok(RoleAccessOutput::RoleApplicationScope(view.into()))
+            }
+            RoleAccessInput::ReplaceRoleApplicationScope {
+                role_code,
+                query,
+                body,
+            } => {
+                let view = RoleService::new(self.store.for_actor(actor.clone()))
+                    .with_navigation_cache(self.navigation_cache.clone())
+                    .replace_role_application_scope(ReplaceRoleApplicationScopeCommand {
+                        actor_user_id: actor.user_id,
+                        role_code,
+                        locale: query.locale().into(),
+                        rules: body.rules.into_iter().map(Into::into).collect(),
+                    })
+                    .await?;
+                Ok(RoleAccessOutput::RoleApplicationScope(view.into()))
             }
             RoleAccessInput::GetRoleFrontstageRoutes { role_code } => {
                 let view = RoleService::new(self.store.for_actor(actor.clone()))
@@ -507,6 +565,27 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         mutating: true,
     },
     ConsoleInterfaceDeclaration {
+        interface_id: control_plane::role::ROLE_APPLICATION_SCOPE_APPLICATIONS_LIST,
+        binding_id: "http.console.roles.application-scope.applications.list.v1",
+        method: "GET",
+        path: "/api/console/settings/roles/:id/application-scope/applications",
+        mutating: false,
+    },
+    ConsoleInterfaceDeclaration {
+        interface_id: control_plane::role::ROLE_APPLICATION_SCOPE_VIEW,
+        binding_id: "http.console.roles.application-scope.view.v1",
+        method: "GET",
+        path: "/api/console/settings/roles/:id/application-scope",
+        mutating: false,
+    },
+    ConsoleInterfaceDeclaration {
+        interface_id: control_plane::role::ROLE_APPLICATION_SCOPE_REPLACE,
+        binding_id: "http.console.roles.application-scope.replace.v1",
+        method: "PUT",
+        path: "/api/console/settings/roles/:id/application-scope",
+        mutating: true,
+    },
+    ConsoleInterfaceDeclaration {
         interface_id: "roles.frontstage_routes.view",
         binding_id: "http.console.roles.frontstage-routes.view.v1",
         method: "GET",
@@ -604,3 +683,7 @@ use crate::openapi_interface::contract::{ApiInput, ApiOperationContext, ApiOutpu
 #[cfg(test)]
 #[path = "role_access_interface/_tests/security.rs"]
 mod event_tests;
+
+#[cfg(test)]
+#[path = "role_access_interface/_tests/application_scope.rs"]
+mod application_scope_tests;

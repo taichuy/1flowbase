@@ -23,7 +23,9 @@
   cursor: pointer;
   background: transparent;
   border-right: 3px solid transparent;
-  transition: background-color 0.2s, border-color 0.2s;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
 }
 
 .role-permission-layout__role[aria-pressed='true'] {
@@ -61,6 +63,28 @@
   overflow-y: auto;
 }
 
+.role-permission-catalog {
+  container-type: inline-size;
+}
+
+.role-permission-catalog__name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.role-permission-catalog__description {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.role-permission-catalog .role-permission-catalog__details {
+  height: auto;
+  padding-inline: 0;
+  white-space: normal;
+}
+
 .role-permission-detail-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -77,6 +101,183 @@
 .role-permission-detail-toolbar__actions {
   display: flex;
   gap: 8px;
+}
+
+.role-application-scope {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.role-application-scope__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.role-application-scope__heading {
+  display: flex;
+  flex: 1 1 280px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.role-application-scope__summary {
+  margin-bottom: 0;
+  max-width: 65ch;
+}
+
+.role-application-scope__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.role-application-scope__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  min-width: 0;
+}
+
+.role-application-scope__kinds {
+  flex: 0 0 228px;
+  padding-right: 14px;
+  border-right: 1px solid #f0f0f0;
+}
+
+.role-application-scope__kinds .ant-tree {
+  background: transparent;
+}
+
+.role-application-scope__kinds .ant-tree-treenode {
+  padding: 2px 0;
+}
+
+.role-application-scope__kinds .ant-tree-node-content-wrapper {
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background-color 0.16s ease;
+}
+
+.role-application-scope__kinds
+  .ant-tree-node-content-wrapper.ant-tree-node-selected {
+  background: #f5f7ff;
+}
+
+.role-application-scope__tree-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.role-application-scope__tree-row--group {
+  cursor: pointer;
+}
+
+.role-application-scope__kind-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(0, 0, 0, 0.88);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-application-scope__kind-status {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.45);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.role-application-scope__kind-status--restricted {
+  color: #4f46e5;
+}
+
+.role-application-scope__detail {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.role-application-scope__detail-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+
+.role-application-scope__detail-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.role-application-scope__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.role-application-scope__search {
+  max-width: 320px;
+  width: 100%;
+}
+
+.role-application-scope__toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.role-application-scope__selected-count {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.role-application-scope__hint {
+  margin-bottom: 0;
+  max-width: 65ch;
+}
+
+.role-application-scope__app-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.role-application-scope__desc {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+}
+
+.role-application-scope__endpoint-code {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.role-application-scope__time {
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 @media (max-width: 767px) {
@@ -105,4 +306,37 @@
   .role-permission-layout__policy {
     padding: 12px 16px;
   }
+
+  .role-application-scope__controls {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .role-application-scope__body {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .role-application-scope__kinds {
+    flex: 0 0 auto;
+    width: 100%;
+    padding-right: 0;
+    padding-bottom: 10px;
+    border-right: 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+
+  .role-application-scope__search {
+    max-width: 100%;
+  }
+
+  .role-application-scope__detail {
+    width: 100%;
+  }
+}
+
+.role-application-scope__picker {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
 }

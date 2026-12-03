@@ -21,7 +21,14 @@ describe('compiler scenario demand graph', () => {
     expect(manifest.scenes.browse.staticClosure).toEqual(['page.js', 'runtime.js']);
     expect(manifest.chunks).toHaveLength(3);
     expect(manifest.chunks.find((c) => c.file === 'page.js')?.css).toEqual(['page.css']);
-    expect(manifest.assets).toContain('declarations-hash.json');
+    expect(manifest.assets).toEqual(['declarations-hash.json', 'runtime-worker.js']);
+  });
+  test('sorts scene roots by emitted filename rather than insertion order or bundle key', () => {
+    const manifest = collectScenarioDemandManifest({
+      'first-key': chunk('z-browse.js', page),
+      'last-key': chunk('a-browse.js', page)
+    });
+    expect(manifest.scenes.browse.roots).toEqual(['a-browse.js', 'z-browse.js']);
   });
   test('rejects reintroducing Studio through a shared vendor on the browse path', () => {
     expect(() => collectScenarioDemandManifest({
@@ -69,4 +76,101 @@ describe('compiler scenario demand graph', () => {
       'rgl.js': chunk('rgl.js', '/repo/node_modules/react-grid-layout/dist/index.mjs')
     })).toThrow(/workspaceShell eagerly includes canvas\/runtime/);
   });
+});
+
+const settingsPage = '/src/features/settings/pages/SettingsPage.tsx';
+const memberTabs = '/src/features/settings/pages/settings-page/MemberSettingsTabs.tsx';
+const loginStudio = '/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx';
+
+test('Settings closures allow lazy studios and billing but reject compiler-owned static leaks', () => {
+  const clean = {
+    'settings.js': chunk('settings.js', settingsPage, [], ['members.js']),
+    'members.js': chunk('members.js', memberTabs, [], ['billing.js']),
+    'billing.js': chunk('billing.js', '/repo/web/packages/api-client/src/console/administration/billing.ts'),
+    'login-studio.js': chunk('login-studio.js', loginStudio)
+  };
+  const { scenes } = collectScenarioDemandManifest(clean);
+  expect(scenes.settingsShell.staticClosure).toEqual(['settings.js']);
+  expect(scenes.settingsMembers.staticClosure).toEqual(['members.js']);
+  expect(scenes.loginStudio.roots).toEqual(['login-studio.js']);
+  expect(() => collectScenarioDemandManifest({
+    ...clean,
+    'members.js': chunk('members.js', memberTabs, ['billing.js'])
+  })).toThrow(/settingsMembers eagerly includes.*billing/);
+});
+
+test('Settings reports the first normalized module leak unless the chunk name is forbidden', () => {
+  const sceneLeak = String.raw`C:\src\settings\components\ui-management\Panel.tsx`;
+  const editorLeak = '/repo/node_modules/monaco-editor/esm/vs/editor.js';
+  const collect = (name: string, first: string, second: string) => collectScenarioDemandManifest({
+    'settings.js': chunk('settings.js', settingsPage, ['shared.js']),
+    'shared.js': { ...chunk('shared.js', '/src/allowed.ts'), name, modules: {
+      '/src/allowed.ts': {}, [first]: {}, [second]: {}
+    } }
+  });
+
+  expect(() => collect('shared', sceneLeak, editorLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes C:/src/settings/components/ui-management/Panel.tsx in shared.js'
+  ));
+  expect(() => collect('shared', editorLeak, sceneLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes /repo/node_modules/monaco-editor/esm/vs/editor.js in shared.js'
+  ));
+  expect(() => collect('native-host~2', sceneLeak, editorLeak)).toThrow(new Error(
+    '[scenario-demand] settingsShell eagerly includes native-host~2 in shared.js'
+  ));
+});
+
+test('protected startup scenes reject Settings grouping and Splitter even via shared chunks', () => {
+  const startup = '/src/app/bootstrap/AuthenticatedStartup.tsx';
+  const splitter = '/repo/node_modules/antd/es/splitter/hooks/useResize.js';
+  for (const [dependency, expected] of [
+    [{ ...chunk('shared.js', '/shared/settings-primitive.ts'), name: 'settings-shared~2' }, 'settings-shared~2'],
+    [chunk('shared.js', splitter), splitter]
+  ] as const) {
+    expect(() => collectScenarioDemandManifest({
+      'startup.js': chunk('startup.js', startup, ['shared.js']),
+      'shared.js': dependency
+    })).toThrow(new Error(`[scenario-demand] authenticatedStartup eagerly includes ${expected} in shared.js`));
+  }
+});
+
+
+test('protected startup reports the first normalized Splitter match even in a forbidden Settings chunk', () => {
+  const libSplitter = String.raw`C:\repo\node_modules\antd\lib\splitter\index.js`;
+  const esSplitter = '/repo/node_modules/antd/es/splitter/hooks/useResize.js';
+  const collect = (name: string, first: string, second: string) => collectScenarioDemandManifest({
+    'startup.js': chunk('startup.js', '/src/app/bootstrap/AuthenticatedStartup.tsx', ['shared.js']),
+    'shared.js': { ...chunk('shared.js', '/src/allowed.ts'), name, modules: {
+      '/src/allowed.ts': {}, [first]: {}, [second]: {}
+    } }
+  });
+
+  expect(() => collect('shared', libSplitter, esSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes C:/repo/node_modules/antd/lib/splitter/index.js in shared.js'
+  ));
+  expect(() => collect('shared', esSplitter, libSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes /repo/node_modules/antd/es/splitter/hooks/useResize.js in shared.js'
+  ));
+  expect(() => collect('settings-shared~2', libSplitter, esSplitter)).toThrow(new Error(
+    '[scenario-demand] authenticatedStartup eagerly includes C:/repo/node_modules/antd/lib/splitter/index.js in shared.js'
+  ));
+});
+
+test.each([
+  ['settingsShell', settingsPage, '/src/FrontstageNativeTrustedBlockPortalHost.tsx'],
+  ['settingsMembers', memberTabs, '/src/DepartmentManagementPanel.tsx'],
+  ['settingsAuthCenter', '/features/settings/pages/settings-page/SettingsAuthCenterSection.tsx', '/repo/node_modules/monaco-editor/esm/vs/editor.js'],
+  ['settingsUiManagement', '/features/settings/components/ui-management/UiManagementPanel.tsx', '/repo/node_modules/vditor/dist/index.js'],
+  ['settingsMcp', '/features/settings/pages/settings-page/SettingsMcpManagementSection.tsx', '/src/shared/code-block/monaco-runtime.ts']
+])('%s rejects a transitive static leak while allowing a dynamic edge', (scene, owner, dependency) => {
+  const lazy = {
+    'root.js': chunk('root.js', owner, ['shared.js']),
+    'shared.js': chunk('shared.js', '/src/shared.ts', [], ['deferred.js']),
+    'deferred.js': chunk('deferred.js', dependency)
+  };
+  expect(collectScenarioDemandManifest(lazy).scenes[scene].staticClosure).toEqual(['root.js', 'shared.js']);
+  expect(() => collectScenarioDemandManifest({
+    ...lazy,
+    'shared.js': chunk('shared.js', '/src/shared.ts', ['deferred.js'])
+  })).toThrow(`${scene} eagerly includes`);
 });

@@ -9,6 +9,20 @@ import {
   mcpManagementApi
 } from './fixture';
 
+const tokenApi = vi.hoisted(() => ({
+  createSettingsPersonalAccessToken: vi.fn(),
+  fetchSettingsPersonalAccessTokenRoleOptions: vi.fn(),
+  settingsPersonalAccessTokensQueryKey: ['settings', 'personal-access-tokens'],
+  settingsPersonalAccessTokenRoleOptionsQueryKey: [
+    'settings',
+    'personal-access-token-roles'
+  ]
+}));
+vi.mock(
+  '../../../../../api/identity-access/personal-access-tokens',
+  () => tokenApi
+);
+
 describe('McpManagementPanel', () => {
   setupDirectoryEditorFixture();
 
@@ -91,20 +105,18 @@ describe('McpManagementPanel', () => {
       within(instancesPanel).getByRole('button', { name: '更多操作' })
     );
     const menu = await screen.findByRole('menu');
-    await click(
-      within(menu).getByRole('menuitem', { name: /目录发现配置$/ })
-    );
+    await click(within(menu).getByRole('menuitem', { name: /目录发现配置$/ }));
 
-    const dialog = screen.getByRole('dialog', {
+    const dialog = await screen.findByRole('dialog', {
       name: '目录发现配置 · Ops MCP'
     });
     expect(
       within(dialog).getByTestId('fixed-height-modal-scroll-body')
     ).toBeInTheDocument();
     expect(within(dialog).getByText('ops_mcp')).toBeInTheDocument();
-    expect(
-      await within(dialog).findByLabelText('默认返回数量')
-    ).toHaveValue('20');
+    expect(await within(dialog).findByLabelText('默认返回数量')).toHaveValue(
+      '20'
+    );
     expect(within(dialog).getByLabelText('最大目录深度')).toHaveValue('3');
     expect(within(dialog).getByLabelText('允许正则路径查询')).not.toBeChecked();
     expect(within(dialog).getByLabelText('正则表达式最大长度')).toHaveValue(
@@ -116,9 +128,7 @@ describe('McpManagementPanel', () => {
     expect(
       within(dialog).getByRole('tab', { name: 'JSON 解析' })
     ).toBeInTheDocument();
-    await click(
-      within(dialog).getByRole('button', { name: /添加返回字段/ })
-    );
+    await click(within(dialog).getByRole('button', { name: /添加返回字段/ }));
     await change(within(dialog).getByLabelText('列表返回字段 1'), {
       target: { value: 'id' }
     });
@@ -139,12 +149,9 @@ describe('McpManagementPanel', () => {
       target: { value: '160' }
     });
     await click(within(dialog).getByRole('tab', { name: 'JSON 解析' }));
-    await change(
-      await within(dialog).findByLabelText('列表返回字段 JSON'),
-      {
-        target: { value: '["id","name"]' }
-      }
-    );
+    await change(await within(dialog).findByLabelText('列表返回字段 JSON'), {
+      target: { value: '["id","name"]' }
+    });
     await click(within(dialog).getByRole('button', { name: /保存/ }));
 
     await waitFor(() => {
@@ -165,30 +172,104 @@ describe('McpManagementPanel', () => {
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
   });
 
+  test.each(['返回', '回填'])(
+    'creates a key in place and handles %s without saving the MCP credential',
+    async (action) => {
+      tokenApi.fetchSettingsPersonalAccessTokenRoleOptions.mockResolvedValue([
+        { code: 'root', name: 'Root' }
+      ]);
+      tokenApi.createSettingsPersonalAccessToken.mockResolvedValue({
+        token: 'pat_generated_secret'
+      });
+      await renderPanelWithMountedTool();
+      await click(screen.getByRole('button', { name: '连接客户端' }));
+      await change(screen.getByLabelText('API Key'), {
+        target: { value: 'original-key' }
+      });
+      await click(screen.getByRole('button', { name: '创建' }));
+
+      const dialog = screen.getByRole('dialog', { name: 'MCP 客户端配置' });
+      const title = await screen.findByText('创建 API Key');
+      const form = title.closest<HTMLElement>('[role=dialog]')!;
+      expect(dialog).toBeVisible();
+      expect(dialog).not.toContainElement(form);
+      expect(form).toHaveAttribute('aria-modal', 'true');
+      expect(screen.getByLabelText('API Key')).toHaveValue('original-key');
+      expect(within(form).getByLabelText('角色')).toBeInTheDocument();
+      expect(within(form).getByLabelText('有效期')).toBeInTheDocument();
+      await change(within(form).getByLabelText('名称'), {
+        target: { value: 'MCP client' }
+      });
+      await click(within(form).getByRole('button', { name: /创\s*建/ }));
+
+      expect(
+        await within(form).findByText('pat_generated_secret')
+      ).toBeInTheDocument();
+      expect(tokenApi.createSettingsPersonalAccessToken).toHaveBeenCalledWith(
+        {
+          name: 'MCP client',
+          role_code: 'root',
+          expiration_policy: '1y'
+        },
+        'csrf-123'
+      );
+      await click(
+        screen.getByRole('button', {
+          name: new RegExp(action.split('').join('\\s*'))
+        })
+      );
+      const expectedKey =
+        action === '回填' ? 'pat_generated_secret' : 'original-key';
+      expect(within(dialog).getByLabelText('API Key')).toHaveValue(expectedKey);
+      expect(
+        screen.queryByText('pat_generated_secret', { exact: true })
+      ).not.toBeInTheDocument();
+      expect(
+        screen.getByLabelText('完整 JSON 配置 JSON')
+      ).toHaveTextContent(`Bearer ${expectedKey}`);
+      expect(
+        mcpManagementApi.saveSettingsMcpClientCredential
+      ).not.toHaveBeenCalled();
+    }
+  );
+
   test('AC-001 AC-002 shows the full common MCP JSON and fills a temporary API key', async () => {
     await renderPanelWithMountedTool();
 
     await click(screen.getByRole('button', { name: '连接客户端' }));
 
     expect(await screen.findByText('MCP 客户端配置')).toBeInTheDocument();
+    const configDialog = screen.getByRole('dialog', { name: 'MCP 客户端配置' });
+    expect(
+      within(configDialog).queryByText(/按当前用户、工作区和 MCP 实例加密存储/)
+    ).not.toBeInTheDocument();
+    expect(
+      within(configDialog).queryByText(/明文写入客户端的用户级配置/)
+    ).not.toBeInTheDocument();
     const readConfiguration = () =>
-      JSON.parse(screen.getByLabelText('完整 JSON 配置 JSON').textContent ?? '');
+      JSON.parse(
+        screen.getByLabelText('完整 JSON 配置 JSON').textContent ?? ''
+      );
     const expectedConfiguration = (token: string) => ({
       mcpServers: {
         ops_mcp: {
-          serverUrl: `${window.location.origin}/api/mcp/ops_mcp`,
+          url: `${window.location.origin}/api/mcp/ops_mcp`,
           headers: { Authorization: `Bearer ${token}` }
         }
       }
     });
 
-    expect(readConfiguration()).toEqual(expectedConfiguration('YOUR_API_TOKEN'));
+    expect(readConfiguration()).toEqual(
+      expectedConfiguration('YOUR_API_TOKEN')
+    );
 
     await change(screen.getByLabelText('API Key'), {
       target: { value: 'test-secret-key' }
     });
 
-    expect(readConfiguration()).toEqual(expectedConfiguration('test-secret-key'));
+    expect(readConfiguration()).toEqual(
+      expectedConfiguration('test-secret-key')
+    );
     expect(
       screen.getByRole('button', { name: '复制完整 JSON 配置' })
     ).toBeInTheDocument();
@@ -198,10 +279,13 @@ describe('McpManagementPanel', () => {
     expect(
       screen.queryByRole('textbox', { name: '完整 JSON 配置' })
     ).not.toBeInTheDocument();
-    expect(screen.getByText('生成 API Key').closest('a')).toHaveAttribute(
-      'href',
-      '/settings/api-key-authentication'
+    const createApiKey = screen.getByRole('button', { name: '创建' });
+    expect(createApiKey.parentElement).toContainElement(
+      screen.getByLabelText('API Key')
     );
+    expect(
+      within(createApiKey).queryByRole('img', { hidden: true })
+    ).not.toBeInTheDocument();
     expect(
       within(screen.getByRole('dialog'))
         .getAllByRole('tab')

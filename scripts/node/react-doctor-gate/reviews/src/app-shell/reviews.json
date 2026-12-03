@@ -1,51 +1,126 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/app-shell/_tests/topbar-navigation-drag.test.tsx","sha256":"bdf6b7c1ae2574cc6617c84702b22862616fcb35c92cc21fabbbbe847e991eb0"},{"file":"web/app/src/app-shell/_tests/topbar-navigation-edit.test.tsx","sha256":"69d1c3dd7aa833407f0288e4ae062eb00119bedd1b1c11797b6d98995ed75f3f"}],
-    [{"file":"web/app/src/app-shell/_tests/navigation.test.tsx","sha256":"36ec28550b30406c9197ca178ed07a58a2d81bb3a4bed60dd9a397c1a8a93257"}]
+    [
+      {
+        "file": "web/app/src/app-shell/_tests/topbar-navigation-drag.test.tsx",
+        "sha256": "bdf6b7c1ae2574cc6617c84702b22862616fcb35c92cc21fabbbbe847e991eb0",
+        "witnesses": ["68d44ade2358aa51e031e0341bdbb4d1525b174345a2ffb818160f4b020e95f9","74adadf8b18d4532e0b890ca727d9c8dae4ed75424a28f353272b21e360976b6","78427863a0c3ca4f21a4299679b98e139b620d65da54ddcd11d5015ac7c7f6fb","87df5d60a6a3c56f0ebd3504855072c4c6b7e41a60c4ec11255af8f99a0280aa","d9805fddc1961ca2eeb14e86184b471e825f557e372981a360a4160940124cbd"]
+      },
+      {
+        "file": "web/app/src/app-shell/_tests/topbar-navigation-edit.test.tsx",
+        "sha256": "69d1c3dd7aa833407f0288e4ae062eb00119bedd1b1c11797b6d98995ed75f3f",
+        "witnesses": ["5a544b376443e1d879fb13a49d6b0d0f4a1d1b2e48ca013e452d6b2c6f607bda","7a4ced323879f93d050457b48bc8db15d874a838ce3fe1218ccfaebe1648a3db","9f6f44b1ac86852aba1daca82d78b2e63f23f00a10c9411ad5728ad28526272e"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/app-shell/_tests/navigation.test.tsx",
+        "sha256": "efbaceede971c00f529c884e45b8446e4bc1c565a45850eacabbf749387781d4",
+        "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","e32245b508136f20473c46c00e0beaa9aaace92710dea9544b7c9ffd22a933e3","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/hooks/runtime-i18n/use-block-i18n.ts",
+        "sha256": "3b1fe7e9df4f99e8805dbb14f8937698e38690dfcc139fd6c1c1d66b3a7455b1",
+        "witnesses": ["d5591dd13617e259c06f96164398414e3c6348266feda21dfea403f1e6dc293f"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/app-shell/Navigation.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "4590df16f342ea1a55d6737136f328abff254b2b0ed0f14bc91a1445a3f5e2db",
-      "reason": "renderNavigationLink 是模块级普通函数，返回 ReactNode；调用处没有声明新组件类型或调用含 Hook 的组件。品牌 metadata 和删除客户端 nodes 参数的改动不改变该 helper 或 React type/key，导航行为仍由 navigation 与拖拽测试覆盖。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. Reassessed: The async nav and runtime-i18n split leaves renderNavigationLink at module scope and preserves React type and key for the menu item.",
-      "evidence": [{"file":"web/app/src/app-shell/_tests/navigation.test.tsx","sha256":"36ec28550b30406c9197ca178ed07a58a2d81bb3a4bed60dd9a397c1a8a93257"},{"file":"web/app/src/app-shell/_tests/topbar-navigation-drag.test.tsx","sha256":"bdf6b7c1ae2574cc6617c84702b22862616fcb35c92cc21fabbbbe847e991eb0"}]
+      "sourceSha256": "ddccb47893f08b313c27dd914d60d823a8f38de1ba508d11eb37ffa19de883c8",
+      "reason": "renderNavigationLink is a module-level element factory, not a directly invoked component or a component type created during render. For unchanged router mode it returns the same imported Link or intrinsic anchor type while props change. The topbar item retains node.id as its menu key and edit mode explicitly selects the Suspense/drag label wrapper.",
+      "evidence": [
+        {
+          "file": "web/app/src/app-shell/_tests/navigation.test.tsx",
+          "sha256": "efbaceede971c00f529c884e45b8446e4bc1c565a45850eacabbf749387781d4",
+          "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","e32245b508136f20473c46c00e0beaa9aaace92710dea9544b7c9ffd22a933e3","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
+        },
+        {
+          "file": "web/app/src/app-shell/_tests/topbar-navigation-drag.test.tsx",
+          "sha256": "bdf6b7c1ae2574cc6617c84702b22862616fcb35c92cc21fabbbbe847e991eb0",
+          "witnesses": ["68d44ade2358aa51e031e0341bdbb4d1525b174345a2ffb818160f4b020e95f9","74adadf8b18d4532e0b890ca727d9c8dae4ed75424a28f353272b21e360976b6","78427863a0c3ca4f21a4299679b98e139b620d65da54ddcd11d5015ac7c7f6fb","87df5d60a6a3c56f0ebd3504855072c4c6b7e41a60c4ec11255af8f99a0280aa","d9805fddc1961ca2eeb14e86184b471e825f557e372981a360a4160940124cbd"]
+        }
+      ],
+      "targets": ["b7fcaea81b6189aed72b9fea70633a41623b7507c9680ce06f86ea5a47cc830d"]
     },
     {
       "file": "web/app/src/app-shell/TopbarNavigationDesigner.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "ac2441875934b1e5a9505f9f2cb69f35cd2b941cf09ef8336187111aa8d45375",
       "reason": "Effect cleanup 在 node/workspace 卸载或替换时，只清除当前节点拥有的 drag 状态。节点可能在未发生 drop 时卸载，事件处理不能覆盖该生命周期；移除 appendRank/nodes 不改变此 cleanup。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["817a2515f2671cbfc88e03b75bb1c5b2c32ef671b6e5b272c60a16a2bd08f573"]
     },
     {
       "file": "web/app/src/app-shell/TopbarNavigationDesigner.tsx",
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "ac2441875934b1e5a9505f9f2cb69f35cd2b941cf09ef8336187111aa8d45375",
       "reason": "TopbarNavigationItemLabel 与 TopbarNavigationDesigner 是同一顶部导航编辑 owner 的模块级组件，组件 type 稳定，不在 render 中创建类型。删除客户端排序计算后，写入口仍由 page-tree mutation owner 承担，拆文件不能修复该诊断所指的重挂载。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fcfb983771376653281a9465830b2355a99c1ab92b968957b2feee4073843a87"]
     },
     {
       "file": "web/app/src/app-shell/TopbarNavigationDesigner.tsx",
       "rule": "react-doctor/prefer-module-scope-pure-function",
       "sourceSha256": "ac2441875934b1e5a9505f9f2cb69f35cd2b941cf09ef8336187111aa8d45375",
       "reason": "clearDrag 仅调用 useTopbarDragStore.setState 静态方法，没有调用 Hook，也未作为 memo callback prop 传递；事件和 cleanup 直接使用它，局部函数不会改变订阅身份。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["88c6ba0e4a648675ceba4171d840b46002662c120781840660922edbfdd4f5ac"]
     },
     {
       "file": "web/app/src/app-shell/TopbarNavigationDesigner.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "ac2441875934b1e5a9505f9f2cb69f35cd2b941cf09ef8336187111aa8d45375",
       "reason": "role=status 宣告当前拖拽投影提示，属于 live status 而非表单计算结果；替换为 output 会改变语义。拖拽与编辑测试保留该组件的交互责任。 Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["817a2515f2671cbfc88e03b75bb1c5b2c32ef671b6e5b272c60a16a2bd08f573"]
     },
     {
       "file": "web/app/src/app-shell/Navigation.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "4590df16f342ea1a55d6737136f328abff254b2b0ed0f14bc91a1445a3f5e2db",
-      "reason": "Runtime i18n demand advances from the mounted shell, including direct entry, before any menu event. Moving it to clicks would not cover an authenticated landing or restored routes.",
-      "evidenceSet": 1
+      "sourceSha256": "ddccb47893f08b313c27dd914d60d823a8f38de1ba508d11eb37ffa19de883c8",
+      "reason": "The mount timer in the non-Vitest branch defers runtime i18n demand, then enables the catalog for the current workspace even after a direct/restored entry with no menu click. The effect owns timer cleanup when the shell unmounts; a click-only trigger never enables demand in that case. The navigation tests cover label consumption, not the production timer (the Vitest initializer bypasses it).",
+      "evidenceSet": 1,
+      "targets": ["ea026e9b4477bcf076d156551dbc6bc4ea650b536da38f8bc93966e662d170dd"]
+    },
+    {
+      "file": "web/app/src/app-shell/shell-surfaces/ShellSpotlightOverlay.tsx",
+      "rule": "react-doctor/no-z-index-9999",
+      "sourceSha256": "922d89e665698b9e1c343371f816a9e88788f632d7517d107c3f59ca7c1d7cbd",
+      "reason": "With the Popover API the observer promotes the spotlight before re-promoting the published shell roots. Without that API this fixed layer must beat the assistant page reference-selection overlay (2147483599) while keeping published controls above the backdrop. The render witness checks this fallback ordering with both real shell roots. Lowering the spotlight to the suggested 1–50 scale would put it below the page overlay.",
+      "evidence": [
+        {
+          "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
+          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "witnesses": [
+            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+          ]
+        }
+      ],
+      "targets": [
+        "c8acc38ab8f126c848652ef970aedd18a4dce7cf01d3fa7dbbd3cf4037624f2a"
+      ]
+    },
+    {
+      "file": "web/app/src/app-shell/shell-surfaces/PublishedShellSurface.tsx",
+      "rule": "react-doctor/no-z-index-9999",
+      "sourceSha256": "df7cc24d14c8cf6934558c09b04ad4d3469dab10c432607075e02f2a8935eaf2",
+      "reason": "Without the Popover API this fixed root must keep the published controls above the spotlight backdrop even when the spotlight portal is appended later. With the API the observer instead promotes the spotlight first and then re-promotes the published roots. The render witness checks both ranks and the competing page overlay in the document-layer path; the suggested 1–50 scale cannot replace this rank independently.",
+      "evidence": [
+        {
+          "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
+          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "witnesses": [
+            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+          ]
+        }
+      ],
+      "targets": [
+        "f030b46b512f604265320df547dc8532dce1815bcc425c296e07857e834a7d06"
+      ]
     }
   ]
 }

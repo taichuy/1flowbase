@@ -9,9 +9,7 @@ use tracing::warn;
 use uuid::Uuid;
 
 use crate::{
-    application_public_api::{
-        ensure_application_edit_permission, ensure_application_view_permission,
-    },
+    application::{authorize_application_operation, ApplicationOperation},
     auth::hash_api_key_token,
     errors::ControlPlaneError,
     ports::{
@@ -115,8 +113,14 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::CreateApplicationApiKey,
+        )
+        .await?;
         ensure_application_api_keys_supported(&application)?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
 
         let key_id = Uuid::now_v7();
         let (token_prefix, token) = generate_application_api_key_token(key_id);
@@ -154,8 +158,14 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::ListApplicationApiKeys,
+        )
+        .await?;
         ensure_application_api_keys_supported(&application)?;
-        ensure_application_view_permission(&self.repository, &actor, &application).await?;
 
         self.repository
             .list_application_api_keys(command.application_id, command.actor_user_id)
@@ -171,8 +181,14 @@ where
             .get_application(actor.current_workspace_id, command.application_id)
             .await?
             .ok_or(ControlPlaneError::NotFound("application"))?;
+        authorize_application_operation(
+            &self.repository,
+            &actor,
+            &application,
+            ApplicationOperation::RevokeApplicationApiKey,
+        )
+        .await?;
         ensure_application_api_keys_supported(&application)?;
-        ensure_application_edit_permission(&self.repository, &actor, &application).await?;
 
         self.repository
             .revoke_application_api_key(

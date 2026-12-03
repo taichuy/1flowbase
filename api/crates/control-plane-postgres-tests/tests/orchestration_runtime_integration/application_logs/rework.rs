@@ -139,6 +139,7 @@ async fn issue_2032_rework_original_logs_collect_calls_without_merging_user_task
             &store,
             &metadata,
             storage_durable::runtime_record_repository::RuntimeListQuery {
+                cursor: None,
                 scope_id: None,
                 owner_user_id: None,
                 filter: domain::ResourceFilterExpr::Field {
@@ -155,7 +156,8 @@ async fn issue_2032_rework_original_logs_collect_calls_without_merging_user_task
         .await
         .unwrap();
     assert_eq!(
-        runtime_page.total, 3,
+        runtime_page.total,
+        Some(3),
         "original Runtime Data Model list must collect explicit tasks"
     );
     assert_eq!(
@@ -181,6 +183,7 @@ async fn issue_2032_rework_original_logs_collect_calls_without_merging_user_task
         &store,
         &metadata,
         storage_durable::runtime_record_repository::RuntimeListQuery {
+            cursor: None,
             scope_id: Some(Uuid::now_v7()),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -193,7 +196,8 @@ async fn issue_2032_rework_original_logs_collect_calls_without_merging_user_task
     .await
     .unwrap();
     assert_eq!(
-        hidden.total, 0,
+        hidden.total,
+        Some(0),
         "task aggregation must preserve runtime scope filtering"
     );
 

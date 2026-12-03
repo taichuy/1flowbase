@@ -113,8 +113,14 @@ async fn agent_logs_reception_controls_writes_without_publication_or_key_revocat
         .status(),
         StatusCode::UNAUTHORIZED
     );
-    let (viewer_cookie, viewer_csrf) =
-        create_member_with_permissions(&app, &cookie, &csrf, &["application.view.all"]).await;
+    let (viewer_cookie, viewer_csrf) = create_member_with_permissions(
+        &app,
+        &cookie,
+        &csrf,
+        &["application.view.all"],
+        PermissionFixture::Projected,
+    )
+    .await;
     assert_eq!(
         console(
             &app,

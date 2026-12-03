@@ -1,3 +1,4 @@
+import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { ApiClientError } from '@1flowbase/api-client';
 import CopyOutlined from '@ant-design/icons/es/icons/CopyOutlined';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -65,14 +66,13 @@ import {
 } from '../../api/identity-access/members';
 import {
   APPLICATION_MANAGEMENT_DEFAULT_SORT,
+  APPLICATION_PAGE_SIZES,
   pushApplicationManagementRouteState,
   readApplicationManagementRouteState,
   type ApplicationManagementRouteState
 } from './application-management-route-state';
 import { ApplicationManagementImportButton } from './ApplicationManagementImportButton';
 import './application-management-panel.css';
-
-const PAGE_SIZE = 20;
 
 function triggerTypeLabel(
   triggerType: SettingsApplicationManagementItem['workflow_trigger_type']
@@ -118,7 +118,6 @@ function managementFilter(
 
 export function ApplicationManagementPanel() {
   const actor = useAuthStore((state) => state.actor);
-  const me = useAuthStore((state) => state.me);
   const csrfToken = useAuthStore((state) => state.csrfToken) ?? '';
   const queryClient = useQueryClient();
   const { message: messageApi } = App.useApp();
@@ -157,27 +156,29 @@ export function ApplicationManagementPanel() {
     const nextState = {
       ...filterDraft,
       page: 1,
+      pageSize: routeState.pageSize,
       keyword: filterDraft.keyword?.trim() || undefined
     };
     pushApplicationManagementRouteState(nextState);
     setRouteState(nextState);
     setFilterDraft(nextState);
     setSelectedApplicationIds([]);
-  }, [filterDraft]);
+  }, [filterDraft, routeState.pageSize]);
   const resetFilters = useCallback(() => {
     const nextState: ApplicationManagementRouteState = {
       page: 1,
+      pageSize: routeState.pageSize,
       sort: APPLICATION_MANAGEMENT_DEFAULT_SORT
     };
     pushApplicationManagementRouteState(nextState);
     setRouteState(nextState);
     setFilterDraft(nextState);
     setSelectedApplicationIds([]);
-  }, []);
+  }, [routeState.pageSize]);
   const managementQuery = useMemo<SettingsApplicationManagementQuery>(
     () => ({
       page: routeState.page,
-      page_size: PAGE_SIZE,
+      page_size: routeState.pageSize,
       filter: managementFilter(routeState),
       sort: routeState.sort
     }),
@@ -370,13 +371,12 @@ export function ApplicationManagementPanel() {
     ? revertToDraftMutation.variables
     : null;
 
-  const permissions = me?.permissions ?? [];
-  const isRoot = actor?.effective_display_role === 'root';
-  const canCreate = isRoot || permissions.includes('application.create.all');
-  const canEditAny = isRoot || permissions.includes('application.edit.all');
-  const canEditOwn = permissions.includes('application.edit.own');
-  const canDeleteAny = isRoot || permissions.includes('application.delete.all');
-  const canDeleteOwn = permissions.includes('application.delete.own');
+  const can = useConsoleOperationAccess();
+  const canCreate = can('application.create.all');
+  const canEditAny = can('application.edit.all');
+  const canEditOwn = can('application.edit.own');
+  const canDeleteAny = can('application.delete.all');
+  const canDeleteOwn = can('application.delete.own');
   const canEdit = useCallback(
     (application: SettingsApplicationManagementItem) =>
       canEditAny || (canEditOwn && application.created_by === actor?.id),
@@ -961,7 +961,8 @@ export function ApplicationManagementPanel() {
           dataSource={applicationsQuery.data?.items ?? []}
           loading={applicationsQuery.isLoading || applicationsQuery.isFetching}
           page={routeState.page}
-          pageSize={PAGE_SIZE}
+          pageSize={routeState.pageSize}
+          pageSizeOptions={APPLICATION_PAGE_SIZES}
           rowKey="id"
           rowSelection={{
             selectedRowKeys: selectedApplicationIds,
@@ -1052,9 +1053,9 @@ export function ApplicationManagementPanel() {
             </Flex>
           }
           total={applicationsQuery.data?.total ?? 0}
-          onPageChange={(page) => {
+          onPageChange={(page, pageSize) => {
             setSelectedApplicationIds([]);
-            updateRouteState({ page });
+            updateRouteState({ page, pageSize });
           }}
         />
       </DataTableLayout>

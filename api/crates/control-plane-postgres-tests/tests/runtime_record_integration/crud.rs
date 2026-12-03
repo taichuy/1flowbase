@@ -235,6 +235,51 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
     let alice_id = alice["id"].as_str().unwrap().to_string();
     let bob_id = bob["id"].as_str().unwrap().to_string();
 
+    // Equal user-sort values must be disambiguated by ID before LIMIT/OFFSET.
+    let other_bob = RuntimeRecordRepository::create_record(
+        &store,
+        &customer_metadata,
+        Uuid::nil(),
+        workspace_id,
+        json!({"name":"Bob"}),
+    )
+    .await
+    .unwrap();
+    let mut expected = [bob_id.as_str(), other_bob["id"].as_str().unwrap()];
+    expected.sort_unstable();
+    for page in 1..=3 {
+        let result = RuntimeRecordRepository::list_records(
+            &store,
+            &customer_metadata,
+            RuntimeListQuery {
+                cursor: None,
+                scope_id: Some(workspace_id),
+                owner_user_id: None,
+                filter: domain::ResourceFilterExpr::Field {
+                    field: "name".into(),
+                    operator: domain::ResourceFilterOperator::Eq,
+                    value: json!("Bob"),
+                },
+                sorts: vec![RuntimeSortInput {
+                    field_code: "name".into(),
+                    direction: "desc".into(),
+                }],
+                expand_relations: vec![],
+                page,
+                page_size: 1,
+            },
+        )
+        .await
+        .unwrap();
+        assert_eq!(result.total, Some(2));
+        assert_eq!(result.has_more, page == 1);
+        assert_eq!(result.next_cursor, None);
+        assert_eq!(
+            result.items.first().and_then(|row| row["id"].as_str()),
+            expected.get(page as usize - 1).copied()
+        );
+    }
+
     let first = RuntimeRecordRepository::create_record(
         &store,
         &order_metadata,
@@ -261,6 +306,7 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
         &store,
         &order_metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::Field {
@@ -279,7 +325,7 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
     )
     .await
     .unwrap();
-    assert_eq!(listed.total, 1);
+    assert_eq!(listed.total, Some(1));
     assert_eq!(listed.items[0]["title"], json!("A-002"));
     assert_eq!(listed.items[0]["customer"]["name"], json!("Bob"));
 
@@ -287,6 +333,7 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
         &store,
         &order_metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![
@@ -309,7 +356,7 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
     )
     .await
     .unwrap();
-    assert_eq!(filtered_by_ast.total, 1);
+    assert_eq!(filtered_by_ast.total, Some(1));
     assert_eq!(filtered_by_ast.items[0]["title"], json!("A-002"));
 
     let fetched = RuntimeRecordRepository::get_record(
@@ -341,6 +388,7 @@ async fn runtime_record_repository_supports_crud_filter_sort_and_relation_expans
         &store,
         &customer_metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -543,6 +591,7 @@ async fn runtime_record_repository_blocks_expanding_draft_relation_targets() {
         &store,
         &order_metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -670,6 +719,7 @@ async fn runtime_record_repository_enforces_owner_scope() {
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: Some(owner_user_id),
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -681,7 +731,7 @@ async fn runtime_record_repository_enforces_owner_scope() {
     )
     .await
     .unwrap();
-    assert_eq!(own_list.total, 1);
+    assert_eq!(own_list.total, Some(1));
     assert_eq!(own_list.items[0]["title"], json!("owner-record"));
 
     let own_get = RuntimeRecordRepository::get_record(
@@ -745,6 +795,7 @@ async fn runtime_record_repository_enforces_owner_scope() {
         &store,
         &metadata,
         RuntimeListQuery {
+            cursor: None,
             scope_id: Some(workspace_id),
             owner_user_id: None,
             filter: domain::ResourceFilterExpr::All(vec![]),
@@ -756,7 +807,7 @@ async fn runtime_record_repository_enforces_owner_scope() {
     )
     .await
     .unwrap();
-    assert_eq!(all_list.total, 2);
+    assert_eq!(all_list.total, Some(2));
 
     let all_get = RuntimeRecordRepository::get_record(
         &store,

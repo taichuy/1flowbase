@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { render } from '@testing-library/react';
 import { Grid } from 'antd';
 import { beforeAll, beforeEach, vi } from 'vitest';
@@ -321,6 +322,7 @@ const dataModelsApi = vi.hoisted(() => ({
   mapSettingsDataSourceResourceToModel: vi.fn(),
   updateSettingsDataSourceDefaults: vi.fn(),
   fetchSettingsDataModels: vi.fn(),
+  fetchSettingsDataModelsPage: vi.fn(),
   createSettingsDataModel: vi.fn(),
   updateSettingsDataModel: vi.fn(),
   deleteSettingsDataModel: vi.fn(),
@@ -495,9 +497,10 @@ function authenticateWithPermissions(
       avatar_url: null,
       introduction: '',
       effective_display_role: effectiveDisplayRole,
-      permissions
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(permissions);
 }
 
 function renderApp(pathname: string) {
@@ -953,6 +956,7 @@ beforeEach(() => {
     entries: []
   });
   dataModelsApi.fetchSettingsDataModels.mockResolvedValue([]);
+  dataModelsApi.fetchSettingsDataModelsPage.mockResolvedValue({ items: [], total_count: 0 });
   dataModelsApi.fetchSettingsDataModelScopeGrants.mockResolvedValue([]);
   dataModelsApi.fetchSettingsDataModelAdvisorFindings.mockResolvedValue([]);
   dataModelsApi.fetchSettingsDataModelRecordPreview.mockResolvedValue(null);

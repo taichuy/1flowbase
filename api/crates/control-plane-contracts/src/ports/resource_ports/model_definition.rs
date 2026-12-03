@@ -142,6 +142,27 @@ pub struct ReconcileSystemModelFieldInput {
     pub availability_status: domain::MetadataAvailabilityStatus,
 }
 
+#[derive(Debug, Clone, Copy)]
+pub enum ModelDefinitionListSource {
+    Main,
+    External(Uuid),
+}
+
+impl ModelDefinitionListSource {
+    pub fn matches(self, model: &ModelDefinitionRecord) -> bool {
+        match self {
+            Self::Main => {
+                model.source_kind == domain::DataModelSourceKind::MainSource
+                    && model.data_source_instance_id.is_none()
+            }
+            Self::External(id) => {
+                model.source_kind == domain::DataModelSourceKind::ExternalSource
+                    && model.data_source_instance_id == Some(id)
+            }
+        }
+    }
+}
+
 #[async_trait]
 pub trait ModelDefinitionRepository: Send + Sync {
     /// Workspace in which a root session may exercise global runtime access.
@@ -157,6 +178,27 @@ pub trait ModelDefinitionRepository: Send + Sync {
         &self,
         workspace_id: Uuid,
     ) -> anyhow::Result<Vec<ModelDefinitionRecord>>;
+    async fn list_model_definitions_page(
+        &self,
+        workspace_id: Uuid,
+        source: Option<ModelDefinitionListSource>,
+        offset: i64,
+        limit: i64,
+    ) -> anyhow::Result<(Vec<ModelDefinitionRecord>, i64)> {
+        let mut models = self.list_model_definitions(workspace_id).await?;
+        if let Some(source) = source {
+            models.retain(|model| source.matches(model));
+        }
+        let total = models.len() as i64;
+        Ok((
+            models
+                .into_iter()
+                .skip(offset as usize)
+                .take(limit as usize)
+                .collect(),
+            total,
+        ))
+    }
     async fn get_model_definition(
         &self,
         workspace_id: Uuid,

@@ -11,6 +11,15 @@ export function getBundledEditorMessages(locale: 'zh_Hans' | 'en_US') {
 
 const runtimes = new WeakMap<Document, Promise<typeof Vditor>>();
 const codeLanguages = new WeakMap<Document, string[]>();
+const highlighters = new WeakMap<Document, Promise<VditorHighlighter>>();
+
+type VditorHighlighter = {
+  getLanguage(name: string): unknown;
+  highlight(
+    text: string,
+    options: { language: string; ignoreIllegals: boolean }
+  ): { value: string };
+};
 
 function loadScript(document: Document, relative: string, id: string) {
   return new Promise<void>((resolve, reject) => {
@@ -24,6 +33,38 @@ function loadScript(document: Document, relative: string, id: string) {
       reject(new Error(`Vditor resource could not be loaded: ${relative}`));
     document.head.appendChild(script);
   });
+}
+
+export function loadVditorHighlighter(document: Document) {
+  const existing = highlighters.get(document);
+  if (existing) return existing;
+
+  const pending = loadScript(
+    document,
+    'js/highlight.js/highlight.min.js',
+    'vditorHljsScript'
+  )
+    .then(() =>
+      loadScript(
+        document,
+        'js/highlight.js/third-languages.js',
+        'vditorHljsThirdScript'
+      )
+    )
+    .then(() => {
+      const view = document.defaultView as
+        | (Window & { hljs?: VditorHighlighter })
+        | null;
+      if (!view?.hljs)
+        throw new Error('Vditor syntax highlighting is unavailable.');
+      return view.hljs;
+    })
+    .catch((error: unknown) => {
+      highlighters.delete(document);
+      throw error;
+    });
+  highlighters.set(document, pending);
+  return pending;
 }
 
 async function ensureIconSprite(document: Document) {
@@ -56,17 +97,7 @@ export function loadFrameRuntime(document: Document): Promise<typeof Vditor> {
     const resources = Promise.all([
       loadScript(document, 'js/lute/lute.min.js', 'vditorLuteScript'),
       ensureIconSprite(document),
-      loadScript(
-        document,
-        'js/highlight.js/highlight.min.js',
-        'vditorHljsScript'
-      ).then(() =>
-        loadScript(
-          document,
-          'js/highlight.js/third-languages.js',
-          'vditorHljsThirdScript'
-        )
-      )
+      loadVditorHighlighter(document)
     ]);
     resources.catch(reject);
     const script = document.createElement('script');

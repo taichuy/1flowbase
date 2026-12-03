@@ -17,7 +17,7 @@ import {
   deleteSettingsDataModelField,
   fetchSettingsDataModelAdvisorFindings,
   fetchSettingsDataModelScopeGrants,
-  fetchSettingsDataModels,
+  fetchSettingsDataModelsPage,
   fetchSettingsDataSourceCatalog,
   fetchSettingsDataSources,
   fetchSettingsDataSourceResources,
@@ -43,14 +43,12 @@ import {
   type SettingsDataModelScopeGrant,
   type SettingsDataSource,
   type SettingsRuntimeExtensionDataSource,
-  type SettingsDataSourcePreview,
   type SettingsDataSourceRemoteResource,
   type UpdateSettingsDataModelFieldInput,
   type UpdateSettingsDataModelInput,
   type UpdateSettingsDataModelScopeGrantInput
 } from '../../api/data-models';
 import { DataModelDetail } from '../../components/data-models/DataModelDetail';
-import { DataModelDetailDrawer } from '../../components/data-models/DataModelDetailDrawer';
 import { DataModelTable } from '../../components/data-models/DataModelTable';
 import { DataSourcePanel } from '../../components/data-models/DataSourcePanel';
 import { DataSourceResourcePreviewDrawer } from '../../components/data-models/DataSourceResourcePreviewDrawer';
@@ -92,7 +90,7 @@ function writeSourceIdToLocation(sourceId: string | null) {
 }
 
 export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) {
-  const can = useConsoleOperationAccess();
+  useConsoleOperationAccess();
   const queryClient = useQueryClient();
   const { message: messageApi } = App.useApp();
   const csrfToken = useAuthStore((state) => state.csrfToken);
@@ -101,11 +99,12 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
   );
   const [selectedModelId, setSelectedModelId] = useState<string | null>(null);
   const [editingModelId, setEditingModelId] = useState<string | null>(null);
-  const [resourcePreview, setResourcePreview] = useState<{
-    resource: SettingsDataSourceRemoteResource;
-    preview: SettingsDataSourcePreview;
-  } | null>(null);
-
+  const [modelPagination, setModelPagination] = useState({
+    sourceId: selectedSourceId,
+    page: 1,
+    pageSize: 20,
+    keyword: ''
+  });
   const dataSourcesQuery = useQuery({
     queryKey: settingsDataSourcesQueryKey,
     queryFn: fetchSettingsDataSources
@@ -122,11 +121,40 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
   );
   const effectiveSourceId = selectedSource?.id ?? null;
 
+  const modelPage = modelPagination.sourceId === effectiveSourceId ? modelPagination.page : 1;
+  const modelPageSize = modelPagination.pageSize;
+  const modelKeyword = modelPagination.sourceId === effectiveSourceId ? modelPagination.keyword : '';
   const modelsQuery = useQuery({
-    queryKey: settingsDataModelsQueryKey(effectiveSourceId ?? ''),
-    queryFn: () => fetchSettingsDataModels(effectiveSourceId ?? ''),
-    enabled: Boolean(selectedSource)
+    queryKey: [...settingsDataModelsQueryKey(effectiveSourceId ?? ''), modelPage, modelPageSize, modelKeyword],
+    queryFn: () => fetchSettingsDataModelsPage(
+      effectiveSourceId ?? '',
+      modelPage,
+      modelPageSize,
+      modelKeyword ? {
+        $or: [
+          { title: { $includes: modelKeyword } },
+          { code: { $includes: modelKeyword } }
+        ]
+      } : undefined
+    ),
+    enabled: Boolean(selectedSource),
+    placeholderData: (previous, query) =>
+      query?.queryKey[3] === effectiveSourceId && query.queryKey.at(-1) === modelKeyword ? previous : undefined
   });
+  const totalModels = modelsQuery.data?.total_count ?? 0;
+  const changeModelPage = (page: number, pageSize: number, keyword = modelKeyword) => {
+    setModelPagination({ sourceId: effectiveSourceId, page, pageSize, keyword });
+    setSelectedModelId(null);
+    setEditingModelId(null);
+  };
+
+  useEffect(() => {
+    if (!modelsQuery.data || modelsQuery.isPlaceholderData) return;
+    const lastPage = Math.max(1, Math.ceil(totalModels / modelPageSize));
+    if (modelPage > lastPage) {
+      setModelPagination({ sourceId: effectiveSourceId, page: lastPage, pageSize: modelPageSize, keyword: modelKeyword });
+    }
+  }, [effectiveSourceId, modelKeyword, modelPage, modelPageSize, modelsQuery.data, modelsQuery.isPlaceholderData, totalModels]);
 
   const selectedRuntimeExtensionDataSource = isRuntimeExtensionDataSource(
     selectedSource
@@ -146,7 +174,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
         .can_discover_resources === true
   });
 
-  const models = modelsQuery.data ?? emptyModels;
+  const models = modelsQuery.isPlaceholderData ? emptyModels : modelsQuery.data?.items ?? emptyModels;
   const editingModel = useMemo(
     () => models.find((model) => model.id === editingModelId) ?? null,
     [editingModelId, models]
@@ -163,7 +191,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     ) {
       setSelectedModelId(null);
       setEditingModelId(null);
-      setResourcePreview(null);
+      setModelPagination((current) => ({ ...current, sourceId: effectiveSourceId, page: 1, keyword: '' }));
     }
   }, [effectiveSourceId]);
 
@@ -196,7 +224,6 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     setSelectedSourceId(null);
     setSelectedModelId(null);
     setEditingModelId(null);
-    setResourcePreview(null);
     writeSourceIdToLocation(null);
   };
 
@@ -245,28 +272,41 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     }
   });
 
+  const previewSourceId = selectedRuntimeExtensionDataSource?.id ?? null;
+  const previewActorId = useAuthStore((state) => state.actor?.id);
+  const previewWorkspaceId = useAuthStore((state) => state.actor?.current_workspace_id);
+  const [previewVisit, setPreviewVisit] = useState({
+    sourceId: previewSourceId, actorId: previewActorId, workspaceId: previewWorkspaceId, csrfToken
+  });
+  if (
+    previewVisit.sourceId !== previewSourceId ||
+    previewVisit.actorId !== previewActorId ||
+    previewVisit.workspaceId !== previewWorkspaceId ||
+    previewVisit.csrfToken !== csrfToken
+  ) {
+    // A return to the same source still starts a new visit. Retire the
+    // previous identity in render, before publishing any status for it.
+    setPreviewVisit({ sourceId: previewSourceId, actorId: previewActorId, workspaceId: previewWorkspaceId, csrfToken });
+  }
   const previewResourceMutation = useMutation({
-    onMutate: () => setResourcePreview(null),
-    mutationFn: ({
-      dataSource,
-      resource
-    }: {
-      dataSource: SettingsRuntimeExtensionDataSource;
+    mutationFn: ({ visit, resource }: {
+      visit: typeof previewVisit;
       resource: SettingsDataSourceRemoteResource;
     }) => {
-      if (!csrfToken) {
+      if (!visit.csrfToken) {
         throw new Error('missing csrf token');
       }
-      return previewSettingsDataSourceResource(
-        dataSource.id,
-        resource.resource_key,
-        csrfToken
-      );
-    },
-    onSuccess: (preview, { resource }) => {
-      setResourcePreview({ resource, preview });
+      if (!visit.sourceId) {
+        throw new Error('missing preview source');
+      }
+      return previewSettingsDataSourceResource(visit.sourceId, resource.resource_key, visit.csrfToken);
     }
   });
+  // The mutation observer already tracks only the latest call. Do not copy
+  // its results into local state from a callback on each completed request.
+  const currentPreview = previewResourceMutation.variables?.visit === previewVisit
+    ? previewResourceMutation
+    : null;
 
   const mapResourceMutation = useMutation({
     mutationFn: ({
@@ -483,7 +523,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     getErrorMessage(modelsQuery.error) ??
     getErrorMessage(scopeGrantsQuery.error) ??
     getErrorMessage(advisorQuery.error) ??
-    getErrorMessage(updateModelMutation.error) ??
+    (editingModel ? null : getErrorMessage(updateModelMutation.error)) ??
     getErrorMessage(createModelMutation.error) ??
     getErrorMessage(deleteModelMutation.error) ??
     getErrorMessage(createFieldMutation.error) ??
@@ -492,7 +532,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     getErrorMessage(saveGrantMutation.error) ??
     getErrorMessage(validateDataSourceMutation.error) ??
     getErrorMessage(discoverResourcesMutation.error) ??
-    getErrorMessage(previewResourceMutation.error) ??
+    getErrorMessage(currentPreview?.error) ??
     getErrorMessage(mapResourceMutation.error);
 
   return (
@@ -506,7 +546,11 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
     >
       <div className="data-model-panel">
         {selectedSource ? (
-          <Flex vertical gap={16} className="data-model-panel__models">
+          <Flex
+            vertical
+            gap={16}
+            className={`data-model-panel__models${selectedSource.id === 'main' ? ' data-model-panel__models--main' : ''}`}
+          >
             <div className="data-model-panel__manager-head">
               <Breadcrumb
                 items={[
@@ -582,9 +626,8 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 validating={validateDataSourceMutation.isPending}
                 discovering={discoverResourcesMutation.isPending}
                 previewingResourceKey={
-                  previewResourceMutation.isPending
-                    ? (previewResourceMutation.variables?.resource
-                        .resource_key ?? null)
+                  currentPreview?.isPending
+                    ? currentPreview.variables.resource.resource_key
                     : null
                 }
                 mappingResourceKey={
@@ -605,7 +648,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 }
                 onPreview={(resource) =>
                   previewResourceMutation.mutate({
-                    dataSource: selectedRuntimeExtensionDataSource,
+                    visit: previewVisit,
                     resource
                   })
                 }
@@ -618,19 +661,24 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                 }
               />
             ) : null}
-            {selectedRuntimeExtensionDataSource && resourcePreview ? (
+            {selectedRuntimeExtensionDataSource && currentPreview?.isSuccess ? (
               <DataSourceResourcePreviewDrawer
                 dataSource={selectedRuntimeExtensionDataSource}
-                resource={resourcePreview.resource}
-                preview={resourcePreview.preview}
-                onClose={() => setResourcePreview(null)}
+                resource={currentPreview.variables.resource}
+                preview={currentPreview.data}
+                onClose={previewResourceMutation.reset}
               />
             ) : null}
             <DataModelTable
               models={models}
               selectedSource={selectedSource}
               selectedModelId={selectedModelId}
-              loading={modelsQuery.isLoading}
+              loading={modelsQuery.isFetching}
+              page={modelPage}
+              pageSize={modelPageSize}
+              total={totalModels}
+              onPageChange={changeModelPage}
+              onSearch={(value) => changeModelPage(1, modelPageSize, value.trim())}
               saving={
                 createModelMutation.isPending ||
                 updateModelMutation.isPending ||
@@ -648,54 +696,50 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
               }
             />
 
-            <DataModelDetailDrawer
-              title={
-                editingModel
-                  ? can('model_definitions.update')
-                    ? i18nText('settings', 'auto.edit_item', { value1: editingModel.title })
-                    : `${i18nText('settings', 'auto.view')} ${editingModel.title}`
-                  : i18nText('settings', 'auto.edit_data_model')
-              }
-              open={Boolean(editingModel)}
-              onClose={() => setEditingModelId(null)}
-            >
-              {editingModel ? (
-                <DataModelDetail
-                  model={editingModel}
-                  allModels={models}
-                  grants={scopeGrantsQuery.data ?? []}
-                  grantsLoading={scopeGrantsQuery.isLoading}
-                  grantsSaving={saveGrantMutation.isPending}
-                  advisorFindings={advisorQuery.data ?? []}
-                  advisorLoading={advisorQuery.isLoading}
-                  modelSaving={updateModelMutation.isPending}
-                  fieldSaving={
-                    createFieldMutation.isPending ||
-                    updateFieldMutation.isPending ||
-                    deleteFieldMutation.isPending
-                  }
-                  onUpdateModel={(input) =>
-                    updateModelMutation.mutate({ model: editingModel, input })
-                  }
-                  onCreateField={(input) =>
-                    createFieldMutation.mutate({ model: editingModel, input })
-                  }
-                  onUpdateField={(field, input) =>
-                    updateFieldMutation.mutate({
-                      model: editingModel,
-                      field,
-                      input
-                    })
-                  }
-                  onDeleteField={(field) =>
-                    deleteFieldMutation.mutate({ model: editingModel, field })
-                  }
-                  onSaveGrant={(grant, input) =>
-                    saveGrantMutation.mutate({ grant, input })
-                  }
-                />
-              ) : null}
-            </DataModelDetailDrawer>
+            {editingModel && (
+              <DataModelDetail
+                key={editingModel.id}
+                model={editingModel}
+                grants={scopeGrantsQuery.data ?? []}
+                grantsLoading={scopeGrantsQuery.isLoading}
+                grantsSaving={saveGrantMutation.isPending}
+                advisorFindings={advisorQuery.data ?? []}
+                advisorLoading={advisorQuery.isLoading}
+                modelSaving={updateModelMutation.isPending}
+                modelSaveError={getErrorMessage(updateModelMutation.error)}
+                fieldSaving={
+                  createFieldMutation.isPending ||
+                  updateFieldMutation.isPending ||
+                  deleteFieldMutation.isPending
+                }
+                onClose={() => {
+                  updateModelMutation.reset();
+                  setEditingModelId(null);
+                }}
+                onUpdateModel={(input) =>
+                  updateModelMutation.mutate(
+                    { model: editingModel, input },
+                    { onSuccess: () => setEditingModelId(null) }
+                  )
+                }
+                onCreateField={(input) =>
+                  createFieldMutation.mutate({ model: editingModel, input })
+                }
+                onUpdateField={(field, input) =>
+                  updateFieldMutation.mutate({
+                    model: editingModel,
+                    field,
+                    input
+                  })
+                }
+                onDeleteField={(field) =>
+                  deleteFieldMutation.mutate({ model: editingModel, field })
+                }
+                onSaveGrant={(grant, input) =>
+                  saveGrantMutation.mutate({ grant, input })
+                }
+              />
+            )}
           </Flex>
         ) : (
           <DataSourcePanel

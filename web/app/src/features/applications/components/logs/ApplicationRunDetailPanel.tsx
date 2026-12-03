@@ -399,27 +399,13 @@ function mergeConversationItems({
   return [...byId.values()].sort(compareConversationItems);
 }
 
-function RunConversation({
+function useRunConversation({
   applicationId,
-  requested_model_id,
-  reasoning_effort,
   recordId,
-  onClose,
-  onOpenMessageLog,
-  onOpenRunTrace,
-  onOpenResumeTimeline,
-  traceLoader,
   runId
 }: {
   applicationId: string;
-  traceLoader?: ConversationLogTraceLoader;
-  requested_model_id?: string | null;
-  reasoning_effort?: string | null;
   recordId?: string | null;
-  onClose: () => void;
-  onOpenMessageLog?: (message: AgentFlowDebugMessage) => void;
-  onOpenRunTrace?: () => void;
-  onOpenResumeTimeline?: (message: AgentFlowDebugMessage) => void;
   runId: string;
 }) {
   const [conversationScope, setConversationScope] = useState(true);
@@ -489,15 +475,16 @@ function RunConversation({
   const messages = useMemo(
     (): AgentFlowDebugMessage[] =>
       recordId
-        ? recordConversationItems.flatMap((record) =>
-            record.messages.map((item) => ({
+        ? recordConversationItems.flatMap((record) => {
+            const status = mapRunStatusToMessageStatus(record.status);
+            const turn = record.messages.map<AgentFlowDebugMessage>((item) => ({
               id: `record-${record.record_id}-${item.sequence}`,
               role: item.role as AgentFlowDebugMessage['role'],
-              content: item.content,
-              status:
+              content:
                 item.role === 'assistant'
-                  ? mapRunStatusToMessageStatus(record.status)
-                  : 'completed',
+                  ? markdownDisplayText(item.content)
+                  : item.content,
+              status: item.role === 'assistant' ? status : 'completed',
               runId: record.native_run_id,
               detailRunId: record.record_id,
               canOpenDetail:
@@ -505,8 +492,22 @@ function RunConversation({
                 record.available_views.includes('client_trajectory'),
               rawOutput: null,
               traceSummary: []
-            }))
-          )
+            }));
+            const user = turn.find((message) => message.role === 'user');
+            if (user && !turn.some((message) => message.role === 'assistant')) {
+              turn.push({
+                ...user,
+                id: `record-status-${record.record_id}`,
+                role: 'assistant',
+                content: '',
+                presentation: 'status',
+                status,
+                canOpenDetail:
+                  record.available_views.includes('client_trajectory')
+              });
+            }
+            return turn;
+          })
         : buildConversationMessages(conversationItems, outputState),
     [conversationItems, outputState, recordId, recordConversationItems]
   );
@@ -597,25 +598,6 @@ function RunConversation({
     runId
   ]);
 
-  function handleOpenMessageLog(message: AgentFlowDebugMessage) {
-    if (message.canOpenDetail === false) {
-      return;
-    }
-
-    const detailRunId =
-      nonEmptyString(message.detailRunId) ?? nonEmptyString(message.runId);
-
-    if (!detailRunId) {
-      return;
-    }
-
-    onOpenMessageLog?.({
-      ...message,
-      detailRunId,
-      canOpenDetail: true
-    });
-  }
-
   function resetConversationPages() {
     conversationScopeGeneration.current += 1;
     observedNewestCursorRef.current = null;
@@ -660,6 +642,84 @@ function RunConversation({
     } finally {
       loadingPreviousConversationRef.current = false;
     }
+  }
+
+  function toggleConversationScope() {
+    resetConversationPages();
+    setConversationScope((current) => !current);
+  }
+
+  return {
+    conversationScope,
+    recordQuery,
+    recordConversationItems,
+    overviewQuery,
+    logConversationId,
+    initialConversationQuery,
+    conversationItems,
+    outputState,
+    messages,
+    lastConversationMessageId,
+    loadPreviousConversationPage,
+    toggleConversationScope
+  };
+}
+
+function RunConversation({
+  applicationId,
+  requested_model_id,
+  reasoning_effort,
+  recordId,
+  onClose,
+  onOpenMessageLog,
+  onOpenRunTrace,
+  onOpenResumeTimeline,
+  traceLoader,
+  runId
+}: {
+  applicationId: string;
+  traceLoader?: ConversationLogTraceLoader;
+  requested_model_id?: string | null;
+  reasoning_effort?: string | null;
+  recordId?: string | null;
+  onClose: () => void;
+  onOpenMessageLog?: (message: AgentFlowDebugMessage) => void;
+  onOpenRunTrace?: () => void;
+  onOpenResumeTimeline?: (message: AgentFlowDebugMessage) => void;
+  runId: string;
+}) {
+  const {
+    conversationScope,
+    recordQuery,
+    recordConversationItems,
+    overviewQuery,
+    logConversationId,
+    initialConversationQuery,
+    conversationItems,
+    outputState,
+    messages,
+    lastConversationMessageId,
+    loadPreviousConversationPage,
+    toggleConversationScope
+  } = useRunConversation({ applicationId, recordId, runId });
+
+  function handleOpenMessageLog(message: AgentFlowDebugMessage) {
+    if (message.canOpenDetail === false) {
+      return;
+    }
+
+    const detailRunId =
+      nonEmptyString(message.detailRunId) ?? nonEmptyString(message.runId);
+
+    if (!detailRunId) {
+      return;
+    }
+
+    onOpenMessageLog?.({
+      ...message,
+      detailRunId,
+      canOpenDetail: true
+    });
   }
 
   return (
@@ -725,10 +785,7 @@ function RunConversation({
                   icon={<MessageOutlined />}
                   size="small"
                   type={conversationScope ? 'default' : 'text'}
-                  onClick={() => {
-                    resetConversationPages();
-                    setConversationScope((current) => !current);
-                  }}
+                  onClick={toggleConversationScope}
                 />
               </Tooltip>
             ) : null}

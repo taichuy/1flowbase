@@ -787,6 +787,27 @@ fn resolve_workspace_path(api_workspace_root: &Path, relative_path: &Path) -> Re
 
 fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
     let mut points = vec![
+        ExtensionPointDescriptor {
+            point_id: ExtensionPointId::new(plugin_framework::SHELL_SURFACE_POINT)?,
+            owner_module_id: ModuleId::new(BOOT_CORE_MODULE_ID)?,
+            point_kind: ExtensionPointKind::Slot,
+            contract: ContractDescriptor::new(
+                plugin_framework::SHELL_SURFACE_POINT,
+                plugin_framework::SHELL_SURFACE_CONTRACT_V1,
+            )?,
+            scope: ScopeSemantics::System,
+            cardinality: Cardinality::Many,
+            ordering: OrderingSemantics::Lexicographic,
+            failure: FailureSemantics::IsolateContribution,
+            delivery: DeliverySemantics::Synchronous,
+            lifecycle: LifecycleSemantics::UiMount,
+            allowed_permissions: [PermissionCode::new(
+                plugin_framework::SHELL_SURFACE_MOUNT_PERMISSION,
+            )?]
+            .into_iter()
+            .collect(),
+            override_policy: OverridePolicy::Sealed,
+        },
         plugin_framework::extension_bus::workspace_policy_extension_point(ModuleId::new(
             BOOT_CORE_MODULE_ID,
         )?)?,
@@ -860,12 +881,16 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
         lifecycle: LifecycleSemantics::Invocation,
         allowed_permissions: [
             "service.execute",
+            "plugin_data.owned.read",
             "plugin_data.owned.write",
             "credential.manage",
             "ephemeral.manage",
             "execution.gate",
             extension_contracts::WORKSPACE_GOVERNANCE_READ_PERMISSION,
             extension_contracts::WORKSPACE_GOVERNANCE_MANAGE_PERMISSION,
+            extension_contracts::PRIVACY_SUBJECTS_READ_PERMISSION,
+            extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION,
+            extension_contracts::PRIVACY_LOGS_READ_PERMISSION,
             "file.import.resource",
             "file.read.content",
             "application.logs.read",
@@ -879,3 +904,7 @@ fn managed_host_extension_points() -> Result<Vec<ExtensionPointDescriptor>> {
     });
     Ok(points)
 }
+
+#[cfg(test)]
+#[path = "_tests/input_assembly.rs"]
+mod tests;

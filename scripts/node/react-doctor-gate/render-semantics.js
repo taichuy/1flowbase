@@ -295,11 +295,17 @@ function atDiagnostic(unit, diagnostic) {
             diagnostic.rule === "no-static-element-interactions"
           ? "JSXIdentifier"
           : "CallExpression";
-  return (
-    unit.nodes.find(
-      (node) => node.range[0] === offset && node.type === wanted,
-    ) ?? null
-  );
+  const startsAtDiagnostic = (node) =>
+    node.range[0] === offset && node.type === wanted;
+  if (diagnostic.rule === "js-tosorted-immutable") {
+    // Outer calls in a chain have the same start offset as the sort call.
+    // An offset alone cannot distinguish two sorts; leave those unresolved.
+    const sorts = unit.nodes.filter(
+      (node) => startsAtDiagnostic(node) && memberName(node.callee) === "sort",
+    );
+    return sorts.length === 1 ? sorts[0] : null;
+  }
+  return unit.nodes.find(startsAtDiagnostic) ?? null;
 }
 
 function deferredCallback(unit, node, context) {

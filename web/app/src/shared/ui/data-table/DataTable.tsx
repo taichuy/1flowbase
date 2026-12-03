@@ -2,7 +2,11 @@ import {
   DataTableMobileList,
   type DataTableMobilePagination
 } from './DataTableMobileList';
-import { Button, Pagination, Table } from 'antd';
+import {
+  CountFreePaginationBar,
+  type CountFreePaginationBarProps
+} from './CountFreePaginationBar';
+import { Table } from 'antd';
 import { useCallback, useMemo } from 'react';
 import type { Key, MouseEvent, ReactNode, ThHTMLAttributes } from 'react';
 import type { TableProps } from 'antd';
@@ -15,21 +19,25 @@ import {
   type DataTableConfiguration
 } from './data-table-state';
 import './data-table.css';
-import { i18nText } from '../../i18n/text';
+import { NumberedPaginationBar } from './NumberedPaginationBar';
 
+export { CountFreePaginationBar, NumberedPaginationBar };
 export type { DataTableColumn, DataTableConfiguration };
 export type DataTableRowSelection<T extends object> =
   TableProps<T>['rowSelection'];
 
-export type DataTableCursorPagination = {
-  currentPage: number;
-  hasPreviousPage: boolean;
-  hasNextPage: boolean;
-  previousLabel: string;
-  nextLabel: string;
-  total: number;
-  onPreviousPage: () => void;
-  onNextPage: () => void;
+export type DataTableCursorPagination = Omit<
+  CountFreePaginationBarProps,
+  'page' | 'className'
+> & { currentPage: number };
+
+export type DataTableSlicePagination = {
+  page: number;
+  pageSize: number;
+  hasMore: boolean;
+  pageSizeOptions?: number[];
+  loading?: boolean;
+  onPageChange: (page: number, pageSize: number) => void;
 };
 
 type DataTableBaseProps<T extends object> = {
@@ -49,6 +57,7 @@ type DataTableBaseProps<T extends object> = {
 };
 
 type DataTablePagePaginationProps = {
+  slicePagination?: never;
   cursorPagination?: never;
   page: number;
   pageSize: number;
@@ -58,16 +67,18 @@ type DataTablePagePaginationProps = {
   showTotal?: (total: number, range: [number, number]) => ReactNode;
 };
 
-type DataTableCursorPaginationProps = {
-  cursorPagination: DataTableCursorPagination;
+type CountFreeMode = {
   page?: never;
   pageSize?: never;
   total?: never;
   onPageChange?: never;
-};
+} & (
+  | { cursorPagination: DataTableCursorPagination; slicePagination?: never }
+  | { cursorPagination?: never; slicePagination: DataTableSlicePagination }
+);
 
 export type DataTableProps<T extends object> = DataTableBaseProps<T> &
-  (DataTablePagePaginationProps | DataTableCursorPaginationProps);
+  (DataTablePagePaginationProps | CountFreeMode);
 
 type ResizeHeaderCellProps = ThHTMLAttributes<HTMLElement> & {
   onResizeMouseDown?: (event: MouseEvent<HTMLElement>) => void;
@@ -218,6 +229,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
       }, 0);
   }, [appliedVisibleColumnKeys, columnWidths, columns]);
 
+  const slice = props.slicePagination;
   if (props.mobileList) {
     return (
       <section className={['data-table', className].filter(Boolean).join(' ')}>
@@ -248,6 +260,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           loading={loading}
           locale={emptyText ? { emptyText } : undefined}
           style={{ minWidth: fixedTableWidth }}
+          classNames={{ section: 'data-table__table-section' }}
           tableLayout="fixed"
           components={{
             header: {
@@ -263,57 +276,35 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         />
       </div>
       {props.cursorPagination ? (
-        <div
-          className="data-table__pagination data-table__cursor-pagination"
-          data-current-page={props.cursorPagination.currentPage}
-        >
-          <span>
-            {i18nText('sharedUi', 'auto.total_items', {
-              value1: props.cursorPagination.total
-            })}
-          </span>
-          <Button
-            disabled={!props.cursorPagination.hasPreviousPage}
-            onClick={props.cursorPagination.onPreviousPage}
-          >
-            {props.cursorPagination.previousLabel}
-          </Button>
-          <Button
-            disabled={!props.cursorPagination.hasNextPage}
-            onClick={props.cursorPagination.onNextPage}
-          >
-            {props.cursorPagination.nextLabel}
-          </Button>
-        </div>
+        <CountFreePaginationBar
+          {...props.cursorPagination}
+          page={props.cursorPagination.currentPage}
+          loading={props.cursorPagination.loading ?? loading}
+        />
+      ) : slice ? (
+        <CountFreePaginationBar
+          page={slice.page}
+          pageSize={slice.pageSize}
+          pageSizeOptions={slice.pageSizeOptions}
+          total={null}
+          loading={slice.loading ?? loading}
+          hasPreviousPage={slice.page > 1}
+          hasNextPage={slice.hasMore}
+          onPreviousPage={() =>
+            slice.onPageChange(slice.page - 1, slice.pageSize)
+          }
+          onNextPage={() => slice.onPageChange(slice.page + 1, slice.pageSize)}
+          onPageSizeChange={(size) => slice.onPageChange(1, size)}
+        />
       ) : (
-        <div className="data-table__pagination">
-          <span className="data-table__pagination-total">
-            {(
-              props.showTotal ??
-              ((total) =>
-                i18nText('sharedUi', 'auto.total_items', { value1: total }))
-            )(
-              props.total,
-              props.total === 0
-                ? [0, 0]
-                : [
-                    Math.min(
-                      (props.page - 1) * props.pageSize + 1,
-                      props.total
-                    ),
-                    Math.min(props.page * props.pageSize, props.total)
-                  ]
-            )}
-          </span>
-          <Pagination
-            current={props.page}
-            pageSize={props.pageSize}
-            total={props.total}
-            showSizeChanger={Boolean(props.pageSizeOptions?.length)}
-            pageSizeOptions={props.pageSizeOptions}
-            onChange={props.onPageChange}
-          />
-        </div>
+        <NumberedPaginationBar
+          page={props.page}
+          pageSize={props.pageSize}
+          total={props.total}
+          pageSizeOptions={props.pageSizeOptions}
+          showTotal={props.showTotal}
+          onPageChange={props.onPageChange}
+        />
       )}
     </section>
   );

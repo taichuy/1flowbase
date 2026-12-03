@@ -1,3 +1,4 @@
+import { withUserPreferenceWriteAccess } from '../../../../shared/user-preferences/user-preferences';
 import { AssistantConversationSubtitle } from './AssistantConversationSubtitle';
 import {
   assistantConversationKey,
@@ -25,6 +26,8 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type MouseEvent as ReactMouseEvent
@@ -44,7 +47,7 @@ import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 
 import { useAuthStore } from '../../../../state/auth-store';
 import {
-  hasConsoleOperationAccess,
+  ensureConsoleOperationAccess,
   useConsoleOperationAccess
 } from '../../../../state/console-operation-access';
 import {
@@ -99,6 +102,11 @@ const ASSISTANT_HISTORY_RESIZE_WIDTH = 12;
 
 type AssistantHistoryExpansionSide = 'left' | 'right';
 
+type AssistantHistoryVisit = {
+  owner: { applicationId: string; workspaceId: string | undefined };
+  csrfToken: string;
+};
+
 export function EmbeddedAgentAssistantPreview({
   open,
   pageKey,
@@ -140,7 +148,6 @@ export function EmbeddedAgentAssistantPreview({
   const [isResizingHistory, setIsResizingHistory] = useState(false);
   const [historyFullView, setHistoryFullView] = useState(false);
   const historyResizeCleanupRef = useRef<(() => void) | null>(null);
-  const historySubscriptionRef = useRef<AbortController | null>(null);
   const historyExpansionSideRef = useRef<AssistantHistoryExpansionSide | null>(
     null
   );
@@ -249,7 +256,6 @@ export function EmbeddedAgentAssistantPreview({
     historyExpansionSideRef.current = null;
     historyExpansionWidthRef.current = 0;
     historyLeftResizeWidthRef.current = 0;
-    setHistoryPage(null);
   }, [workspaceId]);
 
   useEffect(() => {
@@ -263,6 +269,30 @@ export function EmbeddedAgentAssistantPreview({
     (flow) => flow.application_id === settings.preference.application_id
   );
   const applicationId = settings?.preference.application_id ?? null;
+  const historyOwner = useMemo(
+    () => applicationId ? { applicationId, workspaceId } : null,
+    [applicationId, workspaceId]
+  );
+  const historyActive = open && historyOpen;
+  const historyVisitRef = useRef<AssistantHistoryVisit | null>(null);
+  useLayoutEffect(() => {
+    const visit = historyActive && historyOwner && csrfToken
+      ? { owner: historyOwner, csrfToken }
+      : null;
+    // Retire the visit at commit, before passive socket cleanup can run.
+    historyVisitRef.current = visit;
+    setHistoryPage(null);
+    setHistoryLoading(visit !== null);
+    return () => {
+      if (historyVisitRef.current === visit) historyVisitRef.current = null;
+    };
+  }, [csrfToken, historyActive, historyOwner]);
+  const ownsHistoryVisit = useCallback((visit: AssistantHistoryVisit) => {
+    if (historyVisitRef.current !== visit) return false;
+    const auth = useAuthStore.getState();
+    return auth.actor?.current_workspace_id === visit.owner.workspaceId &&
+      auth.csrfToken === visit.csrfToken;
+  }, []);
   const renderAssistantMessageMain = useCallback(
     (message: AgentFlowDebugMessage) =>
       applicationId && message.presentation === 'answer' ? (
@@ -277,59 +307,53 @@ export function EmbeddedAgentAssistantPreview({
   );
 
   const loadHistory = useCallback(
-    async (page = 1) => {
-      if (!applicationId) {
-        return;
-      }
+    async (visit: AssistantHistoryVisit, page: number) => {
+      if (!ownsHistoryVisit(visit)) return;
       setHistoryLoading(true);
       try {
-        const next = await listConsoleAssistantConversations(applicationId, {
+        const next = await listConsoleAssistantConversations(visit.owner.applicationId, {
           page,
           pageSize: 20
         });
+        if (!ownsHistoryVisit(visit)) return;
         setHistoryPage((current) =>
           page === 1
             ? next
-            : {
-                ...next,
-                items: [...(current?.items ?? []), ...next.items]
-              }
+            : { ...next, items: [...(current?.items ?? []), ...next.items] }
         );
+      } catch {
+        // Keep the current page on failure so load-more can be retried.
+        // A retired failure has no visible effect.
       } finally {
-        setHistoryLoading(false);
+        if (ownsHistoryVisit(visit)) setHistoryLoading(false);
       }
     },
-    [applicationId]
+    [ownsHistoryVisit]
   );
 
   useEffect(() => {
-    historySubscriptionRef.current?.abort();
-    historySubscriptionRef.current = null;
-    if (!historyOpen || !applicationId || !csrfToken) {
-      return;
-    }
-    setHistoryPage(null);
-    setHistoryLoading(true);
-    let disposed = false;
+    const visit = historyVisitRef.current;
+    if (!visit || !ownsHistoryVisit(visit)) return;
+    let controller: AbortController | undefined;
     void subscribeConsoleAssistantConversationsWebSocket(
-      applicationId,
-      csrfToken,
+      visit.owner.applicationId,
+      visit.csrfToken,
       {
-        getAbortController: (controller) => {
-          if (disposed) {
-            controller.abort();
+        getAbortController: (nextController) => {
+          if (!ownsHistoryVisit(visit)) {
+            nextController.abort();
             return;
           }
-          historySubscriptionRef.current = controller;
+          controller = nextController;
         },
         onSnapshot: (page) => {
-          if (!disposed) {
+          if (ownsHistoryVisit(visit)) {
             setHistoryPage(page);
             setHistoryLoading(false);
           }
         },
         onConversation: (item, eventType) => {
-          if (!disposed) {
+          if (ownsHistoryVisit(visit)) {
             setHistoryPage((current) =>
               current
                 ? upsertAssistantConversation(current, item, eventType)
@@ -338,18 +362,9 @@ export function EmbeddedAgentAssistantPreview({
           }
         }
       }
-    ).catch(() => {
-      if (!disposed) {
-        setHistoryLoading(false);
-        void loadHistory(1);
-      }
-    });
-    return () => {
-      disposed = true;
-      historySubscriptionRef.current?.abort();
-      historySubscriptionRef.current = null;
-    };
-  }, [applicationId, csrfToken, historyOpen, loadHistory]);
+    ).catch(() => loadHistory(visit, 1));
+    return () => controller?.abort();
+  }, [csrfToken, historyActive, historyOwner, loadHistory, ownsHistoryVisit]);
   const windowEntry = windowWorkspaceState.windows.find(
     (entry) => entry.id === ASSISTANT_WINDOW_ID
   );
@@ -589,25 +604,15 @@ export function EmbeddedAgentAssistantPreview({
   }
 
   function persistAssistantWindowSize(rect: WindowWorkspaceRect | null) {
-    const auth = useAuthStore.getState();
-    if (
-      !rect ||
-      !hasConsoleOperationAccess(
-        auth.actor?.effective_display_role,
-        auth.me?.permissions,
-        'patch_me_meta'
-      )
-    ) {
-      return;
-    }
+    if (!rect) return;
     const historyOccupiedWidth =
       sidePanelOpen && !mobile && !historyFullView
         ? historyWidthRef.current + ASSISTANT_HISTORY_RESIZE_WIDTH
         : 0;
-    writeAssistantWindowSize({
+    withUserPreferenceWriteAccess(() => writeAssistantWindowSize({
       conversationWidth: rect.width - historyOccupiedWidth,
       windowHeight: rect.height
-    });
+    }));
   }
 
   async function saveSettings() {
@@ -615,13 +620,9 @@ export function EmbeddedAgentAssistantPreview({
       return;
     }
     const preference = await form.validateFields();
-    const auth = useAuthStore.getState();
     if (
-      !hasConsoleOperationAccess(
-        auth.actor?.effective_display_role,
-        auth.me?.permissions,
-        'assistant_update_settings'
-      )
+      !(await ensureConsoleOperationAccess(['assistant_update_settings'])).assistant_update_settings ||
+      useAuthStore.getState().csrfToken !== csrfToken
     )
       return;
     invalidateSettingsRead();
@@ -846,9 +847,10 @@ export function EmbeddedAgentAssistantPreview({
                           <Button
                             block
                             disabled={historyLoading}
-                            onClick={() =>
-                              void loadHistory(historyPage.page + 1)
-                            }
+                            onClick={() => {
+                              const visit = historyVisitRef.current;
+                              if (visit) void loadHistory(visit, historyPage.page + 1);
+                            }}
                           >
                             {i18nText('appShell', 'auto.assistant_load_more')}
                           </Button>

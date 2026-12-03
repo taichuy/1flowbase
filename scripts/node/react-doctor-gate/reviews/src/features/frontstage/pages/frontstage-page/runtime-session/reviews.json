@@ -1,7 +1,18 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/RetainedFrontstagePages.test.tsx","sha256":"2c2becc81568b310efa8c2256f5406eb3f91ea5aba5cfb4f4cedbf66f49595a7"},{"file":"web/app/src/features/frontstage/lib/page-canvas/runtime-activity.tsx","sha256":"c6877d2f695dcb4d46a7a4d32aa098f52fc5b3c7eaeab03b5722bd354cd57dba"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/RetainedFrontstagePages.test.tsx",
+        "sha256": "2c2becc81568b310efa8c2256f5406eb3f91ea5aba5cfb4f4cedbf66f49595a7",
+        "witnesses": ["04ac3efa79719dbce675730732d08b28307a8ebcea102dcb6bbf00269faa3136","0c517847991ab6a0fe393d6afe4ff3a1ffa860f0cdc8cb01fc70ed8333ceb0f5","1aca5282b83b737df1a900c11324963145e4791ef540d54979d0f0d06cf9c05b","29934d10f211593458574cdf2ff8faf34305697320be908f241358b90429c3f7","30e13af62a799040cf279ecdf230487f5c10b38098d08d34f012b74567b7f386","4064470337c125fc06d36bbfb58095daee83b8b5fc7b93518046f2de8eb241e7","4423c8eb6a77f7a9d7b5de73eb92c1c07b4b340a091f74cebbce2599f5b447cd","6a856f66257c6173fe0ebbc46f8f7b0fce8011476a36ebbbc538d73c301b025b","79a26420f8def1bb588048fe6fe62332099e1b6170459e0f00678808ef953884","92fe022ad94da816a163297d30b16891b84cfb8e84664e0563b7f126e02327f3","a0a00451e40709943df3aa66e9cfbea643fc4c6aaa0054fdb5c5f721a2ddbf5a","aac20bf7fb16395c77296bc6de8f35691ae8172089003b0adc5ca80980a5a47d","abfb3e075ed501779b2664ac2f58f12471fe987bf917430460bf1e15bfd50c60","ac3ca583b031bd492e0ab09234737579a349532de57b76226bb8c76d4d3cb954","c917f09c340c4b8194a3880a4f3c6f2e64e0eb1eaa43956ff842f2c1fa3ee8b8","e04a1d130a3fe548c6eca57aab04686812602072eab5b765647b85af8e018964"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-activity.tsx",
+        "sha256": "c6877d2f695dcb4d46a7a4d32aa098f52fc5b3c7eaeab03b5722bd354cd57dba",
+        "witnesses": ["a398d8a354a0dd89115bbf212c4028b9d295a1bd5c44d43f22ae5c4a6da89cff"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,7 +20,8 @@
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "9d9046fa0904fd91f4da7696f99b0403784e1275cabdf2c970d74335d6dd3cf1",
       "reason": "RetainedFrontstagePages 用 Map entries 管理保留页面；renderEntry 是模块级 JSX wrapper，cloneElement 保留真实子组件类型；ref 初始为 null，仅在首次 ready 页面 entry 插入时分配 Map。 helper 仅返回 JSX，不声明新 React 组件类型、不直接调用含 Hooks 组件，真实子组件类型稳定，无因此 remount。",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["88f9d49d7c95916b63b5452076b8181eec41ca58de4a644226e4e5ab493ce3b8"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/RetainedFrontstagePages.tsx",
@@ -23,7 +35,44 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "3c15fa50b63a3cbc4635df61e57cd51e085390d638bb3f7b7c2188942ddca8ce",
       "reason": "useFrontstageRetentionProtection uses supported useContext to read the current retained-page protection callback. Its layout effect publishes editable/in-flight protection and clears it on cleanup; RetainedFrontstagePages provides the callback per retained entry. The flagged import does not identify a removed React 19 API. P17b reassessed 2026-11-17: FrontStagePage adds data-block/provider wiring without changing useFrontstageRetentionProtection. Its supported useContext reads the current retention owner; useLayoutEffect sets and cleans protection. The unchanged RetainedFrontstagePages owner consumes this protection, with retained-page and policy fixtures unchanged.",
-      "evidence": [{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/RetainedFrontstagePages.tsx","sha256":"9d9046fa0904fd91f4da7696f99b0403784e1275cabdf2c970d74335d6dd3cf1"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/RetainedFrontstagePages.test.tsx","sha256":"2c2becc81568b310efa8c2256f5406eb3f91ea5aba5cfb4f4cedbf66f49595a7"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-memory.test.ts","sha256":"6184f78ee44ad39954dbd9f69a6e209bdd3eaf667522c7b4a8d1f06fbae34efc"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-policy.test.ts","sha256":"85916d4e5d58cdf8a2bddf6964562e12cf25e87bd247f6b7e397fa99ab0f869b"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-stats.test.ts","sha256":"fe5351e3d324be27adb6e75d6f459bf100602a99d96d7a7a7e665ba11100c63f"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-protection.tsx","sha256":"3c15fa50b63a3cbc4635df61e57cd51e085390d638bb3f7b7c2188942ddca8ce"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+          "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/RetainedFrontstagePages.tsx",
+          "sha256": "9d9046fa0904fd91f4da7696f99b0403784e1275cabdf2c970d74335d6dd3cf1",
+          "witnesses": ["69459a6e56dad792add8cc29f5a77bae7f8aab698e6eeeeb330e86d468b5d68f"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/RetainedFrontstagePages.test.tsx",
+          "sha256": "2c2becc81568b310efa8c2256f5406eb3f91ea5aba5cfb4f4cedbf66f49595a7",
+          "witnesses": ["04ac3efa79719dbce675730732d08b28307a8ebcea102dcb6bbf00269faa3136","0c517847991ab6a0fe393d6afe4ff3a1ffa860f0cdc8cb01fc70ed8333ceb0f5","1aca5282b83b737df1a900c11324963145e4791ef540d54979d0f0d06cf9c05b","29934d10f211593458574cdf2ff8faf34305697320be908f241358b90429c3f7","30e13af62a799040cf279ecdf230487f5c10b38098d08d34f012b74567b7f386","4064470337c125fc06d36bbfb58095daee83b8b5fc7b93518046f2de8eb241e7","4423c8eb6a77f7a9d7b5de73eb92c1c07b4b340a091f74cebbce2599f5b447cd","6a856f66257c6173fe0ebbc46f8f7b0fce8011476a36ebbbc538d73c301b025b","79a26420f8def1bb588048fe6fe62332099e1b6170459e0f00678808ef953884","92fe022ad94da816a163297d30b16891b84cfb8e84664e0563b7f126e02327f3","a0a00451e40709943df3aa66e9cfbea643fc4c6aaa0054fdb5c5f721a2ddbf5a","aac20bf7fb16395c77296bc6de8f35691ae8172089003b0adc5ca80980a5a47d","abfb3e075ed501779b2664ac2f58f12471fe987bf917430460bf1e15bfd50c60","ac3ca583b031bd492e0ab09234737579a349532de57b76226bb8c76d4d3cb954","c917f09c340c4b8194a3880a4f3c6f2e64e0eb1eaa43956ff842f2c1fa3ee8b8","e04a1d130a3fe548c6eca57aab04686812602072eab5b765647b85af8e018964"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-memory.test.ts",
+          "sha256": "6184f78ee44ad39954dbd9f69a6e209bdd3eaf667522c7b4a8d1f06fbae34efc",
+          "witnesses": ["1bfe6471c63cf4631891cbb84345f2f63271502fe3c12d4fd39f9f6b09d6e7a2","29529be3f226673e04cf89590a5588d7ddc0a076ced713822bfc66a8f34fa627","42e29559af005815be962f9193e43cb57e1eb0bbfe06e8ded353ee40de38b978","5d261e0d0f175837a1d3f0c1b3044b6e4a513b0d3ce978edb54fd6885d00119a"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-policy.test.ts",
+          "sha256": "85916d4e5d58cdf8a2bddf6964562e12cf25e87bd247f6b7e397fa99ab0f869b",
+          "witnesses": ["2fb6dac4fc338c895b6e17cadee44947b20c9bfe46da50f70f4e2c5804e450e3","35584390e2837a240bbd15d7a6edf6943a4c9969e9b9356fa44a2f70e7c54931","4052071e34b857fce93121f6a0f7f92475139b506a4dfc770f890049ea597d36","4cff03f2a1e6c6b5353942a44ba3aa1c2b1eb23e881da2b0dbbe05f1f6b93ed5","4d7975a47696e3e4508c171cdab4ed33505299b08732a69786f8d9d04e262146","892d5467724605cc7db2276c9b61267ca2420cfabb71ca9f5498864a7ffe761a","95d30c4672559a6909d75a3a8e8ce70da547d1b9fd895e3d1c8354b4d0946c07","a5e09d4d0cb4ff7d3e9d3969a4b870006cdc7c6859d1b1bf72012cde19dba929","b992ebc32ac98d39fbbf842b65939d6720938631f8180559a82dae06bd4f6584","ee715757c96438d9ea8056ba0b93b0e3808ebbdbb72f0fa39243bbaafb1190b9"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/_tests/retention-stats.test.ts",
+          "sha256": "fe5351e3d324be27adb6e75d6f459bf100602a99d96d7a7a7e665ba11100c63f",
+          "witnesses": ["104e4487196d00f9cd1de5599922b11e0dc29f4b1c5cfba59f797b631aeafe6d","1c14bc52cc99c537a3ad9a10e5379e67c66cc60bc35338cebb48ae742cced965","386b72c8adb25b8ec90ed6e451cc08e233b1b5075500581c46c4f869977aec3e","58f0fd080d5ba6ea6cd9c07f6927ba4df87b9ec147c632d1e3cfc2083e412c9f","6409e45e52b2c338f0699a44249ce5be9be3331773abeab4998c96cd2490d977","7e3a050e7ad4350950787b90daa49bd827ecf0552b668419d0a6f9d20c9de65d","8ae06e53805dad3f25f684147ca4236eee485f46a7b12945da3d32ab5f1ea54b","8c70ff534a838238421f09b069d5a66cec3a0a81ba294d5f2e5da1a4706d13b2","a7e40f9ef3c4fcd5c9ff7b9a40cfb9fdd27dacc540ccbfa22532fe55b70ca232"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-protection.tsx",
+          "sha256": "3c15fa50b63a3cbc4635df61e57cd51e085390d638bb3f7b7c2188942ddca8ce",
+          "witnesses": ["1333b8a647abad05cbfc993ba848d6919e19034323b2d15f354b39c6eedc3a67","8b03213b4104d8413f3d2339a1166d3906c6abcf4d02984b1a8dff10cd4ef711"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     }
   ]
 }

@@ -1,4 +1,6 @@
+import { seedAccessFixture } from '../../../test/fixtures/console-access';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -118,6 +120,16 @@ const managerOperations = [
   'update_auth_center_authenticator_config',
   'update_auth_center_authenticator_public_ui_block'
 ];
+
+async function openPublicUiStudio(row: HTMLElement) {
+  fireEvent.click(within(row).getByRole('button', { name: 'UI' }));
+  // Let the real lazy studio resolve and register its window before querying it.
+  await act(async () => {
+    await vi.dynamicImportSettled();
+  });
+  return screen.findByRole('dialog', { name: 'TSX 编辑器' });
+}
+
 function authenticate(permissions = managerOperations) {
   useAuthStore.getState().setAuthenticated({
     csrfToken: 'csrf-123',
@@ -137,9 +149,10 @@ function authenticate(permissions = managerOperations) {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'member',
-      permissions
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(permissions);
 }
 
 const baseOverview = {
@@ -378,8 +391,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
       within(drawer).getByRole('button', { name: /^保\s*存$/ })
     ).toBeDisabled();
     fireEvent.click(within(drawer).getByRole('button', { name: /取\s*消/ }));
-    fireEvent.click(within(row).getByRole('button', { name: 'UI' }));
-    const studio = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
+    const studio = await openPublicUiStudio(row);
     expect(
       await within(studio).findByRole(
         'textbox',
@@ -621,10 +633,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
     const passwordRow = await screen.findByRole('row', {
       name: /Local password authentication/
     });
-    fireEvent.click(within(passwordRow).getByRole('button', { name: 'UI' }));
-    const uiDialog = await screen.findByRole('dialog', {
-      name: 'TSX 编辑器'
-    });
+    const uiDialog = await openPublicUiStudio(passwordRow);
     expect(uiDialog).toHaveClass('frontstage-jsx-studio--window');
     expect(uiDialog.closest('.ant-drawer')).toBeNull();
     expect(
@@ -704,8 +713,7 @@ describe('SettingsAuthCenterSection lifecycle', () => {
     const passwordRow = await screen.findByRole('row', {
       name: /Local password authentication/
     });
-    fireEvent.click(within(passwordRow).getByRole('button', { name: 'UI' }));
-    const uiDialog = await screen.findByRole('dialog', { name: 'TSX 编辑器' });
+    const uiDialog = await openPublicUiStudio(passwordRow);
     const blockEditor = await within(uiDialog).findByRole(
       'textbox',
       { name: '区块源码' },

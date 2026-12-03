@@ -32,6 +32,13 @@ pub(super) fn runtime_list_parameters() -> Value {
             "schema": { "type": "integer", "minimum": 1, "default": 20 },
             "description": "Page size."
         },
+        {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": { "type": "string" },
+            "description": "Opaque continuation cursor supplied by the external data source."
+        },
         expand_parameter()
     ])
 }
@@ -121,12 +128,15 @@ pub(super) fn runtime_responses(schema_ref: &str, list: bool) -> Value {
     let success_schema = if list {
         json!({
             "type": "object",
+            "required": ["items", "total", "has_more", "next_cursor"],
             "properties": {
                 "items": {
                     "type": "array",
                     "items": { "$ref": schema_ref }
                 },
-                "total": { "type": "integer" }
+                "total": { "type": ["integer", "null"], "format": "int64" },
+                "has_more": { "type": "boolean" },
+                "next_cursor": { "type": ["string", "null"] }
             }
         })
     } else {

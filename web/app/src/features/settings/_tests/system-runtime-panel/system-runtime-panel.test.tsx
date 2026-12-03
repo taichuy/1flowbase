@@ -1,6 +1,7 @@
 import { resetAuthStore } from '../../../../state/auth-store';
 import { preferenceWriteCases, setPreferenceActor } from '../../../../test/fixtures/preference-auth';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createApplicationQueryClient } from '../../../../app/bootstrap/authenticated-navigation';
 import { App } from 'antd';
 import {
   act,
@@ -260,9 +261,7 @@ function runtimeProcessList() {
 }
 
 function renderPanel() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } }
-  });
+  const queryClient = createApplicationQueryClient();
   const view = render(
     <QueryClientProvider client={queryClient}>
       <App>
@@ -371,12 +370,18 @@ describe('SystemRuntimePanel', () => {
     expect(
       systemRuntimeApi.fetchSettingsSystemRuntimeProfile
     ).toHaveBeenCalledTimes(1);
+    expect(
+      systemRuntimeApi.fetchSettingsSystemRuntimeProcesses
+    ).toHaveBeenCalledTimes(1);
 
     await act(async () => {
       await vi.advanceTimersByTimeAsync(2000);
     });
     expect(
       systemRuntimeApi.fetchSettingsSystemRuntimeProfile
+    ).toHaveBeenCalledTimes(2);
+    expect(
+      systemRuntimeApi.fetchSettingsSystemRuntimeProcesses
     ).toHaveBeenCalledTimes(2);
 
     Object.defineProperty(document, 'visibilityState', {
@@ -389,6 +394,9 @@ describe('SystemRuntimePanel', () => {
     });
     expect(
       systemRuntimeApi.fetchSettingsSystemRuntimeProfile
+    ).toHaveBeenCalledTimes(2);
+    expect(
+      systemRuntimeApi.fetchSettingsSystemRuntimeProcesses
     ).toHaveBeenCalledTimes(2);
   });
 
@@ -693,6 +701,32 @@ describe('SystemRuntimePanel', () => {
 
     expect(processRegion.getByText('MainThread')).toBeInTheDocument();
     expect(processRegion.queryByText('api-server')).not.toBeInTheDocument();
+  });
+
+  test('sorts the complete process list before slicing a page', async () => {
+    const base = runtimeProcessList().processes[0];
+    const processes = Array.from({ length: 51 }, (_, index) => ({
+      ...base,
+      pid: index + 1,
+      name: `worker-${index + 1}`,
+      cpu_usage_percent: index,
+      backend_process: false
+    }));
+    systemRuntimeApi.fetchSettingsSystemRuntimeProcesses.mockResolvedValue({
+      process_total: 51,
+      processes
+    });
+    renderPanel();
+    await screen.findByText('资源监控');
+    fireEvent.click(screen.getByRole('tab', { name: '进程' }));
+    const region = within(screen.getByRole('region', { name: '进程' }));
+    expect(await region.findByText('worker-51')).toBeInTheDocument();
+    expect(region.queryByText('worker-1')).not.toBeInTheDocument();
+    fireEvent.click(region.getByRole('columnheader', { name: /进程 ID/ }));
+    expect(region.getByText('worker-1')).toBeInTheDocument();
+    expect(region.queryByText('worker-51')).not.toBeInTheDocument();
+    fireEvent.click(region.getByRole('button', { name: /^(页|Page) 2$/i }));
+    expect(region.getByText('worker-51')).toBeInTheDocument();
   });
 
   test('ac_014 terminates only the processes the current user may signal', async () => {

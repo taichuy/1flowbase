@@ -1,13 +1,284 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx","sha256":"e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a"},{"file":"web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx","sha256":"8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43"},{"file":"web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx","sha256":"fee43bc898dcd31aa8859d2c80694039bfb0cb2a5d73276d6950bf20f5091c3f"},{"file":"web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx","sha256":"d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9"},{"file":"web/app/src/features/frontstage/components/_tests/runtime-i18n/descriptor-labels.test.tsx","sha256":"7e4c7f97b36e040bafc8f4517c03f78b2696183310e15c9cc5008e2d2c052bcb"},{"file":"web/app/src/features/frontstage/components/page-tree-actions/_tests/MovePageModal.test.tsx","sha256":"a1f4e1ad4fdce678ccd364613de9cfbec5796643dce2e35263f3de6e836d705d"},{"file":"web/app/src/features/frontstage/lib/navigation-drag/projection.ts","sha256":"5b195636eac711710f252231837b8011de939387fdfab3755c4510660c33382d"},{"file":"web/app/src/features/frontstage/lib/page-tree-icons/registry.tsx","sha256":"49e0eb0f1a0de612e466ea9db781d26cf51e4cddd30e6344d1b0696ce12aa24d"},{"file":"web/app/src/features/frontstage/lib/page-tree.ts","sha256":"16cf2e02c885b9b574cfaf65f5bd2f97fc7a8e435dd316b06e01dbf4c5e65fcb"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/FrontstageWorkspaceShell.tsx","sha256":"d6d1691c19238a97fd17cad84f6f6c9ae0eedf4241c17a4c3e48fe0f9b44a1f6"},{"file":"web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/_tests/FrontstageWorkspaceShell.test.tsx","sha256":"44100beb30ef8bf88207b2511004b75a08aefd9e2e1b90d291513771c1647967"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
-    [{"file":"web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx","sha256":"660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx","sha256":"93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx","sha256":"f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx","sha256":"ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx","sha256":"3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx","sha256":"fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx","sha256":"012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx","sha256":"ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d"},{"file":"web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx","sha256":"3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"},{"file":"web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx","sha256":"704a44203f91c8fd901e3add5e1051e4de58cedc29bc738fab78d65fd3fe334b"},{"file":"web/app/src/features/frontstage/api/page-tabs.ts","sha256":"4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1"},{"file":"web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx","sha256":"fee43bc898dcd31aa8859d2c80694039bfb0cb2a5d73276d6950bf20f5091c3f"},{"file":"web/app/src/features/frontstage/components/FrontstagePageTabs.tsx","sha256":"5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d"},{"file":"web/app/src/features/frontstage/hooks/runtime-i18n/use-block-i18n.ts","sha256":"ffd860a107731657ef2c383cafeefc5e42f1dd15bb483b1ae942f115378083c4"},{"file":"web/app/src/features/frontstage/lib/design-mode-theme.ts","sha256":"e034a36a72a7a4fbb168f9913ca31435e8267e4fb3fa4f583a87adefd967b19f"},{"file":"web/app/src/features/frontstage/pages/FrontStagePage.tsx","sha256":"7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"}],
-    [{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts","sha256":"fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts","sha256":"b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/shared-page-variables.test.ts","sha256":"c924516ad8edd0ce3c7c11a3151d104e35881d9ecdea9cd497cd620d91a32d8e"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/signal-runtime.test.ts","sha256":"6f264021574970150b84a29a4fe7d31e9c47b3c3e06f6c8c280d3b927d0ff403"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx","sha256":"51cc42c97a3d6ab3418ae7dea8e248a6d6c1bd298e822a850f6760adfa43305d"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/view-mode-transitions.test.ts","sha256":"7e907499fe081a6a880eb42e93ed506c1b2cc098c4189a0a00aeb5168b870d51"}],
-    [{"file":"web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx","sha256":"3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea"},{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts","sha256":"fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts","sha256":"b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/shared-page-variables.test.ts","sha256":"c924516ad8edd0ce3c7c11a3151d104e35881d9ecdea9cd497cd620d91a32d8e"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/signal-runtime.test.ts","sha256":"6f264021574970150b84a29a4fe7d31e9c47b3c3e06f6c8c280d3b927d0ff403"},{"file":"web/app/src/features/frontstage/components/PageCanvas.tsx","sha256":"3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx","sha256":"51cc42c97a3d6ab3418ae7dea8e248a6d6c1bd298e822a850f6760adfa43305d"},{"file":"web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/view-mode-transitions.test.ts","sha256":"7e907499fe081a6a880eb42e93ed506c1b2cc098c4189a0a00aeb5168b870d51"}],
-    [{"file":"web/app/src/features/frontstage/components/data-blocks/form/_tests/FormDesignControls.test.tsx","sha256":"0ac8419b868b5421ab5423c83ddf4612d68e11c3652b35ffa96c1abe2feb700d"}],
-    [{"file":"web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx","sha256":"ab5f3128cf1a2f90dae76c2780b03fb369c78dda458f4e60a5c692fe4bbd8c53"}],
-    [{"file":"web/app/src/features/frontstage/components/data-blocks/_tests/CreateDataBlockMenu.test.tsx","sha256":"e50933e653ee57b5c115ef5989db70bf8d99d2e6af676477cd2f0335f1cc24af"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/browser-fixtures/navigation-drag/fixture.tsx",
+        "sha256": "e021b8bcf7230d98b8c7a5cfb4f83fe0a188777ae5ff671e85f94bfded41802a",
+        "witnesses": ["0c2aab03697c26546719f77bfe8fb09547a6d36afbcc4358c10c9173420abfb4","0d808e348458cd1f62ea6ead4f90614aad97641d31d28e6ecb0ae25c9426f6d8","17cc24e06707cd5ce02238bd5c9db09e9b974e49f94e28b224bbf099127ea17d","2aa29633082433425252e6a3731a32a7efcd813d57e3c3810bbc8822b3bb2d97","33cc8df74e10bbf43a3d1411a7a0220cb8904972966ce5b418c24c34a60ee24a","4623912baf1b8ffa35b4b23bb1113a73933b9611be9559d3de8bf7d886dcd222","4fa699d2916d16b3b0a5ed399ad496e00cb0d20583d3ea5a4971828bdb69aeef","65d3435cafbb352d9f34f63d4eee3a3cd4e6a224731b8cdd68111cbf894e6737","85eba9c4bcfaeddb20dfc33ef3b5b5b8c3522a3258bc9667d32cb9c6e4eea82d","86ed2907021af250177bac513fe30e8cab9427b888c121494d6d11fec763bae5","985d54aa83d497fd7d43de0460965032ae1d5c2792a3a2300182018cf3573d0f","a71dd17d9ca08a7bfa65485e5f1f795e3c447dee8541e27654523301d07e172b","b79a3c2a9789f49b9bac40faeb412344f35e42c8dc9da8375a261429666cec98","beaa473034d4969e1fe8bd98eb17c754eb614b3ac722945baebc812507aac891","c19af7d0e14f5975075fd4dc097675707c5a03d4b261cfac57f24be34cc4dde8","ce9d166148fbb0412b5a32b927c4c04e72ab5ac4997d977c81ffe9e7a15ec4f4","d37b49c72029b4a0f6f8a598c5252ddb5571ffef147c400e141330d74c261183","d963c6874abae616ea0fb83c44d1e58a718725a2ad6595f0f95ca6645a9236d1","e611c5a536f5f9c9a8ffb2babe8e554016724eaa95fda9e079f9bab74ea9eb38","f0717cd75bbf94dac2ce309cdcb444f17ff594b794e42af52234a47d6d2d5918"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
+        "sha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
+        "witnesses": ["0a61cfad08a2fb6481bde0c4bb5cefc99be1059c01b71035c3add7f1b4e82734"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx",
+        "sha256": "fee43bc898dcd31aa8859d2c80694039bfb0cb2a5d73276d6950bf20f5091c3f",
+        "witnesses": ["93b699d3b85a7e411680ae89bd6bc989108f545541022e8e612e40e58853ed20"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx",
+        "sha256": "d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9",
+        "witnesses": ["12579eecd7a9858fc626a2f9d1ba6b1e3edf8d8c1168b087a964f4d78809f7ce","254e510f2e4ef6050a49de4d47ad6e940b6e094a3a7a8958d01ffea0983f1dc8","7400a4edabed73ac3a0bc1778d1a92160f0a46620b70588f9fa42a7b0258c204","821a6953c9260d908083b1505e4d6325e60490c981cf00045b8162878dd5ff07","df3d15481baf306ecd6f7aaefb225725bfb75ba66e64e987992e977278e480ad","ed54102983d964d8e3d1bbfdd0af9c02210ba02b65673a4b022e7ced9971d462","f929ffc7806295d20631cb81ae43c24797aa95579e0c3af398a17569789a82d4"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/_tests/runtime-i18n/descriptor-labels.test.tsx",
+        "sha256": "7e4c7f97b36e040bafc8f4517c03f78b2696183310e15c9cc5008e2d2c052bcb",
+        "witnesses": ["669f272aabbf61897a276d0fcfb13dd397b312ca796ffd007acf8e8a71124902"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/page-tree-actions/_tests/MovePageModal.test.tsx",
+        "sha256": "a1f4e1ad4fdce678ccd364613de9cfbec5796643dce2e35263f3de6e836d705d",
+        "witnesses": ["0896811b543f8808dc2dde9889133036fa8bc0713cb6b5203ad1aba787babf78","6dd3e5075c2730243654765d657e40ad456df61923aefb63502a52984598258f","6ec04da744c4b2a00f5bd94dc9d54b48e29436b73faf9517540725f753ee1aed","741534f1c89b161348367e2d982ac20ebb6f1b067adada7bc340a3a0a37eb91f","8869dd5c42d9c674e50b5ffa78beee382a3eba7b8ec9626ff85dc57691e8e621","a198d62ff3c693cff7a5181d605a0a435e6514162d68065400610de1cd78ff91","d4240a95f74ef92924e6f66a4134d5e263b62c7d523d5e83a56c351d3cdae8ff","ef6cad8e0694ed267ec1404d29072cb0a1334ec34864d7f4dab1cea6cd9354ab"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/navigation-drag/projection.ts",
+        "sha256": "5b195636eac711710f252231837b8011de939387fdfab3755c4510660c33382d",
+        "witnesses": ["a83d6cc186edca2fda269cf2d29ec253cda260816f230e166c563a990c3d9ba7","de66fd1c06e276daa8fe73eaa2998e7603e77e590d5f57d596adeb3c6d69d42d","e1c9da84ebb8dfddedc6a63bc08e20420c7225089dc1f95068431b20ad07ec67"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-tree-icons/registry.tsx",
+        "sha256": "49e0eb0f1a0de612e466ea9db781d26cf51e4cddd30e6344d1b0696ce12aa24d",
+        "witnesses": ["2bdc18219a6e0d5c8a8e8e2c8baf7228a09838fc3dca2ee15be68a68824e0283","a79f5b22737fd85dc4c136af48e4240f2b7af6c6167284bf3628b549f5ed4cee"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-tree.ts",
+        "sha256": "16cf2e02c885b9b574cfaf65f5bd2f97fc7a8e435dd316b06e01dbf4c5e65fcb",
+        "witnesses": ["14949c0b34a9f68218f7599e7af9ca32523b80b06f73ce80ca415466c6b57b34","2fee9d8a6f553638f6a182c398ca1b9f0ceb08e4e83740e60d521aeaa487191e","3e2a65c7c814d71ba2281f29f557aed54eb78e448ac991669657d280cb343995","43b9fb6f93559eb5c368cd8d599ce8f0e8356f66cc052cdf6e2ff2cfa63b9816","58176dbc698d6bd32d8f772e88f7f21277693aa8f6edfcbab5b11527e4f1a79f","785726f32887f9c2e8995d533d9f3528546593054ea7fe60ab041cf73d2f5d29","847f468366cfe2d5f7c86131286722da456c4b6a440774c7283659fbe0ce23a0","946dd1fb4787e65994417da82182db39320424f6a9b5ea5564022b318f0da5af","9d19e865c919015c464226379bb00abf5973964a83e129b225ad6e95f8e0d9ff","c596eca3421d07fcc2e00237877f335403df5b6e3c1356425b4da3276191372c","cbe14869ee709e96d5fdf8250511eb30c773475a205857e03c6c047f9e00dbb4","cf26b5f6a638a719d019cb3fc4d7b58971ecdc4ae6bbd90e0ea93d8830d61e9e","d86a02d7734d2ba691efd37f5c0bee5d140c9f33bc60d77bcb112585151460d0","ded9497d2bde828bc9c921189a9e8bf99748c6f73518b9e7e8f92543065b432d"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/FrontstageWorkspaceShell.tsx",
+        "sha256": "d6d1691c19238a97fd17cad84f6f6c9ae0eedf4241c17a4c3e48fe0f9b44a1f6",
+        "witnesses": ["994bef817d892262a351a34ddcf2f9fb916f1c6eef27b22db7d58d9c8f01592e"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/frontstage-page/workspace-shell/_tests/FrontstageWorkspaceShell.test.tsx",
+        "sha256": "44100beb30ef8bf88207b2511004b75a08aefd9e2e1b90d291513771c1647967",
+        "witnesses": ["089d8ca97d3f6cd9bca30522f0246ca112c7c8427220ec8f18cfff827c8b25d8","1c3da4cfba5ee0c9373a1fe18eabcddce3692f28e43fb0aad786c0dad10be9f3","95990bac50b4d9831dcabba63180d4278a6865e855f59fdf4dfebb5b723ee0d2","bafd4b26465b408798266840219a069a572830f234b0cefcf619742295684635"]
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
+        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3",
+        "witnesses": ["075d53e85fb1b46a55fe38f1415875f0c10aaba416a62b9b7a2c85cf2f864afe","1988cd20b1e508ffc2fe5ce06ef0e17520965909324294fcdd237337f91ac669","42d9d1e15e09b55f4733cf78249255cf8c32989ecb020e55a12470789e39ec89","8c5cc4541e01738f368c834ab2fd485a6e916c267085f4f1888396ab6bf3d999","ad6dcf342d1da8fe042a635cff18d6222e705f864d11e957a9c46b66165d6bce","b062ed1eea3d9f898ed3326abebbb5713c201a740c2e0f6255a8debf5ecb4c9a","f0b3579873c67c67bc670ba016c3d838dc5f2d057a5fea317f3b17edd4181607","f78467b5589dd5d6ffb767fbcab2daea9190781092580dcea948cd100c63a118"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
+        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e",
+        "witnesses": ["c37fe77d3444e096443696e4151406548241dfd6c39cf9bd6886965d72296eba"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls-catalog-creation.test.tsx",
+        "sha256": "f9f3d4f8042af492759f24f8cab63a68cd3df81decdb42bd49ce8c005746a14d",
+        "witnesses": ["1192732f108b674a71c22853b50b16c42c927b0396f10e930590b7bf32a1f8f9","172d16a7ee6bb5bb0f1f2653dbc192d4f1d73797c0d8c59ca13ca05c82f809cb","2d20d30385044aa81bc53b5d4be5af2a166e7c0d9cc5c9d737ce4d39a22378f1","30e308c176716c7b28f7f2699e1fece82159a2e1b9e7f6d22a49f24d250256e0","39de566721cd38936191182d894c43127046748e836dac9157a27316c6a50bbc","39f1e7ee2474b3da5252d3c872d1c7be92ad3471f883e9429d79fb22c3dd1634","41b18359a9b9d40eaf3ade10ecb8c9655c13529278ccba4121267666fc8097be","7f4fe73b42b6570d3105c88ba766d2a9ec5f5167e2e5c0b81e660c709afda38b","99e9f4091d035cad771f413f7838a968754ec7e63e775e7fd6495834fce3a585","a1f03ba85d005fb1e6f3f3b35a94861fd92e6d1371b5620bdd7e924121e46e8f","a9ed893496034fd2ef9171eba5619a665bbf9e197726d9d490e4c104f872bbad","e9010871f3dc605d1448be18fb764f5d42ef64c3792aca947c57b5ce8509faed","faab9cad79ee0739088b3ffee9d04e0deea39d5f84c7b3b37931535067e3829a","fcf1c8394a52a80c2c7eecce431639af714c6ab5001bb9e231a814ceeaae8856"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.fixtures.tsx",
+        "sha256": "ffbe86d3faa1db668453d63ed54b614c5ccd4af027e6d8b199e41d73f533ca41",
+        "witnesses": ["71bcc4a4c6f270c1b99b7a3505edd4420c94838eb7110f600d3052071aba5ab6"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
+        "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747",
+        "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","4492e809f729dd8d267740e0baa2e9d5044a5dd0e9e8ece767637865a593c57a","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
+        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d",
+        "witnesses": ["167292f24e1b5456afd7b443d628359f9043cbf3268fff0391e954e588846809","254e1c7f07e9dcbf0b8ba05cc4958aadf67c2083d6674dc42ab453769b43d9f1","38714633f17c1cccceee10aa6d49aefc05f0c70b342656b15a3df961791ace9d","501ff330087be416f36227aebb1d3a0e810dcef523de00ea26228c57379f4e13","508472d48175d7054275a6e520dc562059387af3fa930dbdc43d4e70e6b75a52","5d30b3764dd8abad98f387d25ed0cac624aedae8b77b2fc4f0ea5a2b1bea0b66","67a415f06d6172c685aa05f72b957ed8519ce13298c3eaa62de6c4766253b33f","84e2b43d380909ddbfaa9c0aac97c19dff4e33f5bd1ffb59fb4f7d335ce8ffbc","868cccbfba8d567c132b6fad1e242e0931fc0f8b54bd659e02edb406aed649cd","8e0f3a421a632a6de6a693a35956c861d953772a7041d55c541885020239f720","933c7ad7b7039b820b3384e80fa79a76e5ea24a44ac2f7974410c26ce0d7f490","bd2782412abb0299ca3803ab5b462139827ee197efa540180ad16cdf661b70ea","de70525e36cf4891ae9bc0a352d87bbc6adf601a6c7606be56c2055358a20d86","f2a72c0c4374250371773fce8abfbe71557585d052b6b4bf3657a541b4f6d857","ff86c05e0deb06c5249e5273c15f53cbe3a1c5f07dea4f3343d7367caed6a79d"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
+        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663",
+        "witnesses": ["00a58aa15c212cad59c9570b3ae76bb3c61752b0b955f0d57d2dc9692b3389e2","37556a047fce0fac72cff897299c6bd5f8858558eae0d65607423a372ba49e40","5c712bbd6b4a4335b06e6fcfbb70db71e62c5a79733c9e33e9bcdb9447ddf651","a780a798243e01b100ac88033b23cc0af722866cbfbecdb08aa245efe612fad5","be3759ace7daf578a7c82c99e2b20e1c21f3201412ef9b638433d447cf0f2492","d61249839bc10e0e1aafd744ad5126516c2d3dbb2dd46f630cbb5619174aac28"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/routing-fallback.test.tsx",
+        "sha256": "ed51b77b0163630c52f2a1a587445408d33dcb1ef31181f7814f5f61cfc1789d",
+        "witnesses": ["0c6f4b1c390344396af131f8a586de6f698d31d8f0dd58d02556bf0a09cd2b09","2bdc1307c77266494ba764aa3c948276d1dc1dea38175e982809d9b09683b3d5","3ddb4deeccab2ef2cf13b758d6c9fd2f91cc5d152c6a8669205e8d809d96a608","4276cc02ce508fcba2df15744f689bde2e5387e2dbc2e1b45e0911dd5b71f9e8","63f046d66756aae99a60df67dccb20d265f96c668da7a115ecc004d5c2a00c2e","8b93d56d9bbe0b6946f9f3d9f5a190b3889986411c3840a52cce4b40c2eb5761","a1319a4c9f74305236eaa74fb5f85f49ef32e193957be451693eb0bba029d8da","e66284f4e5ee2e5c6b823dd305d18fb7b0bba065d7bf1e60baf3fc34c7b58aed"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac",
+        "witnesses": ["12c713c54cd9aaac79fbba576cca447718d0cb564ab47674893b6f4b6d82f79d","19576fd7562bd9a1079432c54a06cce33a528930647fa5954d7c7d6ee2859273","25d8236808a5864c7c14ff832240713452d67faa3fad21a0c1c9f2c5855c3572","3ba058acb1d330511f4baba9a83564861f3b7c7e6bf09fbeced7ed81f685f854","460b2f0cd8d16265c561b4f3300a49d66048a626c18b7215e956bfb8359336bf","55af84eb0f6e719c4bcbae26d429a7eb59062970a134e858e3615d0dcdb95e04","5ee10f1e50646fce8aecd276c659bdb17278e4e8bf4f1fbca235cd45b93d725a","6a53d9883c7d25c021e4a9437a6c8103a91378d21e7d8cd25d142b81d83311c1","6d0dd52f0064388257d6fe0ada3e05a559a99a091eef30fc4ae4ea63e0d81326","b54f252e469954683b0e4a276017315fe2a51d8efa2541875280d8aa228824d6","bfc14e505a87f42a6dfb26c1f2e9844464313c58011c620edd7299d7bb3fa4ae","f449abed34d3db91981c4321ee8d9790216f9f4557b073e1bbe5aa1e91d12c0d","f6e24ee08a4705db30211b3e0f09115f7a58cf8f4cad4918851e3914c6165fac"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+        "sha256": "704a44203f91c8fd901e3add5e1051e4de58cedc29bc738fab78d65fd3fe334b",
+        "witnesses": ["36d298be3a6996442e28f6fffccfdab9ad50af53624466e57338d31aabad3ad1","ab8c2415d5bab34771b3a7086a62e0e404020d18d02229df3a8f4fe0ae9d8427","b403dca25c194351e0cbbf0c4101bb3a68d0dea073d2512eef3d0d7c7e08e19d","b6403a3a89cfd65e3fc6f2a186fdecf3178b44f168dfe9c92386a42f84f8482e","b70181745c6e4032f616c40c8a51d9e293900050e838894a14917e81618e96f1","b8ecf6c089eb84f527a216ae6aec473dc1ea0abacc2911604d710ff80cd1bee6","bc025c45583992b0d09c3e7e52b991eb6c990a209bc68bb5457831fb5e65fa27","bcdf2be2e3aaa1b5ad6b5c95c23bcb228f03f9fed80474958dbfa1220dca4e5d","bcdf9aed689e4f17451682e4508dc770667c61e820c2cd988cb1f9cae64bfc86","ca54b6e6036adeb280ddd44a365b078b4152da077cac2d8c084c68e26609feb7"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/api/page-tabs.ts",
+        "sha256": "4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1",
+        "witnesses": ["2bd054b09ffe8128f0c4c4e4d48649cbf8d8eaefcdf0fe45032297ce11b33ccb","37d04cd4ce5bf819574676909e1c22a3b27557e55c9b84eb229e171f891793cc","3ecaf1f5962fa1490d22bb5ae8df5f3b5d7fc98a137128c8f5be7e1de8677ec8","46304d7d0133462e05b5765ea80b3a771bd2c222e833f3921916a2a800f2832c","5a4ce4e0c05a8e1d1dd934a716b61477d628049016fa7c0a58f519fecc3c25c3","670ad3e025c91ffe289fc986b24ff9c84a62e1b66d50949be255fb1afbbdc58b","75efa62d08f864160834026fede143a524f572a86e0ccab699cf52d153fc9b9a","bd38d3ec519234e08bc5b1b1bfad5f704da5779fabc0788a97f953d8c5577303","eae9db9fc9fbb5a4e4bec16a09aad095c3b34c1808b9692c8b9ff6c0a80ae8db"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx",
+        "sha256": "fee43bc898dcd31aa8859d2c80694039bfb0cb2a5d73276d6950bf20f5091c3f",
+        "witnesses": ["93b699d3b85a7e411680ae89bd6bc989108f545541022e8e612e40e58853ed20"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
+        "sha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
+        "witnesses": ["8c1d8ea564977e9e5069da308cecac731a9d0365f777ac69f732872147290cf9"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/hooks/runtime-i18n/use-block-i18n.ts",
+        "sha256": "ffd860a107731657ef2c383cafeefc5e42f1dd15bb483b1ae942f115378083c4",
+        "witnesses": ["40542f470ca12668511320eb33f0638340c957cf689f681094f325c262948150"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/design-mode-theme.ts",
+        "sha256": "e034a36a72a7a4fbb168f9913ca31435e8267e4fb3fa4f583a87adefd967b19f",
+        "witnesses": ["4c6ed4a9250dde92af4919083984e99da9aad025d8a70bd04ee3b401556f2cdd","ff2f9ba657c72dccaba5a0658a99fcae92679a929d59d9d84356ffc76880dbde"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+        "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+        "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+        "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+        "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+        "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts",
+        "sha256": "fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc",
+        "witnesses": ["41c914604365248cabcdae7ea0ba738e571446b786934c20b6499853d4d5093b","53c4abc6281c70fa736c064a0157119ef33e34a13ed831e036ade87832d51ab8","7a8609e0919f8e69479f2749d768445da654cde01dba1405f08eed5d2b118a76","82cc58c96f92528d5ed218961d7007adfbb3b5ff6bf537b7e443675d2ee0c267","963bb0df3e19cdee5a8ae5aea18762f7b0503bf17f1679122020e089e25113cd","9e886a5632eecd47cb3dcb1e9adc1a567e6f4bf6d0ac6a54b6ab3768596d59c1","b77037302e7214bdc2fc80a384b618222f106fafc4e8ddb0692e6c518ab14b6e","c04aa9e94ffb1bf00b6b12a35de48c5869ffdd4a70e487054880c966dd5e95d2","ca7b1a34d28a56cf4b4c84245cfb8120d6d0af31d40233f09fe579a9a4be5f07"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts",
+        "sha256": "b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f",
+        "witnesses": ["ee863b25183522da2806e00adb25ac01088628963288cf24c8e3c08703933a88"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/shared-page-variables.test.ts",
+        "sha256": "c924516ad8edd0ce3c7c11a3151d104e35881d9ecdea9cd497cd620d91a32d8e",
+        "witnesses": ["35590748467de7c2f4e0359fe220b274508e51b639fb9333bf2227af29a5e748","58cc777c889d80827abfc23e239e7f8b0a945e45f40589034d912b6ed40b611a","b1aee6c9de1dfe997f981f8a35de426fd636156ade07d05349116b236b7de14c","c3bd961616513b43bdd5953df26eee65207792e778af098c8270b1e01eb2d18e","f5d5c367d33678c38dc15914e2b90375cb87b46a2759245f4356317c41431d5c"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/signal-runtime.test.ts",
+        "sha256": "6f264021574970150b84a29a4fe7d31e9c47b3c3e06f6c8c280d3b927d0ff403",
+        "witnesses": ["266cbb4adcb9f33375e770e1ba924770b113120f90c954adc0e8396ebe3a97cb","39c07070bcfae2058edc970dda508c52a370284a2bf28380f1eb3a924eefde7e","68aaa018d44e1c113621511c3a77bc812a7b3f70f0db27d07bef134f6c6d8b4c","7110689d40e3d9d45e21e3d768ae821ad29c9741d5e5f55d90b4c9b428473cf7","8444c6687129985ab3df836a1cde6456886ebf81fa72f8076e5a1ba919d169b1","ab691310f2a20d75c785b77c29a6b4133635914eb4842e61be46db84a0344f22","b89d808be5ebefbc562b89f68bd3ac19cd55361d9bb696de911699329ad780a2"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+        "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx",
+        "sha256": "51cc42c97a3d6ab3418ae7dea8e248a6d6c1bd298e822a850f6760adfa43305d",
+        "witnesses": ["6f0a3762c8223d0f428b6de45d80cb2653562dbfe14feaf8e35c70ed6a28f249","ce623b0381414e0b20c3b95dc07955bf6e973df08c4616cc268ca84cb8a00ad4"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/view-mode-transitions.test.ts",
+        "sha256": "7e907499fe081a6a880eb42e93ed506c1b2cc098c4189a0a00aeb5168b870d51",
+        "witnesses": ["1213e846ddea08d8f2366ba02a57fd9ebb7b1cdd22b49f7872f4dcd503b79477"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+        "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+        "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+        "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+        "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/auto-height-layout.test.ts",
+        "sha256": "fc8bdeb76a7b7bba74dff2837507d22b61fd0527e39c901e28abca7f46055bfc",
+        "witnesses": ["41c914604365248cabcdae7ea0ba738e571446b786934c20b6499853d4d5093b","53c4abc6281c70fa736c064a0157119ef33e34a13ed831e036ade87832d51ab8","7a8609e0919f8e69479f2749d768445da654cde01dba1405f08eed5d2b118a76","82cc58c96f92528d5ed218961d7007adfbb3b5ff6bf537b7e443675d2ee0c267","963bb0df3e19cdee5a8ae5aea18762f7b0503bf17f1679122020e089e25113cd","9e886a5632eecd47cb3dcb1e9adc1a567e6f4bf6d0ac6a54b6ab3768596d59c1","b77037302e7214bdc2fc80a384b618222f106fafc4e8ddb0692e6c518ab14b6e","c04aa9e94ffb1bf00b6b12a35de48c5869ffdd4a70e487054880c966dd5e95d2","ca7b1a34d28a56cf4b4c84245cfb8120d6d0af31d40233f09fe579a9a4be5f07"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-block-interaction.bench.test.ts",
+        "sha256": "b37904733e2a3723158f091609f32432776129dc702e3effa2336704e79cc70f",
+        "witnesses": ["ee863b25183522da2806e00adb25ac01088628963288cf24c8e3c08703933a88"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/shared-page-variables.test.ts",
+        "sha256": "c924516ad8edd0ce3c7c11a3151d104e35881d9ecdea9cd497cd620d91a32d8e",
+        "witnesses": ["35590748467de7c2f4e0359fe220b274508e51b639fb9333bf2227af29a5e748","58cc777c889d80827abfc23e239e7f8b0a945e45f40589034d912b6ed40b611a","b1aee6c9de1dfe997f981f8a35de426fd636156ade07d05349116b236b7de14c","c3bd961616513b43bdd5953df26eee65207792e778af098c8270b1e01eb2d18e","f5d5c367d33678c38dc15914e2b90375cb87b46a2759245f4356317c41431d5c"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/signal-runtime.test.ts",
+        "sha256": "6f264021574970150b84a29a4fe7d31e9c47b3c3e06f6c8c280d3b927d0ff403",
+        "witnesses": ["266cbb4adcb9f33375e770e1ba924770b113120f90c954adc0e8396ebe3a97cb","39c07070bcfae2058edc970dda508c52a370284a2bf28380f1eb3a924eefde7e","68aaa018d44e1c113621511c3a77bc812a7b3f70f0db27d07bef134f6c6d8b4c","7110689d40e3d9d45e21e3d768ae821ad29c9741d5e5f55d90b4c9b428473cf7","8444c6687129985ab3df836a1cde6456886ebf81fa72f8076e5a1ba919d169b1","ab691310f2a20d75c785b77c29a6b4133635914eb4842e61be46db84a0344f22","b89d808be5ebefbc562b89f68bd3ac19cd55361d9bb696de911699329ad780a2"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
+        "sha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
+        "witnesses": ["073776e498bb3421bd3d224ca672461a8e857d50f3ec448529d492e8175643b9","2201ed74c05a500da8534f9a46117db911e953e4369f844c785271f9b498c0c0"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx",
+        "sha256": "51cc42c97a3d6ab3418ae7dea8e248a6d6c1bd298e822a850f6760adfa43305d",
+        "witnesses": ["6f0a3762c8223d0f428b6de45d80cb2653562dbfe14feaf8e35c70ed6a28f249","ce623b0381414e0b20c3b95dc07955bf6e973df08c4616cc268ca84cb8a00ad4"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/view-mode-transitions.test.ts",
+        "sha256": "7e907499fe081a6a880eb42e93ed506c1b2cc098c4189a0a00aeb5168b870d51",
+        "witnesses": ["1213e846ddea08d8f2366ba02a57fd9ebb7b1cdd22b49f7872f4dcd503b79477"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/data-blocks/form/_tests/FormDesignControls.test.tsx",
+        "sha256": "0ac8419b868b5421ab5423c83ddf4612d68e11c3652b35ffa96c1abe2feb700d",
+        "witnesses": ["5f5b1aa1d05425c8422302ad641f4f5d6c5da1db1577635f0509a6dea0c5d998","6dafa2a98b88db797a71c860ece0f9af41fa7ffec6f297cd235a9ee960ef7466","7c3e4f9825a1e902c3674294d86ab388c389c2b6ca02e0bfa1d745b4e2087294","7e10f0282481aae4675725f54179a31968a93c9cf987b1618da33772d4c8458a","93a96115216a5fae00b414a38e7e3836f23d592feb61426c4b62a07b16615798","b1b27a6a02445d612f75c9d1c90dd74c9f5a484ffc767770f877ca2a6576a472","e884f943d3f254499a3b0b3de4a88a4edc9cb38638f9be0013254292fbcc589e"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx",
+        "sha256": "ab5f3128cf1a2f90dae76c2780b03fb369c78dda458f4e60a5c692fe4bbd8c53"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/components/data-blocks/_tests/CreateDataBlockMenu.test.tsx",
+        "sha256": "e50933e653ee57b5c115ef5989db70bf8d99d2e6af676477cd2f0335f1cc24af",
+        "witnesses": ["12b1af77680b0491d6102231f2ead04ab03e1ba78924c02e39d2f40111320c70","513080fdc532408478ec6c1e47dae23c17748129f45e1beffc5544c092166e48","6a93739c6f456e093b6539bc224cb1ba8a5fd8205022a59c6268b785b0070c58","794a8684f5ad027cf4b683ec3a53ddf530b3315e34c8932b6186712a884c041a","7d526be4d7cc0b44285fd27c37f2342eb1ca2de4cbae0433ad6a0127d535cb42","be1e97a93dbe5cde0238128a37533a61ae5d36617857f26fb45ecc74745a3496"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -15,34 +286,41 @@
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
       "reason": "The named render helper is called as an ordinary function returning ReactNode, not instantiated as a new component type. It has no nested hook owner and therefore does not remount a subtree on each parent render. Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The delta adds rejection when a selected destination disappears during a tree refresh; prior projection and keyboard/move assertions remain.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["37e2cd19f05d420500f16b11aab5b1c78622fba3071b9d80f9251dd200666a5c"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
-      "reason": "This element is a live status/progress region with role=status. HTML has no native status tag; the role supplies announcement semantics without turning the message into a different control. Reassessed 2026-10-29: The delta adds show_title to navigation DTO/fixtures; existing drag, selection and component identities are retained. The delta adds rejection when a selected destination disappears during a tree refresh; prior projection and keyboard/move assertions remain.",
-      "evidenceSet": 0
+      "reason": "The drag projection is a live message naming a proposed move, not a form calculation result. The nested-hover and collapsed-group tests assert the actual status region and its destination text; changing its tag to output is not needed for that contract.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx",
+          "sha256": "d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9",
+          "witnesses": ["12579eecd7a9858fc626a2f9d1ba6b1e3edf8d8c1168b087a964f4d78809f7ce","254e510f2e4ef6050a49de4d47ad6e940b6e094a3a7a8958d01ffea0983f1dc8","7400a4edabed73ac3a0bc1778d1a92160f0a46620b70588f9fa42a7b0258c204","821a6953c9260d908083b1505e4d6325e60490c981cf00045b8162878dd5ff07","df3d15481baf306ecd6f7aaefb225725bfb75ba66e64e987992e977278e480ad","ed54102983d964d8e3d1bbfdd0af9c02210ba02b65673a4b022e7ced9971d462","f929ffc7806295d20631cb81ae43c24797aa95579e0c3af398a17569789a82d4"]
+        }
+      ],
+      "targets": ["8033d40ebcafd6ec13b323a4a25efaef148ca0ecd34e7b04c07a8b3b24141f59"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
-      "reason": "collapsedGroupIds持久化用户折叠，focusedNodeId负责roving tab stop，isAddMenuOpen是弹出菜单可见性，draggedNodeId/dropIndicator是DnD投影；它们存在独立事件/外部树变化并保留不同生命周期。源码没有串行effect依赖链，事件更新由React批处理；合并reducer不会修复当前的键盘/持久化合同，也不应把focused状态持久化。 P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only.",
+      "reason": "Stored collapse choices, transient roving focus, the add-menu toggle and drag projection have separate owners in the sidebar. The keyboard tests exercise focus/expansion without a drag; the drag tests exercise saved collapse and clearing the projection on cancellation. Setter count does not establish a need for a reducer.",
       "evidence": [
         {
-          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
-        },
-        {
-          "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
-          "sha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43"
-        },
-        {
           "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar-keyboard.test.tsx",
-          "sha256": "a7a8a9e9038e065a113d9124412b14b63755c7370f92b06103f1eb79fb8ef097"
+          "sha256": "a7a8a9e9038e065a113d9124412b14b63755c7370f92b06103f1eb79fb8ef097",
+          "witnesses": ["0b8d1182cc40390876d96562615b45aa08a1e43a9976013be0a026592c18c26d","0cbede0f0ca748d6a6ce66b255a6a40fa15697a5fc3eca2ce2ebd69272ff2665","584fd0d1fb27ae5e3716534828144d3f1c6c63902f9b8353a4be756aaf013757","80acba29849ec58c23f6e5e26470b32ca447e5b9e99258e7190d3a03352de9cf","d9af1999645281b8f19e0d6e99087796871253348f749a9f7739485c1df45a0b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx",
+          "sha256": "d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9",
+          "witnesses": ["12579eecd7a9858fc626a2f9d1ba6b1e3edf8d8c1168b087a964f4d78809f7ce","254e510f2e4ef6050a49de4d47ad6e940b6e094a3a7a8958d01ffea0983f1dc8","7400a4edabed73ac3a0bc1778d1a92160f0a46620b70588f9fa42a7b0258c204","821a6953c9260d908083b1505e4d6325e60490c981cf00045b8162878dd5ff07","df3d15481baf306ecd6f7aaefb225725bfb75ba66e64e987992e977278e480ad","ed54102983d964d8e3d1bbfdd0af9c02210ba02b65673a4b022e7ced9971d462","f929ffc7806295d20631cb81ae43c24797aa95579e0c3af398a17569789a82d4"]
         }
-      ]
+      ],
+      "targets": ["2838aa5bf6c0d8fde06c60ab9763ea03db48796ad17dba04f8eed0ada1f17baa"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstageNodeActionButton.tsx",
@@ -52,139 +330,288 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/components/FrontStagePageTreeSidebar.tsx",
-          "sha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43"
+          "sha256": "8963ea1ede75c1192983d1fe52a29b6d2e9982e145c372ba10eb5c579edc4b43",
+          "witnesses": ["0a61cfad08a2fb6481bde0c4bb5cefc99be1059c01b71035c3add7f1b4e82734"]
         },
         {
           "file": "web/app/src/features/frontstage/components/_tests/navigation-drag/sidebar.test.tsx",
-          "sha256": "d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9"
+          "sha256": "d97567811003c7169b837afe42216ef4ad04fd887c881cd59ed34f27da38c5b9",
+          "witnesses": ["12579eecd7a9858fc626a2f9d1ba6b1e3edf8d8c1168b087a964f4d78809f7ce","254e510f2e4ef6050a49de4d47ad6e940b6e094a3a7a8958d01ffea0983f1dc8","7400a4edabed73ac3a0bc1778d1a92160f0a46620b70588f9fa42a7b0258c204","821a6953c9260d908083b1505e4d6325e60490c981cf00045b8162878dd5ff07","df3d15481baf306ecd6f7aaefb225725bfb75ba66e64e987992e977278e480ad","ed54102983d964d8e3d1bbfdd0af9c02210ba02b65673a4b022e7ced9971d462","f929ffc7806295d20631cb81ae43c24797aa95579e0c3af398a17569789a82d4"]
         }
-      ]
+      ],
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/js-tosorted-immutable",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
       "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 排序目标是 spread/Array.from 新数组，未更改生产者集合，已满足输入不可变语义。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "This component owns one tab collection and the associated settings, ordering, and active-content container. The tab tests exercise URL selection, content ownership, last-tab protection and CRUD separately. The size warning identifies no failing transition or conflicting owner.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f",
+          "witnesses": ["293a137a9b242b6866b33ba68588994d2824198c7f49a6eae70f7e100e32b7ef","33a5e5dd8a9b138a48af34cce4b92abd1ede7a563d60d8b47466895fc8107b4d","3f8e2036d2670f70a7cf0647729fc9a0013f818ff36eccbf906d1c33dc6fd5d6","60a44c2018e89a1b4aeedbe4d384a79909e498763d4255d59afd7f1149078b3c","73e423dcb07d8e9c1414d99caa097db9c2544778fb4a3aa5fb90f7936ad23d87","77372cf508676cb20ace4613544256e8e9435bab785ce824a0f031508659005e","9b71e50857a72893cba982cfeaebefe351f1e5739da57af565078af47f1ed83d","9d7ff059a50cfa7408d8c145b714156e47c33b26b4ff5f7458d85e10eee50038","af29a2060f0b4e52be50b97d40c8c136e1bed3a407c63de332b6da560ac6a9c5","d7135ac4d34a1a181a9cf079bf3b4e5976ede474b1f8395eeb421b5843feade2"]
+        }
+      ],
+      "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create modal, rename draft, mutation error and drop target do not share a single lifetime. The tab tests separately constrain settings while one tab remains, CRUD and drag/reorder. No claim is made here about the handler-only drag-session state.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f",
+          "witnesses": ["293a137a9b242b6866b33ba68588994d2824198c7f49a6eae70f7e100e32b7ef","33a5e5dd8a9b138a48af34cce4b92abd1ede7a563d60d8b47466895fc8107b4d","3f8e2036d2670f70a7cf0647729fc9a0013f818ff36eccbf906d1c33dc6fd5d6","60a44c2018e89a1b4aeedbe4d384a79909e498763d4255d59afd7f1149078b3c","73e423dcb07d8e9c1414d99caa097db9c2544778fb4a3aa5fb90f7936ad23d87","77372cf508676cb20ace4613544256e8e9435bab785ce824a0f031508659005e","9b71e50857a72893cba982cfeaebefe351f1e5739da57af565078af47f1ed83d","9d7ff059a50cfa7408d8c145b714156e47c33b26b4ff5f7458d85e10eee50038","af29a2060f0b4e52be50b97d40c8c136e1bed3a407c63de332b6da560ac6a9c5","d7135ac4d34a1a181a9cf079bf3b4e5976ede474b1f8395eeb421b5843feade2"]
+        }
+      ],
+      "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 核查 mutationFn/onSuccess/helper/父回调：读取预览和授权 reveal 无实体列表更新；写操作通过 helper/父回调失效，不能只找对象内 invalidate 字面量。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "The create handler calls mutateAsync inside runMutation, which awaits invalidation of the same workspace/page tab key after a successful operation. The tab CRUD test observes the created tab appearing; there is no missing cache update just because the helper is outside useMutation.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f",
+          "witnesses": ["293a137a9b242b6866b33ba68588994d2824198c7f49a6eae70f7e100e32b7ef","33a5e5dd8a9b138a48af34cce4b92abd1ede7a563d60d8b47466895fc8107b4d","3f8e2036d2670f70a7cf0647729fc9a0013f818ff36eccbf906d1c33dc6fd5d6","60a44c2018e89a1b4aeedbe4d384a79909e498763d4255d59afd7f1149078b3c","73e423dcb07d8e9c1414d99caa097db9c2544778fb4a3aa5fb90f7936ad23d87","77372cf508676cb20ace4613544256e8e9435bab785ce824a0f031508659005e","9b71e50857a72893cba982cfeaebefe351f1e5739da57af565078af47f1ed83d","9d7ff059a50cfa7408d8c145b714156e47c33b26b4ff5f7458d85e10eee50038","af29a2060f0b4e52be50b97d40c8c136e1bed3a407c63de332b6da560ac6a9c5","d7135ac4d34a1a181a9cf079bf3b4e5976ede474b1f8395eeb421b5843feade2"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/api/page-tabs.ts",
+          "sha256": "4394169e9f8ff8ee5a9728178bfc232da89ffd0f9f41d053291386bf1274c5e1",
+          "witnesses": ["2bd054b09ffe8128f0c4c4e4d48649cbf8d8eaefcdf0fe45032297ce11b33ccb","37d04cd4ce5bf819574676909e1c22a3b27557e55c9b84eb229e171f891793cc","3ecaf1f5962fa1490d22bb5ae8df5f3b5d7fc98a137128c8f5be7e1de8677ec8","46304d7d0133462e05b5765ea80b3a771bd2c222e833f3921916a2a800f2832c","5a4ce4e0c05a8e1d1dd934a716b61477d628049016fa7c0a58f519fecc3c25c3","670ad3e025c91ffe289fc986b24ff9c84a62e1b66d50949be255fb1afbbdc58b","75efa62d08f864160834026fede143a524f572a86e0ccab699cf52d153fc9b9a","bd38d3ec519234e08bc5b1b1bfad5f704da5779fabc0788a97f953d8c5577303","eae9db9fc9fbb5a4e4bec16a09aad095c3b34c1808b9692c8b9ff6c0a80ae8db"]
+        }
+      ],
+      "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 该 state 还参与 render/异步生命周期，改 ref 会失去必须的 UI 更新，不只是 handler 内部锁。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1
+      "reason": "Tab mutations publish rendered error/selection state after an asynchronous backend response, not just event-local metadata. Deleting the active default follows the tab promoted by the server; the editing witness submits the original tab literal even though the active label is translated.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f",
+          "witnesses": ["77372cf508676cb20ace4613544256e8e9435bab785ce824a0f031508659005e","d7135ac4d34a1a181a9cf079bf3b4e5976ede474b1f8395eeb421b5843feade2"]
+        }
+      ],
+      "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/exhaustive-deps",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "signalSession lifetime is page id. The constructor reads no reactive data; page id is an intentional lifecycle invalidation key even though absent from the factory body. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. The coordinator lifetime is tab/page/sharedCoordinator/signalSession; a following updateBlocks effect reconciles changing runtime blocks. Adding block array identity would dispose live signal epochs on ordinary updates. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The empty signal-session factory is keyed by page identity intentionally. The local coordinator is keyed by page/tab/session and only exists without a supplied coordinator; block-array updates reconcile via updateBlocks, rather than replacing the active signal lifecycle.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/signal-runtime.ts",
+          "sha256": "f2c49362bc1c64453fbbbae17f9e4df89faf092dc1c5125c827df2d11e9521a0",
+          "witnesses": ["185df3bdcc32c895040c1f73143835cbd765b5a6bfbda061f43d2c0b7e516aed","4eec5d1f499761bf8dc9ee4d8ab5dde8a0afd2af20fd63472833b66ed4453a3b","743055a5ce4f56d7e04ec593d938bafc823f13869249d419e80cbbc60e06bd5b","d09b738b6615ce63382a08446dd9a5f4d2ad179d68684a3b12f35fd610093f97","e45f8f65ec2fc59a3640a5e26ba3b79406e23c65c8d3b6dbcaf9415b84511219","f3106048aacb58816784be1548b5c3e6d3a5494f4c3b79c34d301adef47fb827"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        }
+      ],
+      "targets": ["697edbf73ab20cc404097cc3bd504eec3a1881f0bbf267c5508d4e2deb1c4038"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "captureFrontstageScrollAnchor measures each DOM block exactly once into a rect snapshot, filters visibility against one ownerRect, then sorts snapshots by top. This preserves a consistent geometry snapshot while scrolling; the array stages are linear before the required sort and are not repeated DOM measurements. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "captureFrontstageScrollAnchor measures each DOM block exactly once into a rect snapshot, filters visibility against one ownerRect, then sorts snapshots by top. This preserves a consistent geometry snapshot while scrolling; the array stages are linear before the required sort and are not repeated DOM measurements. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. The RenderPlanSlot theme-token change preserves the measured slot ID and grid ancestry; each block is still measured once against one owner rectangle.",
+      "evidenceSet": 2,
+      "targets": ["819c8ad3923fcb544530328f604cf387e82ec67f85353482251491970ad98dfa"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Auto rows and allocated heights are observed measurements. Page identity change must clear stale measurements and create a fresh batch rather than carry geometry to another page. Width measurement is owned by a separate canvas lifecycle.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        }
+      ],
+      "targets": ["697edbf73ab20cc404097cc3bd504eec3a1881f0bbf267c5508d4e2deb1c4038"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "The flagged location is a query/resource/viewport synchronization expression, not a callback that can simply move to a user event. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The effect reconciles the existing coordinator when canonical blocks change. Those updates come from query/render inputs, not solely a button event. Coordinator disposal is a separate lifecycle effect and a supplied coordinator is not written here.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/signal-runtime.ts",
+          "sha256": "f2c49362bc1c64453fbbbae17f9e4df89faf092dc1c5125c827df2d11e9521a0",
+          "witnesses": ["185df3bdcc32c895040c1f73143835cbd765b5a6bfbda061f43d2c0b7e516aed","4eec5d1f499761bf8dc9ee4d8ab5dde8a0afd2af20fd63472833b66ed4453a3b","743055a5ce4f56d7e04ec593d938bafc823f13869249d419e80cbbc60e06bd5b","d09b738b6615ce63382a08446dd9a5f4d2ad179d68684a3b12f35fd610093f97","e45f8f65ec2fc59a3640a5e26ba3b79406e23c65c8d3b6dbcaf9415b84511219","f3106048aacb58816784be1548b5c3e6d3a5494f4c3b79c34d301adef47fb827"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        }
+      ],
+      "targets": ["697edbf73ab20cc404097cc3bd504eec3a1881f0bbf267c5508d4e2deb1c4038"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "The canvas owns grid, host measurement and session composition while delegating slots, width measurement and signal coordination. Tests exercise host retention through the first block and later width changes; declaration length alone identifies no broken contract.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
+          "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+          "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
+        }
+      ],
+      "targets": ["9446f75319ee36d9ae6a76d0750a909098ed6732d1056d40e3e424d0f9c5783c"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-many-boolean-props",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "The booleans are separate capabilities/activity conditions from their backend or runtime owners, rather than mutually exclusive variants. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Canvas design mode, demand loading, error, and retained content are distinct input facts rather than a single exclusive UI variant. Loading alongside retained content and the same canvas during first block creation are legal combinations.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        }
+      ],
+      "targets": ["9446f75319ee36d9ae6a76d0750a909098ed6732d1056d40e3e424d0f9c5783c"]
     },
     {
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/no-reset-all-state-on-prop-change",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "Only the explicitly changed owner state is reset; remounting the whole component would also dispose retained native/editor/session resources. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 2
+      "reason": "Changing page resets the auto-height refs, batch and observed row/height measurements only. It does not unmount the measured host or reset the whole canvas subtree; a keyed remount would discard the retained host.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+          "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+          "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+        }
+      ],
+      "targets": ["697edbf73ab20cc404097cc3bd504eec3a1881f0bbf267c5508d4e2deb1c4038"]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
-      "evidenceSet": 3
+      "sourceSha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+      "reason": "runtimeError records a failed isolated execution, not a value computed from props. A different contribution or program source must be allowed to execute without inheriting that error. The isolated canvas tests exercise isolated slot resolution and failure handling.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+          "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82",
+          "witnesses": ["420124b5ea5a2304d668b92f4346ccb1eb35460dbc0aa697afb571e73eac5286","ce3e33dbe8cf685a2cb06b1223d7a1087431eb18debf30ec204dd97d1f0b8306"]
+        }
+      ],
+      "targets": ["522093daacb11d3ff1061e68963c64a3fcb22372862de44b76d3938127e9ab8f"]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "The block frame is role=button and tabIndex=0 in design mode, with keyboard activation below this diagnostic and pointer hover styling. In run mode the handlers are disabled and keyboard activation stays with the originating inner control. The diagnostic sees conditional handlers/role, not an unlabelled static click target. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
-      "evidenceSet": 3
+      "reason": "The block frame is role=button and tabIndex=0 in design mode, with keyboard activation below this diagnostic and pointer hover styling. In run mode the handlers are disabled and keyboard activation stays with the originating inner control. The diagnostic sees conditional handlers/role, not an unlabelled static click target. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh. The existing border/shadow token change does not touch the conditional role/tabIndex, focused Enter/Space activation, or nested-control event guard.",
+      "evidenceSet": 3,
+      "targets": ["7d5b417151b84c817593917178654d6fc8cc11b6919bb458a12e96d20be892d1"]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "The flagged render-prefixed function is invoked normally; React does not treat that call as a new component type. PageCanvas coordinates a page-id-scoped signal session, tab/page-scoped coordinator, measurements and runtime slots. Runtime slot/width/auto-height modules already own sub-responsibilities. The page change clears measurement epochs and creates a fresh batch, while block changes update the retained coordinator instead of disposing active sessions. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
-      "evidenceSet": 3
+      "sourceSha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+      "reason": "renderBlockContent is invoked as a helper and returns elements of module-defined types, not a nested component type. The canvas covers pending and resolved runtime content in those slots.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+          "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+          "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+        }
+      ],
+      "targets": ["7d5b417151b84c817593917178654d6fc8cc11b6919bb458a12e96d20be892d1"]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/form/FormDesignControls.tsx",
       "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "c51ab2b482991c14c58e8c099f4917dc296230bd8b2c4e6102f605ac43c40b1c",
-      "reason": "The editor copies committed settings into an isolated draft. Edits must remain staged until Save and be discarded on cancel, so displaying a live derivation of props would lose the edit buffer.",
-      "evidenceSet": 4
+      "sourceSha256": "f838cf5ede8dab74903c764004a8cfea96bf6c1299f5a089509a74f635958d1c",
+      "reason": "FormSettingsModal seeds an editable configuration draft on mount. The tests retain edits on source rerender and rejected save, discard on cancel and reopen from the latest config, and isolate drafts by dialog item ID. The new create-field operation grant is outside this draft lifecycle.",
+      "evidenceSet": 4,
+      "targets": ["6b4a2b9531afe2f0fbfdce06c2433528d7d22e36dfb394ffd5022167d4233f93"]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/table/TableSettings.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "03bd77185610fd6790af985bff766f7de10c902ccbeceaf1672c0099b8cc7692",
-      "reason": "The settings, column and action editors own unsaved form values while open. They start from committed settings but apply edits only through the save paths; live prop projection would overwrite staged values.",
-      "evidenceSet": 5
+      "reason": "The settings, column and action editors initialize editable local drafts from their committed records. Inputs update these values independently and only apply them on the save paths; deriving their current values from props would overwrite edits. The table owner test mounts the persisted column and action configuration.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/components/data-blocks/table/_tests/TableBlock.test.tsx",
+          "sha256": "6baad15c7fa9d71e91642de13b0bca16518675e4ac30ba0cc72ca3c4a112179b",
+          "witnesses": ["1ab80e974d8aeba41e1ca28be797af2720f52db3c182f78bb557b8b7df3bc38a","32d503f7dbd89710e1a10b67f1a16a78a8f93f30ec883b2635df906e29e9ffff","3c6cc3f41e6dc1a6f8a389106afe3ff19bd137e8564d9c9de856bbff1a04d06b","52ca772ec0dfc27ab25abcb2eeac289deb0e3347ac1079c5c416b78b23f7661e","5ac06375a51d510ad0791350a16210d0381bb3850275dbe8816ca2f82cbc363f","95fb82d0ca06c0ca40348ebf3c8fec8ba22777df81fdd69a6ab2e752faa9874c","9b015be38dbf16d61b150567dd8a49cc347978acedc5b7f47b97ce4034d74420","a35e13b351b650989dee10da9487394ce4ad26f07466bce3f0b973bf037b2b37","a5687435c3be786066ff3878967ca07eb616cad6662ab8ae05546e3046b53b19","a586553ae51b928a80c174e55b764ea7c80e580cfa55f982c9bdd4d0324d42b8","c97c41d3e8e1e7181abb0150ef3720609695338d69cbecdd5809cebbfce022d5","cb4653319d0bb16cb2c199556cabff051bb28ebabe96df423a246338429f79f7","d97ed57f6f99b53ca79c6134b3035f93fa7d8bc31229a1226ae3c3e93e03a9f8"]
+        }
+      ],
+      "targets": ["6622238c23c502493bf112535bc6a44dfd59ba262544e826fa3fbf61f27cb37a","6c4ac8f9681a22653def24f1b0924e1bf403d9ecb42d74cb9d429e32c421c979","6d727e0f901cfc03442ecc88bfbbf323e4474ef0aae61e3ca382604831466b77"]
     },
     {
       "file": "web/app/src/features/frontstage/components/data-blocks/CreateDataBlockMenu.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "7e4d70a59b3b70a04f3b0b91979cd491e4f1549ba6b7806dc9de05723f919c72",
       "reason": "The edited search string filters the already loaded eligible data models by title and code. A ref would not rerender the menu results; the catalog queries themselves remain scoped to the opened menu.",
-      "evidenceSet": 6
+      "evidenceSet": 6,
+      "targets": ["674ebd5778da1ac239e58333a6f9ca05375a268e31baa98c2beb96096fce366e"]
     }
   ]
 }

@@ -105,6 +105,28 @@ impl InterfaceContract for RoleAccessInput {
                 ),
             ]),
             mp::object_schema([
+                (
+                    "variant",
+                    mp::tag_schema("ListRoleApplicationScopeApplications"),
+                ),
+                ("role_code", mp::text_schema()),
+            ]),
+            mp::object_schema([
+                ("variant", mp::tag_schema("GetRoleApplicationScope")),
+                ("role_code", mp::text_schema()),
+            ]),
+            mp::object_schema([
+                ("variant", mp::tag_schema("ReplaceRoleApplicationScope")),
+                ("role_code", mp::text_schema()),
+                (
+                    "body",
+                    mp::object_schema([(
+                        "rules",
+                        mp::object_schema([("item_count", mp::count_schema())]),
+                    )]),
+                ),
+            ]),
+            mp::object_schema([
                 ("variant", mp::tag_schema("GetRoleFrontstageRoutes")),
                 ("role_code", mp::text_schema()),
             ]),
@@ -361,6 +383,30 @@ impl InterfaceContract for RoleAccessInput {
                             "item_count",
                             serde_json::json!((_field_body).permission_codes.len()),
                         )]),
+                    )]),
+                ),
+            ]),
+            Self::ListRoleApplicationScopeApplications { role_code, .. } => mp::object_value([
+                (
+                    "variant",
+                    serde_json::json!("ListRoleApplicationScopeApplications"),
+                ),
+                ("role_code", mp::text(role_code)?),
+            ]),
+            Self::GetRoleApplicationScope { role_code, .. } => mp::object_value([
+                ("variant", serde_json::json!("GetRoleApplicationScope")),
+                ("role_code", mp::text(role_code)?),
+            ]),
+            Self::ReplaceRoleApplicationScope {
+                role_code, body, ..
+            } => mp::object_value([
+                ("variant", serde_json::json!("ReplaceRoleApplicationScope")),
+                ("role_code", mp::text(role_code)?),
+                (
+                    "body",
+                    mp::object_value([(
+                        "rules",
+                        mp::object_value([("item_count", serde_json::json!(body.rules.len()))]),
                     )]),
                 ),
             ]),

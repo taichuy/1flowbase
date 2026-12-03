@@ -1,3 +1,4 @@
+import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -217,9 +218,10 @@ beforeEach(() => {
       avatar_url: null,
       introduction: '',
       effective_display_role: 'root',
-      permissions: ['application.view.all', 'application.edit.own']
+      policy_fingerprint: 'fixture-policy'
     }
   });
+  seedAccessFixture(['application.view.all', 'application.edit.own']);
 });
 
 afterEach(() => {
@@ -261,6 +263,7 @@ describe('useAgentFlowDebugSession', () => {
     const fetchSnapshotSpy = vi
       .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-llm': {
             text: '沿用 durable 输出'
@@ -308,6 +311,7 @@ describe('useAgentFlowDebugSession', () => {
       .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({ variable_cache: {} })
       .mockResolvedValueOnce({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-llm': {
             text: '后端持久化缓存'
@@ -362,6 +366,7 @@ describe('useAgentFlowDebugSession', () => {
     const fetchSnapshotSpy = vi
       .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-llm': {
             text: '刷新后沿用最新 run 输出'
@@ -443,6 +448,7 @@ describe('useAgentFlowDebugSession', () => {
       .spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({ variable_cache: {} })
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '请总结退款政策'
@@ -798,6 +804,7 @@ describe('useAgentFlowDebugSession', () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({ variable_cache: {} })
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-llm': {
             text: '手动调试缓存'

@@ -5,8 +5,28 @@
       "file": "web/app/src/features/me/pages/MePage.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "805599ac28f779ca67d9af11c910fe3161b6c2a9d179c9cba4702ee775907ff9",
-      "reason": "The flagged password mutation calls endSession on success. endSession removes all ['me'] query caches, sets the auth store anonymous and navigates to sign-in, so retaining the current page to refetch its data would contradict session invalidation. The separate profile mutation cancels profileQueryKey, sets the returned profile into that cache and calls setMe. MePage tests cover profile persistence and password-driven session exit; cache maintenance is delegated, not omitted. Reassessed 2026-11-03: patch_me now gates profile mutation and ProfileForm.canEdit. Password success still ends the session; profile success still publishes the returned profile to query/auth owners. Reassessed: The startup changes do not change the mutation receipt ownership: profile edits install the returned record; successful password rotation deliberately ends the session and removes the old profile cache instead of refetching an authenticated identity.",
-      "evidence": [{"file":"web/app/src/features/me/_tests/me-page.test.tsx","sha256":"299309a1e6c82c6bfdf038dd2119845894ff7eb9b45194eb2d81e9b181d9875b"},{"file":"web/app/src/state/auth-store.ts","sha256":"007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"},{"file":"web/app/src/features/me/api/me.ts","sha256":"bcdf66baa93533f665d9f2261c7959e07de15f4d64fa84463035a0ceff25c8bf"}]
+      "reason": "Successful password rotation delegates to endSession: remove the me query family, clear the auth owner and navigate to sign-in, rather than refetching the ended session. Profile success separately writes the returned record to query cache and auth state. The changed witness uses the policy fingerprint and seeds profile-edit authority from the operation projection; it still verifies edit persistence, read-only denial, and sign-in navigation after password change.",
+      "evidenceSet": 0,
+      "targets": ["76df71efbf36f4aa9e719e6f15996f5a5183d72561daa4e08e1bf87021aca6f2"]
     }
+  ],
+  "evidenceSets": [
+    [
+      {
+        "file": "web/app/src/features/me/_tests/me-page.test.tsx",
+        "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648",
+        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","4a5cdc3f2e6aee91476e237c0384f29fe746aacf92adde303ab509b43621093f","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","e443b5fb6a355d692c6265d71fe45c628296c2dd9c5e9b49279a882b6fd6e6f7","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
+      },
+      {
+        "file": "web/app/src/state/auth-store.ts",
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
+      },
+      {
+        "file": "web/app/src/features/me/api/me.ts",
+        "sha256": "bcdf66baa93533f665d9f2261c7959e07de15f4d64fa84463035a0ceff25c8bf",
+        "witnesses": ["02b0f20010f4a02fbfd965ac5e3f09d7b93536759986731c8521a3d2230f6622","0814b87724c0bd4750e3a10bbd3bcc23d9951f97a843a0b749cf6b18bb7c99d0","0a6b27f5262a48c4a5014d40deacc46e7301114e76b54c7ab362ff92dce04bbd","0d5fd5b7acf82506ee7dca9eaada600ae9caf445669845c28794656d2f5e286d","0e20707e20d744835f10fedfa0547eab9bbebebe2a0c6ee13473a56782498d5c","69fe1ee76bd8bbe0efa0980e8e02de7910f5f67949d6088319d34100f572b9b0","741ca52719fe27b72434c28004411a7a1ce19bde54379e8dfe2aadfe29be5c30","745d3f95a88ffc63428c1ebdb8cc7dc25d8b0496e8c3d8f2659d05201eb9c39b","8d78dacb8a6e0a90957b7fd29bc8356891c4271219ef2cd16628b0a26d0ca6e7","ae3fa4babea8f5a29e35a3c578c552607d6f7fbef1bb518452a23fd998307ab7","c128e78ab5d75d8d8218880d509023a249117879e0d89f4c7b114109d541d247","f135d75e0019bcbe802ce1d49074f574df3c55a003fba05be85bbc14f228ac28"]
+      }
+    ]
   ]
 }

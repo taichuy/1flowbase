@@ -239,3 +239,21 @@ fn symlinks_cannot_escape_the_package_for_templates_or_types() {
         .unwrap();
     }
 }
+
+#[test]
+fn resolves_shell_surface_module_types_without_mutating_signed_files() {
+    let package = Package::new();
+    let mut value: Value = serde_yaml::from_str(include_str!(
+        "../../../../plugins/fixtures/acme.shell-surface/manifest.yaml"
+    ))
+    .unwrap();
+    value["shell_surfaces"][0]["code_modules"] =
+        declaration()["block_contributions"][0]["code_modules"].clone();
+    let mut manifest = parse(&value).unwrap();
+    resolve_plugin_frontend_sources(&package.0, &mut manifest).unwrap();
+    let module = &manifest.shell_surfaces[0].code_modules[0];
+    assert_eq!(module.type_declarations, TYPES);
+    assert!(module.type_declarations_file.is_none());
+    fs::remove_file(package.0.join("ui/types/react.d.ts")).unwrap();
+    assert!(resolve_plugin_frontend_sources(&package.0, &mut parse(&value).unwrap()).is_err());
+}

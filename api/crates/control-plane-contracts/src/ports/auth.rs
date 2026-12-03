@@ -189,6 +189,29 @@ pub trait AuthRepository: Send + Sync {
         workspace_id: Uuid,
         display_role: Option<&str>,
     ) -> anyhow::Result<ActorContext>;
+    /// Validate workspace access and resolve the current role without loading legacy grants.
+    async fn resolve_actor_role(
+        &self,
+        user_id: Uuid,
+        tenant_id: Uuid,
+        workspace_id: Uuid,
+        display_role: Option<&str>,
+    ) -> anyhow::Result<ActorContext> {
+        self.load_actor_context(user_id, tenant_id, workspace_id, display_role)
+            .await
+    }
+
+    async fn resolve_loaded_user_role(
+        &self,
+        user: &UserRecord,
+        tenant_id: Uuid,
+        workspace_id: Uuid,
+        display_role: Option<&str>,
+    ) -> anyhow::Result<ActorContext> {
+        self.resolve_actor_role(user.id, tenant_id, workspace_id, display_role)
+            .await
+    }
+
     async fn load_actor_context_for_bound_role(
         &self,
         user_id: Uuid,
@@ -428,6 +451,111 @@ pub struct RoleDataPolicyView {
     pub model_policies: Vec<domain::RoleDataModelPolicyRecord>,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeView {
+    pub role_code: String,
+    pub kind_tree: Vec<RoleApplicationScopeKind>,
+    pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeKind {
+    pub key: &'static str,
+    pub kind: Option<domain::ApplicationKind>,
+    pub application_type: domain::ApplicationType,
+    pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
+    pub label: &'static str,
+    pub children: Vec<Self>,
+}
+
+impl RoleApplicationScopeKind {
+    pub fn for_locale(locale: &str) -> Vec<Self> {
+        fn project(
+            nodes: &[domain::application::ApplicationKindNode],
+            locale: &str,
+        ) -> Vec<RoleApplicationScopeKind> {
+            nodes
+                .iter()
+                .map(|n| RoleApplicationScopeKind {
+                    key: n.key,
+                    kind: n.kind,
+                    application_type: n.application_type,
+                    workflow_trigger_type: n.workflow_trigger_type,
+                    label: if locale == "zh_Hans" {
+                        n.zh_hans
+                    } else {
+                        n.en_us
+                    },
+                    children: project(n.children, locale),
+                })
+                .collect()
+        }
+        project(domain::APPLICATION_KIND_TREE, locale)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct ReplaceRoleApplicationKindScopeRule {
+    pub kind: domain::ApplicationKind,
+    pub mode: domain::RoleApplicationScopeMode,
+    pub application_ids: Vec<Uuid>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct RoleApplicationScopeItem {
+    pub updated_at: time::OffsetDateTime,
+    pub selected: bool,
+    pub id: Uuid,
+    pub kind: domain::ApplicationKind,
+    pub name: String,
+    pub description: String,
+    pub application_type: domain::ApplicationType,
+    pub workflow_trigger_type: Option<domain::WorkflowTriggerType>,
+    pub api_enabled: bool,
+    pub extension_method: Option<String>,
+    pub extension_slug: Option<String>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+pub struct RoleApplicationScopePageQuery {
+    pub kind: domain::ApplicationKind,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub selected_only: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub page_size: Option<u32>,
+}
+impl RoleApplicationScopePageQuery {
+    pub fn page(&self) -> u32 {
+        self.page.unwrap_or(1).max(1)
+    }
+    pub fn page_size(&self) -> u32 {
+        self.page_size.unwrap_or(10).clamp(1, 50)
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct RoleApplicationScopeApplicationsPage {
+    pub role_code: String,
+    pub kind: domain::ApplicationKind,
+    pub page: u32,
+    pub page_size: u32,
+    pub has_more: bool,
+    pub items: Vec<RoleApplicationScopeItem>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReplaceRoleApplicationScopeInput {
+    pub actor_user_id: Uuid,
+    pub workspace_id: Uuid,
+    pub role_code: String,
+    pub locale: String,
+    pub rules: Vec<ReplaceRoleApplicationKindScopeRule>,
+}
+
 #[derive(Debug, Clone)]
 pub struct ReplaceRoleConsolePolicyInput {
     pub actor_user_id: Uuid,
@@ -660,6 +788,22 @@ pub trait RoleRepository: Send + Sync {
         &self,
         input: &ReplaceRoleConsolePolicyInput,
     ) -> anyhow::Result<domain::RoleConsolePolicy>;
+    async fn list_role_application_scope_applications(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        query: &RoleApplicationScopePageQuery,
+    ) -> anyhow::Result<RoleApplicationScopeApplicationsPage>;
+    async fn get_role_application_scope(
+        &self,
+        workspace_id: Uuid,
+        role_code: &str,
+        locale: &str,
+    ) -> anyhow::Result<RoleApplicationScopeView>;
+    async fn replace_role_application_scope(
+        &self,
+        input: &ReplaceRoleApplicationScopeInput,
+    ) -> anyhow::Result<RoleApplicationScopeView>;
     async fn get_role_data_policy(
         &self,
         workspace_id: Uuid,

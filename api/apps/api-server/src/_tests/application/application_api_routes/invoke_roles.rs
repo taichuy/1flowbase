@@ -29,7 +29,15 @@ async fn request(
         )
         .await
         .unwrap();
-    (response.status(), response_json(response).await)
+    let status = response.status();
+    (
+        status,
+        if status == StatusCode::NO_CONTENT {
+            Value::Null
+        } else {
+            response_json(response).await
+        },
+    )
 }
 
 async fn publish_roles(
@@ -96,7 +104,8 @@ async fn setup_workflow(app: &Router, slug: &str) -> String {
 }
 
 #[tokio::test]
-async fn published_workflow_role_grants_allow_only_selected_workflows_without_application_access() {
+async fn workflow_extension_direct_invocation_requires_operation_and_selected_extension_without_view_access(
+) {
     let app = test_app().await;
     let id = setup_workflow(&app, "invoke-role-allowed").await;
     setup_workflow(&app, "invoke-role-unrelated").await;
@@ -133,6 +142,48 @@ async fn published_workflow_role_grants_allow_only_selected_workflows_without_ap
     )
     .await;
     assert_eq!(status, StatusCode::CREATED, "{publication}");
+    let set_scope = async |mode: &str, ids: Value| {
+        let (status, body) = request(
+            &app,
+            "PUT",
+            "/api/console/settings/roles/workflow_invoker/application-scope",
+            &root_cookie,
+            &root_csrf,
+            json!({"rules":[{"kind":"workflow_extension","mode":mode,"application_ids":ids}]}),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        body
+    };
+    let set_grants = async |operations: Value| {
+        let (status,body)=request(&app,"PUT","/api/console/settings/roles/workflow_invoker/console-policy",&root_cookie,&root_csrf,json!({"groups":[{"kind":"settings_feature","group_id":"system.applications","enabled":true,"strategy":"custom","operations":operations}]})).await;
+        assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
+    };
+    let assert_denied = async || {
+        let (status, body) = request(&app, "POST", invoke, &cookie, &csrf, json!({})).await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
+    };
+    set_scope("allowlist", json!([id])).await;
+    set_grants(json!([{"kind":"row","operation_id":"get_application","scope":"scope_all"}])).await;
+    assert_denied().await; // Both published role name and GetApplication are insufficient.
+    set_scope("allowlist", json!([])).await;
+    set_grants(
+        json!([{"kind":"simple","operation_id":"invoke_workflow_extension","enabled":true}]),
+    )
+    .await;
+    assert_denied().await;
+    set_scope("own_plus_allowlist", json!([id])).await;
+    let (status,view) = request(&app,"GET","/api/console/settings/roles/workflow_invoker/application-scope/applications?kind=workflow_extension&selected_only=true",&root_cookie,&root_csrf,Value::Null).await;
+    assert_eq!(status, StatusCode::OK);
+    let item = view["data"]["items"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|a| a["id"] == id)
+        .unwrap();
+    assert_eq!(item["api_enabled"], true);
+    assert_eq!(item["extension_method"], "POST");
+    assert_eq!(item["extension_slug"], "invoke-role-allowed");
     let (status, run) = request(&app, "POST", invoke, &cookie, &csrf, json!({})).await;
     assert_eq!(status, StatusCode::ACCEPTED, "{run}");
     assert!(
@@ -170,10 +221,12 @@ async fn published_workflow_role_grants_allow_only_selected_workflows_without_ap
     );
     let (status, revoked) = publish_roles(&app, &root_cookie, &root_csrf, &id, json!([])).await;
     assert_eq!(status, StatusCode::CREATED, "{revoked}");
-    let (status, denied) = request(&app, "POST", invoke, &cookie, &csrf, json!({})).await;
+    let (status, run) = request(&app, "POST", invoke, &cookie, &csrf, json!({})).await;
     assert_eq!(
         status,
-        StatusCode::FORBIDDEN,
-        "revocation must apply to the existing session: {denied}"
+        StatusCode::ACCEPTED,
+        "published role metadata has no effect: {run}"
     );
+    set_scope("own_plus_allowlist", json!([])).await;
+    assert_denied().await; // Root owns this application; revocation reaches the existing session.
 }

@@ -785,3 +785,122 @@ async fn provider_archive_install_persists_verified_schema_for_live_resource_res
     );
     std::fs::remove_dir_all(install_root).unwrap();
 }
+
+#[tokio::test]
+async fn binaryless_shell_surface_installs_and_toggles_as_a_managed_system_module() {
+    use crate::plugin_management::{
+        DeletePluginFamilyCommand, DisablePluginCommand, EnablePluginCommand,
+    };
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../plugins/fixtures/acme.shell-surface");
+    let mut archive = tar::Builder::new(flate2::write::GzEncoder::new(
+        Vec::new(),
+        flate2::Compression::default(),
+    ));
+    for name in ["manifest.yaml", "ui/overlay.tsx"] {
+        archive
+            .append_path_with_name(source.join(name), name)
+            .unwrap();
+    }
+    let bytes = archive.into_inner().unwrap().finish().unwrap();
+    let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
+        Uuid::now_v7(),
+        &["plugin_config.configure.all"],
+    ));
+    let actor_user_id = repository.actor.user_id;
+    let install_root =
+        std::env::temp_dir().join(format!("shell-surface-install-{}", Uuid::now_v7()));
+    let service = PluginManagementService::new(
+        repository.clone(),
+        MemoryProviderRuntime::with_deactivated_removal(),
+        Arc::new(MemoryOfficialPluginSource::default()),
+        &install_root,
+    )
+    .with_managed_activation_preparation(Arc::new(PreparedManagedFixture));
+    let installation = service
+        .install_extension_node_plugin(InstallExtensionNodePluginCommand {
+            actor_user_id,
+            category: ExtensionCatalogCategory::RuntimeExtensions,
+            file_name: "surface.tar.gz".into(),
+            package_bytes: bytes,
+            source_kind: "uploaded".into(),
+        })
+        .await
+        .unwrap()
+        .installation;
+    let installation_id = installation.id;
+    assert_eq!(installation.desired_state, PluginDesiredState::Disabled);
+    assert_eq!(installation.provider_code, "acme.shell-surface");
+    assert_eq!(
+        installation
+            .metadata_json
+            .pointer("/managed/module/module_id")
+            .unwrap(),
+        "acme.shell-surface"
+    );
+    assert_eq!(
+        installation
+            .metadata_json
+            .pointer("/managed/execution_bindings/0/runtime/entry")
+            .unwrap(),
+        "manifest.yaml"
+    );
+    assert_eq!(
+        domain::managed_installation_scope(&installation, Uuid::now_v7()),
+        domain::SYSTEM_SCOPE_ID
+    );
+    service
+        .enable_plugin(EnablePluginCommand {
+            actor_user_id,
+            installation_id,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        repository
+            .get_installation(installation_id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::ActiveRequested
+    );
+    service
+        .disable_plugin(DisablePluginCommand {
+            actor_user_id,
+            installation_id,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        repository
+            .get_installation(installation_id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
+    let task = service
+        .delete_family(DeletePluginFamilyCommand {
+            actor_user_id,
+            provider_code: installation.provider_code,
+        })
+        .await
+        .unwrap();
+    assert_eq!(task.status, domain::PluginTaskStatus::Succeeded);
+    let artifact = repository
+        .get_artifact_instance(
+            &format!("local:{}", install_root.display()),
+            installation_id,
+        )
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        artifact.artifact_status,
+        domain::PluginArtifactInstanceStatus::Missing
+    );
+    assert!(artifact.local_path.is_none());
+    std::fs::remove_dir_all(install_root).unwrap();
+}

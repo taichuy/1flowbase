@@ -1,29 +1,53 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"},{"file":"web/app/src/features/applications/api/trajectory.ts","sha256":"3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"7e69b0cff18e905a2617d2f8d2583e806068f6d5dabf95f7fc265580c7808822"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"fc9351bc0d1366237845608cc93d584bcd3e88e920f493ed335d33d98938de9b"}]
+    [
+      {
+        "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
+        "sha256": "70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a",
+        "witnesses": ["5ad7a6ec7e50fea048d3e53b017b60523023ef3a0d756e6e33388a888006a457"]
+      },
+      {
+        "file": "web/app/src/features/applications/api/trajectory.ts",
+        "sha256": "3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1",
+        "witnesses": ["06a00f18bf9c68be966c5680a82032320bde0b52bf3129ebd2b81d70657d1338","08a6c6d9c1972c17354bbbf5cefb19757939e8918183a550e92bbe894e051d3b","195a04138e221a02f654336e3b8aefc67fd4dcf0b202fa1c0b66dae3724b522b","24e52dd9ad8377d1d91b50e5b085f901a01c743b1e0096ea0072d2e79edc679c","36ce89b0cabc185500d503f0c39719d7ab9e00a0e2c6d568de1da8b502c3c9ea","4830dfc91eaef8315b00f2810ef5f70c5f405bb93e3a0f51c42c193fe3bc12fb","4f96dc8c9d69e3d28222bf85721da4bacf7397a0c6fc0791febce6f47ae42bac","a7d4ab950a4522a09a067cdda7ed0f28e2c052b32ba4971b6d6fb7b19dd21fc8","af02ba7cf8e9ebad1f3b466a79b120758a5514752c7e94d3c4deaf9175fcff69","bffa69390d288b92e3d7dd87c7497eb0290eafbaf632661bee7425ca902fd70d","d10ce06876416b7541f4865571db8ad59a3ac24ba5f4bdacd2dfba2ec6f5b7de","d674528a94c922ce4751b2f874c5f3601ea3f4895a8ac50b1c39d7a601793e7d","e34b3ca8e5585a8b410aaf52666e7396734d56ac4b4e90e3915009b8fc5b5eaa","f0c23588194660dd5eebb025f816929329b161458ed8d96d9f75bdbe43768fc6"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
+        "sha256": "5a0d669741ed1580921f2e0a433e1126fe30de3cb44be5d53cc09a301c1975ee",
+        "witnesses": ["090d8e032b93a377a2da3cc41ca8ab5815180b4ccb2d1e73e82557da43549ef8","55e422bb3be3c51a19bdc4fa70645fdfc000c5c594b290721cb707a35442a149","609e7bc0d88b83bf7f4abc06daf0648ffed54dc686d0ff1b67b38c0935d8053b"]
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
+        "sha256": "0921bb588f232c14ff500e9dea50c8c299946a688a40274e1f6777a4a80efc07",
+        "witnesses": ["0ca9e92e5c285f393175b0cbd45cf8ca82f8634f488db88a85fe4c73e60a1b17","5837113a1990f9754987957f97733c129cd85e297fe62e315d4004661718fd49","a8025d4cb86e9c5c5009e58fbd3cd8089364b64b131dae3d390de3d53d9005f1"]
+      }
+    ]
   ],
   "reviews": [
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
-      "reason": "RunConversation is keyed by application and selected record/run. Its mount initializes the conversation generation and resets paging receipts; stale continuations are fenced on unmount. Clearing forwardFailed starts a new cursor catch-up attempt, not a mirror of a prop.",
-      "evidenceSet": 0
+      "reason": "RunConversation is keyed by application and record/run, and the hook additionally resets its paging receipts on identity changes. Rerendering a single hook proves late older and forward pages cannot change or unlock another record’s in-flight load. Clearing forwardFailed belongs to a retry from the last committed cursor, not a mirror of incoming props.",
+      "evidenceSet": 0,
+      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
     },
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
       "reason": "The first effect resets one conversation generation. The second responds to polled pages, merging receipts and starting at most one forward catch-up. These are related updates in the same effect, not a chain of user actions. The deferred-forward test polls while an after request is pending and checks that pages drain without parallel requests.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
     },
     {
       "file": "web/app/src/features/applications/hooks/useApplicationLogRecordConversation.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "2a42a5cde0bd7b461f9f282540d8bb7ad5bc11ab19d6bce7eb399494c4d0e356",
       "reason": "A latest-page refresh cannot reconstruct prepended history, the original history anchor, or forward pages received since it. record-history retains loaded turns across a failed older-page request; imported-forward drains later pages from committed cursors.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["09d5c0fa2e9abb3d5389e8d2c22db87e3c8dad02eef0b8c3a493ac7202e1a164"]
     }
   ]
 }

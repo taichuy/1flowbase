@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, QueryObserver } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -84,7 +84,6 @@ function setupMutations(
     () =>
       useModelProviderMutations({
         csrfToken: 'csrf-123',
-        queryClient,
         setDrawerState: stateSetter,
         setInstanceModalState: stateSetter,
         setOfficialInstallState: stateSetter,
@@ -322,77 +321,78 @@ describe('useModelProviderMutations', () => {
     );
   });
 
-  test('invalidates active and removes inactive frontstage catalog caches after plugin changes', async () => {
+  test('refetches active and evicts inactive frontstage catalog caches after plugin changes', async () => {
     const queryClient = createQueryClient();
-    const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries');
-    const removeSpy = vi.spyOn(queryClient, 'removeQueries');
-    pluginsApi.uploadSettingsPluginPackage.mockResolvedValue({
-      installation: {
-        display_name: 'Blocks',
-        plugin_version: '1.0.0',
-        trust_level: 'official',
-        availability_status: 'available'
-      }
-    });
+    const prefix = blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix;
+    const activeKey = [...prefix, 'active'];
+    const inactiveKey = [...prefix, 'inactive'];
+    const unrelatedKey = ['frontstage', 'unrelated'];
+    const providerKey = modelProvidersApi.settingsModelProviderCatalogQueryKey;
+    const fetchCatalog = vi.fn().mockResolvedValue('fresh catalog');
+    queryClient.setQueryData(activeKey, 'initial catalog');
+    queryClient.setQueryData(unrelatedKey, 'unrelated data');
+    const unsubscribe = new QueryObserver(queryClient, {
+      queryKey: activeKey,
+      queryFn: fetchCatalog,
+      staleTime: Infinity
+    }).subscribe(() => {});
     const mutations = setupMutations(queryClient);
 
-    pluginsApi.installSettingsOfficialPlugin.mockResolvedValue({
-      installation: {},
-      task: {
-        ...buildPluginTask('task-install-success'),
-        status: 'succeeded',
-        finished_at: '2026-07-10T13:00:00Z'
-      }
-    });
+    async function expectCacheUpdate(mutate: () => Promise<unknown>) {
+      fetchCatalog.mockClear();
+      queryClient.setQueryData(activeKey, 'old active catalog');
+      queryClient.setQueryData(inactiveKey, 'old inactive catalog');
+      queryClient.setQueryData(providerKey, 'old provider catalog');
+      expect(queryClient.getQueryState(providerKey)?.isInvalidated).toBe(false);
 
-    await act(async () => {
-      await mutations.current.officialInstallMutation.mutateAsync({
-        pluginId: 'official.blocks'
+      await act(async () => {
+        await mutate();
       });
-    });
 
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix
-    });
-    expect(removeSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix,
-      type: 'inactive'
-    });
+      expect(fetchCatalog).toHaveBeenCalledTimes(1);
+      expect(queryClient.getQueryData(activeKey)).toBe('fresh catalog');
+      expect(queryClient.getQueryState(inactiveKey)).toBeUndefined();
+      expect(queryClient.getQueryState(providerKey)?.isInvalidated).toBe(true);
+      expect(queryClient.getQueryData(unrelatedKey)).toBe('unrelated data');
+      expect(queryClient.getQueryState(unrelatedKey)?.isInvalidated).toBe(false);
+    }
 
-    invalidateSpy.mockClear();
-    removeSpy.mockClear();
-
-    await act(async () => {
-      await mutations.current.uploadMutation.mutateAsync(
-        new File(['plugin'], 'blocks.1flowbasepkg')
+    try {
+      pluginsApi.installSettingsOfficialPlugin.mockResolvedValue({
+        installation: {},
+        task: {
+          ...buildPluginTask('task-install-success'),
+          status: 'succeeded',
+          finished_at: '2026-07-10T13:00:00Z'
+        }
+      });
+      await expectCacheUpdate(() =>
+        mutations.current.officialInstallMutation.mutateAsync({
+          pluginId: 'official.blocks'
+        })
       );
-    });
 
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix
-    });
-    expect(removeSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix,
-      type: 'inactive'
-    });
-
-    invalidateSpy.mockClear();
-    removeSpy.mockClear();
-    pluginsApi.deleteSettingsPluginFamily.mockResolvedValue(undefined);
-
-    await act(async () => {
-      await mutations.current.familyDeleteMutation.mutateAsync(
-        'official.blocks'
+      pluginsApi.uploadSettingsPluginPackage.mockResolvedValue({
+        installation: {
+          display_name: 'Blocks',
+          plugin_version: '1.0.0',
+          trust_level: 'official',
+          availability_status: 'available'
+        }
+      });
+      await expectCacheUpdate(() =>
+        mutations.current.uploadMutation.mutateAsync(
+          new File(['plugin'], 'blocks.1flowbasepkg')
+        )
       );
-    });
 
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix
-    });
-    expect(removeSpy).toHaveBeenCalledWith({
-      queryKey: blockCatalogApi.frontstageBlockCatalogQueryKeyPrefix,
-      type: 'inactive'
-    });
+      pluginsApi.deleteSettingsPluginFamily.mockResolvedValue(undefined);
+      await expectCacheUpdate(() =>
+        mutations.current.familyDeleteMutation.mutateAsync('official.blocks')
+      );
+    } finally {
+      unsubscribe();
+    }
   });
 
   test('notifies the page after a successful plugin upload', async () => {

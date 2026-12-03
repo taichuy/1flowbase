@@ -1,9 +1,11 @@
+import '../styles/tokens.css';
 import '../styles/antd-defaults.css';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
 import type { PropsWithChildren } from 'react';
 import { Suspense, lazy, useEffect, useState } from 'react';
 
 import { AppThemeProvider } from '@1flowbase/ui/app-theme-provider';
+import { useSystemThemeStore } from '../state/system-theme-store';
 
 import { AppI18nProvider } from './AppI18nProvider';
 import { createApplicationQueryClient } from './bootstrap/authenticated-navigation';
@@ -44,8 +46,12 @@ export function AppProviders({
   );
   const queryClient = suppliedClient ?? ownedClient;
 
+  const effectiveTheme = useSystemThemeStore(
+    (state) => state.previewTheme ?? state.activeTheme
+  );
+
   return (
-    <AppThemeProvider>
+    <AppThemeProvider themeSeed={effectiveTheme}>
       <AppI18nProvider>
         <QueryClientProvider client={queryClient}>
           <ActivatedRuntimeLifecycles />

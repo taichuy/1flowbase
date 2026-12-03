@@ -29,7 +29,7 @@ function sourceFiles(directory) {
 }
 
 // Pin the pre-React runtime graph, including the narrow API client export.
-// Type-only references are erased; the two deferred entry points are not walked.
+// Type-only references are erased; only the eager graph is walked.
 const webRoot = path.resolve(webSourceRoot, "../..");
 const bootstrapFile = "app/src/bootstrap.ts";
 const recoveryFile = "app/src/app/bootstrap/dev-module-recovery.ts";
@@ -52,18 +52,19 @@ const preReactImports = new Map([
   [`${auth}/api/session.ts`, [authSubpath]],
   [`${api}/auth/index.ts`, [
     "../public/system-metadata", "../errors", "../transport/json",
-    "../console/session", "../console/identity/me", "../public-auth",
+    "../console/session", "../console/identity/me", "../console/identity/access", "../public-auth",
   ]],
   [`${api}/public/system-metadata.ts`, ["../transport/json"]],
   [`${api}/errors.ts`, []],
   [`${api}/transport/json.ts`, ["../errors"]],
   [`${api}/console/session.ts`, ["../transport/json"]],
   [`${api}/console/identity/me.ts`, ["../../transport/json"]],
+  [`${api}/console/identity/access.ts`, ["../../transport/json"]],
   [`${api}/public-auth.ts`, ["./transport/json"]],
 ]);
 
 const preReactDeferred = new Map([
-  [bootstrapFile, ["./app/AnonymousAppRuntime", "./main"]],
+  [bootstrapFile, ["./app/AnonymousAppRuntime", "./main", "./shared/theme/theme-cache"]],
   [`${auth}/api/auth-session-discovery.ts`, ["../../../app/bootstrap/AuthenticatedStartup", "../../../app/bootstrap/frontstage-startup-prefetch"]],
 ]);
 
@@ -71,9 +72,23 @@ function readWebSource(file) {
   return fs.readFileSync(path.resolve(webRoot, file), "utf8");
 }
 
-function assertPreReactModuleBoundary(readSource = readWebSource) {
+function parseWebModule(file, source) {
   const webRequire = createRequire(path.join(webRoot, "package.json"));
   const { parseSync } = webRequire("vite");
+  const parsed = parseSync(file, source);
+  assert.equal(parsed.errors.length, 0, `${file}: syntax error`);
+  return parsed.program;
+}
+
+function isStaticRuntimeDependency(node) {
+  return (
+    (node.type === "ImportDeclaration" && node.importKind !== "type") ||
+    ((node.type === "ExportNamedDeclaration" || node.type === "ExportAllDeclaration") &&
+      node.source && node.exportKind !== "type")
+  );
+}
+
+function assertPreReactModuleBoundary(readSource = readWebSource) {
   const authEntry = JSON.parse(readSource("packages/api-client/package.json"))
     .exports["./auth"].default;
   assert.equal(authEntry, "./src/auth/index.ts");
@@ -84,18 +99,11 @@ function assertPreReactModuleBoundary(readSource = readWebSource) {
   assert.deepEqual(aliases, [path.posix.join("packages/api-client", authEntry)], "Vite auth alias");
 
   for (const [file, expected] of preReactImports) {
-    const parsed = parseSync(file, readSource(file));
-    assert.equal(parsed.errors.length, 0, `${file}: syntax error`);
+    const program = parseWebModule(file, readSource(file));
     const eager = [];
     const deferred = [];
     function visit(node) {
-      if (
-        (node.type === "ImportDeclaration" && node.importKind !== "type") ||
-        ((node.type === "ExportNamedDeclaration" ||
-          node.type === "ExportAllDeclaration") &&
-          node.source &&
-          node.exportKind !== "type")
-      ) {
+      if (isStaticRuntimeDependency(node)) {
         eager.push(node.source.value);
       }
       if (node.type === "TSExternalModuleReference") {
@@ -135,7 +143,7 @@ function assertPreReactModuleBoundary(readSource = readWebSource) {
         }
       }
     }
-    visit(parsed.program);
+    visit(program);
     assert.deepEqual(eager.sort(), [...expected].sort(), `${file}: eager dependencies`);
     assert.deepEqual(
       [...new Set(deferred)].sort(),
@@ -313,12 +321,15 @@ test("DRS-003 rejects new dependencies anywhere in the pre-React graph", () => {
   for (const [file, dependency] of [
     [bootstrapFile, "import React from 'react';"],
     [bootstrapFile, "void import('./unexpected-runtime');"],
+    [bootstrapFile, "import './shared/theme/theme-cache';"],
+    [recoveryFile, "void import('../../shared/theme/theme-cache');"],
     [recoveryFile, "import './heavy-local-module';"],
     [recoveryFile, "export { App } from './App';"],
     [recoveryFile, "void import('./App');"],
     [recoveryFile, "const React = require('react');"],
     [`${auth}/api/document-start-discovery.ts`, "import 'react';"],
     [`${api}/transport/json.ts`, "import 'react-dom';"],
+    [`${api}/console/identity/access.ts`, "import '@1flowbase/api-client';"],
     [`${auth}/api/session.ts`, "import '@1flowbase/api-client';"],
     [`${api}/transport/json.ts`, "export { render } from 'react-dom';"],
   ]) {
@@ -355,47 +366,83 @@ test("DV-F07 host UI imports Ant icons through deterministic leaf modules", () =
 });
 
 test("DV-F08 root router keeps page implementations behind lazy boundaries", () => {
-  const routerSource = fs.readFileSync(
-    path.resolve(webSourceRoot, "app", "router.tsx"),
-    "utf8",
-  );
-  const appSource = fs.readFileSync(
-    path.resolve(webSourceRoot, "app", "App.tsx"),
-    "utf8",
-  );
+  const routerFile = "app/src/app/router.tsx";
+  const settingsLoader = "app/src/features/settings/pages/settings-page/shell/settings-section-loaders.ts";
+  const shellPreload = "app/src/app/bootstrap/authenticated-shell-preload.ts";
+  const routerSource = readWebSource(routerFile);
+  const appSource = readWebSource("app/src/app/App.tsx");
 
-  for (const pageName of [
-    "HomeRedirect",
-    "FrontstageWorkspacePage",
-    "MePage",
-    "SettingsPage",
-  ]) {
-    assert.doesNotMatch(
-      routerSource,
-      new RegExp(`import\\s*\\{\\s*${pageName}\\s*\\}\\s*from`, "u"),
-    );
+  for (const pageName of ["HomeRedirect", "MePage"]) {
     assert.match(routerSource, new RegExp(`const ${pageName} = lazy`, "u"));
   }
-  const { discoverLazyImports } = require('../../vite-lazy-deps-gate/core.js');
-  const routerLazyImports = discoverLazyImports({
-    repoRoot: path.resolve(__dirname, '../../../..'),
-  }).filter((entry) => entry.source === 'web/app/src/app/router.tsx');
-  assert.deepEqual(
-    routerLazyImports.map((entry) => entry.specifier).sort(),
-    [
-      '../app-shell/AppShellFrame',
-      '../routes/HomeRedirect',
-      '../features/frontstage/pages/FrontstageWorkspacePage',
-      '../features/me/pages/MePage',
-      '../features/settings/pages/SettingsPage',
-      '../features/applications/pages/ApplicationDetailPage',
-      '../features/auth/pages/AuthenticatedSignInRedirect',
-      '../features/auth/pages/mcp-authorization/McpAuthorizePage',
-    ].sort(),
+  assert.match(
+    routerSource,
+    /const FrontstageWorkspacePage = lazy\(\s*\(\) =>\s*loadFrontstageWorkspacePageModule\(\)/u,
   );
-  assert.ok(routerLazyImports.every((entry) => entry.resolvedPath));
+  assert.match(
+    routerSource,
+    /const AppShellFrame = lazy\(\s*\(\) =>\s*loadAppShellFrameModule\(\)/u,
+  );
+  assert.match(
+    routerSource,
+    /import \{ SettingsRoutePage \} from ['"]\.\.\/features\/settings\/pages\/settings-page\/shell\/settings-section-loaders['"]/u,
+  );
+  assert.match(routerSource, /<SettingsRoutePage\b/u);
+  const settingsBody = "app/src/features/settings/pages/settings-page/shell/SettingsSectionBody.tsx";
+  const settingsBodyImports = parseWebModule(settingsBody, readWebSource(settingsBody)).body
+    .filter(isStaticRuntimeDependency).map(({ source }) => source.value);
+  assert.ok(settingsBodyImports.includes("./settings-section-registry"));
+  assert.ok(!settingsBodyImports.includes("./settings-section-loaders"),
+    "Settings page section body must not depend on its own lazy route entry");
+  assert.match(
+    readWebSource(settingsLoader),
+    /export const SettingsRoutePage = lazy\(loadSettingsPage\)/u,
+  );
+
+  // Keep an exact inventory per owner, including imports resolved through the
+  // startup preloader. SettingsRoutePage is itself lazy in the settings helper.
+  const lazyBoundaries = new Map([
+    [routerFile, [
+      "../app-shell/AppShellFrame",
+      "../routes/HomeRedirect",
+      "../features/frontstage/pages/FrontstageWorkspacePage",
+      "../features/me/pages/MePage",
+      "../features/applications/pages/ApplicationDetailPage",
+      "../features/auth/pages/AuthenticatedSignInRedirect",
+      "../features/auth/pages/mcp-authorization/McpAuthorizePage",
+    ]],
+    [settingsLoader, ["../../SettingsPage"]],
+  ]);
+  const routeModules = new Set(
+    [...lazyBoundaries.values()].flat().map((specifier) => path.posix.basename(specifier)),
+  );
+  for (const file of [routerFile, settingsLoader, shellPreload]) {
+    const { body } = parseWebModule(file, readWebSource(file));
+    for (const node of body.filter(isStaticRuntimeDependency)) {
+      const specifier = node.source.value;
+      const moduleName = path.posix.basename(specifier.split(/[?#]/u)[0])
+        .replace(/\.[cm]?[jt]sx?$/u, "");
+      assert.ok(!routeModules.has(moduleName), `${file}: eager route dependency ${specifier}`);
+      // Retain the named-import guard even when a barrel obscures the target path.
+      for (const binding of node.specifiers ?? []) {
+        const name = binding.imported?.name ?? binding.imported?.value;
+        assert.ok(!routeModules.has(name), `${file}: eager route binding ${name}`);
+      }
+    }
+  }
+
+  const { discoverLazyImports } = require("../../vite-lazy-deps-gate/core.js");
+  const lazyImports = discoverLazyImports({ repoRoot: path.dirname(webRoot) });
+  for (const [file, expected] of lazyBoundaries) {
+    const entries = lazyImports.filter((entry) => entry.source === `web/${file}`);
+    assert.deepEqual(
+      entries.map((entry) => entry.specifier).sort(),
+      [...expected].sort(),
+      `${file}: lazy route dependencies`,
+    );
+    assert.ok(entries.every((entry) => entry.resolvedPath), `${file}: unresolved lazy route dependency`);
+  }
   assert.doesNotMatch(routerSource, /from ['"][^'"]*pages\/ApplicationDetailPage['"]/u);
-  assert.match(routerSource, /const AppShellFrame = lazy/u);
   assert.doesNotMatch(appSource, /features\/workflow\/register/u);
   assert.doesNotMatch(appSource, /from ['"]\.\/router['"]/u);
   assert.doesNotMatch(appSource, /from ['"]\.\/AppProviders['"]/u);
@@ -415,7 +462,7 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
     /import\(['"]\.\/bootstrap\/AuthenticatedStartup['"]\)/u,
   );
   assert.doesNotMatch(runtimeBootstrapSource, /^import .*\.\/(?:router|AuthenticatedAppRuntime)/mu);
-  const preloadSource = readWebSource('app/src/app/bootstrap/authenticated-shell-preload.ts');
+  const preloadSource = readWebSource(shellPreload);
   assert.match(preloadSource, /import\(['"]\.\.\/AuthenticatedAppRuntime['"]\)/u);
   assert.doesNotMatch(preloadSource, /from ['"]\.\.\/AuthenticatedAppRuntime['"]/u);
 

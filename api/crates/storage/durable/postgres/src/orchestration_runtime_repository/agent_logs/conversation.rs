@@ -11,29 +11,35 @@ pub(in crate::orchestration_runtime_repository) async fn page(
     after: Option<Uuid>,
     limit: i64,
 ) -> Result<ApplicationLogRecordConversationPage> {
-    let membership = SESSION;
     if before.is_some() && after.is_some() {
         return Err(ControlPlaneError::InvalidInput("record_conversation_cursor").into());
     }
     let cursor = before.or(after);
-    // Validate membership before using cursor time. A foreign cursor never alters the scope.
+    // SQL safety: all interpolated clauses are static SQL; cursor and anchor values are bound.
+    // An imported anchor without main turns forms a singleton conversation.
     let sql = format!(
-        "select t.id from application_run_log_tasks a join application_run_log_tasks t on {membership} where a.application_id=$1 and a.id=$2 and ($3::uuid is null or t.id=$3) limit 1"
+        "select a.source_kind='imported' and not exists(select 1 from application_run_log_tasks t where {SESSION}) from application_run_log_tasks a where a.application_id=$1 and a.id=$2"
     );
-    // SQL safety: Membership is static SQL; comparison and direction are closed literal selections, cursor values are bound.
-    let valid: Option<Uuid> = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
+    let singleton: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
         .bind(application_id)
         .bind(record_id)
-        .bind(cursor)
         .fetch_optional(store.pool())
-        .await?;
-    if valid.is_none() {
-        let exists: bool = sqlx::query_scalar("select exists(select 1 from application_run_log_tasks where application_id=$1 and id=$2)")
-            .bind(application_id).bind(record_id).fetch_one(store.pool()).await?;
-        if !exists {
-            return Err(ControlPlaneError::NotFound("log_record").into());
+        .await?
+        .ok_or(ControlPlaneError::NotFound("log_record"))?;
+    let membership = if singleton { "t.id=a.id" } else { SESSION };
+    if let Some(cursor) = cursor {
+        let sql = format!(
+            "select exists(select 1 from application_run_log_tasks a join application_run_log_tasks t on {membership} where a.application_id=$1 and a.id=$2 and t.id=$3)"
+        );
+        let valid: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
+            .bind(application_id)
+            .bind(record_id)
+            .bind(cursor)
+            .fetch_one(store.pool())
+            .await?;
+        if !valid {
+            return Err(ControlPlaneError::InvalidInput("record_conversation_cursor").into());
         }
-        return Err(ControlPlaneError::InvalidInput("record_conversation_cursor").into());
     }
     let comparison = if after.is_some() {
         ">"

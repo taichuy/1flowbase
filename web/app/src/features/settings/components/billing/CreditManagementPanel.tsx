@@ -1,3 +1,4 @@
+import { LocalPagedTable } from '../../../../shared/ui/data-table/LocalPagedTable';
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -8,7 +9,6 @@ import {
   Modal,
   Space,
   Switch,
-  Table,
   Tag,
   Typography
 } from 'antd';
@@ -143,7 +143,7 @@ export function CreditManagementPanel({ canManage }: { canManage: boolean }) {
           title={i18nText('settings', 'auto.billing_credit_operation_failed')}
         />
       ) : null}
-      <Table
+      <LocalPagedTable
         rowKey={(row) => row.member.id}
         loading={members.isLoading || accounts.isLoading}
         dataSource={rows}
@@ -223,7 +223,7 @@ export function CreditManagementPanel({ canManage }: { canManage: boolean }) {
             )
           }
         ]}
-        pagination={{ pageSize: 20 }}
+        defaultPageSize={20}
         scroll={{ x: 1000 }}
       />
       <Modal
@@ -270,7 +270,7 @@ export function CreditManagementPanel({ canManage }: { canManage: boolean }) {
         width={900}
         onCancel={() => setLedgerUser(null)}
       >
-        <Table
+        <LocalPagedTable
           rowKey="id"
           loading={ledger.isLoading}
           dataSource={ledger.data ?? []}
@@ -296,7 +296,7 @@ export function CreditManagementPanel({ canManage }: { canManage: boolean }) {
               dataIndex: 'created_at'
             }
           ]}
-          pagination={{ pageSize: 10 }}
+          defaultPageSize={10}
         />
       </Modal>
     </SettingsSectionSurface>
