@@ -123,8 +123,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-client-credential-owner.test.tsx",
-          "sha256": "2924f24ac74560f384352204b0333343aedd211d82d8ed9632f41823fc84e9d7",
-          "witnesses": ["2c6c0174bb75b3a9c6c0622e4ca8180e585c8cf2bb9f82abe3e7a6d59ee6f107","5513c75cdd89e254fb2fc424d483b2cd68554e472a89f289d4f86de49be2fcae","9614620cbc9290bf5cbd4161e4ef82d4d0f3237d0815a283d75ba3c959e17ea6","cb15a7d64cb684421ba6df5fa3fe72d61cee8ce22f1faf5ea581e033d0691946","eeefa233ec1993cb13fbf8a2a9be67b87149b4bb97feffdf88eed20078668f1a"]
+          "sha256": "089fb04ae0f884451c4e9882fc4371b608d4a809bd8ea684363763d43fc9a083",
+          "witnesses": ["2c6c0174bb75b3a9c6c0622e4ca8180e585c8cf2bb9f82abe3e7a6d59ee6f107","5513c75cdd89e254fb2fc424d483b2cd68554e472a89f289d4f86de49be2fcae","9614620cbc9290bf5cbd4161e4ef82d4d0f3237d0815a283d75ba3c959e17ea6","cb15a7d64cb684421ba6df5fa3fe72d61cee8ce22f1faf5ea581e033d0691946","d771d4b8b0e2cbc9923ea642506196a6f67c85d718df8f489f87c715786292b8"]
         }
       ],
       "targets": ["8be68e1fd1f2bf9dccc160071806c565e6c69c728bbba1052d0fec7c3bbc303c"]
