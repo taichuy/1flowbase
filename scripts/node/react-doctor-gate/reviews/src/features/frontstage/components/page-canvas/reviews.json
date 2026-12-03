@@ -1,8 +1,35 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/_tests/PageCanvas.test.tsx","sha256":"f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb"},{"file":"web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx","sha256":"805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82"},{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx","sha256":"981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3"},{"file":"web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx","sha256":"f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785"}],
-    [{"file":"web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx","sha256":"ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
+        "sha256": "f6468cb168b54ecaedc00b2f4e659a79536b8a86121ad7b0169d37239028cdcb",
+        "witnesses": ["23503e0e8b75182378ac22e7706a00d0cfd77544d1c9fe6476048a34f4f4d850","2df6ce5fa2686546e5476cb94304bfc4fc15d8405a614d2a926a45df0ae86440","508e293c1a11fd57a019b67a683c50eb01c7db875c2676c5c9b6df296efc9598","5e90860b541c58d787b0eaedf6d9b9127e5eeb3d0ec2559d46c861e7743d4ec6","75b87d899583052b735653dd9c35bc8194c6c727f4d5f9df43989f327117dbc3","8adcd668472f9fce5736c2b244e5711fa8ee6b8fa949a657815d38926ebbf87e","94f544d9d364da7eefa80b04ea20f6549e61b3c6f52573f69997101e57d2e1a9","98e7469b2ed83deece0de8a943fd68e1bba72b6a66507143c5baae209f17c801","9cd4af435af81c99048fbe9a8a8c761dfee15b8c5ee4b947a2a2994f7f43dc7a","a296569100e13c585a79aeb4ebfdba4edd34b48172bd6104f01c857ea78da592","a4874c81df7ef150989b6be635e3f7291261108220d9fd51bae6426221ebece8","f244177e06608830dbc068a9ded11c4e1cac5b5c6e72835543dca4897b01b922","f5f9c151af6d18894b40f1219ea94864248f7d7b79c14d0da3b595d985a747c0","fa8efef55e039b5107be11d25868863381899506feb57515bfdb262ccb0341bf"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/isolated-frontend-block/PageCanvas-isolated-frontend-block.test.tsx",
+        "sha256": "805af8203aa334f7d686f6fb50d5a8bd6817590cd1904224d7ae355399173d82",
+        "witnesses": ["420124b5ea5a2304d668b92f4346ccb1eb35460dbc0aa697afb571e73eac5286","ce3e33dbe8cf685a2cb06b1223d7a1087431eb18debf30ec204dd97d1f0b8306"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-trusted-block-react-adapter.test.tsx",
+        "sha256": "981e819dfa452f4166320c322e43a0f42df7d09ebf49914ab085b76fc5faa6a3",
+        "witnesses": ["3d0ac04e5e9ab962b1bd035a34b1ca0604ba8d29b2a4d0d6fe543b4de66e5c84","3d36e56afad321be6d7fbc7597126a2def18fe801a93ff61c634448e0f55ecd6","44b7d8b0c4fbb666f0db90a80983c5cce494c2b24ec07cb5b4d8b60e3fbcb33b","472f70049b5216ec64df8906c2e2cf566959d62a3f86370f74784c0aff6a5f22","4af8ea3405a4503223a34c8bdc5263807fa452a8dfb37689ba5cff2fee43e42c","5312c9a8d989919fc815a4bf953c03dbfaa7113c2da4e0f04194fbd837f8e4c5","57d1d3e76f1846ea78826900549521a2b7eac72b3c88998e15ebe1d24ec66e02","5c1cb46a3af637f5d149c83784b5e8b9261d70e08a6f18c219533608b83bacc1","6196f48e8a5fb6c322568a00792c005f4ec974f829a7242487a5bae790861312","641edaf2898f3f3e21f1c9a78445f3acd320abc0e4b26119527f87484fb4fb59","76c4793e8a7b88445ef27a98fdeff44bc5cfdbf96baf72e9795ee0d0843fc49e","8e9f36d99a67600d410d4e66261ac7208bef888fa3b31fa3802d67c4cd54ac5f","ad8ae3defec46a974384489836fec03f7ac1009fdf288c09cbba00e9603fc985","b057c03fab034aaa8c17ec2bf424d1b354d3bde22418e948002102a8220c50c8","b82bf6755faa99f20213c63a74d86ce110b8d62312e087ff41fbbbc05d283a86","bc95b9edf066120e9682d6290ab584f8264cfdef0d81ed09393e9f9cb3e509e9","d8eb224166c979a07f19ab7a6cd597a0059d9c388e43cb4e8d7fea94f479faf7","d9a20450a0ed408f6e648f56b6fc9b7675d05eebfdf50416bc61f3b726081308","db89b7aaaf299dd50e0813165eeb016a88bd0dd4bccbdb1cc11d39ad9fedafb2","f6bd78d2b97399daaec3f30cbf586b711d81c57616c6d11a0ff8b6bf53bed4e5"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/PageCanvas-width-lifecycle.test.tsx",
+        "sha256": "f5d883f799e6710fbb088a1e2bf6f656353995c9862ed4fc76778239c5761785",
+        "witnesses": ["66e441e4a30e9aeca32a184280a89f96b33258d026250d4f523c0fbc9d4a216e","e9a2677fd11b9087e8b8cc3ca59499b54d470615aef1d3ff84d70d252534b549"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx",
+        "sha256": "ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344",
+        "witnesses": ["0c97973b6e364803af61ef08c65308ec20ebaa396cf65f11b7a4553320924335","6839f0c85c0cafedc5d314392a2a1fc760b96d72e5a3625185287024628b87b7","8531fd169aa8e56bfd4e92e26642f4e82dd86476cf6633745b0cb3381c0a6e28","98ec2226929c4f73e94fddfa6394c89e9f1118503d2bfc91cace967b21610e3b","cb3bee1287189c792dc6e59a08ab22fe1bc22008477c5a7085cff3d1ccb89f59"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,21 +37,24 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. NativeRuntimeSlotSurface projects an externally recreated renderIdentity into error state. A retry/identity change must clear only the prior runtime error; busy/error/last-ready content have separate ownership and must retain last good DOM during preparation. Reassessed 2026-10-29: The delta gives one automatic block an explicit viewport height and overflow contract, bypassing intrinsic measurement only in that mode. Width-lifecycle tests now assert viewport resizing, design footer allowance, fixed/free/multiple-block fallback and restoration. Page/session identities and runtime-error reset ownership remain unchanged. Reassessed: The first-content receipt now waits for initial native calls and settles only for the active surface; retained already-committed content is tested while another preparation advances.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["029f9951ba3e90c94ae90294b4fb35246aae669ef298ba70bc753c13c49a45c0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. NativeRuntimeSlotSurface projects an externally recreated renderIdentity into error state. A retry/identity change must clear only the prior runtime error; busy/error/last-ready content have separate ownership and must retain last good DOM during preparation. Reassessed 2026-10-29: The delta gives one automatic block an explicit viewport height and overflow contract, bypassing intrinsic measurement only in that mode. Width-lifecycle tests now assert viewport resizing, design footer allowance, fixed/free/multiple-block fallback and restoration. Page/session identities and runtime-error reset ownership remain unchanged. Reassessed: The first-content receipt now waits for initial native calls and settles only for the active surface; retained already-committed content is tested while another preparation advances.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["029f9951ba3e90c94ae90294b4fb35246aae669ef298ba70bc753c13c49a45c0"]
     },
     {
       "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
       "rule": "react-doctor/rerender-lazy-ref-init",
       "sourceSha256": "c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d",
       "reason": "A per-mount Set holds opaque in-flight initial API call IDs across updates. It is not derived from props, is not exposed to JSX, and is checked by the first-content readiness path. The discarded allocation is empty, with no external side effects.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["dfa61f2f6463050d32239e2adcbc736cfa77554f004e9e9771087b4c005e9d5e"]
     }
   ]
 }

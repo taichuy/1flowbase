@@ -1,13 +1,232 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx","sha256":"26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx","sha256":"10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/hooks/use-agent-flow-canvas-elements.ts","sha256":"2fa937d312d12206dca808368a81752a2b9400c4e1d8124e77913fbfd18628b4"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/canvas-frame-layout.test.ts","sha256":"6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts","sha256":"69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx","sha256":"4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx","sha256":"0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx","sha256":"ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx","sha256":"ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"},{"file":"web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx","sha256":"dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"},{"file":"web/app/src/features/applications/_tests/workflow-application-page.test.tsx","sha256":"2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"},{"file":"web/app/src/features/applications/pages/ApplicationDetailPage.tsx","sha256":"dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"},{"file":"web/app/src/features/flow-editor/index.ts","sha256":"15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx","sha256":"91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857"},{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx","sha256":"20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx","sha256":"d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9"},{"file":"web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx","sha256":"15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d"},{"file":"web/app/src/features/agent-flow/lib/variables/application-environment-variables.ts","sha256":"f15795df2c2d237f492b5370285319ecf77c0c9470d10f562c77cdf810d4628d"},{"file":"web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx","sha256":"3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx","sha256":"20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx","sha256":"02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17"},{"file":"web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts","sha256":"6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx","sha256":"3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx","sha256":"4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx","sha256":"4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx","sha256":"0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx","sha256":"ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"},{"file":"web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx","sha256":"d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx","sha256":"db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx","sha256":"ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"},{"file":"web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx","sha256":"dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"},{"file":"web/app/src/features/applications/_tests/workflow-application-page.test.tsx","sha256":"2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"},{"file":"web/app/src/features/applications/pages/ApplicationDetailPage.tsx","sha256":"dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"},{"file":"web/app/src/features/flow-editor/index.ts","sha256":"15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-lifecycle.test.tsx","sha256":"80a8107c326884460b4e12707faf5227a0b33f7419cad331efaf2cc825744372"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx",
+        "sha256": "26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvas.tsx",
+        "sha256": "10bfe3feac126b2efb4f8d40c4c52f3ae7b0ba60c801eb159395a6256492c458"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/hooks/use-agent-flow-canvas-elements.ts",
+        "sha256": "2fa937d312d12206dca808368a81752a2b9400c4e1d8124e77913fbfd18628b4"
+      },
+      {
+        "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+        "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/canvas-frame-layout.test.ts",
+        "sha256": "6d81071b1251f64e0a83815d7ef1d7fbcccd49382266cf7ba80e21e479620c74"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
+        "sha256": "69807df396aee32c53015f77c11dc0c5b0574d0de0dfd8b3f01d1231d9b56080"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx",
+        "sha256": "4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+        "sha256": "0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx",
+        "sha256": "ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+        "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx",
+        "sha256": "ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx",
+        "sha256": "dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/workflow-application-page.test.tsx",
+        "sha256": "2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"
+      },
+      {
+        "file": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
+        "sha256": "dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"
+      },
+      {
+        "file": "web/app/src/features/flow-editor/index.ts",
+        "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/application-environment-variables-panel.test.tsx",
+        "sha256": "91820eb086098f311d040e956c98a81f392af0c66053ce91921de6a2a54ab857"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+        "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/ApplicationEnvironmentVariablesPanel.tsx",
+        "sha256": "d3414ac2834aa4d26f4bf680ea2912d52f9b8f2f30db49d65b32a0d300573ba9"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/environment-variables/EnvironmentVariableValueEditor.tsx",
+        "sha256": "15635bbdb26605c47e4f250fe075e605dad192273a28318ecefb88a766a4f67d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/variables/application-environment-variables.ts",
+        "sha256": "f15795df2c2d237f492b5370285319ecf77c0c9470d10f562c77cdf810d4628d"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/application-run-detail-panel.test.tsx",
+        "sha256": "3c8cc45e72026d708670c76c9b881c6ea398ab046c39efdbac91cb51029ca608"
+      },
+      {
+        "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+        "sha256": "07f1186f4e7f8888ea6b502047968d99e8408c25dffca12ec2a3bbf4da5cbddf"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+        "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",
+        "sha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17"
+      },
+      {
+        "file": "web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts",
+        "sha256": "6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/assistant-plugin/preview-plugin.test.tsx",
+        "sha256": "3b2fe66e096fb1c9f83a71f3539cebc39c655b6f7b48b5672c882ccd48a305bf"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-shell.test.tsx",
+        "sha256": "4f8361af642662dddd154d88e57b9a095902adcf1661fc6d8856611bd81fa81d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas.test.tsx",
+        "sha256": "4fabc2a1bd421ca338d0c9dd826539881ae5501a4949b582fcced1fb540d9748"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+        "sha256": "0c41a4d405bd6235a9cf9082e9a8b0fea803cf6036bb57e6c808c8772bcab859"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/runtime.test.tsx",
+        "sha256": "ea7cef67f04df566074e727f42fce0c65d12f75a389705b926f0385f2582ec90"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/session-lifecycle/preview.test.tsx",
+        "sha256": "d93ab24a495685f908b01523c9d849ed4c4bf262d2097464a2b2273a2288abd3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
+        "sha256": "db9792a1c6554c50802206521599181aab7da7ea9729e090eb68591236c9489c"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorShell.tsx",
+        "sha256": "ac46780181288c8c916229f40164348e2d0eb2e6da2df37c512070b266bfca2f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/pages/AgentFlowEditorPage.tsx",
+        "sha256": "dafda3e488dc7bddfff6b7f6132e4db73839eb77f0bd24d3b56623303424b5d9"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/workflow-application-page.test.tsx",
+        "sha256": "2e318626b87124d2f537a8adfc2c8d80694f74fea33bc29d897ea1786b981028"
+      },
+      {
+        "file": "web/app/src/features/applications/pages/ApplicationDetailPage.tsx",
+        "sha256": "dd9981c47351b6399732a3968a01ee9d5bf208a4f14e17760c89d44b4c215f65"
+      },
+      {
+        "file": "web/app/src/features/flow-editor/index.ts",
+        "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-lifecycle.test.tsx",
+        "sha256": "80a8107c326884460b4e12707faf5227a0b33f7419cad331efaf2cc825744372"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -162,7 +381,32 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b",
       "reason": "The labelled overlay is a region grouping editor tools, not a button or document section heading. role=region is valid for this positioned overlay container and no native control tag implements the same role. Reassessed 2026-10-30: Frame removes active-container breadcrumb and return-to-root UI. Existing dock controller, draft/session orchestration, read-only export, variable callback and resize separator remain. Reassessed 2026-11-03: Preview/export disabled flags affect their existing buttons only; the labelled overlay remains a tool region.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx","sha256":"f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"},{"file":"web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts","sha256":"9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9"},{"file":"web/app/src/features/agent-flow/components/detail/last-run/_tests/NodeRunPayloadSections.lazy.test.tsx","sha256":"1a13cb229ff0a6fe0c65bf442bae0c16d737a10fe11210a7b13658ce4482d16b"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowOverlay.tsx","sha256":"b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts",
+          "sha256": "9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/last-run/_tests/NodeRunPayloadSections.lazy.test.tsx",
+          "sha256": "1a13cb229ff0a6fe0c65bf442bae0c16d737a10fe11210a7b13658ce4482d16b"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowOverlay.tsx",
+          "sha256": "b030538e556fe72aa37d2db02f494bde5908bda9e778ecb6ff80252624880a6b"
+        },
+        {
+          "file": "web/app/src/shared/i18n/text.ts",
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowSideDock.tsx",
@@ -215,7 +459,16 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "02e11463fc1ab33507170d3d1a9da71a2c5926fc1161e1651b9ab7268a200a17",
       "reason": "This canvas variable editor memoizes its name Set by draft list and edit index instead of rebuilding it in the validator. The two steps separately exclude the row being edited and project the remaining names. The actual name validator accepts a new name or the edited row’s own name, but rejects a name held by another row. This review keeps that readable bounded-form projection; it does not claim that a correctly fused pass would change behavior or be slower.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx","sha256":"20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/conversation-variables-panel.test.tsx",
+          "sha256": "20a4078799676700ddee867413175d3d70d5db04735603e4f401bf38c4d1ce81"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/ConversationVariablesPanel.tsx",

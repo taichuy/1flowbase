@@ -48,6 +48,13 @@
         "file": "web/app/build/_tests/sign-in-visual-boundary.test.ts",
         "sha256": "78f7f1ecbb832b7b2995bb7c37ee7248b3328a2def90c6b8771c9e2d3b8bc66e"
       }
+    ],
+    [
+      {
+        "file": "web/app/build/_tests/scenario-demand.test.ts",
+        "sha256": "ed6a6c955e8249366bd7732adf3e50fcf715a4ef011f2eeb32da1287f30ef2a1",
+        "witnesses": ["23df6036147f63b76e07e844086054e228eac362e91aa4c15e5ee8e884a78369","25b605b8bdbe8d4d950ab0f8a707d19fe5a660e352ba99211d4f1fb7e28f1815","50ee52b1a694202774e34a2670f92c63a923dce2cc53d5624fc66fce146650ae","58a98d71bc4f68d757bf317222d7f2ceda08694d1ff2dd6e9e1f4f292e92d750","5f98b07626a3c3d8484249fbcf953a0610acd039b9b68d78d2d3a785389e04cf","cc418d75187bdd09e5fd12725ca3f0bd7e58dae32ed1bc4cc9c648ae4198b2c1"]
+      }
     ]
   ],
   "reviews": [
@@ -325,6 +332,14 @@
       "sourceSha256": "2012bd23a2a3cf9e9677f4ab6e3e4204c5cc9710f188b8658e21718d9f1cd7a3",
       "reason": "The resource collection is a Set of required and speculatively discovered files; the spread materializes it for deterministic ordering. Switching to toSorted would still require materialization.",
       "evidenceSet": 7
+    },
+    {
+      "file": "web/app/build/scenario-demand/manifest.ts",
+      "rule": "react-doctor/js-combine-iterations",
+      "sourceSha256": "f4e2cb0efc80063c3a6606f7f1008a70618dab63ad3de9e2dda20b994bce2519",
+      "reason": "The emitted inventory first selects scenario-owned chunks or typed bundle assets, then maps filenames and sorts them. The static closure must exclude merely lazy resources, while recording the actual emitted assets deterministically.",
+      "evidenceSet": 8,
+      "targets": ["61b4683f95d6d48fc3eb803a2b870814cd80f4999015ae7a01c33db467436e02"]
     }
   ]
 }

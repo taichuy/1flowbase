@@ -1,7 +1,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { withSourceUnitCache } = require('./source-unit.js');
+const { targetAt, witnesses, containsWitnesses } = require('./anchors/fingerprints.js');
+const { parseUnit, withSourceUnitCache } = require('./source-unit.js');
 const { createEffectSemanticCorrections } = require('./effect-semantics.js');
 const { createAsyncSemanticCorrections } = require('./async-semantics.js');
 const { createRenderSemanticCorrections } = require('./render-semantics.js');
@@ -75,27 +76,6 @@ function loadReviews(repoRoot, toolPackage) {
   }
 }
 
-function reviewMismatches(review, digestFile) {
-  const mismatches = [];
-  const source = digestFile(review.file);
-  if (source !== review.sourceSha256) {
-    mismatches.push({ kind: 'source', file: review.file, expected: review.sourceSha256, actual: source });
-  }
-  for (const [index, entry] of review.evidence.entries()) {
-    if (!entry || typeof entry.file !== 'string' || typeof entry.sha256 !== 'string'
-        || path.posix.normalize(entry.file) !== entry.file || entry.file.startsWith('../')
-        || path.isAbsolute(entry.file)) {
-      mismatches.push({ kind: 'invalid-evidence', index });
-      continue;
-    }
-    const actual = digestFile(entry.file);
-    if (actual !== entry.sha256) {
-      mismatches.push({ kind: 'evidence', file: entry.file, expected: entry.sha256, actual });
-    }
-  }
-  return mismatches;
-}
-
 // Keep every upstream diagnostic. A source-bound counterexample is review evidence,
 // never an instruction to hide the rule or ignore future changes in that file.
 function evaluateDiagnosticReviews(input) {
@@ -116,8 +96,8 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
   const byKey = new Map();
   for (const review of reviews) {
     const key = `${review.file}\0${review.rule}`;
-    // Ambiguous review records must not accidentally authorize a diagnostic.
-    byKey.set(key, byKey.has(key) ? null : review);
+    if (!byKey.has(key)) byKey.set(key, []);
+    byKey.get(key).push(review);
   }
   const findings = [];
   const upstreamCorrections = [];
@@ -134,10 +114,22 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
   const digests = new Map();
   const digestFile = (file) => {
     if (!digests.has(file)) {
-      try { digests.set(file, sourceDigest(fs.readFileSync(path.join(repoRoot, file)))); }
+      try {
+        const real = fs.realpathSync(path.join(repoRoot, file));
+        digests.set(file, real.startsWith(`${fs.realpathSync(repoRoot)}${path.sep}`) ? sourceDigest(fs.readFileSync(real)) : null);
+      }
       catch { digests.set(file, null); }
     }
     return digests.get(file);
+  };
+  const evidenceCache = new Map();
+  const safeUnit = (file) => { try { return parseUnit(repoRoot, file); } catch { return null; } };
+  const matchesEvidence = (entry) => {
+    if (!entry || typeof entry.file !== 'string' || typeof entry.sha256 !== 'string'
+      || path.posix.normalize(entry.file) !== entry.file || entry.file.startsWith('../') || path.isAbsolute(entry.file)) return false;
+    if (entry.witnesses === undefined) return digestFile(entry.file) === entry.sha256;
+    if (!evidenceCache.has(entry.file)) evidenceCache.set(entry.file, witnesses(safeUnit(entry.file)));
+    return containsWitnesses(evidenceCache.get(entry.file), entry.witnesses);
   };
   for (const diagnostic of diagnostics) {
     if (!diagnostic || typeof diagnostic.filePath !== 'string'
@@ -147,14 +139,18 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
     }
     const file = path.posix.normalize(`web/app/${diagnostic.filePath}`);
     const rule = `${diagnostic.plugin}/${diagnostic.rule}`;
-    const review = byKey.get(`${file}\0${rule}`);
+    const candidates = byKey.get(`${file}\0${rule}`) || [];
     const validSource = file.startsWith('web/app/') && !diagnostic.filePath.startsWith('/')
       && !diagnostic.filePath.includes('\\');
     const correction = validSource ? upstreamSemanticCorrection(diagnostic, toolPackage,
       inspectEffect, inspectAsync, inspectRender, inspectQuery, inspectComposition,
       inspectResource, inspectHistory, inspectNativeContent, inspectDraft, inspectMarker) : null;
+    const anchor = validSource && !correction && candidates.some((r) => Array.isArray(r.targets))
+      ? targetAt(safeUnit(file), rule, diagnostic.line, diagnostic.column)?.fingerprint : null;
+    const matches = candidates.length <= 1 ? candidates : candidates.filter((r) =>
+      Array.isArray(r.targets) && typeof anchor === 'string' && r.targets.includes(anchor));
+    const review = matches.length === 1 && (candidates.length === 1 || candidates.every((r) => Array.isArray(r.targets))) ? matches[0] : null;
     let reason;
-    let mismatches;
     if (!validSource) {
       reason = 'diagnostic path is outside the reviewed application source boundary';
     } else if (correction) {
@@ -162,14 +158,15 @@ function reviewInventory({ repoRoot, doctorReport, toolPackage }) {
     } else if (!review || typeof review.reason !== 'string' || !review.reason.trim() || !Array.isArray(review.evidence) || review.evidence.length === 0) {
       reason = 'diagnostic has no explicit source and contract review';
     } else {
-      mismatches = reviewMismatches(review, digestFile);
-      if (mismatches[0]?.kind === 'source') {
+      if (review.targets !== undefined
+        ? !Array.isArray(review.targets) || typeof anchor !== 'string' || !review.targets.includes(anchor)
+        : digestFile(file) !== review.sourceSha256) {
         reason = 'source changed after review; reassess the counterexample or repair';
-      } else if (mismatches.length) {
+      } else if (!review.evidence.every(matchesEvidence)) {
         reason = 'review evidence changed, disappeared, or references an invalid repository file';
       }
     }
-    if (reason) findings.push({ file, rule, line: diagnostic.line, reason, ...(mismatches && { mismatches }) });
+    if (reason) findings.push({ file, rule, line: diagnostic.line, ...(diagnostic.column && { column: diagnostic.column }), reason });
   }
   return {
     status: findings.length ? 'requires-review' : 'reviewed',

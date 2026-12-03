@@ -9,15 +9,18 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/notifications/_tests/communication-management.test.tsx",
-          "sha256": "acdbbed82b06093779069883082d27ee4b57b5f55269047e44c54298b3550cd4"
+          "sha256": "acdbbed82b06093779069883082d27ee4b57b5f55269047e44c54298b3550cd4",
+          "witnesses": ["0a7f4aa7d050f5de0fb4d065d4d0fe39c44d22d5b9e4cc76b52ff84db3aa648f","5f255937dfa81729933a4524a0d04f4c8145428691998eee3c78a50475ef977d","80cbac982996f3884e268ecc22560a81fd4af1afafe953868b288c41636f2120","9ed75209183dfdbc77f27b6bb7a70c8c4365e85153e5ffb836024408abd139eb","ebaf238fd2bdcfabc85286bb7b864a657a9766375be3513f8fd91a9ccca83d52","f541d14773b83c32e7d58a0cef793c23125231e7effd4eb537061f02169bfadd"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/conversation/DebugComposer.tsx",
-          "sha256": "b9d2e14c079484d8c4f1201f912e0ec183f14bcafe6864536632b99ed32e52cc"
+          "sha256": "b9d2e14c079484d8c4f1201f912e0ec183f14bcafe6864536632b99ed32e52cc",
+          "witnesses": ["e4c4aaf3d8811a14b3b27a9bf8ae2385012a4e586349ad5ce01e4c7f7aaca47d"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/read-only-conversation-input.test.tsx",
-          "sha256": "a20b7257c15bf46510c6845b1fcc6e0f53f7c2ad684de9e1b429ced881056790"
+          "sha256": "a20b7257c15bf46510c6845b1fcc6e0f53f7c2ad684de9e1b429ced881056790",
+          "witnesses": ["399bfc933658733548a688f6b055c97a4a5f43c2dc288f18b176cce057731b51","b6105d1cbf2b67f753c2c52b09bbe8357db0d12bd02902b1a1b7b3aafaf6ee62"]
         }
       ]
     }

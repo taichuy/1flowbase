@@ -1,9 +1,28 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts","sha256":"16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"},{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-dropdown-runtime.test.tsx","sha256":"fdc7d694813c6c0e46e366f4a4fc7e0087e8b83f2473919605ccd1278dfde1fa"}],
-    [{"file":"web/app/src/features/frontstage/lib/native-modules/_tests/overlay-and-chart-demand.test.tsx","sha256":"3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084"}],
-    [{"file":"web/app/src/features/auth/_tests/sign-in-cold-start.test.ts","sha256":"fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
+        "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-dropdown-runtime.test.tsx",
+        "sha256": "fdc7d694813c6c0e46e366f4a4fc7e0087e8b83f2473919605ccd1278dfde1fa"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/frontstage/lib/native-modules/_tests/overlay-and-chart-demand.test.tsx",
+        "sha256": "3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
+        "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -11,7 +30,64 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b",
       "reason": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts:4（react-doctor/no-react19-deprecated-apis）：forwardRef/useContext 在当前 React 19 仍是受支持的 API；forwardRef 继续向 Monaco/CanvasHandle/overlay 转发 ref，useContext 读取所选 runtime provider。没有新建组件类型或丢失 ref 的证据；替换为 React.use 不改变当前行为，也不能修复此告警所暗示的错误。此结论只支持保留具体 API，不声称永不迁移。",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx","sha256":"f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"},{"file":"web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx","sha256":"193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"},{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-anchor-runtime.test.tsx","sha256":"1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899"},{"file":"web/app/src/features/frontstage/components/files/FileRecordActions.tsx","sha256":"6d3cea84134ac74bf9c268425653bdca860abab890fa0e4bf8e24f16c67df540"},{"file":"web/app/src/features/frontstage/components/files/FileRecordPreview.tsx","sha256":"0d133c4619f5ac10b7d8cc27b1140536c1dbcc80b493e4f59c8b5875106902bd"},{"file":"web/app/src/features/frontstage/components/files/FileShareModal.tsx","sha256":"32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"},{"file":"web/app/src/features/frontstage/components/files/FileTableView.tsx","sha256":"09a6b1ce330eb20993d654eee3ac32203c5d147d4f79f013162537abe43b5743"},{"file":"web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx","sha256":"1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8"},{"file":"web/app/src/features/frontstage/lib/native-modules/infinite-scroll/_tests/runtime.test.tsx","sha256":"cc6184d89b7a9c94cf4cf3b783570fef52b612e3903929fc5a0369c3f2d84163"},{"file":"web/app/src/features/frontstage/lib/native-modules/modal/_tests/runtime.test.tsx","sha256":"fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda"},{"file":"web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts","sha256":"16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"},{"file":"web/app/src/features/frontstage/lib/native-modules/notification/NativeBlockAntdEffectScope.tsx","sha256":"6d4f2a7c16c594208c9c65fe055b5f3e7257a60da3b651973736ca3cc65d2d1e"},{"file":"web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx","sha256":"4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"},{"file":"web/app/src/features/frontstage/lib/native-modules/notification/runtime.tsx","sha256":"2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"
+        },
+        {
+          "file": "web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx",
+          "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-anchor-runtime.test.tsx",
+          "sha256": "1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileRecordActions.tsx",
+          "sha256": "6d3cea84134ac74bf9c268425653bdca860abab890fa0e4bf8e24f16c67df540"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileRecordPreview.tsx",
+          "sha256": "0d133c4619f5ac10b7d8cc27b1140536c1dbcc80b493e4f59c8b5875106902bd"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/files/FileTableView.tsx",
+          "sha256": "09a6b1ce330eb20993d654eee3ac32203c5d147d4f79f013162537abe43b5743"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
+          "sha256": "1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/infinite-scroll/_tests/runtime.test.tsx",
+          "sha256": "cc6184d89b7a9c94cf4cf3b783570fef52b612e3903929fc5a0369c3f2d84163"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/modal/_tests/runtime.test.tsx",
+          "sha256": "fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
+          "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/notification/NativeBlockAntdEffectScope.tsx",
+          "sha256": "6d4f2a7c16c594208c9c65fe055b5f3e7257a60da3b651973736ca3cc65d2d1e"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx",
+          "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/notification/runtime.tsx",
+          "sha256": "2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/native-dropdown-runtime.tsx",

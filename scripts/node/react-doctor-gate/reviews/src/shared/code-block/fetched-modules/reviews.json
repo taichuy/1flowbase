@@ -1,7 +1,24 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx","sha256":"9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"},{"file":"web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx","sha256":"7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d"},{"file":"web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts","sha256":"f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"},{"file":"web/app/src/shared/code-block/fetched-modules/registry.ts","sha256":"7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a"}]
+    [
+      {
+        "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
+        "sha256": "9b0915b655b00de828e7d47e4f55869ce830cefa06f47c983eeb99ea5f2ae552"
+      },
+      {
+        "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
+        "sha256": "7d8424571570b8cd0dbb6e6d423d0c44e4fee268454a67058af2b0abbc673c8d"
+      },
+      {
+        "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
+        "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+      },
+      {
+        "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
+        "sha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,9 +29,11 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
-          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943",
+          "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
         }
-      ]
+      ],
+      "targets": ["e670c0dd411e6c10810f3bdd28c68d764d8891e30f221dba84501f5fedb553e6"]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
@@ -24,9 +43,11 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
-          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943",
+          "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
         }
-      ]
+      ],
+      "targets": ["6307416d9d1db2e5b62ea634b611c3483a21757707179be2faac165ee1dff1fa"]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
@@ -36,9 +57,11 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
-          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943",
+          "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
         }
-      ]
+      ],
+      "targets": ["6307416d9d1db2e5b62ea634b611c3483a21757707179be2faac165ee1dff1fa"]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
@@ -48,13 +71,16 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
-          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943"
+          "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943",
+          "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/contributions/registry.ts",
-          "sha256": "339bed132802af563b26b6264b05c6f52d4ba0f2321b9e2ba01400f41e150bec"
+          "sha256": "339bed132802af563b26b6264b05c6f52d4ba0f2321b9e2ba01400f41e150bec",
+          "witnesses": ["48d315f7bf7aa9e6cbc1f2d9b8a4ba711c0bc4c4cb6395670a8ada0c2c454b97","8798f93aeb6dc699220ca13e8f01fcbd350464a8b87088d9dae452f8e5ab1c48","9610354f1c363f483ae2cdba15f2570cc74a1240adf36c61786292450024f674"]
         }
-      ]
+      ],
+      "targets": ["e670c0dd411e6c10810f3bdd28c68d764d8891e30f221dba84501f5fedb553e6"]
     }
   ]
 }

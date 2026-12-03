@@ -14,7 +14,8 @@
     [
       {
         "file": "web/app/src/shared/ui/data-table/DataTable.tsx",
-        "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e"
+        "sha256": "1b578ee1629bc5e4bc287f497a6399f8237ac2ec2458842d74c41bbf13441d0e",
+        "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
       }
     ]
   ],
@@ -27,9 +28,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/notifications/_tests/communication-binding.test.tsx",
-          "sha256": "87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c"
+          "sha256": "87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c",
+          "witnesses": ["0493f362a43defa8aef95aa6642d8017383c224a59f60f677dd4e8900c3497b3","049a132ccac7b6035a4732382057bef122aa3b6c7479835572fef22e37c90126","0e1ba03f683a00e409360e9116f61a419f6c9fa35bca15999bc6b36709f40d1d","14d300fcab13e0ee01424d70677a51566dcc62d6fc0152c86c874ae371aee713","1cce657499a1d67627336bbd67ee971e6916f29e192696ae84986c4d7c759598","397cba63d384525e71b78f79c641febb8f1ba9a31990c2b78d14b270a3b67462","3ea887afe77cf155ae2a918895d7a5d70053815c427d2ce574f9fe0e2a176336","400dfa9c8fc8ede7bb0027302d915e34fafc10c2b3e08c4a4905f4f6f4899c89","67a4ddbbf15346d20d4f94171a9fe4412544069d1327ce7ab0bf8f26c06ac4ef","7aff8e50bec7f781222da9047c30c3b81e93c5a524bd1fe58339eff0e30d01da","8cd19efaf4bc00828a6732dd32d28af89dcb353942e816a1fe71fad0f1272af3","ba2a42233498a8f8bd8b98ab7f7f5d1df32f725c525a4ccd39b0e5d30d0979d9","dc4db3272b32cad28d9732ed4eda587177bb4fc5c5302da92302739d9d3d5425","e3a39dddf6621f143c54fca9e5a9be67d61a57ad6a2d1cecca2837e40c7adab3","ed8a09ff340afa9f25068ec183d4b52a57be0f5b5bc4186dc26abd3e631629af","f7bde999f967c5c591ad55d9bda81462322e96d99a3404c62f52b806d99ee77d"]
         }
-      ]
+      ],
+      "targets": ["7d229c31e1f5a85e073068d2b538572b881be6a3b835d1d4466e4cc7f0abc11c"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/CommunicationBindingForm.tsx",
@@ -39,13 +42,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/notifications/_tests/communication-binding.test.tsx",
-          "sha256": "87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c"
+          "sha256": "87fa294254357479a58ca381ab744f80be9828f894d6680cd5b0b6c77cf9679c",
+          "witnesses": ["0493f362a43defa8aef95aa6642d8017383c224a59f60f677dd4e8900c3497b3","049a132ccac7b6035a4732382057bef122aa3b6c7479835572fef22e37c90126","0e1ba03f683a00e409360e9116f61a419f6c9fa35bca15999bc6b36709f40d1d","14d300fcab13e0ee01424d70677a51566dcc62d6fc0152c86c874ae371aee713","1cce657499a1d67627336bbd67ee971e6916f29e192696ae84986c4d7c759598","397cba63d384525e71b78f79c641febb8f1ba9a31990c2b78d14b270a3b67462","3ea887afe77cf155ae2a918895d7a5d70053815c427d2ce574f9fe0e2a176336","400dfa9c8fc8ede7bb0027302d915e34fafc10c2b3e08c4a4905f4f6f4899c89","67a4ddbbf15346d20d4f94171a9fe4412544069d1327ce7ab0bf8f26c06ac4ef","7aff8e50bec7f781222da9047c30c3b81e93c5a524bd1fe58339eff0e30d01da","8cd19efaf4bc00828a6732dd32d28af89dcb353942e816a1fe71fad0f1272af3","ba2a42233498a8f8bd8b98ab7f7f5d1df32f725c525a4ccd39b0e5d30d0979d9","dc4db3272b32cad28d9732ed4eda587177bb4fc5c5302da92302739d9d3d5425","e3a39dddf6621f143c54fca9e5a9be67d61a57ad6a2d1cecca2837e40c7adab3","ed8a09ff340afa9f25068ec183d4b52a57be0f5b5bc4186dc26abd3e631629af","f7bde999f967c5c591ad55d9bda81462322e96d99a3404c62f52b806d99ee77d"]
         },
         {
           "file": "web/app/src/features/settings/pages/notifications/NotificationInstanceDrawer.tsx",
-          "sha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44"
+          "sha256": "b038a81d21ea7735a48550e5dafc0d80c1f407e34cc9be36033302e4870d4d44",
+          "witnesses": ["8c89fbd6869a20ca58f78f760e03586da97194959f87cc057ff748971bbbae5f"]
         }
-      ]
+      ],
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/CommunicationHistory.tsx",
@@ -55,23 +61,27 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/notifications/_tests/communication-management.test.tsx",
-          "sha256": "acdbbed82b06093779069883082d27ee4b57b5f55269047e44c54298b3550cd4"
+          "sha256": "acdbbed82b06093779069883082d27ee4b57b5f55269047e44c54298b3550cd4",
+          "witnesses": ["0a7f4aa7d050f5de0fb4d065d4d0fe39c44d22d5b9e4cc76b52ff84db3aa648f","5f255937dfa81729933a4524a0d04f4c8145428691998eee3c78a50475ef977d","80cbac982996f3884e268ecc22560a81fd4af1afafe953868b288c41636f2120","9ed75209183dfdbc77f27b6bb7a70c8c4365e85153e5ffb836024408abd139eb","ebaf238fd2bdcfabc85286bb7b864a657a9766375be3513f8fd91a9ccca83d52","f541d14773b83c32e7d58a0cef793c23125231e7effd4eb537061f02169bfadd"]
         }
-      ]
+      ],
+      "targets": ["d5ad2977a8b0a27ca677bfb427454908a8e3d28db931984c7295672fcfd66abd"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/CommunicationHistory.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "8415f5437f50cae62d4979b0723d55d5e09dfb4b81d920c27d003f4cef20303f",
       "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The conversation table localized empty state does not define a component in render.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["d5ad2977a8b0a27ca677bfb427454908a8e3d28db931984c7295672fcfd66abd"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/CommunicationMessagesTable.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "48ab053cffea160de9e10059532f3665045f304135f99567610a0723d79ab400",
       "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The message table localized empty state does not define a component in render.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["5c5039f395995e10cc7e91ad57774110291610f0961f7818d5c0ad4b69b7b9a1"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/communication-presentation.tsx",
@@ -81,9 +91,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/notifications/_tests/communication-history.test.tsx",
-          "sha256": "8f7d421241d1660316860b9e67827ad2c98c910d5fe7f0514098735342bf255e"
+          "sha256": "8f7d421241d1660316860b9e67827ad2c98c910d5fe7f0514098735342bf255e",
+          "witnesses": ["5005e58d581628b652a940ba845a85103693f690d963b8648d5bff528e32fb01","efbc99e7539b535fe497e9795e833883753b6446559397f2acd76c8f827513a8"]
         }
-      ]
+      ],
+      "targets": ["28960b80c0221e94e9bc7b200bb0afc7569a2377f77e341bdf4805ae7f6fa7ef","3da1577a58aa0fcc490d9d7107c967f36fcf16952563ab20c6ad29efc825044b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/communications/communication-presentation.tsx",
@@ -93,11 +105,13 @@
       "evidence": [
         {
           "file": "web/app/src/features/notifications/api/communications.ts",
-          "sha256": "f8f60594fd7f4d2012f029f4819993a70b1e1b586db4f45a179cf354778ab893"
+          "sha256": "f8f60594fd7f4d2012f029f4819993a70b1e1b586db4f45a179cf354778ab893",
+          "witnesses": ["018277cf0284674fb46c1ba06110c03cf514db4ebf5304ddd0498945ee76e24e","6a753eab0712a1a2f748c6d32626b28953e2af530d7c8c971672f0848ff7b8b5","6bd3c5a6f442305a2a8dbbefb2b15c5b38a98e84eabedeaf1bd6f34ac1631843","baf9b5ddb52457f1b0e11984bc5c51526a80f3e0af18f76c3ea37e97cfc777a4","e410af9f0ee1b56ede373fe1ff309febc1aa71cdd121607d3bb9734c5f325fe3"]
         },
         {
           "file": "web/packages/api-client/src/console/notifications/communications.ts",
-          "sha256": "6ed48634f6e29f8b45e0d135ba6894dcfca75abc5ebf2953517d61525d4dd0f4"
+          "sha256": "6ed48634f6e29f8b45e0d135ba6894dcfca75abc5ebf2953517d61525d4dd0f4",
+          "witnesses": ["03607557ea4f10ee8cd77440adb345f297f9ebdf4c7c74a51e7512280c517d17","05bafd74342deae90444c2bfd38bca9577050af225beebb6ad98f3751f2c6a81","0f01015691eac9b2805624f25d7e2151877451a194f9c6e889304adf0b868960","120094529b782945bfd17d6f84b9f415d3c673823576e2ef1c22ceeb70f42a66","1d01b3d31d5b40b1717e76a769122980ad044645962d7f5a2a86fd9b8f637bfe","2b397f7c5cb1b609a384d2db9ec50ec2243327eeb387aca97153ffefabcea0df","2bd1b47df904ba39c5f2e10adaf5827116561af6b77c9cd5ccea10cea286564d","2c5605682cb9de46a31b3e615c4be331c07eeadd63a750e2be593f02db3d1d3a","33b779c87fe8e34f052b1f432b59fb33dddcb8188d99b84c0c364e64ecdc7056","3c46cb3896b872b9795316994b4d9151d420c8d933f0e0d50e21cfea3ac0cae6","3ef5776ff297dcabee57f487539dcde3314bb0a5897beeba63e5141f56938e85","416798656e303b59914ef701720c2245ad6b8fb87c53d9fd1edd41835bb259aa","4e7535b6feb6de5e1a48fc273281b94d9598b6255b9ab5f0a8525624b6bcaff0","5481abe746f198a15e45d9740e11781032302db6dc28bc271708309f4f610eb7","5c2053f8505a134ce24c336c7592d5485cedb9e335990c56ab9a50643410d925","5d89e470640e7119c3a8b9acd8b60cbadf926f213f0f743ec48b19025c955baf","5e4d877d545e4fcd796220f60d504032902220a327db18c4deeb81a639936513","68edb23a45d937fc376dd18cbc57d4d7eb4331acf5687f70bce793167cdaf88b","6cb27597620234ef5a4c819528784fa823bf07dc86b2d6663b6bc37627ba9dbd","8cd5f67438723017c5f4a22ba3af1d8628a6b91083ff6bc27498568a2c504fa6","8f1377146eb29677a352de18f4980e20cd5412765547557177cbb48815c7ed59","8f318bd2df31826d331d50461a3cbb707c5d1ffa889dcb67ce9e8eb2ce47d057","92162664b07fd202d8c729f6f41b1ccd5d2bd7403d90db41dbaf722a9b708d14","984841c82b37cc94a6ab244599767480e456d92515378ad679c7a5f6947f79d1","9aa36fdc4dd5a65cf1048ddd769bcb2649afef3b85ad028727a3917cf733215b","9b9c650d8f7599939536f6f495957e7bbaa3220658e833d3d52d78aa61d5f116","9c17da63bf7bd31ea886f8ad9952a829e3df24f78c80bc42b971d6c4c78c10dd","a4f571a511e626ee3cc4a314f757ff38c9698f5d1727596e2c5112da21942dcb","aab99433fc42d2d4c327c5c12cf771721575d0f49b1f5538c555f32662e9a9e7","c61875d63dde32af09cee89bf25f0fe751b3fafd6c2dab97d3ca65b3f1654d36","cb1e9f0ab2dbc4c8afa11ea9035633c5d53f3a4a95a55275e2e3a7bdb660c2dd","e5843617dad577abe02cd369e898657a3fd042359900b9c16ced0c83bf4d7494","ead1289be5485b4b7141130dba5ddc51697959b7bd662304943911803807b5ea","fd6754a5a7981703b96605afe5aa933be9f17e1dfb8d506f96fd0bb307645a59"]
         }
       ]
     }

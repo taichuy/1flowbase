@@ -4,31 +4,38 @@
     [
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
-        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
+        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3",
+        "witnesses": ["075d53e85fb1b46a55fe38f1415875f0c10aaba416a62b9b7a2c85cf2f864afe","1988cd20b1e508ffc2fe5ce06ef0e17520965909324294fcdd237337f91ac669","42d9d1e15e09b55f4733cf78249255cf8c32989ecb020e55a12470789e39ec89","8c5cc4541e01738f368c834ab2fd485a6e916c267085f4f1888396ab6bf3d999","ad6dcf342d1da8fe042a635cff18d6222e705f864d11e957a9c46b66165d6bce","b062ed1eea3d9f898ed3326abebbb5713c201a740c2e0f6255a8debf5ecb4c9a","f0b3579873c67c67bc670ba016c3d838dc5f2d057a5fea317f3b17edd4181607","f78467b5589dd5d6ffb767fbcab2daea9190781092580dcea948cd100c63a118"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
-        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e"
+        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e",
+        "witnesses": ["c37fe77d3444e096443696e4151406548241dfd6c39cf9bd6886965d72296eba"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
-        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d"
+        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d",
+        "witnesses": ["167292f24e1b5456afd7b443d628359f9043cbf3268fff0391e954e588846809","254e1c7f07e9dcbf0b8ba05cc4958aadf67c2083d6674dc42ab453769b43d9f1","38714633f17c1cccceee10aa6d49aefc05f0c70b342656b15a3df961791ace9d","501ff330087be416f36227aebb1d3a0e810dcef523de00ea26228c57379f4e13","508472d48175d7054275a6e520dc562059387af3fa930dbdc43d4e70e6b75a52","5d30b3764dd8abad98f387d25ed0cac624aedae8b77b2fc4f0ea5a2b1bea0b66","67a415f06d6172c685aa05f72b957ed8519ce13298c3eaa62de6c4766253b33f","84e2b43d380909ddbfaa9c0aac97c19dff4e33f5bd1ffb59fb4f7d335ce8ffbc","868cccbfba8d567c132b6fad1e242e0931fc0f8b54bd659e02edb406aed649cd","8e0f3a421a632a6de6a693a35956c861d953772a7041d55c541885020239f720","933c7ad7b7039b820b3384e80fa79a76e5ea24a44ac2f7974410c26ce0d7f490","bd2782412abb0299ca3803ab5b462139827ee197efa540180ad16cdf661b70ea","de70525e36cf4891ae9bc0a352d87bbc6adf601a6c7606be56c2055358a20d86","f2a72c0c4374250371773fce8abfbe71557585d052b6b4bf3657a541b4f6d857","ff86c05e0deb06c5249e5273c15f53cbe3a1c5f07dea4f3343d7367caed6a79d"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
-        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"
+        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663",
+        "witnesses": ["00a58aa15c212cad59c9570b3ae76bb3c61752b0b955f0d57d2dc9692b3389e2","37556a047fce0fac72cff897299c6bd5f8858558eae0d65607423a372ba49e40","5c712bbd6b4a4335b06e6fcfbb70db71e62c5a79733c9e33e9bcdb9447ddf651","a780a798243e01b100ac88033b23cc0af722866cbfbecdb08aa245efe612fad5","be3759ace7daf578a7c82c99e2b20e1c21f3201412ef9b638433d447cf0f2492","d61249839bc10e0e1aafd744ad5126516c2d3dbb2dd46f630cbb5619174aac28"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"
+        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac",
+        "witnesses": ["12c713c54cd9aaac79fbba576cca447718d0cb564ab47674893b6f4b6d82f79d","19576fd7562bd9a1079432c54a06cce33a528930647fa5954d7c7d6ee2859273","25d8236808a5864c7c14ff832240713452d67faa3fad21a0c1c9f2c5855c3572","3ba058acb1d330511f4baba9a83564861f3b7c7e6bf09fbeced7ed81f685f854","460b2f0cd8d16265c561b4f3300a49d66048a626c18b7215e956bfb8359336bf","55af84eb0f6e719c4bcbae26d429a7eb59062970a134e858e3615d0dcdb95e04","5ee10f1e50646fce8aecd276c659bdb17278e4e8bf4f1fbca235cd45b93d725a","6a53d9883c7d25c021e4a9437a6c8103a91378d21e7d8cd25d142b81d83311c1","6d0dd52f0064388257d6fe0ada3e05a559a99a091eef30fc4ae4ea63e0d81326","b54f252e469954683b0e4a276017315fe2a51d8efa2541875280d8aa228824d6","bfc14e505a87f42a6dfb26c1f2e9844464313c58011c620edd7299d7bb3fa4ae","f449abed34d3db91981c4321ee8d9790216f9f4557b073e1bbe5aa1e91d12c0d","f6e24ee08a4705db30211b3e0f09115f7a58cf8f4cad4918851e3914c6165fac"]
       },
       {
         "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
-        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"
+        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+        "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
       },
       {
         "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
-        "sha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299"
+        "sha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
+        "witnesses": ["f8fee4eb5e4bb4fbcadd73a53a40a32fc227571c3efb0ff6ba0d21af2224355a"]
       }
     ]
   ],
@@ -38,7 +45,8 @@
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "d6269554f85977b6e16148583db9eeb060bf3cea0302981a671b68d0546ca299",
       "reason": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts:64（react-doctor/async-defer-await）：await 之后的 early return 是 stream/run/page generation 的并发失效检查：必须在异步网络/stream/hydration 完成后再次检查，才能防止旧响应覆盖新会话。把 return 提前并删除完成后的检查无法检测等待期间发生的切换；这些 await 的结果或完成顺序被后续映射/refresh 使用。 P17b reassessed 2026-11-17: FrontStagePage adds registered data-block creation, provider and overlay wiring. It still delegates refresh to this unchanged controller; post-await generation checks fence old responses, and page/tab changes invalidate generation and reset pending/error state.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5a274e2797a29e8825100f315dbff90cfff338ac1130cd9b72be8c9226968f65"]
     },
     {
       "file": "web/app/src/features/frontstage/pages/frontstage-page/controllers/use-frontstage-page-refresh.ts",
@@ -48,9 +56,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/frontstage-page/design-controls.test.tsx",
-          "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747"
+          "sha256": "3efda40dd6f6fdeb9d6828591d2427970c8c6368924cb37b31b27c4d2ef46747",
+          "witnesses": ["1b029446c32575641ecc868ef709b4a8315532c9b77e44229f6fa722e69506d4","1ed3068b51f509aa1d6f23e973c059843deb8bf38cb84dc85466ff852f30e913","209c94b4d5b8fe5b477aed56339a05ce5ff2d6e15a8bb2bb4708374cab3ee920","3df0591982aa1e4ca9e0d3dde30fbff2d3de96b9bc081f76881159e1820f64c6","416b3276e194779d4950e8cb96dd9de737f7a53b0b333bc939ff8fc24e844c14","4492e809f729dd8d267740e0baa2e9d5044a5dd0e9e8ece767637865a593c57a","6ba45a6424c9b80bf3a97e1be50244c6d40362b929c5077a6e6d14cae79b718b","9a1f5916f0cfa22e6bf2ffa73e6450308c0daaae455d9db085858faeef6004ba","c51e043904a3873f43db1a25c4c22ff5d76b003404015cbd877e77706308dba3","d84685e440f4d00b3d49c6478b5eb47a800da85fa7663f1a64f0a0e4df2329b2"]
         }
-      ]
+      ],
+      "targets": ["5a274e2797a29e8825100f315dbff90cfff338ac1130cd9b72be8c9226968f65"]
     }
   ]
 }

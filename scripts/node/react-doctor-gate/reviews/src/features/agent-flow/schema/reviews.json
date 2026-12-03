@@ -1,7 +1,23 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx","sha256":"4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts","sha256":"9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx","sha256":"9428c383e9e4662f04a04f468e76513924e0dcd27d054edb6a93772eb9032afc"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx",
+        "sha256": "4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704",
+        "witnesses": ["0e59a7483e640bb7f4fecf77c41993d8c498d06386d26db05353fc8f1d404b13","196f1b922bfaaa960fd673441eeb30f51aa31144e7e588a8368f621dc628438e","235d9612c13943fa3e663887aaa39315394cc77bb3cfb10ed518d7177bf948d3","2c57e0b448fe807adef520362451ce14aa0fa796a5542c5c2596ad3fb051b917","311383f1b6f93784e9cc8f2a290185ffbfa9c9acbb24f3292a664b728eb418f3","3a5a8c326fc87d91a7522f5d2aecf135d2fc83e25cc1907fa6e94328484a16a2","4a56303957f051e2f7d902077a2493b35fae3379b6e5f528137f8f0e428c7f62","4df231dbce6afde5c465b647bc7d17a8e91bc774a763b5e264496b2c7a543cb9","4ef560d5370cb1c79b0ec8414450a24a0e2da82df0a8e11b9f04b75507016eed","5453d15d1e453388e4a37927fb09808fc37bd144e6b47bf98dccb9ed8273907a","5e6c35e7f67a94f4cad31acf6b693d449226593e5180e4eb15d4cb8a2f466cef","6190747de009e96938762148551566490069fd07250e81c672fa5e5a07f41099","6382f9fdd071eb066f8014fac931e5c09d8bf92029a488ad9215d651346e1bed","6387835a3d2ae45aefb71290b6cf41ea3c36a70ca8740fe4049cdf65a584b3b4","6ff7adce0ec36bfc4029696e77ac69412f547f7987b623f01c5829a41a39de8f","70bbc8bd063e7d1ce47cd0066f10b6df886edf54a00a806938127c770d1cceb1","7f138edce736af27bf1d3af879d3c82b5d265f2eed2168bc2d364d33f644030a","87e08eb7056e81ab789280bc1f0464375250ac02ce96e01c164673f799f4cc69","8cacfc091bb1ee195e469d83f9945e35c0d850d76bbfe7bb26b8664a7008166f","9d3866f22e18ce9d9ab13dc90d9298dc237981fd5b69d69b7f3b2c99184dd69f","a22d1f691be3d7a7fd8e92645b150b2d335a8af67cb188cb2ac3b1350c0c71ba","be39f023fb072533dfbaf03439c137e65c4db17b353566d795ea2ca47660b8d7","c6205af2afafb3259f43f1b602959291c05cd808854b08b8b9b53869a8fabbfc","d0267492028339ba6e6f3027c2a19027db9ef5acef0124deedd954d81faff52d","ddd597e95fcf99ba097bc4ad724c8d6c89b477b7985921a9b41a51d73296f1e3","e5f0bfb7c75fbaf03c0f8c4bd1c43b3b9b25200b20678b27dba7408853fa8c41","e7e4a8bfda949bdbacdd8c5f3f13c897fe409aba43e7c7b07a38337bd325a3e1","f3e3581aa99bf9bc92ebca572b4001629f9749d08ae21ef67654be124395767b","f437ef121fd91ed0563d152bd4ea65651e17abbffc4a8a58759bb46f6fd0fc2e","f4947b651511354d3a81a6d3c1ffa386496e7bc2825e5a48bd4b7cc73cdb40e8","f81f5914274af92a1dcc81712b16212512df333caf679fd6f058e3726d319a72","fba91f4537b81cda8718ee787a6599af3e2e58894ba5dd0a09bfacfff4f6e7b9","fc7007bd699bc574e9f6b3eb5633297aef50c3a9c5641f4a679c133ca1c38913"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
+        "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10",
+        "witnesses": ["7637e23689c803d185d5abea3d6b1f474379f36f48b592f229f84890fe00927d"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx",
+        "sha256": "9428c383e9e4662f04a04f468e76513924e0dcd27d054edb6a93772eb9032afc",
+        "witnesses": ["e64435129d3e8841c7ff48f111c3b66aeb644e4797390ed7196a8e962c5f89b7"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,21 +25,24 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9428c383e9e4662f04a04f468e76513924e0dcd27d054edb6a93772eb9032afc",
       "reason": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx:243（react-doctor/no-giant-component）：PolicyGroupView 拥有当前 node adapter 的 error/retry/timeout 单一策略区；JSON 默认输出编辑草稿和保存回调局部封装，没有跨 feature 请求或状态 owner。应修明确交互缺口，不按306行数强制拆分。 Reassessed 2026-10-30: Registry oracle now requires container_break_condition at bindings.break_condition and the HTTP network_egress contract; fixed schema ownership remains. Reassessed 2026-11-17: The only changed witness is the HTTP Request registry test: it now asserts backend-declared outputs are projected without synthesis. PolicyGroupView, its registry binding and locale-dependent option construction are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fe277a40596f7ac0e1aef14fbcaf894589d09d749484bc3d937e47aca540f2f2"]
     },
     {
       "file": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "9428c383e9e4662f04a04f468e76513924e0dcd27d054edb6a93772eb9032afc",
       "reason": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx:163（react-doctor/only-export-components）：这些组件是 schema renderer/native overlay runtime 的模块内实现或独立浏览器 fixture，实际入口由 registry/factory 或 createRoot 调用，type 在模块级稳定。Fast Refresh 的导出启发式不定义生产 registry ABI；为热更新任意导出会扩张私有 surface，不能证明现有生产组件不渲染。 web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx:243（react-doctor/only-export-components）：这些组件是 schema renderer/native overlay runtime 的模块内实现或独立浏览器 fixture，实际入口由 registry/factory 或 createRoot 调用，type 在模块级稳定。Fast Refresh 的导出启发式不定义生产 registry ABI；为热更新任意导出会扩张私有 surface，不能证明现有生产组件不渲染。 Reassessed 2026-10-30: Registry oracle now requires container_break_condition at bindings.break_condition and the HTTP network_egress contract; fixed schema ownership remains. Reassessed 2026-11-17: The only changed witness is the HTTP Request registry test: it now asserts backend-declared outputs are projected without synthesis. PolicyGroupView, its registry binding and locale-dependent option construction are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["57d6c149572661bfcc0ed21f68c907378725cc2174089cd9dbe50b3507340b01"]
     },
     {
       "file": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
       "sourceSha256": "9428c383e9e4662f04a04f468e76513924e0dcd27d054edb6a93772eb9032afc",
       "reason": "web/app/src/features/agent-flow/schema/agent-flow-view-renderers.tsx:293（react-doctor/prefer-module-scope-static-value）：errorPolicyOptions 内每项 label/description 调用 i18nText，在组件 render 时读取当前语言；提升为 module-scope static value 会冻结切换语言前的文本。数组 identity 没有被用作业务键或 effect dependency，不能为了静态化改变 locale 合同。 Reassessed 2026-10-30: Registry oracle now requires container_break_condition at bindings.break_condition and the HTTP network_egress contract; fixed schema ownership remains. Reassessed 2026-11-17: The only changed witness is the HTTP Request registry test: it now asserts backend-declared outputs are projected without synthesis. PolicyGroupView, its registry binding and locale-dependent option construction are unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["fe277a40596f7ac0e1aef14fbcaf894589d09d749484bc3d937e47aca540f2f2"]
     }
   ]
 }

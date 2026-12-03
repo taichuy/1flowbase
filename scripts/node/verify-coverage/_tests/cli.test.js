@@ -42,7 +42,7 @@ function expectedBackendCoverageCommands({ repoRoot, entry, cargoParallelism, ca
     env: {
       CARGO_BUILD_JOBS: String(cargoParallelism),
       CARGO_INCREMENTAL: '0',
-      ...(usesNextest
+      ...(usesNextest || entry.key === 'control-plane'
         ? { CARGO_PROFILE_TEST_DEBUG: '0' }
         : {}),
     },
@@ -94,9 +94,7 @@ function expectedBackendCoverageCommands({ repoRoot, entry, cargoParallelism, ca
   const integrationCommand = (label, packageName, { filter, testTarget }) => ({
     ...baseCommand,
     label,
-    env: packageName === 'api-server'
-      ? { ...baseCommand.env, CARGO_PROFILE_TEST_DEBUG: '0' }
-      : baseCommand.env,
+    env: baseCommand.env,
     args: [
       'llvm-cov',
       '--package',
@@ -571,4 +569,39 @@ test('main merges page runtime package coverage into frontend thresholds', async
     ]
   );
   assert.match(stdout, /Coverage thresholds passed for frontend/u);
+});
+
+test('dedicated warm target clears only profiles; unknown or interrupted builds need workspace cleanup', (t) => {
+  const { beginCacheRun } = require('../../verify/coverage-cache.js');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cov-cache-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  const first = beginCacheRun(root, 'state1');
+  assert.equal(first.profilesOnly, false);
+  first.success();
+  assert.equal(beginCacheRun(root, 'state1').profilesOnly, true);
+  assert.equal(beginCacheRun(root, 'state1').profilesOnly, false);
+  first.success();
+  assert.equal(beginCacheRun(root, 'state2').profilesOnly, false);
+});
+
+test('keep-cache switches to profile-only pre-clean only after a completed run for the same identity', async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cov-cache-cycle-'));
+  t.after(() => fs.rmSync(root, {recursive:true, force:true}));
+  let identity = 'one';
+  const clean = [];
+  const deps = {
+    repoRoot:root, env:{CARGO_TARGET_DIR:path.join(root,'target')},
+    coverageIdentityImpl:() => identity,
+    preflightSpawnSyncImpl:() => ({status:0}),
+    runtimeConfig:{backend:{cargoJobs:1,cargoTestThreads:1}},
+    managedRunnerImpl:(opts) => opts.runCommandSequenceImpl(opts),
+    spawnSyncImpl(_cmd,args) {
+      if (args[1] === 'clean') clean.push(args.slice(2));
+      return {status:0,stdout:'test result: ok. 1 passed; 0 failed;',stderr:''};
+    },
+    writeStdout(){}, writeStderr(){},
+    readFileSyncImpl:() => JSON.stringify({data:[{totals:{lines:{percent:100}}}]}),
+  };
+  for (identity of ['one','one','two']) assert.equal(await main(['backend','storage-postgres','--keep-cache'],deps),0);
+  assert.deepEqual(clean,[['--workspace'],['--profraw-only'],['--workspace']]);
 });

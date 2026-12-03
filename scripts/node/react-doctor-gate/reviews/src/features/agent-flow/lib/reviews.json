@@ -6,21 +6,162 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "ecdf401cd2c318986b32489c16afade283d98c392c1a3fb2d207e43a7c537339",
       "reason": "The map index intentionally numbers messages after excluding the system message (fallback IDs user-${index+2}). A mechanical fusion that reuses the original array index would change IDs. Keep the staged normalization unless a fused implementation explicitly preserves survivor indexing. P21d reassessed 2026-11-17: The reviewed normalization/selector/answer-presentation sources are unchanged. Consumer fixtures add backend analysis and canonical credential outputs; field renderers now consume backend analysis. Current prompt normalization filters the system message before survivor-index numbering, selector projection filters visible/code nodes before one-to-many output expansion, and answer references reject short selectors before nodeId/outputKey projection. Existing graph/dedup/order assertions remain; no renewed claim about frontend authority is inferred from the new analysis provider.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/llm-prompt-messages/llm-prompt-messages-field.test.tsx","sha256":"a84e53855560e22a4ab4b5c225eb90d5297c933e87a58367442b862ed66fbd35"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-node-config.test.ts","sha256":"0eb298ca018e3b16a1a054b86e72369dfcd801dfb0a1e96747c73a6b2db45760"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-node-defaults.test.ts","sha256":"ea9a422c5934fec89a0866842fd1e84ecc51568f6bb30ed9de86938a4c7cdc0f"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmPromptMessagesField.tsx","sha256":"05120fe876b9b0591c7791d5cf6d4c5ca6d9c0459f669b7ca3c976c1dc157174"},{"file":"web/app/src/features/agent-flow/lib/llm-prompt-messages.ts","sha256":"ecdf401cd2c318986b32489c16afade283d98c392c1a3fb2d207e43a7c537339"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx","sha256":"8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm-prompt-messages/llm-prompt-messages-field.test.tsx",
+          "sha256": "a84e53855560e22a4ab4b5c225eb90d5297c933e87a58367442b862ed66fbd35",
+          "witnesses": ["0024cbedd47634ceddd480b0a2dc6fafc4488804a447d64fd3bd6a10ba602d09","05aabefaca091d4dc4561fd3a7b4caa34c029fa4df7583ad29258e4c90353396","0901f6e61149a6883f895993487c632833653700271faa96ea8a4b7341573830","1d9af3f8203d9625ba9d0927c13e559e6f155a506aa099956938d63b735bff62","4799654b86d44682f345d8ea82cae32b2af5a8ab13549eea77387cd7da14244f","78cf7e83051c81b18ee48842706da65e0b83a635ee1bb80cb7226ddb28c9b34d","8f8371f2dbde38a37df7652839d134e6807016af05e044ebae0099f6613910c1","b1120cd6151073e9e88ac15bf2a602e57f8c517afdbac0cda649904ff52d742e","e0f24a6fb19f5f95210d749c086c46293f4925498910a0d41408d05952c2836f","eafe5a185568c80a62ce5517b81d6b5be1c50496922a151ff7bccd1cae0be97c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-node-config.test.ts",
+          "sha256": "0eb298ca018e3b16a1a054b86e72369dfcd801dfb0a1e96747c73a6b2db45760",
+          "witnesses": ["13f463bdc000b8522c403641303c581a5fa6162bddb1cd566802fa575e9849cc","2536cf8d5b72938552547b53bda84200cdc65ea984b5eaf605c40526f773a7a8","2a87a12c3dc01ca76dbe29220f5931bee0e1e1247d8ae5dea4e79620738aba4d","2cc2277bd6d073803d55aa6e81051fe57091d2e5115018848e93dd9bf3da36a7","55a1a2be1a6bd7ea3059277fd3a3f8f314d197d039ebd5f4e45774a6f66343de","56db422017f16db01ef0e3ff7c3a1348c8c4e9ff3866d9ff82d84b0790127979","5ba849c38373ee0f0c0acf47daa8200c32d7d278f2b78e1191fadf1a935e4a7a","5c702284f8f25bac4e4e0d61f63a8ff5b41c1d3dee29a7e37a565ddbb22b1b3c","611109f9459e8e2b6bc4d9ada95394a566f86eba87dc9d1818fb95919f42431f","82230836f492475190d728ec6e698c5a0c75bf390f2dfcf0a5b3dff33e8e0ae7","a2e4ac6ce1ee785f9f949992d46c9e0974bfef5ed3c1e73be98baeedb8c0575d","ba3e56c3f5b92f29781ef18f16470f38d6922551b199ce93f6ff69cf14d3dcde","c53ebeed85bdf2d38765eb7229e6d7663ef7ca2dd9cd2d125b7e045c1f160a0f","dd50c4aef7a9d5b32b88a8cb631fbcbd43555ba016dd21cdc0eba5136f655c44","e294e9dbfc0e352ea535ac2b5b1e55cce9c8af8c014886834b035ba947c56fee","fa6ec1503153ebb5e07bdce85760668009aa1f5dc508a8925d689124d20caed0"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-node-defaults.test.ts",
+          "sha256": "ea9a422c5934fec89a0866842fd1e84ecc51568f6bb30ed9de86938a4c7cdc0f",
+          "witnesses": ["503c637d4268f51407052fd66c2a3d71601863529bc965cdfa9a5a613db46e3a","d17958d813d7504c7338f0c03aa33597489b4cdadcf1c9e12def0c0182ccf71e","d1dd38e41bc4e80cbc2bd95e962ae66361f736d2c46fe93aa204c26a3dd74ea7"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/LlmPromptMessagesField.tsx",
+          "sha256": "05120fe876b9b0591c7791d5cf6d4c5ca6d9c0459f669b7ca3c976c1dc157174",
+          "witnesses": ["168fd157ed2535f2bc96c67f4ffd963f1540a8a124237ce7a09763682c585099"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/llm-prompt-messages.ts",
+          "sha256": "ecdf401cd2c318986b32489c16afade283d98c392c1a3fb2d207e43a7c537339",
+          "witnesses": ["266a4b7b5cfe7b517a88ae836e73a603841bb8c24f89e530b4ed2c922c9f7506","3c7a9887d12fce45d5977cb329249c155b49b3d021ceca94fb0a5d92869bffef","a06369f724f2c7de001a4fc75a888bf4e0e14c52db4902fe3b3377085e211082","ddbe1dcd38470c4ac103061f38583715db81a64906210c370908c7e8517c7b5f"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
+          "sha256": "8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee",
+          "witnesses": ["dce36b04934fe0318d60edd1cf6095955e68651d0835fbca3b7503896822c735"]
+        }
+      ],
+      "targets": ["fd94927077d6a3e57820d35598333f2de76e5b6861e32fea6b0b0327ad45a42f"]
     },
     {
       "file": "web/app/src/features/agent-flow/lib/selector-options.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806",
       "reason": "逆向图与工具字段已合并为一次incoming-index BFS。告警位置的filter/flatMap分别按可见ID选择节点、展开各节点输出并投影selector；另一个入口按code节点集合筛选protocol_context。阶段间输入类型和1对多语义不同，保持原输出顺序及code result路径；diamond/cycle、同字段first-wins与禁用工具由start-node-variables用例保护。 P21d reassessed 2026-11-17: The reviewed normalization/selector/answer-presentation sources are unchanged. Consumer fixtures add backend analysis and canonical credential outputs; field renderers now consume backend analysis. Current prompt normalization filters the system message before survivor-index numbering, selector projection filters visible/code nodes before one-to-many output expansion, and answer references reject short selectors before nodeId/outputKey projection. Existing graph/dedup/order assertions remain; no renewed claim about frontend authority is inferred from the new analysis provider. Reassessed: the new sibling index only assembles cascader output; the reviewed visible-node filter and one-to-many projection are unchanged.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/variable-aggregator/authoring.test.ts","sha256":"028da1b885a274eb3b38afbed62e434d6db7702a583ef6bdae76ad6c59c60c78"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/variable-aggregator/authoring.test.ts",
+          "sha256": "028da1b885a274eb3b38afbed62e434d6db7702a583ef6bdae76ad6c59c60c78",
+          "witnesses": ["36c84f89ff4f77542575772bd4b3a77b12494141ce054b7c4a11fc7eeebcfb5c","64c0ba9913fbf46bcbb21cf2019acc741b43aab58d20fdc7dfd12e5183bc74ab","aa2876988e5e95a2090dbda5d58cf3e9f48fb94338eb40b960a45d534b0ef919","b27de1b78f25aeb5c0544a55dfc3dfa4974925da07b20972e81a57802d2447b4","baba6c39057a2b9cd420b706a1c3640ca10e1ec385ab0ffe4babfcb567133e12","be6db80fe6d5849e9f2150365852b42f86c248a7ff50053ec3494a461edf1bd1","cca9ff00e0b1f77519e921bea5f86e6a635162609862f34e709a78b4372d93de"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+          "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+        }
+      ],
+      "targets": ["4d67b71143b4b9d7d810582f09551a9fb562549e5bd54d81e0228b93098932ed","e92b76a4801c45ac71476895c6c9f5b73dcdf794f4b4f700dc30e52f5d265e3c"]
     },
     {
       "file": "web/app/src/features/agent-flow/lib/validation/answer-presentation.ts",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "89feccab6e1d42b654e72482ce2d1a8e0e7c9eca538ef257c0944f92b4b153dc",
       "reason": "collectAnswerPresentationReferences先拒绝少于两段的selector，再投影nodeId/outputKey；这是绑定路径的合法性边界和不同结果类型。依赖遍历保留首候选早停，并只在当前引用内复用完整失败遍历，diagnostic顺序与重复引用仍由answer-presentation用例断言；该线性filter/map不是重复图搜索。 P21d reassessed 2026-11-17: The reviewed normalization/selector/answer-presentation sources are unchanged. Consumer fixtures add backend analysis and canonical credential outputs; field renderers now consume backend analysis. Current prompt normalization filters the system message before survivor-index numbering, selector projection filters visible/code nodes before one-to-many output expansion, and answer references reject short selectors before nodeId/outputKey projection. Existing graph/dedup/order assertions remain; no renewed claim about frontend authority is inferred from the new analysis provider.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/lib/validation/answer-presentation.ts","sha256":"89feccab6e1d42b654e72482ce2d1a8e0e7c9eca538ef257c0944f92b4b153dc"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/support.tsx","sha256":"65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df"},{"file":"web/app/src/features/agent-flow/_tests/validation/validate-document/graph-reference-cases.ts","sha256":"1a93ea030a220a01628eb6ec0ad2b83ebbc9322ca67e312f74b92057ede1df7f"},{"file":"web/app/src/features/agent-flow/_tests/validation/validate-document/output-contract-cases.ts","sha256":"d95ad6854cf346248a602039f94c37dc8716d20bf25d2c09fa775eb84fc79ceb"},{"file":"web/app/src/features/agent-flow/_tests/variable-aggregator/authoring.test.ts","sha256":"028da1b885a274eb3b38afbed62e434d6db7702a583ef6bdae76ad6c59c60c78"},{"file":"web/app/src/features/agent-flow/hooks/interactions/use-container-navigation.ts","sha256":"8c5c41136871880bb79a01a6670c98a108ba9df9cd7678c4b1325a942bb8e225"},{"file":"web/app/src/features/agent-flow/hooks/interactions/use-draft-sync.ts","sha256":"517c8c2953a33890bcb0a7d8e8d9fe8de3d673b7e364824a4a9bf1e1bbb68e1c"},{"file":"web/app/src/features/agent-flow/lib/validate-document.ts","sha256":"96c2035a5c404fc9755a1e5a23d699059e5da55ca13bdab18c43ba16a38148ce"},{"file":"web/app/src/features/agent-flow/lib/validation/binding-selectors.ts","sha256":"562aa3cca5fd5a2e25ad1ae2b9952f68657706e42616c77aa88181775316e820"},{"file":"web/app/src/features/agent-flow/schema/node-schema-adapter.ts","sha256":"3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/lib/validation/answer-presentation.ts",
+          "sha256": "89feccab6e1d42b654e72482ce2d1a8e0e7c9eca538ef257c0944f92b4b153dc",
+          "witnesses": ["06a09adf1d0d504f25b4f1c0c981cf624346e6171175e35936db909d0eddf836","46e3f27bc02118228dd35a04ed31f001c18122363e1255dfde08417c06ffc126","bc1492399c38f7c542dfa5996375a62549ccaf2d7d1ea6f0039023cb16faeb4e"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+          "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3",
+          "witnesses": ["231101097ec1f65dc851361b737b0b0819297944756b83bff8907222c8e276db","30331d1143875a51e2af110f311253f49f5fad01ec7102935b72467989bfdbac","34a1e19aee7459421593a46225a06b4b50df14547d7ec31aefec5fad8a965023","41b4981b465b3b87b1434f3a4d28e33b47bcc4565c5f8855a59577d02efcf988","8a439d08167bfa093766998fec214f172ac3118e8baa64db9c2cab5080005edf","91c9dd41b83ddeb1a41b9bb099a9c8ad298e531ebecdb89b05317f399db302db","9d524ff27a181a1090885be432fc5a57458b17db9ccc592d34e0152d94865321"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+          "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e",
+          "witnesses": ["28059e4c78a7ce0f9c13d4f57814ed1a6388d86a2147a6a747e6dc27027d5ceb","61f2ca88b707f32cb28f3b59c1230e675be638a7789044934d1c45e2c8dd4499","69d658cd28dc9c1ed607856e95b6d20fc8673b0473edd1144c19a1f12ff1c916","894d906e0b86975823955436fbc4326d0314f8cb89ef94f56f4bdd06cc5d44c3","c660b1556f14d32c77bac4f75ed777c9eb47d587997411ec78e26aa47b83064a","cc24553ccdec944e434effedbb3c0137a4ffdbbb710863d6245dc6d46dddc419","ecb4c1e93e8b8e7c51ab6e724fbb05c08312d06e7644915cd7bee5ce693f530c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+          "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8",
+          "witnesses": ["118632bd542e55909c74b30a45b8adca5d3fbec47e05589c95e4de8dbd06c03b","1592a0f86fb3350c7a476cfdcdfe8c8926612761e62573abd7b8700bf06baf09","3e75e9643e13597f259243a5c1f6d2259def868f72ac5e7aa47bbe1eb3d748d9","593e2b6bb0fd7342bfc317b1f0e3bbf2622e4490527cf04c146bb253d422e7b3","c67622265f4bae7abf0bc98af41b1122d4e272d985873c2acc030ce9445a5b79","d45392a6bd11fc882e94d5383c32a279d6707ea15a24f9b8e2a71bdfe5234ca4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+          "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201",
+          "witnesses": ["0c6f36622c001379c7f4cf0584e3341df5121809695e949f18676abf846d3a74","4ddea6de0638f593ee28cd0012facbf19529cbe6a406f5962c06b9614dd2d9d1","61cadf8998ad295d51d77abe4f7e2f31ec4989e41d7e31f00e885423661324f1","63e57ed94a602eaff37eca752244a58345d1a0ada15a7da6f35935e7968f03f3","c7c66318d5e865e6430dff6c20f4ac9cd6a5bf36a94a009e5373f1c8afd5ec16","e0742046db20acd54d1d2a4da90e894b92b8a11402d7cffd65b7373a11281a2d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+          "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591",
+          "witnesses": ["29f2e966fd19556caf69349a9df46bf7001743a0f49f1fecd6ea51b8fd53bce0","49a2a7d64c0ed448b4f6795f99757669118c6e304f37c11979bda2092f535112","69d3f5a6122ca4c9e41962e5572f234b8e860e526a2a626f56f6cf7ab26f638c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+          "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f",
+          "witnesses": ["9147a90609195d45ebf0790f1e776750564e2ac301a282dda98bba85a3293edf"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+          "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16",
+          "witnesses": ["2d2381dadb2c7d780ec742091dfebb7c0e009d473225dd6f51fc2698d93d5c2a","6fdc6b0173d6f834e7f3a8bcd4b8ce67674188b84a5c9be992210940c4404e9e","c66bee1371bf5ab842b9632a752a97b357132c5ee41f8ddebad0fdff015049ee","d2002dcf4f1a7648911ab5eb3a09fb2abb6753d9f090c3e1ce1e9a046ead3f7d","d626e4f25a35880534297a5858dd98803ae70320c3540f063c823558d105c602","eb1c3287086fa09e37331f0ccf828445f664150a894953a4d4985327f7d4e1ce"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+          "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0",
+          "witnesses": ["17afb60c8de313c74bf96cd6a6b5043acad197d4142d16daebe74e95a4ef38bf","3c347d3f367d7b781a69ae1e6a277269c4f192ca9dc2e05f6a746e67adbae5eb","788b8fd7b29dfd7e1c631662ade3f3ea3ff82bfd3ff872c6e00f0b68e389dc33","a15a8f91fb1c98ace18764fbb11d477d0ccd8cc2b410bc77a4a368e094e32cf0","b44fa9904334d42ec194d6fd6e01f05724e46c3d78e9be660a7fab861c9933d2","d2963bcdda1deb2c8596caf828e22a8ea15124e10ca0c9eeb6516af88a4aed86","d2ad4fb8e38af81845adae3d1b3bf328cf868bf1eb8fcce0b66ce58794e2ecbd","e9b54bca7b589812a061f94b443c59fd37a9510996cae3897a86f53b726761af","eb7e1f902624fe1a1af6e804719dc982a44bc5bf67a866a86395e25955357910"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+          "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba",
+          "witnesses": ["0a6a940b5fa3c0b773972472912326b648ab1a3b519568248ff0546965770a3d","56b647a75d2b3505f0abada9117e76f7dee552f4c9efcc51bd1d1902092aaaa6","8f5ea579fa07b695518e329a69792b84e82023b315a7eab9c39c8d278e7736e1","b7a4ae6cc202477319401ed0951e4a0be1f5debb69f0f8501cf463eb0d130a48","bacdea93844443995c0a85604461aab5e49f358aac8e8adcb8d37695b6882bac","ddafd345245e3f6f1c4eec4dda2799b10ab07947614c8a543781ed61f6e97e68"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-inspector/support.tsx",
+          "sha256": "65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df",
+          "witnesses": ["097096eb422c84fb7ae77f233c3c2e7b054537a382e620409811742e549caf86","10ff125056879ce80c68c225909bfe3ab18e95bbda279664798383553ff2112e","116b9fa2c29a0eb3f99a4db67ef65a3d9b1bed460b56a85771e4bdf820af5f57","1bfc0db30f885fc71b457a144fcb887c7a9de559e63627648fe0e31245555867","23bba12fdd4dea1b5bf72859f8fdec0c62dddd01984c02b79c410461060b1144","2c32f67629264aa42e486e0066f5d43ba7b42cf9ccedf186cd96c34ed89214f3","4c21ddfed3cbadebc9498d6bfa33b64258f9f1eac3f28edd95e0e3b4cf4f1953","5148afab22adacd42bb8edaff837ab45197df6865f8a70cf7c462cd72aa7ace3","5413f79b4789470f6a4811878616031aad6e52231234ade168ee3834205b22b1","5c1ad0fdc3cdfe57b1e0fa768c483819a73d99a92b2988ce0f3d00a37f2165ff","5d794b0e5a5f7462a708e5dc91bba710bb737264c57d675bd236ee21a6b02409","5f0cfbe831bd26d377397397732c52c6d4717baf38f91a4fc8c918430eb27109","8ec800701c7bd57edfa6e43e3b81c854b9e7c7b7733d9216ccd563526d2afca9","91f94af620687cae83e4d80fdd5e3312cec64cf06116b322d0431932fe7bdcbf","9898ab3fdba4990a8c7d16f0ffdae4c78bbbc23b36f090cc893b2b62dcf79151","99ea648794e477becd0b293dc2e01c3a63119ff489eefefb659c9193fd844e18","9a8808a16f7deeeeb2093caf69f37a7152afcda30cc626d6db5f03697d82d505","a361e3b5c6036cee9553a45e3eb3e456b6e4d9f4f2bf05f59aa141599c354317","a997c5655cf74516691e2bcf19062584cd97904d3fff7141922ffd65fc4bc067","ab90d3856d4bf4250f04a94499be3dccd70dba00178ba01739d79b0252ac2be3","c6a73af2d30709ba49d1634cc9a327d828882c9c0f1aee55f425cf6235f351d7","c9ac74d144968977b69e8f8f6f811d82cfc923f6294b08ad5134358a45908ef2","d5977c73a41fd9e4c6135d19351ae8d3db1d7dee29190c46464c37450a96d984","dea286cfc351b27adaf182cefdc65a2ba87d003b07941ab66480d02c37b16d5d","e9b6d5730e1a156b7cdcee7dbf0c0690a2e0f2811176c4cc39ca03ea02195ba4","ebd15aa696b3fc6c19460b5875162dd97e3a2dcbad7522e22d3a4ac7d2b70c54","ed1b67aa80fd08a1982d868368bf264d558d3ca83a46ee9e368b9c22f018e356"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/validation/validate-document/graph-reference-cases.ts",
+          "sha256": "1a93ea030a220a01628eb6ec0ad2b83ebbc9322ca67e312f74b92057ede1df7f",
+          "witnesses": ["00b6b573a6024473729d68d04666795694c6083c0a66b7329723a7810e3441a0","17c0a193450a8f21fc52e2442867ffc3137516afc57e90efbc85296a54b04c23","5402d83198c965daea72347f25bd88981379df95f95681e10bfdbf79a8468365","755a2620b560094d50398e675e501628de19a14823e882aa55cf5f9d03bb1f63","86e023c4ef7607af250f42747fcdccf85c9f7b67923b54a81f8987d07f31af93","a23b17abb7a5bd65f6591e4f819c10b19aec8aec11f70b2e6bcdde7a80715202","cc89ea4441955cda91946f744ac9018982c7e38b19a595390abea61f81185f5e","fe491ece7db15c782f9c70df76afc3b2b5beb4cb40d39ee747f2b5cd18e30b4b"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/validation/validate-document/output-contract-cases.ts",
+          "sha256": "d95ad6854cf346248a602039f94c37dc8716d20bf25d2c09fa775eb84fc79ceb",
+          "witnesses": ["0187f9d6e9ef6c189393b100c79c7f5baffd40500cfbc8a6bdbee087f87b3bb0","01be002dbbc202535d8778e79e5078b583e6c81371d47a6395576e6b663f7d7b","0668a77dc0fda624dbfb4e72555d6eb84227089f630a8988357bc980742977d9","2be031e8214835ee95e4a4b3cb5f3a643a5e07aea439c65655c8e55ad139a476","37442c59c3a356080ad96f79ad2c35a2a5eb34e96c730adc11ed074f465a367a","5102f34d6a1bf0af40ee9dfb0319ed26abbd9b57dc35dbae5c5cf446a9925cc3","5891d95b7d64bf8bd8d6abb59cc44d8f27360a572edd46bfd9e93cdb05b12118","a1c7006cef76206b19bd9ce4ace6122e6f31b9c0bc5a27abd2281f4cfa1e7c98","a886671f089c4e3ccfde305335b6a61a0a65413d66e3e34a4397537625073bda","bdb4fcc76f0d33da4215a9e0e6f736750900c582305a8a06485b86ff0b2e75fb","c23da4dd317990ee4fdfcf80f4b2ae6a516be69b037314972ffc0871f3b226ad","e439411362d7fab00d4e77e97d08a8ad34c3f4d1c67e22b9685296fa1356e7da"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/variable-aggregator/authoring.test.ts",
+          "sha256": "028da1b885a274eb3b38afbed62e434d6db7702a583ef6bdae76ad6c59c60c78",
+          "witnesses": ["36c84f89ff4f77542575772bd4b3a77b12494141ce054b7c4a11fc7eeebcfb5c","64c0ba9913fbf46bcbb21cf2019acc741b43aab58d20fdc7dfd12e5183bc74ab","aa2876988e5e95a2090dbda5d58cf3e9f48fb94338eb40b960a45d534b0ef919","b27de1b78f25aeb5c0544a55dfc3dfa4974925da07b20972e81a57802d2447b4","baba6c39057a2b9cd420b706a1c3640ca10e1ec385ab0ffe4babfcb567133e12","be6db80fe6d5849e9f2150365852b42f86c248a7ff50053ec3494a461edf1bd1","cca9ff00e0b1f77519e921bea5f86e6a635162609862f34e709a78b4372d93de"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/hooks/interactions/use-container-navigation.ts",
+          "sha256": "8c5c41136871880bb79a01a6670c98a108ba9df9cd7678c4b1325a942bb8e225",
+          "witnesses": ["b64dc33ce7f8b16e8e21b4b36f8142416fbb8b75f2f94fefef58bbfe083cb703"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/hooks/interactions/use-draft-sync.ts",
+          "sha256": "517c8c2953a33890bcb0a7d8e8d9fe8de3d673b7e364824a4a9bf1e1bbb68e1c",
+          "witnesses": ["79e9ca3964197a0e1b5f3fabc53c09b7e15713b404a1b65771b0170c52609b26"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/validate-document.ts",
+          "sha256": "96c2035a5c404fc9755a1e5a23d699059e5da55ca13bdab18c43ba16a38148ce",
+          "witnesses": ["6ce815d8f9bf9ba8a98e90b81e7670e08f0dae7c413fa60d9084f6fd4b67e320","acb4ebbc2807c54065d694c2308c83b3b2867d4740548c385575ed7903e102d2","bb7251f38476559a72b9d12154c4c8fd65350f6867e9abda1c7b8aecf0a22010","db9376d1b745cbe09b40d6f169c6bd070ba7c3d01aafedaf58c08f5eaba7e2b8","f028e8bd8b6e2ff4d5d5b78f4657d1dea59fbbbb0b7a823c435d5f2d0b9a32fb"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/lib/validation/binding-selectors.ts",
+          "sha256": "562aa3cca5fd5a2e25ad1ae2b9952f68657706e42616c77aa88181775316e820",
+          "witnesses": ["0c20b01d6bba2e0d076a1479c1ea0b369e685623bcc5d992cc66f1c8f51a2d60","34e4794e49c0e0e132e7458ba5ac38cfa72b5d735f7b6eabf4b97b648ea8827d"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/schema/node-schema-adapter.ts",
+          "sha256": "3390a9cd9cada2db7ca0fa83ea7d465348aea40a71149e33dd4623d2bc24b622",
+          "witnesses": ["0e580c7a1bc7356b136a3ea365c7209b252cfa4571db542e7d8467f178eb7763"]
+        }
+      ],
+      "targets": ["31176d4817f740c16a3590f35645d5e9f108f1ef66f679c789c966b883571b55"]
     }
   ]
 }

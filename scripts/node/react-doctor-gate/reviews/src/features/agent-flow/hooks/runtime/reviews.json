@@ -1,8 +1,90 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-live-runtime.test.tsx","sha256":"81f17668c374f238ece76b0b535be497395b9b7a5618f7de556758946ead8100"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.test.tsx","sha256":"71fc1b92789c68e5adab92a62b8a86c6893556eb4122e4ac7400d979af4ed8a1"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream-lifecycle.test.tsx","sha256":"e6e43dd982f367fa8d6a23bd228481e3ba44d4344675e71e7b45a1080efcfdba"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.fixtures.tsx","sha256":"17464cef8c263a602dceead8c1b879230d2c7c8316ca23e96aff4e269172c126"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session.test.tsx","sha256":"ce8404886374f0e96fcd1436f7b8cfad085ef4661329784c4ec67cbd803c4eaa"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx","sha256":"15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6"},{"file":"web/app/src/features/agent-flow/components/debug-console/AgentFlowDebugConsole.tsx","sha256":"903da77a3f4a95dbaf61c836d67423763e57cdc191cfb71d5ea613c0a67bc5d4"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa"},{"file":"web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-node-preview.ts","sha256":"89990aabf1d941735c31baa45c33065d859d04234cd17c26d59c054fa38e969e"},{"file":"web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts","sha256":"77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6"},{"file":"web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts","sha256":"54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70"},{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa"},{"file":"web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts","sha256":"6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session.test.tsx","sha256":"c11bf78133286408926d17490cb2577d7a83ed59bbad25de0cbc224cd96829c7"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-console-live-runtime.test.tsx","sha256":"c8395d90de292c8ae4ba9b0e51ddb35f89e9d19479518784b5a2ca218e4896ff"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.fixtures.tsx","sha256":"2f787fd934c7008b1348d5bd31b9b5b95acabf97d10572a28245c3b22c30e1ea"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-live-runtime.test.tsx",
+        "sha256": "81f17668c374f238ece76b0b535be497395b9b7a5618f7de556758946ead8100",
+        "witnesses": ["50af5038f6890bb4918e667226fc53fca86b2b45f7e49d06b3b6e7015acfc95b","70a6e7151ca7e426339d21bdcd13d1c61faf2b774f2c5114d2b8f0e2b0569f68","c0bc6b44932a4300a3c2f21f7b991699621678b3c227a113d299c5aafe329297"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.test.tsx",
+        "sha256": "71fc1b92789c68e5adab92a62b8a86c6893556eb4122e4ac7400d979af4ed8a1",
+        "witnesses": ["1881d3f3750935d2400ce1f58302ee0fd4d8eeeded5223eeabd5150d5aa416c0","43de078784eb7661b845ffae7b02d5d5189e5b4f94c42a8910a8bfbde53cf700","45f572d68453e2c6711c171578a24e715c782f15d67d9e03941a683eb5736f8f","7275ee9a262fc29a64d9353bbff805d0484f7c60a796990ec9d30160c4becac3","73c563341231a1a8209bfa43fd18c6ba2d21352089cd3be27c1aa0dd825a28c8","b9fe644d884562d02e71cf25dba7837e4facf54cf8437d846853c672e5001c69","bcffa67e1f4ed9795034da5a1cc04ba23d825884b7cf3aa63453e131f9d22506","d271f4b38de252037815d9dd40fa1cd7095d65efa0f4123c655799bc026e3300"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream-lifecycle.test.tsx",
+        "sha256": "e6e43dd982f367fa8d6a23bd228481e3ba44d4344675e71e7b45a1080efcfdba",
+        "witnesses": ["35d27b010db4421e825a644ece67811b8c4ebeb1eacb4b9f37b3be007e355e25","3f0b1b114b7ee8cbddb3c4a967116eb97de92deb0dd927d42b3fbdc8d6a472ea","68b1636beae3f4f5581f13c769d4afc0ee1a1bf7895ecd350715c482daf1979c","915d2c1d7a3900f056865c3d0b127ccb0915b0b45331e47399bf4d981d885311","929e256be7fde65c23aa117582d2cdbf1ca9e5f473db62b8d512daedbff41702","99fccb2804be11e2049bc4efc023fa24ffc94d9959bff4e16726d390e9e678f9","c6b418226d1e09dbd92bfb0041aa4675c01a0b63ce6bdda8704a007a1419ec31","d0bcdcca944cc9e6014dc071e73c14bcbcf471a863b052227930c1427add1e5e","e7ec0a269272b8f5141286d824209d96e45c6e91a8d0ce1ae7accb9a59158daf","eced1eed33a3198907d5de922d2f61e81573e5b6fe10b5e43de3e1759f63ea9b"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.fixtures.tsx",
+        "sha256": "17464cef8c263a602dceead8c1b879230d2c7c8316ca23e96aff4e269172c126",
+        "witnesses": ["c6c361f2d30d4cd660fe8901cbf96f7b4a1a1ef17a5c5bddea11af42d14f40c4"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session.test.tsx",
+        "sha256": "ce8404886374f0e96fcd1436f7b8cfad085ef4661329784c4ec67cbd803c4eaa",
+        "witnesses": ["07bcb9502d98f585288d1ccba7b911d42eee99e420f7a401a529848dfb180d01","1ff9e76d4fd02983d7d4a6ad23764ac994f1c1d1dda9e72ff71dfe3078c08cf5","2085af138205e5a7358189d6da5e0fcce2b3a13942ee1815bc868fa70fe3781b","243eefe5804ce64f70dac54cb81ad7e9a9fa01d1803e329edcd21e78af7b4d52","65747c64c49457d3a402ed1dd46b7bb585f3dd183a07082f26be98c83ff38d9b","7b5f6a7550fee95b7895693139529ea1919d9714160420da14af4227e3e0b06f","808489aa35de8370eb7cdbbf773c3a9de554827e7c29d9bf13f720b5209e9fa3","8176d42a27ff2ef0c02e823d10202b55dd3eca44e606581ad6d1525c628093e8","90f2ba253f5a87acf752911bb21d38332f6b41c960bc3a8ba9057a5c95234387","a36a25ea48835dc5baca4cfbea7403afc8a18c712f2cdd3ed4d11c3b657d2805","b7c8298f49750ac7f325aa176c14b2ab75666ef989987aac199328b97bfa0af1","e39295a8a824fcef6e4078f27757170aac9a104e02b72f3ece91f9a301cfad0c"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-assembly.test.tsx",
+        "sha256": "15da8d51136745e22fde467d839fb94490c97606b6dde6110e6721ad99dd76f6",
+        "witnesses": ["4683fc06adc69bc6e26e5b25a2ffe7275f03f83b3f27c8d5aab27de8534f3099","d90107a61d9f1dcbc79ab272abd20ab85759f523395e9adc0d9da7789c6f4a9f","ea9ca7fa592cb3bf3d8bba2774f170f12f7234ed18c969276b78b49271666b2d","efc58b6a450b8d9ae08c64aa79161378491c99174484a16795e3fac1ff253a49"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/debug-console/AgentFlowDebugConsole.tsx",
+        "sha256": "903da77a3f4a95dbaf61c836d67423763e57cdc191cfb71d5ea613c0a67bc5d4",
+        "witnesses": ["60496296a3d92a95e9f8ff21e9f10ab83406d9fc5f86d95d37290195a141e443"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+        "sha256": "224e1a9bab9ef4796bf3557e0bc0baa48a1c4d049e2f915a2ae4f7c5b534fbfa",
+        "witnesses": ["918520eb73c3d858ce6af92bebfc95db8c1b5d32c10c6186288adbf9833b06ec"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-node-preview.ts",
+        "sha256": "89990aabf1d941735c31baa45c33065d859d04234cd17c26d59c054fa38e969e",
+        "witnesses": ["1dd13cb6df1ef04bce3a86bb61f6223da22ab7924b2f95887ed6bcb43f3cddd7"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
+        "sha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
+        "witnesses": ["0aed703eca277eae73cbf14b0acd84c8f3a0a5027834abde1f83126f8d94db70","920adee96887f69e30cef9f91438d07eafdfae7cd76e9521fe26d56c03c57bba"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
+        "sha256": "54b3bede52c000e99146e7626dde4b8f27010c558edd02343b00eda1c8712e70",
+        "witnesses": ["2ae80655dd5cc00140a9414ca3f276807df49f7b89515f7b154586a5431c7c08"]
+      },
+      {
+        "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
+        "sha256": "83d3851cfe61793ede1a1bad10a44723f82e14747ed2f5d215e476013c3262fa",
+        "witnesses": ["5ad7a6ec7e50fea048d3e53b017b60523023ef3a0d756e6e33388a888006a457"]
+      },
+      {
+        "file": "web/app/src/features/flow-editor/_tests/kernel-import-boundary.test.ts",
+        "sha256": "6eadb2959a9f2f35e0fe8dd5173ecf41be064784672319c9c2a4fc64c1daf8eb",
+        "witnesses": ["388484486602854b01a20770c3bd602b195de917350b90ade689ef2fbd280781","ff733da6825d1a66ea130b1cafdca8229ab7be9df125081bf03ceb95af43ea21"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session.test.tsx",
+        "sha256": "c11bf78133286408926d17490cb2577d7a83ed59bbad25de0cbc224cd96829c7",
+        "witnesses": ["0d9ae0eea824204356bb948a156d20cc39de657f4141da524d34e4e70f188ba4","1b5659d36ab6a6c5f763e1a63a590e025ec0e2d9705076827cc8e867b96272b4","2dfb5bcb20acc646e80c842ecc52efdf61af91d4b644fccaa075451f8dd7a8a4","378508228689edd36b4a67da96d2b0cec3722626067c84f2ffd408f6792c8acb","5571905c5b988fcc95ddc7b4b218c2b93cd7efa67a665e03f3ffc4e307c6284e","67a046b581e2053cf8ea90133bf8c442ba131d9d97c166976347a8302ed7fa26","7ffb8fc7371af5d4614b58d6a032c118c759d50485aab9eb584565a188af7290","925ec5eda2190df932b88f5e67b4edc7b1bc8fa3dd890d70549929b77be6a285","bd067ee5ea52f26aa489bda1e32a239d5ecf9326aba6dff034ad7f3ab1e48125","c15884b63030516f29ad8b0c02d769bffdf6c5d3f1f8119e87af0f076d845bef","ebdcaa8c0a6d77ab66b4bcd51b68d731aba9555996da1fd3db4a7aee3a2ea379","fffb1fccd8c62cb26d6de76f95609bac2fe2d281b4b3db92c6ff92bca781c953"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-console-live-runtime.test.tsx",
+        "sha256": "c8395d90de292c8ae4ba9b0e51ddb35f89e9d19479518784b5a2ca218e4896ff",
+        "witnesses": ["04c898900d7a8326acc56f9f415debf7e4d852a4dac82fd7b71b06bada1e06c0","2ecc2cda17e20047d693c3da454d0a71ff19ad8a43999b8bbaf4f96547085e05","6e92019c0a9f5a3718fa756e392e7d335cee2852a4955e6127f8912b6a8ee330"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-stream.fixtures.tsx",
+        "sha256": "2f787fd934c7008b1348d5bd31b9b5b95acabf97d10572a28245c3b22c30e1ea",
+        "witnesses": ["77f7bfad641553734a7cb2091ed9724d3b1e013b2cb85a2643d7cac3df5844b0"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -10,28 +92,32 @@
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "e82cc370ebca2561da3928334789e85ee11ac12281c950eb472940d0822d7793",
       "reason": "Each flagged await precedes a freshness check about what happened during that await, not a preflight guard. Hydration, stream completion, completed-run snapshot, fallback start and cancel each use their result or completion order only for the still-current generation. In particular cancel credentials/status are already checked before the request; moving the post-cancel check before the request would admit stale completions.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["1dce5304efaea20bd2bb3e4a05ed97e0eeccf8c13544ceb8eb0a5e5559a33740","22e0be44dddf694c4e18f912f64bb7b7de9f655e06b55b64f14fa22c8049303e","3635ab42e8dc815dbfc621269ad2a224f315f42f1b27e43245c23bf0dc871315","e275738e9880104cf34535d1a0a91b66256f865dd673ba2e23f2c2c45c8183a8"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
       "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:128（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:129（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:130（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:131（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:160（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
       "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:122（react-doctor/no-cascading-set-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
       "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:123（react-doctor/no-derived-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:135（react-doctor/no-derived-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
     }
   ]
 }

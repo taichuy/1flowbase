@@ -9,21 +9,26 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/lib/validation/containers.ts",
-          "sha256": "12fff9e11ac4862a5b475ec9511d2cf2b16f9d816c9305b2583fef6daa3d35b5"
+          "sha256": "12fff9e11ac4862a5b475ec9511d2cf2b16f9d816c9305b2583fef6daa3d35b5",
+          "witnesses": ["9686d86cd6195bb2bb6beb73c9e20b1893987677f9f8e6e34f6b81c1c316c828"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/selector-options.ts",
-          "sha256": "e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806"
+          "sha256": "e5032a575f563d6534a7a1c761aec215b616f5c3529a528bd3c2388fcd5c7806",
+          "witnesses": ["35feb11ab05e2fd3b7f119ba23c3e22404a9c5da90d2bff650b679a1a2f83b90","490c11e8b7389f6a5f6d22a54a2b39a3607e31e9cc7f00d2545b90b63854e0d4","6e2517fc40ecf4f74d37f2f1f8060132d733c055846427db7364da408a9bd849","8b1c1f287b92a636c81ae9b5897a4964ce7d336a0f9b21f6037abcc9a5ac51f1","ba8b75086c67dc6534d3cdb77dfc33310862eabd5f83ff980fe1f0a2fbf3468c","c365a2cba31b471fa1836e1151a9414dcdbed6f7f6e4c408f79d081364037e5f","e527e1feec35b6febbf1855277bb4a74a7eed94ff76955c1dd4d9be37369ee74","fea8cacdc5b26666f24bfb1cdbc0b6e6124722a09d105c4e9569011ef9f6c5c8"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/authoring.test.ts",
-          "sha256": "9f2f613fe294564915473e84e6d8915961c51c84caa74dce957e2dbbcee47819"
+          "sha256": "9f2f613fe294564915473e84e6d8915961c51c84caa74dce957e2dbbcee47819",
+          "witnesses": ["3fe46729eeae76d6feb2d7d5ffdbce18501d2e3c7a1bb3b2724093b02baab641","5483ac667ebf8bd9c5b1fa666bd615cb6fc020eee59cd087703d122499e0ffb5","b5707d8bdff21e1064d789b961f5351c4110d2d7e551ca23986508ce08ea0d36","bdd991a53e89642b25b18498fcdd52ec7d24c2514bb12eeb35ad1df83bddf611","dade1a4c5e384dc597b607ae86fc10cecfafb9f490b3267298391355aa627357","e7e13331ff0e8e76e6fffb1d9edb61c7dcac603550fdfc0cfecbff069912dbd6","ee34edff9d76158c976f1ae8d052187a2f50c3da41235685068464d55f113642"]
         },
         {
           "file": "web/app/src/features/workflow/_tests/workflow-authoring-boundary.test.ts",
-          "sha256": "ee4784f3e407d00c5a9c9af5de05f661fedc44b9f692d8924826ebc7843e3a03"
+          "sha256": "ee4784f3e407d00c5a9c9af5de05f661fedc44b9f692d8924826ebc7843e3a03",
+          "witnesses": ["60947cd04c4290c4059fd5f3e80f1e754d9c1d2590282c4f1d5278c1d5ccda76","6ebd9c50f5444ce9bea184b6260b1dd61e44d9bc7a6c98660049354457525b87","85cba93448533da8b492da7fce1bf0a4e9b1dbcd17b3e238bf13acadcd0fdd6c"]
         }
-      ]
+      ],
+      "targets": ["a2fe3f02b994d090e083720c4be38066d6f14be23aa93595971177ec2b0adccf"]
     },
     {
       "file": "web/app/src/features/agent-flow/lib/validation/containers.ts",
@@ -33,21 +38,26 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/lib/validation/containers.ts",
-          "sha256": "12fff9e11ac4862a5b475ec9511d2cf2b16f9d816c9305b2583fef6daa3d35b5"
+          "sha256": "12fff9e11ac4862a5b475ec9511d2cf2b16f9d816c9305b2583fef6daa3d35b5",
+          "witnesses": ["9686d86cd6195bb2bb6beb73c9e20b1893987677f9f8e6e34f6b81c1c316c828"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/node-definitions/nodes/containers/contracts.ts",
-          "sha256": "348d085d76b09c64e5f4ab435b5f975c52187efe05d190c03382b54a41155c47"
+          "sha256": "348d085d76b09c64e5f4ab435b5f975c52187efe05d190c03382b54a41155c47",
+          "witnesses": ["0bbd79c83253dcbe053466c11c1644d38cb94cfc6ea0a1f618b74b58b068d664","43fcf67ba7e320540a15a9c75d87578db90827efc4e5c43bb1d1cfc892a9809b"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/fields/containers/ContainerFields.tsx",
-          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d"
+          "sha256": "5f5b528a0ade981b34fd62da25612f4d35629e8cccea654cc616711ef001a79d",
+          "witnesses": ["0ec5b0b38283def8c2abfd5120bacdfdbc542a14e1890fb7c858b871e1a12b5f","406698ed0017d157b8b26f51085993cfa6d1f5e383f19b49d9b42b33e7da5721","6ae153eff8d39675d9709166e0ca7cc57bae50fd33bbc60d1c84544b468cda5b","bc3a1bd4aa9163519d14ee6588aab0564cfa1acbf855d2bd7643045f0c19159c","eba94aa0cb3d76e0284ec02dd10c31ca4c157928a5a4f9f82d07150d10e321e9"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/authoring.test.ts",
-          "sha256": "9f2f613fe294564915473e84e6d8915961c51c84caa74dce957e2dbbcee47819"
+          "sha256": "9f2f613fe294564915473e84e6d8915961c51c84caa74dce957e2dbbcee47819",
+          "witnesses": ["3fe46729eeae76d6feb2d7d5ffdbce18501d2e3c7a1bb3b2724093b02baab641","5483ac667ebf8bd9c5b1fa666bd615cb6fc020eee59cd087703d122499e0ffb5","b5707d8bdff21e1064d789b961f5351c4110d2d7e551ca23986508ce08ea0d36","bdd991a53e89642b25b18498fcdd52ec7d24c2514bb12eeb35ad1df83bddf611","dade1a4c5e384dc597b607ae86fc10cecfafb9f490b3267298391355aa627357","e7e13331ff0e8e76e6fffb1d9edb61c7dcac603550fdfc0cfecbff069912dbd6","ee34edff9d76158c976f1ae8d052187a2f50c3da41235685068464d55f113642"]
         }
-      ]
+      ],
+      "targets": ["a2fe3f02b994d090e083720c4be38066d6f14be23aa93595971177ec2b0adccf"]
     }
   ]
 }

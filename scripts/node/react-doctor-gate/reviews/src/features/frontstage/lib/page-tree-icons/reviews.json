@@ -6,7 +6,29 @@
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3d4ff3843b215a849dc64cb2799ac6261afb0b63aa17c7ea30aa4835245d68eb",
       "reason": "web/app/src/features/frontstage/lib/page-tree-icons/search-index.ts:42（react-doctor/js-combine-iterations）：IconSearchIndex 已预构建 postings，查询从最短 posting 开始，remaining 转为 Set 做交集，再仅将命中的索引映射名字；这避免扫描整个图标域。filter/map 只遍历最短候选集，最后过滤 undefined 提供安全类型边界，机械取消阶段会破坏 posting/name 一致性保护。",
-      "evidence": [{"file": "web/app/src/features/frontstage/lib/page-tree-icons/PageTreeIconPicker.tsx", "sha256": "253f73e31c3fc81d2df44b9470ea6ee95f9eb28998ae33af02b7beb6b744c34e"}, {"file": "web/app/src/features/frontstage/lib/page-tree-icons/_tests/PageTreeIconPicker.test.tsx", "sha256": "6779cc9d6adbd7487ff28b5de7411c68ef5b640f4b84fb13541e9739ac1f40ed"}, {"file": "web/app/src/features/frontstage/lib/page-tree-icons/_tests/search-index.test.ts", "sha256": "85563f448908402ef3f4218ca350091a92730bc16022cf3c26d95e0d2c5217b8"}, {"file": "web/app/src/features/frontstage/lib/page-tree-icons/search-index.ts", "sha256": "3d4ff3843b215a849dc64cb2799ac6261afb0b63aa17c7ea30aa4835245d68eb"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/lib/page-tree-icons/PageTreeIconPicker.tsx",
+          "sha256": "253f73e31c3fc81d2df44b9470ea6ee95f9eb28998ae33af02b7beb6b744c34e",
+          "witnesses": ["d8019f6587493992b5f698660db20557e37c7a6c45cb7f455d96c481efcda5bb"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-tree-icons/_tests/PageTreeIconPicker.test.tsx",
+          "sha256": "6779cc9d6adbd7487ff28b5de7411c68ef5b640f4b84fb13541e9739ac1f40ed",
+          "witnesses": ["57cd05c0ece503fd36cb71aec8ceeca0180310b44df99f654803dfc9974f7344","ffa4d1739c10a5f77f383e7fef7d56a659bbc38c80befdc657d09066be88af37"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-tree-icons/_tests/search-index.test.ts",
+          "sha256": "85563f448908402ef3f4218ca350091a92730bc16022cf3c26d95e0d2c5217b8",
+          "witnesses": ["1f2e10c078c3b48e03e2ab77a6b8a2bfce2e3bf2832c24d483cfdcf5d367490f","3397b3b22889b7766bdb9b5dfe9104ac0bd3eac65183259d61eb04504724f3ff","e6c160cff3a5bd09c27e406a920091218031865211b2fc8208523f2c67a7767b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-tree-icons/search-index.ts",
+          "sha256": "3d4ff3843b215a849dc64cb2799ac6261afb0b63aa17c7ea30aa4835245d68eb",
+          "witnesses": ["b21e66c58700592bc33619f642359e5a19049ff6c55ad51ce5574e819d4ad3ed"]
+        }
+      ],
+      "targets": ["3d021a03d5e73bef36a92edf21e9245d1fe94cb0a601932bfeb5121a1234864a"]
     }
   ]
 }

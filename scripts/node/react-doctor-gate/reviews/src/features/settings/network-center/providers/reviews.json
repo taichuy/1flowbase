@@ -4,43 +4,53 @@
     [
       {
         "file": "web/app/src/features/settings/api/network-center.ts",
-        "sha256": "1bf88f8a3a894a38c77db35a9f3804b04d3cae81dc60b2802a311fb489dc46eb"
+        "sha256": "1bf88f8a3a894a38c77db35a9f3804b04d3cae81dc60b2802a311fb489dc46eb",
+        "witnesses": ["08447dec173412820e0c2ccf3bd1189f0c9ba34428ef27b3bd35403ba6e776b9","08465e09202194e3ec58012d9cd7a2fac96b762d3d2c30d11a16e112cea3e0ae","09a2a0716795c51e108c07c4bb783e0a4a13ad9f6bea5ef5f4de71730c50cd05","12ae6509f8f9af6f3326b3dfd66a4aaa4ea168537d6b0a20a2c8c8150b129efc","1572470859e8b9b6ffde9d3b5d1937fda0003d7ccc454bc7c8976eb7039a4760","15862d4616cd33d40244991bbb3de48809a0be94ba95b6444509cc9894955cd8","186f0f062dc8dcb38f907569a2e33e7cbd1199418d27378b15b04f4f02bd6c5f","189f6dd10d9d6a28b1a9789b0a3cce59bf61c5d91c38356286ccc54e4b50ddf4","30c6f10a628941866cc7260901301ca6f599fa43a3c37698e435dd0124928b88","35856df7bb36189f91f0d605064749c38ad134d79562a0dbda7480dad135b016","413bf93f7d1f7e944a2dbb97264137d8a2dff8ad0fe9a0548c937828359f3f92","4362a17156f7d8c362046d6df69ec0ece32a3a729bc1849da881e94d0ce6efee","4a43bfea4665385bd3aa335ecb920fa67c6a484fbb71712d52926c8a434d62ef","52de3317f788b46025dc1c06d9f0293d8009c49937126510e78c65141a43f189","5f4325b6f49730478280a056b18c6d00ba5c4ccf62c036f0cf36e27e104e0c53","65f11f09b71e8bb16b196f79a5a909b206ad8019b53b800e3efd3836a878b3f9","6976919e47ec35f04d8f640bebbf961dd89e43d437326fd239e3bda084faf149","7b0f9182d347e31fe97b293fa140b7f34b474a41828906d0bcd18a1ec37eaaa8","81468ff32b8effeb893eddea3deb939e40679a9a44cb3e822de7c411a6db28e1","a87e6b5e330418de34b240370f9bd3cda2567da87cf4813daf25255e27e7737b","ab0a062a07e276b8e83c3203dc59f00f951e5b3813bc09d322b809944e78c762","b5799ecd73b859fdc08579d0368f059d943e72bf40764cb294af1a1678e1d948","c25089ebddbe3f8ab534180e316996e91f9f335df258f111403faeb8f4502dd1","cbc65a1f0cf968dd318b4e2c3118698590f2a4eaf663d86964145cdafa947c46","d1a647acb272929a8d4c5a8f41ce94c446ab8a88bfd0713862dffd52112ef2e0","d361a69064aa7fef2ce0f315766642350c4e792b2ccb0a4d189053eea685dbaa","d4863aaa96ce280014a7785e26284c64781e6cadea87d50e38a889d43d202965","dd30871fc2e703ed28ec1e25863ed8fa6e6750f21db469af40088c72b4fd1ffb","e57be6b2cd581f38961ac4a0595b42dc3cadcedbc707d18171d44ef814046da2","edd0be9dfcafb85346ee665955781feb02966014d0b97718ff2c160888671ebf","ef3c17ce145c9d2c9ac4103eaf2b77bab36417fadc6383512f57c79bcf0bb16f","f4e98819cdf852eb1d18e5647ce266f3b6b1bd38e0d4681df5f168cfb445c155","f8d05a12ae13a0d2cf7379bcf1b54c3b8e3a43c64d4cf90d8e8f44bdb789154e"]
       },
       {
         "file": "web/app/src/features/settings/components/SettingsSectionSurface.tsx",
-        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b"
+        "sha256": "a0c92573e1e4222d91832304848a5f24df9dea2b1ed152fe53d2c95c0c3c3b3b",
+        "witnesses": ["2856af5b819264b618ed5f47a5bdacf0c64eeedeb9dc096a722e45ffbbff7097"]
       },
       {
         "file": "web/app/src/features/settings/network-center/pools/_tests/NetworkEgressPoolsPanel.test.tsx",
-        "sha256": "88bde9b78cb72d2c52475ab8a5f67e48610b7dfd6a0d2735e87756fea8121695"
+        "sha256": "88bde9b78cb72d2c52475ab8a5f67e48610b7dfd6a0d2735e87756fea8121695",
+        "witnesses": ["01fcde4c6f7e7a3ae9b710d63efa924a5742270368ad9b5fb6200611631921ba","04609d78a17890f0292409d01e0e0dffb9b11544ad6ce0938f61b2177279f985","12867314d88ba701ff91d36e65887a45e6fd351242729a84460ec865d168cd03","143ab7b74b4be336df516af59bc36ff00c93b9673592012ca0eb43933efe75f4","25e85c5668f4d5de1aefaf572e6a5ac9ebac27f115cea649e51277d47fb9a492","43c93ceb8fba7477ff43177f36ca4d1127d1ebef87d1451ca51afc91180c3d6b","5b2650b82c5efcf6bdcb1645bf75742f13468717ae102dd608968d5637bdf410","6860279e99e17e4896233396b763590e01bd54dd330fdc4258be4c5a23e32683","6aa97a9b307b230ac4dddc5fe03afd0d1ec10e98a57aa22f69157c5e303e4e9f","7c8400acac1b393b16bf643285fc7ae11c03c0598e03d47f462740ffa82ae6ed","8853ca93aebbf3f233ef3a7c9fd77b916c5da7c56578e7d0ad95337246e3c7a3","8bd14e561f09d45845bd9672db8900da336f515a2756c32f63b8b862a0600245","8d1aa075236132dd97c543431271b2f2ef179632b90539be8532a30f470ae3e3","a792436d12612f8acb0abb42b29125f68434d290ef5745df9b1ecec84d2d5705","dfcbdebe374ae5db7af46c029c59a59466912eba8a120a00fd0386e09f6b69e9","f9e97346d217859940762de3d8a94624305044b6d4061b8eae33ab9ebd509c62","fbea8edb8b8e5946d78b86ee17988e04114e5b69d9fff271225485ca2b7a635d"]
       },
       {
         "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
-        "sha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f"
+        "sha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f",
+        "witnesses": ["2e4aebf144d448b8586df057cd03a848c72c992bcf2939ddec17406beb3a0f81"]
       },
       {
         "file": "web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx",
-        "sha256": "87ec4a907263f452b194762dbae96fb344e78d51172d90a8d844e0416faadcef"
+        "sha256": "87ec4a907263f452b194762dbae96fb344e78d51172d90a8d844e0416faadcef",
+        "witnesses": ["14d9e6c0e559f03510be480dc1bfc3eb7eb58b3ca3c603dba2c7bf0775186791","211206e6f028f1e08d56d660543e6e7dbf2fbcccdd47e7bcb2e26a4251fe5bf9","66044a802342fb7d989e53468dbf839197b7965e372675d6eb6ffbf0358bdcfc","736e76f26825069084d0833dc94f5b0104debd9c66a848a4ee452a217de2d9f3","8c4f8f1366bcc34a997e18f32b003257bbb05e9298a4a2e4e87b75618187bc8e","b53bd773044f912253a61575ac95c53ba6618f1c78eff741e445855fc56e2784"]
       },
       {
         "file": "web/app/src/features/settings/network-center/routes/_tests/NetworkEgressRoutesPanel.test.tsx",
-        "sha256": "4c6a4b3bd53f91134571b22d80b48e9e74041f5cd454a6695e5fb381fa6a3762"
+        "sha256": "4c6a4b3bd53f91134571b22d80b48e9e74041f5cd454a6695e5fb381fa6a3762",
+        "witnesses": ["3042efdd7d0c77c2332a00c71a228ae26c409c3410a012b7dc654e65307e13ae","63ed990788f1ac411f6cd06bce64c1b0fe4decbf85d56739cd0fcc90df8c750c","cdb3d78e3ed1f96bca3f5dbfc20612a99b20bd598d482204f395b6e905b40321"]
       },
       {
         "file": "web/app/src/features/settings/pages/network-center/NetworkCenterSection.tsx",
-        "sha256": "2e558a46c30a6651f8eae70e4a08abfa7cd77791052283ad6c9ab3fdb1972c7a"
+        "sha256": "2e558a46c30a6651f8eae70e4a08abfa7cd77791052283ad6c9ab3fdb1972c7a",
+        "witnesses": ["52ab64a5b131fea05c949a686cd6431c6723286a4d8b94bb13c7b1a0ca78e8ad","cdd0923c411f2e8f70c94cc0cd010eb6e650019077a5b694ca91305daf61555c"]
       },
       {
         "file": "web/app/src/shared/i18n/locales.ts",
-        "sha256": "2aeff626a4b42b65358d935a892c904389a0681ce0fb94ec6c518171ac6fa62e"
+        "sha256": "2aeff626a4b42b65358d935a892c904389a0681ce0fb94ec6c518171ac6fa62e",
+        "witnesses": ["144ebd49e6db7f209661394cc857e9e0e95df07032fb59fe78fa38d79d30d925","44cfea4f53eebeee3d005974790e44a1b23965945ba068ccee132321488f091b","5897e843100ce4e3bf1ff731b2fedc0783a0bb2e8f9dd42e4bf6e2dcf30c89fe","b8a4a7f2923abfe681d14c752403ebf0f98c596e6db4da9912ac3a00b8d59d6a","e77e245e2d3995d98a39d4a57052e8463b2cf1bcc360160f56d906b53fbb75c6"]
       },
       {
         "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
       },
       {
         "file": "web/app/src/state/auth-store.ts",
-        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d"
+        "sha256": "007f1a44ac49c89de6e7c73ab0ef31e0b7a1f8e18d22df4f1fb7f1df6894916d",
+        "witnesses": ["5ccfb89db7bab9127e4a3c2e25eb82b9f383006dead705b5fd6bdc40f2833807","b5620af16a42bbea9db4cb1882a5fa59c5eabc75b66a691379ef4500020adbb9","ef95a00b27322a7fd23b79c1f64d687a23031623be10459bf6d151471fb6c538"]
       }
     ]
   ],
@@ -53,16 +63,19 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/network-center/providers/_tests/NetworkEgressProvidersPanel.test.tsx",
-          "sha256": "c1975497df81a3245d549a85caf097dcb4ef56f79cc65aa1d0cc6986621486e3"
+          "sha256": "c1975497df81a3245d549a85caf097dcb4ef56f79cc65aa1d0cc6986621486e3",
+          "witnesses": ["658155f3fa47ce885d3cd12c1da1ce5294b937689859a3228929bd47e208c459","8cd2f0b08517531b5cf221d342ef6bcc440ca34c6f82a83e7063110f3dd79c80","969b6c4f3baceb3fc6cffa4603c8abc8e575f7f336516a5f0b286e01cba4620b","afa49b227ec5ebef9dca4de62c24f03d33147779df678b855216e209887bc6c2","b4cf803eaeaa726c37ef4ae6e5ac63fa3c08ef032e82690681b6f4485d7e3362","dbe78b46a18450d10ccc82fa20e250bf3774e1f2e028e0b2c42761d35587925a"]
         }
-      ]
+      ],
+      "targets": ["05a098124216fba15aa25a4a8f4cd9c0b0a68ac27e80a0470a522d557debee58","162865818c7ad233b3a0b657f8f0fec9b751c7a3121c12a337bb1743e4741e39"]
     },
     {
       "file": "web/app/src/features/settings/network-center/providers/NetworkEgressProvidersPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
       "sourceSha256": "c6770629015299dd4f0c46987dc5ed0c0bb592787d7c54f62c8743b05434792f",
       "reason": "The mutation onSuccess delegates to a local callback/helper: refreshTypes invalidates provider types, official plugin catalog and plugin family keys. The query client invalidation call is outside the useMutation object but the success path reaches it. Reassessed 2026-11-03: Provider install/upload/switch/uninstall now consume separate operations. refreshTypes still invalidates provider types, official catalog and families; display-only empty values remain unchanged.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["5336b93f067dffac5b7eea12e2b2d60b5a7934b8c83141f5b974f6d4093043a8"]
     }
   ]
 }

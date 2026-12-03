@@ -44,7 +44,10 @@ function readSourceUnit(repoRoot, file) {
   const absolute = path.resolve(repoRoot, file);
   const real = fs.realpathSync(absolute);
   if (!real.startsWith(`${fs.realpathSync(repoRoot)}${path.sep}`)) return null;
-  const source = fs.readFileSync(absolute, 'utf8');
+  return parseText(file, fs.readFileSync(absolute, 'utf8'));
+}
+
+function parseText(file, source) {
   if (source.length > 512 * 1024) return null;
   parser ||= createRequire(path.resolve(__dirname, '../../../web/package.json'))('typescript-eslint').parser;
   const { ast, scopeManager, visitorKeys } = parser.parseForESLint(source, {
@@ -240,4 +243,4 @@ function finiteValueProof(context) {
   return { constant, input, operation, expression, witness };
 }
 
-module.exports = { parseUnit, withSourceUnitCache, unwrap, memberName, immutable, importOrigin, importedCall, finiteValueProof };
+module.exports = { parseText, parseUnit, withSourceUnitCache, unwrap, memberName, immutable, importOrigin, importedCall, finiteValueProof };

@@ -33,10 +33,9 @@ const REPO_BACKEND_COMPONENT_SCOPES = [
   ),
 ];
 const COVERAGE_BACKEND_COMPONENT_SCOPES = backendThresholds.map((entry) => `coverage-backend-${entry.key}`);
-const COVERAGE_API_SERVER_SHARDED_SCOPES = Array.from(
-  { length: 4 },
-  (_, index) => `coverage-backend-api-server-sharded-${index + 1}-of-4`
-);
+const SHADOW_KEYS = ['storage-postgres', 'api-server'];
+const mergeScopes = SHADOW_KEYS.map((key) => `coverage-backend-${key}-merge`);
+const shardScopes = SHADOW_KEYS.flatMap((key) => Array.from({length:4}, (_, i) => `coverage-backend-${key}-sharded-${i+1}-of-4`));
 const BACKEND_CONSISTENCY_COMPONENT_SCOPES = BACKEND_CONSISTENCY_GROUPS
   .map((group) => `backend-consistency-${group}`);
 const DEFAULT_AGGREGATE_SCOPES = [
@@ -45,8 +44,8 @@ const DEFAULT_AGGREGATE_SCOPES = [
   'repo-frontend-react-doctor',
   ...REPO_BACKEND_COMPONENT_SCOPES,
   'coverage-frontend',
-  ...COVERAGE_BACKEND_COMPONENT_SCOPES.filter((scope) => scope !== 'coverage-backend-api-server'),
-  'coverage-backend-api-server-merge',
+  ...COVERAGE_BACKEND_COMPONENT_SCOPES.filter((scope) => !mergeScopes.includes(`${scope}-merge`)),
+  ...mergeScopes,
   'container-images',
   'ai-gateway-protocol-conformance',
   'foundation-contracts',
@@ -75,8 +74,8 @@ const VALID_SCOPES = new Set([
   ...BACKEND_CI_TEST_SHARDS.map((shard) => `repo-backend-test-${shard.key}`),
   ...BACKEND_SHARDS.map((shard) => `repo-backend-check-${shard.key}`),
   ...COVERAGE_BACKEND_COMPONENT_SCOPES,
-  ...COVERAGE_API_SERVER_SHARDED_SCOPES,
-  'coverage-backend-api-server-merge',
+  ...shardScopes,
+  ...mergeScopes,
   ...BACKEND_CONSISTENCY_COMPONENT_SCOPES,
 ]);
 const PACKED_CLI_ENTRIES = new Set(['container-image-security', 'verify-backend-consistency']);
@@ -130,20 +129,20 @@ function buildGateCommand({ repoRoot, scope }) {
     };
   }
 
-  if (scope === 'coverage-backend-api-server-merge') {
+  if (mergeScopes.includes(scope)) {
     return {
       command,
-      args: [resolveCliEntry(repoRoot, 'coverage-shadow'), 'merge', 'api-server', '4'],
+      args: [resolveCliEntry(repoRoot, 'coverage-shadow'), 'merge', scope.slice('coverage-backend-'.length, -'-merge'.length), '4'],
       cwd: repoRoot,
     };
   }
 
   if (scope.startsWith('coverage-backend-')) {
-    const shardedMatch = scope.match(/^coverage-backend-api-server-sharded-(?<index>[1-4])-of-4$/u);
+    const shardedMatch = scope.match(/^coverage-backend-(?<key>api-server|storage-postgres)-sharded-(?<index>[1-4])-of-4$/u);
     if (shardedMatch) {
       return {
         command,
-        args: [resolveCliEntry(repoRoot, 'coverage-shadow'), 'shard', 'api-server', shardedMatch.groups.index, '4'],
+        args: [resolveCliEntry(repoRoot, 'coverage-shadow'), 'shard', shardedMatch.groups.key, shardedMatch.groups.index, '4'],
         cwd: repoRoot,
       };
     }

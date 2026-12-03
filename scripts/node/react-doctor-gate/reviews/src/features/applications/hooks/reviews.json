@@ -1,7 +1,24 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx","sha256":"70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a"},{"file":"web/app/src/features/applications/api/trajectory.ts","sha256":"3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"},{"file":"web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx","sha256":"5a0d669741ed1580921f2e0a433e1126fe30de3cb44be5d53cc09a301c1975ee"},{"file":"web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx","sha256":"0921bb588f232c14ff500e9dea50c8c299946a688a40274e1f6777a4a80efc07"}]
+    [
+      {
+        "file": "web/app/src/features/applications/components/logs/ApplicationRunDetailPanel.tsx",
+        "sha256": "70b875a9b6bf874234d5ef933fe3f83145d5637bb43ecd8c135424473cb95d0a"
+      },
+      {
+        "file": "web/app/src/features/applications/api/trajectory.ts",
+        "sha256": "3cac3bd63175bf258c95dd2ee0511f6c5b852374a0140510f25c9c75ba8bc4c1"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/record-history.test.tsx",
+        "sha256": "5a0d669741ed1580921f2e0a433e1126fe30de3cb44be5d53cc09a301c1975ee"
+      },
+      {
+        "file": "web/app/src/features/applications/_tests/agent-logs/imported-forward.test.tsx",
+        "sha256": "0921bb588f232c14ff500e9dea50c8c299946a688a40274e1f6777a4a80efc07"
+      }
+    ]
   ],
   "reviews": [
     {

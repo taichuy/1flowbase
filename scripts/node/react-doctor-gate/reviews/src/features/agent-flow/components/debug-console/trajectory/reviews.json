@@ -1,9 +1,32 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx","sha256":"b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"},{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/window.test.tsx","sha256":"b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx","sha256":"b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/trajectory/timeline.test.tsx","sha256":"a480bcbb4a89646d5c4a5aab9aadea75e3d8d7480fe4f735c296fb388f387029"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
+        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+        "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/window.test.tsx",
+        "sha256": "b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd",
+        "witnesses": ["0a1c9234f9a512f7b77b236f049bb10e0336259b5611270bf88d481b29db0b15","661320a74af1fc99a43a775f1c35ffcd68cedb4a464d687b5bb6656677f7363d","7c77204412376c950ad698e6b9c3c096eaf468a7f570cdd4577651343c8ee827","8f457ccd49a3d9eb84a79b6fdeecd93987f401419f820cff4e3728bc3e968523","b04fe1a5eece2c6aad2dde768b49609078f7b8dc6ec8b485433d38f7d6a837d0"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
+        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+        "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/timeline.test.tsx",
+        "sha256": "a480bcbb4a89646d5c4a5aab9aadea75e3d8d7480fe4f735c296fb388f387029",
+        "witnesses": ["2ad3743eaa1d047cb35f9cfc0e987455aafa4268b495925ad028344b32f326c5","77fe6ae9ae71164483a3d32a6ef475bc88e18c0be2a69493fff847139474d25c","c910250417de542315b604d248bfc9ed24ba2e681014791f955d4650ce8ed311"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -11,91 +34,115 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
       "reason": "The state retains draft/history/resource information beyond the latest input projection. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
       "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
       "reason": "This is an asynchronous loading/export status live region, not a form-calculation output. Native output would introduce the wrong semantic owner for these messages. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. This is a movable pane/edge separator with orientation, keyboard handling and numeric size semantics. There is no native HTML resize-separator element; hr would describe a document thematic break rather than an adjustable pane boundary. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
       "reason": "The listed state axes are independently edited and do not encode an identified illegal shared transition; introducing a reducer would not repair a demonstrated behavior defect. NativeTrajectoryWorkspace owns one workflow trajectory view: server filter/window loading, retained run metadata, selection and floating geometry. TrajectoryTimeline, TrajectoryVirtualList and detail rendering remain separate owners; filter, focus and geometry are independent axes. Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec",
       "reason": "The list identity and mutable state contract are described in the file-specific rationale; a data-text key would not uniquely identify repeated entries. ProviderTrajectory appends views in navigate and keeps inactive views mounted/hidden; it does not insert, sort or remove individual views. Reset closes the whole portal. Repeated navigation to the same run is allowed, so runId is not a unique view key.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["89a45bbdd122d21a2e121128f184353b15304d995640ac3bddc56a1de76f2018"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec",
       "reason": "Alias of no-array-index-as-key; the same source-level list identity analysis applies. ProviderTrajectory appends views in navigate and keeps inactive views mounted/hidden; it does not insert, sort or remove individual views. Reset closes the whole portal. Repeated navigation to the same run is allowed, so runId is not a unique view key.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["89a45bbdd122d21a2e121128f184353b15304d995640ac3bddc56a1de76f2018"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryStepDetail.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "0e0b08ccc0e1a091159c272dbedc559b6e33bf64d745124fdadf4af040994e0c",
       "reason": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryStepDetail.tsx:133（react-doctor/js-combine-iterations）：TrajectoryStepDetail 的 useInfiniteQuery pages 要按 page 顺序展开 sections/items；view 分支过滤当前标签后映射不同 shape 的 JSX。flatMap 是分页结果扁平化，不是第二次后端加载；map 对渲染节点设置现有 key。它没有嵌套全局 find，融合必须保留已加载页面顺序与 section index key 语义。 web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryStepDetail.tsx:157（react-doctor/js-combine-iterations）：TrajectoryStepDetail 的 useInfiniteQuery pages 要按 page 顺序展开 sections/items；view 分支过滤当前标签后映射不同 shape 的 JSX。flatMap 是分页结果扁平化，不是第二次后端加载；map 对渲染节点设置现有 key。它没有嵌套全局 find，融合必须保留已加载页面顺序与 section index key 语义。 Reassessed 2026-10-30: WorkflowEventDetail initializes output tab also for round_finished; subsequent tab selection remains user-owned and section filter/map preserves section order.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryStepDetail.tsx","sha256":"0e0b08ccc0e1a091159c272dbedc559b6e33bf64d745124fdadf4af040994e0c"},{"file":"web/app/src/features/agent-flow/components/debug-console/trajectory/workflow/WorkflowEventDetail.tsx","sha256":"ed86e64858a3945d8c078132415f551800cfead017cd153b2def22e96b2fa829"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryStepDetail.tsx",
+          "sha256": "0e0b08ccc0e1a091159c272dbedc559b6e33bf64d745124fdadf4af040994e0c",
+          "witnesses": ["93b16b0be77b99fb99208bcd01ed30705d89200a46ae46b602cc1b040bec0a47"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/workflow/WorkflowEventDetail.tsx",
+          "sha256": "ed86e64858a3945d8c078132415f551800cfead017cd153b2def22e96b2fa829",
+          "witnesses": ["d47779bc98117ee99f90638e7443f815b693898ffb738c48c77519c374f48580"]
+        }
+      ],
+      "targets": ["f45863cfce8623bbe1794c68c00eb3bbc95507fb895f2439bc548272575bce47"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryTimeline.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "92c93579c4b6adfba5c3f452a2d3e4734853160e5e11c0bb759b08883b518f23",
       "reason": "The domain filters non-finite point coordinates before reducing extent and explicitly uses the first finite coordinate as its seed, or [0,0] for an empty domain. This is linear in the points and has defined non-finite/empty behavior; combining the operations would only remove a transient numeric array and does not repair a discovered extent/selection defect.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bd253186a609fcd627c759f8b24aaa99a36c049a0c2a4eac31a6fc30e53139c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryTimeline.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "92c93579c4b6adfba5c3f452a2d3e4734853160e5e11c0bb759b08883b518f23",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. TrajectoryTimeline owns measured track geometry, pointer brushing, focus and dense/non-dense point selection. DenseTrajectoryPoints and range helpers own drawing/math; measured width and cursor are independent state, with ResizeObserver disconnected on cleanup.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bd253186a609fcd627c759f8b24aaa99a36c049a0c2a4eac31a6fc30e53139c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryTimeline.tsx",
       "rule": "react-doctor/no-initialize-state",
       "sourceSha256": "92c93579c4b6adfba5c3f452a2d3e4734853160e5e11c0bb759b08883b518f23",
       "reason": "The initial value depends on measured DOM/viewport data and is refreshed by its subscribed browser resource; it cannot be read reliably during server/render initialization. TrajectoryTimeline owns measured track geometry, pointer brushing, focus and dense/non-dense point selection. DenseTrajectoryPoints and range helpers own drawing/math; measured width and cursor are independent state, with ResizeObserver disconnected on cleanup.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bd253186a609fcd627c759f8b24aaa99a36c049a0c2a4eac31a6fc30e53139c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryTimeline.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "92c93579c4b6adfba5c3f452a2d3e4734853160e5e11c0bb759b08883b518f23",
       "reason": "The track has role=group/tabIndex=0 in dense mode and handles ArrowLeft/ArrowRight/Home/End/Enter/Space selection. In non-dense mode point buttons own keyboard focus; separate brush slider handles implement range keyboard changes. The continuous pointer track is not itself a button.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bd253186a609fcd627c759f8b24aaa99a36c049a0c2a4eac31a6fc30e53139c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/TrajectoryTimeline.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "92c93579c4b6adfba5c3f452a2d3e4734853160e5e11c0bb759b08883b518f23",
       "reason": "The two brush handles control the start/end of one custom time-domain selection with pointer capture and Arrow/Home/End handlers. Native input range would add a separate native track and input state rather than retain this paired-handle geometry. TrajectoryTimeline owns measured track geometry, pointer brushing, focus and dense/non-dense point selection. DenseTrajectoryPoints and range helpers own drawing/math; measured width and cursor are independent state, with ResizeObserver disconnected on cleanup.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["bd253186a609fcd627c759f8b24aaa99a36c049a0c2a4eac31a6fc30e53139c1"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
@@ -105,21 +152,26 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
-          "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139"
+          "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
+          "witnesses": ["f7adb76a0ac83d63a3f92b7f8e6c9b88e6c3de1177ca3857e4c5ba9b007bae8d"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/workflow/container-rounds.ts",
-          "sha256": "ea6528fa265b3b65927ec89cc27fb5c976f6decc274cf3770905046e80dec0a1"
+          "sha256": "ea6528fa265b3b65927ec89cc27fb5c976f6decc274cf3770905046e80dec0a1",
+          "witnesses": ["3d4c46e144d9e0475c81ed1b0eb4c67c025ba891c6f2d57a8b9c7ea3ff4bf39e","3fc68aedc8a9766ed0c28b7c2cf5564ef22fbf6395451b78d0a8039b4103611a","46e2c1b3ad094463e0cf8be2d33fa00fc2d68df0c9bf059bcbd7c665a4987c85","7899e05285595ce893e5ce03b3d94ff3f5d1c0026646948bd61543b40d594123","aecf8b947cba3f07a22b52c7d8d390f4ca213e371f1dd64a63947e36dc196a6c"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/containers/trace-identity.test.ts",
-          "sha256": "0053c24d51fff037cf58538b37816f978941351ec4ed7adac3c7b20e5726e9f4"
+          "sha256": "0053c24d51fff037cf58538b37816f978941351ec4ed7adac3c7b20e5726e9f4",
+          "witnesses": ["56d1ac01c1335045e34fe1ab097c2d90a7a0c2162c2ca6b5158e3b3a05cb755d","77cafe20fee5c0db8feae5ed193303d9ce38a11d9cf6e14b2034d7f0c6488fe0"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
-          "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"
+          "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+          "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
         }
-      ]
+      ],
+      "targets": ["1be056acf0dd8dc9deed2fccd1fc03561182a4cea1d93a95fb063fa79b009d13"]
     }
   ]
 }

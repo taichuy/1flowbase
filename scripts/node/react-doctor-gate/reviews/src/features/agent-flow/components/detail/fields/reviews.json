@@ -1,10 +1,318 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx","sha256":"4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx","sha256":"72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"},{"file":"web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx","sha256":"4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"},{"file":"web/app/src/features/agent-flow/api/model-provider-options.ts","sha256":"e2e46fc2cda1057e9ed228874c8f4719ba0540fea2e74c24c0bd028a91ec744c"},{"file":"web/app/src/features/agent-flow/components/detail/FloatingSettingsPanel.tsx","sha256":"54054591d760633b9470446b24f744c254fa60959d4b49c627a97a4e034f6c46"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx","sha256":"72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmParameterForm.tsx","sha256":"086b5cfadcb8ec3a34c4d2c4bfe314000033a1cd38185a50f28dfed12d48c3b5"},{"file":"web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx","sha256":"efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"},{"file":"web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx","sha256":"bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"},{"file":"web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx","sha256":"0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"},{"file":"web/app/src/features/agent-flow/lib/llm-node-config.ts","sha256":"b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad"},{"file":"web/app/src/features/agent-flow/lib/model-options.ts","sha256":"7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx","sha256":"8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts","sha256":"9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/schema-ui/v1/contracts/canvas-node-schema.ts","sha256":"c70785cfd94a7570548a0ce4cd2e20d54c515ecfc59006a4fa51be651592643e"},{"file":"web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts","sha256":"8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx","sha256":"4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/support.tsx","sha256":"65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx","sha256":"72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"},{"file":"web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx","sha256":"4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"},{"file":"web/app/src/features/agent-flow/api/model-provider-options.ts","sha256":"e2e46fc2cda1057e9ed228874c8f4719ba0540fea2e74c24c0bd028a91ec744c"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx","sha256":"72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"},{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmParameterForm.tsx","sha256":"086b5cfadcb8ec3a34c4d2c4bfe314000033a1cd38185a50f28dfed12d48c3b5"},{"file":"web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx","sha256":"efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"},{"file":"web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx","sha256":"bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"},{"file":"web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx","sha256":"0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"},{"file":"web/app/src/features/agent-flow/lib/llm-node-config.ts","sha256":"b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad"},{"file":"web/app/src/features/agent-flow/lib/model-options.ts","sha256":"7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts","sha256":"9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"},{"file":"web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts","sha256":"8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx","sha256":"4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"},{"file":"web/app/src/features/agent-flow/_tests/llm/start-model-list-field.test.tsx","sha256":"4d90b11253226e6452d7d5f4cea463cc5be67dfe2538899601af9306323cc0fd"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx","sha256":"96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx","sha256":"277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx","sha256":"e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx","sha256":"5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx","sha256":"942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx","sha256":"05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx","sha256":"7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx","sha256":"f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"},{"file":"web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx","sha256":"a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"},{"file":"web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx","sha256":"72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"},{"file":"web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx","sha256":"4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"},{"file":"web/app/src/features/agent-flow/components/detail/collection/CollectionFieldHeader.tsx","sha256":"00c18e871e7a92096623278daabc8ab244e4a87e2aa215a8011eac6c9e9d8ed9"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartModelListField.tsx","sha256":"ef4f9b249e55c6a54b6ec34e8cb9aaf2d15e9990811b19cb928f0c2b44b0b778"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx","sha256":"226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"},{"file":"web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx","sha256":"efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"},{"file":"web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx","sha256":"bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"},{"file":"web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx","sha256":"0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"},{"file":"web/app/src/features/agent-flow/lib/model-options.ts","sha256":"7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx","sha256":"8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts","sha256":"9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"},{"file":"web/app/src/shared/i18n/text.ts","sha256":"dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"}],
-    [{"file":"web/app/src/features/agent-flow/_tests/llm/start-model-list-field.test.tsx","sha256":"4d90b11253226e6452d7d5f4cea463cc5be67dfe2538899601af9306323cc0fd"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartModelListField.tsx","sha256":"ef4f9b249e55c6a54b6ec34e8cb9aaf2d15e9990811b19cb928f0c2b44b0b778"},{"file":"web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx","sha256":"226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx",
+        "sha256": "4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+        "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx",
+        "sha256": "72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx",
+        "sha256": "4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/api/model-provider-options.ts",
+        "sha256": "e2e46fc2cda1057e9ed228874c8f4719ba0540fea2e74c24c0bd028a91ec744c"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/FloatingSettingsPanel.tsx",
+        "sha256": "54054591d760633b9470446b24f744c254fa60959d4b49c627a97a4e034f6c46"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx",
+        "sha256": "72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmParameterForm.tsx",
+        "sha256": "086b5cfadcb8ec3a34c4d2c4bfe314000033a1cd38185a50f28dfed12d48c3b5"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx",
+        "sha256": "efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
+        "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
+        "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/llm-node-config.ts",
+        "sha256": "b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/model-options.ts",
+        "sha256": "7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
+        "sha256": "8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
+        "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/shared/schema-ui/v1/contracts/canvas-node-schema.ts",
+        "sha256": "c70785cfd94a7570548a0ce4cd2e20d54c515ecfc59006a4fa51be651592643e"
+      },
+      {
+        "file": "web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts",
+        "sha256": "8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx",
+        "sha256": "4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+        "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/support.tsx",
+        "sha256": "65af3867e83f33849b74b5f52795409f45e9a3c20a817dd3e0ccabe51a78f0df"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx",
+        "sha256": "72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx",
+        "sha256": "4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/api/model-provider-options.ts",
+        "sha256": "e2e46fc2cda1057e9ed228874c8f4719ba0540fea2e74c24c0bd028a91ec744c"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmModelField.tsx",
+        "sha256": "72eddbc7e5446c38ec143801a009ad1c798ca6ff4823383204f632f3d6346503"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/LlmParameterForm.tsx",
+        "sha256": "086b5cfadcb8ec3a34c4d2c4bfe314000033a1cd38185a50f28dfed12d48c3b5"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx",
+        "sha256": "efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
+        "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
+        "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/llm-node-config.ts",
+        "sha256": "b6c7488195a329f149a125e5e0069a4ff42fa59e70049d4b2f6fdceb110995ad"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/model-options.ts",
+        "sha256": "7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
+        "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      },
+      {
+        "file": "web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts",
+        "sha256": "8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx",
+        "sha256": "4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/llm/start-model-list-field.test.tsx",
+        "sha256": "4d90b11253226e6452d7d5f4cea463cc5be67dfe2538899601af9306323cc0fd"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-notification.test.tsx",
+        "sha256": "96cfd46524e86e09961aeed10d381db0b9d91ffa88811936deebadc2675d6dc3"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.test.tsx",
+        "sha256": "277ee7f56783699d805670011e4c4fe479ff1258a4ade26a4119b76c43a2bf6e"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-tools.test.tsx",
+        "sha256": "e17d1b75fbb5394f8fab41d6ed994625f8b46e0308619b53fe9cb43d7e8174b8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-data-model.slow.test.tsx",
+        "sha256": "5b8e7b5566f640be94be6da19723ec6a8148424615dd62aca4ca05d99d0fe201"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-protocol-context.test.tsx",
+        "sha256": "942894671dbaff84c465957c4524b55c2e1af93e69ab1eb833d126a50c622591"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector.fixtures.tsx",
+        "sha256": "05e2360ebbcf378db8ec784ff4c0284d23501acb484d21f94de8144334f9859f"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-code-schema.test.tsx",
+        "sha256": "7cdf5e96e74630de928280283ca0cc73b1aeb6b5e146fb21987b7524b6b9ea16"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-fields.test.tsx",
+        "sha256": "f387426c607c54cb167c3aabca8733c3e1c48b3e1fa38c202014c1d941286ee0"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-inspector/node-inspector-branches.test.tsx",
+        "sha256": "a68453b2755aba0f3994da8b4d19d1f05c8ae259bc4714940934cfaa3e636eba"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-last-run/tab.test.tsx",
+        "sha256": "72318b370c4cc6b5c087bac6bf9571b07600ca75794433475aa9ef20dc296c9d"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/_tests/node-schema-registry.test.tsx",
+        "sha256": "4f8131b1400f29d233a17126959703ecf3002d2a9688ce9b17ffda418fa14704"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/collection/CollectionFieldHeader.tsx",
+        "sha256": "00c18e871e7a92096623278daabc8ab244e4a87e2aa215a8011eac6c9e9d8ed9"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelListField.tsx",
+        "sha256": "ef4f9b249e55c6a54b6ec34e8cb9aaf2d15e9990811b19cb928f0c2b44b0b778"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx",
+        "sha256": "226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx",
+        "sha256": "efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
+        "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
+        "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/lib/model-options.ts",
+        "sha256": "7cffef5c647340fd59eca424868d13f1b41b55c36e18f923a336344e7332f9e8"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
+        "sha256": "8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
+        "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"
+      },
+      {
+        "file": "web/app/src/shared/i18n/text.ts",
+        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+      }
+    ],
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/llm/start-model-list-field.test.tsx",
+        "sha256": "4d90b11253226e6452d7d5f4cea463cc5be67dfe2538899601af9306323cc0fd"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelListField.tsx",
+        "sha256": "ef4f9b249e55c6a54b6ec34e8cb9aaf2d15e9990811b19cb928f0c2b44b0b778"
+      },
+      {
+        "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelSettingsPanel.tsx",
+        "sha256": "226f210356fb57d3a0207e581213720e18faf7f2552fda0675d8f60a29b22410"
+      }
+    ]
   ],
   "reviews": [
     {
@@ -120,7 +428,16 @@
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "976b3c3c79006dc885fc51fb6d6a0696f1b871fe381d189161675c377296c148",
       "reason": "schemaText holds editable JSON including unfinished or invalid content, beyond the committed response-format schema. The initializer is already lazy, and the effect reloads only externally replaced mode/schema. Deriving text directly from the committed schema would erase unfinished typing; this counterexample does not approve unrelated initialization costs. P21 reassessed 2026-11-17: Consumer migrations replace frontend-inferred selector catalogs with backend analysis, add runActive last-run fencing and event trigger context, and add analysis to test fixtures. These change data provenance and current-run presentation; the reviewed field owners stay unchanged. Monaco options depend on label and completion reads variableOptions through a ref; model meta pills are read-only; numeric and schema text retain uncommitted drafts; prompt render helpers return stable elements; start-model parsers preserve validated order and token-unit editing. Existing inspector, prompt and schema assertions remain.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/fields/LlmResponseFormatField.tsx","sha256":"976b3c3c79006dc885fc51fb6d6a0696f1b871fe381d189161675c377296c148"},{"file":"web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx","sha256":"8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/fields/LlmResponseFormatField.tsx",
+          "sha256": "976b3c3c79006dc885fc51fb6d6a0696f1b871fe381d189161675c377296c148"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
+          "sha256": "8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee"
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/components/detail/fields/StartModelListField.tsx",

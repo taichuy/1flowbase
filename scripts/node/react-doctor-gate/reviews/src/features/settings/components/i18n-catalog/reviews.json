@@ -14,7 +14,8 @@
     [
       {
         "file": "web/app/src/features/settings/pages/i18n-catalog/_tests/i18n-catalog-page.test.tsx",
-        "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e"
+        "sha256": "041f6305be7268c160d43c42e4e5bfc885d6f67804fc249df2e40f868b5a6d1e",
+        "witnesses": ["01d02cee603b457df6827e8c73291427b18a77fbdaefae6d6f10938b090542ed","1e89fd09065bc622d2ee5fa67e68dd3fa80cc137f5daba3d541cb830dda0d6e6","2d4d3447234eb06116662302019039bea85c9bac00f24ac16a24fbf91a82307d","5f5b497bb07095d712538a69af97e5a0bd68dabab3da39493a40ee27255b99b0","65befcc1e045c9b66841bfc947c630d80de79ffcd45b54a90041cfe6ef58e925","71ee6af50aaa1a502084c0c5d03608fbf8e71c500fe9f9f4267baca7193cacce","9b6f6b55a36a731082f0c38ec8b92b557c10728828edaf27ad3763ac97c52076","a413902a5929dc22212aa207d8344721298aaca5a57d08e3672be74f8f7ebf20","c56e215ce248dcadd9d99123d66578beb37365a0a9b642dc2dbdbb477bfc4662","e06a12bd035a61d4427aa809d389bf79ffd11fb693b136000f2d6ae830b9a5ca"]
       }
     ]
   ],
@@ -24,14 +25,16 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "fdb629ae0261964072eac31f8c566aa262aef9504701b665a21eb89d41f21c27",
       "reason": "The effect starts a server review transaction on source-kind/installation identity, clears the previously displayed review, and discards late completions once that source changes or closes. Busy state and server revision are not render derivatives; doing the work in a single opener would no longer track source transitions owned by the parent. AC-005 opens the review, observes the version and submits the resolved revision.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["52c2e31c54c5627567c1e82ea16d5832f61537a183db465ce06498ebda0e77a4"]
     },
     {
       "file": "web/app/src/features/settings/components/i18n-catalog/I18nCatalogActivationFlow.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "fdb629ae0261964072eac31f8c566aa262aef9504701b665a21eb89d41f21c27",
       "reason": "The effect starts a server review transaction on source-kind/installation identity, clears the previously displayed review, and discards late completions once that source changes or closes. Busy state and server revision are not render derivatives; doing the work in a single opener would no longer track source transitions owned by the parent. AC-005 opens the review, observes the version and submits the resolved revision.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["52c2e31c54c5627567c1e82ea16d5832f61537a183db465ce06498ebda0e77a4"]
     }
   ]
 }

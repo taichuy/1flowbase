@@ -141,6 +141,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.main_source_sha || github.sha }}
+          fetch-depth: 0
       - uses: pnpm/action-setup@v5
         with:
           package_json_file: web/package.json
@@ -152,6 +153,7 @@ jobs:
       - run: pnpm --dir web install --frozen-lockfile
       - uses: ./.github/actions/quality-gate
         env:
+          REACT_DOCTOR_DIFF_BASE: ${{ github.event.pull_request.base.sha || (github.event.before != '0000000000000000000000000000000000000000' && github.event.before) || 'HEAD^' }}
           GITHUB_SHA: ${{ env.QUALITY_GATE_TARGET_SHA }}
         with:
           scope: repo-frontend-pr

@@ -9,9 +9,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/source-insertion.test.ts",
-          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc"
+          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc",
+          "witnesses": ["680513a9cd1b8b8695858f3daa3bda93e8844bb131c9d50a9b9c7d737dd2f22b","6ef31e88e5ab5b2dd28d9b6c8c4e60caa47979288982d5bd07c5add4d5a20bf4","7080ea5cca0c5440a6bfe2b3ef32d1276486bb5746f8aef5b0b289a7307c2e9e","9879f5957207d783227030d0337066432274334270eb210963be1709bb026cab","a11b630051aac0020ccd2098719a04051c8ea6329cd5fe33ae89f0d3a2ff0a9b","e66a091ac2c6ec9c68c28c64f6b6c032ef4aa12c3e1f671ea328568cfefabceb"]
         }
-      ]
+      ],
+      "targets": ["d95c75d5da29ad789e043a6e587f0300006da25f42dc60182288c29c9253e55b"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
@@ -21,9 +23,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/source-insertion.test.ts",
-          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc"
+          "sha256": "062f4c03cabafb6e3b14cdea4676f3e07d4d5a71bae73489445957f70b9625bc",
+          "witnesses": ["680513a9cd1b8b8695858f3daa3bda93e8844bb131c9d50a9b9c7d737dd2f22b","6ef31e88e5ab5b2dd28d9b6c8c4e60caa47979288982d5bd07c5add4d5a20bf4","7080ea5cca0c5440a6bfe2b3ef32d1276486bb5746f8aef5b0b289a7307c2e9e","9879f5957207d783227030d0337066432274334270eb210963be1709bb026cab","a11b630051aac0020ccd2098719a04051c8ea6329cd5fe33ae89f0d3a2ff0a9b","e66a091ac2c6ec9c68c28c64f6b6c032ef4aa12c3e1f671ea328568cfefabceb"]
         }
-      ]
+      ],
+      "targets": ["c2eb5a38bd133ba0bd58adaae0a82787c23144050fdab0c06a3c466862b18af2"]
     }
   ]
 }

@@ -6,7 +6,64 @@
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "2a4013e7e12239a512d66b1652f8a4d2a3a4b25b871381c5aea292b6da44ee8d",
       "reason": "The named render helper is called as an ordinary function returning ReactNode, not instantiated as a new component type. It has no nested hook owner and therefore does not remount a subtree on each parent render. P21f reassessed 2026-11-17: SchemaRenderer is unchanged. Its renderBlock/renderField/renderView/renderDynamicForm helpers are ordinary calls returning existing registry element types and keyed host wrappers. NodeLastRunTab now gates current-run data and NodeCard adds backend run status/tool picker, but neither changes the renderer helper into a render-local Hook component type. Separate editable key identities are not approved here.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/components/detail/NodeDetailHeader.tsx","sha256":"321b97b6adbe20ee39405d6355322adcf57e5a492e8596cac3ffc1e07141297b"},{"file":"web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx","sha256":"efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917"},{"file":"web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx","sha256":"bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc"},{"file":"web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx","sha256":"0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"},{"file":"web/app/src/shared/schema-ui/v1/_tests/overlay-shell.test.tsx","sha256":"119b13343f502169a64b7473f352b97ffd66a34ad5351ff809ba024f79503bca"},{"file":"web/app/src/shared/schema-ui/v1/_tests/schema-form-drawer.test.tsx","sha256":"99acb9460f798b164b453c839ae8cfd6dc077912de8d158bc6ab2523938c0e37"},{"file":"web/app/src/shared/schema-ui/v1/_tests/schema-runtime.test.tsx","sha256":"a8a606320278cc0a7f10ffb17c2c737d119e8598d79383e1b18cc1690a2e1a0b"},{"file":"web/app/src/shared/schema-ui/v1/contracts/canvas-node-schema.ts","sha256":"c70785cfd94a7570548a0ce4cd2e20d54c515ecfc59006a4fa51be651592643e"},{"file":"web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts","sha256":"8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063"},{"file":"web/app/src/shared/schema-ui/v1/runtime/SchemaRenderer.tsx","sha256":"2a4013e7e12239a512d66b1652f8a4d2a3a4b25b871381c5aea292b6da44ee8d"},{"file":"web/app/src/shared/schema-ui/v1/runtime/rule-evaluator.ts","sha256":"8bb4b499d1b837844a9112a053948a027e30e1d208221922dfdbc203c3542c32"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/NodeDetailHeader.tsx",
+          "sha256": "321b97b6adbe20ee39405d6355322adcf57e5a492e8596cac3ffc1e07141297b",
+          "witnesses": ["a8101a44201d2fa2fb4c32437d2ecaf273784809a6569d7b1d5d6fc0aa00149b"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx",
+          "sha256": "efe9d31d07c3a9a251af39a8d10e4d4e85cf21b09942dbbead0d184dff0e9917",
+          "witnesses": ["dde2e86095ed096e8a674446540fa0a0448c71894da72299f22cf6b874a744a1"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
+          "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
+          "witnesses": ["211392a036b98a8aa4058c45dd6c054cf86261341a7f553442b28ed7586e2e8c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
+          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43",
+          "witnesses": ["636a4b23d403b3e06180490db60f0ef2d86a298951ed6efcc54da7c970e01aca"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/_tests/overlay-shell.test.tsx",
+          "sha256": "119b13343f502169a64b7473f352b97ffd66a34ad5351ff809ba024f79503bca",
+          "witnesses": ["92974a9bfaa5d4467ffef94d7f4dcafb87172d8abc0331463ff0aa7e96a40ba1"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/_tests/schema-form-drawer.test.tsx",
+          "sha256": "99acb9460f798b164b453c839ae8cfd6dc077912de8d158bc6ab2523938c0e37",
+          "witnesses": ["46504e08d35e092ff648d65e7c68de6e63a8174fb6b90277d4c19f2acf4857d6","468673becd7fd9f208f1b5adeae4f219f52c2d91e31fe690ccdc669c4781202f","52a3f75d32263ca9c61a68843691aae6902992000507fe937fbc0b26a60d870d","888f19883f24892e76f260d50290c197bf6bf068c025a521cf4074320a2a0f24","91cc350d73999f1a7cc3c9df6f0326bf46f2b114cd3c4f27d255db980a962eef","c448235dc7be5e53c8c48da3971b6ac98abb1f5642b495cacbe3684803774eb9","cd2c319655eda656dcdd58eb5e08d441b8241d50850b272246a8a98fd789b46a","d987c3d11d4c37719abd441b6a63feb794c043f3a5b9b2402fc8d19a146d35bf","df7648dfd1cfb83c04a5064bbdb4b2c3ec8144b771f3b238ec783fdc6abaad24","e62806a46ba21eaa05f964576b9e1aac26299d32c097706c8a1eac3234008714"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/_tests/schema-runtime.test.tsx",
+          "sha256": "a8a606320278cc0a7f10ffb17c2c737d119e8598d79383e1b18cc1690a2e1a0b",
+          "witnesses": ["308d37d996b02a83a828ff2b667351a84df79d60cb78686eb05e63715f08ef7d","31181e42ddd0c2ab527165cccced8e2f4badf0d8ec5d8c0d7b2fc53d9f3afd88","32ac7e32c7a6aee85cad24fa4c79e9087ee2fd14a051889afb09d127f279bfd7","6aa3fdc8b5421f5d89e2beff3e2df5b3966dd6cf7b97fac49361fc667de07b04","ed454e5d69eb4af13a9bc6bcda102610e626c848da5a465f6ab04debe63a5ece"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/contracts/canvas-node-schema.ts",
+          "sha256": "c70785cfd94a7570548a0ce4cd2e20d54c515ecfc59006a4fa51be651592643e",
+          "witnesses": ["0c2f65b8dbe3daad07460cc5d6b9d27588c0631fd78e675925c7b7857afeeb5a","18fddcb15eff0d4a6570f3027a2405420306aeb56b5d36ab6130b2bd4d673a4c","2ca956e6a930fd6e45cfabc0c725a80fe0a0f9ccbd47771c34064af7d9fe479a","3013ba4f5bdf8c5cb57ed07ecb3cc7dbbdc95f8dcb4cc2e790989f9b4aa78a9e","358f51ac5d136d96bffd57bc98e63baba1c9e4b71e4e87707d6434e499755ee6","39fea83ee703419014d23671f60d563a228fd6cb2198f91480453db95f2ac354","756409334f9dd6a13a1cc4bfdd8f8878f7007a5ba8733d1d8110ad1baf6f8fe8","7de1609de9479be1a8831302e0ba14f1ebb1b2cd3d2a69333611885d95d30295","a0cf80bff37e81062dfae95194228c37a081c219d76fefcd1b3b5bea8047edd5","b96179a90096fa6d5f7e8cd59823d3a005647387af5c01305e30c811b9a13892","c51b25aaad8c162a3d018fce845851033011227cc02db5b8b03b45f0699d7d7c"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/registry/create-renderer-registry.ts",
+          "sha256": "8ee07180ed4ed695246d7475076c288632e515b450318f2c80dc8a0c3ff64063",
+          "witnesses": ["0595938db6330f65517c2379314c20cdc7e54b650ce5ec44d7883a95b4f9a202","19bdb0b905f19ec58ac1845e8c9dcbdee10623ce8c01d74f1356aaf0be4c1340","221ccccd201bf9fa940917d03ccbb25bc7b4b666736d06f1eb47cce7638637d2","2326db947003bd055d88667b716a1945beb233bc35d72ce961bd0acf639c8cd7","469905825424c54cad6a43bd1683e99e07a2e908c683b9fd64ceb8d59b4785b1","49f5d7b054f44579e6195c48ccb9a4ed0c6c143464505ee47d6204d643bdb460","662649a43269f172b529c6262edb0183306353e40167109f797cad46af5ca158","8a5f44ff7da2fc840b18fe5421198d173b3e38399e9f2757a317d533d69380a5","8a60db11622c0527bb695a5c32808d159b73ca21725f52a84d74502cc0c8ee6a","d2cab73879a8e24ece7cdf6b956c44c607d5305859c1b3b22e0eef335304818a","d2e2999b78be52a6e24e3e21fe11011ca9cfbdaa91b5591ae4756398605b3cf8","d6e30a4d35c2a7d9ee41a55979df592f979ab1ade8b5cf9201d261e879509cf4"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/runtime/SchemaRenderer.tsx",
+          "sha256": "2a4013e7e12239a512d66b1652f8a4d2a3a4b25b871381c5aea292b6da44ee8d",
+          "witnesses": ["1e7b38bfaf177e25c6ba3f555810eee0a3122927151dfba0b17feb4fd7916aa0","9f689ce9b06a39dde1a3b579365445eeee7d7fc3e0805a87abf89faba02f7290","c9d3dc48599caf16a0fa49f2c91eae3a8b36a8239e224fa59aae49d3f1746bb7"]
+        },
+        {
+          "file": "web/app/src/shared/schema-ui/v1/runtime/rule-evaluator.ts",
+          "sha256": "8bb4b499d1b837844a9112a053948a027e30e1d208221922dfdbc203c3542c32",
+          "witnesses": ["0257e76ba1f78d94740b0d1ef78271177a458fbe8a243defd4ff31918e150706","abc239e4fd6699a373006af3d1c68833c3d4b631af5a82b817762f9a22422712"]
+        }
+      ],
+      "targets": ["91c13ca29690be702d0baedfe8758ad6ac03ae0aa38a0b4dcdf6edc01393521e"]
     }
   ]
 }

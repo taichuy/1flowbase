@@ -1,7 +1,13 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx","sha256":"9dce7130e3293a6ccb6b0ea5ee7bf070df3546b8a947acb59994df4d619146cc"}]
+    [
+      {
+        "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
+        "sha256": "9dce7130e3293a6ccb6b0ea5ee7bf070df3546b8a947acb59994df4d619146cc",
+        "witnesses": ["305d077d710340b81ac8b14319009c5ab671cd6f592dbd650a6a5d80d3d0f9b0","6faca353b9f55cdff5223c96a6366817df77a9303c98e9bdcb645791d4a2370f","763a78fad4f8df107a9309d467c5a62b3a91bde4c4e9a7e262d9421008d2e1f0","7995cf622c8d7e1cc190b403a6a73ba9b29cbaf7aaaa6ce3c47cb24cb4146dd9","b40ef2a2ab0c97ed235a34ecc781d8f85a6ef3fa70420dd0da5df2fb9aa8094e","b427dc558a2a6f60d7305a77471b83e757b61afeb6c2c2b1fb618d9bfb69f514","bd3933c0a3bbacaee8bec230e1ff36b91f509316838fb533b46a35257749b3cf","c96029e2ed8cdecb821dffa9f1709e7907a1d0c963ba30f281bdeade642a8061","e6c626feb529295342c0f84d748ebdecc37b402fb959b99e2b30c4a76275e794","f08dca75217170bb30bcd32205e70154ffcbaac25f17acdb0c9fb77624980dec"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -12,9 +18,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
-          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
         }
-      ]
+      ],
+      "targets": ["792f2410b9abb9b9dafd09a4015c1d46dc6b47c08c2c883acb79b9371ffcc481"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
@@ -24,16 +32,19 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
-          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
         }
-      ]
+      ],
+      "targets": ["05406e8449025211d1808ef6f5790fb847b71320ef1f934b3ba4105adb7712ea"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
       "rule": "react-doctor/no-derived-useState",
       "sourceSha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
       "reason": "The incoming value initializes a locally navigable/editable view rather than a continuously controlled value. AgentLogsExchange owns separate export selection, import files/target, archive receipts and in-flight statuses. Export download awaits each selected application archive/save in order. File.text must finish before JSON inspection and import contract validation. Reassessed 2026-11-03: Native archive, OTLP export and OTLP import consume separate grants. Ready checks operation before execution; selected-owner downloads remain sequential and file parsing still precedes import validation.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["05406e8449025211d1808ef6f5790fb847b71320ef1f934b3ba4105adb7712ea"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
@@ -43,9 +54,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
-          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
         }
-      ]
+      ],
+      "targets": ["05406e8449025211d1808ef6f5790fb847b71320ef1f934b3ba4105adb7712ea"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
@@ -55,13 +68,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/exchange/AgentLogsExchange.tsx",
-          "sha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173"
+          "sha256": "40f3e50338ae64f2db4d6c6a0c725249c26aee22ca53fb5dea94654353f75173",
+          "witnesses": ["44bd5a96fe0c49955523892d5ca6971db1fc64761ba265d02963416a65735b56"]
         },
         {
           "file": "web/app/src/features/applications/components/logs/exchange/_tests/AgentLogsExchange.test.tsx",
-          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a"
+          "sha256": "22c6cc4e4bd1010687daddbd9491f50f3735375f99983f54607169c33032ce3a",
+          "witnesses": ["18f2b3497f5b2ed78bbc58d0752fd13eb0e4afb2d03ca4fbc6925cf4fff7d19e","2814eb978e5554b22e5d2aeeecc599c62a223ff1da4328bf2b03acc0cb29ee8a","55990d89e598adc21c922505441bde2591e78c43b54e11b020461661165a0af2","662c3271207b491631e776c7dd48e923e17f5e0a78e18a9dbbe757f041fc1d42","82ae245b6c6d92bac2223bf7522152c97b2c74a3edd53369001e4151518eadb5","a629e2ff0c1c2deaa46d7feaad8b42529bc39ec77f1fb6e16652bda443ca49b3","d5f1a39f6c00511ee21705eedd5c806ee41ef19d90ebcee3f856c5d594b8c4c6","d90847c2fe09ddd8e103cf282bca7b1105b7aa3bf2807c74b6d759b1baba26ce","dccea311e308977958f0da616977403f7b60a89ff9d9d93d0afd6d208c91e6ff","f0df4726da556565df6f83a9c6bf21ba637190b5d052ddae9160704226a6fad0"]
         }
-      ]
+      ],
+      "targets": ["05406e8449025211d1808ef6f5790fb847b71320ef1f934b3ba4105adb7712ea"]
     }
   ]
 }

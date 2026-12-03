@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/data-table/DataTableLayout.tsx",
-          "sha256": "7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4"
+          "sha256": "7e20009b0089aa6f81ed6ea64381122d84c46eee173360fc7a476ad15b0c45d4",
+          "witnesses": ["659291a0c37e00469b3812df4d0c7385d63bb256657c1403c20b7fdaf7bd39d4","add51669f2905dbbb24bf69adf4fecc410bb096eee47fdd2a2a856e082f7c014","c72c67c3e2328faf3fa6181c1a803dfd759ea03e75fa59451bde1f71d406b462"]
         },
         {
           "file": "web/app/src/shared/ui/data-table/_tests/DataTableLayout.test.tsx",
-          "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3"
+          "sha256": "5b7037d3b4d63da0719dccead579920e492c055a11209014480a7c2a71ed4dd3",
+          "witnesses": ["78c2ab9ac7afa7850aead0d919066544dc3f784ac14fe0e8b4a7dd4725cb0380","ba22732a1fb5f7880be1c282af34c8cb2b87962439829293587e0927345ba679","cb92d9ba0a170018969c582bf16cafe78469d4fcdb9fc9ba85aaba0e9c1d8ef6","d78d54ae2ab25ee9034d8ef19c6624ddd0ceed2f97a664f7818e2b970039015e"]
         }
-      ]
+      ],
+      "targets": ["59ba644eb870b2d98dce2c3390508852e4de0e3525f745ef84d6a79e50277d73"]
     }
   ]
 }

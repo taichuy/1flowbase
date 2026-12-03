@@ -4,15 +4,18 @@
     [
       {
         "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
-        "sha256": "f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a"
+        "sha256": "f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a",
+        "witnesses": ["64f5eb3126f3a9dce4ef1af973b1a96e57ebae18dcf195a1b413506d849b49d6"]
       },
       {
         "file": "web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx",
-        "sha256": "2ba3e96fa7a410dc1fdc031b888e2229bcc59ff9a9ef7d88b8272607c0c3e4a3"
+        "sha256": "2ba3e96fa7a410dc1fdc031b888e2229bcc59ff9a9ef7d88b8272607c0c3e4a3",
+        "witnesses": ["1fad7a6df707e25fb72d722d13aa5de89e89e9000012a1e87593f97074b84e84","32700d4328c58f6af2e4b8f9b4b724d55e05ba6e47956d6f7fe50a9b686bfbef","447dc16d178491c5050b47759cc44e494cbee3b136c8ff2ca57021a4d5417451","5f81529e89bd1425f290937303193062e42709b6d28d634452410d1ab19f24a6","777859eefec673d8895974da1a9907dd45d59440fb66d49432d43c38fb1a2243","8d154d75078ffb77001e4bbea4ea75c6e6a59b9769d1a98161be39b2daae846d","b370fdc84a800b623a46b79733d317a7dc3a2209b51064b118ac1938592724f8"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
-        "sha256": "08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b"
+        "sha256": "08c59bed3a16528643f5a6b173e7ce314975219f1f139982a9f8c7bee81c538b",
+        "witnesses": ["017f0600653cbe9432b7108b4de9091bfb60bdc7dbc6c3a4958f29b7c3a3a03a","0d983637c8a0a08c44efb37e850955d73855efe8de9a5016f85d711e5a220696"]
       }
     ]
   ],
@@ -22,7 +25,8 @@
       "rule": "react-doctor/jsx-no-jsx-as-prop",
       "sourceSha256": "f52654b03c9450a70f01fd8d5740148a295dd0bf2c6554a4adb411583152720a",
       "reason": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx:480（react-doctor/jsx-no-jsx-as-prop）：JSX 作为 antd/共享布局的 title/toolbar/emptyText/indicator slot 是该组件的公开 ReactNode 合同。节点被 React 正常按 type/key 对账，创建 element 不等于重挂载或完整子树重算；调用方本次状态改变本来也要更新 slot 内容，不能无依赖地 hoist 活数据。 web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx:493（react-doctor/jsx-no-jsx-as-prop）：JSX 作为 antd/共享布局的 title/toolbar/emptyText/indicator slot 是该组件的公开 ReactNode 合同。节点被 React 正常按 type/key 对账，创建 element 不等于重挂载或完整子树重算；调用方本次状态改变本来也要更新 slot 内容，不能无依赖地 hoist 活数据。 Reassessed 2026-11-03: Request-log delete and clear are separate operations; continuation batch receipts remain retained, and filter/table/confirmation/progress owners remain distinct.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["38c3cd025be88b9efd5316b51079302855e9590b13031cb2a2ec4a100aa35991"]
     },
     {
       "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
@@ -32,13 +36,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/settings-page/ModelProviderSettingsTabs.tsx",
-          "sha256": "8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895"
+          "sha256": "8f70739044c148ad59ad6460624972634fdd4802fa25f442ae9303b51e38c895",
+          "witnesses": ["017f0600653cbe9432b7108b4de9091bfb60bdc7dbc6c3a4958f29b7c3a3a03a","35ce2514734a7720cccafc38c9cf81acea30876bfdaa0071efad72b1ab61e18a"]
         },
         {
           "file": "web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx",
-          "sha256": "783566c229c4951faaf3cdab6078705631b1cba758ce398d7dbb85deeb9b6483"
+          "sha256": "783566c229c4951faaf3cdab6078705631b1cba758ce398d7dbb85deeb9b6483",
+          "witnesses": ["2033221f0a76aa29201aa92b326fb0b19dd0fd665458383060e5dea9d83affb1","3ba9ffe87b07b7432ebbcd19cab249747456635865f23b10f2563b299a4d9ec1","54100e37a341b189af879edc8734322ddd1dddc96eaa2a8bec614fb032b4afb1","557ab9677c050cc991095fb1466c72986631fd1ec73786883d4e89ff2af94a34","8bafcc68388e4698ca4e0faa44e09ed97c7e63916893933500e1deb9872a7906","b073ee098988873b353c8fce7b7d5ce4e7d90d7461d93bb590a4b4356592ecf8","d5ccd801f070742a2346dd3568021bfbc36fb35722bff26a7d81458f8215c70a"]
         }
-      ]
+      ],
+      "targets": ["38c3cd025be88b9efd5316b51079302855e9590b13031cb2a2ec4a100aa35991"]
     },
     {
       "file": "web/app/src/features/settings/components/model-provider-request-logs/ModelProviderRequestLogsPanel.tsx",
@@ -55,9 +62,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-provider-request-logs/_tests/ModelProviderRequestLogsPanel.test.tsx",
-          "sha256": "783566c229c4951faaf3cdab6078705631b1cba758ce398d7dbb85deeb9b6483"
+          "sha256": "783566c229c4951faaf3cdab6078705631b1cba758ce398d7dbb85deeb9b6483",
+          "witnesses": ["2033221f0a76aa29201aa92b326fb0b19dd0fd665458383060e5dea9d83affb1","3ba9ffe87b07b7432ebbcd19cab249747456635865f23b10f2563b299a4d9ec1","54100e37a341b189af879edc8734322ddd1dddc96eaa2a8bec614fb032b4afb1","557ab9677c050cc991095fb1466c72986631fd1ec73786883d4e89ff2af94a34","8bafcc68388e4698ca4e0faa44e09ed97c7e63916893933500e1deb9872a7906","b073ee098988873b353c8fce7b7d5ce4e7d90d7461d93bb590a4b4356592ecf8","d5ccd801f070742a2346dd3568021bfbc36fb35722bff26a7d81458f8215c70a"]
         }
-      ]
+      ],
+      "targets": ["38c3cd025be88b9efd5316b51079302855e9590b13031cb2a2ec4a100aa35991"]
     }
   ]
 }

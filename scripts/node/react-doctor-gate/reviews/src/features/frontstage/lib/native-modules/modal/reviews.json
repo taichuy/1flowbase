@@ -6,7 +6,88 @@
       "rule": "react-doctor/rerender-lazy-ref-init",
       "sourceSha256": "978aa5fae010044efa05f432e28654aa18f4103b28acb07fffe02beb2294e54c",
       "reason": "modal.useModal 的空 Set 追踪拥有的 handles，卸载 destroy；空容器无 I/O/遍历，不构成昂贵 ref 构建。 只是空 Map/Set 构造，无 I/O 或线性计算，ref 承载持久 owner，并无昂贵构造重复执行。 Reassessed 2026-10-29: The delta adds the backend show_title write handler and optional title/header presentation, plus the viewport footer marker. Existing page selection effects, external owner reset and async mutation lifecycle remain; the handler awaits the existing rename operation before updating the local tree. P13 evidence reassessed 2026-10-29: runtime-canvas-state fixtures now explicitly set backend show_title=true for title-bearing pages; no runtime lifecycle, query, canvas or draft assertions were weakened. The remaining changes are fixture type/formatting only. R46 reassessed 2026-10-30 against assembly 0dbfeafe8 and current frozen source: Move fixtures now carry backend placement and expect topbar placement for root moves; existing move, permission and pending assertions remain. Assertions are source evidence; centralized QA owns execution results.",
-      "evidence": [{"file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx", "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"}, {"file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx", "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663"}, {"file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx", "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac"}, {"file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx", "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596"}, {"file": "web/app/src/features/frontstage/_tests/page-canvas/runtime-session/use-frontstage-runtime-assembly.test.tsx", "sha256": "242d839e190ecd047d9f4e684a3378c579ecb0f9db72092aeea971fe597b9055"}, {"file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx", "sha256": "2bd42e7bdfb50f5da0d3d38ca0d04ce2f7fb6c1e80d38db0e62e27cdf689393c"}, {"file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx", "sha256": "072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd"}, {"file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts", "sha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9"}, {"file": "web/app/src/features/frontstage/hooks/use-frontstage-runtime-assembly.ts", "sha256": "2aef35c388778696f2b651543b146e8b280fa128a6e63de3904862fb1046ba54"}, {"file": "web/app/src/features/frontstage/lib/native-modules/modal/_tests/runtime.test.tsx", "sha256": "fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda"}, {"file": "web/app/src/features/frontstage/lib/native-modules/modal/controller.ts", "sha256": "27392508ee676fb7ace33d5ce6e4cee5329ed209f693516ee5bbee26afd4dbc8"}, {"file": "web/app/src/features/frontstage/lib/native-modules/modal/evaluator.tsx", "sha256": "eb76182a85a049e2e0b1c89236ac742c8b43bda78e9c9943fe1f5cec0ba77cd8"}, {"file": "web/app/src/features/frontstage/lib/native-modules/modal/runtime.tsx", "sha256": "978aa5fae010044efa05f432e28654aa18f4103b28acb07fffe02beb2294e54c"}, {"file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts", "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"}, {"file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx", "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"}, {"file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx", "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
+          "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3",
+          "witnesses": ["075d53e85fb1b46a55fe38f1415875f0c10aaba416a62b9b7a2c85cf2f864afe","1988cd20b1e508ffc2fe5ce06ef0e17520965909324294fcdd237337f91ac669","42d9d1e15e09b55f4733cf78249255cf8c32989ecb020e55a12470789e39ec89","8c5cc4541e01738f368c834ab2fd485a6e916c267085f4f1888396ab6bf3d999","ad6dcf342d1da8fe042a635cff18d6222e705f864d11e957a9c46b66165d6bce","b062ed1eea3d9f898ed3326abebbb5713c201a740c2e0f6255a8debf5ecb4c9a","f0b3579873c67c67bc670ba016c3d838dc5f2d057a5fea317f3b17edd4181607","f78467b5589dd5d6ffb767fbcab2daea9190781092580dcea948cd100c63a118"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
+          "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663",
+          "witnesses": ["00a58aa15c212cad59c9570b3ae76bb3c61752b0b955f0d57d2dc9692b3389e2","37556a047fce0fac72cff897299c6bd5f8858558eae0d65607423a372ba49e40","5c712bbd6b4a4335b06e6fcfbb70db71e62c5a79733c9e33e9bcdb9447ddf651","a780a798243e01b100ac88033b23cc0af722866cbfbecdb08aa245efe612fad5","be3759ace7daf578a7c82c99e2b20e1c21f3201412ef9b638433d447cf0f2492","d61249839bc10e0e1aafd744ad5126516c2d3dbb2dd46f630cbb5619174aac28"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
+          "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac",
+          "witnesses": ["12c713c54cd9aaac79fbba576cca447718d0cb564ab47674893b6f4b6d82f79d","19576fd7562bd9a1079432c54a06cce33a528930647fa5954d7c7d6ee2859273","25d8236808a5864c7c14ff832240713452d67faa3fad21a0c1c9f2c5855c3572","3ba058acb1d330511f4baba9a83564861f3b7c7e6bf09fbeced7ed81f685f854","460b2f0cd8d16265c561b4f3300a49d66048a626c18b7215e956bfb8359336bf","55af84eb0f6e719c4bcbae26d429a7eb59062970a134e858e3615d0dcdb95e04","5ee10f1e50646fce8aecd276c659bdb17278e4e8bf4f1fbca235cd45b93d725a","6a53d9883c7d25c021e4a9437a6c8103a91378d21e7d8cd25d142b81d83311c1","6d0dd52f0064388257d6fe0ada3e05a559a99a091eef30fc4ae4ea63e0d81326","b54f252e469954683b0e4a276017315fe2a51d8efa2541875280d8aa228824d6","bfc14e505a87f42a6dfb26c1f2e9844464313c58011c620edd7299d7bb3fa4ae","f449abed34d3db91981c4321ee8d9790216f9f4557b073e1bbe5aa1e91d12c0d","f6e24ee08a4705db30211b3e0f09115f7a58cf8f4cad4918851e3914c6165fac"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx",
+          "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596",
+          "witnesses": ["080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680","0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c","1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010","23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37","319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b","7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09","7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438","7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4","d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a","ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c","ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b","ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/runtime-session/use-frontstage-runtime-assembly.test.tsx",
+          "sha256": "242d839e190ecd047d9f4e684a3378c579ecb0f9db72092aeea971fe597b9055",
+          "witnesses": ["b8b668a92637a44b3c19255cc6209142f4ea6c555e062652b8d1e85115c9768b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-canvas/use-frontstage-page-canvas-native-preparations.test.tsx",
+          "sha256": "2bd42e7bdfb50f5da0d3d38ca0d04ce2f7fb6c1e80d38db0e62e27cdf689393c",
+          "witnesses": ["3122ad533f2e83fd4d7cf8bdd9423ab576a2d8cbf0e15863d9c7f393c2d5cc04","35000169ad18aff63ea2ce2f51b1de9072c9d0127869b81d0953386e760a4888","4db2b4f1b7853fdad645c75eeaa2af92a1e2149a5b182497920bd50d039a2d1d","4ff7c311bcc133b9b6653c3763171ca4225dbdb4b6a34b023983b19f98f01e23","5c90df858159e98153efe60c593adc1fb06426c4d6e6a392492c58c1bda0988c","5d7bc260df82bdbc25aeb81ed057c4613f3dfc0a1243294f4eda3ef0c0e4576d","6a4e7c3dbe72b37c050811cf7caa94e115c8ea89b93ca979e4835259b09de1e3","7e4c0a1c349e07a762ef5a621e2b057805921fd9ee5b43a2dd24a6cca58a268b","f154cf324e2dac5b364afce287f7eb49d989907d111b233195c78da997ecc779","f26f61ccafe5dcb81b0da7881853da3cd2272532e5c0450544887fde5b873163","f931e886f7f16e3ee324ccbb3dc8ea3c3b0500a35ce39b55018373aea4e18d1b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
+          "sha256": "072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd",
+          "witnesses": ["4ca2454a8bed5cca8e5688aaa91c0489d7a16cda86e14e0b22da556a221f17f3","ad46b16f173a03ff2218d7e65e3de90c08350a8c6b1dd9c2e0ea038a9750d6a0","de491c83df293c9b9a9415020eaf72ddef25ef503aa70ad7d56c99caece1201c"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/hooks/use-frontstage-page-canvas-native-preparations.ts",
+          "sha256": "bcfed9a9cbd6f473dd6a8c3822af7a20777882b885998a7e92402f0f806e8fb9",
+          "witnesses": ["a28241d0d92fd94b8611bb7dec85a2ce7958b19ed619c2942cab4b5da2eb75ee","a90105c8a6508dc0a8c1c1c7b2efcbd83e2334f92941884cde893a04a10a567f","ad3c3a275a93f7f7720c47f3da955bedda05531178198c0daa1ac67538c008d1"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/hooks/use-frontstage-runtime-assembly.ts",
+          "sha256": "2aef35c388778696f2b651543b146e8b280fa128a6e63de3904862fb1046ba54",
+          "witnesses": ["3ef3e85b4623811e4b60c2c8c2034d3a73b356dfdb8d7b0b80d00e8d85b1e397"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/modal/_tests/runtime.test.tsx",
+          "sha256": "fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda",
+          "witnesses": ["128a1cad71402822d8a018947f3448d1fdd46663c146c478d1f239e97c17089c","1349a06b9be6c9a8ffbbe09ad4e21f0afa0cc84d46bc647a5768c956bf1161e0","14ba30f287af94dfdb88469f639326382cee335017af291fc2a374e3b8b47bf1","1d652d31ea6827c7c17bd4a0655cab08d1df7986b54ddec638e2f042be63e94b","54a6e40d73fe1936aed50832a8162c8c667c12e3d7c913281ebc54fd92f6a112","a8ec947aa6560af9b63e7956d3db5cd1679bc6c0bc3d64f60a0109aff32cc49d","c0eef15be5a61cf990524220bb6b84de67ea0e62f0ab76907cbad8440fa31cbd","d985b022443d04e67f792d66666459a1ee30bdc5eb325de8c380f250599d2303","e1d33a20752d942b8e1c9a89eb1ab2627a3d7cf13e13a739b153ac312812dfd2"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/modal/controller.ts",
+          "sha256": "27392508ee676fb7ace33d5ce6e4cee5329ed209f693516ee5bbee26afd4dbc8",
+          "witnesses": ["1a3bf4ee1af61f719d49629cfecd45e579341e45d7e537a6095b908000452ecd","391038ebdffc56620b2f914cf2654508ca1ccfe3003967ef2ea6ccc958e0e446","8bf31db3d2110cbb6cb41aae4da7212c3305567a33d76ab1600bc9db843e7dd0","bf6230e684dc5cbeba6e19de211ab7dfa1d86fbbde3dac073ad60dc790bd2da0"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/modal/evaluator.tsx",
+          "sha256": "eb76182a85a049e2e0b1c89236ac742c8b43bda78e9c9943fe1f5cec0ba77cd8",
+          "witnesses": ["322d677f5253efbbf8b34b717ddfcee12139be22e6e37bfaf5be300472c98929"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/modal/runtime.tsx",
+          "sha256": "978aa5fae010044efa05f432e28654aa18f4103b28acb07fffe02beb2294e54c",
+          "witnesses": ["bef675cd8fb980f76f832b6db4d9393257ed3e190c052c379dcb449cd8242523"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
+          "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b",
+          "witnesses": ["062a0bf9691c4b238727f64e5d12a7b497dda72d5d5d81a25f4042f69fa0d7ca","160aae8fe905ee4298d3f74d990ac7be7f2038b4a4c11dedab6f9d095da8c2d3","d51923360a5791ab75d2c3bb3fe3331cdaf6bf0098c36cd1ecf7e23d8bbbea5c","e4f7ddf594fe4457cee84101d6f148dcfd7db928a2cdfbabed5dfea5a2fc7380"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx",
+          "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34",
+          "witnesses": ["66ecfb6f3926b1d41fdc8ac1a8521a50440ee612b17f66f65e1fc4dc496681e7","74b6d6edaba706be1e93160e6de20e14fb12167c5b2c7eae4dae3a33127c8a85","8c8f828982f156fb077b6feed5c6a614fd79848e086eaf07419879a7aa46fe3b"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
+          "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
+          "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
+        }
+      ]
     }
   ]
 }

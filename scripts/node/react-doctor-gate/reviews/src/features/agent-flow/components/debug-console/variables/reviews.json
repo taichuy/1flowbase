@@ -1,7 +1,12 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/agent-flow/_tests/debug-console/debug-variables-pane.test.tsx","sha256":"6baf3915e3b34589e4e9a5e5ae2850626da77e76a951c0e306102d3032ee30a6"}]
+    [
+      {
+        "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-variables-pane.test.tsx",
+        "sha256": "6baf3915e3b34589e4e9a5e5ae2850626da77e76a951c0e306102d3032ee30a6"
+      }
+    ]
   ],
   "reviews": [
     {

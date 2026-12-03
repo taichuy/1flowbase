@@ -6,7 +6,44 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "2c2becc81568b310efa8c2256f5406eb3f91ea5aba5cfb4f4cedbf66f49595a7",
       "reason": "RetainedFrontstagePages fixture 用 React19 支持的 useContext 观察 runtime activity/protection provider。 命中 useContext，React19 仍正式支持；use API 不使 useContext 废弃。",
-      "evidence": [{"file": "web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts", "sha256": "a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8"}, {"file": "web/app/src/features/frontstage/lib/page-canvas/runtime-activity.tsx", "sha256": "c6877d2f695dcb4d46a7a4d32aa098f52fc5b3c7eaeab03b5722bd354cd57dba"}, {"file": "web/app/src/features/frontstage/pages/frontstage-page/page-props.ts", "sha256": "83cf8cdb47d740d9359c829ecab4f65339cfffc25cad11525fe1741be7a82d41"}, {"file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/RetainedFrontstagePages.tsx", "sha256": "9d9046fa0904fd91f4da7696f99b0403784e1275cabdf2c970d74335d6dd3cf1"}, {"file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-memory.ts", "sha256": "05d9968d6f00a11b3b5074ed76bd4cb6695589b21f8b1e4d93e4e4313fd61574"}, {"file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-policy.ts", "sha256": "76bf3695036d5dbbe48f844f1157f8e80fc65ad05af7ab307189d8858cc89d1c"}, {"file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-protection.tsx", "sha256": "3c15fa50b63a3cbc4635df61e57cd51e085390d638bb3f7b7c2188942ddca8ce"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/frontstage-page-content-fixtures.ts",
+          "sha256": "a06c1f27b8ae057e9289b087e9e929eeefb84bf2647010a130d2e479dc5ef1b8",
+          "witnesses": ["613c8d7d3b04964faebd2b2ef32909f212d28ae26111b0ee0d773beb73742d3b","9b71a4a41bbbcc551562fc6d5db74b341a62ed2e6e7df50f26a466d7e6e9fb11"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/lib/page-canvas/runtime-activity.tsx",
+          "sha256": "c6877d2f695dcb4d46a7a4d32aa098f52fc5b3c7eaeab03b5722bd354cd57dba",
+          "witnesses": ["a398d8a354a0dd89115bbf212c4028b9d295a1bd5c44d43f22ae5c4a6da89cff"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/page-props.ts",
+          "sha256": "83cf8cdb47d740d9359c829ecab4f65339cfffc25cad11525fe1741be7a82d41",
+          "witnesses": ["e14728831689ee2ec7aada757e85f34e52ddc57fa43fdcc577973500e4a9811d"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/RetainedFrontstagePages.tsx",
+          "sha256": "9d9046fa0904fd91f4da7696f99b0403784e1275cabdf2c970d74335d6dd3cf1",
+          "witnesses": ["69459a6e56dad792add8cc29f5a77bae7f8aab698e6eeeeb330e86d468b5d68f"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-memory.ts",
+          "sha256": "05d9968d6f00a11b3b5074ed76bd4cb6695589b21f8b1e4d93e4e4313fd61574",
+          "witnesses": ["0876fbb90f93b24cd7d5cbda5f43471ce2c487718e84e05cd343ec51a529d031","1edb56b4cd71817a11205c78836a4e4bd275064cc03f9a5b7ae62a1a8231479a","2011059ceb7cb3d4736a3e23e8160c1f585ec30120597c6bdd9fb675e1018ee7","5d491fb99059cfcd5bd680d6a2949ee93c0947cdf9d9259cdba6c9f6c2554948","794119ce611d1a9a8b7938814ff0a1494ca86675d4555481bfecfdd952028b91","84726741cb1d4a3e9851d393831b41376e77d573db2a03e67c3f0b6b952ed461","a9ce90a3ab59dd1138a463dbf84cca43ebb75592f48915f1dd244b926174fa4f","b95a79a7c74d2bf2c48a79d0b31760e38ce55b57dacb6646be9c491e80efe67d","bca65f8498c6d8988d6bc90b3af4e944d48e730a6e972d81d4e5b01a28292118"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-policy.ts",
+          "sha256": "76bf3695036d5dbbe48f844f1157f8e80fc65ad05af7ab307189d8858cc89d1c",
+          "witnesses": ["0869e48da8e56de7712801af733b5244e3b3a735ead7fb154f42537043190bd3","1b2b2067fa96eecb588ca443f150ef92b91398e253c4e315f286cd6f9d151890"]
+        },
+        {
+          "file": "web/app/src/features/frontstage/pages/frontstage-page/runtime-session/retention-protection.tsx",
+          "sha256": "3c15fa50b63a3cbc4635df61e57cd51e085390d638bb3f7b7c2188942ddca8ce",
+          "witnesses": ["1333b8a647abad05cbfc993ba848d6919e19034323b2d15f354b39c6eedc3a67","8b03213b4104d8413f3d2339a1166d3906c6abcf4d02984b1a8dff10cd4ef711"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     }
   ]
 }

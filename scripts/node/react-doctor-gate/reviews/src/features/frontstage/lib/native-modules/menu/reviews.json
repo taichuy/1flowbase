@@ -1,7 +1,18 @@
 {
   "toolPackage": "react-doctor@0.2.16",
   "evidenceSets": [
-    [{"file":"web/app/src/features/frontstage/lib/native-modules/registry.ts","sha256":"5d95f61bedb8815cab86304251ccc1a37aa0cfcff13f54b92581cb4409557dd8"},{"file":"web/app/src/features/frontstage/_tests/native-trusted-block/native-menu-runtime.test.tsx","sha256":"22c507a9501001b9995a0aaa8e119ea50834887940d0918e0e6a162c919fe170"}]
+    [
+      {
+        "file": "web/app/src/features/frontstage/lib/native-modules/registry.ts",
+        "sha256": "5d95f61bedb8815cab86304251ccc1a37aa0cfcff13f54b92581cb4409557dd8",
+        "witnesses": ["3eccd057d8bb62f41506935c11e5429008b23c8fb838fcbfdf20c62e7cfd9784","5187925e1aafe0ef16764758e549a06772a3bfea87da6c5b0fee49eb633e8ec3","557ea7d404b0f9c6e22dba55a744b71f601882cfeb3a2ce867978006d0f5f9f6","8451662f51eb41e4dfbae098ce5074efbf36510e47acd6d36cb0db39f5d510e7","86567123fb0f03439c250b160b5ea226579bbce8bcff33a0f22ca049be054006","e8b3d852a1c26fba69a2ed0343d530aec983cc337366eb3d978a61531b43e16d"]
+      },
+      {
+        "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-menu-runtime.test.tsx",
+        "sha256": "22c507a9501001b9995a0aaa8e119ea50834887940d0918e0e6a162c919fe170",
+        "witnesses": ["151a94810fe4b39e775e71ad84f45c1a4e2700a5c981acb924d533af4aafb072","222a855511d0500d4cce57cd016e205c1fbd4168c22937d842388f91854fb27f","63568d3cf3b9811c0b1edc28754460a113f0372de88a02f8f9a3e091965c292b"]
+      }
+    ]
   ],
   "reviews": [
     {
@@ -9,14 +20,16 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "de97ec5c7e1b60e9d35c01e9e73a967ca9800fa883f442e54526341545ebc3fc",
       "reason": "The wrapper passes MenuRef through to AntdMenu. The registry-loaded Menu fixture observes a non-null ref and the four original AntD statics; a ref-as-prop migration is not a repair for a broken public ref.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/menu/native-menu-runtime.tsx",
       "rule": "react-doctor/only-export-components",
       "sourceSha256": "de97ec5c7e1b60e9d35c01e9e73a967ca9800fa883f442e54526341545ebc3fc",
       "reason": "NativeBlockMenuBase is an implementation detail of the exported NativeBlockMenu (Object.assign with AntD statics). The registry supplies that composed object as Menu; the fixture checks Item, SubMenu, ItemGroup and Divider identity and Block popup ownership.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["4a0a4240492b30ea9b3874413a72b6e05cb6ee470f7eafbecaeb3c1bbb9faba3"]
     }
   ]
 }

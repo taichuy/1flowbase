@@ -6,14 +6,28 @@
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "fda6dbfdea27ada9328565f9909c4d9f3b39d15e0cc023bb3711c0c4fd834508",
       "reason": "Copy and edit are module-level modal types with distinct input forms and submission callbacks; neither is defined inside another render. The panel tests submit a new id/name for Copy and edit WebMCP exposure separately.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel.test.tsx","sha256":"a8e475c49bf52baa21573702b455c69c0e3fa0f28b40677e58c684265bb4f03b"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel.test.tsx",
+          "sha256": "a8e475c49bf52baa21573702b455c69c0e3fa0f28b40677e58c684265bb4f03b",
+          "witnesses": ["04beb1e4a1b7a3933a435b071582e73fe9a6ba134478e18918fa1a7afafe3900","0b8334757b9a896724bfb9476ad363f3bb3edaec62689005695281c6cf0bec53","17f91ee5001a128a4a8597f16bf0823b4a54005425da8e22efaa1e15a5cb11e5","30b1552736941f7ca50a84b0385b3177820fb84a6e57bd5464a127024516f6a4","33c4f8ed6e0903192c490cc158ddfd29877a528af4f4bce6a2b7a1e0e74e70f4","70982ce41b864e4b4e647b86fa02377e8decf7c3fac68f3b274f0f21f5bf5622","7c546cec2db6dd8429374e2b14939793cb6412f746eb3e4ee2bcc06179443e01","8ed9b4ed509beea9bf085849876a4ea9814d5653e97836772efd09640aac51a1","a8a901412f9d544e8c43a24f047c5d6ef40b10fe50fa5298894dd9f9f4edce7f","b3bb01baa7aa9f42dc0179d4aab4edd5585d568caf514e4edc9fa5407149c95a","b7d006cbe1eb81d8e4e465d655e723727c364dbb606206fe830e1459959a0d9d","c4febe5cc575b590ca5541460a3c4745fa239767b25bf6120e6f7480b5eefb86","d6d327abc76528573d3abceb7a27559902e5867308bc25cd57daf12add6229a6","dc420e07eb18441f9098a1c2be565cbcf1756f59cd49161f030598afc3e8055d"]
+        }
+      ],
+      "targets": ["f65ea46b9472ffb30f7978345c23a3df52b1d86d9ab1df16ff43ee95445a2435"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/McpInstancesTab/DirectoryPagedSelect.tsx",
       "rule": "react-doctor/rerender-functional-setstate",
       "sourceSha256": "d7066deb4dc718bb27d89106a1c24d4d8c8be9069f4c72618ec85ae11eaf9c91",
       "reason": "PageDown/Next target the immediate successor of the displayed server page only if that render’s query result reports another page. PageUp/Previous target its predecessor only above page 1. These are synchronous input/button handlers with an absolute destination, not delayed callbacks or accumulated increments. Accumulating two updates against one availability check could skip an unverified page. The picker test observes page 1 → 2, a search reset to 1 and filtered page 2; it does not simulate batched keyboard events.",
-      "evidence": [{"file":"web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx","sha256":"5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/directory-editor/paged-browsing.test.tsx",
+          "sha256": "5455926ada6c0993017bc7db65790e32ac855e6c2b28d1ff9a4a8e0123ad4d92",
+          "witnesses": ["1681cae563b73538526b4c3dd862aa564a1e8b50b3801d9aa70b6987d386cecf","253bbdb3e655d2514d7e42a4381c6a14b43bf5449a96085550aa78e4db599b67","29bc8e94d33ec93a00e90c0e83162d88e60bb4b4235e3d9a3a0bdacbf470cea0","2d71240357b1d899c4201113209cc2c35cdef4012ab08361c01e7e41484dc36b","35a078bdfeb129c6b93d0791b2b8053463087a64b4ba003e83fd202247c33260","47656af167381e91570f9af41a7ada5adbb516f1f788408bffe30e668bdb7b9d","880b35f10e11486fe623deb808977ff3228e86c0076b91bcb89d83fe909abf7e","c06610a298eeb2626bdbbf84a44b60656cd1a642c5c0e6514b994deaa72821b9","e6e2850e311bf6c315d3cba02a3ff4b18aa1ee058eeaa4798af6941e39a569eb"]
+        }
+      ],
+      "targets": ["e8531b1b3af569d9bed082f1f0caa24fd1f5e5d88cd6c06588220c7720f0b07c"]
     }
   ]
 }

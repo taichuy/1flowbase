@@ -6,7 +6,24 @@
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "79465fade8554a44186fc3911112ede88d088579fe82c9c6305d862603520812",
       "reason": "Both canvas frames project the current analysis into IssuesDrawer and pass the current navigation callback. Two diagnostics may share a section key; the projection’s issue id also includes the diagnostic position. The suffix disambiguates read-only rows and each button forwards the current issue object, including after the input order changes. This is not an exception for rows that hold editable state or need to preserve row identity or focus across reordering.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/api/analysis/presentation.ts","sha256":"b1d450323ab9b9187c1647500b8bc4fb6fa10a894fa73bd2a152471c1b45892e"},{"file":"web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx","sha256":"de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"},{"file":"web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx","sha256":"20c7e0d89de57cc464f21d1af43434f8961da5954ae840b17dac7dbdeabb6de8"},{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx","sha256":"63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/api/analysis/presentation.ts",
+          "sha256": "b1d450323ab9b9187c1647500b8bc4fb6fa10a894fa73bd2a152471c1b45892e"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
+          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da"
+        },
+        {
+          "file": "web/app/src/features/workflow/components/WorkflowCanvasFrame.tsx",
+          "sha256": "20c7e0d89de57cc464f21d1af43434f8961da5954ae840b17dac7dbdeabb6de8"
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-editor-page.test.tsx",
+          "sha256": "63558c84ccf17d3ebe4476016815860412854ff6b836a7c6df3334659250eed2"
+        }
+      ]
     }
   ]
 }

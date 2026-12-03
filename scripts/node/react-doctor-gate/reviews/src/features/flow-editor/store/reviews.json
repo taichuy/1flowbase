@@ -6,7 +6,89 @@
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "a317ba531cfe92e862554e27a12efd6b632486a7ed64ce5485c52d2a0c1b83f5",
       "reason": "FlowEditorStoreContext 经 useContext 依赖注入，React19 仍支持该 Hook，不是被移除 legacy API。 命中 useContext，React19 仍正式支持；use API 不使 useContext 废弃。 P21f reassessed 2026-11-17: Flow-editor provider source is unchanged and uses supported React19 useContext for dependency injection. Test witnesses add backend analysis envelopes and current-run read-only canvas behavior; no legacy removed API or changed provider identity is introduced. Generic upstream useContext correction does not require renewing any other migration claim.",
-      "evidence": [{"file":"web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx","sha256":"26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab"},{"file":"web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx","sha256":"ba66eb23bcb335d8e7e001cbf0cef08fd96721040c653d619bf43f839b628566"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-icons.test.tsx","sha256":"57301b9aa8076c90559f93d1025506df1a8c9555bd86b0f3434493cf21983240"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.test.tsx","sha256":"dce1b689ddce9d9154f9449d39e266cf7970caf564dc5e68733ade67a9433844"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-parameters.test.tsx","sha256":"12ebb01ebac08182ca972dcbb43f159a395ca53c743456341c2fbecb9997eefb"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-panel.test.tsx","sha256":"de9638d83f258b63e0bf3577cc5a7d5f7022c87e3ca9f7bd8ac6cc2992d33e6d"},{"file":"web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.fixtures.tsx","sha256":"902555bf6db70c16382030e134e818658c6b7587ebb069f5d8ebbdcea2bc45e2"},{"file":"web/app/src/features/agent-flow/_tests/node-action-menu.test.tsx","sha256":"03e449120c38711575fd22a7a760cbad20070c99b36e157e7ae5d7613fe0ac09"},{"file":"web/app/src/features/agent-flow/_tests/node-detail-panel.test.tsx","sha256":"608b272d575dffe9e74be729d4871f9139f36a8a37ea6c038953e0c13ff68ae2"},{"file":"web/app/src/features/agent-flow/_tests/start-input-fields.test.tsx","sha256":"7429cce81dccb6679b9130e214e56255e5e0303c1743455d1450c1c3ee9df95e"},{"file":"web/app/src/features/agent-flow/store/editor/provider.ts","sha256":"3fe0d54ad050cb7801a0d964b6fb879db3cdd0b878786b4890de30a8a8817aba"},{"file":"web/app/src/features/flow-editor/index.ts","sha256":"15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267"},{"file":"web/app/src/features/flow-editor/store/FlowEditorStoreProvider.tsx","sha256":"43146d293183ea3ba50a8c969ae235aa3a4270ea951ed16cd23f02b46306a439"},{"file":"web/app/src/features/flow-editor/store/index.ts","sha256":"a00083ad9999f8ddfc0444ba3f559ee904520aa03ff6c959dd6cc6d5744c1bf2"},{"file":"web/app/src/features/flow-editor/store/provider.tsx","sha256":"a317ba531cfe92e862554e27a12efd6b632486a7ed64ce5485c52d2a0c1b83f5"},{"file":"web/app/src/features/workflow/_tests/workflow-authoring-boundary.test.ts","sha256":"ee4784f3e407d00c5a9c9af5de05f661fedc44b9f692d8924826ebc7843e3a03"}]
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/agent-flow-canvas-interactions.test.tsx",
+          "sha256": "26036a273f6375efb2540ef9035bc1e0a123e9f5a1627886da0ea79e59f949ab",
+          "witnesses": ["0a49f02ea057d77bcd02c328985b5084424463decb3ac750d8fff5c97c975b45","1bb579cfd2768398d49ca3c656372730b905bec6b51ad17a160f92e321a8edcc","22a6a4dd7e639dcb99c497e6852c2c5ca43b2e9683b30bd2bd5672daf0b66865","37440d8d1a5d6927225d6ddc46a1a3251f86699cb35b1b0b8d3fc8ef406ce606","4a2a8c6022feec3cfc9b5750c9230c923b25cc2af2176405834ae0d6df214994","4f55b647f48d7a6fb596841f5cfa1508906cfafa87c1af16911e34e876e1cbe6","5685b39712920205c5dea81ae2364c96e41853cfea99de150aa0bca0e7f75f2c","683f6d17b055ef30786a84aaa7d54147c55d77d457ea4c540fb81b72c04bfd12","69bae96becd7e7da86de935e029e7f1badbd066d5b50a3832615ded20de1f6f6","87a7df8b5a86222019b9a9613729bf3ebcd434c612efe04c33786422b2a003bf","8d704544c494a3ae456f508f355f5851d3d2642bd86fb031ccac7727611f0e73","9314c3d5ba958a8bac282e23244e63b1691ac6e024bbb38e06ec3b1798f25372","99351f1e2408e06b9b0e3dc6a53037cf7c23d5fa1937a1a119953a815db74b7d","9f2f1d53cbc40809cdfc528436482ff5b05fdefa296b2cd5964fda08813c2979","a6f5ea95a8c9926c251d65faa4baa8aae25ec94f1916df757a881376aa4ad4af","a8881094e534e287980a1baf3b8a193a74946c5f4229319ac39df7bfdf3f5158","ad4b316a79851e397fbd7f73910964f0b3cc0c8d39f5a809fd21cfca6cc85cac","b32dbfe25916e6d89e0dd92b13d19ea339de80990a06612a33e1e5049a8c50d0","ba50d099f63db75d484d3ec0cd70d26d7ebe08d230d3f424181b6b03493f830f","c91b02d190ffb5049da8301dfd58211079239b12a25884f9ead47974f3b7f2e5"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
+          "sha256": "ba66eb23bcb335d8e7e001cbf0cef08fd96721040c653d619bf43f839b628566",
+          "witnesses": ["10ae42e951d2ebd110f98361688e0e454fc9be636a903e8bbab0ef5043de5095","2294017a7a0dc02ad66a0ff5af25c723269b5770d4fc87a1834b20834156b756","265f7dfc4adc7060b53d20036e2dc7536f0dc70363074b0103e1fbd7d6a7224d","2b094769ec6322418ebfabd6414bb698f532b5315fb0c0e623ff9d15c6ffd2da","6f95831403fb09c024689d54342785073ae7b75eb4a0ac038889b66dd151e0a1","914d98fc987919ab398a4c08452c886809269f484252f4db2250c560a858dc9c","978aed7e31c9c05ca334fbbc939d961bfc256bb5e7850b60985e346722baf053","dcfc09b2f12af9752a8d20432451fbd8f46d765d21c9d830483c708d2c5adcb7","e111107135a574778b65002a73804cd4e546ceffe13aa95966996c4b2bfa94c4","e5f4cf119571d6e96e21e94206d2fdec8393544e5d9bbd7527ebb5ce2ad1c791","f01a4fe390a19b75f53bf273949833850607f06395b211137760bc2c7a4a31e7","f65abe75c057fa7285fc630a05a829c3f787572bdac2f182fa454a39035f78e4"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-icons.test.tsx",
+          "sha256": "57301b9aa8076c90559f93d1025506df1a8c9555bd86b0f3434493cf21983240",
+          "witnesses": ["82371730a6091152f7424dbada77631202692aae4906c24f09f678a0a8520416"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.test.tsx",
+          "sha256": "dce1b689ddce9d9154f9449d39e266cf7970caf564dc5e68733ade67a9433844",
+          "witnesses": ["1eee5e3a28a026635f0d135f00e4a0c52fdf3e0ddec022205369d4d2278c8454","578c3a4e7e1c483f24ef0ac03551ed4f5d2a2c369db8cbb4a4c3d283085ea5fe","7f57025693afc732d221e4269335313d2b2bb77f3cbcf74a373464bc15e46fe6","923ec32bdcced4cd58959fc95fd37306772361de49dfc4bb541201fdde5621ec","b3fef027a2f7e6c6157269c91c8e532737886d07db13a9d88ac29541f266840c"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-parameters.test.tsx",
+          "sha256": "12ebb01ebac08182ca972dcbb43f159a395ca53c743456341c2fbecb9997eefb",
+          "witnesses": ["0d894fb2a7b3b9edf267dfeecd584d17cb38468069804e2a4cdf5b92028cf9d1","12db031fa4077ae9b8b79880188242a6231cdecc1b95215975280bcb87417c2c","2ca1d92aefe49933e54c6ef6beaec25cdec0acfc63cb056c2905c63b8896d45b","3b8409b9d8a3b21ba88c3e59a77f4dd3cd0a9f320182fe528819646331510936","71cc9674bc7c88c9553b51adbd296e9f03bbc2d104367607d0c4b480aeef792d","af01d97a85afbbf3c3ae722a25ef127c2b7af6defbd898b4ab4418c42f9700ad","ea794145ec00e1c9a0c04f7afa5021785d91f90dde7cf8a8e6855a3190c95d59"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field-panel.test.tsx",
+          "sha256": "de9638d83f258b63e0bf3577cc5a7d5f7022c87e3ca9f7bd8ac6cc2992d33e6d",
+          "witnesses": ["1f762c06b355e6f308e706b916cdd67c6f58515234eda7533048b10b288cc8f5","3672e9a557aa466b3e34cd2ee8cd1ff0234c8672be284f1af142a5e2531b54af","5b22cab9d02cc2eb72d1500e9557e54885bcc35e882181f194319c578b0fb2d7","836c5b6a175111275e45d1e90e838a92cf6c83405426bcc48cf936ddb1672522","c947b7e2fe5d023acd9c5d48e23c1a53d272d78f06d332b7f411e028baf5bd3a","e3e9c5028dd0cb4c87457e11ddc26f0d223fd4f361fd2cdab46a0b06f2b9a4c6","fa781f0f7fd2b734415a1d4d607180838f5157678276af9c6f0acb3e60732cbe"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/llm/llm-model-provider-field.fixtures.tsx",
+          "sha256": "902555bf6db70c16382030e134e818658c6b7587ebb069f5d8ebbdcea2bc45e2",
+          "witnesses": ["18217b82189be83f36add7bfea2028b8661352c32d9c50ed990c0fa318530459"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-action-menu.test.tsx",
+          "sha256": "03e449120c38711575fd22a7a760cbad20070c99b36e157e7ae5d7613fe0ac09",
+          "witnesses": ["2db442f369cd08a706ff7db04dd0df833c64576d118aa2a3ad0e4cc943f87190","f631775c69922ce4365bcda576bb79ef3ed044a7eb2e0a892672930146547e31"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/node-detail-panel.test.tsx",
+          "sha256": "608b272d575dffe9e74be729d4871f9139f36a8a37ea6c038953e0c13ff68ae2",
+          "witnesses": ["08cbb90b2548b8d379a4762498e2ce5349ba57b7658b1c79236bd78daec9530a","1dc63c2419b287a60afb33faeb220a11b112a7cd7a32ffa8df90d8ba2e252302","1f4e22941d97b6dcae059112d846cc6dc3e689f86aa7d23ca1523ab9e1e49c30","23d131fc528467cfa4f17e4938376549dd177e59b805c7d7fa566a333003ddc2","2920331dcb97b252faee530dc94ccb7ca49705230f541ec4773edd963fb2d068","294cb63c48c09dedb7ac6b0b77254a65cbb7ed6b00260ba29fc5bbf15060ff1d","4e3f3c459476282a2d2d3b69814f268d23e9654e32024edefbadd3a1165ad0f0","59c3a79c329f8458ccefd4c914844d34f8c8150fc4d4259e564ec6a7fe56b2a0","829221a53409c7a0aef7f01161d12d3719754b6e81fb9aea63c668cd930e0595","8c7cd8172009b3d1538cf9fd49e481317f4fd90eb7043495d4360fa226e108e0","9166d477a20b32bb6e53b85e0306c89e68ef9ed36d33ac789cd07d2e136b3d48","98bbf82f67516c6f7fe4ee644262b0825592a7950247444d86fd5ef58fc61cf6","9add27083050e17453320d914d66c339cd3806194c1f1f8cf6a1608fbec995a5","a18eb1198d015f83df582c4ed2f035ca8db13b3daa6d3236b7431532ec1ae978","ad002882f56c997718e3677dce838e558ffa225127957d4a050bbe6b1f56d766","b8c530885aba0ea7f88aad6f70e51e6739381b978e0469be667e0f3b77835e12","cd17d33ad6ee77052a421157e81c6d0a2c1344886c07b5c92e1ad37fc6b08f04","d295b9aee5fc5a13b960742313b6e1bee2cf21068963620053e26a0a8bd31d78","e0edd226752435f5b49bcbbd4579c7aaddb60c1591768953dd4b91fd08874c6d","e926574b9ae842abf2729b54f90997d3255dfc4c6ce55f6b8103a1908d08a9bb","fe9ca98eeaf479c55ef6795cec600993fc22268de3ddc6fa014ca0f420cd0748"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/_tests/start-input-fields.test.tsx",
+          "sha256": "7429cce81dccb6679b9130e214e56255e5e0303c1743455d1450c1c3ee9df95e",
+          "witnesses": ["18fcac1b8bdfdb7234f421ee5f085f9f15cfa4533f83e8dafbbdbd8d074952d8","4ec78b06a5e126ff920d01e2d9b7a5675cf319830764dd19c7f8ad86d6458d23","9739848fbae0daf88f91258e7ef1dbd825d069f24b044f6822edeb507adced5d","a913553d1d5cd07dabe9777c6d5feaabaa298fb7d36453010972ad8c8e2366c6","ac206f5b98309d94eb61e038be94db6dc4d0d204687630788d811478f0399641","bda05b55e9a97c1120396584fc21acfae9e9012b3e3b193d2683c6756ae71512"]
+        },
+        {
+          "file": "web/app/src/features/agent-flow/store/editor/provider.ts",
+          "sha256": "3fe0d54ad050cb7801a0d964b6fb879db3cdd0b878786b4890de30a8a8817aba",
+          "witnesses": ["00d50695fa9d796c7c416390be03332438219e051ab8518e3e1017506f28b467","13b29c0d363254fe1896e9cd4536877e519b1c99085111e4299d82ab2584a2d3"]
+        },
+        {
+          "file": "web/app/src/features/flow-editor/index.ts",
+          "sha256": "15fcd575416fd405ac2084c3e33d46e670a66eec126ef23c14b436304f36d267",
+          "witnesses": ["05f0e832a7ea409491737a5495a1d1346e75e4b7f2541c665c790317ce91b23f","09b3fff8fe78167c46f344d01f8c3c88cc93deb16dab9272d295712d70149f57","175304ac71b35cc0b5b4bbaafa2497f2614693cfd93731a18416419db7e4d4a7","4aed561146c712f53ad87b6959aedf690142abfe63d4ad514564afff56770a7b","4b645adbccb856247a49673a654f5de98a9bc27b245e64d19ac94980d8308946","6c9840c8f3ab5aae8f9a1023bd402902ec1b54eb2d8403752bb096a55d54d693","6d548682cc3ad7bcee35e919c811641e50d4b835d9113e4937e16240f21b945d","88682e9792b3961fc17fb4eae985811369ab80c37d94b34bd11117328a7cafa4","8affcb5148eefa36b08b786ebb3b516e2c0dcec14250dbc3ff34954980c223c0","a3dca0e3d9d03cc8a789406d3ea95e4f789dab588195fc999e6b645640349081","d6b86e4c70634d8acd18f7e924ff6fdcedd4b7fa41f0c3d98b349dbbe3ff1445","dd77f5c3c3470684d461f88d79683ce0d3d311f3e9aabaab210a772d23ffb739"]
+        },
+        {
+          "file": "web/app/src/features/flow-editor/store/FlowEditorStoreProvider.tsx",
+          "sha256": "43146d293183ea3ba50a8c969ae235aa3a4270ea951ed16cd23f02b46306a439",
+          "witnesses": ["d9cd7b229961d988aedbb10efaac1630fa4c19128ec548e26655f1a2c93b406d"]
+        },
+        {
+          "file": "web/app/src/features/flow-editor/store/index.ts",
+          "sha256": "a00083ad9999f8ddfc0444ba3f559ee904520aa03ff6c959dd6cc6d5744c1bf2",
+          "witnesses": ["77f809b76d7a38d5e570160c6c18c665ac8f3c95abf814b0483dd9de3216b774","9b950719e8fe806aa7b44058afe49048ba1182d16cac5f33936ab54e09c5ce88"]
+        },
+        {
+          "file": "web/app/src/features/flow-editor/store/provider.tsx",
+          "sha256": "a317ba531cfe92e862554e27a12efd6b632486a7ed64ce5485c52d2a0c1b83f5",
+          "witnesses": ["4db5270e74904ecf13cf1c6d3e30413b5cc4cf0ac63930fe0985c57f76f50384","b76d512ae0f59db7a13a5aba74dbe09aa50915bd6278d7910eb939abd94e0e7f","ec00b9a66016124bdcb4a1b74cab852b7318a9d1f65fe6f3c67232e71c06d944"]
+        },
+        {
+          "file": "web/app/src/features/workflow/_tests/workflow-authoring-boundary.test.ts",
+          "sha256": "ee4784f3e407d00c5a9c9af5de05f661fedc44b9f692d8924826ebc7843e3a03",
+          "witnesses": ["60947cd04c4290c4059fd5f3e80f1e754d9c1d2590282c4f1d5278c1d5ccda76","6ebd9c50f5444ce9bea184b6260b1dd61e44d9bc7a6c98660049354457525b87","85cba93448533da8b492da7fce1bf0a4e9b1dbcd17b3e238bf13acadcd0fdd6c"]
+        }
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     }
   ]
 }
