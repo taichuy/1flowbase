@@ -7,7 +7,7 @@ import {
   createDemandResolvedModuleDomain,
   generateDemandResolvedLoaderRuntime,
   generateDemandResolvedLoadersModule
-} from './native-demand-resolved-modules';
+} from './native-demand-resolved-modules.ts';
 
 export const NATIVE_DAYJS_MODULES_VIRTUAL_ID =
   'virtual:1flowbase-native-dayjs-modules';

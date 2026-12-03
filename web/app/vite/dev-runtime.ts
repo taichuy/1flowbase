@@ -7,7 +7,7 @@ import type { Plugin, ViteDevServer } from 'vite';
 import {
   pruneDevGenerationCaches,
   retainDevGenerationCache
-} from './dev-generation-cache';
+} from './dev-generation-cache.ts';
 
 const HMR_PROBE_ID = 'virtual:1flowbase-dev-hmr-probe';
 const RESOLVED_HMR_PROBE_ID = `\0${HMR_PROBE_ID}`;

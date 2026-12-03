@@ -5,12 +5,12 @@ import type { Plugin, ResolvedConfig } from 'vite';
 import {
   FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES,
   isFrontstageNativeReactResolvedDeclarationSource
-} from '../src/features/frontstage/lib/native-modules/resolved-dependency-sources';
+} from '../src/features/frontstage/lib/native-modules/resolved-dependency-sources.ts';
 
-import { collectNativeModuleDeclarationGraph } from './native-module-declarations/graph';
-import { serializeDeclarationIndex } from './native-module-declarations/index';
-import { createDeclarationResources } from './native-module-declarations/resources';
-export type { CollectedNativeModuleDeclaration } from './native-module-declarations/resources';
+import { collectNativeModuleDeclarationGraph } from './native-module-declarations/graph.ts';
+import { serializeDeclarationIndex } from './native-module-declarations/index.ts';
+import { createDeclarationResources } from './native-module-declarations/resources.ts';
+export type { CollectedNativeModuleDeclaration } from './native-module-declarations/resources.ts';
 
 export const NATIVE_MODULE_DECLARATIONS_VIRTUAL_ID =
   'virtual:1flowbase-native-module-declarations';

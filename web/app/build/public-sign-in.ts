@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { transformWithOxc, type Plugin } from 'vite';
-import { compileNativeReactComponent } from '../../packages/page-runtime/src/native-react-compiler/component-compiler';
+import { compileNativeReactComponent } from '../../packages/page-runtime/src/native-react-compiler/component-compiler.ts';
 
-import { defaultLoginImports } from '../src/features/auth/lib/default-login-imports';
+import { defaultLoginImports } from '../src/features/auth/lib/default-login-imports.ts';
 
 const virtualId = 'virtual:1flowbase-default-login-artifact';
 const passwordId = 'virtual:1flowbase-default-password';

@@ -2,14 +2,14 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import type { Plugin, Connect } from 'vite';
-import { createAssetReader, preferredEncoding } from './vditor-compression';
+import { createAssetReader, preferredEncoding } from './vditor-compression.ts';
 
 import {
   VDITOR_ASSET_BASE,
   VDITOR_VERSION
-} from '../../packages/rich-text/src/asset-contract';
+} from '../../packages/rich-text/src/asset-contract.ts';
 
-import { VDITOR_FRAME_DOCUMENT } from '../../packages/rich-text/src/frame-document';
+import { VDITOR_FRAME_DOCUMENT } from '../../packages/rich-text/src/frame-document.ts';
 
 const PREFIX = `${VDITOR_ASSET_BASE}/`;
 const SCRIPT_DIRECTORIES = new Set([

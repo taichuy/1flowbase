@@ -1,4 +1,4 @@
-import type { createDeclarationResources } from './resources';
+import type { createDeclarationResources } from './resources.ts';
 
 type DeclarationResources = ReturnType<typeof createDeclarationResources>;
 type ClosureGroup = [resourceIds: number[], aliases: string[]];

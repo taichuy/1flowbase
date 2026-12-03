@@ -1,5 +1,5 @@
 import { brotliCompressSync, constants, gzipSync } from 'node:zlib';
-import { signInPreloads, signInPreloadRoots } from './sign-in-resource-hints';
+import { signInPreloads, signInPreloadRoots } from './sign-in-resource-hints.ts';
 
 // Check emitted chunks, not source-level lazy() calls. A shared vendor can pull
 // a dynamic feature back onto the visual path. File names are content-hashed.

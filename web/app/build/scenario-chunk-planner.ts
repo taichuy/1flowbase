@@ -2,14 +2,14 @@ import type { Plugin } from 'vite';
 import {
   assertSignInVisualBoundary,
   assertSignInBudget
-} from './sign-in-visual-boundary';
-import { collectScenarioDemandManifest } from './scenario-demand/manifest';
+} from './sign-in-visual-boundary.ts';
+import { collectScenarioDemandManifest } from './scenario-demand/manifest.ts';
 
-import { PRODUCT_ANT_DESIGN_ICON_RESOLVED_IDS } from './native-ant-design-icons-modules';
+import { PRODUCT_ANT_DESIGN_ICON_RESOLVED_IDS } from './native-ant-design-icons-modules.ts';
 import {
   PRODUCT_ANTD_RESOLVED_CHUNKS,
   productAntDesignChunk
-} from './native-antd-es-modules';
+} from './native-antd-es-modules.ts';
 
 const SCENARIO_CHUNK_NAMES = new Set([
   'react-runtime',

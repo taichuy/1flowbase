@@ -1,17 +1,8 @@
-import { AnonymousLoadingState } from '../src/features/auth/components/anonymous-loading/AnonymousLoadingView';
-import { SignInPanel } from '../src/features/auth/components/hero/SignInPanel';
-import en from '../src/features/auth/i18n/en_US.json';
-import React from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { build } from 'vite';
-import { publicSignInPlugin } from './public-sign-in';
-import {
-  HeroArtwork,
-  HeroTagline
-} from '../src/features/auth/components/hero/HeroArtwork';
-import { documentSceneId } from '../src/features/auth/components/hero/document-motion';
+import { build, createServer } from 'vite';
+import { publicSignInPlugin } from './public-sign-in.ts';
+import { documentSceneId } from '../src/features/auth/components/hero/document-motion.ts';
 
 // Build the real scene's input/drawing loop as a closed graph: no React, theme,
 // router or deferred UI dependency. Auth discovery starts in the same HTML wave.
@@ -94,22 +85,23 @@ export async function motionDocument(
     return { code: String(style.source).trimEnd() };
   };
   const styles = await minifyStyle(`${frameCSS}\n${loadingCSS}`);
-  let scene = renderToStaticMarkup(
-    <div id={documentSceneId}>
-      <div className="auth-sign-in-page">
-        <div data-hero-artwork="" style={{ display: 'contents' }}>
-          <HeroArtwork>
-            <div data-opening-brand="" hidden>
-              <HeroTagline slogan="" />
-            </div>
-          </HeroArtwork>
-        </div>
-        <SignInPanel footer={en.sign_in.footer} openingFooterHidden>
-          <AnonymousLoadingState compact />
-        </SignInPanel>
-      </div>
-    </div>
-  );
+  // generateBundle runs in the client build environment, which has no SSR module
+  // runner. Use a config-free, non-listening server only to evaluate the TSX scene.
+  const renderer = await createServer({
+    configFile: false,
+    root,
+    server: { middlewareMode: true, hmr: false, watch: null },
+    optimizeDeps: { noDiscovery: true }
+  });
+  let scene: string;
+  try {
+    const { renderOpeningScene } = await renderer.ssrLoadModule(
+      '/build/sign-in/opening-scene.tsx'
+    );
+    scene = renderOpeningScene();
+  } finally {
+    await renderer.close();
+  }
   // Hero's existing inline style literal has the same CSS-parser minification;
   // markup, geometry, keyframes and animation ownership remain unchanged.
   for (const match of [...scene.matchAll(/<style>([\s\S]*?)<\/style>/gu)]) {

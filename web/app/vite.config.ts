@@ -2,7 +2,7 @@ import { existsSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-import { oauthAwareApiProxy } from './vite/oauth-proxy';
+import { oauthAwareApiProxy } from './vite/oauth-proxy.ts';
 
 import react from '@vitejs/plugin-react';
 import {
@@ -12,39 +12,39 @@ import {
   type Plugin
 } from 'vite';
 
-import { signInResourceHintsPlugin } from './build/sign-in-resource-hints';
-import { staticAssetCompressionPlugin } from './build/static-assets/compression';
-import { publicSignInPlugin } from './build/public-sign-in';
-import { nativeModuleDeclarationsPlugin } from './build/native-module-declarations';
+import { signInResourceHintsPlugin } from './build/sign-in-resource-hints.ts';
+import { staticAssetCompressionPlugin } from './build/static-assets/compression.ts';
+import { publicSignInPlugin } from './build/public-sign-in.ts';
+import { nativeModuleDeclarationsPlugin } from './build/native-module-declarations.ts';
 import {
   collectAntDesignEsModuleSources,
   nativeAntDesignEsModulesPlugin
-} from './build/native-antd-es-modules';
+} from './build/native-antd-es-modules.ts';
 import {
   collectAntDesignIconModuleSources,
   nativeAntDesignIconsModulesPlugin
-} from './build/native-ant-design-icons-modules';
+} from './build/native-ant-design-icons-modules.ts';
 import {
   collectDndKitModuleSources,
   nativeDndKitModulesPlugin
-} from './build/native-dnd-kit-modules';
-import { vditorAssetsPlugin } from './build/vditor-assets';
-import { pageTreeIconAssetsPlugin } from './build/page-tree-icon-assets';
+} from './build/native-dnd-kit-modules.ts';
+import { vditorAssetsPlugin } from './build/vditor-assets.ts';
+import { pageTreeIconAssetsPlugin } from './build/page-tree-icon-assets.ts';
 import {
   collectDayjsModuleSources,
   nativeDayjsModulesPlugin
-} from './build/native-dayjs-modules';
-import { resolveProductionModulePreloadDependencies } from './build/production-module-preload';
+} from './build/native-dayjs-modules.ts';
+import { resolveProductionModulePreloadDependencies } from './build/production-module-preload.ts';
 import {
   scenarioCodeSplitting,
   scenarioChunkManifestPlugin
-} from './build/scenario-chunk-planner';
-import { FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES } from './src/features/frontstage/lib/native-modules/resolved-dependency-sources';
+} from './build/scenario-chunk-planner.ts';
+import { FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES } from './src/features/frontstage/lib/native-modules/resolved-dependency-sources.ts';
 import {
   DEV_CRITICAL_INTEROP_SPECIFIERS,
   devGenerationCacheDirectory,
   oneFlowbaseDevRuntimePlugin
-} from './vite/dev-runtime';
+} from './vite/dev-runtime.ts';
 
 const reactDraggableBrowserDefines = {
   'process.env.DRAGGABLE_DEBUG': 'false'
