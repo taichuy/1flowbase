@@ -570,8 +570,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
-          "sha256": "dde0fdc4291d9a0bc5ed464a77dab2707865643ceb6736de5bcfb62de2393acf",
-          "witnesses": ["f71d027a70ba652e3ff6be4f928f3ecf8dadbe8b388dc80b61618f9cb0531e98"]
+          "sha256": "e9f73509f29f4ce3abead2840ae36fd8c2e7a0374e412f9abe1f7e2186e80808",
+          "witnesses": ["7992a4c0d3e83f018ba83dd3660af5fe5451b98fe1b59db84ed03b0718681e31"]
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-data.ts",
@@ -587,6 +587,26 @@
           "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
           "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
           "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderDrawerFlow.tsx",
+          "sha256": "861c133589a2a46d02ba71edac6f7f162449421d9d47333809c30ca7ef5dc862",
+          "witnesses": ["c7ddfafe59e92b0b737c330536de04f313cad45aeb195339401b3710f16a842d"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderInstancesFlow.tsx",
+          "sha256": "580aec699bd91cf62a06fba8fd4a01d8ea0842ecb771a0add8b14f97cc384616",
+          "witnesses": ["39bd1288a4b63e8fcb08c78339b2fb21147efd0737e1e0c446098a3f0cd03232"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/request-family-upgrade.ts",
+          "sha256": "90bf265218c97c76c11907bb6af8169c8f319c5c022d2d1210b04dc90c525102",
+          "witnesses": ["7b7e0387b5381683794fb57bdc49a3c8c6d11b63723dacec30ac8e06d3373ed1"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-section-state.ts",
+          "sha256": "80258f785b1eb9f2beb81fcf129f779d53780a5b2d07bbaa09ae99458c82899d",
+          "witnesses": ["6bbe2475f2542100ae62697e09a59d58cda3c03978990bba2397e4483e5dc037"]
         }
       ],
       "targets": ["c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
