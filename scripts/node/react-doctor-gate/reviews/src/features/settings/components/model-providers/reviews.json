@@ -360,7 +360,28 @@
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "The length finding is real. The drawer composes one instance edit transaction: the controller owns draft and submit logic, the account card owns its actions, and the configured-model pricing editor is a separately loaded child mounted only during a row add or edit session. The grouped-row submit and progressive-pricing scenarios witness that boundary; line count alone does not show another transaction owner.",
-      "evidenceSet": 8,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+          "sha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+          "witnesses": ["a69dbba987127f646c2cc4179882323fb86bf528842460ca2960fbe08d4d5014"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderAccountOperationsCard.tsx",
+          "sha256": "ce65c71338f24576e3a0f1e11f1b75191a293f79f979630c5f80113dca3e4ff5",
+          "witnesses": ["092b73cb15b68b59143615b9ad27242c8c51c31a95e3db38cb955fe1c6a0e71c"]
+        },
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
+          "sha256": "b17d3788d29fd4c98d65688f62a527b25dd7dd6b8bdc78fd9a2fcb2201ec2022",
+          "witnesses": ["87cdaedd4cdf61dd0862ab0f0a67f4487916d437d814addcc0663a132037f056","b38fb8d67491e2398baf9c163ec8bdda79b05e03f6ee79000803f5e0dce6d9eb"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "10e8ff0d44adbde1b0f853b9eb179166690fc4238dc29a1aae6db034fe0c94d9",
+          "witnesses": ["031e1fa0b262d5cf9c6ee66e2f99c3bfa54a4e0cda22dcec5c385e99e13e5277","5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        }
+      ],
       "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
     },
     {
@@ -368,7 +389,23 @@
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
       "reason": "Line 254 directly calls renderAuthenticationCard. The controller helper returns a module-imported ModelProviderAuthorizationCard element or null; React is not given the helper as a component type. The device and callback flow exercises the card. This rejects remounting caused by the function call itself, not unmounting when the slot disappears.",
-      "evidenceSet": 9,
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
+          "sha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+          "witnesses": ["a69dbba987127f646c2cc4179882323fb86bf528842460ca2960fbe08d4d5014"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+          "witnesses": ["05e3d1ebf9e423bc8da99bd1080175a2152978c2fd9a3cb5f804921e00964de0","1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992","2393b631aa24ad4162edecc6cc90f7a28ccb28e3d750d4049fc400ec0bc24f8d","6a632268911b83bf0733e55bf60048973ff48e5247a0cf64eca579c02b84cf13","7aba1ee1d8a1f1ddda4481418fce905543e578a7e3218157096d627f369ff85d","b3f547ff267c30c0bd08017e7834ebca1bae24965e3089a75ae98d8a8d005198","bed15ee55e46315a3a21f08de902e48ccb2f25f17a9ed8b9bc33a1471eb5c7e7","e4c4be0d7431cfbed6d3bfaa74210fd80ea97b001757753f63b299b9d45b1a73","f02c2e7f6a5daa05e5262019943f10b13661a590c5780596b39f77a363c923f6"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+          "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
+        }
+      ],
       "targets": ["7533a923d197365d2ed3c588bacae540b767496bb813f1953b18bb8f02e97a61"]
     },
     {
@@ -462,8 +499,8 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 119 counts both mutually exclusive lifecycle branches: the closed branch clears form and local state and returns; the open branch skips the identity already initialized, otherwise it seeds the form and resets session state. This is neither a chain of effects nor one redraw per setter. Drawer edit hydration and grouped-row submit witness the initialized draft; the reset does not cancel in-flight preview responses.",
+      "sourceSha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+      "reason": "The reported layout effect resets owner-local state on close or hydrates a newly opened target; those are mutually exclusive paths. A same-target DTO refresh exits before resetting the form. These sibling setters are not a chain of effects. Edit hydration checks the persisted form value and submit payload, and the handoff case distinguishes a matching new instance from an unrelated replacement; this is not a claim about every asynchronous completion.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
@@ -472,19 +509,40 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "2bed344d136ac1808053fb1e95890c656182505f7b8a8dc0faef8da780a4bb99",
-          "witnesses": ["0f4a5d55651609fb2614176ea5d9a41e97cb36da948c159daf26993c6b52c6d6","11ac57bf4a5980d5ef905adeb45224672c829824acad3e4bc27b17c4389eeeaf","1aa9501adb446c60e7e9cfdac7bb50836e837bb27b691a2aa053b02e657e1fe8","3ccfa7f725b8a281dc0bc49abacf3e206b282d9043b7584710e850a330cb9d6b","41c1c46fa60f444c85353e3553a1596fa93995778ac0e73fe1ba88510c133401","4625c19e81b3c0336f82b022859e7098f3bfe4725a0ab21edb7436da9016de92","51381f1f53ad293432fa1e88a5d27f1c7a18a0ae1352d04713e54b8f96e0842c","66864442490844c1825308cebe8eddc764d054b3d73b2fc9739956a022faaaf2","7de55880da1d3eee555fb10b224d35530e9176082a5a92b78a7d59bea31a4a7a","8307ac9d9f90eedab1dbb8b4070e85e407ed0a794bdebf4f99655259a4b43f30","832fa5798d174f8eca829824efcf885b1959fb94668c9bdccd2694d2b4e86de3","d1e32a2f64ccfa03c39c39cf0fc52a958a4df5ba51f0dc5317224217272904e9","d6083c1c7b80aff9dd8f17d1c75cb4c0c4c49fc0761ab486f1ec590461dbeebb","f24b949b809dc1c079ca71d9ca70cd49230d6e0902a964ad564cf5ca2e19cd27"]
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["330781e08443e6398a6ea8ccf7175d14721e16082e3d885c909e4b71186fb3db","7a1c68e9e3991f19b47ab1fcfb58161a7565fcd46ca7a827121c1a6891a9ff0e"]
         }
       ],
-      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
+      "targets": ["c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 152 seeds configured rows that are then independently edited and submitted. Line 181 supplies the cached catalog only when the candidate list is empty; the preview action also writes that list, so it is not an unconditional copy of the catalog prop. The grouped-row submit and cached-model edit scenarios witness those roles, not freshness of an in-flight preview.",
-      "evidenceSet": 7,
-      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
+      "sourceSha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+      "reason": "The reported setter uses the fetched catalog as an initial fallback for an empty candidate list, not an unconditional render-time projection. A draft preview can replace the candidates, and configured rows are edited and submitted separately. The cached-edit case checks catalog hydration; the grouped-row case checks that a second preview replaces the picker results without discarding the edited configured rows and that the final payload carries those edits.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/components/model-providers/ModelProviderInstanceDrawer.tsx",
+          "sha256": "466f04bfc31d64fc8092c71ad3ead1c9be3c53529cc48dc4d630c63f06ae642d",
+          "witnesses": ["2507dfb2c57c14dd44e76a3a8b7b481ed27a260d293f6e095ebdaf7cbd29d3fc"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
+          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
+          "witnesses": ["5a95d9c45a0c46b50e69fa1b0d93306c924f42557e7083c1534b6424c798be97"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+          "witnesses": ["1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+          "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
+        }
+      ],
+      "targets": ["c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
@@ -507,10 +565,31 @@
     {
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "beb2c8ca651f5e84cd7761ed79cfa4fd13505ec481cfa9429310269a18732721",
-      "reason": "Line 181 copies a fetched catalog into the empty candidate slot only for an open existing instance. A nonempty copy makes the length guard exit on the next effect; it does not start another state-update chain. The cached-model edit scenario witnesses the response populating the picker.",
-      "evidenceSet": 6,
-      "targets": ["f79fe36c0989311359704ecc183ba0e0c267e29e6a0819e76cf9f58e0a75bd2f"]
+      "sourceSha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
+      "reason": "The reported setter seeds an empty candidate list only when the drawer is open with an existing instance and a fetched catalog. A nonempty seed makes the next effect exit; an unchanged empty-array reference bails out. This is not an effect-to-effect update sequence. The edit-mode witness asserts the instance-specific fetch, the returned candidate in the picker, and the configured row in its own editor.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/SettingsModelProvidersSection.tsx",
+          "sha256": "dde0fdc4291d9a0bc5ed464a77dab2707865643ceb6736de5bcfb62de2393acf",
+          "witnesses": ["f71d027a70ba652e3ff6be4f928f3ecf8dadbe8b388dc80b61618f9cb0531e98"]
+        },
+        {
+          "file": "web/app/src/features/settings/pages/settings-page/model-providers/use-model-provider-data.ts",
+          "sha256": "92956f8ac7d6a7950d4b2f24385d1f7246c09e56335f5fb40c9c59b079230f33",
+          "witnesses": ["8694e5e7299ee430158931e80c8079dfd16eec4438d2f5da2597d18ab653760c"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal-routing-and-errors.test.tsx",
+          "sha256": "1e47ed3d9c61ad5e34f49132751779bf7d8c20b4439f4902cf0e6c33ab13f0a1",
+          "witnesses": ["1219dbf1bfb87982259ac6e3180ab631769b5819ae3d92d3519cb79a9b11d992"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/model-providers-page/instances-modal.fixtures.tsx",
+          "sha256": "77f3615e4f5ce304a87568e00b10aa66eb474fc8d56f9e6945acbfd32103234e",
+          "witnesses": ["9d4a4f78a80b865700f62427312431750d242373376e2edb58c01811c7c6921d"]
+        }
+      ],
+      "targets": ["c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
     },
     {
       "file": "web/app/src/features/settings/components/model-providers/ModelProviderConfiguredModelModal.tsx",
@@ -563,15 +642,15 @@
       "file": "web/app/src/features/settings/components/model-providers/useModelProviderInstanceController.tsx",
       "rule": "react-doctor/async-defer-await",
       "sourceSha256": "3e495304d75edd1bb68580aae24cfd2f54c5f3942c5c85f62f6e4379b1c83cc6",
-      "reason": "Reveal results are bound to the current permission and the per-field request identity; validateFields for creation must run before checking whether that submission still owns the draft. The tests exercise pending reveal retirement and a deferred form validation with both replacement and unmount, plus an authorized dispatch control.",
+      "reason": "Reveal results are bound to the current permission and the per-field request identity; validateFields for creation must run before checking whether that submission still owns the draft. The tests exercise pending reveal retirement and a deferred form validation with both replacement and unmount, plus an authorized dispatch control. For handlePreviewModels, the pre-dispatch guard rechecks ownership and permission after asynchronous form validation; the separate post-response guard rechecks them after preview I/O before publishing candidates or a token. Moving either await below its following guard would remove the check across that suspension. The validation test exercises stale and allowed dispatch; the deferred preview test exercises both supersession and close/reopen, ensuring a late result cannot publish candidates or clear the newer pending state.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/model-provider-drawer.test.tsx",
-          "sha256": "7d352e2173718c905e666cb39b395e31392337082c560d650fe80187c0b69a8e",
-          "witnesses": ["a1872250d1cd32bc827e08fa8660ee05c0307f2e6ed2bf273411dacda703dbd7","a1fddf9f13aabb122383951a18e5b6303a2ab2f12ae6121af97887cd56358e77","dded71974aa93c4f252decd88b57104213b5cc275c047d3abe8d30a8efa1e994"]
+          "sha256": "10e8ff0d44adbde1b0f853b9eb179166690fc4238dc29a1aae6db034fe0c94d9",
+          "witnesses": ["a1872250d1cd32bc827e08fa8660ee05c0307f2e6ed2bf273411dacda703dbd7","a1fddf9f13aabb122383951a18e5b6303a2ab2f12ae6121af97887cd56358e77","9ff3ee8cb7ae056f93ce070bc12e81a8a4c85b33254e135de5bb0777c2e087dc","dded71974aa93c4f252decd88b57104213b5cc275c047d3abe8d30a8efa1e994"]
         }
       ],
-      "targets": ["751e323d67632374e54a4fa5468e7b155f64c289ef5f58f7bf6fa53bf7207ac0","c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
+      "targets": ["751e323d67632374e54a4fa5468e7b155f64c289ef5f58f7bf6fa53bf7207ac0","bbecfcd939b039e858a6a37ce8a2cb8af51ceda1ced5e5bfe4acfdb3b7899aa9","c50c37ae24565e60e3ea419ce19fc2eb840efe1ba0733017c4ee562a8b7f6d81"]
     }
   ]
 }

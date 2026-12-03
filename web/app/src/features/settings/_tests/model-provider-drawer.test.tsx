@@ -10,7 +10,10 @@ import {
   waitFor
 } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
-import { modelProviderCatalogEntries } from '../../../test/model-provider-contract-fixtures';
+import {
+  modelProviderCatalogEntries,
+  primaryContractProviderModels
+} from '../../../test/model-provider-contract-fixtures';
 import { ModelProviderInstanceDrawer } from '../components/model-providers/ModelProviderInstanceDrawer';
 import type { ModelProviderInstanceDrawerProps } from '../components/model-providers/model-provider-instance-config';
 import { useModelProviderInstanceController } from '../components/model-providers/useModelProviderInstanceController';
@@ -380,6 +383,77 @@ describe('ModelProviderInstanceDrawer', () => {
         await request;
       });
       expect(dispatch).toHaveBeenCalledOnce();
+    }
+  );
+
+  test.each(['same draft', 'reopened draft'] as const)(
+    'ignores a late preview without clearing the newer request (%s)',
+    async (transition) => {
+      type Preview = Awaited<
+        ReturnType<ModelProviderInstanceDrawerProps['onPreviewModels']>
+      >;
+      const oldPreview = deferred<Preview>();
+      const currentPreview = deferred<Preview>();
+      const onPreviewModels = vi
+        .fn<ModelProviderInstanceDrawerProps['onPreviewModels']>()
+        .mockReturnValueOnce(oldPreview.promise)
+        .mockReturnValueOnce(currentPreview.promise);
+      const props = drawerProps({
+        mode: 'create',
+        instance: null,
+        onPreviewModels
+      });
+      const { result, rerender } = renderHook(useModelProviderInstanceController, {
+        initialProps: props
+      });
+      vi.spyOn(result.current.form, 'validateFields').mockResolvedValue({
+        display_name: 'Draft provider',
+        included_in_main: false,
+        config: { api_key: 'entered-key' }
+      });
+
+      let first!: Promise<void>;
+      act(() => {
+        first = result.current.handlePreviewModels();
+      });
+      await waitFor(() => expect(onPreviewModels).toHaveBeenCalledTimes(1));
+      if (transition === 'reopened draft') {
+        rerender({ ...props, open: false });
+        rerender(props);
+      }
+      let second!: Promise<void>;
+      act(() => {
+        second = result.current.handlePreviewModels();
+      });
+      await waitFor(() => expect(onPreviewModels).toHaveBeenCalledTimes(2));
+
+      const currentResult = {
+        models: primaryContractProviderModels.slice(0, 1),
+        preview_token: 'current-preview',
+        expires_at: '2026-12-03T00:00:00Z'
+      };
+      await act(async () => {
+        oldPreview.resolve({
+          ...currentResult,
+          models: currentResult.models.map((model) => ({
+            ...model,
+            model_id: 'stale-model'
+          })),
+          preview_token: 'old-preview'
+        });
+        await first;
+      });
+      expect(result.current.previewModels).toEqual([]);
+      expect(result.current.previewingModels).toBe(true);
+
+      await act(async () => {
+        currentPreview.resolve(currentResult);
+        await second;
+      });
+      expect(result.current.previewModels.map((model) => model.model_id)).toEqual([
+        primaryContractProviderModels[0].model_id
+      ]);
+      expect(result.current.previewingModels).toBe(false);
     }
   );
 
