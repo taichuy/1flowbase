@@ -26,8 +26,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx",
-        "sha256": "ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344",
-        "witnesses": ["0c97973b6e364803af61ef08c65308ec20ebaa396cf65f11b7a4553320924335","6839f0c85c0cafedc5d314392a2a1fc760b96d72e5a3625185287024628b87b7","8531fd169aa8e56bfd4e92e26642f4e82dd86476cf6633745b0cb3381c0a6e28","98ec2226929c4f73e94fddfa6394c89e9f1118503d2bfc91cace967b21610e3b","cb3bee1287189c792dc6e59a08ab22fe1bc22008477c5a7085cff3d1ccb89f59"]
+        "sha256": "e932c1648d267d198bfee334f688ea36bc60e481df03317848f60af0b1afb1c5",
+        "witnesses": ["0ccb98c5f9dfca217d7b067f4d584b3c0d7663d13798da668c7f7ce0e5935d3d","38fd1b4915e0ef9418cee0c04727d7203068816e1386638fe41ada97fe50408a","590bb4495e522d4913ac60a3a379be04449d05f71312fa9f509fe299ce03d780","c737e1955402c4e597bda3749748438e676622872362da05dd42eafb8e5e5038","e2eb76dae10b74cd3358557a8cddf81e5a0c4bed4da7c7d672caf1108bad5d6f"]
       }
     ]
   ],
@@ -52,7 +52,7 @@
       "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
       "rule": "react-doctor/rerender-lazy-ref-init",
       "sourceSha256": "c81a2afa4fc8ea1ee7fca5a123790a179ab681235bdc0955c93a2def0d45a14d",
-      "reason": "A per-mount Set holds opaque in-flight initial API call IDs across updates. It is not derived from props, is not exposed to JSX, and is checked by the first-content readiness path. The discarded allocation is empty, with no external side effects.",
+      "reason": "A per-mount Set holds opaque in-flight initial API call IDs across updates. It is not derived from props, is not exposed to JSX, and is checked by the first-content readiness path. The discarded allocation is empty, with no external side effects. The current policy-fingerprint fixture still asserts 320px with a pending initial call and convergence after it resolves.",
       "evidenceSet": 1,
       "targets": ["dfa61f2f6463050d32239e2adcbc736cfa77554f004e9e9771087b4c005e9d5e"]
     }

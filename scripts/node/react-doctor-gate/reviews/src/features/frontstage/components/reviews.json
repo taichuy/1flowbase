@@ -193,8 +193,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
-        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-        "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
       },
       {
         "file": "web/app/src/features/frontstage/lib/page-canvas/geometry/_tests/use-canvas-width.test.tsx",
@@ -210,8 +210,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
-        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-        "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/PageCanvas.test.tsx",
@@ -438,7 +438,7 @@
       "file": "web/app/src/features/frontstage/components/PageCanvas.tsx",
       "rule": "react-doctor/js-combine-iterations",
       "sourceSha256": "3e5bd9d560158a62041a620a653af48a2ab7760096cae4093517fac096eec4e2",
-      "reason": "captureFrontstageScrollAnchor measures each DOM block exactly once into a rect snapshot, filters visibility against one ownerRect, then sorts snapshots by top. This preserves a consistent geometry snapshot while scrolling; the array stages are linear before the required sort and are not repeated DOM measurements. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
+      "reason": "captureFrontstageScrollAnchor measures each DOM block exactly once into a rect snapshot, filters visibility against one ownerRect, then sorts snapshots by top. This preserves a consistent geometry snapshot while scrolling; the array stages are linear before the required sort and are not repeated DOM measurements. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. The RenderPlanSlot theme-token change preserves the measured slot ID and grid ancestry; each block is still measured once against one owner rectangle.",
       "evidenceSet": 2,
       "targets": ["819c8ad3923fcb544530328f604cf387e82ec67f85353482251491970ad98dfa"]
     },
@@ -565,9 +565,9 @@
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
       "rule": "react-doctor/no-static-element-interactions",
       "sourceSha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-      "reason": "The block frame is role=button and tabIndex=0 in design mode, with keyboard activation below this diagnostic and pointer hover styling. In run mode the handlers are disabled and keyboard activation stays with the originating inner control. The diagnostic sees conditional handlers/role, not an unlabelled static click target. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh.",
+      "reason": "The block frame is role=button and tabIndex=0 in design mode, with keyboard activation below this diagnostic and pointer hover styling. In run mode the handlers are disabled and keyboard activation stays with the originating inner control. The diagnostic sees conditional handlers/role, not an unlabelled static click target. P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held. Reassessed: The hover actions now mount lazily. Slot-level activation and the independent design-mode guards remain in the slot; AC-003 awaits the real toolbar before testing edit and refresh. The existing border/shadow token change does not touch the conditional role/tabIndex, focused Enter/Space activation, or nested-control event guard.",
       "evidenceSet": 3,
-      "targets": ["84592615e7c779b66020d71a92ed505fe8a36768cb51064f2ec487c38b7abd6f"]
+      "targets": ["7d5b417151b84c817593917178654d6fc8cc11b6919bb458a12e96d20be892d1"]
     },
     {
       "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",

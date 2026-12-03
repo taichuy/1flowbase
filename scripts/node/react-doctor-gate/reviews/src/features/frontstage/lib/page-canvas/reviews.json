@@ -9,8 +9,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac",
-        "witnesses": ["12c713c54cd9aaac79fbba576cca447718d0cb564ab47674893b6f4b6d82f79d","19576fd7562bd9a1079432c54a06cce33a528930647fa5954d7c7d6ee2859273","25d8236808a5864c7c14ff832240713452d67faa3fad21a0c1c9f2c5855c3572","3ba058acb1d330511f4baba9a83564861f3b7c7e6bf09fbeced7ed81f685f854","460b2f0cd8d16265c561b4f3300a49d66048a626c18b7215e956bfb8359336bf","55af84eb0f6e719c4bcbae26d429a7eb59062970a134e858e3615d0dcdb95e04","5ee10f1e50646fce8aecd276c659bdb17278e4e8bf4f1fbca235cd45b93d725a","6a53d9883c7d25c021e4a9437a6c8103a91378d21e7d8cd25d142b81d83311c1","6d0dd52f0064388257d6fe0ada3e05a559a99a091eef30fc4ae4ea63e0d81326","b54f252e469954683b0e4a276017315fe2a51d8efa2541875280d8aa228824d6","bfc14e505a87f42a6dfb26c1f2e9844464313c58011c620edd7299d7bb3fa4ae","f449abed34d3db91981c4321ee8d9790216f9f4557b073e1bbe5aa1e91d12c0d","f6e24ee08a4705db30211b3e0f09115f7a58cf8f4cad4918851e3914c6165fac"]
+        "sha256": "266d62d2f4ef1c9826276c009bff86e8e34fdfac8347658507c849be36ffd8b5",
+        "witnesses": ["17f0db9c8f21bb214620ec56da7aa852990bc913a4befe60cde659e2ee70ce4e","1f49609287757d1abb7b78ddb0323350fae9d2455d722c7aa05491515e223e74","1fa0d8d6e934c1d028879f75259f197089cc023c4df7a960676dd21be815c469","39442c03d029b455a244dd8355bc7a379e8c2524eedc299f482873ecc3ea21d1","53cf7335ff7c22a9607ec22d4c54d405ffe45d30f68aa44b37f46df472e7b6a1","58711e462067e691d99437e3cdcd8d219397322de16eac967273dde7954e9dd6","626a03ed74f006b61bfd3d1f1476b31342548fa608f1d61a4a974c2e34b63b7b","957a6532f5bd11c2f5796aa79b32f849402c75f43c8f7482adb9ee571a01c997","c07257245f184e9f432b9306815e0cbacbb24f239e30eaba25b5c908248df6f8","c77e438ec0d3f581baae8ab90602458ecb67f67abae9ff735f19d3f677fa29f1","e13d925b1e4cc5ce583aa9efbe2b048325d69321f0138e551231f309576c47a2","e22b6fffe216c9eb6b5fa0a5d1392b6750b3c43242f6157fff24afdc03379092","f356bdf4c33f29f1ba6bc6bfe7034b83e9817e714727ccf83ada14a474d89fde"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/fixtures/native-preparation-source.ts",
@@ -19,8 +19,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/frontstage-page-runtime-source-ui.test.tsx",
-        "sha256": "ff292d9aa1e44245434031e609b8047deb76e74d8b3db1ebf586bfe25cd85344",
-        "witnesses": ["0c97973b6e364803af61ef08c65308ec20ebaa396cf65f11b7a4553320924335","6839f0c85c0cafedc5d314392a2a1fc760b96d72e5a3625185287024628b87b7","8531fd169aa8e56bfd4e92e26642f4e82dd86476cf6633745b0cb3381c0a6e28","98ec2226929c4f73e94fddfa6394c89e9f1118503d2bfc91cace967b21610e3b","cb3bee1287189c792dc6e59a08ab22fe1bc22008477c5a7085cff3d1ccb89f59"]
+        "sha256": "e932c1648d267d198bfee334f688ea36bc60e481df03317848f60af0b1afb1c5",
+        "witnesses": ["0ccb98c5f9dfca217d7b067f4d584b3c0d7663d13798da668c7f7ce0e5935d3d","38fd1b4915e0ef9418cee0c04727d7203068816e1386638fe41ada97fe50408a","590bb4495e522d4913ac60a3a379be04449d05f71312fa9f509fe299ce03d780","c737e1955402c4e597bda3749748438e676622872362da05dd42eafb8e5e5038","e2eb76dae10b74cd3358557a8cddf81e5a0c4bed4da7c7d672caf1108bad5d6f"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/page-canvas/keyboard/canvas-keyboard-ownership.test.tsx",
@@ -44,8 +44,8 @@
       },
       {
         "file": "web/app/src/features/frontstage/components/canvas/RenderPlanSlot.tsx",
-        "sha256": "3ef0587998a505414a70ccb5e0f1faca64cf0011c267e5d290b5fb3be8d71aea",
-        "witnesses": ["a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55","c7dd3ba5f9adf876e75e4e0eb9fe893a8f51cec36fbb0a544e9556872ccaef42"]
+        "sha256": "1abd704224e88fa321caf0714f518a834c1f3523249dfc97f5b178b361b052ef",
+        "witnesses": ["0d66092499cffbf5502a766d233f42c44b2eed9591ff3a0b02ede3e1e74ae8de","a842626decbda3b051183a09c6387ee1ea0e63b7b4d08eb05bf997aa96cee0fd","b739ad6f6f8a67582f9dca101fbbd87aeb19052677dce41abeb1b911811b4e55"]
       },
       {
         "file": "web/app/src/features/frontstage/components/page-canvas/NativeRuntimeSlotSurface.tsx",
@@ -212,7 +212,7 @@
       "file": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts",
       "rule": "react-doctor/js-cache-property-access",
       "sourceSha256": "61b0445294298c127f9c390a74c4318688ef01595a51ef6b495cee51bef1c66c",
-      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:291（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details.",
+      "reason": "web/app/src/features/frontstage/lib/page-canvas/native-runtime-preparation.ts:291（react-doctor/js-cache-property-access）：重复读取的是已固定 job/current 的普通数据属性，不是 getter/proxy 或重新查询；这里没有嵌套集合扫描。compiler onmessage 还需要核对 requestId 以防前一 generation 回包，局部缓存字段不改变读次数级别或并发正确性。 P21b reassessed 2026-11-17: Only native runtime registry and creation witnesses changed: plugin-settings exports expand and block-design/data-block registrations are added. Existing page-canvas algorithms are unchanged: sorts own copied arrays, layout preserves caller input, demand priority stages retain original input/slot order, and scheduler filtering selects ready inactive jobs before concurrent starts. The awaited retry loop is bounded by abort/generation/timeout and depends on the prior cache/time observation; Promise.all cannot replace its sequential polling contract. Reassessed: The scheduler still ranks demand before starting work, rejects invalidated preparation and bounds work per frame. The queue drain checks frame and mount-commit boundaries on each continuation; the defaults are now private implementation details. The current target reads prepared and mountIntent from the same ready snapshot in one synchronous branch. Moving permission setup to the access fixture leaves the scheduler assertions unchanged.",
       "evidenceSet": 0,
       "targets": ["9d4501c9d141b1d036b8d76ef9fca7f3d8e726765ddadcf7c20bfab3bf710a1a"]
     },
