@@ -9,9 +9,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/_tests/public-auth-block-component.test.tsx",
-          "sha256": "921e458033751386446c6cd751b0ba33017f61997e16eecfd41466a7d22eef69"
+          "sha256": "921e458033751386446c6cd751b0ba33017f61997e16eecfd41466a7d22eef69",
+          "witnesses": ["0537da30499d49ffce33765e90aaf52097c201f99e19b78f9842cb53e932ff9f","1303964b18096e957c766cf49ae45018c91a7e712d2e3dd6061872253c95def5","1b60a07be8b79476aec35ef5749c672075ef10dc698297a9278b08726f4b2c9c","1c8def7b54035cb8023ffbaa277243ba92625c8e6f2a51f98567cffd8687ce17","29b3ae91dd2182edcb88a51f2d8f78ea810a9274ae0fbba416d3c2ebb3bd4ba7","2d72e84a97a52e1c9135941c56016115c8e6993f7760a0a09f624350aca2ff62","3ad2ee71317686ba1454939d9871533aafba371d4c1616ece829c4375a93288b","4e31cae4e27261e288f39d10e792a9413034afcf3d927aefad299b6723865057","705e0439fb4fd067296c65a4f4548a6159cbda8f7ff693a2e683b436c65e8d90","9951726ac6d511aaa052748ab1845b73dc0581746e53711856b03577721b0d12","9a75504dc1b9b4d4982bd70bc9c38b89f013d9bfc8be2d3e1d7a2745da2a6bc9","a9b803e34c0d14efa6fa8ff531ec5907b6507b7819946c18a6a181bb7b1b85b6","b205d413b14ac76c23675ac612e1655d0580a6abbae9baedb30f84c203abee94","b880eb9e5b9343bd8ed4bd54a6d24cef58bf2c2f2a0c8e941935aa4e495feb28","d7f2c140323f579be517d11d44f13b4fb53b25bd399e98bd8667e91f48f98d36"]
         }
-      ]
+      ],
+      "targets": ["7906cfc1975706bb5339ef7e78edc1d255146b8a1b44eefc33a2993da8533ca3"]
     },
     {
       "file": "web/app/src/features/auth/components/PublicAuthBlock.tsx",
@@ -21,9 +23,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/_tests/public-auth-block-component.test.tsx",
-          "sha256": "921e458033751386446c6cd751b0ba33017f61997e16eecfd41466a7d22eef69"
+          "sha256": "921e458033751386446c6cd751b0ba33017f61997e16eecfd41466a7d22eef69",
+          "witnesses": ["0537da30499d49ffce33765e90aaf52097c201f99e19b78f9842cb53e932ff9f","1303964b18096e957c766cf49ae45018c91a7e712d2e3dd6061872253c95def5","1b60a07be8b79476aec35ef5749c672075ef10dc698297a9278b08726f4b2c9c","1c8def7b54035cb8023ffbaa277243ba92625c8e6f2a51f98567cffd8687ce17","29b3ae91dd2182edcb88a51f2d8f78ea810a9274ae0fbba416d3c2ebb3bd4ba7","2d72e84a97a52e1c9135941c56016115c8e6993f7760a0a09f624350aca2ff62","3ad2ee71317686ba1454939d9871533aafba371d4c1616ece829c4375a93288b","4e31cae4e27261e288f39d10e792a9413034afcf3d927aefad299b6723865057","705e0439fb4fd067296c65a4f4548a6159cbda8f7ff693a2e683b436c65e8d90","9951726ac6d511aaa052748ab1845b73dc0581746e53711856b03577721b0d12","9a75504dc1b9b4d4982bd70bc9c38b89f013d9bfc8be2d3e1d7a2745da2a6bc9","a9b803e34c0d14efa6fa8ff531ec5907b6507b7819946c18a6a181bb7b1b85b6","b205d413b14ac76c23675ac612e1655d0580a6abbae9baedb30f84c203abee94","b880eb9e5b9343bd8ed4bd54a6d24cef58bf2c2f2a0c8e941935aa4e495feb28","d7f2c140323f579be517d11d44f13b4fb53b25bd399e98bd8667e91f48f98d36"]
         }
-      ]
+      ],
+      "targets": ["341d2959a3c1139a5b94ae439f9f70c766032d55be531d2129ac03b1001ae002"]
     },
     {
       "file": "web/app/src/features/auth/components/hero/HeroArtwork.tsx",
@@ -33,21 +37,25 @@
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1",
+          "witnesses": ["2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4","9f5aa61c8e3166747ef170bb0e10f50a35647a852a23b1d74a0f223f98f42540"]
         },
         {
           "file": "web/app/src/features/auth/components/HeroAnimation.tsx",
-          "sha256": "829887683af8dec9c0444e00e6e773d028a7801a17024f81db2d87e08c1d063c"
+          "sha256": "829887683af8dec9c0444e00e6e773d028a7801a17024f81db2d87e08c1d063c",
+          "witnesses": ["c5fd4f6f76a17da4f1ad5e9377f0d438ed8637041972f61dfbdc4799a21da8eb"]
         },
         {
           "file": "DESIGN.md",
           "sha256": "9c62c8af055a6d65e44e84bcaa7cbfa039811556daee31d92cb525caca64ba93"
         }
-      ]
+      ],
+      "targets": ["96a13b6edbd6847d7254d5155e2112626b8828c38b8119c62812d893f29391ad"]
     },
     {
       "file": "web/app/src/features/auth/components/hero/HeroArtwork.tsx",
@@ -57,25 +65,30 @@
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1",
+          "witnesses": ["2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4","9f5aa61c8e3166747ef170bb0e10f50a35647a852a23b1d74a0f223f98f42540"]
         },
         {
           "file": "web/app/src/features/auth/components/HeroAnimation.tsx",
-          "sha256": "829887683af8dec9c0444e00e6e773d028a7801a17024f81db2d87e08c1d063c"
+          "sha256": "829887683af8dec9c0444e00e6e773d028a7801a17024f81db2d87e08c1d063c",
+          "witnesses": ["c5fd4f6f76a17da4f1ad5e9377f0d438ed8637041972f61dfbdc4799a21da8eb"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/leaf-motion.ts",
-          "sha256": "54b5465c5d26d26644052a4c66f182d9b0f7a7512231be8131f30a3b0ba1ab82"
+          "sha256": "54b5465c5d26d26644052a4c66f182d9b0f7a7512231be8131f30a3b0ba1ab82",
+          "witnesses": ["55dd5321a8777f692468d8d7a32e7c892f19a1afa7357a8adff9a791cbdc7299"]
         },
         {
           "file": "DESIGN.md",
           "sha256": "9c62c8af055a6d65e44e84bcaa7cbfa039811556daee31d92cb525caca64ba93"
         }
-      ]
+      ],
+      "targets": ["96a13b6edbd6847d7254d5155e2112626b8828c38b8119c62812d893f29391ad"]
     },
     {
       "file": "web/app/src/features/auth/components/hero/SignInPanel.tsx",
@@ -85,27 +98,33 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "a39cdca48725739dba512f189c0e56259e60cde64554e18bacb0a1ba58584887"
+          "sha256": "a39cdca48725739dba512f189c0e56259e60cde64554e18bacb0a1ba58584887",
+          "witnesses": ["cf5e4dd2a44d1ee7917064c44708a84dcab867ab09a723730535b99405f6364e"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
-          "sha256": "675b82a852039863b08b2ddef82966517a75afcaf0978bd1fcb31c4482184ca2"
+          "sha256": "675b82a852039863b08b2ddef82966517a75afcaf0978bd1fcb31c4482184ca2",
+          "witnesses": ["ba3712e9833e9ad44735e8f21aeced3a8960121853fb1d121af0556df76fcdad"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c"
+          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d164ffd5b3b9671bd9873fefd405bba4ecaf7186c8f8b73c2b7a50b024bf4eff","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/document-motion.ts",
-          "sha256": "b694a91d326a1f5d0155424851e784cda9702ca3c9a78fc44eb71c69ac688ac2"
+          "sha256": "b694a91d326a1f5d0155424851e784cda9702ca3c9a78fc44eb71c69ac688ac2",
+          "witnesses": ["b0a2a27202734ee8774b5d921854d50695be9555ba0ae8759188ca476f736d9c","b6d341fc34c651c07a8faa9760c4bdfa62e4c5c6522d7539cc3ad8b232870e34","c36f61123febc7c4802679ae9a5ba13a48512a545d35d695c49bb2d3aba6df2f","ca0da80c381c4d476210ab56ab89d9a3113785298ee5ff436b02f56f0c8e6d86","dc3b4bc0c546674c590a1b308968d1d5e2b20fcd92279356656b88c7384b8b38"]
         },
         {
           "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
         },
         {
           "file": "web/packages/api-client/src/public/system-metadata.ts",
-          "sha256": "1874fc791f1d805fbffa1e8c396b25804cd7f7c136031929fe4d294afce407ed"
+          "sha256": "1874fc791f1d805fbffa1e8c396b25804cd7f7c136031929fe4d294afce407ed",
+          "witnesses": ["2c589a95b511fd81380c483eae9f11dd92e90f8743f5e2772dbb12410a324bb9","6f79cf9bf311aa664e7e1b01d5e241670e298c604e4fa807dedee44968981d3e","7d302e93c1cdc9651bb231a14c2cb0ac5137a08da2297ff45f70278d41e542d7","89de0b59bf1ef5a388b697f17f906d4045f93a88adf9e02d5c633624a248aa9f","a8be004510711a348c77a25e3d8bf7808685b7b074d00d3c6b67e69be2acc93a","ab8a1fc7ada7408edc55c2b10e8b2f2eb8a4ac91c322aa0512b2cbedd3dda2d0","ba22e914d47e1bbbcdaba932ec22e58f5fb897dc636f6a3f0d057cd20c00ceb5","c3c4bc392dd18d56ef0be9d7e219858e6a9522fe0a6a80d6a3f2795c19ff13da"]
         },
         {
           "file": "api/crates/api/console-settings/src/routes/settings/branding/mod.rs",
@@ -129,9 +148,11 @@
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "38a927f9236fa839a81b047a666867ec58a245b8589fc64c49c9f9c79b8090f0"
+          "sha256": "38a927f9236fa839a81b047a666867ec58a245b8589fc64c49c9f9c79b8090f0",
+          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","affd6ce580a75dba0aa801e6ceb8f964257ae8ef268e8b72d12a420ee306cb42","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
         }
-      ]
+      ],
+      "targets": ["51fe02af3eac633494432a065bb69cc685bd0d1642b206e4dc9c86bf0da8d62c"]
     },
     {
       "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
@@ -141,13 +162,16 @@
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.tsx",
-          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268"
+          "sha256": "d0899e37448e034bbfa79fb5886f32619be7f731074bc8bb108b92addfc88268",
+          "witnesses": ["b5a11cb3a77444e804ea4e6b0644c9ab395e7e91bac7dc3ab3345ecceb11f2ed"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1"
+          "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1",
+          "witnesses": ["2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4","9f5aa61c8e3166747ef170bb0e10f50a35647a852a23b1d74a0f223f98f42540"]
         }
-      ]
+      ],
+      "targets": ["06ad130540f08b605542ebc5b2666f4719b362b64bf2c4f8ba78974169026c28"]
     },
     {
       "file": "web/app/src/features/auth/lib/default-login-artifact.ts",
@@ -157,13 +181,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/lib/default-login-imports.ts",
-          "sha256": "a59ca5a09107db7a087f02983e0cb21cef0700e67ab1c578df3298b905a73861"
+          "sha256": "a59ca5a09107db7a087f02983e0cb21cef0700e67ab1c578df3298b905a73861",
+          "witnesses": ["20133a2ba1a1f08f50dbf10bba0dda3bc8ca507c131bda1586e71c60bced1ea5"]
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
-          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
+          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e",
+          "witnesses": ["2cb5cfed0b15601dfc34ff7631f0142aa94f6adb778a5c3a1d3a1d5e5e4206a6","445cfcf8c69a97f92627b0ac5d3e8263a2244cebc2ca170bf0c1ebf21f80facf","aeaed9b41d7b2596d4788ed2ae65a9e7592f05a53e850175eb94a36c07045aab","b2d5f82f77ff14599593841f1f46d1514bae1cb4e77162652ccd8583eed19f48","cd783a2f00a8e4c77f1a9de4dd8458a8d0f9dd85efac0cfb200ddcd09a60f318","d95672c3be15ab76ce802958327770aa1c5450724fcd9e5306583701c700889a"]
         }
-      ]
+      ],
+      "targets": ["f4a4930734bfdb032bfb95e938997da7983ee53aa518aca597fed042e45b219b"]
     },
     {
       "file": "web/app/src/features/auth/lib/default-login-artifact.ts",
@@ -173,34 +200,40 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/lib/default-login-imports.ts",
-          "sha256": "a59ca5a09107db7a087f02983e0cb21cef0700e67ab1c578df3298b905a73861"
+          "sha256": "a59ca5a09107db7a087f02983e0cb21cef0700e67ab1c578df3298b905a73861",
+          "witnesses": ["20133a2ba1a1f08f50dbf10bba0dda3bc8ca507c131bda1586e71c60bced1ea5"]
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
-          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
+          "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e",
+          "witnesses": ["2cb5cfed0b15601dfc34ff7631f0142aa94f6adb778a5c3a1d3a1d5e5e4206a6","445cfcf8c69a97f92627b0ac5d3e8263a2244cebc2ca170bf0c1ebf21f80facf","aeaed9b41d7b2596d4788ed2ae65a9e7592f05a53e850175eb94a36c07045aab","b2d5f82f77ff14599593841f1f46d1514bae1cb4e77162652ccd8583eed19f48","cd783a2f00a8e4c77f1a9de4dd8458a8d0f9dd85efac0cfb200ddcd09a60f318","d95672c3be15ab76ce802958327770aa1c5450724fcd9e5306583701c700889a"]
         }
-      ]
+      ],
+      "targets": ["f4a4930734bfdb032bfb95e938997da7983ee53aa518aca597fed042e45b219b"]
     },
     {
       "file": "web/app/src/features/auth/components/anonymous-loading/AnonymousLoadingView.tsx",
       "rule": "react-doctor/heading-has-content",
       "sourceSha256": "2f377a63fa1edabb98e5afbe377ba346660c49f3d4f5bdac14312112c6261cb7",
       "reason": "The empty heading is a visual skeleton bar within an aria-hidden container, never a semantic heading exposed to assistive technology. The loading owner remains responsible for the status announcement.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["299c9f89db67fa89b9b31765510785fb1e1e1529cc7710a9dfde021674c4bda8"]
     },
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "0816060f76855f79a7ddd9f9205c8296228691f63626107a81c6db8c30ba244a",
       "reason": "These wrappers reproduce the official sign-in template’s fixed ordered Space slots, not user-reorderable records. A keyed fragment change would not replicate the expected wrapper metrics, and the aliases are not exposed to arbitrary login blocks.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["5e36587a37265554151a3175a120bf416c725f9e29545854dd04f677f5b1fce8"]
     },
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "0816060f76855f79a7ddd9f9205c8296228691f63626107a81c6db8c30ba244a",
       "reason": "These wrappers reproduce the official sign-in template’s fixed ordered Space slots, not user-reorderable records. A keyed fragment change would not replicate the expected wrapper metrics, and the aliases are not exposed to arbitrary login blocks.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["5e36587a37265554151a3175a120bf416c725f9e29545854dd04f677f5b1fce8"]
     },
     {
       "file": "web/app/src/features/auth/components/default-password/primitives.tsx",
@@ -210,16 +243,19 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/components/default-password/_tests/default-password-sign-in.test.tsx",
-          "sha256": "3c8bf4a3c5d2af958cb6ff30ea081906d540f6471fc2ed4e1a3826f5c62e4342"
+          "sha256": "3c8bf4a3c5d2af958cb6ff30ea081906d540f6471fc2ed4e1a3826f5c62e4342",
+          "witnesses": ["0ae68d1df194e32633aef8a074d9910a04df2e4a4eef1ffa3063e95559c2ec7e","1fba45268754c87a7edaf5d4e4e3105a423f03175786c665efc5be7865b8e1eb","4fc2c1f6df757c2d03ad8f93ee96335f9fbfd881dfb948009286892d66ec74fa","5dffa28067342b9dbb8943bf2b8b4ec6f8660d7299a086168492d1feb6d4e9b5","8d0d385ce7027698f083cb43bce179f44abb49ee3913d16b224ddd366f23db5c","95a0e6556f8e4a4f8c3a0495d3b4367b5cf55a44d8bab8264ba92fbfe816f27e","a28b539cc31a286e8706e61a4a0e7b9fb21342491a37cde084fdd34ffe3a52b3","a4be805f927320de3ee95d63d9d0b3e41c7db32cbfba1bf4aeb85447b6040074","b0adaac0ee0005794ad2e6fa00910e6efb9a05408b14f410f827b9614269af5b","c5bf177fb267346eabab747ba92df54420455f9b5120502846cce80a3b6ce18f","e789853d54137fcb9ef6edd016024e5440bd78ee7dd5364dac2e99215bdd7960","f6033f9867b1d6ad614c098fbb31aeb66224be9db5ec4da510681fe38a0d7531"]
         }
-      ]
+      ],
+      "targets": ["52b11fa2d396947cf7aadd16d334f312a27874f68e62988e4b8bbdc2bd67e7e1"]
     },
     {
       "file": "web/app/src/features/auth/components/BuiltinPasswordSignIn.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "12b1306e84b2796a5309f7c98ce67e8e7799acacf2a229df289376bfb2833935",
       "reason": "An auth owner change resets failed and pending UI and invalidates the previous request generation. This is independent of a submit click; an obsolete request must not complete into the replacement owner.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["1b689ab71eb7ee6788f4590b384a00a2bccb5a06459e3db70277355076353765"]
     },
     {
       "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -229,36 +265,43 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/lib/_tests/public-system-metadata.test.tsx",
-          "sha256": "e1298a7494d3a0efc4881c565eed33be479c7d1a207e6230535c392a6cd44133"
+          "sha256": "e1298a7494d3a0efc4881c565eed33be479c7d1a207e6230535c392a6cd44133",
+          "witnesses": ["19457ddb6966568d4abf6fcc7046606cdb8ce31f48fed27ddbbe6e7630259134","76f32c6d1e85fb512abca4565c49ce5b4c49ece27a58efa9c228bffe02c423d2","d4c31d2727c7f8b80a473c6a73fdb421817bd54dbf073a82918d1247c82c18a2","decd7085f9206aa82a7d89b0a998b01a371e6291c4f4fad01046ceef720ba185"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c"
+          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d164ffd5b3b9671bd9873fefd405bba4ecaf7186c8f8b73c2b7a50b024bf4eff","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         }
-      ]
+      ],
+      "targets": ["df82685838688ec8db050c47e79f7ab35278b3b6c4e857d81a3d68ba88f26c95"]
     }
   ],
   "evidenceSets": [
     [
       {
         "file": "web/app/src/features/auth/components/anonymous-loading/_tests/anonymous-loading.test.tsx",
-        "sha256": "3105162b74f5e5c02ee432008326592747ee059efb1004e5b57f605b190c7c5a"
+        "sha256": "3105162b74f5e5c02ee432008326592747ee059efb1004e5b57f605b190c7c5a",
+        "witnesses": ["a92af0417ee1aca9f5cbbb5c9ce8188d7226a259b494a80787f066c2d038546f","d8f1aaef3b740d031ab3c2bfc47db9cf1477a16448b11a44af442d72d4f5d81a"]
       }
     ],
     [
       {
         "file": "web/app/src/features/auth/components/default-password/_tests/default-password-sign-in.test.tsx",
-        "sha256": "3c8bf4a3c5d2af958cb6ff30ea081906d540f6471fc2ed4e1a3826f5c62e4342"
+        "sha256": "3c8bf4a3c5d2af958cb6ff30ea081906d540f6471fc2ed4e1a3826f5c62e4342",
+        "witnesses": ["0ae68d1df194e32633aef8a074d9910a04df2e4a4eef1ffa3063e95559c2ec7e","1fba45268754c87a7edaf5d4e4e3105a423f03175786c665efc5be7865b8e1eb","4fc2c1f6df757c2d03ad8f93ee96335f9fbfd881dfb948009286892d66ec74fa","5dffa28067342b9dbb8943bf2b8b4ec6f8660d7299a086168492d1feb6d4e9b5","8d0d385ce7027698f083cb43bce179f44abb49ee3913d16b224ddd366f23db5c","95a0e6556f8e4a4f8c3a0495d3b4367b5cf55a44d8bab8264ba92fbfe816f27e","a28b539cc31a286e8706e61a4a0e7b9fb21342491a37cde084fdd34ffe3a52b3","a4be805f927320de3ee95d63d9d0b3e41c7db32cbfba1bf4aeb85447b6040074","b0adaac0ee0005794ad2e6fa00910e6efb9a05408b14f410f827b9614269af5b","c5bf177fb267346eabab747ba92df54420455f9b5120502846cce80a3b6ce18f","e789853d54137fcb9ef6edd016024e5440bd78ee7dd5364dac2e99215bdd7960","f6033f9867b1d6ad614c098fbb31aeb66224be9db5ec4da510681fe38a0d7531"]
       },
       {
         "file": "web/app/build/_tests/default-password-plugin.test.ts",
-        "sha256": "6ca422fa544a18ad0d9d0073400faa957de4ed054f76c9d47685cb895a9ab113"
+        "sha256": "6ca422fa544a18ad0d9d0073400faa957de4ed054f76c9d47685cb895a9ab113",
+        "witnesses": ["42ff29093ee3b1ec67292033cbdd048ce9d059420f5d87a1af9e326b906ce489","498648eeaef5ddd500eacfe1e70436817416468dc3b3b17069a88ceaccb951f4","691c4e2e6e8db08d7febfb4b4288fbdc98fc56e6201462d933071a572678638d","ce8e491d8ac581bfd3bb7f73ece0dc2aa65cd854c3070efcd450077255a4e98a"]
       }
     ],
     [
       {
         "file": "web/app/src/features/auth/_tests/builtin-password-sign-in.test.tsx",
-        "sha256": "34b551fd835e1dcb70c4d9546009051935368090020b0b5910506e2327250f70"
+        "sha256": "34b551fd835e1dcb70c4d9546009051935368090020b0b5910506e2327250f70",
+        "witnesses": ["00598f840ce03cc3c9d606322715f466fe0aeac91254c28a5bc4452d5166435d","85bdd57b47f02b47a3ff992d8d419bbc4b686f63098e87539e9292af3bef1e97","9a44ea16f7b3d03c2d35a569b57727e7f05ccad33cac414a9d63b6aa207d482a"]
       }
     ]
   ]

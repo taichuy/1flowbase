@@ -334,6 +334,7 @@ describe('node last run runtime', () => {
   test('runs node preview and refreshes last-run cards', async () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '总结退款政策'
@@ -341,6 +342,7 @@ describe('node last run runtime', () => {
         }
       })
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '总结退款政策'
@@ -423,6 +425,7 @@ describe('node last run runtime', () => {
 
   test('switches to Last Run and shows persisted node errors', async () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot').mockResolvedValue({
+      draft_id: 'draft-1',
       variable_cache: {
         'node-start': {
           query: '总结退款政策'
@@ -468,6 +471,7 @@ describe('node last run runtime', () => {
   test('opens all referenced variables before running node debug preview', async () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '总结退款政策'
@@ -475,6 +479,7 @@ describe('node last run runtime', () => {
         }
       })
       .mockResolvedValue({
+        draft_id: 'draft-1',
         variable_cache: {
           'node-start': {
             query: '改后的调试输入'

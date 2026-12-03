@@ -4,23 +4,27 @@
     [
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
-        "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"
+        "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b",
+        "witnesses": ["062a0bf9691c4b238727f64e5d12a7b497dda72d5d5d81a25f4042f69fa0d7ca","160aae8fe905ee4298d3f74d990ac7be7f2038b4a4c11dedab6f9d095da8c2d3","d51923360a5791ab75d2c3bb3fe3331cdaf6bf0098c36cd1ecf7e23d8bbbea5c","e4f7ddf594fe4457cee84101d6f148dcfd7db928a2cdfbabed5dfea5a2fc7380"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-dropdown-runtime.test.tsx",
-        "sha256": "fdc7d694813c6c0e46e366f4a4fc7e0087e8b83f2473919605ccd1278dfde1fa"
+        "sha256": "fdc7d694813c6c0e46e366f4a4fc7e0087e8b83f2473919605ccd1278dfde1fa",
+        "witnesses": ["15da216f9e51845fc10ca7c8c4b2a712f07eaccc43d879360cfcf877231bae29","2d7be220dc5e291bb5354d5decfa5094c94392884eabe68e8e330ab87dafe5ef","3bffb60b5970bb3a831443c912b4581225dab8c11fbc151b453444eb313d53f8","7aea7604118ef49479f0011830b3fb52122837027d8777e0136659e96deb9676","aa7fc86dbaf2062f0896933d0b1a95d446212d654932a355b444f9143af09215","dc537f9eac887bd473bae3f15bc007c065e938dbb97886c1f484233067ca9f91","e789badf4ccd5b90628ac0f42eb003ab818150b5ebd2615f637c3aad954f28d0","f87e17cc10563f2470855c4c881d15acfe94dc23c005c3df392a67a83f9f08a0"]
       }
     ],
     [
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/_tests/overlay-and-chart-demand.test.tsx",
-        "sha256": "3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084"
+        "sha256": "3e4ea3af1d6576ca00c17f1e325d4920ac6e73ee068f5933c396203bbf66d084",
+        "witnesses": ["31d2a11e70d09ef4a72c90545d3ef89d0eb14370e1270aab80c0f1f33b41522a","ea452ae807f95a5cce1ebdcad77418f65f8eccaa33dacadb6035d3e33ce11ee3"]
       }
     ],
     [
       {
         "file": "web/app/src/features/auth/_tests/sign-in-cold-start.test.ts",
-        "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e"
+        "sha256": "fd5dd019c7bac14abffabb956053666ace2fb456029079cad9135c2bd705325e",
+        "witnesses": ["2cb5cfed0b15601dfc34ff7631f0142aa94f6adb778a5c3a1d3a1d5e5e4206a6","445cfcf8c69a97f92627b0ac5d3e8263a2244cebc2ca170bf0c1ebf21f80facf","aeaed9b41d7b2596d4788ed2ae65a9e7592f05a53e850175eb94a36c07045aab","b2d5f82f77ff14599593841f1f46d1514bae1cb4e77162652ccd8583eed19f48","cd783a2f00a8e4c77f1a9de4dd8458a8d0f9dd85efac0cfb200ddcd09a60f318","d95672c3be15ab76ce802958327770aa1c5450724fcd9e5306583701c700889a"]
       }
     ]
   ],
@@ -33,89 +37,108 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
-          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7",
+          "witnesses": ["849de5ae9eddba79f1e44bd60f24e1837e3a8c6fef6e848a681aff4c76a69a74","9b0dd13afd52252e9a674c84e48f08c10994df1de7b2002ce5a0559a9a28807d"]
         },
         {
           "file": "web/app/src/features/applications/components/logs/workspace/_tests/shadow-styles.test.tsx",
-          "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614"
+          "sha256": "193d09eb3870d849af5a29f15463e1dc97c4e3f073928a73d9805225c7786614",
+          "witnesses": ["69d0531f8a5cc347cf8bcbf44b56d6b69ee6f7bbd43e1e221aff3c0afe8ff957"]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-anchor-runtime.test.tsx",
-          "sha256": "1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899"
+          "sha256": "1ba30b09da4794b2f90ba6d87467c1c5778f5ea96155f34b8c9eb867a69d6899",
+          "witnesses": ["125b4cdaa50768aa55380d0f08792cb74b09f84c04bd21a841fce34664a414b5","2aa78fa15d7ed548bc8d7ebe2ed875eb3f68c666a9724e4017cbd2b512e5a3ca","4c53bb3ff5b9e1484dcfa3eb0c9392f59feeb259f4e5e07674efb2a34a1f064a","4db476b3ff652c11ac7d5ae5b8303a6d786cb043a9a0c964845329665f09064f","6f78b438ad63c6cc39165c686098b5bb6793dee41fd1f58eea1bdc3b3f74b1dc","7e7f39289b1ec8ae48b06c9c64b461575b5f1e607a560bb4d28a5b6c43d26596","afb3d290608203bb2e0f9b5c21c6d4bb0bf26b506dc047d9be4f7c87b3afc0df","c11fc0c13223b1bb935cc988bd55e3bc1770ed28820115d0eee517ecd94e9802","e1d9ff1300e399be67a16f2253a395e796c682b3af4d767c659fbf0315fe980d","efe303864cef34d2ae69231628325a9ff9dc3d00d1fe3d000cabb334c3da41c7","f24b9452e681de3afea705c9c976e679ab504372e2c9d2c6861e5e9380f5a865"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileRecordActions.tsx",
-          "sha256": "6d3cea84134ac74bf9c268425653bdca860abab890fa0e4bf8e24f16c67df540"
+          "sha256": "6d3cea84134ac74bf9c268425653bdca860abab890fa0e4bf8e24f16c67df540",
+          "witnesses": ["855e77ef2615c9f3200b8a8914d5773e6c4c58d06833438cc6bd594a35bff945"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileRecordPreview.tsx",
-          "sha256": "0d133c4619f5ac10b7d8cc27b1140536c1dbcc80b493e4f59c8b5875106902bd"
+          "sha256": "0d133c4619f5ac10b7d8cc27b1140536c1dbcc80b493e4f59c8b5875106902bd",
+          "witnesses": ["564d4fa79c29f6d0375e0baaf1884d662e1834049a4103c55b3a0888d4f568d8"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileShareModal.tsx",
-          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357"
+          "sha256": "32cc5e760262e4a10069283e750a60d33d4fc96a254d3cff14c6d3445d37a357",
+          "witnesses": ["c513e9955a02bf6f4209c03f914fd22e4ac044ea2385a1b616f1a548440bf6cc"]
         },
         {
           "file": "web/app/src/features/frontstage/components/files/FileTableView.tsx",
-          "sha256": "09a6b1ce330eb20993d654eee3ac32203c5d147d4f79f013162537abe43b5743"
+          "sha256": "09a6b1ce330eb20993d654eee3ac32203c5d147d4f79f013162537abe43b5743",
+          "witnesses": ["0c8238c4a91ae3164a21d581d06d976d18dcb707fdf80898d71893e955002251","149dea3d61769e2bade7bde89012964a05a384263cad594db566eb4ed9157662"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-adapter/native-trusted-block-react-adapter.tsx",
-          "sha256": "1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8"
+          "sha256": "1b130cca1a334085bdc43dd27f03e8d0005b77d3bbdb5e0a1117cf8cb59267b8",
+          "witnesses": ["1a765cb1afe6cf28152c1613b1d3c369d07d10d7d5da64b918c2680e3e1a1c17","2123433958a978450ae32dc98e096194b76f2e7fca671bbc528176536324a9c0","3ee9e9d6eb1aebbea1d88e681a94f9f93fc3bccba23f4bb62769e51036fc273a","5689f178a762adc4aa2c180e5b5dc4871ec471cfd5254e458efd65c5f796117e","6ad6fb1de35cc92374eed8dc33a1d15dd487a332fa0928c4e3230e6583eca457","80865833be7f28e61902f9b91bd7665632f969a6d07849783cd6a55c91eeeb4a","920302d50430da8611ed5a857daff698eca55ab983746e0a3c4aa6abc037588b","94e09549c61efaceadedddef625581b556f1daec0c9d531035e62d8df22ceee7","b68c9db023e7d13bba31b442a28a5f745d55b2c59ae538a3494f38df9a54df63"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/infinite-scroll/_tests/runtime.test.tsx",
-          "sha256": "cc6184d89b7a9c94cf4cf3b783570fef52b612e3903929fc5a0369c3f2d84163"
+          "sha256": "cc6184d89b7a9c94cf4cf3b783570fef52b612e3903929fc5a0369c3f2d84163",
+          "witnesses": ["571eb78be030dddbcecab64ae8745c8f19eb3579a6f270fea9949d2120196f3e","73d7cc4d7b6e440c1ed2be58c2166cf70824c570127ccc95302f310f3961bb73","8ad04cec7615677820ba1cb77e4689a06cd6949d61db0ed3853cc31eb4da7b8e","f7c000ecaabdb149f0c0be3aa72ff51c669f4c0c66b455f6dec4564ad0189bdb"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/modal/_tests/runtime.test.tsx",
-          "sha256": "fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda"
+          "sha256": "fde485261c8bf8fb039e01692c835c29dd79bac895f0a04e29293a00cdac4cda",
+          "witnesses": ["128a1cad71402822d8a018947f3448d1fdd46663c146c478d1f239e97c17089c","1349a06b9be6c9a8ffbbe09ad4e21f0afa0cc84d46bc647a5768c956bf1161e0","14ba30f287af94dfdb88469f639326382cee335017af291fc2a374e3b8b47bf1","1d652d31ea6827c7c17bd4a0655cab08d1df7986b54ddec638e2f042be63e94b","54a6e40d73fe1936aed50832a8162c8c667c12e3d7c913281ebc54fd92f6a112","a8ec947aa6560af9b63e7956d3db5cd1679bc6c0bc3d64f60a0109aff32cc49d","c0eef15be5a61cf990524220bb6b84de67ea0e62f0ab76907cbad8440fa31cbd","d985b022443d04e67f792d66666459a1ee30bdc5eb325de8c380f250599d2303","e1d33a20752d942b8e1c9a89eb1ab2627a3d7cf13e13a739b153ac312812dfd2"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/native-block-surface-context.ts",
-          "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b"
+          "sha256": "16e5c2a29fa0b368686dda26e03be813c82b6d1aa60ae9bf3d4adc9ded0f599b",
+          "witnesses": ["062a0bf9691c4b238727f64e5d12a7b497dda72d5d5d81a25f4042f69fa0d7ca","160aae8fe905ee4298d3f74d990ac7be7f2038b4a4c11dedab6f9d095da8c2d3","d51923360a5791ab75d2c3bb3fe3331cdaf6bf0098c36cd1ecf7e23d8bbbea5c","e4f7ddf594fe4457cee84101d6f148dcfd7db928a2cdfbabed5dfea5a2fc7380"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/notification/NativeBlockAntdEffectScope.tsx",
-          "sha256": "6d4f2a7c16c594208c9c65fe055b5f3e7257a60da3b651973736ca3cc65d2d1e"
+          "sha256": "6d4f2a7c16c594208c9c65fe055b5f3e7257a60da3b651973736ca3cc65d2d1e",
+          "witnesses": ["0547e290684bc733c8b3c81e57cf86ddc521fb03a142f96642dfd20887a6585f"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/notification/_tests/runtime.test.tsx",
-          "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34"
+          "sha256": "4915fa4a5f3e2e79f18602de78cf20d4b31f5121fb653200341e7b1b9bbb7e34",
+          "witnesses": ["66ecfb6f3926b1d41fdc8ac1a8521a50440ee612b17f66f65e1fc4dc496681e7","74b6d6edaba706be1e93160e6de20e14fb12167c5b2c7eae4dae3a33127c8a85","8c8f828982f156fb077b6feed5c6a614fd79848e086eaf07419879a7aa46fe3b"]
         },
         {
           "file": "web/app/src/features/frontstage/lib/native-modules/notification/runtime.tsx",
-          "sha256": "2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31"
+          "sha256": "2d7999101f227925124e256166462bfe8e93ef02978d5dc7d60e9b3ed9206e31",
+          "witnesses": ["ba244f0a4318d7cd2f9aa59bb6d34b8ac112751c4e55b5e00929a05fcdd762b2"]
         }
-      ]
+      ],
+      "targets": ["c833a73fafd7ec02c8b2eaabddfbaaaac8a2a05c0ac3c9bb0a4258b4c225d7cb"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/native-dropdown-runtime.tsx",
       "rule": "react-doctor/jsx-key",
       "sourceSha256": "b3c768a2463606661b88cad7437fcb494c93de2bfee620a71e35fcde21075977",
       "reason": "The props spread precedes the explicit overlayGeneration key, so it cannot overwrite the key. The layout-epoch test exercises remount of the AntD overlay while preserving the Block; this is a single child, not list reconciliation.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["7bce51322605ebc6b24db6795c080ec22e774fe078f261c1dfe92238577f9cbb"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/native-dropdown-runtime.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "b3c768a2463606661b88cad7437fcb494c93de2bfee620a71e35fcde21075977",
       "reason": "The two early returns reset the same correction for mutually exclusive unmeasurable triggers. The remaining branch measures committed DOM geometry; repeated measurements retain the current correction below the half-pixel tolerance. The fixed virtual-trigger test exercises viewport positioning, not an event-handler substitute.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["92f098d6492172e1273e46ab0615a2ab0e647307185f5ec5f23a69a1a720ff86"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/charts/runtime.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "fccc7b3fb2f31634a624c8794a993fcf601c26e73f9f79230f8c000849f3e8a7",
       "reason": "The labeled div is the placeholder for an in-place chart engine mount and preserves layout without a network image source. An img would require a fabricated source and would represent a different rendering contract.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["5cbf6ba8f6cd8689ea16ebeeddd98a72ce97e33cfe656aee8a64e4096b3f4f02","69ececfe0d59ea51aa2f72529981c52db8eaae4980b170f32fe98d22b2d38728"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/registry.ts",
       "rule": "react-doctor/js-set-map-lookups",
       "sourceSha256": "5d95f61bedb8815cab86304251ccc1a37aa0cfcff13f54b92581cb4409557dd8",
       "reason": "extractNativeSourceImports reads brace offsets in a string, then slices that same import clause. A Set supplies membership, not offsets. The sign-in cold-start scanner test distinguishes named, aliased, type-only, commented and default bindings. The namespace-demand registration change does not touch this scanner.",
-      "evidenceSet": 2
+      "evidenceSet": 2,
+      "targets": ["a4ea15dda8551acf37789ae22179fd1b618d2e45dce7d2dfe1044dec112565fd"]
     }
   ]
 }

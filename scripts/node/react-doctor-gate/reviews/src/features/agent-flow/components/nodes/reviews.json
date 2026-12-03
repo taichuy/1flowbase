@@ -9,69 +9,86 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/agent-flow-node-card.test.tsx",
-          "sha256": "4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9"
+          "sha256": "4b3f89aaa9109a0eee6f27a4bea2cd7e12bc1a4db4cd0f8405ff3492c3ad4cf9",
+          "witnesses": ["4f078e186813e6941c43af267aa5cc1a8866bdfe8ab247280c0013e0544555e5","5dc324d66d6e83db397550838b0a4ec4082b6792782868c9fdacb7366c50847d","659b195125594eea75b223144ece66132c48798ab4cf1b8d02bda438643d5b93","778c13aa1123d1226a320d7bfc0788d59058200112c98ed8361d58ac187bceeb","854bc062b1f84e71044f8d2b6805d02d1b6486ec784360f4a2daee90527aae36","a718d14555d2866d37968a37c0ebc275faba1c03547b9a6753c5a93248c9c7d9","c66a2bd57ddc0eee357d3713910ee3635ef68db0ae4f47f5f31c3c488c6d9ff9","d7399aba4fc8e3af551ecb298b0a580d8e33666887fdc40ac8de8186c78fd398","dd941a2af6d730f912629169a2145406907678b12f5883bddf30f2a8bbf925f1","e618ed20eef2618449902920b3d290d52cef17bc68fffd616776a1d62483c724","e68093c73f97a78f4be0dbced5bdb3391d1e360ef5f3b17c245955f7f5c8ca20","efdbc2f269a41daf2db56c9b7dcae81db32ed0ed55279274dfc10041f02b2852","f964bc408d259f13047a31ec4b0e26674fe6f96aebedf4113fde13bcf921af08","fbbc08671ac3cff69d909b5048ec2a24abacbf2e1f8ceecd5d4de18fe8662215"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/node-action-menu.test.tsx",
-          "sha256": "03e449120c38711575fd22a7a760cbad20070c99b36e157e7ae5d7613fe0ac09"
+          "sha256": "03e449120c38711575fd22a7a760cbad20070c99b36e157e7ae5d7613fe0ac09",
+          "witnesses": ["2db442f369cd08a706ff7db04dd0df833c64576d118aa2a3ad0e4cc943f87190","f631775c69922ce4365bcda576bb79ef3ed044a7eb2e0a892672930146547e31"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/sql-node-contract.test.ts",
-          "sha256": "9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9"
+          "sha256": "9983e957ca8d67a610a012693401af944e21be7a74df919a952f65030e7ee9f9",
+          "witnesses": ["1e1a4ff198822f306e2c0cf0f68badc1f7857b5fbfc207af4fe545c398bca138"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/canvas/CanvasHandle.tsx",
-          "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a"
+          "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a",
+          "witnesses": ["24ecdba912535b6dd34de2644e4739ef007c117902d43b2e897a8a34bc0185f4"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/canvas/ConnectorAddIcon.tsx",
-          "sha256": "0d22314781ccc4dbfe445817695fae5516c2d09a11d534416ac4171f72f4beb3"
+          "sha256": "0d22314781ccc4dbfe445817695fae5516c2d09a11d534416ac4171f72f4beb3",
+          "witnesses": ["80e29bb305c496148197f180401ca517ec7633d43e670d2a32fd0f260f126c8e"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/canvas/node-types.tsx",
-          "sha256": "745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194"
+          "sha256": "745629d71094ed4c1ce542e9e2ffb8b9c74ac9e96d9fa54136e3d332bed3d194",
+          "witnesses": ["51efff71867a5402571b6b6e237de5b97872b60b327cffd591e8d75386e920bf","5938c5fdf588a523766f8793b57fb8fdc908ce4cce870913a716a947063fad1d","8d121db3c6bf7d86209d79956daf978e630a09b500a66b351cf80eec5d74cd5f","998a0ac8b903db9fd61a0ff59924bbf99fe429e8338611d43a4d6a6a25e562a0","cc79839e7985301928d429d3634a1c4cb960dcbd8185eb9b417d4abe84cf14a1"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/node-picker/NodePickerPopover.tsx",
-          "sha256": "fbe611acf3d543f6c2c758fc675bade20c5ce9eae38cb9b6589d96f78eccb480"
+          "sha256": "fbe611acf3d543f6c2c758fc675bade20c5ce9eae38cb9b6589d96f78eccb480",
+          "witnesses": ["8ad739825dd6b448b219a868fd8952127c54e07a3d5aed2b873d39d076405104"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
-          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"
+          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43",
+          "witnesses": ["636a4b23d403b3e06180490db60f0ef2d86a298951ed6efcc54da7c970e01aca"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/canvas/handle-ids.ts",
-          "sha256": "ddbc7a2713c39ba6b39a0adff2a5548908f261bf8d90fe361e73ad81a4dc2785"
+          "sha256": "ddbc7a2713c39ba6b39a0adff2a5548908f261bf8d90fe361e73ad81a4dc2785",
+          "witnesses": ["db33f74307241704acb5838070ea9d897e3e1a9d6642a3821730934a579df979"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/canvas/node-dimensions.ts",
-          "sha256": "9f8fc5a0c0fa226d24d4d717f0352a2800d3bf7ddabb3ed906066f2afc59de94"
+          "sha256": "9f8fc5a0c0fa226d24d4d717f0352a2800d3bf7ddabb3ed906066f2afc59de94",
+          "witnesses": ["02ec2e5e712c32d67b4f2dea356b602620541e2f634fbe1ba7235d381a0051dd","ae637b64734e02d99ee1931192edc4d2f86fbd4295e5fb96bdcc1054885f0501","e147b03fc3c847877bd45d8e4cd5f84b3d4dde15a384892da69b317e9a7e2855","fc43a10986cac92c929f71819b8d013721cdc13d9c7c271f5e48359d98c90636"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/node-definitions/index.ts",
-          "sha256": "586e99b9817419af8c195b9c4bcec1adae96494343b134760723193e1ea156ae"
+          "sha256": "586e99b9817419af8c195b9c4bcec1adae96494343b134760723193e1ea156ae",
+          "witnesses": ["213dd7363e4227b5f82d6174b128eeece5d478cb070b52b92ed4eb92ffad2b12","2631dec5f5a16fbdc6e53d5527e3f68963bb1654dda4ea35afbe55615c211e97","2b986baa6aab62202ade8c9576f18fb894d9896d680975e7e8701c76de095479","83e0a0de3ac996f787d3149b9bd8a3621317208e361349ec1acb3ecc8e740137","b0b9816f78b63acd5c1855021d60c793ef94052d3d3c2f0ef578eebca79c9fd0","d8b053edbfb2ae1213702751d65bf803731f92cc9745063c3224336f86ab7d32","f1e26c5441be1d1315b7a5b9078850a05b86303b3c25bd1e8d944537888c1f1e"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/plugin-node-definitions.ts",
-          "sha256": "cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903"
+          "sha256": "cc0c2be7b6694bab85ff19ce51407bb11a36dc83371a767299dd677bcf446903",
+          "witnesses": ["062fdb14751a52e1461cf2a2468636dfc208185a8b01e355504f37fee0d856d2","66afa2f462e541820050460334a43635f5f3dec30bb873f39c912dcdfbe9608c","746f354156d8228ffc68a66484433103eddc3711bd21ba104ee96f2385be555d","7a65f94ca580109f07074e50059ad25a3599ca5f7987c5e61504957ab4fff298","d40a9f2d439cc5b56dc562c3c57ba81194f16ffa2f6781dd7af7833846bdde5d"]
         },
         {
           "file": "web/app/src/features/agent-flow/lib/policy/node-error-policy.ts",
-          "sha256": "384252d2558d3b8ba5c3e129ac3f27104b17ef451d1281871f34f89dac37ecd9"
+          "sha256": "384252d2558d3b8ba5c3e129ac3f27104b17ef451d1281871f34f89dac37ecd9",
+          "witnesses": ["5a226f076b192976d6ac8cf7b19573e1353fd5fc7086e28a4335bf0079ec94e9","72053e93ff49def778523c366bf6f1e2897009b7e3130bbbb00f271e6b287d65","c85ed3501c3b69144c165effea589f8b6b810679f7ea450a9c2d8f672c0f70b9"]
         },
         {
           "file": "web/app/src/features/agent-flow/schema/agent-flow-renderer-registry.ts",
-          "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10"
+          "sha256": "9ff12126210dc5f67829bd28d8cf1967c74abf42cef08e56a50f4ddb54df2f10",
+          "witnesses": ["7637e23689c803d185d5abea3d6b1f474379f36f48b592f229f84890fe00927d"]
         },
         {
           "file": "web/app/src/shared/i18n/text.ts",
-          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2"
+          "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
+          "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
         },
         {
           "file": "web/app/src/shared/schema-ui/v1/runtime/SchemaRenderer.tsx",
-          "sha256": "2a4013e7e12239a512d66b1652f8a4d2a3a4b25b871381c5aea292b6da44ee8d"
+          "sha256": "2a4013e7e12239a512d66b1652f8a4d2a3a4b25b871381c5aea292b6da44ee8d",
+          "witnesses": ["1e7b38bfaf177e25c6ba3f555810eee0a3122927151dfba0b17feb4fd7916aa0","9f689ce9b06a39dde1a3b579365445eeee7d7fc3e0805a87abf89faba02f7290","c9d3dc48599caf16a0fa49f2c91eae3a8b36a8239e224fa59aae49d3f1746bb7"]
         }
-      ]
+      ],
+      "targets": ["375dbe94f9cc0fba1f13b489755be31c166d6374a703fa9c6732cca5ddcc8e06"]
     }
   ]
 }

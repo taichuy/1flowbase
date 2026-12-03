@@ -142,6 +142,7 @@
     "scripts/node/react-doctor-gate/reviews/src/shared/i18n/reviews.json",
     "scripts/node/react-doctor-gate/reviews/src/shared/schema-ui/v1/form-drawer/reviews.json",
     "scripts/node/react-doctor-gate/reviews/src/shared/schema-ui/v1/runtime/reviews.json",
+    "scripts/node/react-doctor-gate/reviews/src/shared/theme/reviews.json",
     "scripts/node/react-doctor-gate/reviews/src/shared/ui/api-docs/reviews.json",
     "scripts/node/react-doctor-gate/reviews/src/shared/ui/data-table/_tests/reviews.json",
     "scripts/node/react-doctor-gate/reviews/src/shared/ui/data-table/reviews.json",

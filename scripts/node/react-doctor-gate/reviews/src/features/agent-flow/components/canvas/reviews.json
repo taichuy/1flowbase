@@ -9,17 +9,21 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/canvas/_tests/canvas-handle.test.tsx",
-          "sha256": "7c7e0f5eeddd0e10f3571c99b491d79da3a9d56a7d98e4c67bfdc928dd376a5d"
+          "sha256": "7c7e0f5eeddd0e10f3571c99b491d79da3a9d56a7d98e4c67bfdc928dd376a5d",
+          "witnesses": ["b68c3b33d67eff256951770a0f46a1f7264cf4c7ea035e9f8464df9c2395f854"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/canvas/CanvasHandle.tsx",
-          "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a"
+          "sha256": "6302a8af74a6b5f48e0cfe8ef05864bd39bb0d80c597605ddcfa81c6cfe4df6a",
+          "witnesses": ["24ecdba912535b6dd34de2644e4739ef007c117902d43b2e897a8a34bc0185f4"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",
-          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43"
+          "sha256": "0376c9d08824d0203a9d333e4fcf48f789c921692fffde9b91c3d1976ff5ef43",
+          "witnesses": ["636a4b23d403b3e06180490db60f0ef2d86a298951ed6efcc54da7c970e01aca"]
         }
-      ]
+      ],
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     }
   ]
 }

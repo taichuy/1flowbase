@@ -4,17 +4,20 @@
     [
       {
         "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
-        "sha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944"
+        "sha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
+        "witnesses": ["6752dcb0a2b46fe0917d3da4c30465b59f8f76604d91ee68401d4ea8b19f3fef"]
       },
       {
         "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
-        "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f"
+        "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f",
+        "witnesses": ["14eb7f5d59d2af6a96076f428d8459d0632bbb0283e4a4150cd61212c8b21e99","201205ee7559442704d4e3de5fc4fad3773f2d525c37c28d9430f4cfa4c9a47a","239722aba2bc19a59bb5e0f376e0a6b1af89d37c9b821dc969cb7f802f482c12","281db5d51c46c25f3eb5969591ca306909469f15324181018395ad75effca571","4123f2cacc0eacb72689858ef59f9b1d7ce0e69e2d24abe1036d49932e87f1ba","6509fd78e1c5969652cd37afd71496996affe528f0e756ee462439cd0b9c15f6","8ef30799029bcd4e57dd2f29ab1b081f25178eb106fcec5d94656bfe86944ddd","916265c1cfe11da53f3906b9fc1bc8643589ebafb10fd3d2bdae0171814e44ca","993cb8d169f258e8261a30c39356e6cce95af8a9aedabece0a14a7b9bc23dbea","99d72e9a182690354315b125b83680ef406b7e0f3fb22c48c93b12e87f593b01","b7fbdfde0c41b2e8fea5fbd79ba7035e37e8ee9b7bac41d62a45c71e21b6a034","c50b4dd8b9e431e0f5b100ba950bc020adec95a9ad56626e1f2483a89ffeb20d","c97718daef1f48c86164aa41853a6b3d3f583bc2a95e671744bea70c17250691","c9ff9b9b73b536b146b1d86d127fd56547585cb5989d9f52d79eb129edd24d59","e65127361447da03927ae50c9cf74778052ec13e64b9bcd9b0ddc1ebf9815c0b","e8a622bcd91c71fec6cc4321c734980d9da4a07d18b90730591c03fdddd43323"]
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/components/system-templates/_tests/SystemTemplateDialog.test.tsx",
-        "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f"
+        "sha256": "d2d75c7b0c2940b780d06479bd3a1099def57079df047d730c89287795db0b4f",
+        "witnesses": ["14eb7f5d59d2af6a96076f428d8459d0632bbb0283e4a4150cd61212c8b21e99","201205ee7559442704d4e3de5fc4fad3773f2d525c37c28d9430f4cfa4c9a47a","239722aba2bc19a59bb5e0f376e0a6b1af89d37c9b821dc969cb7f802f482c12","281db5d51c46c25f3eb5969591ca306909469f15324181018395ad75effca571","4123f2cacc0eacb72689858ef59f9b1d7ce0e69e2d24abe1036d49932e87f1ba","6509fd78e1c5969652cd37afd71496996affe528f0e756ee462439cd0b9c15f6","8ef30799029bcd4e57dd2f29ab1b081f25178eb106fcec5d94656bfe86944ddd","916265c1cfe11da53f3906b9fc1bc8643589ebafb10fd3d2bdae0171814e44ca","993cb8d169f258e8261a30c39356e6cce95af8a9aedabece0a14a7b9bc23dbea","99d72e9a182690354315b125b83680ef406b7e0f3fb22c48c93b12e87f593b01","b7fbdfde0c41b2e8fea5fbd79ba7035e37e8ee9b7bac41d62a45c71e21b6a034","c50b4dd8b9e431e0f5b100ba950bc020adec95a9ad56626e1f2483a89ffeb20d","c97718daef1f48c86164aa41853a6b3d3f583bc2a95e671744bea70c17250691","c9ff9b9b73b536b146b1d86d127fd56547585cb5989d9f52d79eb129edd24d59","e65127361447da03927ae50c9cf74778052ec13e64b9bcd9b0ddc1ebf9815c0b","e8a622bcd91c71fec6cc4321c734980d9da4a07d18b90730591c03fdddd43323"]
       }
     ]
   ],
@@ -24,42 +27,48 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "The same mounted dialog can receive a replacement file or catalog archive. Changing that input starts preparation and retires the prior result. The replacement tests settle old reads by both success and rejection and settle the old preview after the new preview; only the replacement ZIP bytes are installed.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-array-index-as-key",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "The three uses key read-only Alert snapshots for preview failures, preview warnings, and install failures, not editable entities. The server-rejection and partial-outcome tests show duplicate backend strings as separate alerts, then verify the old alerts clear when the archive changes.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-array-index-key",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "The three uses key read-only Alert snapshots for preview failures, preview warnings, and install failures, not editable entities. The server-rejection and partial-outcome tests show duplicate backend strings as separate alerts, then verify the old alerts clear when the archive changes.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "The preparation effect starts external file work rather than chaining effects through the state it updates. The same-mounted late-success and late-failure tests fail when the cleanup fence is removed and assert one installation of exactly the replacement ZIP. This does not infer render counts.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "This dialog owns a single portable-package session. Archive codecs and request lifecycle already have separate owners. The exact theme-only export, ZIP preview/install payloads, and partial and skipped results witness the distinct stages of that session.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     },
     {
       "file": "web/app/src/features/settings/components/system-templates/SystemTemplateDialog.tsx",
       "rule": "react-doctor/prefer-useReducer",
       "sourceSha256": "863d10deeda94a4b78a6602e517fa3f43c2a1942167a78bb0e7f7cd6b5a31944",
       "reason": "Export selection is independent of staging an import; preview and install results are already mutation-owned. The exact theme-only export, late preparation and replacement, and partial/skipped install tests exercise these separately. Setter count alone does not establish additional renders or a missing atomic transition.",
-      "evidenceSet": 1
+      "evidenceSet": 1,
+      "targets": ["34a85cb24e0b42b4f7bd3d25586ed2229b91e1f0c5e0d94f7d8537f70892e933"]
     }
   ]
 }

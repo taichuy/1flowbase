@@ -98,26 +98,44 @@
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
-      "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:128（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:129（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:130（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:131（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:160（react-doctor/no-adjust-state-on-prop-change）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0,
-      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
+      "sourceSha256": "a8fd9d87c9683cb6658ab07e65b33ab1b65f792cc4d8188884c53864573534f3",
+      "reason": "Application/draft replacement resets transient output, stream ownership and editable overrides; a same-draft edit preserves remembered context. Output is then restored from the backend only for the matching draft and active generation, with reads sequenced after that application’s pending cache deletion. Render-derived state would neither reset these independent axes nor enforce asynchronous ownership.",
+      "targets": ["cf75e5e7e6d19e89e009295f1d55ffd562d823a7107b0dded4f90e1fbaac7630"],
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-context.test.tsx",
+          "sha256": "8c24fd00d83b6a90bf7ec46faec07bc499f796454734f2464fb1b434a437eb30",
+          "witnesses": ["15d84c8c0c236e5dd67809daa27c19a1ccb74dbb674cc4cfab7d28209da1dbad","59766d8611081ee6903b2ca91e64de546dae259146eff100f4f03254559b26ea","828e93ace75851be8524be280b276361fcafcc1776d82f8f1668668023eb4703","cd1a029bab5539eee121e8fe1a575d6f51885916f812b3487553458cd78b5207","e67c5cf4b25d22f6d732754221e921f9d9a5a034547e535c1d72071277613d90"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
-      "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:122（react-doctor/no-cascading-set-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0,
-      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
+      "sourceSha256": "a8fd9d87c9683cb6658ab07e65b33ab1b65f792cc4d8188884c53864573534f3",
+      "reason": "The draft identity effect updates several independently edited state axes together (context, overrides, preview cache and run ownership); same-draft document edits do not reset overrides. The StrictMode witness covers both identity changes and the unchanged-draft control.",
+      "targets": ["cf75e5e7e6d19e89e009295f1d55ffd562d823a7107b0dded4f90e1fbaac7630"],
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-context.test.tsx",
+          "sha256": "8c24fd00d83b6a90bf7ec46faec07bc499f796454734f2464fb1b434a437eb30",
+          "witnesses": ["15d84c8c0c236e5dd67809daa27c19a1ccb74dbb674cc4cfab7d28209da1dbad","cd1a029bab5539eee121e8fe1a575d6f51885916f812b3487553458cd78b5207"]
+        }
+      ]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "77ad32f1a5fcc4be115264b0c9c5e85bb372369ab56c096b2998d6316799c5f6",
-      "reason": "web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:123（react-doctor/no-derived-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 web/app/src/features/agent-flow/hooks/runtime/useAgentFlowDebugSession.ts:135（react-doctor/no-derived-state）：debug session effect 按 applicationId/draftId/scope 隔离本地运行上下文、可编辑 override 和 node preview cache；runContext 合并当前文档字段并保留同草稿 remembered 值，variable snapshot 恢复带 disposed/generation 防串写。运行草稿不是 document 的纯投影，移除 state/仅 render 派生会丢失用户输入或跨应用泄漏缓存。 P21 reassessed 2026-11-17: The assembly fixture only adds analysis to seed state and the frame consumes backend analysis. useAgentFlowDebugSession itself is unchanged: application/draft replacement resets separate session/cache/override axes, remembered same-draft values persist, disposed/generation guards fence snapshot restore, and post-await checks fence hydration, polling, streaming, fallback and cancellation. Existing preview/session fixtures retain their original assertions; no new stream outcome is inferred from these fixture changes.",
-      "evidenceSet": 0,
-      "targets": ["0b8d4c0d0baf956523de8cdb539b304842da365fd4f186f9b3125c1cb012fa7f"]
+      "sourceSha256": "a8fd9d87c9683cb6658ab07e65b33ab1b65f792cc4d8188884c53864573534f3",
+      "reason": "Run context is an editable working copy, not a projection of document props: same-draft schema changes preserve local values while rebuilding fields; a draft/application change discards them. Deriving context on every render would lose user edits.",
+      "targets": ["cf75e5e7e6d19e89e009295f1d55ffd562d823a7107b0dded4f90e1fbaac7630"],
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/debug-console/use-agent-flow-debug-session-context.test.tsx",
+          "sha256": "8c24fd00d83b6a90bf7ec46faec07bc499f796454734f2464fb1b434a437eb30",
+          "witnesses": ["15d84c8c0c236e5dd67809daa27c19a1ccb74dbb674cc4cfab7d28209da1dbad","cd1a029bab5539eee121e8fe1a575d6f51885916f812b3487553458cd78b5207"]
+        }
+      ]
     }
   ]
 }

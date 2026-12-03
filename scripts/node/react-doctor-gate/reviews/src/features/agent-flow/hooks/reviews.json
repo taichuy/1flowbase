@@ -9,13 +9,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3"
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
         }
-      ]
+      ],
+      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSession.ts",
@@ -25,13 +28,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
-          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3"
+          "sha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+          "witnesses": ["9267e2e1f88c15f05e5397734ef78afc0a2898224d258143ecbb2585e181a013"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
-          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5"
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["163ce730b8c767215403b4faf50e4e857a4d5af1005667a9a66618bb7b0ccf77","2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","2fcbd20a43d8bfb743111b9be3a28273baf80a6fab77758ac84290416544f0ac","3d9159cf583121fe5567fea935ccd53b00d7f3667f7ffdeedb886d4ec52a6269","438bd55dc86ad74ee57e63492521c039d87872977b257e26f7cabb5f9c604131","a0409e793cae32760b1077800a42ddad1d3f49c35eeda7935f558acd1765c9f7","c9367fef0932e050b103c23d157b3e919d6aa4d261c3879dcd21973d06d68ff0","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826","e1bb83ca2ef926855aefd2482e96761d80d74d3289bb278f746d5056bc3e2a20","eaccff5ef9ea339294d3eca298e56de4709c7d58502c85aa0e88f58bfe4dece1","f2ca3b589712ca5bb3854bbc8222335df39980c117e35c0a75e5f40af7deb814","f65c9c741ab68b39c12a4fcb7d0219cebfa3aeb9512bb75665d2597ae882d186"]
         }
-      ]
+      ],
+      "targets": ["04ff70daaece5ab49e6937854b96eb2c69804539ded1c536d4daffbaa49de7ae"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
@@ -41,9 +47,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
-          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2"
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2",
+          "witnesses": ["23070d3ad3c0ddae74beb9c67d3fb4e20e1f3865269e5650b9601599dfa02cc3","696ba27be22ba01c638a017c9167b9caca489735685a9cc21e4ba6f6417d11c7","79d7df0a72098391bf2e6a4031103645813768b6d92d3fbf0b8f23ef64df627e","9b3d319dcc9a70ba91b71a081cb3e442e3c57d7cac8c739b87196566e8c54292","9f75e2a7bea4630872e53b0fd20c85b5283152c518245576f28c76c1cd3e1c41","b265f686569ddc21922079c4eb2a0f4a00e024864c87aba4b7db9843c75c5506","ce5e29c3fd8610917c6cc619613e1ccafadf964229f8cfe82b065eda1372cf53","d0810f3eac3c153e632d06d52bbf5371c3f30311f982196318997550a4055c56","e646d922d2d9a1094726a8398e5332e927c1bdfe7c8d1720b138324f19a8a302","eb061ba495d6f4bb38f8ec8add47111d8cca7612c6fa2a3a8a91f5451e21ee24","eeb60dc28c494a45695c4876f4fcced570581232afd1633d1998e4f2b62f7b66","f8fd8c26dde163b4e8575cddf030b48e32c9d0def4b53961c1a828e762a29bc0","fb2a2b0fcd492918948292a0c1e23081fc47c9c5c799f48eed6c9ab9ea80bbf5"]
         }
-      ]
+      ],
+      "targets": ["ee8fb6c1f46a40ab788a1dcd69741c4e537380002921ddaa7abcb860e90e3729"]
     },
     {
       "file": "web/app/src/features/agent-flow/hooks/useEmbeddedAssistantSettings.ts",
@@ -53,9 +61,11 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/settings-refresh.test.tsx",
-          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2"
+          "sha256": "62702d8f613a59c2b90ea2aada66f001547a9c404c89af6476784a954386a1a2",
+          "witnesses": ["23070d3ad3c0ddae74beb9c67d3fb4e20e1f3865269e5650b9601599dfa02cc3","696ba27be22ba01c638a017c9167b9caca489735685a9cc21e4ba6f6417d11c7","79d7df0a72098391bf2e6a4031103645813768b6d92d3fbf0b8f23ef64df627e","9b3d319dcc9a70ba91b71a081cb3e442e3c57d7cac8c739b87196566e8c54292","9f75e2a7bea4630872e53b0fd20c85b5283152c518245576f28c76c1cd3e1c41","b265f686569ddc21922079c4eb2a0f4a00e024864c87aba4b7db9843c75c5506","ce5e29c3fd8610917c6cc619613e1ccafadf964229f8cfe82b065eda1372cf53","d0810f3eac3c153e632d06d52bbf5371c3f30311f982196318997550a4055c56","e646d922d2d9a1094726a8398e5332e927c1bdfe7c8d1720b138324f19a8a302","eb061ba495d6f4bb38f8ec8add47111d8cca7612c6fa2a3a8a91f5451e21ee24","eeb60dc28c494a45695c4876f4fcced570581232afd1633d1998e4f2b62f7b66","f8fd8c26dde163b4e8575cddf030b48e32c9d0def4b53961c1a828e762a29bc0","fb2a2b0fcd492918948292a0c1e23081fc47c9c5c799f48eed6c9ab9ea80bbf5"]
         }
-      ]
+      ],
+      "targets": ["ee8fb6c1f46a40ab788a1dcd69741c4e537380002921ddaa7abcb860e90e3729"]
     }
   ]
 }

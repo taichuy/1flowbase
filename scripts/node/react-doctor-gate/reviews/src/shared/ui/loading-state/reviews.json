@@ -9,11 +9,13 @@
       "evidence": [
         {
           "file": "web/app/src/shared/ui/loading-state/_tests/LoadingState.test.tsx",
-          "sha256": "e3368657458cd4c4a1a917440cf1613ad071c26b012242b7ad0ac64471b704ea"
+          "sha256": "e3368657458cd4c4a1a917440cf1613ad071c26b012242b7ad0ac64471b704ea",
+          "witnesses": ["0a1d93c30def72e293f34ba2b40bdcd649f4a45fc7840357c69d2303315106c3","598b078697464d726d7e6ef2d58c27b1f6225fcd5d947f270f361924013dea21","905c28de5e9f48bdbbf413539d1944fa2a34992dcbe3c85ba3a8b9e28d3806b6","cbbd871e902c257fac7b727a1ddf3029aec35f0b7daacbe5a1532bbc745f9d79","cc9f0b962032c4a566aa03e66b1f5136772f93cb198cef78a20db3e1e8fe8224"]
         },
         {
           "file": "web/packages/ui/src/thinking-spin.tsx",
-          "sha256": "f69c2cbf31cb1a155c98caabca777656e612c870c32eff99411542d1cef6ed20"
+          "sha256": "f69c2cbf31cb1a155c98caabca777656e612c870c32eff99411542d1cef6ed20",
+          "witnesses": ["0ca3f982b0a2f82c638fd7812d6c8a33f29f973db9cda7f9b791a74de39d79ff","46777619e7cb8bc14aad23c2e602ce9d1cc37a59ebfde74ca3e1ecb6db3c6519"]
         },
         {
           "file": "web/packages/ui/package.json",
@@ -23,7 +25,8 @@
           "file": "web/app/package.json",
           "sha256": "0a34af84815682a0cc1370ebb95578364c77a29cadd364d785b5b63490317a35"
         }
-      ]
+      ],
+      "targets": ["b66c0961f378ad4b19d88b2634452a2fec088d9c0f39b9d1251d0384e3b00a5e"]
     },
     {
       "file": "web/app/src/shared/ui/loading-state/create-loading-state.tsx",

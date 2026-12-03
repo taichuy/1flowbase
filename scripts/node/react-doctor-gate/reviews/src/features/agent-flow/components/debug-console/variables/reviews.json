@@ -4,7 +4,8 @@
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/debug-variables-pane.test.tsx",
-        "sha256": "6baf3915e3b34589e4e9a5e5ae2850626da77e76a951c0e306102d3032ee30a6"
+        "sha256": "6baf3915e3b34589e4e9a5e5ae2850626da77e76a951c0e306102d3032ee30a6",
+        "witnesses": ["59a95e20048ab6b8aec1091c1697c8e4126572e86d9f6bbcc9f5bd64d94d16cc","67e7bbb169a8d45f2d597561c27a13e896981a55f52b415075e1d7dc000224ce","6a3e14241bc8ad4df8613cf71bc3c0af2b02e190d1cc25aa6a19d38415347223"]
       }
     ]
   ],
@@ -14,63 +15,72 @@
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "Runtime group changes can remove the selected variable or clear all variables without a click. The pane fixture verifies selected text and published payload for a refreshed item, fallback, and an empty source.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "The selection and editable text must stay synchronized with runtime snapshots and user selection. The fixture observes refresh, fallback and null selection after removal, and checks editable text can differ from the published source until blur. It does not infer commit counts.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "The current selection can be lost when groups arrive or disappear. The fixture proves refreshed selection, fallback to the first remaining item and clearing the value editor and selected payload when the source becomes empty.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-derived-state",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "Selected identity depends on the prior click, and text is an editable draft until blur. The fixture checks text editing without a value commit, an exact parsed blur commit, and replacement by the refreshed runtime value later.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-effect-chain",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "Selected payloads are published when runtime values change independently of input events; the fixture refreshes a selected source value without a click and checks the exact updated payload, then fallback and null.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "Inputs can change asynchronously without a click. The direct fixture distinguishes duplicate paths across groups, keeps the selected item on refresh and clears selection for empty groups.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-pass-data-to-parent",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "The optional callback publishes the selected item and canonical value rather than a new runtime input. The fixture checks exact contents after refresh, fallback and clear, including without a click.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-pass-live-state-to-parent",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "Typing changes the pane draft only; the selection observer retains the source value and a value change is committed on blur. The pane fixture requires the exact parsed commit and no value callback while typing.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
       "rule": "react-doctor/no-prop-callback-in-effect",
       "sourceSha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
       "reason": "The selected item observer must see refreshed and removed runtime values independent of clicks. The pane fixture requires a changed source payload, first remaining item and null from settled external snapshots.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
@@ -80,13 +90,16 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowVariableCachePanel.tsx",
-          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74"
+          "sha256": "5614efc46291b5a927bbd6ab6366c8f9e97a03163b273f32ca15c2e562667d74",
+          "witnesses": ["5adb884458ae0e412861e0b18ceb997aa6a91703514ced8c7264e59ea654b0b1","ec41d429c755515004a3c23dbee5ab7b252f8f4497c2de43eb028feecdc5cbd6"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/doctor-variable-accessibility.test.tsx",
-          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61"
+          "sha256": "f8eb14dd2faadd8fff80679af2c718740adae7569729a93b1796033e22525e61",
+          "witnesses": ["022f30d23b55a0867e9c467900f8382bf0dcb793052b03a0810ae8ba39042614","4f7c85c7cbc968c75a15a2c3da83ce32abb63a60dc4f2f1d4071ade91f6e61f6","e1c1e6436e6e00f7ca016c8ecc1da5d8645a240d284012b6f960d8e8e2badb9e"]
         }
-      ]
+      ],
+      "targets": ["e1e3b9d1bca3b7cc27a418612b46348b2870f316b1704e9373a9ad73963512d5"]
     }
   ]
 }

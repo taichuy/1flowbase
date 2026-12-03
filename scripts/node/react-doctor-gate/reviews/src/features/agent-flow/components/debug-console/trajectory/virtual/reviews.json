@@ -4,35 +4,43 @@
     [
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
-        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"
+        "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+        "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
-        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"
+        "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+        "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
       },
       {
         "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/virtual-list.test.tsx",
-        "sha256": "15d1c7e04413e60ab926b547bb8c092e0fc27b5d260efe089598cf4269635e84"
+        "sha256": "15d1c7e04413e60ab926b547bb8c092e0fc27b5d260efe089598cf4269635e84",
+        "witnesses": ["f46f8f5bd384991dc7050ea89d993bbcf918843f346dba0fbd9b326f764f190e"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
-        "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139"
+        "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
+        "witnesses": ["f7adb76a0ac83d63a3f92b7f8e6c9b88e6c3de1177ca3857e4c5ba9b007bae8d"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
-        "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a"
+        "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
+        "witnesses": ["61708fb4b75738dc247d34cef0f5efef395066773ed4fd60a5543620620771c2"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
-        "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320"
+        "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
+        "witnesses": ["76b6d42d2b829924630e19952e9167eff3464cdac2e4d4050df7d370bf01ccbb"]
       },
       {
         "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/TrajectoryVirtualList.tsx",
-        "sha256": "3e0f509dbc3b5fe34afb318247ac170738f5d044aa3a2da86b6df005be0194eb"
+        "sha256": "3e0f509dbc3b5fe34afb318247ac170738f5d044aa3a2da86b6df005be0194eb",
+        "witnesses": ["154515c78f56173146484ada41cb0bc9698d71140e198c15dd5aaa93a6743229","21ff35550e6aaf478f028611e196f18df3bb8a6b5c575ce790f45f58e29965d7"]
       },
       {
         "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
-        "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19"
+        "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19",
+        "witnesses": ["074de84456432472f45af2cde0de0fe85b64074b1274f1ce10097a34d78b7d41","0eacfa3476e096f94e7b6cc96ef62338dc7c9f3730c3d10cf9b15a4cd9bb4c04","23279e9503d61ebcdb4154d47a375402cac661b84f43b630693dcb1051f51283","31d98b84e30f2b2c8bd2d3c3efd36de97428a6cbc7429cc5a18e6aba3ce72c2a","4e476fd41f0f7b9f8645a171c94680f305d830a4b64adae75e59072d1aba26a7","84ce36b463efe76567790c665b4fc48bf0dbd12d2840d230fdff3bd466fc0ab3","9f778e435b3565c9242bc2b391e5f52d73654a98a1d4914f464f468284dad219","a56dd07c5a37fb0fe399e7c8efcb79834b35699a9bfe09bcd4fa9aab14bcc172","e652370625dfdedcefeb7c8bee5c30dc15caa9a61f2f87e13a1b2dcf7e0f7583","fdb3944ce7f67ca2b37d0df25f57f7c53bc97f83ada1949e6634f8e4f0a40213"]
       }
     ]
   ],
@@ -45,23 +53,27 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/timeline.test.tsx",
-          "sha256": "a480bcbb4a89646d5c4a5aab9aadea75e3d8d7480fe4f735c296fb388f387029"
+          "sha256": "a480bcbb4a89646d5c4a5aab9aadea75e3d8d7480fe4f735c296fb388f387029",
+          "witnesses": ["2ad3743eaa1d047cb35f9cfc0e987455aafa4268b495925ad028344b32f326c5","77fe6ae9ae71164483a3d32a6ef475bc88e18c0be2a69493fff847139474d25c","c910250417de542315b604d248bfc9ed24ba2e681014791f955d4650ce8ed311"]
         }
-      ]
+      ],
+      "targets": ["5b4455bdff86dd6cd3541431b9279b6cf408876b3a9e8f49a4128ee74f882504"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/TrajectoryVirtualList.tsx",
       "rule": "react-doctor/no-react19-deprecated-apis",
       "sourceSha256": "3e0f509dbc3b5fe34afb318247ac170738f5d044aa3a2da86b6df005be0194eb",
       "reason": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/TrajectoryVirtualList.tsx:2（react-doctor/no-react19-deprecated-apis）：forwardRef/useContext 在当前 React 19 仍是受支持的 API；forwardRef 继续向 Monaco/CanvasHandle/overlay 转发 ref，useContext 读取所选 runtime provider。没有新建组件类型或丢失 ref 的证据；替换为 React.use 不改变当前行为，也不能修复此告警所暗示的错误。此结论只支持保留具体 API，不声称永不迁移。 Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["9195682a447b8ddce11b63c902dd9a4b383caeea15fd14d66499ddbf01f71b51"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/TrajectoryVirtualList.tsx",
       "rule": "react-doctor/no-render-in-render",
       "sourceSha256": "3e0f509dbc3b5fe34afb318247ac170738f5d044aa3a2da86b6df005be0194eb",
       "reason": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/TrajectoryVirtualList.tsx:167（react-doctor/no-render-in-render）：命中点是普通 render helper 的直接函数调用，返回现有组件/原生 JSX element；不是 `<LocalComponent />` 形式的新函数组件类型。React 根据返回元素的 type/key 对账，不会因为 helper 的调用本身重挂载。循环行保留既有 key；真实的 index-key 问题另记 F7。 Reassessed 2026-10-30: Native workspace adds roundFilter and derived round-path matches, resets roundFilter on external runId change, and inherits popup z-index. User selection, width, category and collapsed state remain independently editable; scopeMetadata still retains server metadata across window queries.",
-      "evidenceSet": 0
+      "evidenceSet": 0,
+      "targets": ["22e45ee856ca7c75a8789ec2a339fb7f60c6a2af3866f38094d4e56f55c2bbcd"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/use-trajectory-window.ts",
@@ -71,61 +83,76 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/conversation/debug-conversation-log-pagination.test.tsx",
-          "sha256": "a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a"
+          "sha256": "a1c921857ad087d931340296fd3b3081b6d1f2df703d506bfbf62bb92286801a",
+          "witnesses": ["72f955a7b8abd01e8bf7ea8abb904f56ab2a564de8609c54a2ce0aaf625962cf"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/client-trajectory.test.tsx",
-          "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994"
+          "sha256": "1f94fc3fae88d35973e2912a9697768827509b431c866934fb171448cfd01994",
+          "witnesses": ["0c8746b80fdec70d47533ba7bcab97671c13ad5ca134dfb79c8df679b3ede00e","1498a22c8428f44c337b740b223d152cc77900cf46fcdc487a6a53c5a2112975","349660b8543668f47342efb10cdc9405d9d1ed2087f5f90b42adace111410044","803512d8308d31ce9df176356c78b5bb120ab4aa52ac615cc82aa8f0645b1850","8546b0ceaf63b75d58c9cb780d0f80ad615b1325c552f248d2e784c44a0df9b2","85ab2eca9bfb582f5c02fc2a489415e11a3f404656d771bcc21d54342a598ce1","a80b43adcb4e631c0983af5579936880100ac5ee07a46d30d1173a74b78b8088","e4929ca91434bdf610ea6eb9e81f9961c9d534fdfdc25bc55346b5b9d05ffd65"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/linked-trajectory.test.tsx",
-          "sha256": "0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632"
+          "sha256": "0bde9611909a4883f1eda83a56598ee8e8f24a682eb87ab9d79f793e1e80a632",
+          "witnesses": ["218f9d96e8711f896f5b5f0c1b56cb80ba98ddc1d499e49be8250ed6ef001204","77436ed9362e011b5d98601ff429a0055b0622bf102dfceaed280dc9229fdd86","9703ac449c5454e0bcc7251709b9af8983a1bc086c124281c963d55febcd9cd4","a2ca6c03bb783df4c81d799f5bb806ec4d20e38e8e54fea8d8704cc717dba0b4","c837b5cef18c8126155193320d8008b454f8542d7d513b42fb593d6df8efa25f","dc8c118356d69a3fa2b5133df549d44bc32de30833777bc77e85779a8a1e0c2a","efbabd5df53bc24a1b73947e48c8b78988a2d9436de300c23bd9285117f1ff8f"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/overlay-surface.test.tsx",
-          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7"
+          "sha256": "f4f3500092ec103b5e532ff877c8b602a0919357c4bc2f31a99d84669e4c24f7",
+          "witnesses": ["849de5ae9eddba79f1e44bd60f24e1837e3a8c6fef6e848a681aff4c76a69a74","9b0dd13afd52252e9a674c84e48f08c10994df1de7b2002ce5a0559a9a28807d"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/provider-trajectory.test.tsx",
-          "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca"
+          "sha256": "b6d06ba055aa753d43c176ccc5d8b41c66d8201769261af5f99335d2d80389ca",
+          "witnesses": ["07dff2f50641f2d0e5296d29097ce599d8ccf01791bfee8948584aae941ebda9","129d5ee1207ee522b4720409b4dac5919ced7a8e4d4791dc5fd17ca60f179357","1c1320577870baf84d997afe9957e4dd3177654394b27a20466c4b220ed8f804","4c6fc401f6e17662793e41c9108c8fb4438230abfeaa31b9aa29ca7fa5b907e6","68a4173dbbaf11a0eadd6469d92159e478d353aff0cfdeb54a174ce2bd875eb4","6b3e9bd9b2d31cb0b62ccc0b6b1dfafd1a8726dd09d203ea526aa9aa8705231a","a44dc6b2a5972564a53a05403bfcfdab5126bba93e3171b19e240bce336e94d4","b2d6526f9109fb21d47c8306aebf5ab864a53f1f4d733dd7cf434362a4b4a1c1","b40531903eafc5d2c469186be559875d5e58aeba2e2c68e3a70ffd0709995b92","f83021ea5c46a8c3b15ee6062f70ebe1a53c871043076a688d684b065c8d8fc1"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/debug-console/trajectory/window.test.tsx",
-          "sha256": "b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd"
+          "sha256": "b6a0f6846370d504c2e2d1bce77c76b60147a2affe8db29028dfcc764540e1fd",
+          "witnesses": ["0a1c9234f9a512f7b77b236f049bb10e0336259b5611270bf88d481b29db0b15","661320a74af1fc99a43a775f1c35ffcd68cedb4a464d687b5bb6656677f7363d","7c77204412376c950ad698e6b9c3c096eaf468a7f570cdd4577651343c8ee827","8f457ccd49a3d9eb84a79b6fdeecd93987f401419f820cff4e3728bc3e968523","b04fe1a5eece2c6aad2dde768b49609078f7b8dc6ec8b485433d38f7d6a837d0"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/ConversationLogPanel.tsx",
-          "sha256": "e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503"
+          "sha256": "e77ed232765c078251dadb54754f90fd913e8ad57e09e779694994fbbfa63503",
+          "witnesses": ["594458fc90f205126f41febc0b54dcd322c63c6966520d1049b562ab0ed35998","8887be797dad1cf60961f5acdafb09074052e4d8305d0b5446b8389491fe8d51","e2546e521cfce433eb080987e13a9aa8b18b69e3397cfa96e74677230faf2593"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/NativeTrajectoryWorkspace.tsx",
-          "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139"
+          "sha256": "9b43960f81c60aa390c9faa8515eaa192b91e6bae2f07c3c5518180a54aa9139",
+          "witnesses": ["f7adb76a0ac83d63a3f92b7f8e6c9b88e6c3de1177ca3857e4c5ba9b007bae8d"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/ProviderTrajectory.tsx",
-          "sha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec"
+          "sha256": "9ef5e617a42e4c0566be806647786c6782d4e9ba5b2a2dad438ecb54f352d1ec",
+          "witnesses": ["5071eaafc2f8eb22bff5dee1498c985359cc666af1f3bb29bba0a5da3ece1d43"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ClientTrajectoryWorkspace.tsx",
-          "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a"
+          "sha256": "7aad7def45fda80c3f3685bae75b94b335b37deef4d8fe49d7f7e26430e2225a",
+          "witnesses": ["61708fb4b75738dc247d34cef0f5efef395066773ed4fd60a5543620620771c2"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/client/ConversationTrajectoryWorkspace.tsx",
-          "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320"
+          "sha256": "e9802ae3bcdb7588220a5e328f38bcba5e5e33994eff0dcc81b209018faad320",
+          "witnesses": ["76b6d42d2b829924630e19952e9167eff3464cdac2e4d4050df7d370bf01ccbb"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/trajectory/virtual/use-trajectory-window.ts",
-          "sha256": "44508a250b0594338a2f005e71a6f3f037b05aae82a11ebf24ebb15cdeb0a513"
+          "sha256": "44508a250b0594338a2f005e71a6f3f037b05aae82a11ebf24ebb15cdeb0a513",
+          "witnesses": ["40d4067cf20e59ac53d8ca5c5936d309766284f27fc2aaa077a43767163529d1"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/imported-trace.test.tsx",
-          "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19"
+          "sha256": "d6a27e7abe8baae8a344334dd0872d378929bcf9b33e35bc5ecaf42ffbf2dd19",
+          "witnesses": ["074de84456432472f45af2cde0de0fe85b64074b1274f1ce10097a34d78b7d41","0eacfa3476e096f94e7b6cc96ef62338dc7c9f3730c3d10cf9b15a4cd9bb4c04","23279e9503d61ebcdb4154d47a375402cac661b84f43b630693dcb1051f51283","31d98b84e30f2b2c8bd2d3c3efd36de97428a6cbc7429cc5a18e6aba3ce72c2a","4e476fd41f0f7b9f8645a171c94680f305d830a4b64adae75e59072d1aba26a7","84ce36b463efe76567790c665b4fc48bf0dbd12d2840d230fdff3bd466fc0ab3","9f778e435b3565c9242bc2b391e5f52d73654a98a1d4914f464f468284dad219","a56dd07c5a37fb0fe399e7c8efcb79834b35699a9bfe09bcd4fa9aab14bcc172","e652370625dfdedcefeb7c8bee5c30dc15caa9a61f2f87e13a1b2dcf7e0f7583","fdb3944ce7f67ca2b37d0df25f57f7c53bc97f83ada1949e6634f8e4f0a40213"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/record-details.test.tsx",
-          "sha256": "95be0daa4c357168935a24835a2f736cfc7f2641a0a55c23e6a53e826f04c340"
+          "sha256": "95be0daa4c357168935a24835a2f736cfc7f2641a0a55c23e6a53e826f04c340",
+          "witnesses": ["16a28ce8ec950b03ae0c20d717a3b3bfdcada7fed4f92f9641c69f0838fd193d","1dfe5d1838f2f70ba230f4a6d7998cea09f9421ea21a065855648dd463699a5f","31065aed39f2b224694db15dee600a91437f101e584f269f9271359be74da3b7","3daae079b163ff719ad5f002fdcb08d495d4a3c0503f72919934063081029b87","7e6b32ebb0fe68c8310618735bac285f42d5412902242817b835e5b05a5a566f","aa602f0fa0c5441a884c71ff0e95209b782829848a5f8b75749c8b27d7ad5629"]
         }
-      ]
+      ],
+      "targets": ["559929832e19790e65d6d111b5ec0ed08b6d073332e6f525bf1bf16e7d9f5f48"]
     }
   ]
 }
