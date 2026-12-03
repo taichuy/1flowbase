@@ -1,25 +1,10 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ShellSpotlightRect, ShellSpotlightSpec } from './bridge';
-import { isProgrammaticSpotlightClick, resolveSpotlightTarget } from './spotlight-query';
-import {
-  hideManualPopover,
-  MANUAL_POPOVER_LAYER_STYLE,
-  promoteManualPopover,
-  promoteShellSurfacePopovers
-} from './top-layer';
+import { observeSpotlight, type SpotlightObservation } from './observation/observe-spotlight';
+import { isProgrammaticSpotlightClick } from './spotlight-query';
+import { MANUAL_POPOVER_LAYER_STYLE } from './top-layer';
 import './shell-spotlight.css';
-
-function sameRect(a: ShellSpotlightRect | null, b: ShellSpotlightRect | null): boolean {
-  if (a === b) return true;
-  if (!a || !b) return false;
-  return (
-    Math.abs(a.left - b.left) < 0.5 &&
-    Math.abs(a.top - b.top) < 0.5 &&
-    Math.abs(a.width - b.width) < 0.5 &&
-    Math.abs(a.height - b.height) < 0.5
-  );
-}
 
 export function ShellSpotlightOverlay({
   targetId,
@@ -45,11 +30,15 @@ export function ShellSpotlightOverlay({
   const readCommittedSpec = useEffectEvent(() => spec);
   const layerRef = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
-  const targetRef = useRef<Element | null>(null);
-  const lastRectRef = useRef<ShellSpotlightRect | null>(null);
-  const lastViewportRef = useRef<{ width: number; height: number }>({
-    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
-    height: typeof window !== 'undefined' ? window.innerHeight : 800
+  const observation = useRef<SpotlightObservation>({
+    target: null,
+    geometry: {
+      cutout: null,
+      viewport: {
+        width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+        height: typeof window !== 'undefined' ? window.innerHeight : 800
+      }
+    }
   });
   const onGeometryRef = useRef(onGeometryChange);
   const onTargetClickRef = useRef(onTargetClick);
@@ -58,173 +47,24 @@ export function ShellSpotlightOverlay({
   onTargetClickRef.current = onTargetClick;
   onBackdropClickRef.current = onBackdropClick;
 
-  const [cutout, setCutout] = useState<ShellSpotlightRect | null>(null);
-  const [viewport, setViewport] = useState(lastViewportRef.current);
+  const [{ cutout, viewport }, setGeometry] = useState(observation.current.geometry);
 
   useLayoutEffect(() => {
     const committedSpec = readCommittedSpec();
+    const current = observation.current;
     if (!committedSpec) {
-      targetRef.current = null;
-      lastRectRef.current = null;
-      setCutout(null);
+      current.target = null;
+      if (current.geometry.cutout) {
+        current.geometry = { ...current.geometry, cutout: null };
+        setGeometry(current.geometry);
+      }
       return;
     }
 
-    const activeSpec = committedSpec;
-    const layer = layerRef.current;
-    const padding = activeSpec.backdrop ? (activeSpec.padding ?? 6) : 0;
-    const observedShadows = new Set<ShadowRoot>();
-    let scrolledTarget: Element | null = null;
-    let lastScrollAt = 0;
-
-    const sizes = new ResizeObserver(() => update());
-    const changes = new MutationObserver((records) => {
-      const relevant = records.some((r) => {
-        const node = r.target;
-        return !(
-          node instanceof Element &&
-          (node.hasAttribute('data-shell-spotlight-el') ||
-            node.closest('[data-shell-spotlight-el="true"]') ||
-            node.closest('[data-shell-surface-root="true"]'))
-        );
-      });
-      if (!relevant) return;
-      attachShadowObservers();
-      update();
+    return observeSpotlight(committedSpec, layerRef.current, overlay.current, current, (geometry) => {
+      setGeometry(geometry);
+      onGeometryRef.current?.(Boolean(geometry.cutout), geometry.cutout, { ...geometry.viewport });
     });
-
-    function attachShadowObservers() {
-      const all = document.querySelectorAll('*');
-      for (const el of all) {
-        if (el.getAttribute('data-shell-surface-root') === 'true') continue;
-        if (el.shadowRoot && !observedShadows.has(el.shadowRoot)) {
-          observedShadows.add(el.shadowRoot);
-          changes.observe(el.shadowRoot, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['data-guide-target', 'data-flowbase-native-overlay-state']
-          });
-        }
-      }
-    }
-
-    function update() {
-      const vw = window.innerWidth || 1280;
-      const vh = window.innerHeight || 800;
-      const next = resolveSpotlightTarget(activeSpec);
-      const targetChanged = next !== targetRef.current;
-      if (next !== targetRef.current) {
-        if (targetRef.current) sizes.unobserve(targetRef.current);
-        targetRef.current = next;
-        scrolledTarget = null;
-        if (next) {
-          sizes.observe(next);
-        }
-      }
-      if (next && activeSpec.backdrop) {
-        const raw = next.getBoundingClientRect();
-        const outOfView = raw.height > 0 && raw.height < vh * 0.65 && (raw.top < 48 || raw.bottom > vh - 36);
-        const now = Date.now();
-        if (outOfView && (next !== scrolledTarget || now - lastScrollAt > 180)) {
-          scrolledTarget = next;
-          lastScrollAt = now;
-          try {
-            next.scrollIntoView({
-              behavior: 'auto',
-              block: 'center',
-              inline: 'nearest'
-            });
-          } catch {
-            // Ignore unsupported scrollIntoView in jsdom.
-          }
-        }
-      }
-
-      const rawRect = next?.getBoundingClientRect();
-      const found = Boolean(rawRect && rawRect.width > 0 && rawRect.height > 0);
-      const nextRect: ShellSpotlightRect | null = found && rawRect
-        ? (() => {
-            const rawRight =
-              typeof rawRect.right === 'number'
-                ? rawRect.right
-                : rawRect.left + rawRect.width;
-            const rawBottom =
-              typeof rawRect.bottom === 'number'
-                ? rawRect.bottom
-                : rawRect.top + rawRect.height;
-            const left = Math.max(0, rawRect.left - padding);
-            const top = Math.max(0, rawRect.top - padding);
-            const right = Math.min(vw, rawRight + padding);
-            const bottom = Math.min(vh, rawBottom + padding);
-            return {
-              left,
-              top,
-              right,
-              bottom,
-              width: Math.max(0, right - left),
-              height: Math.max(0, bottom - top)
-            };
-          })()
-        : null;
-
-      const ring = overlay.current;
-      if (ring) {
-        ring.hidden = !nextRect;
-        if (nextRect) {
-          Object.assign(ring.style, {
-            left: `${nextRect.left}px`,
-            top: `${nextRect.top}px`,
-            width: `${nextRect.width}px`,
-            height: `${nextRect.height}px`,
-            borderRadius: activeSpec.radius !== undefined ? `${activeSpec.radius}px` : ''
-          });
-        }
-      }
-
-      const vpChanged =
-        lastViewportRef.current.width !== vw ||
-        lastViewportRef.current.height !== vh;
-      const rectChanged = !sameRect(lastRectRef.current, nextRect);
-      if (targetChanged || rectChanged) {
-        promoteManualPopover(layerRef.current);
-        promoteShellSurfacePopovers();
-      }
-      if (vpChanged || rectChanged) {
-        lastRectRef.current = nextRect;
-        lastViewportRef.current = { width: vw, height: vh };
-        setCutout(nextRect);
-        setViewport({ width: vw, height: vh });
-        onGeometryRef.current?.(Boolean(nextRect), nextRect, { width: vw, height: vh });
-      }
-    }
-
-    changes.observe(document.body, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['data-guide-target']
-    });
-    attachShadowObservers();
-    promoteManualPopover(layerRef.current);
-    promoteShellSurfacePopovers();
-    window.addEventListener('scroll', update, true);
-    window.addEventListener('resize', update);
-    update();
-    // Poll briefly while async page chunks or Shadow DOM blocks finish mounting.
-    const poll = window.setInterval(() => {
-      attachShadowObservers();
-      update();
-    }, 160);
-
-    return () => {
-      window.clearInterval(poll);
-      changes.disconnect();
-      sizes.disconnect();
-      window.removeEventListener('scroll', update, true);
-      window.removeEventListener('resize', update);
-      hideManualPopover(layer);
-    };
   }, [specKey]);
 
   // Capture clicks on the real highlighted target element so plugins can advance steps interactively.
@@ -232,7 +72,7 @@ export function ShellSpotlightOverlay({
     if (specKey === null) return;
     const handleClick = (event: MouseEvent) => {
       if (isProgrammaticSpotlightClick()) return;
-      const target = targetRef.current;
+      const target = observation.current.target;
       if (!target) return;
       const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
       if (path.includes(target) || (event.target instanceof Node && target.contains(event.target))) {

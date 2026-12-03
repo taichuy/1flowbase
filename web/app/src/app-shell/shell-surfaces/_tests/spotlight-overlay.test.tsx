@@ -104,6 +104,28 @@ test('keeps observation for an equivalent spotlight query and uses the current c
   }
 });
 
+test('re-observes the same target when a different spotlight query commits', () => {
+  const target = document.createElement('button');
+  target.dataset.guideTarget = 'shared-target';
+  document.body.appendChild(target);
+  const observe = vi.spyOn(ResizeObserver.prototype, 'observe');
+  const disconnect = vi.spyOn(ResizeObserver.prototype, 'disconnect');
+  const view = render(<ShellSpotlightOverlay targetId="shared-target" />);
+  try {
+    expect(observe).toHaveBeenCalledExactlyOnceWith(target);
+    view.rerender(<ShellSpotlightOverlay spec={{ selector: '[data-guide-target="shared-target"]' }} />);
+    expect(disconnect).toHaveBeenCalledTimes(1);
+    expect(observe.mock.calls).toEqual([[target], [target]]);
+    view.rerender(<ShellSpotlightOverlay />);
+    expect(disconnect).toHaveBeenCalledTimes(2);
+  } finally {
+    view.unmount();
+    disconnect.mockRestore();
+    observe.mockRestore();
+    target.remove();
+  }
+});
+
 test('resolves the original spec rather than rebuilding it from its observation key', () => {
   const target = document.createElement('button');
   target.dataset.guideTarget = 'inherited-query';

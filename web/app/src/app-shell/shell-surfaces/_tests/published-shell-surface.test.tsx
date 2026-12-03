@@ -5,6 +5,7 @@ import {
   type ConsoleShellSurfaceDocument
 } from '@1flowbase/api-client';
 import PublishedShellSurface from '../PublishedShellSurface';
+import { ShellSpotlightOverlay } from '../ShellSpotlightOverlay';
 import { loadAntdStyleModule } from '../../../features/frontstage/lib/native-modules/antd-style-runtime';
 
 const { released, allowStyleProvider, deferred } = vi.hoisted(() => {
@@ -77,7 +78,7 @@ vi.mock(
     };
   }
 );
-test('published source renders in shadow after the preparation loader has been released', async () => {
+test('published source renders after loader release and stacks above the spotlight fallback', async () => {
   const doc: ConsoleShellSurfaceDocument = {
     surface_id: 'fixture:render',
     contribution_code: 'render',
@@ -114,6 +115,25 @@ test('published source renders in shadow after the preparation loader has been r
   view.rerender(<PublishedShellSurface surface={{ ...doc }} />);
   expect(shadow?.querySelector('p')).toBe(paragraph);
   expect(fetchConsoleShellSurfaceDocument).toHaveBeenCalledTimes(1);
-  view.unmount();
+  // No browser Top Layer in jsdom: these roots must still stack above page overlays.
+  const pageOverlay = document.createElement('div');
+  // Assistant page-reference selection uses this document-layer z-index.
+  Object.assign(pageOverlay.style, { position: 'fixed', zIndex: '2147483599' });
+  document.body.append(pageOverlay);
+  const { unmount: unmountSpotlight } = render(<ShellSpotlightOverlay spec={{ targetId: 'missing', backdrop: true }} />);
+  try {
+    const layer = document.body.querySelector<HTMLElement>('div[popover][data-shell-spotlight-el="true"]')!;
+    const surface = shadow!.host;
+    expect(surface).toHaveAttribute('data-shell-surface-root', 'true');
+    expect(layer.querySelector('.shell-surface-spotlight-backdrop--full')).not.toBeNull();
+    // The published controls precede the backdrop in the DOM; paint order cannot rely on append order.
+    expect(surface.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Number(getComputedStyle(layer).zIndex)).toBeGreaterThan(Number(getComputedStyle(pageOverlay).zIndex));
+    expect(Number(getComputedStyle(surface).zIndex)).toBeGreaterThan(Number(getComputedStyle(layer).zIndex));
+  } finally {
+    unmountSpotlight();
+    pageOverlay.remove();
+    view.unmount();
+  }
   expect(released).toHaveBeenCalledTimes(1);
 });

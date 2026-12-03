@@ -85,6 +85,42 @@
       "reason": "The mount timer in the non-Vitest branch defers runtime i18n demand, then enables the catalog for the current workspace even after a direct/restored entry with no menu click. The effect owns timer cleanup when the shell unmounts; a click-only trigger never enables demand in that case. The navigation tests cover label consumption, not the production timer (the Vitest initializer bypasses it).",
       "evidenceSet": 1,
       "targets": ["ea026e9b4477bcf076d156551dbc6bc4ea650b536da38f8bc93966e662d170dd"]
+    },
+    {
+      "file": "web/app/src/app-shell/shell-surfaces/ShellSpotlightOverlay.tsx",
+      "rule": "react-doctor/no-z-index-9999",
+      "sourceSha256": "922d89e665698b9e1c343371f816a9e88788f632d7517d107c3f59ca7c1d7cbd",
+      "reason": "With the Popover API the observer promotes the spotlight before re-promoting the published shell roots. Without that API this fixed layer must beat the assistant page reference-selection overlay (2147483599) while keeping published controls above the backdrop. The render witness checks this fallback ordering with both real shell roots. Lowering the spotlight to the suggested 1–50 scale would put it below the page overlay.",
+      "evidence": [
+        {
+          "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
+          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "witnesses": [
+            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+          ]
+        }
+      ],
+      "targets": [
+        "c8acc38ab8f126c848652ef970aedd18a4dce7cf01d3fa7dbbd3cf4037624f2a"
+      ]
+    },
+    {
+      "file": "web/app/src/app-shell/shell-surfaces/PublishedShellSurface.tsx",
+      "rule": "react-doctor/no-z-index-9999",
+      "sourceSha256": "df7cc24d14c8cf6934558c09b04ad4d3469dab10c432607075e02f2a8935eaf2",
+      "reason": "Without the Popover API this fixed root must keep the published controls above the spotlight backdrop even when the spotlight portal is appended later. With the API the observer instead promotes the spotlight first and then re-promotes the published roots. The render witness checks both ranks and the competing page overlay in the document-layer path; the suggested 1–50 scale cannot replace this rank independently.",
+      "evidence": [
+        {
+          "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
+          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "witnesses": [
+            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+          ]
+        }
+      ],
+      "targets": [
+        "f030b46b512f604265320df547dc8532dce1815bcc425c296e07857e834a7d06"
+      ]
     }
   ]
 }
