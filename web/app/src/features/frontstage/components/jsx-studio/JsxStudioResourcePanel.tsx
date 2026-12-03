@@ -180,10 +180,12 @@ function InterfaceConnectorPanel({
   const insertionOwner = useRef<string | undefined>(undefined);
   const [selectedOperationId, setSelectedOperationId] = useState<string>();
   const [pathInput, setPathInput] = useState('');
-  const [pathQuery, setPathQuery] = useState('');
-  const [adapterId, setAdapterId] = useState<string>();
-  const [method, setMethod] = useState<string>();
-  const [offset, setOffset] = useState(0);
+  const [{ pathQuery, adapterId, method, offset }, setSearch] = useState<{
+    pathQuery: string;
+    adapterId?: string;
+    method?: string;
+    offset: number;
+  }>({ pathQuery: '', offset: 0 });
   const capabilityPage = useFrontstageInterfaceCapabilities(workspaceId, {
     path_prefixes:
       pathPrefixes && pathPrefixes.length > 0 ? [...pathPrefixes] : undefined,
@@ -197,8 +199,12 @@ function InterfaceConnectorPanel({
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
-      setPathQuery(pathInput.trim());
-      setOffset(0);
+      const pathQuery = pathInput.trim();
+      setSearch((search) =>
+        search.pathQuery === pathQuery && search.offset === 0
+          ? search
+          : { ...search, pathQuery, offset: 0 }
+      );
     }, 300);
     return () => window.clearTimeout(timeout);
   }, [pathInput]);
@@ -300,10 +306,13 @@ function InterfaceConnectorPanel({
                   ? i18nText('frontstage', 'auto.data_models')
                   : i18nText('frontstage', 'auto.console_api')
             }))}
-            onChange={(value) => {
-              setAdapterId(value);
-              setOffset(0);
-            }}
+            onChange={(value) =>
+              setSearch((search) => ({
+                ...search,
+                adapterId: value,
+                offset: 0
+              }))
+            }
             style={{ width: '60%' }}
             styles={INTERFACE_FILTER_POPUP_STYLES}
           />
@@ -316,10 +325,9 @@ function InterfaceConnectorPanel({
               value,
               label: value
             }))}
-            onChange={(value) => {
-              setMethod(value);
-              setOffset(0);
-            }}
+            onChange={(value) =>
+              setSearch((search) => ({ ...search, method: value, offset: 0 }))
+            }
             style={{ width: '40%' }}
             styles={INTERFACE_FILTER_POPUP_STYLES}
           />
@@ -380,7 +388,12 @@ function InterfaceConnectorPanel({
           pageSize={pageSize}
           total={capabilityPage.data.total}
           size="small"
-          onPageChange={(page) => setOffset((page - 1) * pageSize)}
+          onPageChange={(page) =>
+            setSearch((search) => ({
+              ...search,
+              offset: (page - 1) * pageSize
+            }))
+          }
         />
       </section>
     </div>
@@ -400,13 +413,15 @@ function VariablesPanel({
   onInsertCode: (insertion: FrontstageJsxInsertion) => void;
   onSaveBlock: (block: FrontstageBlockInstance) => Promise<boolean | void>;
 }) {
-  const [outputName, setOutputName] = useState('');
-  const [outputType, setOutputType] = useState<
-    'string' | 'number' | 'boolean' | 'object'
-  >('string');
-  const [inputName, setInputName] = useState('');
-  const [sourceKey, setSourceKey] = useState<string>();
-  const [scope, setScope] = useState<'tab' | 'page'>('tab');
+  const [outputDraft, setOutputDraft] = useState<{
+    name: string;
+    type: 'string' | 'number' | 'boolean' | 'object';
+  }>({ name: '', type: 'string' });
+  const [inputDraft, setInputDraft] = useState<{
+    name: string;
+    sourceKey?: string;
+    scope: 'tab' | 'page';
+  }>({ name: '', scope: 'tab' });
   const [saving, setSaving] = useState(false);
   const ports = block.ports ?? { inputs: [], outputs: [] };
   const sources = pageBlocks.flatMap((candidate) =>
@@ -429,17 +444,20 @@ function VariablesPanel({
     }
   };
   const addOutput = () => {
-    const name = normalizePortName(outputName);
+    const name = normalizePortName(outputDraft.name);
     if (!name || ports.outputs.some((port) => port.name === name)) return;
     void savePorts({
       ...ports,
-      outputs: [...ports.outputs, { name, schema: { type: outputType } }]
+      outputs: [
+        ...ports.outputs,
+        { name, schema: { type: outputDraft.type } }
+      ]
     });
-    setOutputName('');
+    setOutputDraft((draft) => ({ ...draft, name: '' }));
   };
   const connectInput = () => {
-    const name = normalizePortName(inputName);
-    const source = sources.find((item) => item.key === sourceKey);
+    const name = normalizePortName(inputDraft.name);
+    const source = sources.find((item) => item.key === inputDraft.sourceKey);
     if (!name || !source || ports.inputs.some((port) => port.name === name))
       return;
     void savePorts({
@@ -452,12 +470,12 @@ function VariablesPanel({
           source: {
             block_id: source.blockId,
             output: source.output.name,
-            scope
+            scope: inputDraft.scope
           }
         }
       ]
     });
-    setInputName('');
+    setInputDraft((draft) => ({ ...draft, name: '' }));
   };
 
   if (contextVariables === null) {
@@ -669,16 +687,21 @@ function VariablesPanel({
       <Space.Compact block>
         <Input
           aria-label={i18nText('frontstage', 'auto.output_ports')}
-          value={outputName}
-          onChange={(event) => setOutputName(event.target.value)}
+          value={outputDraft.name}
+          onChange={(event) => {
+            const name = event.target.value;
+            setOutputDraft((draft) => ({ ...draft, name }));
+          }}
         />
         <Select
-          value={outputType}
+          value={outputDraft.type}
           options={['string', 'number', 'boolean', 'object'].map((value) => ({
             value,
             label: value
           }))}
-          onChange={setOutputType}
+          onChange={(type: typeof outputDraft.type) =>
+            setOutputDraft((draft) => ({ ...draft, type }))
+          }
           style={{ width: 120 }}
         />
         <Button loading={saving} onClick={addOutput}>
@@ -720,31 +743,38 @@ function VariablesPanel({
       ))}
       <Input
         aria-label={i18nText('frontstage', 'auto.input_ports')}
-        value={inputName}
-        onChange={(event) => setInputName(event.target.value)}
+        value={inputDraft.name}
+        onChange={(event) => {
+          const name = event.target.value;
+          setInputDraft((draft) => ({ ...draft, name }));
+        }}
       />
       <Select
-        value={sourceKey}
+        value={inputDraft.sourceKey}
         options={sources.map((source) => ({
           value: source.key,
           label: `${source.blockId}.${source.output.name}`
         }))}
-        onChange={setSourceKey}
+        onChange={(sourceKey: string | undefined) =>
+          setInputDraft((draft) => ({ ...draft, sourceKey }))
+        }
         style={{ width: '100%' }}
       />
       <Select
-        value={scope}
+        value={inputDraft.scope}
         options={[
           { value: 'tab', label: i18nText('frontstage', 'auto.tab_scope') },
           { value: 'page', label: i18nText('frontstage', 'auto.page_scope') }
         ]}
-        onChange={setScope}
+        onChange={(scope: typeof inputDraft.scope) =>
+          setInputDraft((draft) => ({ ...draft, scope }))
+        }
         style={{ width: '100%' }}
       />
       <Button
         type="primary"
         loading={saving}
-        disabled={!sourceKey}
+        disabled={!inputDraft.sourceKey}
         onClick={connectInput}
       >
         {i18nText('frontstage', 'auto.connect')}
@@ -763,30 +793,30 @@ function ConfigurationPanel({
   onSaveBlockTitle?: (blockId: string, title: string) => Promise<boolean>;
 }) {
   const { message } = App.useApp();
-  const [title, setTitle] = useState(block.title ?? '');
-  const [description, setDescription] = useState(
-    readString(block.props.description)
-  );
-  const [heightMode, setHeightMode] = useState<FrontstageBlockHeightMode>(
-    block.presentation.heightMode
-  );
-  const [fixedHeight, setFixedHeight] = useState<number>(
-    block.presentation.height ?? 320
+  const {
+    id: blockId,
+    title: savedTitle,
+    props: { description: savedDescription },
+    presentation: { heightMode: savedHeightMode, height: savedHeight }
+  } = block;
+  const [{ title, description, heightMode, fixedHeight }, setDraft] = useState(
+    () => ({
+      title: savedTitle ?? '',
+      description: readString(savedDescription),
+      heightMode: savedHeightMode,
+      fixedHeight: savedHeight ?? 320
+    })
   );
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    setTitle(block.title ?? '');
-    setDescription(readString(block.props.description));
-    setHeightMode(block.presentation.heightMode);
-    setFixedHeight(block.presentation.height ?? 320);
-  }, [
-    block.id,
-    block.presentation.height,
-    block.presentation.heightMode,
-    block.props.description,
-    block.title
-  ]);
+    setDraft({
+      title: savedTitle ?? '',
+      description: readString(savedDescription),
+      heightMode: savedHeightMode,
+      fixedHeight: savedHeight ?? 320
+    });
+  }, [blockId, savedTitle, savedDescription, savedHeightMode, savedHeight]);
 
   const saveConfiguration = async () => {
     const props = { ...block.props };
@@ -825,7 +855,10 @@ function ConfigurationPanel({
             <Input
               aria-label={i18nText('frontstage', 'auto.title')}
               value={title}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => {
+                const title = event.target.value;
+                setDraft((draft) => ({ ...draft, title }));
+              }}
             />
           )
         },
@@ -837,7 +870,10 @@ function ConfigurationPanel({
               aria-label={i18nText('frontstage', 'auto.description')}
               autoSize={{ minRows: 3, maxRows: 6 }}
               value={description}
-              onChange={(event) => setDescription(event.target.value)}
+              onChange={(event) => {
+                const description = event.target.value;
+                setDraft((draft) => ({ ...draft, description }));
+              }}
             />
           )
         },
@@ -858,7 +894,9 @@ function ConfigurationPanel({
                   label: i18nText('frontstage', 'auto.fixed_height')
                 }
               ]}
-              onChange={(value) => setHeightMode(value)}
+              onChange={(heightMode: FrontstageBlockHeightMode) =>
+                setDraft((draft) => ({ ...draft, heightMode }))
+              }
               style={{ width: '100%' }}
             />
           )
@@ -875,7 +913,12 @@ function ConfigurationPanel({
                     max={2400}
                     step={20}
                     value={fixedHeight}
-                    onChange={(value) => setFixedHeight(value ?? 320)}
+                    onChange={(value) =>
+                      setDraft((draft) => ({
+                        ...draft,
+                        fixedHeight: value ?? 320
+                      }))
+                    }
                     style={{ width: '100%' }}
                   />
                 )

@@ -126,143 +126,6 @@
     [
       {
         "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
-        "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3",
-        "witnesses": ["075d53e85fb1b46a55fe38f1415875f0c10aaba416a62b9b7a2c85cf2f864afe","1988cd20b1e508ffc2fe5ce06ef0e17520965909324294fcdd237337f91ac669","42d9d1e15e09b55f4733cf78249255cf8c32989ecb020e55a12470789e39ec89","8c5cc4541e01738f368c834ab2fd485a6e916c267085f4f1888396ab6bf3d999","ad6dcf342d1da8fe042a635cff18d6222e705f864d11e957a9c46b66165d6bce","b062ed1eea3d9f898ed3326abebbb5713c201a740c2e0f6255a8debf5ecb4c9a","f0b3579873c67c67bc670ba016c3d838dc5f2d057a5fea317f3b17edd4181607","f78467b5589dd5d6ffb767fbcab2daea9190781092580dcea948cd100c63a118"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/frontstage-page/TrialPanelLink.test.tsx",
-        "sha256": "93e3ecac61fd11802614fcd033f7358c83906e68cacb02e339ec0a3c78c9ca5e",
-        "witnesses": ["c37fe77d3444e096443696e4151406548241dfd6c39cf9bd6886965d72296eba"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-crud.test.tsx",
-        "sha256": "fc27f1e41169a50e9901697775de92a3a2f8c07e297fab95935cef32547e762d",
-        "witnesses": ["167292f24e1b5456afd7b443d628359f9043cbf3268fff0391e954e588846809","254e1c7f07e9dcbf0b8ba05cc4958aadf67c2083d6674dc42ab453769b43d9f1","38714633f17c1cccceee10aa6d49aefc05f0c70b342656b15a3df961791ace9d","501ff330087be416f36227aebb1d3a0e810dcef523de00ea26228c57379f4e13","508472d48175d7054275a6e520dc562059387af3fa930dbdc43d4e70e6b75a52","5d30b3764dd8abad98f387d25ed0cac624aedae8b77b2fc4f0ea5a2b1bea0b66","67a415f06d6172c685aa05f72b957ed8519ce13298c3eaa62de6c4766253b33f","84e2b43d380909ddbfaa9c0aac97c19dff4e33f5bd1ffb59fb4f7d335ce8ffbc","868cccbfba8d567c132b6fad1e242e0931fc0f8b54bd659e02edb406aed649cd","8e0f3a421a632a6de6a693a35956c861d953772a7041d55c541885020239f720","933c7ad7b7039b820b3384e80fa79a76e5ea24a44ac2f7974410c26ce0d7f490","bd2782412abb0299ca3803ab5b462139827ee197efa540180ad16cdf661b70ea","de70525e36cf4891ae9bc0a352d87bbc6adf601a6c7606be56c2055358a20d86","f2a72c0c4374250371773fce8abfbe71557585d052b6b4bf3657a541b4f6d857","ff86c05e0deb06c5249e5273c15f53cbe3a1c5f07dea4f3343d7367caed6a79d"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/frontstage-page/page-tree-move.test.tsx",
-        "sha256": "012d446a493ca1719f989ea8dd3585a7a44840e1519e111c7f6cf9c18d559663",
-        "witnesses": ["00a58aa15c212cad59c9570b3ae76bb3c61752b0b955f0d57d2dc9692b3389e2","37556a047fce0fac72cff897299c6bd5f8858558eae0d65607423a372ba49e40","5c712bbd6b4a4335b06e6fcfbb70db71e62c5a79733c9e33e9bcdb9447ddf651","a780a798243e01b100ac88033b23cc0af722866cbfbecdb08aa245efe612fad5","be3759ace7daf578a7c82c99e2b20e1c21f3201412ef9b638433d447cf0f2492","d61249839bc10e0e1aafd744ad5126516c2d3dbb2dd46f630cbb5619174aac28"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/frontstage-page/runtime-canvas-state.test.tsx",
-        "sha256": "3d035d2c484f8b8dff9b935052901f985d7b3d166ec41c3b9017265101e9bfac",
-        "witnesses": ["12c713c54cd9aaac79fbba576cca447718d0cb564ab47674893b6f4b6d82f79d","19576fd7562bd9a1079432c54a06cce33a528930647fa5954d7c7d6ee2859273","25d8236808a5864c7c14ff832240713452d67faa3fad21a0c1c9f2c5855c3572","3ba058acb1d330511f4baba9a83564861f3b7c7e6bf09fbeced7ed81f685f854","460b2f0cd8d16265c561b4f3300a49d66048a626c18b7215e956bfb8359336bf","55af84eb0f6e719c4bcbae26d429a7eb59062970a134e858e3615d0dcdb95e04","5ee10f1e50646fce8aecd276c659bdb17278e4e8bf4f1fbca235cd45b93d725a","6a53d9883c7d25c021e4a9437a6c8103a91378d21e7d8cd25d142b81d83311c1","6d0dd52f0064388257d6fe0ada3e05a559a99a091eef30fc4ae4ea63e0d81326","b54f252e469954683b0e4a276017315fe2a51d8efa2541875280d8aa228824d6","bfc14e505a87f42a6dfb26c1f2e9844464313c58011c620edd7299d7bb3fa4ae","f449abed34d3db91981c4321ee8d9790216f9f4557b073e1bbe5aa1e91d12c0d","f6e24ee08a4705db30211b3e0f09115f7a58cf8f4cad4918851e3914c6165fac"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.test.tsx",
-        "sha256": "c912bb808df464c8d03443289f084c9adf95eaf90bb38f413d841b627a13dcdf",
-        "witnesses": ["3d0a413c10735ad594f8208eac6874b476cf3bb17de139ab64ebe8f36387afe4","463872aabc4a6559f3b863a97ced20c65441dbb989ce977fc104406b43f425d8","7174201f8ab078a3e0c1f15dcb0af37cb719c8ffaed99976c82ace9cdc04178e","998b2595899fff52841a6f5ef5588ca9ac17af5f0df6a7f1ed55f2a446c344e4","a5019eb9cf52a93ac8ebb4e4aba302522c69f9f52bf1b9032ab1c845f2f92e59","c16a31e1fb74e0a405d029c4a5dc8d68e68b186c183c3c75cb43bbbe37244eb9","cd73d88560236149393f26c27427f18b0c307cf8566428dece62eb6984d0bc06","d5446b47529daa0de6dad26ba9ed2a93dc5fad4deb49c8ee5705935b05aa3068"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-        "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-        "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer.fixtures.tsx",
-        "sha256": "528b767e3a8ca400e959c0bbf8d9dbd174bfbceaee543e90606ff3417bce0696",
-        "witnesses": ["297d6a2907c117e9db07a4996c057b9f405d1bfe72d888dfe67118168cdbdc0b"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-        "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-        "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/api/interface-capabilities.ts",
-        "sha256": "9e8783531f8d38bb46a44318711f1d4d7edfd1abf0efc38821684fa3dd297ebc",
-        "witnesses": ["1d790897678819d7ebdc43cb184234118f009256b1c8008cd78e99e062d32221","28519c0d12f2791c5ce15dab1254fce1228e718f8dec32ec9b3a83ba071f87f2","876bf32a6a3c6073889c71a4f23871a08b94382725d4031513784838297398a5","9e2a74e4ab7e0afed4f40d421b7a88726bc6ea929fa78014cd455106a36796ee","a52e454e7c14aca119afdb9fb4fb8fffb5515da589e62d77da119c80b3c78fc9"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/block-schema-tree/BlockSchemaTreePanel.tsx",
-        "sha256": "ebb51b29d97bbc13bb694e74f04f9d508e1e01d21ab5dd59613fa21a95a96bcb",
-        "witnesses": ["7aae4843c0f63b50eeca3a2bd63030bbe1bd9ff1c229658f714d60635b6de625","ce4ed748b7858af12547266a3a1856304b67c4595645b673c620a924ac96eaca"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
-        "sha256": "03a157303d789c4a5a562ebb7a64bf5f68880da990b26d5b96d98b3901332a38",
-        "witnesses": ["88e80d7e73a0f7627d45c8d91de7513d78cb64f925a5e46538abe674283a5863","8e2903212416c6b3ec0011d167eb8942d7c80de0894e8be535d910f1da95807b"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioComponentsPanel.tsx",
-        "sha256": "4944cba8c2617791f16783fb4752a626f5ebef12953f45d648f9810c3e0d9444",
-        "witnesses": ["e6b5fd71d005cbc1edaaaf29dff3fc6f1b92a683270d749a6169fa965bd3b3c1"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioConfigurationPanel.tsx",
-        "sha256": "42fcaee91c5afa8ea78aa6a4d98341a861c3c1b6e948f1dc9dadde4352b37d68",
-        "witnesses": ["adc2abe46cc4f4a9fda0be5e42de6408a3a275e0c8a9414f264baaa9864570ac"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-        "sha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-        "witnesses": ["05c01da3d7e4927599f09f30cbf07b0903c9fedd4d99992c91dbbb3564e66ad9","51cacdf1e9e5ed7a9193df79bbbac6ac4281875555fad2c8be9194c3fc95f1a3","6d40c7fd999ef099365d23bc9bdb2c3c99509e9216e55a0dde5145e04096b4db"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/components/jsx-studio/block-tabs/types.ts",
-        "sha256": "1d3055a078749f83b3de2670f2e1d2b42f79d43e90f4642acbf2d3ae55935fce",
-        "witnesses": ["a2014391b5baf9f9456189f0e69f175be4fd7a61bc7a43ddaa1a1899c0bd81e3"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/hooks/use-frontstage-interface-capabilities.ts",
-        "sha256": "d145e454358b7ac422a2f7e30ee754dd287e0471dd7c290c75254e20e8ccc0f2",
-        "witnesses": ["523f6dca8424650c9be7165cee95627123ba9e9f1a217ad2701144356ad0814e"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/lib/jsx-studio/editor-projection.ts",
-        "sha256": "16d8d679038d85bf3939b3e833692fc3b866fceaf9ec1fa416dcd61c4595c2a0",
-        "witnesses": ["1e888ec0550806235028ad691d80eb2b4b1885beda149486ed8457044c04f0f0","5159c4016bba95bfde7355c21d378ef8232202cea6d3d2025443b3f9c15865f5","a8f13f6c86f89af03fa0f7cff12b3c76bc5e9e5a1b2e3c6a2c548764e4a30846"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/lib/jsx-studio/openapi-codegen.ts",
-        "sha256": "62865cf948104cdcd281cd790644a207ed23e7c4de3a0297de4fb636f789a6c4",
-        "witnesses": ["c06986630de579083ff1fb10c38ca1c6fd8b06ff9e594ad61585caaed77b0ace","c837ecd1f15da021e2d9d70387e57d6e0bbfbb0081f002639573750523c2176e"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/lib/jsx-studio/source-insertion.ts",
-        "sha256": "fee4bfa1ff155ae40a36199143fef42e97f3e2139d296f9e4564bcb02fa88ec6",
-        "witnesses": ["0403bb7eadab93c63a0ee71f66552eb82897780e7f5109d620ebf44b2467d289","1022d19ada5ba36d76e5904fccf8a3601c7b9c4c39b0e62cc34a4f6dd43a68b6","446a68a03d1b1fc9e0cee47f6ad827818c94201d5a5ef04334736d87f545840a","4ff5195cf8633311fcb8e2103c328d9e6be48a7ffd793c86fe912463e103a986","71fbc8b9c3047d9c4a6e75244e811c9ecd2825188580b709b09a14f27d79c7fa","befabfbc57612e15546582720d8bef6c49fe35432f647fa86c54e6185bbdcff6"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/lib/page-document.ts",
-        "sha256": "27cd40eb60c20cf6205b24c08df7575a5a20fb825ebf1b6efa7a988a6d08ce1a",
-        "witnesses": ["0a82c8e73375238b160694af0129aab5566eae4c3fb7e6f28c71e7bced8531ee","2312f400cbd6ec63bc510485fb3586f6ed922527d67a03231b34fcf323659ea6","255195c2329f5692e980e75b64b359272841a787b6c41d30e8ee7b8c811a4bf4","25e25d93d2d53f03677c5f6b10c071c819164951ef0e364ab44083dcf7898e78","2e2fcd744ca702be4321baf9426638e4032afafe2c7be9f8dcd24eb2de344c91","319fe9b97fef10dbbb06ff08bdde69dffbcbf2e5eaa2af8046b2aecb754cfeee","32dc113438cf83a87a2a5406c05386f42892a2aba34e2c12efa9c33f39bd960c","36c3e85a3769f20b5bad3e0767fda8494bdbc5bf90664c9bc77f0a3ef58d2472","39780efa9b992e52d1cef9b56e8c6ac858263a5ded880e7f239da1b2cbfaf403","5c212850f7671d368115027ea70eb43ed5c36de213b38f298cfeacb413a7370a","b2fe66c67b96596ac24648c24a4b895e3f89e9cc72afee1253e6e6a242f583a2","bbbfc12ce9eefea7ba4a1811f30fc9142f83390f3e0ba7f6786bf7c27083a925","e212269a2f6e95ec8e8983b57e65e79508b10c8deb54e194d4bd01b734e700a9","f39dcdd2f39a9cba9aef6da06768258c27ef99b41c2f4bff1d1b265f67bd0799"]
-      },
-      {
-        "file": "web/app/src/features/frontstage/pages/FrontStagePage.tsx",
-        "sha256": "7b5711e6aa885a578f8189aae9ec9e7a139815964e23a3c9eb45c90f631ab79d",
-        "witnesses": ["85500f745263051720baefd3168333032448102c0c12601c5647c07bfd435126"]
-      },
-      {
-        "file": "web/app/src/features/settings/_tests/authenticator-ui-block-studio.test.tsx",
-        "sha256": "4c77fdddab7c7d3c86ab8c8cf59af8410b68a0e382f4e29b4a8c58ede009379f",
-        "witnesses": ["03e28a678555d916bbe77c135daec7487ced43526c008455628f85d49c3dad8e","05bb2791d3ae5e1e11842ee126c0a92ac09563b312409c9d01db59113676c7be","706656a56401275f0c8c44653f52a114594c890f301a5c9f1ccd1a546a76bf13","a3713d1ed9ec53106ed6b20f7c35c215d4762e2c795228d9a1b902f49c2d13c6","d65c26c189ae4bd1b902b6f801b35f7a0ac8f3b35a677dd30c4f0288caaa6e1f","dede8607e19372d3cf29c821f83e97ba117d202f31910e97b701bca824c6d486"]
-      },
-      {
-        "file": "web/app/src/features/settings/components/auth-center/LoginEntryUiBlockStudio.tsx",
-        "sha256": "46e59582aa5c7ea4978f31ee64e8443860db7360ab0d8e32b0cbe2d158e38fc5",
-        "witnesses": ["633903d87e641cec7473555c91ec47b507f524e29e058bd77745338068c62033","bcfdd8055771eb19dc738fde23825878da515a57b4cf6e9b8adf7200900e9203"]
-      },
-      {
-        "file": "web/app/src/features/settings/components/ui-management/UiCodeTemplateStudio.tsx",
-        "sha256": "51512dfda4ea2392e9c87db7801ed196b460c37465e3b88a3473534982b58440",
-        "witnesses": ["3deca1337206ccdda3eab08aafde8f8634506b37da3c350226ea692c2740b439","86b4e8f7577fe9cef89016715c5a26a1f9f4f373bfc8d560ab5a2491fa17a539"]
-      },
-      {
-        "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
-        "sha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
-        "witnesses": ["3674e85f8831ac7331a0995b50c1d990ea91a5fdb2757651c09b4928fdc0c2e6","998c40c40bbbab6fe872705a0d2ea6bcd50e7f45ea4f828bd171e3d3fe665b72"]
-      },
-      {
-        "file": "web/app/src/shared/i18n/text.ts",
-        "sha256": "dace2793a34fc418af3578bf58dcc37ed6cf5f8e6aebb3d55e98404584b0e0a2",
-        "witnesses": ["25f8c828c8a787bb1a536b9d0c314bace85306998bb8ebd147fe6347183c3fb4"]
-      }
-    ],
-    [
-      {
-        "file": "web/app/src/features/frontstage/_tests/frontstage-page/BlockArrange.test.tsx",
         "sha256": "660fea1479b54d2526d04757c5beec170ca9584a0daa0f9a75a3208b68c921d3"
       },
       {
@@ -393,10 +256,16 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
           "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
-          "witnesses": ["2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf","7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975","92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"]
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf",
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975",
+            "92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"
+          ]
         }
       ],
-      "targets": ["60859936995d0df508e2b415b42dd171eb7df856015d1516a85a6c4163808c88"]
+      "targets": [
+        "60859936995d0df508e2b415b42dd171eb7df856015d1516a85a6c4163808c88"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
@@ -407,10 +276,15 @@
         {
           "file": "web/app/src/shared/code-block/BlockStudioWorkspace.tsx",
           "sha256": "db3ac9332a52e86a13854662b676b91ec3abc194c43101861322b4639743cd74",
-          "witnesses": ["3674e85f8831ac7331a0995b50c1d990ea91a5fdb2757651c09b4928fdc0c2e6","998c40c40bbbab6fe872705a0d2ea6bcd50e7f45ea4f828bd171e3d3fe665b72"]
+          "witnesses": [
+            "3674e85f8831ac7331a0995b50c1d990ea91a5fdb2757651c09b4928fdc0c2e6",
+            "998c40c40bbbab6fe872705a0d2ea6bcd50e7f45ea4f828bd171e3d3fe665b72"
+          ]
         }
       ],
-      "targets": ["d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"]
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
@@ -421,10 +295,22 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
           "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
         }
       ],
-      "targets": ["d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"]
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
@@ -435,10 +321,22 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
           "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
         }
       ],
-      "targets": ["d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"]
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
@@ -449,10 +347,22 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
           "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26",
+            "3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588",
+            "ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73",
+            "aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7",
+            "b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617",
+            "bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575",
+            "beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94",
+            "c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d",
+            "e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"
+          ]
         }
       ],
-      "targets": ["d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"]
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/FrontstageJsxStudioDrawer.tsx",
@@ -463,10 +373,16 @@
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
           "sha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-          "witnesses": ["0241140a43c2df451f884d77f606019edecbdff4c985de663926875fd0357e12","05c01da3d7e4927599f09f30cbf07b0903c9fedd4d99992c91dbbb3564e66ad9","6d40c7fd999ef099365d23bc9bdb2c3c99509e9216e55a0dde5145e04096b4db"]
+          "witnesses": [
+            "0241140a43c2df451f884d77f606019edecbdff4c985de663926875fd0357e12",
+            "05c01da3d7e4927599f09f30cbf07b0903c9fedd4d99992c91dbbb3564e66ad9",
+            "6d40c7fd999ef099365d23bc9bdb2c3c99509e9216e55a0dde5145e04096b4db"
+          ]
         }
       ],
-      "targets": ["d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"]
+      "targets": [
+        "d0c938ae26fba45695225d3ccbe76bbed885853063e865a9fbba4998d404f47c"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioPreviewConsole.tsx",
@@ -477,183 +393,169 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx",
           "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596",
-          "witnesses": ["080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680","0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c","1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010","23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37","319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b","7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09","7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438","7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4","d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a","ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c","ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b","ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"]
+          "witnesses": [
+            "080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680",
+            "0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c",
+            "1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010",
+            "23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37",
+            "319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b",
+            "7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09",
+            "7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438",
+            "7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4",
+            "d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a",
+            "ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c",
+            "ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b",
+            "ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"
+          ]
         },
         {
           "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
           "sha256": "072be2a354a91dc635d85e0c6a6a7f04499b8a801050b7370f1207e5d6548acd",
-          "witnesses": ["4ca2454a8bed5cca8e5688aaa91c0489d7a16cda86e14e0b22da556a221f17f3","ad46b16f173a03ff2218d7e65e3de90c08350a8c6b1dd9c2e0ea038a9750d6a0","de491c83df293c9b9a9415020eaf72ddef25ef503aa70ad7d56c99caece1201c"]
+          "witnesses": [
+            "4ca2454a8bed5cca8e5688aaa91c0489d7a16cda86e14e0b22da556a221f17f3",
+            "ad46b16f173a03ff2218d7e65e3de90c08350a8c6b1dd9c2e0ea038a9750d6a0",
+            "de491c83df293c9b9a9415020eaf72ddef25ef503aa70ad7d56c99caece1201c"
+          ]
         }
       ],
-      "targets": ["57c0d1e1d135fa301e70a492760b2d54b0674f73b106e8f5e7c07e001814a8f6"]
+      "targets": [
+        "57c0d1e1d135fa301e70a492760b2d54b0674f73b106e8f5e7c07e001814a8f6"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The list derives visibleSelection from current rows before rendering, so an absent selection cannot enable Insert while the effect waits. The effect forgets the old user choice rather than allowing it to silently reappear on a later page. The page-two filter witness checks that the removed row is no longer actionable.",
       "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
-        },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
           "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
-          "witnesses": ["2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf","7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975","92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"]
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf"
+          ]
         }
       ],
-      "targets": ["c56b1daead128652e41e81e5cdc9ab5917119c47fdbb4577081c7ab6e3b33e15"]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations. The sibling assignments share one transition and no downstream effect depends on those draft fields.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
-        }
-      ],
-      "targets": ["17e4fcb98210c123e0c2cf2882f06c4b285426ef9ce311d0495fe0ca199abbdd"]
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "selectedOperationId is interaction history, not the first result or another projection of the query. It is cleared only if a refreshed server result no longer contains the selected ID. The search/insertion regression exercises separate list and selected detail ownership. Clearing this detail ID does not change the list query inputs.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "Clearing an invalidated selected ID does not update the catalog query or its page. It ends the old choice after an externally driven list change. The deferred-detail witness checks that the retired selection cannot insert and that the replacement can.",
       "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
-        },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
           "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
-          "witnesses": ["2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf","7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975","92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"]
+          "witnesses": [
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975"
+          ]
         }
       ],
-      "targets": ["c56b1daead128652e41e81e5cdc9ab5917119c47fdbb4577081c7ab6e3b33e15"]
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "Configuration fields are an editable snapshot, not a projection of current props. The effect replaces the whole snapshot when a committed configuration scalar or the block ID changes. Saving is separate. The direct configuration test witnesses draft survival across unrelated props, reset after a committed change or block switch, and no save on reset.",
       "evidence": [
         {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "e251c30f9bf80edf996a1b6743c0641c9911294c64b3929a87b00fa50fb2b674"
+          ]
         }
       ],
-      "targets": ["17e4fcb98210c123e0c2cf2882f06c4b285426ef9ce311d0495fe0ca199abbdd"]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/no-derived-useState",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "Title, description and height are editable local fields. The reset adopts committed properties from the selected block; it does not save. Rendering these fields directly from the props would discard unsaved edits. The Drawer runtime tests exercise editing title/height and their distinct save destinations.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
-        }
-      ],
-      "targets": ["17e4fcb98210c123e0c2cf2882f06c4b285426ef9ce311d0495fe0ca199abbdd"]
+      "targets": [
+        "22ebec0fa5c9e9a6606375c9f2383313fa068a19b2a9b42f024fdcbead53ea82"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "The flagged record/request expressions feed the connector query; they are not event handlers. The cancellable timeout commits a normalized input and resets its offset after 300 ms, rather than making a request on each input event; the separate selected-ID guard must react to changed server results without a click.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The flagged expressions feed the external catalog query or react to rows changing, not a user action. A cancellable debounce commits the trimmed path and the first-page offset together; selection invalidation must also run when the query result changes without a row click. The page-two and pending-detail witnesses cover those transitions.",
       "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
-        },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioInterfaceConnector.test.tsx",
           "sha256": "ea0c163fd68b1a5dc7d39653c5c61a5dd1dbc4d3818f3c5256b017cb1269799a",
-          "witnesses": ["2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf","7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975","92c8351fad615ec875e76b85355961d02e648a80b5670af44b490b3ff3d96289"]
+          "witnesses": [
+            "2294c071edc45d56c7a0419d2e7f9142a5c715ad6394202e9c8ba39583a837bf",
+            "7785828f2c1405ea0d125c1ce55396f43367b0ba4311cf14380d2cbc8e498975"
+          ]
         }
       ],
-      "targets": ["c56b1daead128652e41e81e5cdc9ab5917119c47fdbb4577081c7ab6e3b33e15"]
+      "targets": [
+        "608defa720ba7353c99078ef65dfc9bf86a15373a64281172c50a46464df9637"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "The finding is on VariablesPanel, not InterfaceConnectorPanel. VariablesPanel owns the variable/port surface: one table renderer serves flat and registered context, and port edits submit a new ports value via onSaveBlock. The registered-group and typed-output save tests witness those boundaries. The pagination change does not touch this component. Line count alone is not evidence of a broken boundary or behavior; this does not rule out later extraction.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "VariablesPanel owns one context and port surface. Both context modes use the same table renderer, and separate input/output drafts commit ports through one save callback. The registered-group and typed-output tests witness the view and the write boundary. Component length is not evidence of a render or write defect.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e"
+          ]
         },
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
           "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
+          "witnesses": [
+            "077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26"
+          ]
         }
       ],
-      "targets": ["1cc53ae166ec61be81812a948188ce6d549f7ffcca826db2371aeb89ccbf88d0"]
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "renderVariablesTable is an ordinary function returning an element tree, not a newly defined component type; localized variable groups and the flat view use the same renderer. The resource suite exercises context variable insertion.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "renderVariablesTable returns an element tree with the same Table component type; it is not a component definition invoked at either call site. Flat context and registered groups both use it, as witnessed by their resource-panel tests.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e",
+            "d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070"
+          ]
         }
       ],
-      "targets": ["1cc53ae166ec61be81812a948188ce6d549f7ffcca826db2371aeb89ccbf88d0"]
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
       "rule": "react-doctor/prefer-module-scope-static-value",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "The two group keys are constant, but their labels are translated at render time. Hoisting the complete translated rows would freeze labels in the module-load locale.",
+      "sourceSha256": "b0a64825fa245a15d453ea8a307e9f2ac9880bfddc2c4ad8c34f88378e805e31",
+      "reason": "The group keys are constant but the labels are translated at render time, not static values. Hoisting the complete group records would freeze their labels in the module-load locale. The registered-context test checks the displayed localized groups.",
       "evidence": [
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioResourcePanel.test.tsx",
-          "sha256": "e296c8f57dc1a50cec0c2cb073cef36410c3c816f9f9eaa70d6e58cb987ed45a",
-          "witnesses": ["17970add310ab179c56b5a46b2b0aa15463ff249b2dfe7db92ada16c38fbd90e","1e19b462b9b53fe08d885611bdf988bdaf742c8ed622281e6fff8224323c12e7","290d4d4fac8f643ffe19a0e94f081a861c2a60042adc421fc614086f2e75e07c","3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e","4acc0ec992f28aa4e88c26f4dda4920338c5ec276566ed1cfa2861fdaf4afc86","563f038532764993f6531e44855e431265ab4c8c1ece19105e11dd19396dd3ed","6f9f840e2cca3d6affa70e9a619eaaae073d4ed12205c2fc128d1eec3c13bd23","ce08f9e264659343077961b0af76a54f05ef1d5c633bd577cbe071a9d509da29","d6c656bda61edd3807766eab17af80261eac5cedab984c884ee30ef945126070","dd1e376bbb61b4d1804a6b1b7b3ad7248e74e0c27741830b8f10009306c6f628"]
+          "sha256": "2d1374fb2296e4d9b5ab96cea9282cda5ee7d8764c1772ea69ba65749aa72d5e",
+          "witnesses": [
+            "3308ca53e03a3f8cdaf464abd92d9ba61c314375f93356b9362883d23e5a187e"
+          ]
         }
       ],
-      "targets": ["1cc53ae166ec61be81812a948188ce6d549f7ffcca826db2371aeb89ccbf88d0"]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "4f105fe8a3528f9d21b80c45b6345848a3d31f39c6d428915fa90e03c9b5783b",
-      "reason": "InterfaceConnectorPanel 的 capabilityPage 来自异步 Query，300ms timeout 有 cleanup；VariablesPanel 管理端口草稿和保存；ConfigurationPanel 是有 onSaveBlock 提交的编辑草稿。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 P21 reassessed 2026-11-17: The catalog witnesses now support explicitly chosen/multiple entries and custom block identity/title; FrontStagePage adds data-block creation and provider/overlay wiring. These are real behavior additions, not formatting. The unchanged Studio resource owners retain debounced external capability selection, independent port/configuration drafts and direct JSX helpers; focused Studio fixtures retain fixed-height/title writes and frozen run compilation. P21a only stabilizes the omitted catalogEntries default; runRevision scope reset and the editorNotice ReactNode slot are unchanged.",
-      "evidenceSet": 1,
-      "targets": ["17e4fcb98210c123e0c2cf2882f06c4b285426ef9ce311d0495fe0ca199abbdd","1cc53ae166ec61be81812a948188ce6d549f7ffcca826db2371aeb89ccbf88d0","a2b475a838cd4237279d1a1f8bf4a03cfea67bfe92e0ebc98ab71971bd5d58b2"]
-    },
-    {
-      "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioResourcePanel.tsx",
-      "rule": "react-doctor/rerender-lazy-state-init",
-      "sourceSha256": "a606979e006ee581e2a79ac450fd8542bf14744198f768a23ae2a1a6719253ba",
-      "reason": "The diagnostic correctly identifies an eager call: ConfigurationPanel evaluates readString(block.props.description) on re-render. readString performs one typeof check and returns the existing string or an empty string. There is no parsing, allocation of an object, I/O, or traversal to defer. The configuration save witnesses cover title and fixed-height editing, not timing or a claim that prop resets or connector races are safe.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/frontstage/_tests/jsx-studio/FrontstageJsxStudioDrawer-runtime.test.tsx",
-          "sha256": "56e7bd066fc0f80c131d00e7d7e4b2d68f00ed51dd3ad5567870f72148a15346",
-          "witnesses": ["077f9b336b66cf4bcf88cb2c951aab56ad378f190527570424aca2736d932c26","3a9d43de2473d84187d7399e2c60a94e75b38b088084d3b6602d1a0bcbbcc588","ade6167a39f6f4f0291b28aeea7bc719fd03d0cf704a478e744a6e216daeaf73","aea9ee7f7892ff0879c08fe3f2e200e9f9e6eba8949dc3f2dbc2cf588f5c49c7","b9f6b939c712153e9db81567e3a1472ded572832e71d54f2f317eef5ef80b617","bbbe535a9b8b1f4e0c5eef7533da172a51837ca1a03c39efa009346364a56575","beb035ccb158071f7b1872d0e555966fa1e93dd567503fa8652bc6fc66b4ac94","c486c41aca70ed02b035eddc9170290814487cc4cdab7f900dca23dbdcb7760d","e8bc9f5d3e6f1e6e16002cdafb07695c2f60a1471ed640711ee8284b38da1542"]
-        }
-      ],
-      "targets": ["17e4fcb98210c123e0c2cf2882f06c4b285426ef9ce311d0495fe0ca199abbdd"]
+      "targets": [
+        "973ba55ab042faf1b7f2fd0715341ff74ef4f4b757ca296c816d7aff8bf9546a"
+      ]
     },
     {
       "file": "web/app/src/features/frontstage/components/jsx-studio/JsxStudioRunPanel.tsx",
@@ -664,10 +566,25 @@
         {
           "file": "web/app/src/features/frontstage/_tests/jsx-studio/JsxStudioRunPanel.test.tsx",
           "sha256": "1353fe0768f7236e9d8d2d210fb6394a2f2e07ebecee028da4a275b2d7df3596",
-          "witnesses": ["080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680","0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c","1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010","23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37","319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b","7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09","7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438","7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4","d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a","ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c","ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b","ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"]
+          "witnesses": [
+            "080887fabe28fd760fc42fd3fc08708c8e4db843885ba5b932f2594a0ce53680",
+            "0e26883ec5a9014c030147d311ceabb3ef6935a240c7f2c0732e204e42e2ff7c",
+            "1edfbb92ffb195f4717335ae01c72154c8cfdd70c1a44f5998d5c604e4bde010",
+            "23555f5c3544b9a264fbe147307824446ab5877291bdeeffbd82981f1358da37",
+            "319b213c484f586c82b308b9da0cb469d95d0893cf47fe3adad7f0ce48aa3b6b",
+            "7165c51fd5e5e0bc12109434ee3c57160efbe17f551793d5ab5da1a800f14d09",
+            "7717994aec1ec733e7ae63d06350d50efde62589c81b54f2f3de53e85c1ed438",
+            "7c1cfd8f56921b1eb62448e541a56b2dda86fef3191d8d875134ba5da7f7e5e4",
+            "d116c6c1ee97e5d00d78f076e1c7c2a4e1e1d3c96aee5d68904b49d2f96a743a",
+            "ea0917ed59deaeae5247b834b7025d0ed3b4d50d1f458028f7956ac71566014c",
+            "ea63bdf4616a31668688e5dc516bcbf17a6db8d25bdc125d4ddd5d390f73f74b",
+            "ec2689fe644b287ec6c578255a9238ea0ca0296b22ababb6e91d3db91881b405"
+          ]
         }
       ],
-      "targets": ["42d18cdfc4c138549eccbc5f6325ae25657ffb877a3827bb235820a3c7697ba6"]
+      "targets": [
+        "42d18cdfc4c138549eccbc5f6325ae25657ffb877a3827bb235820a3c7697ba6"
+      ]
     }
   ]
 }

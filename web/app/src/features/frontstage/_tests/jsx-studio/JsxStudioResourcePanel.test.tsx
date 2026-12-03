@@ -377,6 +377,56 @@ describe('TSX Studio interface connector', () => {
   });
 });
 
+test('keeps configuration edits across unrelated block updates and resets them when committed fields or block ID change', async () => {
+  await appI18n.changeLanguage('zh_Hans');
+  const onSaveBlock = createSaveBlockMock();
+  const savedBlock = {
+    ...block,
+    title: 'Saved title',
+    props: { description: 'Saved description' }
+  };
+  const configuration = (activeBlock: FrontstageBlockInstance) => (
+    <App>
+      <JsxStudioResourcePanel
+        block={activeBlock}
+        codeSource=""
+        pageBlocks={[activeBlock]}
+        workspaceId="workspace-1"
+        projection={projection}
+        section="configuration"
+        onInsertCode={createInsertCodeMock()}
+        onSaveBlock={onSaveBlock}
+      />
+    </App>
+  );
+  const { rerender } = render(configuration(savedBlock));
+  const title = screen.getByRole('textbox', { name: '标题' });
+  const description = screen.getByRole('textbox', { name: '描述' });
+  fireEvent.change(title, { target: { value: 'Draft title' } });
+  fireEvent.change(description, { target: { value: 'Draft description' } });
+
+  rerender(configuration({
+    ...savedBlock,
+    props: { ...savedBlock.props, other: true }
+  }));
+  expect(title).toHaveValue('Draft title');
+  expect(description).toHaveValue('Draft description');
+
+  const updatedBlock = {
+    ...savedBlock,
+    props: { description: 'Updated description' }
+  };
+  rerender(configuration(updatedBlock));
+  expect(title).toHaveValue('Saved title');
+  expect(description).toHaveValue('Updated description');
+
+  fireEvent.change(title, { target: { value: 'Another draft title' } });
+  rerender(configuration({ ...updatedBlock, id: 'other-block' }));
+  expect(title).toHaveValue('Saved title');
+  expect(description).toHaveValue('Updated description');
+  expect(onSaveBlock).not.toHaveBeenCalled();
+});
+
 describe('TSX Studio insertion descriptors', () => {
   beforeEach(async () => {
     vi.clearAllMocks();
