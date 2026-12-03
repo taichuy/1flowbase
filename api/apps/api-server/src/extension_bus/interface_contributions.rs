@@ -528,6 +528,7 @@ pub(crate) fn production_interface_contributions(
                 "console.shell_surfaces.list",
                 "console.shell_surfaces.document",
                 "console.shell_surfaces.module_asset",
+                "console.shell_surfaces.template_target",
             ],
             &["api-server.console-shell-surfaces"],
             crate::routes::shell_surfaces::compile_registry(

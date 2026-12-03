@@ -213,6 +213,7 @@ export function createFrontendModuleExtraLib(
   }
   export function useShellLocation(): { pathname: string; search: string };
   export function navigate(to: string): Promise<void>;
+  export function resolveTemplateTarget(query: { template_id: string; source_page_id: string; source_block_id?: string }, signal?: AbortSignal): Promise<{ path: string; block_id: string | null }>;
   export function useShellTrigger(surfaceId: string, handler: () => void): void;
   export function useShellUiMode(): { isDesignMode: boolean; canUseDesignMode: boolean; setDesignMode(enabled: boolean): void };
   export function useShellPreferences<T extends Record<string, unknown>>(namespace: string): { ready: boolean; value: T | null; patch(partial: Partial<T>): Promise<void> };

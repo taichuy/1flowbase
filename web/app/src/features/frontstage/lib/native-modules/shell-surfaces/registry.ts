@@ -29,6 +29,7 @@ const react = Object.freeze({
 const shellExports = [
   'useShellLocation',
   'navigate',
+  'resolveTemplateTarget',
   'useShellTrigger',
   'useShellUiMode',
   'useShellPreferences',

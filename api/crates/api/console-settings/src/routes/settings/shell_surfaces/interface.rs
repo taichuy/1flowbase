@@ -20,7 +20,15 @@ use storage_durable_postgres::MainDurableStore;
 pub(super) const LIST: &str = "http.console.shell-surfaces.list.get.v1";
 pub(super) const DOCUMENT: &str = "http.console.shell-surfaces.document.get.v1";
 pub(super) const ASSET: &str = "http.console.shell-surfaces.module-asset.get.v1";
+pub(super) const TARGET: &str = "http.console.shell-surfaces.template-target.get.v1";
 const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
+    ConsoleInterfaceDeclaration {
+        interface_id: "console.shell_surfaces.template_target",
+        binding_id: TARGET,
+        method: "GET",
+        path: "/api/console/shell-surfaces/template-target",
+        mutating: false,
+    },
     ConsoleInterfaceDeclaration {
         interface_id: "console.shell_surfaces.list",
         binding_id: LIST,
@@ -49,10 +57,12 @@ pub(super) enum Input {
     List {},
     Document(DocumentQuery),
     Asset(AssetQuery),
+    TemplateTarget(TemplateTargetQuery),
 }
 impl InterfaceContract for Input {
     fn managed_projection_schema() -> Option<Value> {
         Some(mp::union_schema(vec![
+            mp::object_schema([("variant", mp::tag_schema("TemplateTarget"))]),
             mp::object_schema([("variant", mp::tag_schema("List"))]),
             mp::object_schema([
                 ("variant", mp::tag_schema("Document")),
@@ -73,6 +83,7 @@ impl InterfaceContract for Input {
                 ("variant", json!("Document")),
                 ("surface_id", mp::text(&q.surface_id)?),
             ]),
+            Self::TemplateTarget(_) => mp::object_value([("variant", json!("TemplateTarget"))]),
             Self::Asset(q) => mp::object_value([
                 ("variant", json!("Asset")),
                 ("surface_id", mp::text(&q.surface_id)?),
@@ -90,12 +101,14 @@ impl JsonApiInput for Input {
 }
 pub(super) enum Output {
     List(ShellSurfaceList),
+    TemplateTarget(TemplateTarget),
     Document(Box<ShellSurfaceDocument>),
     Asset { media_type: String, bytes: Vec<u8> },
 }
 impl InterfaceContract for Output {
     fn managed_projection_schema() -> Option<Value> {
         Some(mp::union_schema(vec![
+            mp::object_schema([("variant", mp::tag_schema("TemplateTarget"))]),
             mp::object_schema([
                 ("variant", mp::tag_schema("List")),
                 ("item_count", mp::count_schema()),
@@ -122,6 +135,7 @@ impl InterfaceContract for Output {
                 ("source_sha256", mp::text(&v.summary.source_sha256)?),
                 ("module_count", json!(v.code_modules.len())),
             ]),
+            Self::TemplateTarget(_) => mp::object_value([("variant", json!("TemplateTarget"))]),
             Self::Asset { bytes, .. } => mp::object_value([
                 ("variant", json!("Asset")),
                 ("byte_count", json!(bytes.len())),
@@ -142,6 +156,7 @@ impl ApiOutput for Output {
     ) -> Result<serde_json::Value, Arc<str>> {
         match self {
             Self::List(v) => to_value(v),
+            Self::TemplateTarget(v) => to_value(v),
             Self::Document(v) => to_value(v.as_ref()),
             Self::Asset { .. } => Err("binary-response".into()),
         }
@@ -192,6 +207,9 @@ impl Adapter {
     }
     async fn run(&self, actor: &ActorContext, input: Input) -> Result<Output, ApiError> {
         match input {
+            Input::TemplateTarget(q) => Ok(Output::TemplateTarget(
+                template_target::resolve(self.store.for_actor(actor.clone()), actor, q).await?,
+            )),
             Input::List {} => {
                 let mut items = Vec::new();
                 for s in self.surfaces.shell_surfaces() {

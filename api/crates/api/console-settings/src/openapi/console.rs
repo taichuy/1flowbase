@@ -146,6 +146,7 @@ struct Paths165;
     crate::routes::roles::replace_console_settings_order,
     crate::routes::navigation::get_console_navigation,
     crate::routes::shell_surfaces::list_shell_surfaces,
+    crate::routes::shell_surfaces::resolve_shell_template_target,
     crate::routes::shell_surfaces::get_shell_surface_document,
     crate::routes::shell_surfaces::get_shell_surface_module_asset,
     crate::routes::permissions::list_permissions,

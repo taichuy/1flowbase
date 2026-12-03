@@ -1,3 +1,4 @@
+import { fetchShellTemplateTarget, type ShellTemplateTargetQuery } from '@1flowbase/api-client';
 import { useContext, useEffect } from 'react';
 
 import {
@@ -25,6 +26,17 @@ function useBridge() {
 
 export function useShellLocation() {
   return useBridge().location;
+}
+
+export async function resolveTemplateTarget(query: ShellTemplateTargetQuery, signal?: AbortSignal) {
+  const actor = useAuthStore.getState().actor;
+  if (!actor?.current_workspace_id) throw new Error('Shell workspace unavailable');
+  const target = await fetchShellTemplateTarget(query, signal);
+  const current = useAuthStore.getState().actor;
+  if (signal?.aborted || current?.id !== actor.id || current.current_workspace_id !== actor.current_workspace_id || !isInternalShellPath(target.path)) {
+    throw new Error('Shell template target unavailable');
+  }
+  return target;
 }
 
 export async function navigate(to: string): Promise<void> {

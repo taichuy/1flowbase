@@ -18,8 +18,10 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use utoipa::ToSchema;
 mod interface;
+mod template_target;
 pub use interface::compile_registry;
 use interface::{Input, Output};
+use template_target::{TemplateTarget, TemplateTargetQuery};
 
 const LIST_SUMMARY: &str = "List visible shell surfaces";
 const LIST_DESCRIPTION: &str =
@@ -29,11 +31,15 @@ const DOCUMENT_DESCRIPTION: &str =
     "Returns the registered source and code modules for an active, visible surface.";
 const ASSET_SUMMARY: &str = "Read a shell surface module asset";
 const ASSET_DESCRIPTION:&str="Returns digest-verified bytes declared by an active, visible shell surface at the requested version.";
+const TARGET_SUMMARY: &str = "Resolve an installed template navigation target";
+const TARGET_DESCRIPTION: &str =
+    "Resolves a template page and optional block visible to the actor in the current workspace.";
 pub fn metadata(interface_id: &str) -> Option<(&'static str, &'static str)> {
     match interface_id {
         "console.shell_surfaces.list" => Some((LIST_SUMMARY, LIST_DESCRIPTION)),
         "console.shell_surfaces.document" => Some((DOCUMENT_SUMMARY, DOCUMENT_DESCRIPTION)),
         "console.shell_surfaces.module_asset" => Some((ASSET_SUMMARY, ASSET_DESCRIPTION)),
+        "console.shell_surfaces.template_target" => Some((TARGET_SUMMARY, TARGET_DESCRIPTION)),
         _ => None,
     }
 }
@@ -83,6 +89,10 @@ pub struct AssetQuery {
 
 pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
     ConsoleRouteAssembly::new()
+        .route(
+            "/shell-surfaces/template-target",
+            console_get(resolve_shell_template_target, Authenticated),
+        )
         .route(
             "/shell-surfaces",
             console_get(list_shell_surfaces, Authenticated),
@@ -147,4 +157,23 @@ pub async fn get_shell_surface_module_asset(
     Ok(super::ui_management::module_asset_response(
         media_type, bytes,
     ))
+}
+
+#[utoipa::path(get,path="/api/console/shell-surfaces/template-target",operation_id="console.shell_surfaces.template_target",summary=TARGET_SUMMARY,description=TARGET_DESCRIPTION,params(TemplateTargetQuery),responses((status=200,body=TemplateTarget),(status=404,body=crate::error_response::ErrorBody)))]
+pub async fn resolve_shell_template_target(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Query(query): Query<TemplateTargetQuery>,
+) -> Result<Json<ApiSuccess<TemplateTarget>>, ApiError> {
+    let Output::TemplateTarget(value) = invoke(
+        state,
+        headers,
+        interface::TARGET,
+        Input::TemplateTarget(query),
+    )
+    .await?
+    else {
+        unreachable!()
+    };
+    Ok(Json(ApiSuccess::new(value)))
 }
