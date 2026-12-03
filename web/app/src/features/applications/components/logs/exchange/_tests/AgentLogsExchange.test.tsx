@@ -184,6 +184,69 @@ test('OTLP file import uses the object unchanged and shows actual duplicate rece
   expect(within(screen.getByRole('dialog')).getByText('7')).toBeInTheDocument();
 });
 
+test('the open import dialog submits to the currently displayed fixed application', async () => {
+  api.importApplicationLogsOtlp.mockResolvedValue({
+    accepted_events: 1,
+    duplicate_events: 0,
+    record_ids: ['imported-record']
+  });
+  const onImported = vi.fn();
+  const exchange = (applicationId: string) => (
+    <AgentLogsExchange
+      applicationId={applicationId}
+      applications={[
+        { id: 'app-a', name: 'App A' },
+        { id: 'app-b', name: 'App B' }
+      ]}
+      selectedRecords={[]}
+      onImported={onImported}
+    />
+  );
+  const { rerender } = render(exchange('app-a'));
+  fireEvent.click(screen.getByRole('button', { name: '日志交换' }));
+  expect(
+    within(screen.getByRole('dialog')).getByText('App A')
+  ).toBeInTheDocument();
+  await uploadOtlp();
+
+  rerender(exchange('app-b'));
+  expect(
+    within(screen.getByRole('dialog')).getByText('App B')
+  ).toBeInTheDocument();
+  execute();
+  expect(await screen.findByText('imported-record')).toBeInTheDocument();
+  expect(api.importApplicationLogsOtlp).toHaveBeenCalledExactlyOnceWith(
+    'app-b',
+    { resourceSpans: [] },
+    'fixture-csrf'
+  );
+});
+
+test('the import picker submits the application chosen by the user', async () => {
+  api.importApplicationLogsOtlp.mockResolvedValue({
+    accepted_events: 1,
+    duplicate_events: 0,
+    record_ids: ['picked-record']
+  });
+  open([], '');
+  fireEvent.mouseDown(
+    screen.getByRole('combobox', { name: '选择导入目标应用' })
+  );
+  fireEvent.click(
+    await screen.findByText('App B', {
+      selector: '.ant-select-item-option-content'
+    })
+  );
+  await uploadOtlp();
+  execute();
+  expect(await screen.findByText('picked-record')).toBeInTheDocument();
+  expect(api.importApplicationLogsOtlp).toHaveBeenCalledExactlyOnceWith(
+    'app-b',
+    { resourceSpans: [] },
+    'fixture-csrf'
+  );
+});
+
 test('invalid OTLP file and missing CSRF cannot start exchange', async () => {
   useAuthStore.setState({ csrfToken: null });
   open([], 'app-a');
