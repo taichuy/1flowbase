@@ -49,7 +49,7 @@ FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS application-template-boots
 
 ARG APPLICATION_TEMPLATE_REPOSITORY=taichuy/1flowbase-official-plugins
 # Immutable application template snapshot; changing a package also bumps its release_version.
-ARG APPLICATION_TEMPLATE_REF=4de38724921ccabb6fa81a02fff078a6c59f8ccb
+ARG APPLICATION_TEMPLATE_REF=a7318c9477dca9ea3de45977623a066d44f59a5f
 
 RUN apk add --no-cache 'ca-certificates>=20261020-r0' git curl
 COPY scripts/shell/package-application-templates.sh /usr/local/bin/package-application-templates
