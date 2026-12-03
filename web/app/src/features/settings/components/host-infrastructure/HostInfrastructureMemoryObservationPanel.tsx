@@ -339,14 +339,18 @@ function MemoryObservationContent({ canManage }: { canManage: boolean }) {
       return;
     }
     const matchedParentKeys: Key[] = [];
+    const seenParents = new Set<Key>();
     for (const { title, parentKey } of treeSearchItems) {
       if (
-        title.toLowerCase().includes(normalizedValue) &&
-        parentKey != null &&
-        matchedParentKeys.indexOf(parentKey) === -1
+        parentKey == null ||
+        Number.isNaN(parentKey) ||
+        !title.toLowerCase().includes(normalizedValue) ||
+        seenParents.has(parentKey)
       ) {
-        matchedParentKeys.push(parentKey);
+        continue;
       }
+      seenParents.add(parentKey);
+      matchedParentKeys.push(parentKey);
     }
     setTreeExpandedKeys(matchedParentKeys);
     setTreeAutoExpandParent(true);
