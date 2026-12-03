@@ -19,11 +19,11 @@
         },
         {
           "file": "web/packages/ui/package.json",
-          "sha256": "42b455d5411b03fcecb07a695097fbe4a5e804b188411b57185b71d8ab13a7ba"
+          "sha256": "9443f3cf26effd18741c84d5f03472f56b351dbfaa9321f5f1963ab83b639ace"
         },
         {
           "file": "web/app/package.json",
-          "sha256": "0a34af84815682a0cc1370ebb95578364c77a29cadd364d785b5b63490317a35"
+          "sha256": "a9f9c0afa493934a0b867afcecabb4785ce5d372fce2e901a6fd2998ff97e19f"
         }
       ],
       "targets": ["b66c0961f378ad4b19d88b2634452a2fec088d9c0f39b9d1251d0384e3b00a5e"]
