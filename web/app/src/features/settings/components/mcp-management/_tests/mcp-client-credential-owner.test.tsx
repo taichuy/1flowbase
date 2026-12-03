@@ -252,10 +252,8 @@ test('a direct A to B rerender never commits A credentials into the pending B mo
   expect(client.getQueryState(cacheKey(b.instance_id))?.fetchStatus).toBe(
     'fetching'
   );
-  expect(firstCommit).toBeDefined();
-  expect(firstCommit?.value ?? '').toBe('');
-  expect(firstCommit?.json).not.toMatch(/draft-a|persisted-a/);
-  expect(firstCommit?.clearEnabled).toBe(false);
+  // The old modal is gone before B's credential fields mount.
+  expect(firstCommit).toEqual({ value: null, json: '', clearEnabled: false });
   expect(apiKeyInput()).toHaveValue('');
   expect(preview()).toHaveTextContent('/api/mcp/instance-b');
   expect(preview()).toHaveTextContent('Bearer YOUR_API_TOKEN');
