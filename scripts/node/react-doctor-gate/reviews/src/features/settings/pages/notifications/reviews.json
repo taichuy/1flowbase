@@ -219,10 +219,10 @@
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationsPage.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "1974b93faed9b5d2ae3f71d8aaefdae5a7fbaad375c35ad5117b5496e60c4d41",
-      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state depends on the responsive breakpoint; freezing the element would stale that branch.",
+      "sourceSha256": "293e1a820d07143dc3bed52da549956ddfbca47df32cd7e8f73c9693a58d215f",
+      "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state depends on the responsive breakpoint; freezing the element would stale that branch. The redundant inner scope reset was removed; the responsive emptyText slot and exact existing view witness did not change.",
       "evidenceSet": 6,
-      "targets": ["61a920fd845574014f17c775d63e40d6f58ae5d5a8e6d1992461ecfbd29eba3e"]
+      "targets": ["b2ab95adb3dd11555693633e55e13061ffdf00b302b5c89a7b0f20c9d143b77b"]
     },
     {
       "file": "web/app/src/features/settings/pages/notifications/NotificationsPage.tsx",

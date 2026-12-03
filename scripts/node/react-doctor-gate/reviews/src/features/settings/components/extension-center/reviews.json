@@ -161,24 +161,16 @@
     {
       "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "The modal owns one install queue: per-row progress and backend install status belong to the same request, and each status is a live update rather than a form output. The witnesses follow bytes, installation, delayed refresh and explicit risk consent, including the no-auto-retry control.",
+      "sourceSha256": "37af4b13babf3073299420b805d0194cacae203a9b263aa08e47f2f547d7fea3",
+      "reason": "The modal owns one install queue: per-row progress and backend install status belong to the same request. The witness verifies that bytes appear in the file row’s native status region, installation completes before refresh, and retries and risk consent remain explicit.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/extension-center/_tests/ExtensionUploadModal.test.tsx",
-          "sha256": "6404efa1f8e6828876c6dbf4c2002d315ca8080bd347f9fc6e87ef28778c300e",
-          "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","8e25be1a97a6bae33252a39c542cb3a875430758461c18c6837b5dfd1f533967","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
+          "sha256": "89fa37d5c216755d0c6136b3713f211d8ea2f41971ed704e245c9d432c60b591",
+          "witnesses": ["07be8f037116571e3a7f8b7301f932e62a40f7ed23975346ae12d6e7f316ffbd","1d52101e9dbdffc71764d122f57eb5e9ee9c5eab22446db53931361bcd051931","e68726a071f463d22b8fba2a608b14eb36388a62dcdf4100eafc7c538f844c6e"]
         }
       ],
-      "targets": ["6a6abff5fa58d690688e1242c2e0e1d4f3ecdc75ec1a7b15bc7f1a078533cb1e"]
-    },
-    {
-      "file": "web/app/src/features/settings/components/extension-center/ExtensionUploadModal.tsx",
-      "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "186d420524e09f0abeaa768831e6efdb1853102541061566325b8bea45bfa622",
-      "reason": "This role expresses an asynchronous live region or custom adjustable separator/widget. The source below supplies the actual owner and keyboard contract; native output/hr/input would change that contract. ExtensionUploadModal owns one upload batch transaction: queued/uploading/installing/challenge/error phases and per-file progress. Its loop processes server installation/risk overrides in selected order and patches the corresponding item before moving on; arbitrary parallelization could interleave confirmations and extension installs. Status is an asynchronous live announcement, not a form output calculation. Reassessed 2026-11-03: extension_center.install.upload gates batch start and confirmation. The ordered per-file upload/install/risk challenge loop and individual receipts remain intentionally sequential.",
-      "evidenceSet": 1,
-      "targets": []
+      "targets": ["0eaf9356880cb98e29fb78d036d880f75a6c9a6c7367d343cc7cefdf66283b30"]
     },
     {
       "file": "web/app/src/features/settings/components/extension-center/InstalledExtensionVersionSwitch.tsx",
