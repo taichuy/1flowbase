@@ -400,8 +400,14 @@
       "file": "web/app/src/features/frontstage/components/FrontstagePageTabs.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
       "sourceSha256": "5e1458c1ac083be66917bc5321838e790ed1f6a845a6a9166f9c94adcf0b214d",
-      "reason": "FrontstagePageTabs 的 runMutation await operation 后 invalidateQueries(queryKey)；createMutation 在该 wrapper 内执行，onSuccess 导航后端返回 tab。 该 state 还参与 render/异步生命周期，改 ref 会失去必须的 UI 更新，不只是 handler 内部锁。 P21b reassessed 2026-11-17: FrontStage evidence adds explicit catalog selection and data-block creation with backend catalog identity; page now installs data-block/settings providers and drag-aware overlay sizing. RenderPlanSlot wraps the same runtime with DataBlockSlotProvider/BlockSettingsProvider; direct renderBlockContent returns existing element types and the action surface still gates role/tabIndex and Enter/Space/composedPath handling on canOpen. PageCanvas and tabs themselves retain page/session-scoped coordinator, measurement and mutation invalidation owners; test changes select the intended catalog item before creation. Sidebar status rationale remains held.",
-      "evidenceSet": 1,
+      "reason": "Tab mutations publish rendered error/selection state after an asynchronous backend response, not just event-local metadata. Deleting the active default follows the tab promoted by the server; the editing witness submits the original tab literal even though the active label is translated.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/frontstage/_tests/page-tabs/FrontstagePageTabs.test.tsx",
+          "sha256": "35569fb27b21a3b91d2b7bcadf895b439744837f04525f27dc08dca97eab086f",
+          "witnesses": ["77372cf508676cb20ace4613544256e8e9435bab785ce824a0f031508659005e","d7135ac4d34a1a181a9cf079bf3b4e5976ede474b1f8395eeb421b5843feade2"]
+        }
+      ],
       "targets": ["259c341fd997395f9f2e934e310aa8fd8dcbb678bbdd8319df2b536f9c691a81"]
     },
     {

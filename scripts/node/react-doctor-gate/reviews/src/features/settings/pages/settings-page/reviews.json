@@ -238,10 +238,21 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "1a25e5e1b3c011691fb089998dda9b4f7a5263cf77a3b514526faf60c0a4c053",
-      "reason": "selectedSource 来自 URL/popstate 和异步 dataSourcesQuery，清空 model/editor/preview 属于源隔离。previewResourceMutation 仅读取预览。 职责属于同一资源或组件生命周期，独立草稿/异步状态没有应合为单一字段的不变量；同步 setters 由 React19 batching，行数或 setter 数本身不能证明额外 render。 Reassessed 2026-11-03: The section no longer distributes a broad canManage flag; children consume individual data-model operations. URL/source-driven model/preview resets and existing query/mutation owners remain.",
-      "evidenceSet": 2,
-      "targets": ["bf7b80dfb024d4ee27b2a27529693a22a3b45651688f3191cf475a508061b97b"]
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The settings section owns one source-scoped route: query counts determine pagination recovery, history selects the source, and table/editor/preview are separate rendered owners. Clearing the old editor and preview on source changes is checked independently of pagination; size and state count do not show that these inputs should be one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["74f96bf1593904be1b700231b3e72610a3e8f9f7a36f1e2a2ca60db76633978a","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e03533b00a6f492065542330affe3580388dc8479c76487ee31e53ca86acd93a",
+          "witnesses": ["6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","a47a7064d2772945d7e3e985077e787641bbb1446ce7cd74b08c52425ecb3139"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
@@ -443,6 +454,39 @@
           "witnesses": ["17fc8885756d1ed5dd8c76918729abe652874b81cd5a2cd5455adeca229b7a1d","32600755d729716091a1083fed4c9f97217e084e02b8c69d01aa8ea87d5963c9","3704518e8e7523f3095529dc0adde6dad7dca31c0cf93f50b9ab98cb36b0a243","5a861e7d41d5b8c347ce48135a29f2c91127991877d3cb20a355bde15c5a534a","772601c6b1a7267747c4be9f6ba9826ba7fbc85b75c3838ba1a042a899e020a9","a2d6155e1cfdf7402eec609dacde963b42d62c21c58ef5395814361e1e7b79e6","a47c1cf2aa7596f3c22bcf3d1187a006958d69f843458424d1a06a436ead1cc9","a54d78caf4a922a245edc6be76b67a0557120e1bf861ceaf159022f505725557","ae6d19833d2f59e190e7e0c4f0d2fcd218bf141b29c48cf66c9d89acd5c76568","b573f9667c07dbddf7fed0a46c7005bddeaa4761d097fce5567a8ff5323bb471","ca92b27fbf257b664ee2a4213464d34b26772d74a5c9fae831467d012c1266b9","e99a7c1be4d0a640b2d43f96216fe512d59d61d01998d48e42f720cc37437e84","ef54d1141e7ce64f9270fe5534cba30a5c0869807f89bf43f632273084f012f8","f14eed461eab40131e4ca7a9297e339cacc07bbd0a3daf1a8c134e9ad2c20a7a","f7d88e5b7255e71d66021f62e8ba88f011ec313eb81829fc18839eda6b80083f","f89e1eb7f36bf71a676f3cae07854f3740b5e19031300d1fcb48ae1ed58567ea"]
         }
       ]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "The settings section owns one source-scoped route: query counts determine pagination recovery, history selects the source, and table/editor/preview are separate rendered owners. Clearing the old editor and preview on source changes is checked independently of pagination; size and state count do not show that these inputs should be one reducer.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["74f96bf1593904be1b700231b3e72610a3e8f9f7a36f1e2a2ca60db76633978a","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-source-management.test.tsx",
+          "sha256": "e03533b00a6f492065542330affe3580388dc8479c76487ee31e53ca86acd93a",
+          "witnesses": ["6b5cfd12ee092ce92b4625901c7e1a4027033159b2048ae5aaadbbcca46f053e","a47a7064d2772945d7e3e985077e787641bbb1446ce7cd74b08c52425ecb3139"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
+    },
+    {
+      "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
+      "rule": "react-doctor/no-derived-state",
+      "sourceSha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
+      "reason": "Pagination represents user intent scoped to a source, not a read-only projection of the current source. A settled server count can retire an out-of-range request, and returning through history must not revive the old filter or editor. The witness checks actual API queries and visible table rows.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["74f96bf1593904be1b700231b3e72610a3e8f9f7a36f1e2a2ca60db76633978a","761024fad08f6207c881586e69ef21587814b5399664cf1b7ddc2eed97a96c39","e64949354ccf2b62168533c18f8ccd4c88993b732be02ebdb57a9af96ef9587b"]
+        }
+      ],
+      "targets": ["8473bd27f27a2320eae690681406909d6b403f484cf4d314f4fc82a2eab9f7f8"]
     }
   ]
 }

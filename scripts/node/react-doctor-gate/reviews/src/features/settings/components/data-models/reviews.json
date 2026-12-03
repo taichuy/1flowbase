@@ -235,25 +235,43 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
-      "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:334（react-doctor/no-adjust-state-on-prop-change）：advancedOpen 是用户折叠状态；open effect 同时向已连接的 antd Form 填当前 field，切换字段会收起高级区。外部 open/mode/field 驱动初始化，不能在 render 调 form.setFieldsValue；不是 backend 字段的纯缓存。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1,
-      "targets": ["47f581d93ee75aab093cbd08383d0308aeb2c4b2c6a811904b4294c9821b52e5"]
+      "sourceSha256": "a33ffe2a995740ed19a2aa78d723d10bf53dbaf2ec5427359d3dcfec74604f9f",
+      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
+          "sha256": "f8ee2bb1dae922390779319f48087ff8648ab084e8095b0406fb36adc726686c",
+          "witnesses": ["601e2fea7919290b90d53af091e72874dd663307370ddb0172d93bcdaa3759cb","7ce54888c5718436e4a929ef619a873a5cd6d17ffed41cb9365ebca4fa9336e0","883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
+        }
+      ],
+      "targets": ["f5736c0e905ede3a4ba07ae3a17ca5b636c248ca6ad4346a1dcb955b4db3d1e7"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
-      "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:277（react-doctor/no-giant-component）：DataModelFieldDrawer 是同一后端 field DTO 的新建/编辑/关系与高级选项表单 owner，fields/query client 已分层；长度不证明职责越界。form 初始化与高级区清理按 open/field 处理，不能靠拆文件改变字段真值。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1,
-      "targets": ["47f581d93ee75aab093cbd08383d0308aeb2c4b2c6a811904b4294c9821b52e5"]
+      "sourceSha256": "a33ffe2a995740ed19a2aa78d723d10bf53dbaf2ec5427359d3dcfec74604f9f",
+      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
+          "sha256": "f8ee2bb1dae922390779319f48087ff8648ab084e8095b0406fb36adc726686c",
+          "witnesses": ["601e2fea7919290b90d53af091e72874dd663307370ddb0172d93bcdaa3759cb","7ce54888c5718436e4a929ef619a873a5cd6d17ffed41cb9365ebca4fa9336e0","883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
+        }
+      ],
+      "targets": ["f5736c0e905ede3a4ba07ae3a17ca5b636c248ca6ad4346a1dcb955b4db3d1e7"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-render-in-render",
-      "sourceSha256": "dba9107b4d6732803e6c8e02b63624b558225b468c0b9b21c7897959e00c74f6",
-      "reason": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx:610（react-doctor/no-render-in-render）：命中点是普通 render helper 的直接函数调用，返回现有组件/原生 JSX element；不是 `<LocalComponent />` 形式的新函数组件类型。React 根据返回元素的 type/key 对账，不会因为 helper 的调用本身重挂载。循环行保留既有 key；真实的 index-key 问题另记 F7。 Reassessed 2026-11-03: Field create/update/delete combine exact grants with backend presentation/physical/delete capabilities. Existing field identity hydration and draft/delete-confirmation owners remain.",
-      "evidenceSet": 1,
+      "sourceSha256": "a33ffe2a995740ed19a2aa78d723d10bf53dbaf2ec5427359d3dcfec74604f9f",
+      "reason": "renderDefaultValueControl returns elements of module-defined controls based on the current field kind. It is called for its element output, never used as a component type. Kind-specific field controls and the submitted enum options are checked through the editor.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
+          "sha256": "f8ee2bb1dae922390779319f48087ff8648ab084e8095b0406fb36adc726686c",
+          "witnesses": ["601e2fea7919290b90d53af091e72874dd663307370ddb0172d93bcdaa3759cb","7ce54888c5718436e4a929ef619a873a5cd6d17ffed41cb9365ebca4fa9336e0","883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
+        }
+      ],
       "targets": ["b0ba04973bfac6d17003a55d15645192554e8df077cd99b99472cbc170c1a950"]
     },
     {
@@ -268,16 +286,38 @@
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
-      "reason": "Opening a compatible file template with the projected storage-list grant starts an asynchronous storage read. Changing the template context clears the bound storage and selects the default general template for the next create draft. The active-read guard prevents a closed drawer from applying a late receipt; the form tests retain entered title and code when storage choices arrive.",
-      "evidenceSet": 2,
+      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
+          "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f",
+          "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
+        }
+      ],
       "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "de6e7ddc57a519c381bae97a093aca44baccf6238e68ab88c340140dd0d19a04",
-      "reason": "Each effect handles either a new storage request or replacement of the template context. The error, selected template and bound storage represent distinct stages, not effect triggers for each other. The authenticated-member test verifies that storage completion does not reset title and code.",
-      "evidenceSet": 2,
+      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
+          "sha256": "c985ffe78e80061fb308d38be47e58ffe6c1160b9e45e7eb86b34ca7dd69274f",
+          "witnesses": ["809d909c6546a3ad4434d8ac5552423ac6c59b9f92ac97603b8b5caa1179eeb9","9cedb03b7e0fc7551c10d02868287030f8790147f5481644502f95e3051684ec","b48cdea0325464d951843c8ca8e3eec32c3e8355d48725ed8da61cbaada35583"]
+        }
+      ],
       "targets": ["b325725d3bf6563ed346f4d5963da0ed29bd92a6efef801af2a667ba8a3fd1df"]
     },
     {
@@ -397,8 +437,14 @@
       "file": "web/app/src/features/settings/components/data-models/DataSourceResourcesPanel.tsx",
       "rule": "react-doctor/no-chain-state-updates",
       "sourceSha256": "6e2465d55fab556876fc01e92f6afb8d2702e7edabb993dfb0571c8589cd70d2",
-      "reason": "The updates share an external invalidation event, not a derivation chain that can be replaced by a render calculation. DataSourceResourcesPanel clears selectedTemplate on mapping-target change or unavailable catalog, then retains only a backend-compatible template ID. selectedTemplateIsCompatible independently gates mapping. This fail-closed synchronization prevents an old choice surviving a target/catalog change. P21b reassessed 2026-11-17: Data-model source owners are unchanged; the only changed witness is ComponentRecordsTab leaf icon imports. Detail summary rows are stateless label/value output, form drawers retain editable async record/catalog initialization, resource browsing preserves local selection across external results, and permissions retain editable drafts. Mobile model selection wraps real nested edit/delete buttons, whose propagation is stopped; converting the entire card into a button creates nested interactive controls. This tuple counterexample does not assert that every keyboard/layout behavior is tested.",
-      "evidenceSet": 3,
+      "reason": "Resource mapping target changes and compatible catalog refetches retire an old template selection. Selection remains editable but cannot use stale catalog data; refetching controls exercise clearing and prevent submitting an unavailable template.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/external-template-refetch.test.tsx",
+          "sha256": "a1ae11ba175858806c1174d558ecc3e49b627b8f90ba077de5a61b19fb65938e",
+          "witnesses": ["12a0badaecf7ef0c5ff7cb3fbfefde128210a30839a0992afcb4f31e14f702c5"]
+        }
+      ],
       "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
     },
     {
@@ -428,6 +474,39 @@
         }
       ],
       "targets": ["96b193ecc137c6a88af71c980137799fc7a6299b48c34b2df62d7d0b3f69a4d0"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/data-models/DataModelDetail.tsx",
+      "rule": "react-doctor/no-giant-component",
+      "sourceSha256": "46cd8f083bcc7f5a95f6cebb189e9595c586707c85fdd139b9f3fa71a2ec434d",
+      "reason": "The detail drawer assembles one model’s metadata, fields, grants and advisor views; the field drawer and grant/advisor renderers are separate. The route tests cover switching to grants/advisor without mounting a record preview and editing/deleting a field without changing model metadata.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["c24de5e9ac433d5620bae4cb0cdcb1b710c3f6d8675848f2db80505c8195acc2"]
+        },
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
+          "sha256": "f8ee2bb1dae922390779319f48087ff8648ab084e8095b0406fb36adc726686c",
+          "witnesses": ["883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
+        }
+      ],
+      "targets": ["e4301bbd23de6ff93f3b851def6680131e12165407e768936cd001cfe568ce79"]
+    },
+    {
+      "file": "web/app/src/features/settings/components/data-models/DataModelDetail.tsx",
+      "rule": "react-doctor/no-derived-useState",
+      "sourceSha256": "46cd8f083bcc7f5a95f6cebb189e9595c586707c85fdd139b9f3fa71a2ec434d",
+      "reason": "The model status is the baseline of this editor instance, not a controlled field. The API switch maps an unpublished edit of a published baseline to draft, preserving the edited title and description through a rejected save and retry. That submitted transition is asserted by the witness.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
+          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
+          "witnesses": ["0fae0943bb993c12ae26f7007732b68892ba6e1c656edf8cf21cf004516751d6"]
+        }
+      ],
+      "targets": ["e4301bbd23de6ff93f3b851def6680131e12165407e768936cd001cfe568ce79"]
     }
   ]
 }

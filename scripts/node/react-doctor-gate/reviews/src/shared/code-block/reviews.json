@@ -268,8 +268,8 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
-          "sha256": "474005443ae4e84fbdd5727e29eba43373746b812ccbfe9d44a03c139095590a",
-          "witnesses": ["07fb76f3bc5d440a94849c37838eb65fbede628764835ab6049be41915ab8544","6fff2e566f4f797c77ed48d2256263626a9a22910c77b204bdfa12712a6a4967","a641cfb1a3f4838278de094b8e58ba55bd9f1bf7d546e409e1c36bcc9320cd52","c160c68b409044b01a9afe93054d06125e94f1f5251f0cf712d5e96cbba1dfa3","e3a32502d158f063ad449cdcd9278470d17e2bacfae40eb3a5afd720c55f0b61"]
+          "sha256": "4b7db6ccf63f987fc2c494a14b00a2cec6cf30b42cdb36922be1444a2324c20e",
+          "witnesses": ["e16b8103d941c58e8e9dbcad914d0060c13799e6ad622a17475b9ce81f501f10"]
         }
       ],
       "targets": ["be9bd50a8d81f840ef162a44278aa93a9de21258eeaa6a927daf4483fa7fcdba"]
@@ -286,8 +286,14 @@
       "rule": "react-doctor/prefer-tag-over-role",
       "sourceSha256": "b61d619601fe19d6f86b3e1a5c98dee85d0a5fecb1f30044db6c60e6e484136e",
       "reason": "BlockSourceEditor 经 lazy Monaco 挂载，effect 把 diagnostics/extraLibs 注册到 Monaco 并清理；onMount 在实际挂载回调触发，role=group 是命名编辑器容器。 命名 group/region、Popover dialog、可调 splitter/listbox 各有实际 role contract，机械原生标签替换无法保留生命周期和交互语义。 P21d reassessed 2026-11-17: BlockSourceEditor itself receives P21e stable readonly omitted arrays after proving callback/effect registration dependencies; the false default tuple stays untouched. Current mount notification still runs from real lazy Monaco onMount and the generic role=group does not mean contact information. Caller changes are P21a stable catalog default, FrontStage data-block/provider creation, ComponentRecords icon leaves and resourceKind propagation. The closure-free configureMonaco hoist diagnostic is held because the old mount/focus explanation targeted the wrong function. Other unchanged studio/compiler/Monaco-runtime owners were not refreshed.",
-      "evidenceSet": 3,
-      "targets": ["15fffef94e87eeb18855d68ed1637229fa5b6f972f1aa2fa874c12d48441e147"]
+      "targets": ["15fffef94e87eeb18855d68ed1637229fa5b6f972f1aa2fa874c12d48441e147"],
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
+          "sha256": "4b7db6ccf63f987fc2c494a14b00a2cec6cf30b42cdb36922be1444a2324c20e",
+          "witnesses": ["4940f58826bfb160ca30aac8f95fe4ab7ef27b4df65e11f856a882395c8bb380"]
+        }
+      ]
     },
     {
       "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
@@ -442,8 +448,36 @@
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
-          "sha256": "474005443ae4e84fbdd5727e29eba43373746b812ccbfe9d44a03c139095590a",
-          "witnesses": ["07fb76f3bc5d440a94849c37838eb65fbede628764835ab6049be41915ab8544","6fff2e566f4f797c77ed48d2256263626a9a22910c77b204bdfa12712a6a4967","a641cfb1a3f4838278de094b8e58ba55bd9f1bf7d546e409e1c36bcc9320cd52","c160c68b409044b01a9afe93054d06125e94f1f5251f0cf712d5e96cbba1dfa3","e3a32502d158f063ad449cdcd9278470d17e2bacfae40eb3a5afd720c55f0b61"]
+          "sha256": "4b7db6ccf63f987fc2c494a14b00a2cec6cf30b42cdb36922be1444a2324c20e",
+          "witnesses": ["491d029945319da54538260eb751c3008970096a35eed4a38576c19a0f7bb99e","4940f58826bfb160ca30aac8f95fe4ab7ef27b4df65e11f856a882395c8bb380"]
+        }
+      ],
+      "targets": ["be9bd50a8d81f840ef162a44278aa93a9de21258eeaa6a927daf4483fa7fcdba"]
+    },
+    {
+      "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
+      "rule": "react-doctor/prefer-useReducer",
+      "sourceSha256": "baf9a768bba06ab89c0e7dffb6e28dab449a58924f6ade2d5d737737cc3cf7bd",
+      "reason": "The mounted editor accepts text before TypeScript startup. Language initialization and declaration delivery are distinct asynchronous capabilities; local readiness schedules them without requiring a single reducer. Tests type before readiness and verify new-import completion and late declarations after startup.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
+          "sha256": "4b7db6ccf63f987fc2c494a14b00a2cec6cf30b42cdb36922be1444a2324c20e",
+          "witnesses": ["491d029945319da54538260eb751c3008970096a35eed4a38576c19a0f7bb99e","4940f58826bfb160ca30aac8f95fe4ab7ef27b4df65e11f856a882395c8bb380"]
+        }
+      ],
+      "targets": ["be9bd50a8d81f840ef162a44278aa93a9de21258eeaa6a927daf4483fa7fcdba"]
+    },
+    {
+      "file": "web/app/src/shared/code-block/BlockSourceEditor.tsx",
+      "rule": "react-doctor/no-cascading-set-state",
+      "sourceSha256": "baf9a768bba06ab89c0e7dffb6e28dab449a58924f6ade2d5d737737cc3cf7bd",
+      "reason": "The mounted editor accepts text before TypeScript startup. Language initialization and declaration delivery are distinct asynchronous capabilities; local readiness schedules them without requiring a single reducer. Tests type before readiness and verify new-import completion and late declarations after startup.",
+      "evidence": [
+        {
+          "file": "web/app/src/shared/code-block/_tests/BlockSourceEditor.test.tsx",
+          "sha256": "4b7db6ccf63f987fc2c494a14b00a2cec6cf30b42cdb36922be1444a2324c20e",
+          "witnesses": ["491d029945319da54538260eb751c3008970096a35eed4a38576c19a0f7bb99e","4940f58826bfb160ca30aac8f95fe4ab7ef27b4df65e11f856a882395c8bb380"]
         }
       ],
       "targets": ["be9bd50a8d81f840ef162a44278aa93a9de21258eeaa6a927daf4483fa7fcdba"]

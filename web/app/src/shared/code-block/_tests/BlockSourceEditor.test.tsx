@@ -1,5 +1,5 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { expect, test, vi } from 'vitest';
+import { beforeEach, expect, test, vi } from 'vitest';
 
 import { BlockSourceEditor } from '../BlockSourceEditor';
 import * as typeSupport from '../monaco-type-support';
@@ -23,6 +23,10 @@ vi.mock('@monaco-editor/react', () => ({
 vi.mock('../monaco-runtime', () => ({
   loadMonacoEditorModule: () => import('@monaco-editor/react')
 }));
+
+beforeEach(() => {
+  editorHarness.props = null;
+});
 
 test('AC-001 accepts React default imports supported by the Native React runtime', async () => {
   const setCompilerOptions = vi.fn();
@@ -83,6 +87,7 @@ test('registers Monaco declarations that arrive after the editor mounts', async 
   };
   const view = render(<BlockSourceEditor {...props} extraLibs={[]} />);
 
+  await waitFor(() => expect(editorHarness.props).not.toBeNull());
   act(() => {
     editorHarness.props?.onMount?.({ getModel: () => null }, monaco);
   });
@@ -141,6 +146,7 @@ test('AC-001 attributes source changes to the current Monaco document path', asy
       onChange={onChange}
     />
   );
+  await waitFor(() => expect(editorHarness.props).not.toBeNull());
   await act(async () => {
     editorHarness.props?.onMount?.(editor, monaco);
     editorHarness.props?.onChange?.('');
@@ -191,6 +197,7 @@ test('projects source diagnostics into Monaco markers and clears them', async ()
     />
   );
 
+  await waitFor(() => expect(editorHarness.props).not.toBeNull());
   act(() => {
     editorHarness.props?.onMount?.(editor, monaco);
   });
