@@ -301,6 +301,20 @@
         }
       ],
       "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
+    },
+    {
+      "file": "web/app/src/features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistantPreview.tsx",
+      "rule": "react-doctor/no-initialize-state",
+      "sourceSha256": "8eed52819de6a69ff44220fd37bb152bf86e22ad9c7d8e0f6dd6eebcf3a62ee3",
+      "reason": "This mount effect starts synchronization with an external viewport, not a one-shot initializer. updateMobile performs the initial sample and then services the resize listener, which the effect removes on cleanup. The two layout cases distinguish opening at 640px without moving the assistant from resizing an already-open history pane into full view. An initializer alone would not preserve the latter contract.",
+      "evidence": [
+        {
+          "file": "web/app/src/features/agent-flow/_tests/embedded-assistant/embedded-agent-assistant-layout-and-runs.test.tsx",
+          "sha256": "2c61134fc165af30f99a96d7436523b729c3523b15a73c1deb968d60eb522ca5",
+          "witnesses": ["2c22b20a75a5b1fe3eebcf776ebe60363c81f22a108d824444de5dcb407013f3","d25ce82db08742d9e068eb67ab9f2eca3a79c18e13a3d9d125c8a26a53450826"]
+        }
+      ],
+      "targets": ["54e9ab00383b66f74101175a1873a0b7aa9f20093c66755c7fabd1f97dbcdbb9"]
     }
   ]
 }
