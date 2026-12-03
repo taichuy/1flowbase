@@ -144,6 +144,86 @@
           "reason": "acquire_shared_invocation computes request identity/size and awaits SharedWorkerCapacity::acquire; it does not call rss_bytes directly or perform sampling under its registry lock."
         }
       ]
+    },
+    {
+      "id": "workflow-schedule-system-zone-fallback",
+      "rule": "blocking-in-async-context",
+      "file": "api/crates/control-plane/src/application_public_api/workflow/workflow_schedule.rs",
+      "snippet": ".or_else(|| std::fs::read_to_string(\"/etc/timezone\").ok())?;",
+      "reason": "Cold system-file reads serve the synchronous local-time helper or run on spawn_blocking during async dispatch. Explicit timezone, TZ and a successful file cache hit return before spawning; failed resolutions are retried.",
+      "source_anchor": "pub fn resolve_workflow_schedule_local_time(\n    timezone: &str,\n    now_utc: OffsetDateTime,\n) -> Option<OffsetDateTime> {\n    let tz = match configured_schedule_timezone(timezone) {\n        Some(tz) => tz,\n        None => system_zone_from_files(),\n    }?;\n    Some(now_utc.to_timezone(tz))\n}\n\nasync fn schedule_timezone_for_dispatch(timezone: &str) -> Result<Option<&'static time_tz::Tz>> {\n    match configured_schedule_timezone(timezone) {\n        Some(tz) => Ok(tz),\n        None => Ok(tokio::task::spawn_blocking(system_zone_from_files).await?),\n    }\n}\n\n// Cache only a successfully resolved system file zone, never a trigger zone or TZ.\nstatic SYSTEM_FILE_ZONE: OnceLock<&'static time_tz::Tz> = OnceLock::new();\n\n// An invalid explicit zone (including an invalid TZ) must not fall back to system files.\nfn configured_schedule_timezone(timezone: &str) -> Option<Option<&'static time_tz::Tz>> {\n    let timezone = timezone.trim();\n    if !timezone.is_empty() {\n        return Some(time_tz::timezones::get_by_name(timezone));\n    }\n    std::env::var(\"TZ\")\n        .ok()\n        .map(|name| system_zone_by_name(&name))\n        .or_else(|| SYSTEM_FILE_ZONE.get().map(|zone| Some(*zone)))\n}\n\nfn system_zone_from_files() -> Option<&'static time_tz::Tz> {\n    // A concurrent lookup may have filled the cache before this blocking task started.\n    if let Some(&zone) = SYSTEM_FILE_ZONE.get() {\n        return Some(zone);\n    }\n    let name = std::fs::read_link(\"/etc/localtime\")\n        .ok()\n        .and_then(|path| {\n            path.to_str()?\n                .rsplit_once(\"/zoneinfo/\")\n                .map(|(_, name)| name.to_owned())\n        })\n        .or_else(|| std::fs::read_to_string(\"/etc/timezone\").ok())?;\n    let zone = system_zone_by_name(&name)?;\n    Some(*SYSTEM_FILE_ZONE.get_or_init(|| zone))\n}",
+      "source_sha256": "86f920a69ecf600ede43d504d98d42178273e2d2fdbe3294a0a80f64d086b455",
+      "evidence": [
+        {
+          "file": "api/apps/api-server/src/workers/workflow_schedule.rs",
+          "anchor": "        let task_queue = state.infrastructure.registered_task_queue();\n        let service = WorkflowScheduleTriggerService::new(state.store.clone())\n            .with_published_plan_cache(state.infrastructure.published_plan_cache());\n        match service\n            .dispatch_due_schedules(OffsetDateTime::now_utc(), task_queue.as_deref())\n            .await\n        {",
+          "sha256": "5287ca0aef14f1a183c650d4f406361365eb7c6d323f54f063f33020d6284a94",
+          "reason": "The scheduler awaits dispatch_due_schedules rather than calling the synchronous local-time helper."
+        }
+      ]
+    },
+    {
+      "id": "native-upgrade-startup-poll",
+      "rule": "blocking-in-async-context",
+      "file": "api/apps/api-server/src/native_distribution/upgrade/mod.rs",
+      "snippet": "std::thread::sleep(Duration::from_millis(200));",
+      "reason": "validate_startup polls the validation child synchronously in the upgrade CLI before creation of the server runtime.",
+      "source_anchor": "fn validate_startup(target: &Path, work: &Path) -> Result<()> {\n    let log = File::create(work.join(\"startup-validation.log\"))?;\n    let mut child = Command::new(target.join(Manifest::executable()))\n        .arg(\"--check-startup\")\n        .current_dir(target)\n        .stdin(Stdio::null())\n        .stdout(log.try_clone()?)\n        .stderr(log)\n        .spawn()?;\n    let deadline = Instant::now() + Duration::from_secs(180);\n    loop {\n        if let Some(status) = child.try_wait()? {\n            ensure!(\n                status.success(),\n                \"New application initialization failed; see startup-validation.log\"\n            );\n            return Ok(());\n        }\n        if Instant::now() >= deadline {\n            child.kill()?;\n            child.wait()?;\n            let config = Settings::inspect(target)?;\n            let _ = Command::new(target.join(format!(\n                \"postgres/bin/pg_ctl{}\",\n                std::env::consts::EXE_SUFFIX\n            )))\n            .args([\"stop\", \"-w\", \"-t\", \"60\", \"-m\", \"fast\", \"-D\"])\n            .arg(config.data.join(\"postgres\"))\n            .status();\n            bail!(\"Startup validation timed out; inspect the log and confirm PostgreSQL stopped before retrying\");\n        }\n        std::thread::sleep(Duration::from_millis(200));\n    }\n}",
+      "source_sha256": "9913f0a49adb3ac51d0be94373468452b2a8277d0f9fe1799193118a7b24f7d6",
+      "evidence": [
+        {
+          "file": "api/apps/api-server/src/main.rs",
+          "anchor": "fn main() -> anyhow::Result<()> {\n    let arguments = std::env::args().skip(1).collect::<Vec<_>>();\n    if native_distribution::upgrade::handle_cli(\n        &arguments,\n        |values| {\n            let entries = values\n                .iter()\n                .map(|(key, value)| (key.as_str(), value.as_str()))\n                .collect::<Vec<_>>();\n            api_server::config::ApiConfig::from_env_map(&entries)?;\n            Ok(())\n        },\n        api_server::network_egress_client::native_release_client,\n    )? {\n        return Ok(());\n    }\n    let check_startup = arguments.first().map(String::as_str) == Some(\"--check-startup\");\n    // Configure the private distribution before starting runtime worker threads.\n    let native = native_distribution::NativeDistribution::prepare(check_startup)?;\n    anyhow::ensure!(\n        !check_startup || native.is_some(),\n        \"--check-startup requires a native package\"\n    );\n    init_tracing();\n    tokio::runtime::Builder::new_multi_thread()\n        .enable_all()\n        .build()?\n        .block_on(run(native, check_startup))\n}",
+          "sha256": "1b3a3436f5bcf1279ceca43dce5556b347b76c4f8a5fa0f6913757fb659ca737",
+          "reason": "main handles upgrade arguments and exits before building the Tokio runtime."
+        }
+      ]
+    },
+    {
+      "id": "native-command-unix-reap-poll",
+      "rule": "blocking-in-async-context",
+      "file": "api/crates/api/kernel/src/slices/local_command/process/unix.rs",
+      "snippet": "std::thread::sleep(Duration::from_millis(10)); // Cancellation polling, no command deadline.",
+      "reason": "The native worker polls for cancellation or shell exit on the blocking executor or dedicated job thread, without imposing a command timeout.",
+      "source_anchor": "    let mut result = collect(out, err, stdout, stderr, &|| group.stop(), || {\n        loop {\n            if cancellation.is_cancelled() {\n                group.stop()?;\n                // Reap after signalling instead of signalling on every poll. On\n                // macOS a group containing only an unreaped zombie can return\n                // EPERM; that is not a failure to terminate the owned child.\n                let status = child.child.wait()?;\n                group.leader_reaped();\n                return Ok((status.code().map(i64::from), status.signal()));\n            }\n            if let Some(status) = child.child.try_wait()? {\n                group.leader_reaped();\n                return Ok((status.code().map(i64::from), status.signal()));\n            }\n            std::thread::sleep(Duration::from_millis(10)); // Cancellation polling, no command deadline.\n        }\n    })?;",
+      "source_sha256": "f3db51e2c4be0b636da8ebc2052efdd675bfb7be1ff991fb54b99a06b461377a",
+      "evidence": [
+        {
+          "file": "api/crates/api/console-interaction/src/local_command/mod.rs",
+          "anchor": "            }\n            let cancellation = process::Cancellation::default();\n            let guard = CancelOnDrop(cancellation.clone());\n            let result =\n                tokio::task::spawn_blocking(move || process::execute(&command, &cancellation))\n                    .await?;\n            drop(guard);\n            Ok(result?)\n        })",
+          "sha256": "99b86c0cd0c8ef4290bc68c4afc9f91110b4dcac03291346585d18544d60f57f",
+          "reason": "One-shot command execution is awaited on the Tokio blocking pool."
+        },
+        {
+          "file": "api/crates/api/kernel/src/slices/local_command/jobs/mod.rs",
+          "anchor": "        let running = job.clone();\n        if let Err(error) = std::thread::Builder::new()\n            .name(\"command-job\".into())\n            .spawn(move || run(running))\n        {\n            job.shutdown();",
+          "sha256": "eb3e90c66fb04b1fa1a926599b3bc2ed7370033f35e831f1dada0cc0e01f052b",
+          "reason": "Detached execution starts run on the dedicated command-job OS thread."
+        }
+      ]
+    },
+    {
+      "id": "native-command-windows-job-drain",
+      "rule": "blocking-in-async-context",
+      "file": "api/crates/api/kernel/src/slices/local_command/process/windows.rs",
+      "snippet": "std::thread::sleep(Duration::from_millis(10));",
+      "reason": "The native worker waits until the Job has no active processes before marking cleanup complete; both execution owners permit blocking.",
+      "source_anchor": "    fn wait_empty(&self) -> io::Result<()> {\n        loop {\n            let mut info: JOBOBJECT_BASIC_ACCOUNTING_INFORMATION = unsafe { zeroed() };\n            check(unsafe {\n                QueryInformationJobObject(\n                    self.handle.as_raw_handle(),\n                    JobObjectBasicAccountingInformation,\n                    (&mut info as *mut JOBOBJECT_BASIC_ACCOUNTING_INFORMATION).cast(),\n                    size_of_val(&info) as u32,\n                    null_mut(),\n                )\n            })?;\n            if info.ActiveProcesses == 0 {\n                return Ok(());\n            }\n            std::thread::sleep(Duration::from_millis(10));\n        }\n    }\n}",
+      "source_sha256": "b781f3ed2c23bc2c232cd8442be7d50b95370919f310a83cc85e366b815bd10e",
+      "evidence": [
+        {
+          "file": "api/crates/api/console-interaction/src/local_command/mod.rs",
+          "anchor": "            }\n            let cancellation = process::Cancellation::default();\n            let guard = CancelOnDrop(cancellation.clone());\n            let result =\n                tokio::task::spawn_blocking(move || process::execute(&command, &cancellation))\n                    .await?;\n            drop(guard);\n            Ok(result?)\n        })",
+          "sha256": "99b86c0cd0c8ef4290bc68c4afc9f91110b4dcac03291346585d18544d60f57f",
+          "reason": "One-shot command execution is awaited on the Tokio blocking pool."
+        },
+        {
+          "file": "api/crates/api/kernel/src/slices/local_command/jobs/mod.rs",
+          "anchor": "        let running = job.clone();\n        if let Err(error) = std::thread::Builder::new()\n            .name(\"command-job\".into())\n            .spawn(move || run(running))\n        {\n            job.shutdown();",
+          "sha256": "eb3e90c66fb04b1fa1a926599b3bc2ed7370033f35e831f1dada0cc0e01f052b",
+          "reason": "Detached execution starts run on the dedicated command-job OS thread."
+        }
+      ]
     }
   ]
 }

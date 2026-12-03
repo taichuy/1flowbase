@@ -1,9 +1,9 @@
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::Result;
 use serde_json::{json, Value};
 use time::OffsetDateTime;
-use time_tz::TimeZone;
+use time_tz::{OffsetDateTimeExt, TimeZone};
 use uuid::Uuid;
 
 use super::{
@@ -244,8 +244,7 @@ where
         let mut entries = Vec::new();
 
         for trigger in triggers {
-            let Some(local) = resolve_workflow_schedule_local_time(&trigger.timezone, scheduled_at)
-            else {
+            let Some(timezone) = schedule_timezone_for_dispatch(&trigger.timezone).await? else {
                 entries.push(WorkflowScheduleTickEntry {
                     application_id: trigger.application_id,
                     outcome: WorkflowScheduleDispatchOutcome::Skipped {
@@ -255,7 +254,7 @@ where
                 continue;
             };
 
-            if !workflow_schedule_cron_matches(&trigger.cron, local) {
+            if !workflow_schedule_cron_matches(&trigger.cron, scheduled_at.to_timezone(timezone)) {
                 continue;
             }
 
@@ -316,7 +315,7 @@ where
                 reason: "trigger_type_mismatch",
             });
         }
-        let Some(timezone) = resolve_workflow_schedule_timezone(&trigger.timezone) else {
+        let Some(timezone) = schedule_timezone_for_dispatch(&trigger.timezone).await? else {
             return Ok(WorkflowScheduleDispatchOutcome::Skipped {
                 reason: "invalid_timezone",
             });
@@ -427,29 +426,53 @@ pub fn resolve_workflow_schedule_local_time(
     timezone: &str,
     now_utc: OffsetDateTime,
 ) -> Option<OffsetDateTime> {
-    use time_tz::OffsetDateTimeExt;
-
-    let tz = resolve_workflow_schedule_timezone(timezone)?;
+    let tz = match configured_schedule_timezone(timezone) {
+        Some(tz) => tz,
+        None => system_zone_from_files(),
+    }?;
     Some(now_utc.to_timezone(tz))
 }
 
-fn resolve_workflow_schedule_timezone(timezone: &str) -> Option<&'static time_tz::Tz> {
+async fn schedule_timezone_for_dispatch(timezone: &str) -> Result<Option<&'static time_tz::Tz>> {
+    match configured_schedule_timezone(timezone) {
+        Some(tz) => Ok(tz),
+        None => Ok(tokio::task::spawn_blocking(system_zone_from_files).await?),
+    }
+}
+
+// Cache only a successfully resolved system file zone, never a trigger zone or TZ.
+static SYSTEM_FILE_ZONE: OnceLock<&'static time_tz::Tz> = OnceLock::new();
+
+// An invalid explicit zone (including an invalid TZ) must not fall back to system files.
+fn configured_schedule_timezone(timezone: &str) -> Option<Option<&'static time_tz::Tz>> {
     let timezone = timezone.trim();
     if !timezone.is_empty() {
-        return time_tz::timezones::get_by_name(timezone);
+        return Some(time_tz::timezones::get_by_name(timezone));
     }
+    std::env::var("TZ")
+        .ok()
+        .map(|name| system_zone_by_name(&name))
+        .or_else(|| SYSTEM_FILE_ZONE.get().map(|zone| Some(*zone)))
+}
 
-    // The server's TZ takes precedence over the Linux system zone files.
-    let system_timezone = std::env::var("TZ").ok().or_else(|| {
-        std::fs::read_link("/etc/localtime")
-            .ok()
-            .and_then(|path| {
-                path.to_str()?
-                    .rsplit_once("/zoneinfo/")
-                    .map(|(_, name)| name.to_owned())
-            })
-            .or_else(|| std::fs::read_to_string("/etc/timezone").ok())
-    })?;
+fn system_zone_from_files() -> Option<&'static time_tz::Tz> {
+    // A concurrent lookup may have filled the cache before this blocking task started.
+    if let Some(&zone) = SYSTEM_FILE_ZONE.get() {
+        return Some(zone);
+    }
+    let name = std::fs::read_link("/etc/localtime")
+        .ok()
+        .and_then(|path| {
+            path.to_str()?
+                .rsplit_once("/zoneinfo/")
+                .map(|(_, name)| name.to_owned())
+        })
+        .or_else(|| std::fs::read_to_string("/etc/timezone").ok())?;
+    let zone = system_zone_by_name(&name)?;
+    Some(*SYSTEM_FILE_ZONE.get_or_init(|| zone))
+}
+
+fn system_zone_by_name(system_timezone: &str) -> Option<&'static time_tz::Tz> {
     let name = system_timezone.trim().trim_start_matches(':');
     let name = name
         .rsplit_once("/zoneinfo/")
