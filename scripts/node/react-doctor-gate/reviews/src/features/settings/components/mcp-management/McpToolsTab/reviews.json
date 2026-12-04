@@ -47,8 +47,8 @@
         },
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/tool-edit-session.test.tsx",
-          "sha256": "ce3a855d23e3b69bf4b1576f9a73b1fa5ab5935529d7bd3715103ef548791f4d",
-          "witnesses": ["897921804e1a2b4a9da707ac726cc9bd0187da51e33be06ba0f81289d49ae7c5","9a85577f2ee231324108dcaaf4b87804a7b6838bd0355e62cea63c14dffbf880","a6eb9f910ba220179cc24d45c50acdfe051380f27e8d00699af36033825d55de"]
+          "sha256": "e014221947300c38ada92578bd918424a6bf6aa69b3a864df3e663a7549f6cc9",
+          "witnesses": ["897921804e1a2b4a9da707ac726cc9bd0187da51e33be06ba0f81289d49ae7c5","9a85577f2ee231324108dcaaf4b87804a7b6838bd0355e62cea63c14dffbf880","faac80c67b6d03abe90d8baea1cf6e7ee05f899a5d2f5be5e9b0e48aa8f13f21"]
         }
       ],
       "targets": ["bcab040f5e436f594356dc40022aed559bad825f36832c739f9d1b8b66ccf4df"]

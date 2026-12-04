@@ -180,8 +180,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
-          "sha256": "0a14d61e763b4c57425bb9b49b6b000ff96e3c818f57e5f032740d86f88c894e",
-          "witnesses": ["857eb140d9e7b4a0ca4c6bd66c098287cc17881c491ddeae5ea409e1ac84766b"]
+          "sha256": "8f9720154493fb4399d89e39b174f99548782c5c5d9b55396601b705f8fcb02a",
+          "witnesses": ["5e3688ed80b0fe121f80f768e1dc98b218b0206ffe99d445710522ac890c7f91"]
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",

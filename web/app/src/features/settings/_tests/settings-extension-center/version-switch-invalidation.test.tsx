@@ -1,3 +1,4 @@
+import { notifyManager } from '@tanstack/react-query';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { Modal } from 'antd';
 import { expect, test, vi } from 'vitest';
@@ -15,7 +16,6 @@ test('confirming a version switch invalidates previously cached instance and too
   extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue(
     installedEntry
   );
-  const { queryClient } = await renderSection();
   const mcpManagementApi = await vi.importActual<
     typeof import('../../api/mcp-management')
   >('../../api/mcp-management');
@@ -23,6 +23,7 @@ test('confirming a version switch invalidates previously cached instance and too
     mcpManagementApi.settingsMcpInstancesQueryKey,
     mcpManagementApi.settingsMcpToolsQueryKey
   ].map((key) => [...key, 'page', { page: 2, page_size: 20 }]);
+  const { queryClient } = await renderSection();
   const unrelated = ['settings', 'unrelated', 'page'];
   queryClient.setQueryData(unrelated, []);
   for (const page of pages) queryClient.setQueryData(page, []);
@@ -41,6 +42,8 @@ test('confirming a version switch invalidates previously cached instance and too
   ).not.toHaveBeenCalled();
   await act(async () => {
     await vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0].onOk?.();
+    // mutateAsync awaits refetches, but observer notifications are scheduled separately.
+    await new Promise<void>((resolve) => notifyManager.schedule(resolve));
   });
   expect(extensionsApi.switchSettingsPluginFamilyVersion).toHaveBeenCalledWith(
     'openai',
@@ -51,5 +54,6 @@ test('confirming a version switch invalidates previously cached instance and too
     for (const page of pages)
       expect(queryClient.getQueryState(page)?.isInvalidated).toBe(true);
   });
+  expect(await screen.findByText('扩展操作已完成')).toBeVisible();
   expect(queryClient.getQueryState(unrelated)?.isInvalidated).toBe(false);
 });
