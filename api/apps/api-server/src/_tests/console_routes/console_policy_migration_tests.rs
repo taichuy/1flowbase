@@ -552,6 +552,24 @@ fn ac_010_live_core_crosswalk_disposes_every_current_operation() {
         assert_eq!(disposition.policy_group_id, "system.theme");
         assert!(disposition.is_default_disabled_new_operation());
     }
+    // The old role/application feature grants never imply an invocation or an
+    // application-scope edit. Authenticated discovery does not migrate a grant.
+    for (operation, group) in [
+        ("invoke_workflow_extension", "system.applications"),
+        ("roles.application_scope.replace", "system.roles"),
+        ("roles.application_scope.view", "system.roles"),
+    ] {
+        let disposition = migration.disposition(operation).unwrap();
+        assert_eq!(disposition.policy_group_id, group);
+        assert!(disposition.is_default_disabled_new_operation());
+    }
+    for operation in [
+        "core.authenticated",
+        "roles.application_scope.applications.list",
+    ] {
+        assert!(matches!(migration.disposition(operation).unwrap().disposition,
+            crate::console_policy_migration::ConsolePolicyMigrationOperationDispositionKind::NoProjection { .. }));
+    }
     assert_eq!(
         migration.dispositions().len(),
         registry.inventory().operations.len()

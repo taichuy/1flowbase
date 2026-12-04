@@ -2663,6 +2663,26 @@
         "authorization_operation_id": "roles.record_permissions.view"
       },
       {
+        "interface_id": "roles.application_scope.view",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/settings/roles/:id/application-scope"
+        },
+        "summary": "View role application scope",
+        "description": "Read the role's per-kind application scope rules and registered kind tree in the current workspace.",
+        "authorization_operation_id": "roles.application_scope.view"
+      },
+      {
+        "interface_id": "roles.application_scope.applications.list",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/settings/roles/:id/application-scope/applications"
+        },
+        "summary": "List role scope applications",
+        "description": "Page through applications of one kind for role allowlist selection. Requires role application scope view access.",
+        "authorization_operation_id": null
+      },
+      {
         "interface_id": "roles.console_policy.view",
         "route": {
           "method": "GET",
@@ -2891,6 +2911,46 @@
         "summary": "List UI management templates",
         "description": "List UI management templates in the system backend.",
         "authorization_operation_id": "ui_management.templates.list"
+      },
+      {
+        "interface_id": "console.shell_surfaces.list",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/shell-surfaces"
+        },
+        "summary": "List visible shell surfaces",
+        "description": "Lists active system shell surfaces available to the authenticated actor.",
+        "authorization_operation_id": null
+      },
+      {
+        "interface_id": "console.shell_surfaces.document",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/shell-surfaces/document"
+        },
+        "summary": "Read a shell surface document",
+        "description": "Returns the registered source and code modules for an active, visible surface.",
+        "authorization_operation_id": null
+      },
+      {
+        "interface_id": "console.shell_surfaces.module_asset",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/shell-surfaces/module-asset"
+        },
+        "summary": "Read a shell surface module asset",
+        "description": "Returns digest-verified bytes declared by an active, visible shell surface at the requested version.",
+        "authorization_operation_id": null
+      },
+      {
+        "interface_id": "console.shell_surfaces.template_target",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/shell-surfaces/template-target"
+        },
+        "summary": "Resolve an installed template navigation target",
+        "description": "Resolves a template page and optional block visible to the actor in the current workspace.",
+        "authorization_operation_id": null
       },
       {
         "interface_id": "system.release_status.view",
@@ -3221,6 +3281,16 @@
         "summary": "Update workspace",
         "description": "Update workspace in the system backend.",
         "authorization_operation_id": "workspace.update"
+      },
+      {
+        "interface_id": "evaluate",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/access/evaluate"
+        },
+        "summary": "Evaluate",
+        "description": "Evaluate in the system backend.",
+        "authorization_operation_id": null
       },
       {
         "interface_id": "create_application",
@@ -5693,6 +5763,16 @@
         "authorization_operation_id": "roles.record_permissions.replace"
       },
       {
+        "interface_id": "roles.application_scope.replace",
+        "route": {
+          "method": "PUT",
+          "path": "/api/console/settings/roles/:id/application-scope"
+        },
+        "summary": "Replace role application scope",
+        "description": "Replace an editable role's application scope in the current workspace and return the saved rules and registered kind tree.",
+        "authorization_operation_id": "roles.application_scope.replace"
+      },
+      {
         "interface_id": "roles.console_policy.replace",
         "route": {
           "method": "PUT",
@@ -7289,11 +7369,31 @@
           },
           {
             "method": "GET",
+            "path": "/api/console/shell-surfaces"
+          },
+          {
+            "method": "GET",
+            "path": "/api/console/shell-surfaces/document"
+          },
+          {
+            "method": "GET",
+            "path": "/api/console/shell-surfaces/module-asset"
+          },
+          {
+            "method": "GET",
+            "path": "/api/console/shell-surfaces/template-target"
+          },
+          {
+            "method": "GET",
             "path": "/api/console/workspace"
           },
           {
             "method": "GET",
             "path": "/api/console/workspaces"
+          },
+          {
+            "method": "POST",
+            "path": "/api/console/access/evaluate"
           },
           {
             "method": "POST",
@@ -11150,6 +11250,25 @@
             "path": "/api/console/mcp/bundles/import-upload"
           }
         ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "invoke_workflow_extension",
+        "authorization_profile_id": "invoke_workflow_extension",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 416,
+        "routes": [],
         "authorization": {
           "kind": "simple"
         }
@@ -16440,6 +16559,78 @@
       },
       {
         "root_workspace_only": false,
+        "operation_id": "roles.application_scope.applications.list",
+        "authorization_profile_id": "roles.application_scope.applications.list",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.roles"
+        },
+        "order": 414,
+        "routes": [
+          {
+            "method": "GET",
+            "path": "/api/console/settings/roles/:id/application-scope/applications"
+          }
+        ],
+        "authorization": {
+          "kind": "authenticated"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "roles.application_scope.replace",
+        "authorization_profile_id": "roles.application_scope.replace",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.roles"
+        },
+        "order": 415,
+        "routes": [
+          {
+            "method": "PUT",
+            "path": "/api/console/settings/roles/:id/application-scope"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "roles.application_scope.view",
+        "authorization_profile_id": "roles.application_scope.view",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.roles"
+        },
+        "order": 413,
+        "routes": [
+          {
+            "method": "GET",
+            "path": "/api/console/settings/roles/:id/application-scope"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
         "operation_id": "roles.console_policy.replace",
         "authorization_profile_id": "roles.console_policy.replace",
         "owner": {
@@ -19279,6 +19470,15 @@
     },
     {
       "route": {
+        "method": "POST",
+        "path": "/api/console/access/evaluate"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
         "method": "GET",
         "path": "/api/console/me"
       },
@@ -19464,6 +19664,42 @@
       "route": {
         "method": "GET",
         "path": "/api/console/navigation"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/shell-surfaces/template-target"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/shell-surfaces"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/shell-surfaces/document"
+      },
+      "ownership": {
+        "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/shell-surfaces/module-asset"
       },
       "ownership": {
         "kind": "authenticated"
@@ -23256,6 +23492,36 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "roles.permissions.replace"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/settings/roles/:id/application-scope/applications"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "roles.application_scope.applications.list"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/settings/roles/:id/application-scope"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "roles.application_scope.view"
+      }
+    },
+    {
+      "route": {
+        "method": "PUT",
+        "path": "/api/console/settings/roles/:id/application-scope"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "roles.application_scope.replace"
       }
     },
     {
