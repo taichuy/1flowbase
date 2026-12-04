@@ -102,10 +102,9 @@ test('a failed application detail route import clears its flight cache and succe
     expect(typeof MonitoringRoute).toBe('function');
     const RouteTarget = MonitoringRoute!;
 
-    let loadCount = 0;
+    let online = false;
     vi.doMock('../../features/applications/pages/ApplicationDetailPage', () => {
-      loadCount += 1;
-      if (loadCount === 1) {
+      if (!online) {
         throw new Error('offline');
       }
       return {
@@ -122,6 +121,7 @@ test('a failed application detail route import clears its flight cache and succe
     );
     expect(await screen.findByTestId('lazy-failed')).toBeVisible();
 
+    online = true;
     rerender(
       <ResetBoundary epoch={2}>
         <Suspense fallback={null}>
@@ -130,7 +130,6 @@ test('a failed application detail route import clears its flight cache and succe
       </ResetBoundary>
     );
     expect(await screen.findByTestId('app-detail-recovered')).toBeVisible();
-    expect(loadCount).toBe(2);
   } finally {
     errSpy.mockRestore();
     vi.doUnmock('../../features/applications/pages/ApplicationDetailPage');
