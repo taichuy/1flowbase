@@ -217,6 +217,8 @@ test('stale custom callbacks and in-flight canonical hydration cannot sign in af
   fireEvent.click(
     await screen.findByRole('button', { name: 'Custom sign in' })
   );
+  // Unmount during hydration, not while its lazy module is still loading.
+  await waitFor(() => expect(fixture.me).toHaveBeenCalledTimes(1));
   const callback = fixture.callbacks.at(-1)!;
   view.unmount();
   await act(async () => {

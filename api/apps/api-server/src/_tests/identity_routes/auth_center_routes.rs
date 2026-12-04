@@ -213,15 +213,10 @@ async fn console_auth_center_overview_lists_authenticators_with_schema_form_valu
     assert_eq!(password_local["enabled"], json!(true));
     assert_eq!(password_local["is_builtin"], json!(true));
     assert_eq!(password_local["sort_order"], json!(0));
-    assert!(password_local["public_ui_block"]
-        .as_str()
-        .is_some_and(
-            |source| source.contains("export default function PasswordLocalAuth")
-                && source.contains("onSubmit={submitSignIn}")
-                && source.contains("self_registration_enabled === true")
-                && source.contains("onClick={() => setMode")
-                && !source.contains("function main")
-        ));
+    assert_eq!(
+        password_local["public_ui_block"].as_str(),
+        Some(control_plane::auth::public_ui::PASSWORD_LOCAL_PUBLIC_UI_BLOCK)
+    );
     assert_eq!(
         password_local["default_public_ui_block"],
         password_local["public_ui_block"]
@@ -431,12 +426,10 @@ async fn console_auth_center_creates_copies_reorders_and_deletes_login_entries()
         created["data"]["config_values"]["description"],
         json!("Staff-only password login")
     );
-    assert!(created["data"]["public_ui_block"]
-        .as_str()
-        .is_some_and(
-            |source| source.contains("export default function PasswordLocalAuth")
-                && source.contains("onSubmit={submitSignUp}")
-        ));
+    assert_eq!(
+        created["data"]["public_ui_block"].as_str(),
+        Some(control_plane::auth::public_ui::PASSWORD_LOCAL_PUBLIC_UI_BLOCK)
+    );
 
     let update = app
         .clone()
