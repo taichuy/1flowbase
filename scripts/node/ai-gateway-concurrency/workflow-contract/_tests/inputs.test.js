@@ -56,6 +56,8 @@ test('AC-001: run inputs preserve the default PostgreSQL pool owner outside work
     openaiCompatiblePackageDir: openaiCompatible,
     hostTarget: 'x86_64-unknown-linux-gnu',
   });
+  assert.equal(normalized.pairedLockRevision, require('../paired-source.lock.json').official_plugins.revision);
+  assert.equal(normalized.officialSourceSha, 'b'.repeat(40));
   assert.equal(Object.hasOwn(normalized, 'databasePoolMaxConnections'), false);
 });
 
