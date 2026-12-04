@@ -131,13 +131,6 @@ function passingCompiledChecks() {
     authoritative: true,
     commands: [
       {
-        label: 'migrated-assembly-owners',
-        status: 'passed',
-        exitCode: 0,
-        passedCount: 1,
-        failedCount: 0,
-      },
-      {
         label: 'console-route-assembly',
         status: 'passed',
         exitCode: 0,
@@ -358,52 +351,53 @@ test('main writes stable JSON and Markdown reports and returns a failure exit co
   assert.match(fs.readFileSync(markdownPath, 'utf8'), /Permission Expansion Diff/u);
 });
 
-test('compiled checks run serial cargo targets and fail when a target fails or executes no test', () => {
+const ownerCase = 'routes::console_route_assembly::tests::migrated_assembly_contains_every_console_router_owner_assembly';
+const routeCase = 'routes::_tests::console_route_assembly_tests::migrated_real_core_console_route_assembly_has_compiled_coverage';
+
+function simulateAssembly(rows, status = 0) {
   const calls = [];
+  const stdout = [
+    ...rows.map(([name, verdict]) => `test ${name} ... ${verdict}`),
+    `test result: ok. ${rows.filter(([, v]) => v === 'ok').length} passed; 0 failed; ${rows.filter(([, v]) => v === 'ignored').length} ignored;`,
+  ].join('\n');
   const result = runCompiledAssemblyChecks({
     repoRoot: '/repo-root',
     spawnSyncImpl(command, args, options) {
-      calls.push({ command, args, options });
-      return calls.length === 1
-        ? {
-          status: 0,
-          stdout: 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;\n',
-          stderr: '',
-        }
-        : {
-          status: 1,
-          stdout: 'test result: FAILED. 0 passed; 1 failed;\n',
-          stderr: 'compiled route coverage failed\n',
-        };
+      calls.push({ command, args, cwd: options.cwd });
+      return { status, stdout };
     },
   });
+  return { calls, result };
+}
 
-  assert.equal(result.status, 1);
-  assert.equal(result.authoritative, true);
-  assert.equal(calls.length, 2);
-  assert.deepEqual(calls[0].args, [
-    'test',
-    '-p',
-    'api-server',
-    '--test',
-    'console_core_registry_tests',
-    '--features',
-    'test-support',
-    'migrated_assembly_contains_every_console_router_owner_assembly',
-  ]);
-  assert.deepEqual(calls[1].args, [
-    'test',
-    '-p',
-    'api-server',
-    '--test',
-    'console_core_registry_tests',
-    '--features',
-    'test-support',
-    'console_route_assembly',
-  ]);
-  assert.equal(calls[0].options.cwd, path.join('/repo-root', 'api'));
+test('one assembly invocation covers both required assertions', () => {
+  const { calls, result } = simulateAssembly([[ownerCase, 'ok'], [routeCase, 'ok']]);
+  assert.deepEqual(calls, [{ command: 'cargo', cwd: path.join('/repo-root', 'api'), args: [
+    'test', '-p', 'api-server', '--test', 'console_core_registry_tests', '--features',
+    'test-support', 'console_route_assembly', '--', '--format=pretty',
+  ] }]);
+  assert.equal(result.status, 0);
+  assert.equal(result.commands.length, 1);
+  assert.equal(result.commands[0].passedCount, 2);
 });
 
+for (const [required, other] of [[ownerCase, routeCase], [routeCase, ownerCase]]) {
+  for (const verdict of ['missing', 'ignored']) {
+    test(`assembly fails when ${required} is ${verdict} despite other passes`, () => {
+      const rows = [[other, 'ok'], [`${required}_unrelated`, 'ok']];
+      if (verdict !== 'missing') rows.push([required, verdict]);
+      const { result } = simulateAssembly(rows);
+      assert.notEqual(result.status, 0);
+      assert.equal(result.commands[0].status, 'failed');
+      assert.deepEqual(result.commands[0].missingPassedTests, [required]);
+    });
+  }
+}
+
+test('assembly rejects zero tests and propagates process failure', () => {
+  assert.notEqual(simulateAssembly([]).result.status, 0);
+  assert.equal(simulateAssembly([[ownerCase, 'ok'], [routeCase, 'ok']], 101).result.status, 101);
+});
 
 test('source advisories follow private role controllers and startup assembly but exclude test fixtures', (t) => {
   const repoRoot = createFixtureRepo();

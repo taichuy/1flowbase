@@ -1,15 +1,9 @@
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
-const COMPILED_ASSEMBLY_CHECKS = [
-  {
-    label: 'migrated-assembly-owners',
-    filter: 'migrated_assembly_contains_every_console_router_owner_assembly',
-  },
-  {
-    label: 'console-route-assembly',
-    filter: 'console_route_assembly',
-  },
+const REQUIRED_PASSED_TESTS = [
+  'routes::console_route_assembly::tests::migrated_assembly_contains_every_console_router_owner_assembly',
+  'routes::_tests::console_route_assembly_tests::migrated_real_core_console_route_assembly_has_compiled_coverage',
 ];
 const RUN_COMMAND_MAX_BUFFER_BYTES = 16 * 1024 * 1024;
 
@@ -34,8 +28,8 @@ function parseCargoTestCounts(output) {
 }
 
 function buildCompiledAssemblyCommands({ repoRoot } = {}) {
-  return COMPILED_ASSEMBLY_CHECKS.map((target) => ({
-    label: target.label,
+  return [{
+    label: 'console-route-assembly',
     command: 'cargo',
     args: [
       'test',
@@ -45,10 +39,12 @@ function buildCompiledAssemblyCommands({ repoRoot } = {}) {
       'console_core_registry_tests',
       '--features',
       'test-support',
-      target.filter,
+      'console_route_assembly',
+      '--',
+      '--format=pretty',
     ],
     cwd: path.join(repoRoot, 'api'),
-  }));
+  }];
 }
 
 function runCompiledAssemblyChecks({
@@ -88,8 +84,10 @@ function runCompiledAssemblyChecks({
     const stdout = result?.stdout || '';
     const stderr = result?.stderr || '';
     const counts = parseCargoTestCounts(`${stdout}\n${stderr}`);
+    const resultLines = new Set(stdout.split(/\r?\n/u));
+    const missingPassedTests = REQUIRED_PASSED_TESTS.filter((name) => !resultLines.has(`test ${name} ... ok`));
     const exitCode = result?.status ?? 1;
-    const passed = exitCode === 0 && counts.failedCount === 0 && counts.testsRun > 0;
+    const passed = exitCode === 0 && counts.failedCount === 0 && counts.passedCount >= REQUIRED_PASSED_TESTS.length && missingPassedTests.length === 0;
     if (!passed) {
       status = exitCode === 0 ? 1 : exitCode;
     }
@@ -110,7 +108,8 @@ function runCompiledAssemblyChecks({
       failedCount: counts.failedCount,
       testsRun: counts.testsRun,
       durationMs: Math.max(0, finishedAtMs - startedAtMs),
-      failureReason: passed ? null : exitCode !== 0 ? 'cargo-test-failed' : 'no-matching-test-result',
+      missingPassedTests,
+      failureReason: passed ? null : exitCode !== 0 ? 'cargo-test-failed' : missingPassedTests.length ? 'missing-required-test-pass' : 'invalid-test-result',
     });
   }
 

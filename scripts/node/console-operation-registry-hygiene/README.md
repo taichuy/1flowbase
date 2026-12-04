@@ -8,12 +8,15 @@ Run it directly with:
 node scripts/node/console-operation-registry-hygiene/cli.js
 ```
 
-The authoritative checks run serially:
+The authoritative assembly check runs once:
 
-- `cargo test -p api-server --test console_core_registry_tests --features test-support migrated_assembly_contains_every_console_router_owner_assembly`
-- `cargo test -p api-server --test console_core_registry_tests --features test-support console_route_assembly`
+```bash
+cargo test -p api-server --test console_core_registry_tests --features test-support console_route_assembly -- --format=pretty
+```
 
-These filters discover 1 and 24 cases respectively (25 executions, 24 unique cases).
+The module filter also selects the migrated router-owner assertion. The receipt requires
+explicit `ok` results for both that assertion and the real Core route compiled-coverage
+assertion. A missing or ignored witness fails even when other matching cases pass.
 The thin target links the ordinary `api_server` library. The original assertion bodies,
 independent router-owner list, exact route mappings, and negative cases remain crate-local
 behind `test-support`; only this target registers them as tests. Its seven existing public
