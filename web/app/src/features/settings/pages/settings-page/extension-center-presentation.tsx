@@ -51,15 +51,6 @@ export const PLUGIN_SLOT_FILTERS: PluginSlotFilterKey[] = [
   'client_collector'
 ];
 
-export const CATEGORIES: SettingsExtensionCategory[] = [
-  'agent-flow',
-  'capability-plugins',
-  'host-extensions',
-  'i18n',
-  'mcp',
-  'runtime-extensions'
-];
-
 export function normalizeDiscoverCategory(
   category: SettingsExtensionCenterCategory
 ): DiscoverCategoryKey {

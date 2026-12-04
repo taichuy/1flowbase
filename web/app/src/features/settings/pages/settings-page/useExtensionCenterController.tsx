@@ -129,7 +129,20 @@ export function useExtensionCenterController({
     useState<ExtensionApplicationTarget | null>(null);
   const [pendingI18nUpdate, setPendingI18nUpdate] =
     useState<ExtensionOperation | null>(null);
-  const [searchText, setSearchText] = useState(q ?? '');
+  const normalizedRouteQuery = q ?? '';
+  const [searchEdit, setSearchEdit] = useState<{ base: string; value: string }>(
+    () => ({ base: normalizedRouteQuery, value: normalizedRouteQuery })
+  );
+  const searchText =
+    searchEdit.base === normalizedRouteQuery
+      ? searchEdit.value
+      : normalizedRouteQuery;
+  const setSearchText = useCallback(
+    (value: string) => {
+      setSearchEdit({ base: normalizedRouteQuery, value });
+    },
+    [normalizedRouteQuery]
+  );
   const [installedScope, setInstalledScope] =
     useState<InstalledScopeKey>('plugins');
   const [slotFilter, setSlotFilter] = useState<PluginSlotFilterKey>('all');
@@ -147,18 +160,6 @@ export function useExtensionCenterController({
     isInstalledMode || isDiscoverAllMode
       ? null
       : resolveBackendCatalogCategory(activeTab);
-
-  useEffect(() => {
-    updateCheckRequestRef.current += 1;
-    setSelected(null);
-    setUpdateStates({});
-    setSlotFilter('all');
-    setSourceFilter('all');
-  }, [activeTab]);
-
-  useEffect(() => {
-    setSearchText(q ?? '');
-  }, [activeTab, cursor, q]);
 
   const effectiveInstalledCategory:
     | SettingsInstalledCategoryFilter

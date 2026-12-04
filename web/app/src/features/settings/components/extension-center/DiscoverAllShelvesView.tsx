@@ -59,6 +59,169 @@ function monogramOfTemplate(name: string): string {
   return (Array.from(cleaned)[0] ?? 'T').toUpperCase();
 }
 
+function ExtensionShelfSection({
+  title,
+  total,
+  entries,
+  updateStates,
+  activeOperationKey,
+  onViewAll,
+  onSelectExtension,
+  onInstallOrUpdateCatalog,
+  onNavigateSettingsPath
+}: {
+  title: string;
+  total: number;
+  entries: SettingsExtensionCatalogEntry[];
+  updateStates: Record<string, UpdateState>;
+  activeOperationKey: string | null;
+  onViewAll: () => void;
+  onSelectExtension: (row: ExtensionRow) => void;
+  onInstallOrUpdateCatalog: (
+    entry: SettingsExtensionCatalogEntry,
+    update: boolean
+  ) => void;
+  onNavigateSettingsPath: (path: string) => void;
+}) {
+  const { t } = useTranslation('settings');
+  if (entries.length === 0) return null;
+
+  return (
+    <section className="ext-shelf" aria-label={title}>
+      <div className="ext-shelf__head">
+        <div className="ext-shelf__title-group">
+          <h3 className="ext-shelf__title">{title}</h3>
+          <span className="ext-shelf__count">{total}</span>
+        </div>
+        <button type="button" className="ext-card__text-btn" onClick={onViewAll}>
+          {t('extension_market.view_all_category')} &gt;
+        </button>
+      </div>
+      <div className="ext-center__grid">
+        {entries.map((entry) => (
+          <ExtensionCard
+            key={extensionKey(entry)}
+            row={entry}
+            updateState={updateStates[extensionKey(entry)] ?? 'unchecked'}
+            activeOperationKey={activeOperationKey}
+            activatingInstallationId={null}
+            deletingInstalledExtensionId={null}
+            onSelect={onSelectExtension}
+            onInstallOrUpdateCatalog={onInstallOrUpdateCatalog}
+            onNavigateSettingsPath={onNavigateSettingsPath}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TemplateShelfSection({
+  items,
+  total,
+  canInstallTemplates,
+  onViewAll,
+  onSelectTemplate
+}: {
+  items: ApplicationTemplateCatalogItem[];
+  total: number;
+  canInstallTemplates: boolean;
+  onViewAll: () => void;
+  onSelectTemplate: (item: ApplicationTemplateCatalogItem) => void;
+}) {
+  const { t } = useTranslation('settings');
+  const { t: templatesT } = useTranslation('settingsSystemTemplates');
+  if (items.length === 0) return null;
+
+  const title = t('auto.application_templates');
+
+  return (
+    <section className="ext-shelf" aria-label={title}>
+      <div className="ext-shelf__head">
+        <div className="ext-shelf__title-group">
+          <h3 className="ext-shelf__title">{title}</h3>
+          <span className="ext-shelf__count">
+            {Math.max(total, items.length)}
+          </span>
+        </div>
+        <button type="button" className="ext-card__text-btn" onClick={onViewAll}>
+          {t('extension_market.view_all_category')} &gt;
+        </button>
+      </div>
+      <div className="ext-center__grid">
+        {items.map((item) => (
+          <article key={item.catalog_id} className="ext-card" aria-label={item.name}>
+            <div className="ext-card__head">
+              <div className="ext-card__identity">
+                <span className="ext-card__icon" aria-hidden="true">
+                  {monogramOfTemplate(item.name)}
+                </span>
+                <div className="ext-card__titles">
+                  <h4 className="ext-card__name">
+                    <button
+                      type="button"
+                      className="ext-card__name-btn"
+                      title={item.name}
+                      onClick={() => {
+                        if (!canInstallTemplates) {
+                          onViewAll();
+                          return;
+                        }
+                        onSelectTemplate(item);
+                      }}
+                    >
+                      {item.name}
+                    </button>
+                  </h4>
+                  <div className="ext-card__publisher" title={item.catalog_id}>
+                    <span>{item.catalog_id}</span>
+                    {' · '}
+                    <span className="ext-card__publisher-verified">
+                      {item.source === 'builtin'
+                        ? t('auto.built_in')
+                        : t('auto.billing_source_official')}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              <div className="ext-card__action-slot">
+                <Button
+                  size="small"
+                  autoInsertSpace={false}
+                  type={
+                    item.installed_release_version === null
+                      ? 'primary'
+                      : 'default'
+                  }
+                  disabled={!canInstallTemplates}
+                  onClick={() => onSelectTemplate(item)}
+                >
+                  {templatesT('install')}
+                </Button>
+              </div>
+            </div>
+            <p className="ext-card__desc" title={item.description}>
+              {item.description}
+            </p>
+            <div className="ext-card__foot">
+              <div className="ext-card__meta">
+                <span className="ext-card__kind">{title}</span>
+                <span>v{item.release_version}</span>
+                {item.installed_release_version !== null ? (
+                  <span className="ext-card__status">
+                    <span className="ext-card__dot ext-card__dot--active" />
+                    {t('auto.current')} v{item.installed_release_version}
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function DiscoverAllShelvesView({
   q,
   csrfToken,
@@ -85,7 +248,6 @@ export function DiscoverAllShelvesView({
 }) {
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
-  const { t: templatesT } = useTranslation('settingsSystemTemplates');
   const canViewTemplates = can('system_templates.catalog');
   const canInstallTemplates =
     can('system_templates.install') &&
@@ -153,22 +315,6 @@ export function DiscoverAllShelvesView({
 
   const shelfQueries = [pluginsShelf, mcpShelf, agentFlowShelf, i18nShelf];
 
-  const allLoadedExtensionEntries = useMemo(
-    () =>
-      [
-        ...(pluginsShelf.data?.entries ?? []),
-        ...(mcpShelf.data?.entries ?? []),
-        ...(agentFlowShelf.data?.entries ?? []),
-        ...(i18nShelf.data?.entries ?? [])
-      ],
-    [
-      agentFlowShelf.data?.entries,
-      i18nShelf.data?.entries,
-      mcpShelf.data?.entries,
-      pluginsShelf.data?.entries
-    ]
-  );
-
   const templateItems = useMemo(
     () =>
       (
@@ -188,9 +334,9 @@ export function DiscoverAllShelvesView({
   const anyStale = shelfQueries.some(
     (query) => query.data?.freshness === 'stale'
   );
-
   const hasAnyVisibleShelf =
-    allLoadedExtensionEntries.length > 0 || templateItems.length > 0;
+    shelfQueries.some((query) => (query.data?.entries.length ?? 0) > 0) ||
+    templateItems.length > 0;
 
   const retryFailedShelves = () => {
     for (const query of shelfQueries) {
@@ -231,10 +377,7 @@ export function DiscoverAllShelvesView({
           </div>
         </div>
       ) : anyStale ? (
-        <div
-          className="ext-center__notice-line ext-center__notice-line--warning"
-          role="status"
-        >
+        <div className="ext-center__notice-line ext-center__notice-line--warning">
           <span>{t('auto.extension_catalog_stale')}</span>
         </div>
       ) : null}
@@ -251,184 +394,43 @@ export function DiscoverAllShelvesView({
           <Empty description={t('auto.no_extensions')} />
         )
       ) : (
-        <>
-          {EXTENSION_SHELVES.map((shelf, index) => {
-            const query = shelfQueries[index];
-            const entries = query.data?.entries ?? [];
-            const total = query.data?.total_entries ?? entries.length;
-            return (
-              <div key={shelf.backendCategory} style={{ display: 'contents' }}>
-                {entries.length > 0 ? (
-                  <section
-                    className="ext-shelf"
-                    aria-label={t(shelf.titleKey)}
-                  >
-                    <div className="ext-shelf__head">
-                      <div className="ext-shelf__title-group">
-                        <h3 className="ext-shelf__title">
-                          {t(shelf.titleKey)}
-                        </h3>
-                        <span className="ext-shelf__count">{total}</span>
-                      </div>
-                      <button
-                        type="button"
-                        className="ext-card__text-btn"
-                        onClick={() => onNavigateCategory(shelf.targetCategory)}
-                      >
-                        {t('extension_market.view_all_category')} &gt;
-                      </button>
-                    </div>
-                    <div className="ext-center__grid">
-                      {entries.map((entry) => (
-                        <ExtensionCard
-                          key={extensionKey(entry)}
-                          row={entry}
-                          updateState={
-                            updateStates[extensionKey(entry)] ?? 'unchecked'
-                          }
-                          activeOperationKey={activeOperationKey}
-                          activatingInstallationId={null}
-                          deletingInstalledExtensionId={null}
-                          onSelect={onSelectExtension}
-                          onInstallOrUpdateCatalog={onInstallOrUpdateCatalog}
-                          onNavigateSettingsPath={onNavigateSettingsPath}
-                        />
-                      ))}
-                    </div>
-                  </section>
-                ) : null}
-
-                {index === 0 && templateItems.length > 0 ? (
-                  <section
-                    className="ext-shelf"
-                    aria-label={t('auto.application_templates')}
-                  >
-                    <div className="ext-shelf__head">
-                      <div className="ext-shelf__title-group">
-                        <h3 className="ext-shelf__title">
-                          {t('auto.application_templates')}
-                        </h3>
-                        <span className="ext-shelf__count">
-                          {Math.max(templateTotal, templateItems.length)}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="ext-card__text-btn"
-                        onClick={() =>
-                          onNavigateCategory('application-templates')
-                        }
-                      >
-                        {t('extension_market.view_all_category')} &gt;
-                      </button>
-                    </div>
-                    <div className="ext-center__grid">
-                      {templateItems.map(
-                        (item: ApplicationTemplateCatalogItem) => (
-                          <article
-                            key={item.catalog_id}
-                            className="ext-card"
-                            aria-label={item.name}
-                            onClick={() => {
-                              if (!canInstallTemplates) {
-                                onNavigateCategory('application-templates');
-                                return;
-                              }
-                              setSelectedTemplate({
-                                name: item.name,
-                                body: {
-                                  catalog_id: item.catalog_id,
-                                  release_version: item.release_version
-                                }
-                              });
-                            }}
-                          >
-                            <div className="ext-card__head">
-                              <div className="ext-card__identity">
-                                <span
-                                  className="ext-card__icon"
-                                  aria-hidden="true"
-                                >
-                                  {monogramOfTemplate(item.name)}
-                                </span>
-                                <div className="ext-card__titles">
-                                  <h4
-                                    className="ext-card__name"
-                                    title={item.name}
-                                  >
-                                    {item.name}
-                                  </h4>
-                                  <div
-                                    className="ext-card__publisher"
-                                    title={item.catalog_id}
-                                  >
-                                    <span>{item.catalog_id}</span>
-                                    {' · '}
-                                    <span className="ext-card__publisher-verified">
-                                      {item.source === 'builtin'
-                                        ? t('auto.built_in')
-                                        : t('auto.billing_source_official')}
-                                    </span>
-                                  </div>
-                                </div>
-                              </div>
-                              <div
-                                className="ext-card__action-slot"
-                                onClick={(event) => event.stopPropagation()}
-                              >
-                                <Button
-                                  size="small"
-                                  type={
-                                    item.installed_release_version === null
-                                      ? 'primary'
-                                      : 'default'
-                                  }
-                                  disabled={!canInstallTemplates}
-                                  onClick={() =>
-                                    setSelectedTemplate({
-                                      name: item.name,
-                                      body: {
-                                        catalog_id: item.catalog_id,
-                                        release_version: item.release_version
-                                      }
-                                    })
-                                  }
-                                >
-                                  {templatesT('install')}
-                                </Button>
-                              </div>
-                            </div>
-                            <p
-                              className="ext-card__desc"
-                              title={item.description}
-                            >
-                              {item.description}
-                            </p>
-                            <div className="ext-card__foot">
-                              <div className="ext-card__meta">
-                                <span className="ext-card__kind">
-                                  {t('auto.application_templates')}
-                                </span>
-                                <span>v{item.release_version}</span>
-                                {item.installed_release_version !== null ? (
-                                  <span className="ext-card__status">
-                                    <span className="ext-card__dot ext-card__dot--active" />
-                                    {t('auto.current')} v
-                                    {item.installed_release_version}
-                                  </span>
-                                ) : null}
-                              </div>
-                            </div>
-                          </article>
-                        )
-                      )}
-                    </div>
-                  </section>
-                ) : null}
-              </div>
-            );
-          })}
-        </>
+        EXTENSION_SHELVES.map((shelf, index) => {
+          const query = shelfQueries[index];
+          const entries = query.data?.entries ?? [];
+          const total = query.data?.total_entries ?? entries.length;
+          return (
+            <div key={shelf.backendCategory} style={{ display: 'contents' }}>
+              <ExtensionShelfSection
+                title={t(shelf.titleKey)}
+                total={total}
+                entries={entries}
+                updateStates={updateStates}
+                activeOperationKey={activeOperationKey}
+                onViewAll={() => onNavigateCategory(shelf.targetCategory)}
+                onSelectExtension={onSelectExtension}
+                onInstallOrUpdateCatalog={onInstallOrUpdateCatalog}
+                onNavigateSettingsPath={onNavigateSettingsPath}
+              />
+              {index === 0 ? (
+                <TemplateShelfSection
+                  items={templateItems}
+                  total={templateTotal}
+                  canInstallTemplates={canInstallTemplates}
+                  onViewAll={() => onNavigateCategory('application-templates')}
+                  onSelectTemplate={(item) =>
+                    setSelectedTemplate({
+                      name: item.name,
+                      body: {
+                        catalog_id: item.catalog_id,
+                        release_version: item.release_version
+                      }
+                    })
+                  }
+                />
+              ) : null}
+            </div>
+          );
+        })
       )}
 
       {selectedTemplate && canViewTemplates ? (

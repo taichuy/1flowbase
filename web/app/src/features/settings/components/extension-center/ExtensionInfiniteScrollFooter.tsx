@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { Button, Spin } from 'antd';
 import { useTranslation } from 'react-i18next';
 
@@ -20,9 +20,10 @@ export function ExtensionInfiniteScrollFooter({
   onLoadMore: () => void;
 }) {
   const { t } = useTranslation('settings');
-  const [sentinel, setSentinel] = useState<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    const sentinel = sentinelRef.current;
     if (
       !sentinel ||
       !hasMore ||
@@ -45,14 +46,14 @@ export function ExtensionInfiniteScrollFooter({
     );
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [hasMore, loadMoreFailed, loadingMore, onLoadMore, scrollRootRef, sentinel]);
+  }, [hasMore, loadMoreFailed, loadingMore, onLoadMore, scrollRootRef]);
 
   if (loadedCount === 0 && !loadingMore && !loadMoreFailed) {
     return null;
   }
 
   return (
-    <div ref={setSentinel} className="ext-scroll-footer" role="status">
+    <div ref={sentinelRef} className="ext-scroll-footer">
       {loadingMore ? (
         <Spin size="small" />
       ) : loadMoreFailed ? (
