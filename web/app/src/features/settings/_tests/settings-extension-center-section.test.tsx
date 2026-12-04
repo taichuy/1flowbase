@@ -1,7 +1,6 @@
 import {
   setupExtensionCenterFixture,
   extensionsApi,
-  applicationsApi,
   routerApi,
   installedEntry,
   catalogEntry,
@@ -84,6 +83,14 @@ describe('SettingsExtensionCenterSection', () => {
       screen.getByRole('radio', { name: '发现' }).closest('.ant-segmented-item')
     ).not.toHaveClass('ant-segmented-item-selected');
     expect(screen.queryAllByRole('tab')).toHaveLength(0);
+    const topToolbar = document.querySelector('.ext-center__topbar-right');
+    expect(topToolbar).not.toBeNull();
+    expect(
+      within(topToolbar as HTMLElement).getByRole('button', {
+        name: '上传插件'
+      })
+    ).toBeEnabled();
+    expect(document.querySelector('.ext-quick-bar')).toBeNull();
     expect(within(card).getByText('可配置')).toBeInTheDocument();
     expect(
       within(card).getByRole('button', { name: '配置供应商' })

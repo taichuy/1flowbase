@@ -1,4 +1,6 @@
 import { Suspense, lazy, useRef, type RefObject } from 'react';
+import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
+import UploadOutlined from '@ant-design/icons/es/icons/UploadOutlined';
 import {
   Button,
   Empty,
@@ -530,12 +532,23 @@ function GenericExtensionCenterSection({
               />
               {!isInstalledMode ? (
                 <Button
+                  type="text"
+                  icon={<ReloadOutlined />}
+                  aria-label={t('extension_market.refresh_catalog')}
                   loading={refreshingCatalog}
                   onClick={() => void refreshCatalog()}
                 >
                   {t('extension_market.refresh_catalog')}
                 </Button>
               ) : null}
+              <Button
+                icon={<UploadOutlined />}
+                aria-label={t('auto.upload_plugin')}
+                disabled={!csrfToken || !can('extension_center.install.upload')}
+                onClick={() => setUploadOpen(true)}
+              >
+                {t('auto.upload_plugin')}
+              </Button>
               <Button
                 disabled={
                   updateRows.length === 0 ||
@@ -666,16 +679,6 @@ function GenericExtensionCenterSection({
               {t('auto.plugin_settings_upgrade_warning')}
             </p>
           ) : null}
-        </div>
-
-        <div className="ext-quick-bar">
-          <span>{t('extension_market.quick_upload_hint')}</span>
-          <Button
-            disabled={!csrfToken || !can('extension_center.install.upload')}
-            onClick={() => setUploadOpen(true)}
-          >
-            {t('auto.upload_plugin')}
-          </Button>
         </div>
       </div>
 

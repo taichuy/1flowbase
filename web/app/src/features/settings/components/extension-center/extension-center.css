@@ -450,21 +450,6 @@
   min-height: 32px;
 }
 
-.ext-quick-bar {
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 14px;
-  border-radius: 10px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-elevated);
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-
 @media (max-width: 767px) {
   .ext-center__search {
     width: 100%;

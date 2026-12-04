@@ -1252,7 +1252,6 @@
     "empty_filtered": "No items match the current filters",
     "clear_filters": "Clear filters",
     "browse_discover": "Browse Discover",
-    "quick_upload_hint": "Have a local package? Upload a .1flowbasepkg, .tar.gz, or .zip archive for verified host installation",
     "configure_network_proxy": "Configure proxy",
     "refresh_catalog": "Refresh catalog"
   }

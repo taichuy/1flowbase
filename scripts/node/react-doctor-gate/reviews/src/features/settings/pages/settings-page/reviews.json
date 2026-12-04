@@ -54,7 +54,7 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-        "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17"
+        "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e"
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
@@ -66,7 +66,7 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-        "sha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5"
+        "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af"
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
@@ -85,8 +85,8 @@
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-        "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+        "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
@@ -100,7 +100,7 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-        "sha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5",
+        "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
         "witnesses": ["2fc30d5835c9181391604389d74503071d91c27edab98045e9cf346fa7e77180"]
       },
       {
@@ -290,7 +290,7 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5",
+      "sourceSha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
       "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state belongs to the extension table; the search toolbar is also a node slot.",
       "evidence": [
         {
@@ -299,21 +299,21 @@
           "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
         }
       ],
-      "targets": ["9f2d5f35f012354fa0a8b8d238cde84cc334907c9e8a6a8bd6cbb8f3d1297cfd"]
+      "targets": ["df2aeb85d4f098555e42a17fe14f4bf7e17ff3c1d2e3f49b947cbccb349e9434"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5",
+      "sourceSha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
       "reason": "The route composes catalog navigation and extension actions while its controller owns query and operation state; installed inventory remains usable without the remote catalog, and MCP is routed to its library instead of a generic installer.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
-      "targets": ["9f2d5f35f012354fa0a8b8d238cde84cc334907c9e8a6a8bd6cbb8f3d1297cfd"]
+      "targets": ["df2aeb85d4f098555e42a17fe14f4bf7e17ff3c1d2e3f49b947cbccb349e9434"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
@@ -323,8 +323,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
@@ -337,8 +337,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
@@ -351,8 +351,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]

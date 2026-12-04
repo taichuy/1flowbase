@@ -39,7 +39,7 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-        "sha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5",
+        "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
         "witnesses": ["2fc30d5835c9181391604389d74503071d91c27edab98045e9cf346fa7e77180"]
       },
       {
@@ -71,8 +71,8 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-        "sha256": "b79c00cc016ab928743857722d5614d0c372e6a09d711a75aedc9404c78a3a17",
-        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","7d9752109eaddd96834c74c96ed83d5d3411acd738286309b92d8fe2aca29e03","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+        "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
+        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center/lifecycle.test.tsx",
@@ -185,7 +185,7 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-          "sha256": "6b39c1ce3070c1c7da1aea1f0488dd998c3f5ae5d7900712b8e56a8eadef8ba5",
+          "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
           "witnesses": ["2fc30d5835c9181391604389d74503071d91c27edab98045e9cf346fa7e77180"]
         },
         {

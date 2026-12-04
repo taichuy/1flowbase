@@ -1252,7 +1252,6 @@
     "empty_filtered": "当前筛选条件下没有匹配项",
     "clear_filters": "清除筛选条件",
     "browse_discover": "前往发现市场",
-    "quick_upload_hint": "已有本地安装包？支持直接上传 .1flowbasepkg、.tar.gz 或 .zip 包由宿主验签安装",
     "configure_network_proxy": "配置网络代理",
     "refresh_catalog": "刷新目录"
   }
