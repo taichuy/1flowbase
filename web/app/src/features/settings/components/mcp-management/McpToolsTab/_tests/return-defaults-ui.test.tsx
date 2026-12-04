@@ -70,7 +70,7 @@ const tool: ConsoleMcpTool = {
   managed_by: null
 };
 
-async function openEditor() {
+async function openEditor(action: 'auto.edit' | 'auto.view' = 'auto.edit') {
   const catalog: ConsoleMcpCatalog = {
     instances: [],
     groups: [],
@@ -97,7 +97,7 @@ async function openEditor() {
   );
   const row = await screen.findByRole('row', { name: /Read tab/ });
   fireEvent.click(
-    within(row).getByRole('button', { name: i18nText('settings', 'auto.edit') })
+    within(row).getByRole('button', { name: i18nText('settings', action) })
   );
   const dialog = await screen.findByRole('dialog');
   await within(dialog).findByRole('spinbutton', {
@@ -122,6 +122,16 @@ describe('MCP return default editor', () => {
     api.updateSettingsMcpTool.mockReset();
     api.updateSettingsMcpTool.mockResolvedValue(tool);
     window.history.replaceState(null, '', '/settings/mcp-management');
+  });
+
+  it('opens an existing tool read-only without update access', async () => {
+    seedAccessFixture([]);
+    const dialog = await openEditor('auto.view');
+    expect(within(dialog).getByLabelText('默认返回字段白名单')).toBeDisabled();
+    const save = within(dialog).getByRole('button', { name: i18nText('settings', 'auto.save') });
+    expect(save).toBeDisabled();
+    fireEvent.click(save);
+    expect(api.updateSettingsMcpTool).not.toHaveBeenCalled();
   });
 
   it('preserves configured defaults when saving from basic', async () => {
