@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { dataModelStatusHelpKey } from './data-model-help-text';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useState } from 'react';
 
@@ -42,11 +44,6 @@ import { DataTable, NumberedPaginationBar, type DataTableColumn } from '../../..
 import { usePersistedDataTableConfiguration } from '../../../../shared/ui/data-table/data-table-state';
 
 const MODEL_PAGE_SIZES = [10, 20, 50, 100];
-
-const dataModelStatusHelp = i18nText(
-  'settings',
-  'auto.draft_created_unpublished_state_published_running_api_available'
-);
 
 type DefaultDataModelStatus =
   UpdateSettingsDataSourceDefaultsInput['default_data_model_status'];
@@ -301,6 +298,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
     onCreateModel, onUpdateModel, deleteTarget, onDeleteModel
   } = useDataModelTableController(props);
 
+  const { t } = useTranslation('settings');
   const configuration = usePersistedDataTableConfiguration({
     columns,
     storageKey: 'settings.data-models'
@@ -377,7 +375,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
                   <DataModelHelpTooltip
                     decorative
                     label={i18nText('settings', 'auto.default_open_api')}
-                    title={dataModelStatusHelp}
+                    title={t(dataModelStatusHelpKey)}
                   />
                 </Flex>
               </Form.Item>

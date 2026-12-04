@@ -14,7 +14,7 @@ import {
   renderApp,
   switchSourceThroughHistory
 } from './support';
-import { dataModelStatusHelp } from '../../components/data-models/data-model-help-text';
+import { dataModelStatusHelpKey } from '../../components/data-models/data-model-help-text';
 import {
   act,
   fireEvent,
@@ -769,10 +769,10 @@ describe('Settings data models page', () => {
       })
     ).toBeVisible();
     expect(
-      within(apiOpenRow as HTMLElement).queryByText(dataModelStatusHelp)
+      within(apiOpenRow as HTMLElement).queryByText(i18nText('settings', dataModelStatusHelpKey))
     ).not.toBeInTheDocument();
     const apiOpenDescription =
-      within(createDialog).getByText(dataModelStatusHelp);
+      within(createDialog).getByText(i18nText('settings', dataModelStatusHelpKey));
     expect(apiOpenDescription).toBeVisible();
     expect(
       (apiOpenRow as HTMLElement).compareDocumentPosition(apiOpenDescription) &

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import {
   useConsoleOperationAccess,
   useProjectedConsoleOperationAccess
@@ -15,9 +16,9 @@ import type {
   UpdateSettingsDataModelInput
 } from '../../api/data-models';
 import {
-  dataModelCodeHelp,
-  dataModelStatusHelp,
-  dataModelTitleHelp
+  dataModelCodeHelpKey,
+  dataModelStatusHelpKey,
+  dataModelTitleHelpKey
 } from './data-model-help-text';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
@@ -39,37 +40,6 @@ function isApiOpen(status: SettingsDataModel['status'] | undefined) {
 function apiOpenStatus(apiOpen: boolean): SettingsDataModel['status'] {
   return apiOpen ? 'published' : 'draft';
 }
-
-const systemFieldColumns: ColumnsType<
-  SettingsCompatibleDataModelTemplate['system_fields'][number]
-> = [
-  {
-    title: 'Code',
-    dataIndex: 'code',
-    key: 'code',
-    render: (value: string) => (
-      <code className="data-model-panel__code-badge">{value}</code>
-    )
-  },
-  {
-    title: i18nText('settings', 'auto.kind'),
-    dataIndex: 'field_kind',
-    key: 'field_kind',
-    render: (value: string) => <Tag>{value}</Tag>
-  },
-  {
-    title: i18nText('settings', 'auto.required'),
-    dataIndex: 'required',
-    key: 'required',
-    width: 80,
-    render: (value: boolean) =>
-      value ? (
-        <Tag color="error">{i18nText('settings', 'auto.required')}</Tag>
-      ) : (
-        <Typography.Text type="secondary">-</Typography.Text>
-      )
-  }
-];
 
 export function DataModelFormDrawer({
   open,
@@ -99,6 +69,37 @@ export function DataModelFormDrawer({
     input: UpdateSettingsDataModelInput
   ) => void;
 }) {
+  const { t } = useTranslation('settings');
+  const systemFieldColumns: ColumnsType<
+    SettingsCompatibleDataModelTemplate['system_fields'][number]
+  > = [
+    {
+      title: 'Code',
+      dataIndex: 'code',
+      key: 'code',
+      render: (value: string) => (
+        <code className="data-model-panel__code-badge">{value}</code>
+      )
+    },
+    {
+      title: t('auto.kind'),
+      dataIndex: 'field_kind',
+      key: 'field_kind',
+      render: (value: string) => <Tag>{value}</Tag>
+    },
+    {
+      title: t('auto.required'),
+      dataIndex: 'required',
+      key: 'required',
+      width: 80,
+      render: (value: boolean) =>
+        value ? (
+          <Tag color="error">{t('auto.required')}</Tag>
+        ) : (
+          <Typography.Text type="secondary">-</Typography.Text>
+        )
+    }
+  ];
   const can = useConsoleOperationAccess();
   const canSave = can(
     mode === 'create' ? 'model_definitions.create' : 'model_definitions.update'
@@ -159,35 +160,35 @@ export function DataModelFormDrawer({
       fields: [
         {
           key: 'title',
-          label: i18nText('settings', 'auto.title'),
-          description: dataModelTitleHelp,
+          label: t('auto.title'),
+          description: t(dataModelTitleHelpKey),
           type: 'string',
           required: true
         },
         {
           key: 'code',
           label: 'Code',
-          description: dataModelCodeHelp,
+          description: t(dataModelCodeHelpKey),
           type: 'string',
           required: true,
           read_only: mode === 'edit'
         },
         {
           key: 'description',
-          label: i18nText('settings', 'auto.description'),
+          label: t('auto.description'),
           type: 'string',
           control: 'textarea'
         },
         {
           key: 'api_open',
-          label: i18nText('settings', 'auto.open_api'),
-          description: dataModelStatusHelp,
+          label: t('auto.open_api'),
+          description: t(dataModelStatusHelpKey),
           type: 'boolean',
           control: 'inline-switch'
         }
       ]
     }),
-    [mode]
+    [mode, t]
   );
 
   const initialValues = useMemo<SchemaFormValues>(
