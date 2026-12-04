@@ -131,6 +131,9 @@ function PublicAuthBlockRuntime({
   });
   const generationRef = useRef(0);
   const activeInstanceRef = useRef<ActivePublicAuthInstance | null>(null);
+  const invalidateActiveAttempt = useCallback(() => {
+    activeInstanceRef.current = null;
+  }, []);
   const block = useMemo(
     () => createPublicAuthNativeBlock(instance),
     [instance]
@@ -306,11 +309,8 @@ function PublicAuthBlockRuntime({
 
   useEffect(() => {
     void prepare();
-    return () => {
-      generationRef.current += 1;
-      activeInstanceRef.current = null;
-    };
-  }, [prepare]);
+    return invalidateActiveAttempt;
+  }, [prepare, invalidateActiveAttempt]);
 
   return (
     <Space orientation="vertical" size="small" style={{ width: '100%' }}>
@@ -339,7 +339,7 @@ function PublicAuthBlockRuntime({
             snapshot.status === 'mounting' ? markContentCommitted : undefined
           }
           onRuntimeError={() => {
-            activeInstanceRef.current = null;
+            invalidateActiveAttempt();
             if (snapshot.value.attempt === 0) {
               void prepare(1);
             } else {

@@ -387,6 +387,22 @@ describe('PublicAuthBlock Native Host composition', () => {
     }
   );
 
+  test('does not retry a pending compilation that fails after unmount', async () => {
+    const preparation = deferred<{ ok: false; diagnostics: [] }>();
+    const nativeCompiler = vi.fn().mockReturnValue(preparation.promise);
+    const view = render(
+      <PublicAuthBlock
+        instance={instance('export default function Pending() { return null; }')}
+        onAuthenticated={vi.fn()}
+        nativeCompiler={nativeCompiler}
+      />
+    );
+    await waitFor(() => expect(nativeCompiler).toHaveBeenCalledOnce());
+    view.unmount();
+    await act(async () => preparation.resolve({ ok: false, diagnostics: [] }));
+    expect(nativeCompiler).toHaveBeenCalledOnce();
+  });
+
   test('AC-003 switches to the bundled form after the preparation deadline and ignores a late compiler result', async () => {
     vi.useFakeTimers();
     const source = `
