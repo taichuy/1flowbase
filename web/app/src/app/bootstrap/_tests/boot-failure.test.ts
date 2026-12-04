@@ -23,6 +23,7 @@ test.each([['zh-CN', '重新加载'], ['en-US', 'Reload']])('main import failure
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await import('../../../bootstrap');
   await vi.waitFor(() => expect(document.querySelector('#root [role="alert"] button')?.textContent).toBe(retry));
+  expect(document.documentElement.lang).toBe(lang === 'zh-CN' ? 'zh-Hans' : 'en-US');
   document.querySelector<HTMLButtonElement>('#root [role="alert"] button')!.click();
   expect(reload).toHaveBeenCalledOnce();
 });
@@ -35,4 +36,5 @@ test('storage denial does not strand the loader, and recovery honors the explici
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await import('../../../bootstrap');
   await vi.waitFor(() => expect(document.querySelector('#root [role="alert"] button')?.textContent).toBe('重新加载'));
+  expect(document.querySelector('button')!.closest('[lang]')).toHaveAttribute('lang', 'zh-Hans');
 });

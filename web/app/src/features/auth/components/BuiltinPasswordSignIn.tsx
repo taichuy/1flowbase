@@ -87,7 +87,7 @@ export function BuiltinPasswordSignIn({
         </div>
       ) : null}
       <form
-        aria-label="Escape password sign in"
+        aria-label={t('sign_in.fallback_form_label')}
         className="builtin-password-sign-in__form"
         onSubmit={submit}
       >

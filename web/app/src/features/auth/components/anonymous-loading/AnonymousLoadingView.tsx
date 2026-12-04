@@ -36,6 +36,7 @@ export function AnonymousLoadingState({
       role="status"
       aria-live="polite"
       aria-label="thinking"
+      lang="en"
     >
       <div
         className={`anonymous-loading__spin${showSpinner ? ' anonymous-loading__spin--active' : ''}`}

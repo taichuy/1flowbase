@@ -20,9 +20,10 @@ function renderBootFailure(error: unknown) {
   console.error('[1flowbase-bootstrap] application startup failed', error);
   if (import.meta.env.DEV && recoverDevModuleGraph(error)) return;
   discardDocumentScene();
-  const { title, detail, retry } = bootFailureCopy(error);
+  const { language, title, detail, retry } = bootFailureCopy(error);
   const root = document.getElementById('root');
   if (!root) throw new Error('application root is missing');
+  document.documentElement.lang = language;
   root.innerHTML = '<div class="application-bootstrap-failure" role="alert"><strong></strong><span></span><button type="button"></button></div>';
   const [heading, description, button] = root.firstElementChild!.children;
   heading.textContent = title;

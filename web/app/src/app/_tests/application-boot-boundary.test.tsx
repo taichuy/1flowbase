@@ -92,6 +92,7 @@ describe('ApplicationBootBoundary', () => {
     render(<ApplicationBootBoundary><BrokenRuntime message={missingShell} /></ApplicationBootBoundary>);
 
     expect(screen.getByRole('alert')).toHaveTextContent('页面加载异常');
+    expect(screen.getByRole('button', { name: '重新加载' }).closest('[lang]')).toHaveAttribute('lang', 'zh-Hans');
   });
 
   test.each([

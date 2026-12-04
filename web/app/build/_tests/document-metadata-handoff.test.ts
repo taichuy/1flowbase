@@ -20,7 +20,7 @@ test.each([
     const script = doc.querySelector('body script')!.textContent!;
     const filing = doc.querySelector<HTMLElement>('[data-opening-filing]')!;
     const metadata = {
-      filing_html: '<a data-publisher="saved">Registered</a>'
+      filing_html: '<a data-publisher="saved" lang="fr">Enregistré</a>'
     };
     let resolve!: (response: Response) => void;
     const flight = new Promise<Response>((done) => {
@@ -53,6 +53,10 @@ test.each([
     expect(
       doc.querySelector('[role="status"]')?.getAttribute('aria-label')
     ).toBe('thinking');
+    const status = doc.querySelector('[role="status"]')!;
+    expect(status.closest('[lang]')?.getAttribute('lang')).toBe('en');
+    expect(status.textContent).toContain('thinking');
+    expect(doc.querySelector('.auth-sign-in-footer a')?.closest('[lang]')?.getAttribute('lang')).toBe('en');
     expect(fetch).toHaveBeenCalledWith(
       `${location.origin}/api/public/system-metadata`,
       expect.objectContaining({ credentials: 'omit' })
@@ -64,8 +68,10 @@ test.each([
     expect(await art.metadataFlight).toEqual(metadata);
     expect(art.metadata).toEqual(metadata);
     expect(filing.hidden).toBe(false);
+    expect(filing.closest('[lang]')).toBe(doc.documentElement);
+    expect(filing.querySelector('[data-publisher]')?.getAttribute('lang')).toBe('fr');
     expect(filing.querySelector('[data-publisher="saved"]')?.textContent).toBe(
-      'Registered'
+      'Enregistré'
     );
   }
 );

@@ -100,7 +100,7 @@ vi.mock('../components/PublicAuthBlock', () => ({
 }));
 
 vi.mock('../components/BuiltinPasswordSignIn', () => ({
-  BuiltinPasswordSignIn: () => <form aria-label="Escape password sign in" />
+  BuiltinPasswordSignIn: () => <form aria-label="Sign in with a password" />
 }));
 
 import { useAuthStore } from '../../../state/auth-store';
@@ -416,7 +416,7 @@ describe('SignInPage', () => {
     );
 
     expect(
-      await screen.findByRole('form', { name: 'Escape password sign in' })
+      await screen.findByRole('form', { name: 'Sign in with a password' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(renderedBlocks).not.toHaveBeenCalled();
@@ -431,7 +431,7 @@ describe('SignInPage', () => {
     );
 
     expect(
-      await screen.findByRole('form', { name: 'Escape password sign in' })
+      await screen.findByRole('form', { name: 'Sign in with a password' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
@@ -613,6 +613,8 @@ test('renders raw registration HTML below the powered-by footer', async () => {
   const link = await screen.findByRole('link', { name: '备案号' });
   expect(link).toHaveAttribute('href', 'https://beian.miit.gov.cn/');
   expect(link).toHaveAttribute('data-free', 'yes');
+  expect(screen.getByRole('link', { name: 'Powered by 1flowbase' })).toHaveAttribute('lang', 'en');
+  expect(link.closest('[lang]')).toBe(document.documentElement.closest('[lang]'));
   expect(
     screen.getByText('Powered by 1flowbase').closest('span')?.nextElementSibling
   ).toHaveTextContent('备案号');

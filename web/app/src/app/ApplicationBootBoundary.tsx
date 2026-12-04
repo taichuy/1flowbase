@@ -45,9 +45,9 @@ class BootBoundaryInner extends Component<
     const { error } = this.state;
     if (!error) return this.props.children;
 
-    const { title, detail, retry } = bootFailureCopy(error);
+    const { language, title, detail, retry } = bootFailureCopy(error);
     return (
-      <div className="application-bootstrap-failure" role="alert">
+      <div className="application-bootstrap-failure" role="alert" lang={language}>
         <strong>{title}</strong>
         <span>{detail}</span>
         <button type="button" onClick={() => window.location.reload()}>
