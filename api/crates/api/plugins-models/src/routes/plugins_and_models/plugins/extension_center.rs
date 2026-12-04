@@ -517,17 +517,31 @@ pub(super) fn installed_entry_matches_slot(
                 entry.category.as_str(),
                 "runtime-extensions" | "capability-plugins" | "host-extensions"
             ) && !is_collector
-                && entry.plugin_type.as_deref() != Some("model_provider")
+                && !matches!(
+                    entry.plugin_type.as_deref(),
+                    Some("model_provider" | "other")
+                )
                 && !entry.slot_codes.iter().any(|s| {
                     matches!(
                         s.as_str(),
                         "model_provider"
                             | "network_egress_provider"
                             | "provider_distribution_rule"
+                            | "other"
                     )
                 })
                 && !entry.artifact_id.contains("privacy-masking")
         }
+        "other" => !matches!(
+            entry.category.as_str(),
+            "runtime-extensions"
+                | "capability-plugins"
+                | "host-extensions"
+                | "agent-flow"
+                | "mcp"
+                | "i18n"
+                | "applications-demo"
+        ),
         _ => false,
     }
 }

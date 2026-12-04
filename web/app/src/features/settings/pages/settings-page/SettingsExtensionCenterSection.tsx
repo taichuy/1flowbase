@@ -1,13 +1,13 @@
 import { Suspense, lazy, useRef, type RefObject } from 'react';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
+import SearchOutlined from '@ant-design/icons/es/icons/SearchOutlined';
+import SyncOutlined from '@ant-design/icons/es/icons/SyncOutlined';
 import UploadOutlined from '@ant-design/icons/es/icons/UploadOutlined';
 import {
   Button,
   Empty,
   Input,
   Modal,
-  Segmented,
-  Select,
   Space,
   Typography
 } from 'antd';
@@ -24,6 +24,7 @@ import { DiscoverAllShelvesView } from '../../components/extension-center/Discov
 import { ExtensionCard } from '../../components/extension-center/ExtensionCard';
 import { ExtensionCenterHeader } from '../../components/extension-center/ExtensionCenterHeader';
 import { ExtensionDetailDrawer } from '../../components/extension-center/ExtensionDetailDrawer';
+import { ExtensionFilterSelect } from '../../components/extension-center/ExtensionFilterSelect';
 import { ExtensionInfiniteScrollFooter } from '../../components/extension-center/ExtensionInfiniteScrollFooter';
 import { ExtensionUploadModal } from '../../components/extension-center/ExtensionUploadModal';
 import '../../components/extension-center/extension-center.css';
@@ -115,88 +116,78 @@ function slotLabelKey(slot: PluginSlotFilterKey): string {
       return 'extension_market.slot_managed_service';
     case 'client_collector':
       return 'extension_market.slot_client_collector';
+    case 'other':
+      return 'auto.others';
   }
 }
 
-function ExtensionCenterSubbar({
-  isInstalledMode,
-  showProtocolChips,
+const INSTALLED_PROTOCOL_SLOTS: ReadonlyArray<
+  Exclude<PluginSlotFilterKey, 'all' | 'other'>
+> = [
+  'model_provider',
+  'gateway_network',
+  'managed_service',
+  'client_collector'
+];
+
+function InstalledFilterChips({
   installedScope,
   slotFilter,
-  sourceFilter,
   onScopeChange,
   onSlotChange,
-  onSourceChange,
   t
 }: {
-  isInstalledMode: boolean;
-  showProtocolChips: boolean;
   installedScope: InstalledScopeKey;
   slotFilter: PluginSlotFilterKey;
-  sourceFilter: InstalledSourceFilterKey;
   onScopeChange: (scope: InstalledScopeKey) => void;
   onSlotChange: (slot: PluginSlotFilterKey) => void;
-  onSourceChange: (source: InstalledSourceFilterKey) => void;
   t: (key: string) => string;
 }) {
   return (
-    <>
-      <div className="ext-center__chips">
-        {isInstalledMode ? (
-          <Segmented
-            size="small"
-            value={installedScope}
-            options={[
-              {
-                value: 'plugins',
-                label: t('extension_market.scope_plugins')
-              },
-              {
-                value: 'resources',
-                label: t('extension_market.scope_resources')
-              }
-            ]}
-            onChange={(nextScope) =>
-              onScopeChange(nextScope as InstalledScopeKey)
-            }
-          />
-        ) : null}
-        {showProtocolChips
-          ? PLUGIN_SLOT_FILTERS.map((slot) => (
-              <button
-                key={slot}
-                type="button"
-                className="ext-center__chip"
-                aria-pressed={slotFilter === slot}
-                onClick={() => onSlotChange(slot)}
-              >
-                {t(slotLabelKey(slot))}
-              </button>
-            ))
-          : null}
-      </div>
-      {isInstalledMode ? (
-        <Select<InstalledSourceFilterKey>
-          size="small"
-          aria-label={t('auto.source')}
-          value={sourceFilter}
-          popupMatchSelectWidth={false}
-          onChange={onSourceChange}
-          options={[
-            { value: 'all', label: t('extension_market.source_all') },
-            {
-              value: 'official',
-              label: t('extension_market.source_official')
-            },
-            { value: 'mirror', label: t('extension_market.source_mirror') },
-            {
-              value: 'uploaded',
-              label: t('extension_market.source_uploaded')
-            }
-          ]}
-        />
-      ) : null}
-    </>
+    <div className="ext-center__chips">
+      <button
+        type="button"
+        className="ext-center__chip"
+        aria-pressed={installedScope === 'plugins' && slotFilter === 'all'}
+        onClick={() => {
+          onScopeChange('plugins');
+          onSlotChange('all');
+        }}
+      >
+        {t('extension_market.scope_plugins')}
+      </button>
+      {INSTALLED_PROTOCOL_SLOTS.map((slot) => (
+        <button
+          key={slot}
+          type="button"
+          className="ext-center__chip"
+          aria-pressed={installedScope === 'plugins' && slotFilter === slot}
+          onClick={() => {
+            onScopeChange('plugins');
+            onSlotChange(slot);
+          }}
+        >
+          {t(slotLabelKey(slot))}
+        </button>
+      ))}
+      <span className="ext-center__chip-divider" aria-hidden="true" />
+      <button
+        type="button"
+        className="ext-center__chip"
+        aria-pressed={installedScope === 'resources'}
+        onClick={() => onScopeChange('resources')}
+      >
+        {t('extension_market.scope_resources')}
+      </button>
+      <button
+        type="button"
+        className="ext-center__chip"
+        aria-pressed={installedScope === 'other'}
+        onClick={() => onScopeChange('other')}
+      >
+        {t('auto.others')}
+      </button>
+    </div>
   );
 }
 
@@ -278,20 +269,22 @@ function ExtensionCenterGridArea({
       );
     }
     if (isInstalledMode) {
+      const emptyDescription =
+        installedScope === 'plugins'
+          ? t('extension_market.empty_installed_plugins')
+          : installedScope === 'resources'
+            ? t('extension_market.empty_installed_resources')
+            : t('extension_market.empty_installed_other');
+      const emptyHint =
+        installedScope === 'plugins'
+          ? t('extension_market.empty_installed_plugins_hint')
+          : installedScope === 'resources'
+            ? t('extension_market.empty_installed_resources_hint')
+            : t('extension_market.empty_installed_other_hint');
       return (
         <div className="ext-empty">
-          <Empty
-            description={
-              installedScope === 'plugins'
-                ? t('extension_market.empty_installed_plugins')
-                : t('extension_market.empty_installed_resources')
-            }
-          />
-          <p className="ext-empty__hint">
-            {installedScope === 'plugins'
-              ? t('extension_market.empty_installed_plugins_hint')
-              : t('extension_market.empty_installed_resources_hint')}
-          </p>
+          <Empty description={emptyDescription} />
+          <p className="ext-empty__hint">{emptyHint}</p>
           <Button
             type={installedScope === 'plugins' ? 'primary' : 'default'}
             onClick={onBrowseDiscover}
@@ -520,15 +513,19 @@ function GenericExtensionCenterSection({
           activeCategory={activeTab}
           toolbar={
             <>
-              <Input.Search
+              <Input
+                type="search"
                 allowClear
+                prefix={<SearchOutlined className="ext-center__search-icon" />}
                 aria-label={searchPlaceholder}
                 placeholder={searchPlaceholder}
                 className="ext-center__search"
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
                 onClear={() => submitSearch('')}
-                onSearch={submitSearch}
+                onPressEnter={(event) =>
+                  submitSearch(event.currentTarget.value)
+                }
               />
               {!isInstalledMode ? (
                 <Button
@@ -542,14 +539,9 @@ function GenericExtensionCenterSection({
                 </Button>
               ) : null}
               <Button
-                icon={<UploadOutlined />}
-                aria-label={t('auto.upload_plugin')}
-                disabled={!csrfToken || !can('extension_center.install.upload')}
-                onClick={() => setUploadOpen(true)}
-              >
-                {t('auto.upload_plugin')}
-              </Button>
-              <Button
+                type="text"
+                icon={<SyncOutlined />}
+                aria-label={t('auto.check_updates')}
                 disabled={
                   updateRows.length === 0 ||
                   !can('extension_center.update_check')
@@ -561,20 +553,69 @@ function GenericExtensionCenterSection({
               >
                 {t('auto.check_updates')}
               </Button>
+              <Button
+                icon={<UploadOutlined />}
+                aria-label={t('auto.upload_plugin')}
+                disabled={!csrfToken || !can('extension_center.install.upload')}
+                onClick={() => setUploadOpen(true)}
+              >
+                {t('auto.upload_plugin')}
+              </Button>
             </>
           }
           subbar={
-            isInstalledMode || showProtocolChips ? (
-              <ExtensionCenterSubbar
-                isInstalledMode={isInstalledMode}
-                showProtocolChips={showProtocolChips}
+            isInstalledMode ? (
+              <InstalledFilterChips
                 installedScope={installedScope}
                 slotFilter={slotFilter}
-                sourceFilter={sourceFilter}
                 onScopeChange={setInstalledScope}
                 onSlotChange={setSlotFilter}
-                onSourceChange={setSourceFilter}
                 t={t}
+              />
+            ) : undefined
+          }
+          subbarExtra={
+            isInstalledMode ? (
+              <ExtensionFilterSelect<InstalledSourceFilterKey>
+                prefix={t('extension_market.filter_label_with_colon', {
+                  label: t('auto.source')
+                })}
+                ariaLabel={t('auto.source')}
+                value={sourceFilter}
+                defaultValue="all"
+                onChange={setSourceFilter}
+                options={[
+                  { value: 'all', label: t('auto.api_key_status_all') },
+                  {
+                    value: 'official',
+                    label: t('auto.billing_source_official')
+                  },
+                  {
+                    value: 'mirror',
+                    label: t('extension_market.badge_mirror')
+                  },
+                  {
+                    value: 'uploaded',
+                    label: t('extension_market.badge_uploaded')
+                  }
+                ]}
+              />
+            ) : showProtocolChips ? (
+              <ExtensionFilterSelect<PluginSlotFilterKey>
+                prefix={t('extension_market.filter_label_with_colon', {
+                  label: t('extension_market.protocol_label')
+                })}
+                ariaLabel={t('extension_market.slot_all')}
+                value={slotFilter}
+                defaultValue="all"
+                onChange={setSlotFilter}
+                options={PLUGIN_SLOT_FILTERS.map((slot) => ({
+                  value: slot,
+                  label:
+                    slot === 'all'
+                      ? t('auto.api_key_status_all')
+                      : t(slotLabelKey(slot))
+                }))}
               />
             ) : undefined
           }

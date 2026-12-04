@@ -11,8 +11,8 @@ keywords:
 match_when:
   - 调整或扩展 /settings/extension-center 已安装插件管理、发现货架、插件协议筛选或目录缓存策略时
 created_at: 2026-12-04 11
-updated_at: 2026-12-04 13
-last_verified_at: 2026-12-04 13
+updated_at: 2026-12-04 16
+last_verified_at: 2026-12-04 16
 decision_policy: verify_before_decision
 scope:
   - web/app/src/features/settings/pages/settings-page
@@ -42,7 +42,7 @@ scope:
 2. 将早期 `runtime-extensions` / `capability-plugins` / `host-extensions` 三级暴露在 UI 层收敛为统一的「插件」领域，按协议能力芯片（模型供应商、网关与网络、系统服务与工具、终端采集器）和来源筛选；保留左侧既有设置菜单不变，并在已装插件卡片增加「打开设置」与「配置供应商」快捷入口（不改动 `/settings/model-providers`）。
 3. 「已安装」默认聚焦可执行插件（`category=plugins`），并提供轻量「本地资源包」（`category=resources`）二级切换清理已下载的 `agent-flow` / `mcp` / `i18n` 包。
 4. 列表交互由断链游标翻页改为 `useInfiniteQuery + IntersectionObserver` 自动下拉加载（保留厂家模型计费表格对比形态），后端为官方目录源与网关目录查询引入 `5m` 快照缓存与 `?refresh=true` 强刷旁路。
-5. 本地包上传入口（「上传插件」）收敛至页头右上工具栏（搜索框与「检查更新」旁），移除底部常驻上传提示横条以释放主列表可视空间。
+5. 顶栏与二级筛选条收敛为统一双层语法：第一行采用贯穿全宽底线的「已安装 / 发现」主导航 + 单体圆角前缀搜索框 + 轻量文字辅助操作（检查更新 / 刷新目录）+ 唯一带框「上传插件」按钮（移除底部常驻横条）；第二行合并为单一无外框轻胶囊筛选条（`全部插件 · 模型供应商 · 网关与网络 · 系统服务与工具 · 终端采集器 │ 本地资源包 · 其他`），右侧「来源：」与发现插件页「协议：」标签外置并配柔和浮层下拉菜单（`ExtensionFilterSelect`），前后端同步支持 `slot_code=other` 互斥兜底划分。
 
 ## 为什么要做
 

@@ -126,10 +126,21 @@ pub(super) fn entry_matches_slot_filter(entry: &CatalogSearchEntry, slot: &str) 
                         "model_provider"
                             | "network_egress_provider"
                             | "provider_distribution_rule"
+                            | "other"
                     )
                 })
                 && !entry.artifact.contains("privacy-masking")
         }
+        "other" => !matches!(
+            entry.category.as_str(),
+            "runtime-extensions"
+                | "capability-plugins"
+                | "host-extensions"
+                | "agent-flow"
+                | "mcp"
+                | "i18n"
+                | "applications-demo"
+        ),
         _ => false,
     }
 }

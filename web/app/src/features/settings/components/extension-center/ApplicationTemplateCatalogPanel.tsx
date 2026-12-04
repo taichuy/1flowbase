@@ -3,6 +3,7 @@ import type {
   ApplicationTemplateCatalogItem,
   ApplicationTemplateReference
 } from '@1flowbase/api-client';
+import SearchOutlined from '@ant-design/icons/es/icons/SearchOutlined';
 import UploadOutlined from '@ant-design/icons/es/icons/UploadOutlined';
 import { useNavigate } from '@tanstack/react-router';
 import { Alert, Button, Flex, Input } from 'antd';
@@ -84,15 +85,19 @@ export function ApplicationTemplateCatalogPanel({
           }
         }}
       />
-      <Input.Search
+      <Input
+        type="search"
         allowClear
+        prefix={<SearchOutlined className="ext-center__search-icon" />}
         aria-label={t('catalog_search')}
         placeholder={t('catalog_search')}
-        className="application-template-catalog__search"
+        className="ext-center__search"
         value={searchText}
         onChange={(event) => setSearchText(event.target.value)}
         onClear={() => goTo(undefined, '')}
-        onSearch={(value) => goTo(undefined, value.trim())}
+        onPressEnter={(event) =>
+          goTo(undefined, event.currentTarget.value.trim())
+        }
       />
       <Button
         icon={<UploadOutlined />}

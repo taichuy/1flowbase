@@ -465,7 +465,9 @@ export function ExtensionCard({
         ? t('extension_market.slot_gateway_network')
         : slotGroup === 'client_collector'
           ? t('extension_market.slot_client_collector')
-          : t('extension_market.slot_managed_service')
+          : slotGroup === 'other'
+            ? t('auto.others')
+            : t('extension_market.slot_managed_service')
     : row.category === 'mcp'
       ? t('extension_market.tab_mcp')
       : row.category === 'agent-flow'

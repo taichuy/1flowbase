@@ -54,7 +54,7 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-        "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e"
+        "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122"
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
@@ -66,27 +66,27 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-        "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af"
+        "sha256": "64abae476b221256588ca8a8ba13982eca4a66f2c68cc929efbf5e2fb642296d"
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-        "sha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3"
+        "sha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0"
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
-        "sha256": "a32a99f9b19a067bd0c0db171cc833bc6e40f2fdcdfd97ee89a51e486f6517bf"
+        "sha256": "5a0d969642916395260d7053fe12bcb816b940e9d903e9e2887d1d30adf3e5bf"
       }
     ],
     [
       {
         "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-        "sha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
-        "witnesses": ["341af748dc6a54e6545569c1da6a5622b02f45e7b9f9015b90b5a2aeda99a625","ad548e52c92cf21d9b9cfb36c2a05219daf6b4f3dd71b3b5b4376e40539e247f","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
+        "sha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
+        "witnesses": ["083a54585c8c7fc7bea5e203de55c9d40db09be48a71b225dcbd5c32a736f928","37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-        "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
-        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+        "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
+        "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
       },
       {
         "file": "web/app/src/features/settings/_tests/settings-extension-center/application-flows.test.tsx",
@@ -100,13 +100,13 @@
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
-        "sha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
+        "sha256": "64abae476b221256588ca8a8ba13982eca4a66f2c68cc929efbf5e2fb642296d",
         "witnesses": ["2fc30d5835c9181391604389d74503071d91c27edab98045e9cf346fa7e77180"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/extension-center-presentation.tsx",
-        "sha256": "a32a99f9b19a067bd0c0db171cc833bc6e40f2fdcdfd97ee89a51e486f6517bf",
-        "witnesses": ["0626a52080f34ba824182332c42785570252d365a8827bd0a0a03542a62aa2f2","216529ee43260844ef0a4ed07b72982679078c11c09199f66140f028e35dd699","5e01ac3dac3ba64266447dc91a113fda877a8e5347d87d7e57eefa47f92f252e","6a8d92428e4c596ca58388683ffd5a3acbb1e017c3e4f1b2e3299e6fb839b942","6e610222d38ff5b7cf4f8eeb46636fb0b59f0b4e6c49967312a9c0aff30828ed","78b0e4bbe6b371620ee0c722ebec8b97fcb016ec534abd635ebc2ba1cc3e09a0","90b686fa422f3b13463ea0794f33597b4f7ad17841f9c9918480b9bbae04bdea","a54b26c9dd92e1b0d4ce6eb5596fa5f48568fdf2f823b78ebcf51df5c360d945","b89d931a0f5e8f76c3ecf3da52489d3b4ad1725a56ede1a153062587096ae83b","bf59149b491c7647589605e6a485582ada4d99de2bab36a298910b7a42126018","c177cb0effdfd8dcf885708997d3f6d29b2e0269f9755e169aa20ed3bfacf77e","d46e1755eeb553bbc30d99df953010d34682a39b9ba3d287509a482fbc064b3f","db1f87839d16b4666f2ee4142ab9e413b2cec062a6f221bd9be7a87f37ee5f99","db584ebbe48bb7fa153a4705d366b0199d331dd3c6d18c2ba835d2f6fd4a74af","e8058888ddc1e5543fad42e905dfac2f227605b7f1d12ae6145dc74c5404c71a","ea2659190b0c2dfb4fbee609afc76c364789dcdba45a7418c4b5d0a5c9e98cdc","f1103f50d23c06dfb5ce7099ebcc0134b4fec0c200c0f0d3234a7fdd7074a1d1","f2baae1c81861741eed5128f4222eedb54d6a477d629e407b6af3b1a0e7b4e4e"]
+        "sha256": "5a0d969642916395260d7053fe12bcb816b940e9d903e9e2887d1d30adf3e5bf",
+        "witnesses": ["0626a52080f34ba824182332c42785570252d365a8827bd0a0a03542a62aa2f2","1357d995335a3bd2fc4ded33c115299968c9268464cff1d6be4f97a812e02b60","216529ee43260844ef0a4ed07b72982679078c11c09199f66140f028e35dd699","36dc96d81c34653d62fc6b1e2c9003eedd72199dea5d0ef4a47a6603dfd15509","4adeb551d710c057ff5e500a65eb0ee475b08a9bc6392be9e3c6b07865c32271","5a392d55f84956fc40170c6e0fd2a88c1576252a91509ff21e63142603edafe8","608fc13e99d5d410d101b5cd7ed771ced503831091879e3ed1c1521b68ce4a11","6a8d92428e4c596ca58388683ffd5a3acbb1e017c3e4f1b2e3299e6fb839b942","6e610222d38ff5b7cf4f8eeb46636fb0b59f0b4e6c49967312a9c0aff30828ed","78b0e4bbe6b371620ee0c722ebec8b97fcb016ec534abd635ebc2ba1cc3e09a0","80171538742135516495b4cccbc35893a7d4cdf82638812e651c070a4c6dea4a","93e0f8dd0211cee7cdb70524d2ebc5709aee72a06f9ff834d2ba295c8c87739a","bf59149b491c7647589605e6a485582ada4d99de2bab36a298910b7a42126018","c177cb0effdfd8dcf885708997d3f6d29b2e0269f9755e169aa20ed3bfacf77e","ce7a7cdd73d022bc6ad0664966024b61c3bff86daff851c74e0368d257959fe2","d17ac4a5f2a4a05309f1c9cc21285d92fffe3855da33fbf81cbafcf58a15ec92","d46e1755eeb553bbc30d99df953010d34682a39b9ba3d287509a482fbc064b3f","d591906b0708d03b4017b4f25ca8dbf713d20fef1c2c5c8c7d25aab72b41a343","db1f87839d16b4666f2ee4142ab9e413b2cec062a6f221bd9be7a87f37ee5f99","db584ebbe48bb7fa153a4705d366b0199d331dd3c6d18c2ba835d2f6fd4a74af","e0fb154886c67a92a2626660043c4d6bc3afb595249c3dfd5c008d1ce7ef9a09","e8058888ddc1e5543fad42e905dfac2f227605b7f1d12ae6145dc74c5404c71a","ea2659190b0c2dfb4fbee609afc76c364789dcdba45a7418c4b5d0a5c9e98cdc","ed7608e4699c8a19629d279c5292cf58098284f910678cfd673c6a323637ef29","f1103f50d23c06dfb5ce7099ebcc0134b4fec0c200c0f0d3234a7fdd7074a1d1","fad0863f32e1893602128d9d0b92bec676494c9f3343723c9cd65eadc93df2e4"]
       }
     ],
     [
@@ -290,7 +290,7 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/jsx-no-jsx-as-prop",
-      "sourceSha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
+      "sourceSha256": "64abae476b221256588ca8a8ba13982eca4a66f2c68cc929efbf5e2fb642296d",
       "reason": "DataTable.emptyText is declared as ReactNode and consumed as a node in both table modes, not called or used as a component type. The empty state belongs to the extension table; the search toolbar is also a node slot.",
       "evidence": [
         {
@@ -299,32 +299,32 @@
           "witnesses": ["0aa06bafeee552c6c414f80d30ea3fab5d57dc4d184f3df44e8d64b46515bde7","2ad1c45e14d285a09e958f1a7511c60e2fda7b98136cdecb288aa8c93b046ae3","9455c9f2d23bc7e991029a707834dd0682d09fc98cfb47a18d3e4381702b21a8","991f0a72aa8cd54078268ffe6d349e982751fc829768adc6cff0b9d6733a54e0","bfd294416e03989be2c199f8e7529214066e975d5d6efad1f53ea0a387a9b60b","e02c42d477ad8d07e7be6072513ce90b06ebe939131355de685c85904397e21a","e40c6e67f54a6de361ab4e475b34ad30cc836fc63e60b0609ed01298817df0e4","e501398384424a7d9fc07ad5a4c4d35164ef5dde5fc1e7541f812b138da3448d"]
         }
       ],
-      "targets": ["df2aeb85d4f098555e42a17fe14f4bf7e17ff3c1d2e3f49b947cbccb349e9434"]
+      "targets": ["bc39d622d3fa6dd104eadcbac0675de4ac2a7dbe6c7606b6f0e61360d5029ef3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "480e7b59fe2ed2f6bbb1f0e6f2fd709f7e366b5ab05a9c84e0292068b548e8af",
+      "sourceSha256": "64abae476b221256588ca8a8ba13982eca4a66f2c68cc929efbf5e2fb642296d",
       "reason": "The route composes catalog navigation and extension actions while its controller owns query and operation state; installed inventory remains usable without the remote catalog, and MCP is routed to its library instead of a generic installer.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
-      "targets": ["df2aeb85d4f098555e42a17fe14f4bf7e17ff3c1d2e3f49b947cbccb349e9434"]
+      "targets": ["bc39d622d3fa6dd104eadcbac0675de4ac2a7dbe6c7606b6f0e61360d5029ef3"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
@@ -332,13 +332,13 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
@@ -346,13 +346,13 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "The route change retires transient selection and update-check results and seeds the editable search field from the new route. Search, results and installed inventory are not one projection: search submission clears the cursor for a new scoped query, and online pagination must not repeat installed-inventory checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "0dfeaaebc70bb9d62601b2fec09c7e2a3731790fd1d6c452c192163823d11e6e",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","116a0d8f316fb5a40d342183c2abe76a5971d73ad4bdddf1fd7a1d28babc5402","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","632675b752712b7763a28c954a80a1e44d1b7e3a3e82c4ff2daf104db98ae519","77f902832eeeea6727069f15f8e23dff34a999fe49f7f3dc2629cb32e1974897","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["d82db67ab7571ccdf56cd5399c01abb1eb88dc5db4d18e565e2164f034bf2ec3"]
@@ -360,7 +360,7 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "The next step consumes the awaited grouped server result and checks request generation before applying it; postponing the await would use unresolved/stale data. GenericExtensionCenterSection owns the category-scoped installed/installable catalog and selected extension operation lifecycle. Navigation invalidates outstanding update-check generation, detail selection and filter draft. operation/delete/activation invalidate the broad application state helper; update checks await grouped server results before generation checking and applying per-row states. Reassessed at the migrated owner: Category/cursor/q changes increment updateCheckRequestRef and invalidate selected detail, update receipts and filter draft together. Update checks await grouped server results before checking generation and applying row outcomes. Committed operation/delete/activation success awaits invalidateExtensionApplicationState(), including extension, navigation, MCP, template, docs/policy and i18n cache keys; a risk challenge return has not committed an operation. Warning filtering selects only explicitly overridable backend warning codes. Reassessed 2026-11-03: Update checks and installed/installable actions use exact grants, including can in memo/callback dependencies. Generation-fenced update receipts and committed-success invalidateExtensionApplicationState remain unchanged.",
       "evidenceSet": 4,
       "targets": ["19d010a77a1ce1343ba41c0dccfa3c6ed8b7725d82b9c03365962ea559d1f14c"]
@@ -368,7 +368,7 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "Risk challenge has not committed, and retry is still pending before the install promise resolves. Neither updates cached inventory. After a committed install the controller awaits invalidation of the actual installed, catalog and shell query keys. The lifecycle test also checks only the explicitly overridable warning is sent in the retry; the version-switch fixture exercises the shared invalidator on two MCP families.",
       "evidence": [
         {
@@ -382,12 +382,12 @@
           "witnesses": ["857eb140d9e7b4a0ca4c6bd66c098287cc17881c491ddeae5ea409e1ac84766b"]
         }
       ],
-      "targets": ["4f922c7392b9a9e236228a2e41fb1ccfb73a10a840e4b6f7df36d2e943c9918e"]
+      "targets": ["0b49facb07b752aa54060ef6107f0ec445be6d765298a98e0cf3847a3fe58ebf"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/js-combine-iterations",
-      "sourceSha256": "6c55f153039eda8f6d079a1634aaffbee67210d638af46aae198e222cf15e3b3",
+      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
       "reason": "The challenge dialog lists all warnings but the retry payload must contain only overridable codes. filter then map builds that ordered subset without mutating the receipt. The lifecycle test displays both signature_invalid and policy_locked messages yet expects only signature_invalid in acknowledged_warnings.",
       "evidence": [
         {

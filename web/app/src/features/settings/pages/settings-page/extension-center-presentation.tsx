@@ -41,14 +41,16 @@ export type PluginSlotFilterKey =
   | 'model_provider'
   | 'gateway_network'
   | 'managed_service'
-  | 'client_collector';
+  | 'client_collector'
+  | 'other';
 
 export const PLUGIN_SLOT_FILTERS: PluginSlotFilterKey[] = [
   'all',
   'model_provider',
   'gateway_network',
   'managed_service',
-  'client_collector'
+  'client_collector',
+  'other'
 ];
 
 export function normalizeDiscoverCategory(
@@ -191,6 +193,9 @@ export function extensionSlotGroup(
   }
   const slots = row.slot_codes ?? [];
   const pluginType = isInstalledRow(row) ? row.plugin_type : null;
+  if (pluginType === 'other' || slots.includes('other')) {
+    return 'other';
+  }
   const isCollector =
     pluginType === 'client_collector' ||
     slots.includes('client_collector') ||

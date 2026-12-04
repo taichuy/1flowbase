@@ -73,7 +73,7 @@ import {
   type UpdateState
 } from './extension-center-presentation';
 
-export type InstalledScopeKey = 'plugins' | 'resources';
+export type InstalledScopeKey = 'plugins' | 'resources' | 'other';
 export type InstalledSourceFilterKey =
   | 'all'
   | 'official'
@@ -164,7 +164,9 @@ export function useExtensionCenterController({
   const effectiveInstalledCategory:
     | SettingsInstalledCategoryFilter
     | undefined = isInstalledMode
-    ? installedScope
+    ? installedScope === 'other'
+      ? undefined
+      : installedScope
     : isDiscoverAllMode
       ? undefined
       : (backendCatalogCategory ?? undefined);
@@ -175,9 +177,11 @@ export function useExtensionCenterController({
     if (!isInstalledMode) return undefined;
     const normalizedQuery = q?.trim() || undefined;
     const effectiveSlot =
-      installedScope === 'plugins' && slotFilter !== 'all'
-        ? slotFilter
-        : undefined;
+      installedScope === 'other'
+        ? 'other'
+        : installedScope === 'plugins' && slotFilter !== 'all'
+          ? slotFilter
+          : undefined;
     const effectiveSource = sourceFilter !== 'all' ? sourceFilter : undefined;
     if (!normalizedQuery && !effectiveSlot && !effectiveSource) {
       return undefined;

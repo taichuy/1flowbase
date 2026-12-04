@@ -77,12 +77,14 @@ describe('SettingsExtensionCenterSection', () => {
 
     const card = await screen.findByRole('article', { name: /openai/ });
     expect(
-      screen.getByRole('radio', { name: '已安装' }).closest('.ant-segmented-item')
-    ).toHaveClass('ant-segmented-item-selected');
+      screen.getByRole('button', { name: '已安装', pressed: true })
+    ).toBeInTheDocument();
     expect(
-      screen.getByRole('radio', { name: '发现' }).closest('.ant-segmented-item')
-    ).not.toHaveClass('ant-segmented-item-selected');
-    expect(screen.queryAllByRole('tab')).toHaveLength(0);
+      screen.getByRole('button', { name: '发现', pressed: false })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: '全部插件', pressed: true })
+    ).toBeInTheDocument();
     const topToolbar = document.querySelector('.ext-center__topbar-right');
     expect(topToolbar).not.toBeNull();
     expect(
@@ -124,7 +126,7 @@ describe('SettingsExtensionCenterSection', () => {
         .closest('[data-update-state]')
     ).toHaveAttribute('data-update-state', 'update_available');
 
-    await click(screen.getByRole('radio', { name: '发现' }));
+    await click(screen.getByRole('button', { name: '发现' }));
     expect(routerApi.navigate).toHaveBeenCalledWith({
       to: '/settings/extension-center/$category',
       params: { category: 'discover' },
@@ -171,9 +173,16 @@ describe('SettingsExtensionCenterSection', () => {
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
-    expect(screen.getAllByRole('tab')).toHaveLength(8);
+    const chips = document.querySelector('.ext-center__chips');
+    expect(chips).not.toBeNull();
+    expect(within(chips as HTMLElement).getAllByRole('button')).toHaveLength(
+      8
+    );
     expect(
-      screen.getByRole('tab', { name: '插件', selected: true })
+      within(chips as HTMLElement).getByRole('button', {
+        name: '插件',
+        pressed: true
+      })
     ).toBeInTheDocument();
     expect(within(card).getByText('v1.1.0')).toBeInTheDocument();
     expect(
@@ -362,11 +371,39 @@ describe('SettingsExtensionCenterSection', () => {
       });
     });
 
-    await click(screen.getByRole('radio', { name: '本地资源包' }));
+    expect(screen.getByText('来源：')).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: '来源' }));
+    await click(await screen.findByRole('button', { name: '本地上传' }));
     await waitFor(() => {
       expect(
         extensionsApi.fetchSettingsInstalledExtensions
-      ).toHaveBeenLastCalledWith(undefined, 'resources');
+      ).toHaveBeenLastCalledWith(undefined, 'plugins', {
+        q: undefined,
+        slot_code: 'gateway_network',
+        source_kind: 'uploaded'
+      });
+    });
+
+    await click(screen.getByRole('button', { name: '本地资源包' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, 'resources', {
+        q: undefined,
+        slot_code: undefined,
+        source_kind: 'uploaded'
+      });
+    });
+
+    await click(screen.getByRole('button', { name: '其他' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, undefined, {
+        q: undefined,
+        slot_code: 'other',
+        source_kind: 'uploaded'
+      });
     });
   });
 
