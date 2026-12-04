@@ -235,8 +235,8 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "a33ffe2a995740ed19a2aa78d723d10bf53dbaf2ec5427359d3dcfec74604f9f",
-      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure.",
+      "sourceSha256": "359e8aa8605b72925c75a5da2f2c6567dc0a658e1f55a90ee3544a424f63e5bd",
+      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure. Locale changes now relabel kind/enum choices; they do not enter field hydration, change option wire values, or alter the backend capability checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
@@ -244,13 +244,13 @@
           "witnesses": ["601e2fea7919290b90d53af091e72874dd663307370ddb0172d93bcdaa3759cb","7ce54888c5718436e4a929ef619a873a5cd6d17ffed41cb9365ebca4fa9336e0","883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
         }
       ],
-      "targets": ["f5736c0e905ede3a4ba07ae3a17ca5b636c248ca6ad4346a1dcb955b4db3d1e7"]
+      "targets": ["6e53641cfd659d44e8150713801f2fdca4d5c17863931946e5ef285901a29aed"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "a33ffe2a995740ed19a2aa78d723d10bf53dbaf2ec5427359d3dcfec74604f9f",
-      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure.",
+      "sourceSha256": "359e8aa8605b72925c75a5da2f2c6567dc0a658e1f55a90ee3544a424f63e5bd",
+      "reason": "The field editor initializes a draft for the requested field and owns basic/advanced disclosure for that draft. Changing field kind changes which inputs are mounted; the update and confirmed delete cases preserve independent model and field operations. The line-count diagnostic is not a correctness failure. Locale changes now relabel kind/enum choices; they do not enter field hydration, change option wire values, or alter the backend capability checks.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page-templates-and-fields.test.tsx",
@@ -258,7 +258,7 @@
           "witnesses": ["601e2fea7919290b90d53af091e72874dd663307370ddb0172d93bcdaa3759cb","7ce54888c5718436e4a929ef619a873a5cd6d17ffed41cb9365ebca4fa9336e0","883575b18e613b8cbf63e77b6760e50fbe70a8340258c2f6074418b00db12ef3"]
         }
       ],
-      "targets": ["f5736c0e905ede3a4ba07ae3a17ca5b636c248ca6ad4346a1dcb955b4db3d1e7"]
+      "targets": ["6e53641cfd659d44e8150713801f2fdca4d5c17863931946e5ef285901a29aed"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFieldDrawer.tsx",
@@ -285,68 +285,68 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
-      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
+      "sourceSha256": "0427b585fd05f1b05df6284509b5b8c07b49ba3986ee7bbb5344e3603580f23f",
+      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID. Switching locale in the open file draft must preserve its typed code, title and explicit storage ID without a second storage fetch; the mounted form submits all four wire fields.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
-          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
-          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+          "sha256": "d6daf29cdf1590857d4c6230dc198389e0320f1dc422fbb2e4e8f47b26c8e0aa",
+          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","2f9972acce844ffc1b728972bf950e82cc0afb892f537b267770d3d87e81cbed"]
         },
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-          "sha256": "7454bb8200e5c98c5c32ab994f74378eae451160bd110c968c6d0fafb272955c",
-          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404"]
+          "sha256": "a800e26d4c480265b26eb96e2568048b997136945a3926d8d0b95dcc011b4ef7",
+          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404","098e8869175e8e2fa6b96a8d48bb0c474fa5778194e21e2b92f30ed194cbe37c"]
         }
       ],
-      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
+      "targets": ["3427495e59a26627117c06bb76f3f12bd31a5c13f4c47468a5642fcf5f8aef14"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
-      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID.",
+      "sourceSha256": "0427b585fd05f1b05df6284509b5b8c07b49ba3986ee7bbb5344e3603580f23f",
+      "reason": "Opening create seeds a compatible default template and clears the previous explicit storage binding; storage discovery then depends on the chosen file template and viewing permission. Loading storage choices does not overwrite form fields, and the submitted binding is null by default or the selected backend ID. Switching locale in the open file draft must preserve its typed code, title and explicit storage ID without a second storage fetch; the mounted form submits all four wire fields.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/data-models-page.test.tsx",
-          "sha256": "34ed597aa078f1ebae28d9a983a63912a681371dd4c2c813fd7d9c3fab034dc6",
-          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","f0264692b98bba7223ea794595e10ebfb23d17f7e3960db074fc3cbdb47384fe"]
+          "sha256": "d6daf29cdf1590857d4c6230dc198389e0320f1dc422fbb2e4e8f47b26c8e0aa",
+          "witnesses": ["27b8eb71b49ca18fd27648b98dae7354564f31269d79746cb38e547926ea7136","2f9972acce844ffc1b728972bf950e82cc0afb892f537b267770d3d87e81cbed"]
         },
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-          "sha256": "7454bb8200e5c98c5c32ab994f74378eae451160bd110c968c6d0fafb272955c",
-          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404"]
+          "sha256": "a800e26d4c480265b26eb96e2568048b997136945a3926d8d0b95dcc011b4ef7",
+          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404","098e8869175e8e2fa6b96a8d48bb0c474fa5778194e21e2b92f30ed194cbe37c"]
         }
       ],
-      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
+      "targets": ["3427495e59a26627117c06bb76f3f12bd31a5c13f4c47468a5642fcf5f8aef14"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
-      "reason": "Selected storage is user input, not derived from the compatible templates or storage catalog. The authenticated-member fixture verifies default-following versus explicit storage ID, and delayed storage completion preserves the entered name and code.",
+      "sourceSha256": "0427b585fd05f1b05df6284509b5b8c07b49ba3986ee7bbb5344e3603580f23f",
+      "reason": "Selected storage is user input, not derived from the compatible templates or storage catalog. The authenticated-member fixture verifies default-following versus explicit storage ID, and delayed storage completion preserves the entered name and code. Switching locale in the open file draft must preserve its typed code, title and explicit storage ID without a second storage fetch; the mounted form submits all four wire fields.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-          "sha256": "7454bb8200e5c98c5c32ab994f74378eae451160bd110c968c6d0fafb272955c",
-          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404"]
+          "sha256": "a800e26d4c480265b26eb96e2568048b997136945a3926d8d0b95dcc011b4ef7",
+          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404","098e8869175e8e2fa6b96a8d48bb0c474fa5778194e21e2b92f30ed194cbe37c"]
         }
       ],
-      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
+      "targets": ["3427495e59a26627117c06bb76f3f12bd31a5c13f4c47468a5642fcf5f8aef14"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelFormDrawer.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "3433e085649fd4fe827179182377bd16b2075d2d5b3815bb488df76341199679",
-      "reason": "The drawer owns one create/edit draft. Separate schema form and storage APIs keep projection and transport out of this composition. The authenticated file-template fixture exercises required draft identity, default-following and explicit storage without splitting one user task across modals.",
+      "sourceSha256": "0427b585fd05f1b05df6284509b5b8c07b49ba3986ee7bbb5344e3603580f23f",
+      "reason": "The drawer owns one create/edit draft. Separate schema form and storage APIs keep projection and transport out of this composition. The authenticated file-template fixture exercises required draft identity, default-following and explicit storage without splitting one user task across modals. Switching locale in the open file draft must preserve its typed code, title and explicit storage ID without a second storage fetch; the mounted form submits all four wire fields.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/file-template-form.test.tsx",
-          "sha256": "7454bb8200e5c98c5c32ab994f74378eae451160bd110c968c6d0fafb272955c",
-          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404"]
+          "sha256": "a800e26d4c480265b26eb96e2568048b997136945a3926d8d0b95dcc011b4ef7",
+          "witnesses": ["29a3200c0bf6dbc0610e68238344c7e81bb75576a7437138483224022f554d25","864162e46d25ae035a5744a5511bbc172564d7a2833454085744fd9ef4e8c472","87cc758d193d62a000c9edbd3084db2ebe9dd15a0e6343447fff68e744925404","098e8869175e8e2fa6b96a8d48bb0c474fa5778194e21e2b92f30ed194cbe37c"]
         }
       ],
-      "targets": ["adf37641eff5564c98ef07833d5ae070a975d13b806996f7de7e8c27f3a13431"]
+      "targets": ["3427495e59a26627117c06bb76f3f12bd31a5c13f4c47468a5642fcf5f8aef14"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelPermissionsTab.tsx",
@@ -365,8 +365,8 @@
     {
       "file": "web/app/src/features/settings/components/data-models/DataModelTable.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "1f376bde2d5309237842247d2fbb8df486c63a48a13575a518da745e00205c36",
-      "reason": "The mobile card is selectable but contains separate native action buttons. Replacing the card itself with a button would nest buttons. The mobile-card test asserts that clicking Edit calls only edit, and that Enter and Space on the card each select the model. It does not claim keyboard isolation on descendants.",
+      "sourceSha256": "f036bcead9400c246f717a6062adb8c757469ec3ce0c46a4533170dab79eb483",
+      "reason": "The mobile card is selectable but contains separate native action buttons. Replacing the card itself with a button would nest buttons. The mobile-card test asserts that clicking Edit calls only edit, and that Enter and Space on the card each select the model. It does not claim keyboard isolation on descendants. The locale subscription changes status help, not the mobile card or its separate edit action.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/data-models-page/mobile-model-card.test.tsx",
@@ -374,7 +374,7 @@
           "witnesses": ["53ce063c00e09ca9e3464332aca0073abc3b4911fe93aaf645d8e9838438fea6"]
         }
       ],
-      "targets": ["ca20650aebf69363fd270e03322ae349150aa3496c96b3783423c6b2f9e516a9"]
+      "targets": ["4c46b9a413822628aebe53b392153c04bb11168752059489cb2866064688378a"]
     },
     {
       "file": "web/app/src/features/settings/components/data-models/DataSourceCreateDrawer.tsx",
