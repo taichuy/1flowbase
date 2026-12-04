@@ -102,7 +102,7 @@ publisher_namespace: taichuy
 vendor: 1flowbase tests
 display_name: {display_name}
 description: {display_name}
-icon: icon.svg
+icon: _assets/icon.svg
 source_kind: official_registry
 trust_level: verified_official
 consumption_kind: runtime_extension

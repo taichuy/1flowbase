@@ -343,6 +343,70 @@ fn normalize_host_requirement(value: &str) -> Option<String> {
     }
 }
 
+const CANONICAL_PACKAGE_ICON_PATH: &str = "_assets/icon.svg";
+const MAX_PACKAGE_ICON_BYTES: u64 = 128 * 1024;
+
+fn encode_svg_bytes_as_data_uri(bytes: &[u8]) -> Option<String> {
+    if bytes.is_empty() || bytes.len() as u64 > MAX_PACKAGE_ICON_BYTES {
+        return None;
+    }
+    let svg_text = std::str::from_utf8(bytes).ok()?;
+    if !svg_text.contains("<svg") {
+        return None;
+    }
+    use base64::Engine as _;
+    Some(format!(
+        "data:image/svg+xml;base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(bytes)
+    ))
+}
+
+fn read_canonical_package_icon_data_uri(dir: &str, declared_icon: Option<&str>) -> Option<String> {
+    if declared_icon.and_then(clean_display_text).as_deref() != Some(CANONICAL_PACKAGE_ICON_PATH) {
+        return None;
+    }
+    let icon_path = std::path::Path::new(dir).join(CANONICAL_PACKAGE_ICON_PATH);
+    let metadata = std::fs::symlink_metadata(&icon_path).ok()?;
+    if !metadata.file_type().is_file() || metadata.len() > MAX_PACKAGE_ICON_BYTES {
+        return None;
+    }
+    let bytes = std::fs::read(&icon_path).ok()?;
+    encode_svg_bytes_as_data_uri(&bytes)
+}
+
+fn read_installed_collector_icon_data_uri(
+    current: &domain::ExtensionInstallationRecord,
+) -> Option<String> {
+    if let Some(cached) = current
+        .receipt
+        .get("client_collector_icon")
+        .and_then(serde_json::Value::as_str)
+        .and_then(clean_display_text)
+        .filter(|value| value.starts_with("data:image/svg+xml;base64,"))
+    {
+        return Some(cached);
+    }
+    let manifest = serde_json::from_value::<domain::ClientCollectorManifest>(
+        current.receipt.get("client_collector")?.clone(),
+    )
+    .ok()?;
+    if manifest.icon.as_deref() != Some("icon.svg") {
+        return None;
+    }
+    let archive_path = current.local_path.as_deref()?;
+    if std::fs::symlink_metadata(archive_path)
+        .ok()?
+        .file_type()
+        .is_symlink()
+    {
+        return None;
+    }
+    let file = std::fs::File::open(archive_path).ok()?;
+    control_plane::plugin_management::extract_client_collector_icon_data_uri(file, &manifest)
+        .ok()
+        .flatten()
+}
+
 pub(super) fn populate_installed_entry_metadata(
     response: &mut LocalExtensionInventoryEntryResponse,
     current: &domain::ExtensionInstallationRecord,
@@ -351,23 +415,18 @@ pub(super) fn populate_installed_entry_metadata(
     catalog_fallback: Option<&OfficialExtensionCatalogEntry>,
 ) {
     if let Some(plugin) = plugin {
+        let package_dir = artifact_local_path.or(current.local_path.as_deref());
+        let mut declared_icon = plugin
+            .metadata_json
+            .get("icon")
+            .and_then(serde_json::Value::as_str)
+            .and_then(clean_display_text);
         response.display_name = clean_display_text(&plugin.display_name);
         response.protocol = clean_display_text(&plugin.protocol);
         response.plugin_type = plugin
             .metadata_json
             .get("plugin_type")
             .and_then(serde_json::Value::as_str)
-            .and_then(clean_display_text);
-        response.icon = plugin
-            .metadata_json
-            .get("icon")
-            .and_then(serde_json::Value::as_str)
-            .or_else(|| {
-                plugin
-                    .metadata_json
-                    .pointer("/managed_service/feature/icon")
-                    .and_then(serde_json::Value::as_str)
-            })
             .and_then(clean_display_text);
         response.description = plugin
             .metadata_json
@@ -415,12 +474,13 @@ pub(super) fn populate_installed_entry_metadata(
                     .then(|| "/settings/network-center/proxy-types".to_string())
             });
 
-        if response.description.is_none()
+        if declared_icon.is_none()
+            || response.description.is_none()
             || response.host_version_requirement.is_none()
             || (response.slot_codes.is_empty()
                 && response.plugin_type.as_deref() != Some("model_provider"))
         {
-            if let Some(dir) = artifact_local_path.or(current.local_path.as_deref()) {
+            if let Some(dir) = package_dir {
                 let manifest_path = std::path::Path::new(dir).join("manifest.yaml");
                 if let Ok(raw) = std::fs::read_to_string(manifest_path) {
                     if let Ok(manifest) = plugin_framework::parse_plugin_manifest(&raw) {
@@ -430,8 +490,8 @@ pub(super) fn populate_installed_entry_metadata(
                         if response.description.is_none() {
                             response.description = clean_display_text(&manifest.description);
                         }
-                        if response.icon.is_none() {
-                            response.icon =
+                        if declared_icon.is_none() {
+                            declared_icon =
                                 manifest.icon.as_deref().and_then(clean_display_text);
                         }
                         if response.slot_codes.is_empty() && !manifest.slot_codes.is_empty() {
@@ -452,6 +512,8 @@ pub(super) fn populate_installed_entry_metadata(
                 }
             }
         }
+        response.icon = package_dir
+            .and_then(|dir| read_canonical_package_icon_data_uri(dir, declared_icon.as_deref()));
     } else if domain::is_client_collector_receipt(&current.receipt) {
         if let Some(collector) = current.receipt.get("client_collector") {
             response.display_name = collector
@@ -463,6 +525,7 @@ pub(super) fn populate_installed_entry_metadata(
                 .and_then(serde_json::Value::as_str)
                 .and_then(clean_display_text);
         }
+        response.icon = read_installed_collector_icon_data_uri(current);
         response.plugin_type = Some("client_collector".to_string());
         if response.slot_codes.is_empty() {
             response.slot_codes = vec!["client_collector".to_string()];
@@ -1363,3 +1426,7 @@ mod test_accessors;
 pub use test_accessors::{
     UploadedExtensionArtifactTestIdentity, UploadedExtensionArtifactTestSignature,
 };
+
+#[cfg(test)]
+#[path = "extension_center/_tests/icon_protocol_tests.rs"]
+mod icon_protocol_tests;

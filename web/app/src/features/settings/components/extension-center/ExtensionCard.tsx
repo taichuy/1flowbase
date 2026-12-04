@@ -428,14 +428,14 @@ export function ExtensionCard({
   onNavigateSettingsPath?: (path: string) => void;
 }) {
   const { t } = useTranslation('settings');
-  const [iconFailed, setIconFailed] = useState(false);
-  const [iconLoaded, setIconLoaded] = useState(false);
+  const [failedIconSrc, setFailedIconSrc] = useState<string | null>(null);
 
   const rowKey = extensionKey(row);
   const name = extensionName(row);
   const identifier = extensionIdentifierLabel(row);
   const description = extensionDescription(row);
   const iconSrc = extensionIcon(row);
+  const iconFailed = Boolean(iconSrc && failedIconSrc === iconSrc);
   const source = extensionSource(row);
   const slotGroup = extensionSlotGroup(row);
 
@@ -488,18 +488,17 @@ export function ExtensionCard({
       <div className="ext-card__head">
         <div className="ext-card__identity">
           <span className={iconToneClass} aria-hidden="true">
-            {(!iconSrc || iconFailed || !iconLoaded) && monogramOf(name)}
             {iconSrc && !iconFailed ? (
               <img
                 className="ext-card__icon-img"
-                style={iconLoaded ? undefined : { display: 'none' }}
                 src={iconSrc}
                 alt=""
-                loading="lazy"
-                onLoad={() => setIconLoaded(true)}
-                onError={() => setIconFailed(true)}
+                decoding="async"
+                onError={() => setFailedIconSrc(iconSrc)}
               />
-            ) : null}
+            ) : (
+              monogramOf(name)
+            )}
           </span>
           <div className="ext-card__titles">
             <h4 className="ext-card__name">

@@ -1,0 +1,217 @@
+use std::fs;
+
+use serde_json::json;
+use time::OffsetDateTime;
+use uuid::Uuid;
+
+use super::{populate_installed_entry_metadata, to_local_inventory_entry};
+
+fn sample_extension_record(
+    artifact_id: &str,
+    local_path: Option<String>,
+    receipt: serde_json::Value,
+) -> domain::ExtensionInstallationRecord {
+    domain::ExtensionInstallationRecord {
+        contract_version: Some("1flowbase.provider/v2".to_string()),
+        id: Uuid::now_v7(),
+        identity: domain::ExtensionInstallationIdentity {
+            category: domain::ExtensionCategory::RuntimeExtensions,
+            organization: "taichuy".to_string(),
+            artifact_id: artifact_id.to_string(),
+            version: "0.1.0".to_string(),
+        },
+        source_kind: "official_registry".to_string(),
+        trust_level: "verified_official".to_string(),
+        expected_checksum: None,
+        signature_status: domain::ExtensionSignatureStatus::Verified,
+        signature_algorithm: None,
+        signing_key_id: None,
+        warnings: Vec::new(),
+        receipt,
+        application_action: domain::ExtensionApplicationAction::None,
+        is_system_reserved: false,
+        node_id: "node-1".to_string(),
+        local_path,
+        local_checksum: None,
+        status: domain::ExtensionInstallationStatus::Installed,
+        is_current: true,
+        created_by: Uuid::now_v7(),
+        created_at: OffsetDateTime::UNIX_EPOCH,
+        updated_at: OffsetDateTime::UNIX_EPOCH,
+    }
+}
+
+fn sample_plugin_record(
+    installation_id: Uuid,
+    provider_code: &str,
+    metadata_json: serde_json::Value,
+) -> domain::PluginInstallationRecord {
+    domain::PluginInstallationRecord {
+        id: installation_id,
+        scope_id: Uuid::nil(),
+        category: domain::ExtensionCategory::RuntimeExtensions,
+        organization: "taichuy".to_string(),
+        provider_code: provider_code.to_string(),
+        plugin_id: format!("{provider_code}@0.1.0"),
+        plugin_version: "0.1.0".to_string(),
+        contract_version: "1flowbase.provider/v2".to_string(),
+        protocol: "stdio_json".to_string(),
+        display_name: "Sample Plugin".to_string(),
+        source_kind: "official_registry".to_string(),
+        trust_level: "verified_official".to_string(),
+        verification_status: domain::PluginVerificationStatus::Valid,
+        desired_state: domain::PluginDesiredState::ActiveRequested,
+        expected_checksum: None,
+        signature_status: domain::ExtensionSignatureStatus::Verified,
+        signature_algorithm: None,
+        signing_key_id: None,
+        legacy_manifest_compatibility: None,
+        metadata_json,
+        is_system_reserved: false,
+        created_by: Uuid::now_v7(),
+        updated_by: None,
+        created_at: OffsetDateTime::UNIX_EPOCH,
+        updated_at: OffsetDateTime::UNIX_EPOCH,
+    }
+}
+
+#[test]
+fn canonical_assets_icon_svg_encodes_as_data_uri() {
+    let dir = std::env::temp_dir().join(format!("ext-icon-canonical-{}", Uuid::now_v7()));
+    fs::create_dir_all(dir.join("_assets")).unwrap();
+    fs::write(
+        dir.join("_assets/icon.svg"),
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>"#,
+    )
+    .unwrap();
+
+    let current = sample_extension_record("openai", None, json!({}));
+    let plugin = sample_plugin_record(
+        current.id,
+        "openai",
+        json!({
+            "plugin_type": "model_provider",
+            "icon": "_assets/icon.svg",
+            "description": "OpenAI provider",
+            "minimum_host_version": "0.1.0",
+            "slot_codes": ["model_provider"]
+        }),
+    );
+    let mut response = to_local_inventory_entry(current.clone()).unwrap();
+    populate_installed_entry_metadata(
+        &mut response,
+        &current,
+        Some(&plugin),
+        Some(dir.to_str().unwrap()),
+        None,
+    );
+    let _ = fs::remove_dir_all(&dir);
+
+    assert!(
+        response
+            .icon
+            .as_deref()
+            .is_some_and(|icon| icon.starts_with("data:image/svg+xml;base64,")),
+        "expected canonical _assets/icon.svg to encode as data URI, got {:?}",
+        response.icon
+    );
+}
+
+#[test]
+fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
+    let dir = std::env::temp_dir().join(format!("ext-icon-noncanonical-{}", Uuid::now_v7()));
+    fs::create_dir_all(dir.join("_assets")).unwrap();
+    fs::write(
+        dir.join("_assets/icon.svg"),
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24"/></svg>"#,
+    )
+    .unwrap();
+
+    let current = sample_extension_record("compute-monitor", None, json!({}));
+    let legacy_plugin = sample_plugin_record(
+        current.id,
+        "compute-monitor",
+        json!({
+            "plugin_type": "managed_service",
+            "icon": "icon.svg",
+            "managed_service": {
+                "feature": {
+                    "icon": "monitor",
+                    "description": "Monitor compute usage"
+                }
+            }
+        }),
+    );
+    let mut response = to_local_inventory_entry(current.clone()).unwrap();
+    populate_installed_entry_metadata(
+        &mut response,
+        &current,
+        Some(&legacy_plugin),
+        Some(dir.to_str().unwrap()),
+        None,
+    );
+    assert_eq!(response.icon, None);
+
+    let feature_only_plugin = sample_plugin_record(
+        current.id,
+        "compute-monitor",
+        json!({
+            "plugin_type": "managed_service",
+            "managed_service": {
+                "feature": {
+                    "icon": "monitor",
+                    "description": "Monitor compute usage"
+                }
+            }
+        }),
+    );
+    let mut response_feature_only = to_local_inventory_entry(current.clone()).unwrap();
+    populate_installed_entry_metadata(
+        &mut response_feature_only,
+        &current,
+        Some(&feature_only_plugin),
+        Some(dir.to_str().unwrap()),
+        None,
+    );
+    let _ = fs::remove_dir_all(&dir);
+
+    assert_eq!(response_feature_only.icon, None);
+}
+
+#[test]
+fn client_collector_receipt_cached_icon_populates_data_uri() {
+    let data_uri = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=";
+    let current = sample_extension_record(
+        "codex-logs-collector",
+        None,
+        json!({
+            "distribution_kind": "client_collector",
+            "client_collector_icon": data_uri,
+            "client_collector": {
+                "schema_version": "1flowbase.client-collector/v1",
+                "distribution_kind": "client_collector",
+                "organization": "taichuy",
+                "artifact_id": "codex-logs-collector",
+                "collector_code": "codex-logs-collector",
+                "source_client": "codex",
+                "display_name": "Codex",
+                "version": "0.4.5",
+                "execution_target": "client",
+                "protocol_version": "1flowbase.agent-logs/v1",
+                "entry": "codex-logs-collector",
+                "minimum_host_version": "0.5.3",
+                "icon": "icon.svg",
+                "description": {
+                    "en_US": "Codex collector",
+                    "zh_Hans": "Codex 采集器"
+                },
+                "assets": []
+            }
+        }),
+    );
+    let mut response = to_local_inventory_entry(current.clone()).unwrap();
+    populate_installed_entry_metadata(&mut response, &current, None, None, None);
+
+    assert_eq!(response.icon.as_deref(), Some(data_uri));
+    assert_eq!(response.plugin_type.as_deref(), Some("client_collector"));
+}

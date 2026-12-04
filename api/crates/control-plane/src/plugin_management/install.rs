@@ -568,6 +568,7 @@ where
             metadata_json: json!({
                 "install_kind": "builtin_bootstrap",
                 "plugin_type": "capability_plugin",
+                "icon": manifest.icon,
                 "selection_mode": manifest.selection_mode,
                 "block_contributions": manifest
                     .block_contributions

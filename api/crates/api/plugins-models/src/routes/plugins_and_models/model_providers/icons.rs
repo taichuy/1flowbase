@@ -1,7 +1,4 @@
-use std::{
-    path::{Component, Path as FsPath},
-    sync::Arc,
-};
+use std::{path::Path as FsPath, sync::Arc};
 
 use axum::{
     body::Body,
@@ -99,44 +96,16 @@ fn provider_icon_content_type(path: &FsPath) -> &'static str {
     }
 }
 
-async fn path_is_file(path: &FsPath) -> bool {
-    tokio::fs::metadata(path)
-        .await
-        .is_ok_and(|metadata| metadata.is_file())
-}
+const CANONICAL_PACKAGE_ICON_PATH: &str = "_assets/icon.svg";
 
 async fn resolve_provider_icon_path(
     installed_path: &str,
     icon_path: &str,
 ) -> Result<std::path::PathBuf, ApiError> {
-    let icon_relative_path = FsPath::new(icon_path);
-
-    if icon_relative_path.is_absolute()
-        || icon_relative_path.components().any(|component| {
-            matches!(
-                component,
-                Component::ParentDir | Component::RootDir | Component::Prefix(_)
-            )
-        })
-    {
-        return Err(control_plane::errors::ControlPlaneError::InvalidInput("icon").into());
+    if icon_path.trim() != CANONICAL_PACKAGE_ICON_PATH {
+        return Err(control_plane::errors::ControlPlaneError::NotFound("plugin_icon").into());
     }
-
-    let installed_root = FsPath::new(installed_path);
-    let resolved_path = installed_root.join(icon_relative_path);
-    if path_is_file(&resolved_path).await {
-        return Ok(resolved_path);
-    }
-
-    // Official provider packages often store manifest file-name icons under _assets/.
-    if icon_relative_path.components().count() == 1 {
-        let assets_path = installed_root.join("_assets").join(icon_relative_path);
-        if path_is_file(&assets_path).await {
-            return Ok(assets_path);
-        }
-    }
-
-    Ok(resolved_path)
+    Ok(FsPath::new(installed_path).join(CANONICAL_PACKAGE_ICON_PATH))
 }
 
 async fn installed_manifest_icon(installed_path: &str) -> Option<String> {

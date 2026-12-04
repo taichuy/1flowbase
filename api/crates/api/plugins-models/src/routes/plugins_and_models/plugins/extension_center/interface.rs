@@ -519,8 +519,12 @@ impl ExtensionCenterAdapter {
                             )
                             .await?;
                         }
-                        let selected = control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(&self.0.store, &self.0.api_node_id, installation_id).await?
-                            .ok_or(control_plane::errors::ControlPlaneError::NotFound("extension_installation"))?;
+                        let selected = extension_installation_service(&self.0)
+                            .select_current_installation(&self.0.api_node_id, installation_id)
+                            .await?
+                            .ok_or(control_plane::errors::ControlPlaneError::NotFound(
+                                "extension_installation",
+                            ))?;
                         return Ok(ExtensionCenterOutput::Installation(
                             to_local_inventory_entry(selected)?,
                         ));

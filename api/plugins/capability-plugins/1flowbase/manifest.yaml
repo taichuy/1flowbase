@@ -5,6 +5,7 @@ publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: 1flowbase Built-in Frontstage Block
 description: System-owned generic Native React block type available in every workspace.
+icon: _assets/icon.svg
 source_kind: builtin
 trust_level: verified_official
 consumption_kind: capability_plugin

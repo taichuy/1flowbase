@@ -17,6 +17,7 @@ fn create_provider_fixture(root: &Path) {
     fs::create_dir_all(root.join("bin")).unwrap();
     fs::create_dir_all(root.join("models/llm")).unwrap();
     fs::create_dir_all(root.join("i18n")).unwrap();
+    fs::create_dir_all(root.join("_assets")).unwrap();
     write_provider_manifest_v2(root, "fixture_provider", "Fixture Provider", "0.1.0");
     fs::write(
         root.join("provider/fixture_provider.yaml"),
@@ -62,7 +63,7 @@ capabilities:
     )
     .unwrap();
     fs::write(
-        root.join("icon.svg"),
+        root.join("_assets/icon.svg"),
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="#111827"/><path d="M4 8h8" stroke="#f9fafb" stroke-width="2" stroke-linecap="round"/></svg>"##,
     )
     .unwrap();
@@ -291,10 +292,25 @@ async fn model_provider_icon_routes_serve_installed_provider_icon_and_normalize_
 }
 
 #[tokio::test]
-async fn model_provider_icon_routes_read_assets_directory_icon_when_manifest_uses_basename() {
+async fn model_provider_icon_routes_reject_non_canonical_manifest_icon_path() {
     let app = test_app().await;
     let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
-    let installation_id = install_enable_assign_assets_icon(&app, &cookie, &csrf).await;
+    let package_root = std::env::temp_dir().join(format!(
+        "model-provider-noncanonical-icon-route-{}",
+        uuid::Uuid::now_v7()
+    ));
+    create_assets_icon_provider_fixture(&package_root);
+    let legacy_manifest = fs::read_to_string(package_root.join("manifest.yaml"))
+        .unwrap()
+        .replace("icon: _assets/icon.svg", "icon: icon.svg");
+    fs::write(package_root.join("manifest.yaml"), legacy_manifest).unwrap();
+    fs::write(
+        package_root.join("icon.svg"),
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/></svg>"##,
+    )
+    .unwrap();
+    let installation_id =
+        install_enable_assign_with_package_root(&app, &cookie, &csrf, &package_root).await;
 
     let create = app
         .clone()
@@ -308,7 +324,7 @@ async fn model_provider_icon_routes_read_assets_directory_icon_when_manifest_use
                 .body(Body::from(
                     json!({
                         "installation_id": installation_id,
-                        "display_name": "OpenAI Compatible Ready",
+                        "display_name": "OpenAI Compatible Legacy Icon",
                         "configured_models": [
                             {
                                 "model_id": "openai_compatible_chat",
@@ -342,17 +358,7 @@ async fn model_provider_icon_routes_read_assets_directory_icon_when_manifest_use
         )
         .await
         .unwrap();
-    assert_eq!(icon.status(), StatusCode::OK);
-    assert_eq!(
-        icon.headers()
-            .get("content-type")
-            .and_then(|value| value.to_str().ok()),
-        Some("image/svg+xml")
-    );
-    let icon_body = to_bytes(icon.into_body(), usize::MAX).await.unwrap();
-    assert!(String::from_utf8(icon_body.to_vec())
-        .unwrap()
-        .contains("<svg"));
+    assert_eq!(icon.status(), StatusCode::NOT_FOUND);
 }
 
 #[tokio::test]
