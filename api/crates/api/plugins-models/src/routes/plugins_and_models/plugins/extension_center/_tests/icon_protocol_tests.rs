@@ -4,7 +4,9 @@ use serde_json::json;
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-use super::{populate_installed_entry_metadata, to_local_inventory_entry};
+use super::{
+    installed_entry_matches_query, populate_installed_entry_metadata, to_local_inventory_entry,
+};
 
 fn sample_extension_record(
     artifact_id: &str,
@@ -104,6 +106,7 @@ async fn canonical_assets_icon_svg_encodes_as_data_uri() {
         Some(&plugin),
         Some(dir.to_str().unwrap()),
         None,
+        runtime_profile::FALLBACK_LOCALE,
     )
     .await;
     let _ = fs::remove_dir_all(&dir);
@@ -150,6 +153,7 @@ async fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
         Some(&legacy_plugin),
         Some(dir.to_str().unwrap()),
         None,
+        runtime_profile::FALLBACK_LOCALE,
     )
     .await;
     assert_eq!(response.icon, None);
@@ -174,6 +178,7 @@ async fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
         Some(&feature_only_plugin),
         Some(dir.to_str().unwrap()),
         None,
+        runtime_profile::FALLBACK_LOCALE,
     )
     .await;
     let _ = fs::remove_dir_all(&dir);
@@ -181,11 +186,8 @@ async fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
     assert_eq!(response_feature_only.icon, None);
 }
 
-#[tokio::test]
-async fn client_collector_receipt_cached_icon_populates_data_uri() {
-    let data_uri =
-        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=";
-    let current = sample_extension_record(
+fn collector_record(data_uri: &str) -> domain::ExtensionInstallationRecord {
+    sample_extension_record(
         "codex-logs-collector",
         None,
         json!({
@@ -212,10 +214,56 @@ async fn client_collector_receipt_cached_icon_populates_data_uri() {
                 "assets": []
             }
         }),
-    );
+    )
+}
+
+#[tokio::test]
+async fn client_collector_receipt_cached_icon_populates_data_uri() {
+    let data_uri =
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=";
+    let current = collector_record(data_uri);
     let mut response = to_local_inventory_entry(current.clone()).unwrap();
-    populate_installed_entry_metadata(&mut response, &current, None, None, None).await;
+    populate_installed_entry_metadata(&mut response, &current, None, None, None, "en_US").await;
 
     assert_eq!(response.icon.as_deref(), Some(data_uri));
     assert_eq!(response.plugin_type.as_deref(), Some("client_collector"));
+}
+
+#[tokio::test]
+async fn installed_collector_description_drives_localized_search_and_falls_back_to_default() {
+    for (preferred, zh, expected, absent) in [
+        (
+            Some("zh_Hans"),
+            Some("采集日志"),
+            "采集日志",
+            "codex collector",
+        ),
+        (
+            Some("en_US"),
+            Some("采集日志"),
+            "Codex collector",
+            "采集日志",
+        ),
+        (None, Some("采集日志"), "Codex collector", "采集日志"),
+        (Some("zh_Hans"), None, "Codex collector", "采集日志"),
+        (Some("zh_Hans"), Some(" "), "Codex collector", "采集日志"),
+    ] {
+        let mut current = collector_record("");
+        let descriptions = current.receipt["client_collector"]["description"]
+            .as_object_mut()
+            .unwrap();
+        descriptions.remove("zh_Hans");
+        if let Some(zh) = zh {
+            descriptions.insert("zh_Hans".into(), json!(zh));
+        }
+        let locale = super::interface::installed_inventory_locale(preferred.map(str::to_owned));
+        let mut response = to_local_inventory_entry(current.clone()).unwrap();
+        populate_installed_entry_metadata(&mut response, &current, None, None, None, &locale).await;
+        assert_eq!(response.description.as_deref(), Some(expected));
+        assert!(installed_entry_matches_query(
+            &response,
+            &expected.to_lowercase()
+        ));
+        assert!(!installed_entry_matches_query(&response, absent));
+    }
 }

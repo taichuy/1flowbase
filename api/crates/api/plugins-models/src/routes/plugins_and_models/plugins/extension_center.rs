@@ -417,6 +417,7 @@ pub(super) async fn populate_installed_entry_metadata(
     plugin: Option<&domain::PluginInstallationRecord>,
     artifact_local_path: Option<&str>,
     catalog_fallback: Option<&OfficialExtensionCatalogEntry>,
+    locale: &str,
 ) {
     if let Some(plugin) = plugin {
         let package_dir = artifact_local_path.or(current.local_path.as_deref());
@@ -527,6 +528,11 @@ pub(super) async fn populate_installed_entry_metadata(
                 .get("display_name")
                 .and_then(serde_json::Value::as_str)
                 .and_then(clean_display_text);
+            response.description = collector.get("description").and_then(|descriptions| {
+                [locale, runtime_profile::FALLBACK_LOCALE]
+                    .into_iter()
+                    .find_map(|key| descriptions.get(key)?.as_str().and_then(clean_display_text))
+            });
             response.protocol = collector
                 .get("protocol_version")
                 .and_then(serde_json::Value::as_str)

@@ -54,6 +54,13 @@ pub(crate) enum ExtensionCenterOutput {
 
 struct ExtensionCenterAdapter(ExtensionCenterDependencies);
 
+pub(super) fn installed_inventory_locale(preferred_locale: Option<String>) -> String {
+    console_interface::ConsoleLocaleHints::from_headers(&HeaderMap::new())
+        .resolve(preferred_locale)
+        .as_str()
+        .to_owned()
+}
+
 impl ExtensionCenterAdapter {
     async fn execute_inner(
         &self,
@@ -182,6 +189,14 @@ impl ExtensionCenterAdapter {
                     .filter(|s| !s.is_empty())
                     .map(str::to_lowercase);
                 let limit = query.limit.unwrap_or(20).clamp(1, 50);
+                let preferred_locale = self
+                    .0
+                    .store
+                    .find_user_by_id(actor.user_id)
+                    .await?
+                    .ok_or(control_plane::errors::ControlPlaneError::NotAuthenticated)?
+                    .preferred_locale;
+                let locale = installed_inventory_locale(preferred_locale);
                 let mut families = extension_installation_service(&self.0)
                     .list_installed_families_for_node(&self.0.api_node_id)
                     .await?;
@@ -285,6 +300,7 @@ impl ExtensionCenterAdapter {
                             plugin,
                             derived_dir.as_deref(),
                             catalog_fallback,
+                            &locale,
                         )
                         .await;
                         if normalized_source
@@ -419,6 +435,7 @@ impl ExtensionCenterAdapter {
                         plugin_record,
                         artifact_local_path.as_deref(),
                         catalog_fallback,
+                        &locale,
                     )
                     .await;
                     let managed_ids = response
