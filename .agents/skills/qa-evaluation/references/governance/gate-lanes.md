@@ -18,7 +18,7 @@ QA 评估先定阶段（Lane），再按**史密斯法则（WSPT：单位时间�
 
 1. **$L_0$ — 零编译静态扫描与既有收据核验（耗时 $\sim 1\text{–}5\text{s}$）**
    - 先核查 `tmp/test-governance/` 中绑定当前输入未失效的收据（满足 $\text{Cone}(\Delta) \cap D(e) = \emptyset$ 直接复用）。
-   - 按变更域选跑纯 Node AST/DDL/目录扫描（`repo-hygiene`、`check-rust-backend`、`pagination-hygiene`、`schema-hygiene`、`i18n-hygiene`、`console-operation-registry-hygiene`、`vite-lazy-deps-gate`）。纯文档/规则/文案改动在 $L_0$ 即刻收口。
+   - 按变更域选跑纯 Node AST/DDL/目录扫描（`repo-hygiene`、`check-rust-backend`、`pagination-hygiene`、`schema-hygiene`、`i18n-hygiene`、`vite-lazy-deps-gate`）。纯文档/规则/文案改动在 $L_0$ 即刻收口。
 2. **$L_1$ — 单编译 Target / 单文件差集补测（耗时 $\sim 10\text{–}30\text{s}$）**
    - 仅针对 `test-driven-development` 尚未覆盖的 AC 缺口或高危边界反例，按单个编译 target 聚批运行一次（如 `test-frontend.js fast <file>` 或 `test-backend.js --workspace --test <target>`）。
 3. **$L_2$ — 影响锥切片与单路由真实运行态取证（耗时 $\sim 30\text{–}120\text{s}$）**
