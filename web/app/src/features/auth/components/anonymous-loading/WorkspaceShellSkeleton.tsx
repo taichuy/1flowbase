@@ -1,4 +1,3 @@
-import { anonymousLoadingLabel } from './loading-copy';
 import type { CSSProperties } from 'react';
 
 import { getSeededPublicSystemMetadata } from '../../../../shared/api/system-metadata-seed';
@@ -62,14 +61,13 @@ export function WorkspaceShellSkeleton({
   const brandTitle = seeded?.system_name?.trim() || '1flowbase';
   const brandLogo = seeded?.logo_url?.trim() || '/icon.svg';
 
-  const label = anonymousLoadingLabel();
   return (
     <div
       data-testid="workspace-shell-skeleton"
       data-skeleton-mode={mode}
       role="status"
       aria-live="polite"
-      aria-label={label}
+      aria-label="thinking"
       style={col(0, { width: '100%', minWidth: 0, minHeight: mode === 'full' ? '100vh' : undefined })}
     >
       {mode === 'full' ? (

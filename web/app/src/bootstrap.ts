@@ -1,4 +1,3 @@
-import { localizeDocumentLoader } from './features/auth/components/anonymous-loading/loading-copy';
 import { discardDocumentScene } from './features/auth/components/hero/document-motion';
 import { startLoginEntryDiscovery } from './features/auth/api/login-entry-discovery';
 import { startAuthSessionDiscovery } from './features/auth/api/auth-session-discovery';
@@ -35,7 +34,6 @@ function renderBootFailure(error: unknown) {
   };
 }
 
-localizeDocumentLoader(document);
 const sessionFlight = startAuthSessionDiscovery();
 const hasFastStartScene =
   typeof document !== 'undefined' &&

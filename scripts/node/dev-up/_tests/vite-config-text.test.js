@@ -39,18 +39,16 @@ const authSubpath = "@1flowbase/api-client/auth";
 const preReactImports = new Map([
   [bootstrapFile, [
     "./features/auth/components/hero/document-motion",
-    "./features/auth/components/anonymous-loading/loading-copy",
     "./features/auth/api/login-entry-discovery",
     "./features/auth/api/auth-session-discovery",
     "./app/bootstrap/dev-module-recovery",
     "./app/bootstrap/boot-failure-copy",
   ]],
-  [`${auth}/components/anonymous-loading/loading-copy.ts`, ["../../../../shared/i18n/initial-locale"]],
   ["app/src/shared/i18n/initial-locale.ts", ["./locales", "../user-preferences/locale-preference"]],
   ["app/src/shared/i18n/locales.ts", []],
   ["app/src/shared/user-preferences/locale-preference.ts", []],
   [recoveryFile, []],
-  ["app/src/app/bootstrap/boot-failure-copy.ts", ["./dev-module-recovery"]],
+  ["app/src/app/bootstrap/boot-failure-copy.ts", ["./dev-module-recovery", "../../shared/i18n/initial-locale"]],
   [`${auth}/components/hero/document-motion.ts`, []],
   [`${auth}/api/login-entry-discovery.ts`, ["./session", "./document-start-discovery"]],
   [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery", "./early-console-startup-flight"]],
@@ -288,7 +286,7 @@ test("DRS-003 initial HTML provides a visible shell without loading React", () =
 test("DRS-003 rejects new dependencies anywhere in the pre-React graph", () => {
   for (const [file, dependency] of [
     [bootstrapFile, "import React from 'react';"],
-    [`${auth}/components/anonymous-loading/loading-copy.ts`, "import 'react-i18next';"],
+    ["app/src/shared/i18n/initial-locale.ts", "import 'react-i18next';"],
     [bootstrapFile, "void import('./unexpected-runtime');"],
     [bootstrapFile, "import './shared/theme/theme-cache';"],
     [recoveryFile, "void import('../../shared/theme/theme-cache');"],

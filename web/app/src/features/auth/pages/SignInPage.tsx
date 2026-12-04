@@ -7,7 +7,7 @@ import {
   useRef,
   useState
 } from 'react';
-import { useAuthTranslation } from '../lib/auth-i18n';
+import { externalAuthErrorKey, useAuthTranslation } from '../lib/auth-i18n';
 
 import {
   navigatePublicRoute,
@@ -67,29 +67,6 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     inviteToken?.trim() ||
     locationUrl.searchParams.get('invite')?.trim() ||
     undefined;
-  const invInvalid = t('external_auth.invitation_invalid');
-  const externalErrorMessages: Record<string, string> = externalError
-    ? {
-        registration_disabled: t('external_auth.registration_disabled'),
-        account_too_new: t('external_auth.account_too_new'),
-        email_required: t('external_auth.email_required'),
-        identity_exists: t('external_auth.identity_exists'),
-        identity_unlinked: t('external_auth.identity_unlinked'),
-        registration_ineligible: t('external_auth.registration_ineligible'),
-        cancelled: t('external_auth.cancelled'),
-        invalid_state: t('external_auth.invalid_state'),
-        entry_unavailable: t('external_auth.entry_unavailable'),
-        provider_unavailable: t('external_auth.provider_unavailable'),
-        session_expired: t('external_auth.session_expired'),
-        user_disabled: t('external_auth.user_disabled'),
-        invitation_required: t('external_auth.invitation_required'),
-        invitation_invalid: invInvalid,
-        invitation_expired: invInvalid,
-        invitation_exhausted: invInvalid,
-        invitation_revoked: invInvalid,
-        invitation_email_mismatch: invInvalid
-      }
-    : {};
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
   const [startingEntryId, setStartingEntryId] = useState<string | null>(null);
   const [startFailed, setStartFailed] = useState(false);
@@ -200,16 +177,18 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
         fetchCurrentMe(),
         fetchCurrentSession()
       ]);
-      if (!authOwner.active) return;
-      const snapshot = {
-        csrfToken: currentSession.csrf_token,
-        actor: currentSession.actor,
-        me,
-        availableRoles: currentSession.available_roles
-      };
-      startEarlyConsoleStartupFlight(snapshot, '/');
-      setAuthenticated(snapshot);
-      await navigate({ to: '/' });
+      // Commit only to the entry that initiated these reads.
+      if (authOwner.active) {
+        const snapshot = {
+          csrfToken: currentSession.csrf_token,
+          actor: currentSession.actor,
+          me,
+          availableRoles: currentSession.available_roles
+        };
+        startEarlyConsoleStartupFlight(snapshot, '/');
+        setAuthenticated(snapshot);
+        navigate({ to: '/' });
+      }
     },
     [authOwner, navigate, setAuthenticated]
   );
@@ -239,18 +218,16 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           filing_html={metadata?.filing_html}
         >
           {urlInviteToken ? (
-            <div
+            <output
               className="auth-sign-in-invite-banner"
               data-testid="sign-in-invitation-banner"
-              role="status"
             >
-              <span>{t('sign_in.invitation_detected')}</span>
-            </div>
+              {t('sign_in.invitation_detected')}
+            </output>
           ) : null}
           {externalError ? (
             <AuthError>
-              {externalErrorMessages[externalError] ??
-                t('external_auth.failed')}
+              {t(externalAuthErrorKey(externalError))}
             </AuthError>
           ) : null}
           {startFailed ? (

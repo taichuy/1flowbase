@@ -562,6 +562,16 @@ describe('declarative authentication entry actions', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.getByRole('status', { name: 'thinking' })).toBeVisible();
   });
+  test.each([
+    ['invitation_revoked', 'This workspace invitation is invalid'],
+    ['other_methods', 'GitHub sign-in did not complete'],
+    ['constructor', 'GitHub sign-in did not complete']
+  ])('maps only external callback errors to alert copy: %s', async (code, message) => {
+    window.localStorage.clear();
+    window.history.replaceState({}, '', `/sign-in?auth_error=${code}&language=en`);
+    render(<SignInPage />);
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
   test('an unlinked identity explains recovery in the original account and never retries OAuth automatically', async () => {
     window.history.pushState(
       {},
@@ -583,8 +593,13 @@ describe('declarative authentication entry actions', () => {
 });
 
 test('renders raw registration HTML below the powered-by footer', async () => {
+  fetchLoginEntries.mockResolvedValue({ login_entries: [passwordInstance] });
   window.localStorage.clear();
-  window.history.replaceState({}, '', '/sign-in?language=zh');
+  window.history.replaceState(
+    {},
+    '',
+    '/sign-in?language=zh&filing_html=visitor'
+  );
   render(
     <>
       <SignInPage />
@@ -726,3 +741,13 @@ test.each([
     ).not.toBeInTheDocument();
   }
 );
+
+test('announces route invitation context as a native status outside the form', async () => {
+  fetchLoginEntries.mockResolvedValue({ login_entries: [passwordInstance] });
+  render(<SignInPage inviteToken="invite-example" />);
+  const banner = await screen.findByTestId('sign-in-invitation-banner');
+  expect(banner).toBeVisible();
+  expect(banner).toHaveRole('status');
+  expect(banner.tagName).toBe('OUTPUT');
+  expect(banner.closest('form')).toBeNull();
+});

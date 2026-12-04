@@ -1,4 +1,3 @@
-import { localizeDocumentLoader } from '../anonymous-loading/loading-copy';
 import { startDocumentAuthDiscovery } from '../../api/document-start-discovery';
 import { fetchPublicSystemMetadata } from '@1flowbase/api-client/auth';
 import { getInitialAppLocale } from '../../../../shared/i18n/initial-locale';
@@ -26,7 +25,6 @@ if (art) {
   const chinese = getInitialAppLocale() === 'zh_Hans';
   const slogan = chinese ? zhTagline : enTagline;
   const scene = document.getElementById(documentSceneId)!;
-  localizeDocumentLoader(scene);
   const footer = scene.querySelector<HTMLElement>('.auth-sign-in-footer')!;
   footer.querySelector('a')!.textContent = chinese ? zhFooter : enFooter;
   // The public response, not the core bundle or auth decision, owns this reveal.
