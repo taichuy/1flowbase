@@ -4,16 +4,21 @@
     {
       "file": "web/app/src/features/auth/pages/SignInPage.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "a39cdca48725739dba512f189c0e56259e60cde64554e18bacb0a1ba58584887",
+      "sourceSha256": "6c80b0d0cb3206bb729e06c4ecaf87f90c82a924bbd5e28667db6788cb2f1c65",
       "reason": "This effect reconciles an initial or later URL entry with the discovered enabled login entries. It waits out loading/failure and clears only an invalid or unavailable selection. A local click handler cannot handle a URL restored before discovery; the valid and invalid URL and discovery-failure tests cover those branches.",
       "evidence": [
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "38a927f9236fa839a81b047a666867ec58a245b8589fc64c49c9f9c79b8090f0",
-          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","affd6ce580a75dba0aa801e6ceb8f964257ae8ef268e8b72d12a420ee306cb42","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
+          "sha256": "3ef2c97125588eca554fa42971b395c79981fb952ab4f83f44f98925dcfd031c",
+          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","289afed9b418e181987936252aca67cbe0e3a42d48172ab46e50b5aa0a040fcb","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","65b2e98a71ffddb0ad77ada96417cf094a561496da210fac922991a9121253ca","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","bdf02b9c83768aa856aa55ebb9e6a8a03c7d47ec78d01dc2a84a83bf8d90f455","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
+        },
+        {
+          "file": "web/app/src/features/auth/hooks/use-login-entry-selection.ts",
+          "sha256": "f457747f9aac4d2a64c71581fea30ca8e4d30a1833660a5617a69d1dad059988",
+          "witnesses": ["4d7be64b624287533d75d791a72bff916ac9e775b0e9b04235fb711992ca0519"]
         }
       ],
-      "targets": ["cd199c5c87c6baeecf69b8ba65fa7896fac9032652e70799e670ba9110403d0f"]
+      "targets": ["c73b68f32739651bf4ad8acfce6e001570aee7a6eb80ec1a1d5160540471c4b6"]
     },
     {
       "file": "web/app/src/features/auth/pages/SignInPage.tsx",
@@ -54,34 +59,6 @@
           "file": "web/app/src/features/auth/components/PublicAuthBlock.tsx",
           "sha256": "f141b7ec28f8d0145d3e76db3951a4a1c36f985dd22d83449414601813ba2695",
           "witnesses": ["d3796e4839290c6efb25c4499a0432866d8d99cbc8f49b1523503adb1dd872aa","e101ff9e6b07747970c3cb3f0a451dce6e65b6ff27262fbc7631cfdbc1e620c5"]
-        }
-      ],
-      "targets": ["cd199c5c87c6baeecf69b8ba65fa7896fac9032652e70799e670ba9110403d0f"]
-    },
-    {
-      "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-      "rule": "react-doctor/async-defer-await",
-      "sourceSha256": "a39cdca48725739dba512f189c0e56259e60cde64554e18bacb0a1ba58584887",
-      "reason": "The second authOwner.active check must occur after the concurrent authenticated session and actor reads. The selection-change test deliberately resolves the old actor read after switching entries and requires no authenticated state or navigation until the new entry completes.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "38a927f9236fa839a81b047a666867ec58a245b8589fc64c49c9f9c79b8090f0",
-          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","affd6ce580a75dba0aa801e6ceb8f964257ae8ef268e8b72d12a420ee306cb42","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
-        }
-      ],
-      "targets": ["cd199c5c87c6baeecf69b8ba65fa7896fac9032652e70799e670ba9110403d0f"]
-    },
-    {
-      "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-      "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "a39cdca48725739dba512f189c0e56259e60cde64554e18bacb0a1ba58584887",
-      "reason": "The invitation status describes URL-derived registration context outside the form runtimes; it is not a form calculation or output. The invitation test witnesses the status and that the same route context is forwarded to the external entry.",
-      "evidence": [
-        {
-          "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "38a927f9236fa839a81b047a666867ec58a245b8589fc64c49c9f9c79b8090f0",
-          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","affd6ce580a75dba0aa801e6ceb8f964257ae8ef268e8b72d12a420ee306cb42","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
         }
       ],
       "targets": ["cd199c5c87c6baeecf69b8ba65fa7896fac9032652e70799e670ba9110403d0f"]

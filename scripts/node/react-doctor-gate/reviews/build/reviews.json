@@ -33,10 +33,10 @@
     [
       {
         "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-        "sha256": "5d364afb65f06f6bbb11431e53c6921b074f890a003ab605113f617c336aa5b1",
+        "sha256": "2e23264a5a3aa50e5c01032fc098d6b03cbc657af4f4ef25249335ddd22bc388",
         "witnesses": [
           "2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4",
-          "9f5aa61c8e3166747ef170bb0e10f50a35647a852a23b1d74a0f223f98f42540"
+          "e9c997e4a9218425bd3586dd195807b92ba3098663a9f96b010da77233b88627"
         ]
       }
     ],
