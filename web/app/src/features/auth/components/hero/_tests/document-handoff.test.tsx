@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { StrictMode } from 'react';
 import { render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -10,6 +12,14 @@ import {
   findDocumentArtwork,
   setDocumentBrand
 } from '../document-motion';
+
+// Vitest stubs CSS modules; supply the actual stylesheet for the SSR markup check.
+vi.mock('../hero-artwork.css?inline', () => ({
+  default: readFileSync(
+    resolve(import.meta.dirname, '../hero-artwork.css'),
+    'utf8'
+  )
+}));
 
 function earlyScene() {
   const el = document.createElement('div');
@@ -67,4 +77,26 @@ test('discarding the pending document for the authenticated app stops it and lea
   discardDocumentScene();
   expect(stop).toHaveBeenCalledTimes(1);
   expect(findDocumentArtwork()).toBeNull();
+});
+
+test('the first paint carries its non-interactive soft lights without hiding the brand', () => {
+  const scene = document.createElement('div');
+  scene.innerHTML = renderToStaticMarkup(
+    <HeroArtwork>
+      <HeroTagline title="Brand" slogan="Slogan" />
+    </HeroArtwork>
+  );
+  const lights = [...scene.querySelectorAll('.hero-shape')];
+  expect(lights).toHaveLength(3);
+  for (const light of [scene.querySelector('canvas'), ...lights]) {
+    expect(light).toHaveAttribute('aria-hidden', 'true');
+    expect(light).not.toHaveAttribute('style');
+  }
+  const brand = scene.querySelector('.hero-tagline')!;
+  expect(brand.closest('[aria-hidden="true"]')).toBeNull();
+  expect(brand).toHaveTextContent('BrandSlogan');
+  const css = scene.querySelector('style')?.textContent ?? '';
+  expect(css).toContain('radial-gradient');
+  expect(css).not.toMatch(/\bblur\(/);
+  expect(css).toContain('prefers-reduced-motion');
 });
