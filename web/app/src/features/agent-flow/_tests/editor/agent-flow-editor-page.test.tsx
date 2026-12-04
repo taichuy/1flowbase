@@ -41,6 +41,7 @@ import * as publicApi from '../../../applications/api/public-api';
 import { VersionHistoryPanel } from '../../components/history/VersionHistoryPanel';
 import { AgentFlowEditorShell } from '../../components/editor/AgentFlowEditorShell';
 import { createNodeDocument } from '../../lib/document/node-factory';
+import { appI18n } from '../../../../shared/i18n/app-i18n';
 import { i18nText } from '../../../../shared/i18n/text';
 import { NODE_DETAIL_DEFAULT_WIDTH } from '../../lib/detail-panel-width';
 import { AgentFlowEditorPage } from '../../pages/AgentFlowEditorPage';
@@ -380,7 +381,7 @@ describe('AgentFlowEditorShell', () => {
         )
     ).toEqual([
       '预览',
-      'Issues',
+      '问题',
       '导出应用',
       '系统变量',
       '环境变量',
@@ -470,15 +471,23 @@ describe('AgentFlowEditorShell', () => {
       expect(publishButton).toBeDisabled();
     });
 
-    fireEvent.click(within(toolbar).getByRole('button', { name: 'Issues' }));
+    fireEvent.click(within(toolbar).getByRole('button', { name: '问题' }));
 
-    const drawer = await screen.findByRole('dialog', { name: 'Issues' });
+    const drawer = await screen.findByRole('dialog', { name: '问题' });
     expect(
       within(drawer).getByRole('separator', { name: '调整问题抽屉宽度' })
     ).toBeInTheDocument();
     expect(
       within(drawer).getByRole('button', { name: '绑定引用节点不存在' })
     ).toBeInTheDocument();
+    const originalLanguage = appI18n.language;
+    try {
+      await act(() => appI18n.changeLanguage('en_US').then(() => {}));
+      expect(drawer).toHaveAccessibleName('Issues');
+      expect(within(toolbar).getByRole('button', { name: 'Issues' })).toBeVisible();
+    } finally {
+      await act(() => appI18n.changeLanguage(originalLanguage).then(() => {}));
+    }
     expect(publicApi.publishApplicationApiVersion).not.toHaveBeenCalled();
   }, 20_000);
 
@@ -697,7 +706,7 @@ describe('AgentFlowEditorShell', () => {
     expect(saveDraftOverride).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: '保存' }));
     await waitFor(() => expect(screen.getByRole('button', { name: '发布' })).toBeDisabled());
-    fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+    fireEvent.click(screen.getByRole('button', { name: '问题' }));
     expect(await screen.findByText('Saved diagnostic')).toBeInTheDocument();
     expect(saveDraftOverride).toHaveBeenCalledOnce();
     expect(analyze).not.toHaveBeenCalled();
@@ -809,7 +818,7 @@ describe('AgentFlowEditorShell', () => {
       vi.useRealTimers();
     }
 
-    fireEvent.click(screen.getByRole('button', { name: 'Issues' }));
+    fireEvent.click(screen.getByRole('button', { name: '问题' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'LLM 缺少模型供应商' })
     );
@@ -1052,7 +1061,7 @@ describe('AgentFlowEditorShell', () => {
     expect(
       await screen.findByRole('button', { name: '历史版本' })
     ).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Issues' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '问题' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '在 LLM 后新增节点' }));
     fireEvent.click(await screen.findByRole('tab', { name: '扩展' }));
     expect(

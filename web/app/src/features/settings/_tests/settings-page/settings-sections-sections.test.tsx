@@ -327,7 +327,7 @@ describe('SettingsPage', () => {
       await screen.findByRole('button', { name: /添加/ })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('navigation', { name: 'Section navigation' })
+      screen.getByRole('navigation', { name: '分区导航' })
     ).toBeInTheDocument();
   });
 });

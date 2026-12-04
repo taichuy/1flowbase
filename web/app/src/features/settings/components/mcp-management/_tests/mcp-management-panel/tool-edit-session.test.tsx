@@ -55,11 +55,11 @@ test('reopening hydrates only the current response; later cache changes do not o
   const refreshed = { ...first, des_id: 'des-after-refresh', revision: first.revision + 1 };
   await act(async () => finish(refreshed));
   await within(dialog).findByDisplayValue(refreshed.des_id);
-  await domEvents.change(within(dialog).getByLabelText('short_description'), {
+  await domEvents.change(within(dialog).getByLabelText('简短描述'), {
     target: { value: 'Edited locally' }
   });
   act(() => { client.setQueryData(key, { ...refreshed, des_id: 'newer-in-cache' }); });
-  await clickSegmentedOption(dialog, 'input_mapping');
+  await clickSegmentedOption(dialog, '输入映射');
   await domEvents.click(button(dialog, 'save'));
   await waitFor(() => expect(api.updateSettingsMcpTool).toHaveBeenCalledWith(
     toolId,

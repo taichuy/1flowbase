@@ -35,14 +35,14 @@ describe('McpManagementPanel', () => {
       within(toolsPanel).getByRole('columnheader', { name: 'Tool 名称' })
     ).toBeInTheDocument();
     expect(
-      within(toolsPanel).getByRole('columnheader', { name: 'tool_id' })
+      within(toolsPanel).getByRole('columnheader', { name: '工具 ID' })
     ).toBeInTheDocument();
     expect(
       await within(toolsPanel).findByText('Search customer')
     ).toBeInTheDocument();
     expect(within(toolsPanel).getByText('search_customer')).toBeInTheDocument();
     expect(
-      within(toolsPanel).getByRole('columnheader', { name: 'operation' })
+      within(toolsPanel).getByRole('columnheader', { name: '接口操作' })
     ).toBeInTheDocument();
     expect(
       within(toolsPanel).getByRole('columnheader', { name: 'Tool 类型' })

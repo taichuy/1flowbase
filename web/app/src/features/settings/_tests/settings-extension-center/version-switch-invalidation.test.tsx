@@ -5,7 +5,6 @@ import {
   click,
   extensionsApi,
   installedEntry,
-  mcpManagementApi,
   renderSection,
   setupExtensionCenterFixture
 } from './fixture';
@@ -17,24 +16,40 @@ test('confirming a version switch invalidates previously cached instance and too
     installedEntry
   );
   const { queryClient } = await renderSection();
+  const mcpManagementApi = await vi.importActual<
+    typeof import('../../api/mcp-management')
+  >('../../api/mcp-management');
   const pages = [
     mcpManagementApi.settingsMcpInstancesQueryKey,
     mcpManagementApi.settingsMcpToolsQueryKey
-  ].map((key) => [...key, 'page', 'cached']);
+  ].map((key) => [...key, 'page', { page: 2, page_size: 20 }]);
+  const unrelated = ['settings', 'unrelated', 'page'];
+  queryClient.setQueryData(unrelated, []);
   for (const page of pages) queryClient.setQueryData(page, []);
-  const row = await screen.findByRole('row', { name: /openai/ });
+  const row = await screen.findByRole('article', { name: /openai/ });
   await click(within(row).getByRole('button', { name: '查看' }));
   const drawer = await screen.findByRole('dialog');
+  const previous = within(drawer).getByText('0.9.0').closest('li');
+  expect(previous).not.toBeNull();
   await click(
-    within(drawer).getAllByRole('button', { name: '切换版本并重启插件' })[1]
+    within(previous!).getByRole('button', { name: '切换版本并重启插件' })
   );
   for (const page of pages)
     expect(queryClient.getQueryState(page)?.isInvalidated).toBe(false);
+  expect(
+    extensionsApi.switchSettingsPluginFamilyVersion
+  ).not.toHaveBeenCalled();
   await act(async () => {
     await vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0].onOk?.();
   });
+  expect(extensionsApi.switchSettingsPluginFamilyVersion).toHaveBeenCalledWith(
+    'openai',
+    'extension-installation-0',
+    'csrf-123'
+  );
   await waitFor(() => {
     for (const page of pages)
       expect(queryClient.getQueryState(page)?.isInvalidated).toBe(true);
   });
+  expect(queryClient.getQueryState(unrelated)?.isInvalidated).toBe(false);
 });

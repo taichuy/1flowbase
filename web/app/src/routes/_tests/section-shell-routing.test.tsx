@@ -1000,16 +1000,14 @@ describe('section shell routing', () => {
       authenticateWithPermissions([], 'root');
       renderApp('/settings/extension-center/installed');
       expect(
-        (
-          await screen.findByRole(
-            'radio',
-            { name: '已安装' },
-            SECTION_REDIRECT_WAIT_OPTIONS
-          )
-        ).closest('.ant-segmented-item')
-      ).toHaveClass('ant-segmented-item-selected');
+        await screen.findByRole(
+          'button',
+          { name: '已安装', pressed: true },
+          SECTION_REDIRECT_WAIT_OPTIONS
+        )
+      ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('radio', { name: '发现' }));
+      fireEvent.click(screen.getByRole('button', { name: '发现' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe(
           '/settings/extension-center/discover'
@@ -1017,25 +1015,25 @@ describe('section shell routing', () => {
       });
       expect(
         await screen.findByRole(
-          'tab',
-          { name: '全部', selected: true },
+          'button',
+          { name: '全部', pressed: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: 'MCP' }));
+      fireEvent.click(screen.getByRole('button', { name: 'MCP' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe('/settings/extension-center/mcp');
       });
       expect(
         await screen.findByRole(
-          'tab',
-          { name: 'MCP', selected: true },
+          'button',
+          { name: 'MCP', pressed: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: '插件' }));
+      fireEvent.click(screen.getByRole('button', { name: '插件' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe(
           '/settings/extension-center/plugins'
@@ -1057,8 +1055,8 @@ describe('section shell routing', () => {
       });
       expect(
         await screen.findByRole(
-          'tab',
-          { name: 'MCP', selected: true },
+          'button',
+          { name: 'MCP', pressed: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
@@ -1072,8 +1070,8 @@ describe('section shell routing', () => {
       });
       expect(
         await screen.findByRole(
-          'tab',
-          { name: '插件', selected: true },
+          'button',
+          { name: '插件', pressed: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
@@ -1114,6 +1112,11 @@ describe('section shell routing', () => {
         SECTION_REDIRECT_WAIT_OPTIONS
       );
       expect(search).toHaveValue('old');
+      await waitFor(() =>
+        expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
+          'runtime-extensions', { q: 'old', slot_code: undefined, cursor: 'stale' }
+        )
+      );
       fireEvent.change(search, { target: { value: 'openai' } });
       fireEvent.keyDown(search, { key: 'Enter', code: 'Enter' });
 
@@ -1128,12 +1131,19 @@ describe('section shell routing', () => {
         });
       });
 
-      fireEvent.click(screen.getByRole('tab', { name: 'Agent Flow' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Agent Flow' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe(
           '/settings/extension-center/agent-flow'
         );
         expect(window.location.search).toBe('');
+      });
+
+      act(() => window.history.back());
+      await waitFor(() => {
+        expect(window.location.search).toBe('?q=openai');
+        expect(screen.getByRole('searchbox')).toHaveValue('openai');
+        expect(screen.getByRole('button', { name: '插件', pressed: true })).toBeInTheDocument();
       });
     },
     SECTION_REDIRECT_TEST_TIMEOUT

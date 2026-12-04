@@ -280,6 +280,8 @@ describe('SettingsExtensionCenterSection', () => {
           ...installedEntry,
           category: 'agent-flow',
           catalog_id: 'agent-flow:taichuy/openai',
+          source_kind: 'mirror_registry',
+          trust_level: 'future_trust',
           application_action: 'import_agent_flow',
           application_status: 'not_applied'
         }
@@ -293,6 +295,10 @@ describe('SettingsExtensionCenterSection', () => {
     expect(openaiRows).toHaveLength(1);
     await click(within(openaiRows[0]).getByRole('button', { name: '查看' }));
     const drawer = await screen.findByRole('dialog');
+    expect(within(openaiRows[0]).getByText('镜像')).toBeInTheDocument();
+    for (const label of ['镜像', 'future_trust', '签名有效', '缺少签名']) {
+      expect(within(drawer).getByText(label)).toBeInTheDocument();
+    }
     expect(within(drawer).getByText('已安装版本')).toBeInTheDocument();
     expect(within(drawer).getByText('0.9.0')).toBeInTheDocument();
     expect(

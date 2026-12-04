@@ -16,7 +16,6 @@ import {
   extensionDescription,
   extensionHostRequirement,
   extensionIdentifierLabel,
-  extensionInstallationStatusLabel,
   extensionName,
   extensionSource,
   extensionVersion,
@@ -26,8 +25,93 @@ import {
   supportsFamilyUninstall,
   type ExtensionRow
 } from '../../pages/settings-page/extension-center-presentation';
+import { extensionCategoryLabel, extensionSourceLabel } from './ExtensionCard';
 import type { ExtensionApplicationTarget } from './ExtensionApplicationFlow';
 import { InstalledExtensionVersionSwitch } from './InstalledExtensionVersionSwitch';
+
+function trustLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'official':
+      return t('auto.billing_source_official');
+    case 'verified_official':
+      return t('auto.officially_issued');
+    case 'checksum_only':
+      return t('auto.checksum_only');
+    case 'unverified':
+      return t('auto.not_verified');
+    case 'unknown':
+      return t('auto.unknown');
+    case 'trusted':
+      return t('extension_market.trusted');
+    case 'trusted_host':
+      return t('extension_market.trusted_host');
+    default:
+      return value;
+  }
+}
+
+function signatureLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'verified':
+      return t('extension_market.verified');
+    case 'valid':
+      return t('extension_market.valid');
+    case 'missing':
+      return t('extension_market.missing');
+    case 'unsigned':
+      return t('extension_market.unsigned');
+    case 'unknown_key':
+      return t('extension_market.unknown_key');
+    case 'invalid':
+      return t('extension_market.invalid');
+    default:
+      return value;
+  }
+}
+
+function installationLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'installed':
+      return t('auto.network_center_proxy_plugin_installed');
+    case 'uninstalled':
+      return t('auto.uninstalled');
+    case 'not_installed':
+      return t('extension_market.not_installed');
+    default:
+      return value;
+  }
+}
+
+function deletionReasonLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'current_version':
+      return t('auto.current_version');
+    case 'system_reserved':
+      return t('extension_market.system_reserved');
+    case 'workspace_assignment':
+      return t('extension_market.workspace_assignment');
+    case 'active_task':
+      return t('extension_market.active_task');
+    case 'active_worker':
+      return t('extension_market.active_worker');
+    case 'model_provider_instance':
+      return t('extension_market.model_provider_instance');
+    case 'model_provider_preview':
+      return t('extension_market.model_provider_preview');
+    case 'data_source_instance':
+      return t('extension_market.data_source_instance');
+    case 'network_egress_provider':
+      return t('extension_market.network_egress_provider');
+    case 'application_js_selection':
+      return t('extension_market.application_js_selection');
+    case 'application_source':
+      return t('extension_market.application_source');
+    case 'mcp_import':
+      return t('extension_market.mcp_import');
+    default:
+      return value;
+  }
+}
 
 export function ExtensionDetailDrawer({
   selected,
@@ -108,7 +192,7 @@ export function ExtensionDetailDrawer({
               </Space>
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.kind')}>
-              {selected.category}
+              {extensionCategoryLabel(selected.category, t)}
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.description')}>
               {extensionDescription(selected) ?? '—'}
@@ -123,16 +207,16 @@ export function ExtensionDetailDrawer({
               {extensionVersion(selected)}
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.installation')}>
-              {extensionInstallationStatusLabel(selected, t)}
+              {installationLabel(isInstalledRow(selected) ? selected.status : selected.installation_status, t)}
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.system_requirements')}>
               {extensionHostRequirement(selected) ?? '—'}
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.source')}>
-              {extensionSource(selected)}
+              {extensionSourceLabel(extensionSource(selected), t)}
             </Descriptions.Item>
             <Descriptions.Item label={t('auto.trust')}>
-              {isInstalledRow(selected) ? selected.trust_level : selected.trust}
+              {trustLabel(isInstalledRow(selected) ? selected.trust_level : selected.trust, t)}
             </Descriptions.Item>
           </Descriptions>
 
@@ -219,13 +303,13 @@ export function ExtensionDetailDrawer({
                           </Space>
                         </Descriptions.Item>
                         <Descriptions.Item label={t('auto.source')}>
-                          {installedVersion.source_kind}
+                          {extensionSourceLabel(installedVersion.source_kind, t)}
                         </Descriptions.Item>
                         <Descriptions.Item label={t('auto.trust')}>
-                          {installedVersion.trust_level}
+                          {trustLabel(installedVersion.trust_level, t)}
                         </Descriptions.Item>
                         <Descriptions.Item label={t('auto.signature_status')}>
-                          {installedVersion.signature_status}
+                          {signatureLabel(installedVersion.signature_status, t)}
                         </Descriptions.Item>
                         <Descriptions.Item label={t('auto.checksum')}>
                           <Typography.Text copyable ellipsis>
@@ -280,7 +364,7 @@ export function ExtensionDetailDrawer({
                           title={
                             installedVersion.deletable
                               ? undefined
-                              : installedVersion.delete_reasons.join(', ')
+                              : installedVersion.delete_reasons.map((reason) => deletionReasonLabel(reason, t)).join(', ')
                           }
                         >
                           <Button

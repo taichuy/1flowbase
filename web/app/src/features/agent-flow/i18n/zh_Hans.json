@@ -103,6 +103,7 @@
     "container_round_finished": "本轮结束"
   },
   "auto": {
+    "issues": "问题",
     "read_only_conversation_input": "只读消息输入框",
     "llm_tools": "LLM 工具",
     "tools": "工具",

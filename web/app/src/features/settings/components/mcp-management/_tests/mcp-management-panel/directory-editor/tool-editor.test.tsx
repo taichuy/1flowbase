@@ -48,9 +48,9 @@ describe('McpManagementPanel', () => {
     expect(
       within(dialog).getByRole('button', { name: /下一步/ })
     ).toBeInTheDocument();
-    expect(within(dialog).getByLabelText('operation')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('接口操作')).toBeInTheDocument();
 
-    await clickSegmentedOption(dialog, 'debug');
+    await clickSegmentedOption(dialog, '调试');
     expect(
       within(dialog).getByRole('button', { name: /上一步/ })
     ).toBeInTheDocument();
@@ -66,14 +66,14 @@ describe('McpManagementPanel', () => {
     await click(screen.getByRole('button', { name: /新增/ }));
 
     const dialog = await screen.findByRole('dialog');
-    const desIdField = within(dialog).getByLabelText('des_id');
+    const desIdField = within(dialog).getByLabelText('说明 ID');
     const statusField = within(dialog).getByRole('combobox', {
-      name: 'status'
+      name: '状态'
     });
     const shortDescriptionField =
-      within(dialog).getByLabelText('short_description');
+      within(dialog).getByLabelText('简短描述');
     const fullDescriptionField =
-      within(dialog).getByLabelText('full_description');
+      within(dialog).getByLabelText('完整描述');
 
     expect(
       desIdField.compareDocumentPosition(statusField) &
@@ -123,19 +123,19 @@ describe('McpManagementPanel', () => {
     await click(within(toolRow).getAllByRole('button')[0]);
 
     const dialog = await screen.findByRole('dialog');
-    await clickSegmentedOption(dialog, 'interface');
+    await clickSegmentedOption(dialog, '接口');
     expect(within(dialog).getByText('019b-connection')).toBeInTheDocument();
     expect(within(dialog).getByText('search_documents')).toBeInTheDocument();
     expect(
-      within(dialog).queryByRole('combobox', { name: 'operation' })
+      within(dialog).queryByRole('combobox', { name: '接口操作' })
     ).not.toBeInTheDocument();
     await mouseDown(
-      within(dialog).getByRole('combobox', { name: 'risk_level' })
+      within(dialog).getByRole('combobox', { name: '风险等级' })
     );
     await selectAntdOption('medium');
 
-    await clickSegmentedOption(dialog, 'input_mapping');
-    expect(within(dialog).getByText('parameter_schema')).toBeInTheDocument();
+    await clickSegmentedOption(dialog, '输入映射');
+    expect(within(dialog).getByText('参数结构')).toBeInTheDocument();
     await click(await within(dialog).findByRole('tab', { name: 'JSON 解析' }));
     await change(
       await within(dialog).findByLabelText('JSON Schema 内容', undefined, {
@@ -160,8 +160,8 @@ describe('McpManagementPanel', () => {
     expect(within(dialog).queryByText('URL')).not.toBeInTheDocument();
     expect(within(dialog).queryByText('JSON 请求体')).not.toBeInTheDocument();
 
-    await clickSegmentedOption(dialog, 'output_mapping');
-    expect(within(dialog).getByText('result_schema')).toBeInTheDocument();
+    await clickSegmentedOption(dialog, '输出映射');
+    expect(within(dialog).getByText('结果结构')).toBeInTheDocument();
     await click(within(dialog).getByRole('tab', { name: 'JSON 解析' }));
     await change(await within(dialog).findByLabelText('JSON Schema 内容'), {
       target: {
@@ -172,7 +172,7 @@ describe('McpManagementPanel', () => {
       }
     });
 
-    await clickSegmentedOption(dialog, 'debug');
+    await clickSegmentedOption(dialog, '调试');
     await change(within(dialog).getByLabelText('request.query'), {
       target: { value: 'status' }
     });

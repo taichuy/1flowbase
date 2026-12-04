@@ -6,6 +6,7 @@
     "next_page": "Next page"
   },
   "auto": {
+    "section_navigation": "Section navigation",
     "all_categories": "All categories",
     "all_interfaces": "All interfaces",
     "api_doc_permission_retry": "Please confirm that the current account still has API document permissions and try again later.",

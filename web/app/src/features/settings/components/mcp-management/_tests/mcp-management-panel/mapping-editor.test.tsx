@@ -19,23 +19,23 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    fireEvent.change(within(dialog).getByLabelText('name'), {
+    fireEvent.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Publish Application API' }
     });
-    fireEvent.change(within(dialog).getByLabelText('des_id'), {
+    fireEvent.change(within(dialog).getByLabelText('说明 ID'), {
       target: { value: 'des12345' }
     });
-    fireEvent.change(within(dialog).getByLabelText('short_description'), {
+    fireEvent.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Publish application API' }
     });
     await setFullDescription('Publish application API');
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('publish_application_api');
 
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -76,7 +76,7 @@ describe('McpManagementPanel', () => {
     );
     expect(within(dialog).getByRole('button', { name: '全部' })).toBeDisabled();
 
-    clickSegmentedOption(dialog, 'debug');
+    clickSegmentedOption(dialog, '调试');
     fireEvent.change(within(dialog).getByLabelText('application_id'), {
       target: { value: 'app-1' }
     });
@@ -196,19 +196,19 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    fireEvent.change(within(dialog).getByLabelText('name'), {
+    fireEvent.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Create App' }
     });
-    fireEvent.change(within(dialog).getByLabelText('short_description'), {
+    fireEvent.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Create app' }
     });
     await setFullDescription('Create app');
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
 
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
@@ -228,7 +228,7 @@ describe('McpManagementPanel', () => {
       await within(dialog).findByText('请输入合法 JSON')
     ).toBeInTheDocument();
 
-    clickSegmentedOption(dialog, 'debug');
+    clickSegmentedOption(dialog, '调试');
     fireEvent.click(within(dialog).getByRole('button', { name: '保存' }));
 
     expect(
@@ -252,20 +252,20 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    fireEvent.change(within(dialog).getByLabelText('name'), {
+    fireEvent.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Create App' }
     });
-    fireEvent.change(within(dialog).getByLabelText('short_description'), {
+    fireEvent.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Create app' }
     });
     await setFullDescription('Create app');
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -295,7 +295,7 @@ describe('McpManagementPanel', () => {
     expect(within(dialog).getByRole('button', { name: '添加' })).toBeDisabled();
     expect(within(dialog).getByRole('button', { name: '全部' })).toBeEnabled();
 
-    clickSegmentedOption(dialog, 'debug');
+    clickSegmentedOption(dialog, '调试');
     expect(
       within(dialog).queryByLabelText('max_inline_chars')
     ).not.toBeInTheDocument();

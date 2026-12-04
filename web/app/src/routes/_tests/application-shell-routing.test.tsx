@@ -411,7 +411,7 @@ describe('application shell routing', () => {
       await screen.findByRole('heading', { name: 'Support Agent', level: 4 })
     ).toBeInTheDocument();
     const sectionNavigation = screen.getByRole('navigation', {
-      name: 'Section navigation'
+      name: '分区导航'
     });
     expect(sectionNavigation).toBeInTheDocument();
     expect(
@@ -432,7 +432,7 @@ describe('application shell routing', () => {
       await screen.findByRole('heading', { name: 'Ticket Workflow', level: 4 })
     ).toBeInTheDocument();
     const sectionNavigation = screen.getByRole('navigation', {
-      name: 'Section navigation'
+      name: '分区导航'
     });
 
     expect(
@@ -488,7 +488,7 @@ describe('application shell routing', () => {
         ).toBeInTheDocument();
         expect(screen.queryByText('30 秒自动保存')).not.toBeInTheDocument();
         expect(
-          screen.getByRole('button', { name: 'Issues' })
+          screen.getByRole('button', { name: '问题' })
         ).toBeInTheDocument();
       } finally {
         desktopBreakpoints.mockRestore();

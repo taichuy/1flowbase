@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuthStore } from '../../../../state/auth-store';
@@ -93,6 +94,14 @@ const JsonSchemaInlineEditor = lazy(() =>
 );
 
 export function McpToolsTab(_props: { canManage?: boolean } = {}) {
+  const { t } = useTranslation('settingsMcpManagement');
+  const stepLabels: Record<string, string> = {
+    basic: i18nText('settings', 'auto.basic_information'),
+    interface: t('auto.tool_step_interface'),
+    input: t('auto.input_mapping'),
+    output: t('auto.output_mapping'),
+    debug: t('auto.tool_step_debug')
+  };
   const can = useConsoleOperationAccess();
   const csrfToken = useAuthStore((state) => state.csrfToken ?? '');
   const queryClient = useQueryClient();
@@ -165,14 +174,14 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'tool_id',
-        title: 'tool_id',
+        title: t('auto.tool_id'),
         dataIndex: 'tool_id',
         width: 180,
         ellipsis: true
       },
       {
         key: 'operation',
-        title: 'operation',
+        title: t('auto.operation'),
         dataIndex: 'operation',
         width: 240,
         ellipsis: true,
@@ -194,7 +203,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'risk_level',
-        title: 'risk_level',
+        title: t('auto.risk_level'),
         dataIndex: 'risk_level',
         width: 120,
         render: (value) => (
@@ -217,13 +226,13 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
       },
       {
         key: 'des_id',
-        title: 'des_id',
+        title: t('auto.des_id'),
         dataIndex: 'des_id',
         width: 140
       },
       {
         key: 'status',
-        title: 'status',
+        title: i18nText('settings', 'auto.status'),
         dataIndex: 'status',
         width: 120,
         render: (value) => (
@@ -231,7 +240,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
         )
       }
     ],
-    []
+    [t]
   );
   const tableColumns = useMemo<Array<DataTableColumn<ConsoleMcpToolSummary>>>(
     () => [
@@ -313,10 +322,10 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
             )}
             expandedFields={
               <>
-                <DataTableFilterField label="risk_level">
+                <DataTableFilterField label={t('auto.risk_level')}>
                   <Select<McpToolsRouteState['risk_level']>
                     allowClear
-                    placeholder="risk_level"
+                    placeholder={t('auto.risk_level')}
                     value={filterDraft.risk_level}
                     options={['low', 'medium', 'high', 'critical'].map(
                       (value) => ({ label: value, value })
@@ -329,10 +338,10 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                     }
                   />
                 </DataTableFilterField>
-                <DataTableFilterField label="des_id_required">
+                <DataTableFilterField label={t('auto.des_id_required')}>
                   <Select<'true' | 'false'>
                     allowClear
-                    placeholder="des_id_required"
+                    placeholder={t('auto.des_id_required')}
                     value={
                       filterDraft.des_id_required === undefined
                         ? undefined
@@ -353,10 +362,10 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                     }
                   />
                 </DataTableFilterField>
-                <DataTableFilterField label="status">
+                <DataTableFilterField label={i18nText('settings', 'auto.status')}>
                   <Select<McpToolsRouteState['status']>
                     allowClear
-                    placeholder="status"
+                    placeholder={i18nText('settings', 'auto.status')}
                     value={filterDraft.status}
                     options={['draft', 'enabled', 'disabled', 'archived'].map(
                       (value) => ({ label: value, value })
@@ -430,13 +439,13 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 }
               />
             </DataTableFilterField>
-            <DataTableFilterField label="operation">
+            <DataTableFilterField label={t('auto.operation')}>
               <Select<string>
                 allowClear
                 showSearch
                 filterOption={false}
                 loading={filterInterfaceOptions.loading}
-                placeholder="operation"
+                placeholder={t('auto.operation')}
                 value={filterDraft.interface_id}
                 options={filterInterfaceOptions.options}
                 onOpenChange={filterInterfaceOptions.onOpenChange}
@@ -523,7 +532,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 disabled={saveToolMutation.isPending || toolDetailLoading}
                 onClick={() => setStep(previousToolStep.value)}
               >
-                上一步
+                {t('auto.previous_step')}
               </Button>
             ) : null}
             {nextToolStep ? (
@@ -532,14 +541,14 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 disabled={saveToolMutation.isPending || toolDetailLoading}
                 onClick={() => setStep(nextToolStep.value)}
               >
-                下一步
+                {t('auto.next_step')}
               </Button>
             ) : null}
             <Button
               aria-label={i18nText('settings', 'auto.cancel')}
               onClick={closeToolModal}
             >
-              Cancel
+              {i18nText('settings', 'auto.cancel')}
             </Button>
             <Button
               aria-label={i18nText('settings', 'auto.save')}
@@ -562,7 +571,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
               size="small"
               current={toolStepIndex}
               items={TOOL_FORM_STEPS.map((entry) => ({
-                title: entry.title
+                title: stepLabels[entry.value]
               }))}
             />
             <Segmented
@@ -570,7 +579,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
               className="mcp-management__segmented"
               value={step}
               options={TOOL_FORM_STEPS.map((entry) => ({
-                label: entry.label,
+                label: stepLabels[entry.value],
                 value: entry.value
               }))}
               onChange={(value) => setStep(String(value))}
@@ -614,10 +623,10 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
           }}
         >
           <div hidden={step !== 'basic'}>
-            <Form.Item name="name" label="name" rules={[{ required: true }]}>
+            <Form.Item name="name" label={i18nText('settings', 'auto.name')} rules={[{ required: true }]}>
               <Input />
             </Form.Item>
-            <Form.Item htmlFor="tool_id" label="tool_id" required>
+            <Form.Item htmlFor="tool_id" label={t('auto.tool_id')} required>
               {editingTool ? (
                 <Form.Item
                   name="tool_id"
@@ -635,8 +644,9 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                   >
                     <Input id="tool_id" />
                   </Form.Item>
-                  <Tooltip title="随机生成 tool_id">
+                  <Tooltip title={t('auto.generate_id', { field: 'tool_id' })}>
                     <Button
+                      aria-label={t('auto.generate_id', { field: 'tool_id' })}
                       htmlType="button"
                       icon={<ReloadOutlined />}
                       onClick={() => {
@@ -651,7 +661,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 </Space.Compact>
               )}
             </Form.Item>
-            <Form.Item htmlFor="des_id" label="des_id" required>
+            <Form.Item htmlFor="des_id" label={t('auto.des_id')} required>
               <Space.Compact block>
                 <Form.Item
                   name="des_id"
@@ -660,8 +670,9 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 >
                   <Input id="des_id" />
                 </Form.Item>
-                <Tooltip title="随机生成 des_id">
+                <Tooltip title={t('auto.generate_id', { field: 'des_id' })}>
                   <Button
+                    aria-label={t('auto.generate_id', { field: 'des_id' })}
                     htmlType="button"
                     icon={<ReloadOutlined />}
                     onClick={() => {
@@ -674,7 +685,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
             <McpToolReturnDefaultsFields />
             <Form.Item
               name="status"
-              label="status"
+              label={i18nText('settings', 'auto.status')}
               rules={[{ required: true }]}
             >
               <Select
@@ -685,14 +696,14 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
             </Form.Item>
             <Form.Item
               name="short_description"
-              label="short_description"
+              label={t('auto.group_description_short')}
               rules={[{ required: true }]}
             >
               <Input />
             </Form.Item>
             <Suspense fallback={<Spin />}>
-              <Form.Item name="full_description" label="full_description">
-                <MarkdownIrEditor ariaLabel="full_description" />
+              <Form.Item name="full_description" label={t('auto.full_description')}>
+                <MarkdownIrEditor ariaLabel={t('auto.full_description')} />
               </Form.Item>
             </Suspense>
           </div>
@@ -704,13 +715,13 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 className="mcp-management__stack"
               >
                 <Descriptions bordered size="small" column={1}>
-                  <Descriptions.Item label="capability_code">
+                  <Descriptions.Item label={t('auto.capability_code')}>
                     {editingTool.execution_target.capability_code}
                   </Descriptions.Item>
                 </Descriptions>
                 <Form.Item
                   name="risk_level"
-                  label="risk_level"
+                  label={t('auto.risk_level')}
                   rules={[{ required: true }]}
                 >
                   <Select
@@ -743,13 +754,13 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                   >
                     {editingTool.execution_target.remote_tool_name}
                   </Descriptions.Item>
-                  <Descriptions.Item label="source_schema_hash">
+                  <Descriptions.Item label={t('auto.source_schema_hash')}>
                     {editingTool.execution_target.source_schema_hash}
                   </Descriptions.Item>
                 </Descriptions>
                 <Form.Item
                   name="risk_level"
-                  label="risk_level"
+                  label={t('auto.risk_level')}
                   rules={[{ required: true }]}
                 >
                   <Select
@@ -763,7 +774,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
               <>
                 <Form.Item
                   name="interface_id"
-                  label="operation"
+                  label={t('auto.operation')}
                   rules={[{ required: true }]}
                 >
                   <Select
@@ -778,16 +789,16 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                 </Form.Item>
                 {selectedInterface ? (
                   <Descriptions bordered size="small" column={1}>
-                    <Descriptions.Item label="operation">
+                    <Descriptions.Item label={t('auto.operation')}>
                       {interfaceOptionLabel(selectedInterface)}
                     </Descriptions.Item>
-                    <Descriptions.Item label="operationId">
+                    <Descriptions.Item label={t('auto.operation_id')}>
                       {selectedInterface.interface_id}
                     </Descriptions.Item>
-                    <Descriptions.Item label="risk_level">
+                    <Descriptions.Item label={t('auto.risk_level')}>
                       {selectedInterface.risk_level}
                     </Descriptions.Item>
-                    <Descriptions.Item label="permission_code">
+                    <Descriptions.Item label={t('auto.permission_code')}>
                       {selectedInterface.permission_code ?? '-'}
                     </Descriptions.Item>
                   </Descriptions>
@@ -803,7 +814,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                   size="middle"
                   className="mcp-management__stack"
                 >
-                  <Typography.Text strong>parameter_schema</Typography.Text>
+                  <Typography.Text strong>{t('auto.parameter_schema')}</Typography.Text>
                   <Form.Item
                     noStyle
                     shouldUpdate={(previous, current) =>
@@ -823,7 +834,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                       </Suspense>
                     )}
                   </Form.Item>
-                  <Typography.Text strong>input_mapping</Typography.Text>
+                  <Typography.Text strong>{t('auto.input_mapping')}</Typography.Text>
                   <Form.Item
                     noStyle
                     shouldUpdate={(previous, current) =>
@@ -895,7 +906,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                   size="middle"
                   className="mcp-management__stack"
                 >
-                  <Typography.Text strong>result_schema</Typography.Text>
+                  <Typography.Text strong>{t('auto.result_schema')}</Typography.Text>
                   <Form.Item
                     noStyle
                     shouldUpdate={(previous, current) =>
@@ -915,7 +926,7 @@ export function McpToolsTab(_props: { canManage?: boolean } = {}) {
                       </Suspense>
                     )}
                   </Form.Item>
-                  <Typography.Text strong>output_mapping</Typography.Text>
+                  <Typography.Text strong>{t('auto.output_mapping')}</Typography.Text>
                   <Form.Item
                     noStyle
                     shouldUpdate={(previous, current) =>

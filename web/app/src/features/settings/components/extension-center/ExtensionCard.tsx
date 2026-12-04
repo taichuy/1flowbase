@@ -23,6 +23,47 @@ import {
   type UpdateState
 } from '../../pages/settings-page/extension-center-presentation';
 
+export function extensionCategoryLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'runtime-extensions':
+      return t('extension_market.runtime_extensions');
+    case 'host-extensions':
+      return t('extension_market.host_extensions');
+    case 'capability-plugins':
+      return t('extension_market.capability_plugins');
+    case 'applications-demo':
+      return t('auto.application_templates');
+    case 'mcp':
+      return t('extension_market.tab_mcp');
+    case 'agent-flow':
+      return t('extension_market.tab_agent_flow');
+    case 'i18n':
+      return t('auto.translation_catalog_title');
+    default:
+      return value;
+  }
+}
+
+export function extensionSourceLabel(value: string, t: (key: string) => string) {
+  switch (value) {
+    case 'official':
+    case 'official_repository':
+    case 'official_registry':
+      return t('auto.billing_source_official');
+    case 'mirror':
+    case 'mirror_registry':
+      return t('extension_market.badge_mirror');
+    case 'uploaded':
+    case 'local':
+    case 'upload':
+      return t('extension_market.badge_uploaded');
+    case 'builtin':
+      return t('auto.built_in');
+    default:
+      return value;
+  }
+}
+
 function monogramOf(name: string): string {
   const cleaned = name.trim();
   if (!cleaned) return 'P';
@@ -439,18 +480,7 @@ export function ExtensionCard({
   const source = extensionSource(row);
   const slotGroup = extensionSlotGroup(row);
 
-  const sourceBadge =
-    source === 'builtin'
-      ? t('auto.built_in')
-      : source === 'official' ||
-          source === 'official_repository' ||
-          source === 'official_registry'
-        ? t('auto.billing_source_official')
-        : source === 'mirror'
-          ? t('extension_market.badge_mirror')
-          : source === 'uploaded' || source === 'local' || source === 'upload'
-            ? t('extension_market.badge_uploaded')
-            : source;
+  const sourceBadge = extensionSourceLabel(source, t);
 
   const isOfficialSource =
     source === 'builtin' ||
@@ -468,13 +498,7 @@ export function ExtensionCard({
           : slotGroup === 'other'
             ? t('auto.others')
             : t('extension_market.slot_managed_service')
-    : row.category === 'mcp'
-      ? t('extension_market.tab_mcp')
-      : row.category === 'agent-flow'
-        ? t('extension_market.tab_agent_flow')
-        : row.category === 'i18n'
-          ? t('auto.translation_catalog_title')
-          : row.category;
+    : extensionCategoryLabel(row.category, t);
 
   const iconToneClass =
     slotGroup === 'gateway_network'

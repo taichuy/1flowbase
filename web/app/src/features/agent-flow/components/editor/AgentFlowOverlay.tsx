@@ -7,6 +7,7 @@ import MessageOutlined from '@ant-design/icons/es/icons/MessageOutlined';
 import PlayCircleOutlined from '@ant-design/icons/es/icons/PlayCircleOutlined';
 import SaveOutlined from '@ant-design/icons/es/icons/SaveOutlined';
 import { Badge, Button, Space, Tag, Tooltip, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../shared/i18n/text';
 
 interface AgentFlowOverlayProps {
@@ -58,6 +59,8 @@ export function AgentFlowOverlay({
   showConversationVariables = true,
   showSystemVariables = true
 }: AgentFlowOverlayProps) {
+  const { t } = useTranslation('agentFlow');
+  const issuesLabel = t('auto.issues');
   const statusTag = {
     idle: { color: 'default', label: i18nText('agentFlow', 'auto.free') },
     saving: { color: 'blue', label: i18nText('agentFlow', 'auto.saving') },
@@ -91,10 +94,10 @@ export function AgentFlowOverlay({
         ) : null}
         <Badge count={issueErrorCount} size="small">
           <Button
-            aria-label="Issues"
+            aria-label={issuesLabel}
             icon={<IssuesCloseOutlined />}
             onClick={onOpenIssues}
-            title="Issues"
+            title={issuesLabel}
           />
         </Badge>
         <Button

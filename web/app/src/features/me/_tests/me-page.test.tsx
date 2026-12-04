@@ -114,7 +114,7 @@ describe('MePage', () => {
       await screen.findByRole('heading', { name: '个人资料', level: 4 })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('navigation', { name: 'Section navigation' })
+      screen.getByRole('navigation', { name: '分区导航' })
     ).toBeInTheDocument();
     expect(screen.getByTestId('section-page-layout')).toHaveClass(
       'section-page-layout--narrow'

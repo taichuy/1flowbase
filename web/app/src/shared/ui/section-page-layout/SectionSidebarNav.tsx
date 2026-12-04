@@ -5,7 +5,7 @@ import { Button, Menu } from 'antd';
 import type { MenuProps, TabsProps } from 'antd';
 
 import type { SectionNavItem } from './SectionPageLayout';
-import { i18nText } from '../../i18n/text';
+import { useTranslation } from 'react-i18next';
 
 const LazyAntdTabs = lazy(() => import('antd/es/tabs'));
 const LazyAntdDrawer = lazy(() => import('antd/es/drawer'));
@@ -46,6 +46,7 @@ export function SectionSidebarNav({
   compactMode,
   compactVariant
 }: SectionSidebarNavProps) {
+  const { t } = useTranslation('sharedUi');
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   if (navItems.length === 0) {
@@ -56,7 +57,7 @@ export function SectionSidebarNav({
 
   if (!compactMode) {
     return (
-      <nav aria-label="Section navigation" className="section-page-layout__nav">
+      <nav aria-label={t('auto.section_navigation')} className="section-page-layout__nav">
         <Menu mode="inline" selectedKeys={[activeKey]} items={menuItems} />
       </nav>
     );
@@ -64,7 +65,7 @@ export function SectionSidebarNav({
 
   if (compactVariant === 'tabs') {
     return (
-      <nav aria-label="Section navigation" className="section-page-layout__nav">
+      <nav aria-label={t('auto.section_navigation')} className="section-page-layout__nav">
         <div className="section-page-layout__mobile-tabs">
           <Suspense
             fallback={navItems.map((item) => (
@@ -90,18 +91,18 @@ export function SectionSidebarNav({
   return (
     <div className="section-page-layout__drawer-trigger">
       <Button type="default" onClick={() => setDrawerOpen(true)}>
-        {i18nText('sharedUi', 'auto.more_sections')}
+        {t('auto.more_sections')}
       </Button>
       {drawerOpen ? (
         <Suspense fallback={null}>
           <LazyAntdDrawer
-            title={i18nText('sharedUi', 'auto.more_sections')}
+            title={t('auto.more_sections')}
             placement="left"
             open={drawerOpen}
             onClose={() => setDrawerOpen(false)}
           >
             <nav
-              aria-label="Section navigation"
+              aria-label={t('auto.section_navigation')}
               className="section-page-layout__nav"
             >
               <Menu mode="inline" selectedKeys={[activeKey]} items={menuItems} />
