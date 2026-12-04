@@ -988,3 +988,43 @@ fn shared_inventory_reuses_same_arc_allocation_within_registry() {
     assert!(std::ptr::eq(first.as_ref(), registry.inventory()));
     assert_eq!(first.interfaces.len(), 1);
 }
+
+#[test]
+fn a_route_registration_cannot_impersonate_the_published_workflow_policy_target() {
+    let forged = operation(
+        crate::WorkflowExtensionTarget::ID,
+        ConsolePolicyGroup::SettingsFeature("system.applications".into()),
+        ConsoleAuthorization::Simple,
+        Vec::new(),
+    );
+    let error = ConsoleOperationRegistry::compile(
+        &applications_settings_registry(),
+        [applications_settings_access_operation(), forged],
+        [],
+    )
+    .unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("must own at least one console route"));
+}
+
+#[test]
+fn console_routes_cannot_claim_the_published_target_id_or_profile() {
+    for claim_id in [true, false] {
+        let mut registration = applications_settings_access_operation();
+        if claim_id {
+            registration.operation_id = crate::WorkflowExtensionTarget::ID.into();
+        } else {
+            registration.authorization_profile_id = Some(crate::WorkflowExtensionTarget::ID.into());
+        }
+        let error = ConsoleOperationRegistry::compile(
+            &applications_settings_registry(),
+            [registration],
+            [],
+        )
+        .unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("cannot bind the published workflow policy"));
+    }
+}

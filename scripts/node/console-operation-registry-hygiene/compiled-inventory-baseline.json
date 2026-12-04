@@ -413,6 +413,16 @@
         "authorization_operation_id": "system_backups.delete"
       },
       {
+        "interface_id": "system.theme.delete",
+        "route": {
+          "method": "DELETE",
+          "path": "/api/console/settings/themes/:theme_id"
+        },
+        "summary": "Delete system theme preset",
+        "description": "Remove an inactive custom preset from the installation.",
+        "authorization_operation_id": "system.theme.delete"
+      },
+      {
         "interface_id": "ui_management.blocks.delete",
         "route": {
           "method": "DELETE",
@@ -2773,6 +2783,16 @@
         "authorization_operation_id": "system_templates.catalog"
       },
       {
+        "interface_id": "system.theme.list",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/settings/themes"
+        },
+        "summary": "List system theme presets",
+        "description": "Read the built-in default and all custom installation theme presets.",
+        "authorization_operation_id": "system.theme.list"
+      },
+      {
         "interface_id": "ui_management.blocks.list",
         "route": {
           "method": "GET",
@@ -5063,6 +5083,26 @@
         "authorization_operation_id": "system_templates.preview"
       },
       {
+        "interface_id": "system.theme.create",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/settings/themes"
+        },
+        "summary": "Create system theme preset",
+        "description": "Add an inactive custom preset to the installation.",
+        "authorization_operation_id": "system.theme.create"
+      },
+      {
+        "interface_id": "system.theme.activate",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/settings/themes/:theme_id/activate"
+        },
+        "summary": "Activate system theme preset",
+        "description": "Switch the installation to a custom preset or back to the built-in default.",
+        "authorization_operation_id": "system.theme.activate"
+      },
+      {
         "interface_id": "ui_management.blocks.create",
         "route": {
           "method": "POST",
@@ -5701,6 +5741,16 @@
         "summary": "Save system settings",
         "description": "Replace installation-wide public branding. Store administrator-authored filing HTML verbatim.",
         "authorization_operation_id": "system.branding.save"
+      },
+      {
+        "interface_id": "system.theme.update",
+        "route": {
+          "method": "PUT",
+          "path": "/api/console/settings/themes/:theme_id"
+        },
+        "summary": "Update system theme preset",
+        "description": "Replace the editable name, description, colors and styles of a custom preset.",
+        "authorization_operation_id": "system.theme.update"
       },
       {
         "interface_id": "ui_management.blocks.update",
@@ -17233,6 +17283,126 @@
         }
       },
       {
+        "root_workspace_only": false,
+        "operation_id": "system.theme.activate",
+        "authorization_profile_id": "system.theme.activate",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.theme"
+        },
+        "order": 390,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/api/console/settings/themes/:theme_id/activate"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "system.theme.create",
+        "authorization_profile_id": "system.theme.create",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.theme"
+        },
+        "order": 387,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/api/console/settings/themes"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "system.theme.delete",
+        "authorization_profile_id": "system.theme.delete",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.theme"
+        },
+        "order": 389,
+        "routes": [
+          {
+            "method": "DELETE",
+            "path": "/api/console/settings/themes/:theme_id"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "system.theme.list",
+        "authorization_profile_id": "system.theme.list",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.theme"
+        },
+        "order": 386,
+        "routes": [
+          {
+            "method": "GET",
+            "path": "/api/console/settings/themes"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "system.theme.update",
+        "authorization_profile_id": "system.theme.update",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.9"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.theme"
+        },
+        "order": 388,
+        "routes": [
+          {
+            "method": "PUT",
+            "path": "/api/console/settings/themes/:theme_id"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
         "root_workspace_only": true,
         "operation_id": "system_backups.catalog",
         "authorization_profile_id": "system_backups.catalog",
@@ -24112,6 +24282,56 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "system.branding.save"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/settings/themes"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.theme.list"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/settings/themes"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.theme.create"
+      }
+    },
+    {
+      "route": {
+        "method": "PUT",
+        "path": "/api/console/settings/themes/:theme_id"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.theme.update"
+      }
+    },
+    {
+      "route": {
+        "method": "DELETE",
+        "path": "/api/console/settings/themes/:theme_id"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.theme.delete"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/settings/themes/:theme_id/activate"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "system.theme.activate"
       }
     },
     {

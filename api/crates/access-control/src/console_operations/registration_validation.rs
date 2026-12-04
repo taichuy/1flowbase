@@ -44,6 +44,7 @@ pub(super) fn validate_settings_feature_operation_coverage(
 
 pub(super) fn validate_operation(
     registration: &ConsoleOperationRegistration,
+    published_target: bool,
     settings_feature_ids: &BTreeSet<&str>,
     resources: &BTreeMap<String, ResourceAccessRegistration>,
 ) -> Result<(), ConsoleOperationRegistryError> {
@@ -60,7 +61,6 @@ pub(super) fn validate_operation(
             registration.operation_id
         )));
     }
-    let published_target = registration.operation_id == WorkflowExtensionTarget::ID;
     if published_target
         && (registration.owner.kind != SettingsFeatureOwnerKind::Core
             || registration.policy_group
@@ -79,6 +79,15 @@ pub(super) fn validate_operation(
             "operation {} must own at least one console route",
             registration.operation_id
         )));
+    }
+    if !published_target
+        && (registration.operation_id == WorkflowExtensionTarget::ID
+            || registration.authorization_profile_id.as_deref()
+                == Some(WorkflowExtensionTarget::ID))
+    {
+        return Err(ConsoleOperationRegistryError::new(
+            "console route cannot bind the published workflow policy",
+        ));
     }
     if !matches!(
         registration.authorization,

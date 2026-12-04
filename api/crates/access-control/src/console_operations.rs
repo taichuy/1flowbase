@@ -411,6 +411,21 @@ pub struct ConsoleOperationRegistryDiff {
     pub changed_resources: Vec<String>,
 }
 
+/// Trusted assembly inputs. Deserialized extension contributions can supply routes only.
+pub enum ConsoleOperationInput {
+    Route(ConsoleOperationRegistration),
+    PublishedWorkflowExtension {
+        owner: ConsoleOperationOwner,
+        order: i32,
+    },
+}
+
+impl From<ConsoleOperationRegistration> for ConsoleOperationInput {
+    fn from(registration: ConsoleOperationRegistration) -> Self {
+        Self::Route(registration)
+    }
+}
+
 #[derive(Debug)]
 pub struct ConsoleOperationRegistry {
     inventory: Arc<ConsoleOperationCompiledInventory>,
@@ -428,7 +443,7 @@ impl ConsoleOperationRegistry {
 
     pub fn compile_with_locale_catalog(
         settings_features: &SettingsFeatureRegistry,
-        registrations: impl IntoIterator<Item = ConsoleOperationRegistration>,
+        registrations: impl IntoIterator<Item = impl Into<ConsoleOperationInput>>,
         resources: impl IntoIterator<Item = ResourceAccessRegistration>,
         locale_contributions: impl IntoIterator<Item = ConsoleLocaleCatalogContribution>,
     ) -> Result<Self, ConsoleOperationRegistryError> {
@@ -442,7 +457,7 @@ impl ConsoleOperationRegistry {
 
     fn compile_internal(
         settings_features: &SettingsFeatureRegistry,
-        registrations: impl IntoIterator<Item = ConsoleOperationRegistration>,
+        registrations: impl IntoIterator<Item = impl Into<ConsoleOperationInput>>,
         resources: impl IntoIterator<Item = ResourceAccessRegistration>,
         locale_contributions: Option<Vec<ConsoleLocaleCatalogContribution>>,
     ) -> Result<Self, ConsoleOperationRegistryError> {
@@ -470,10 +485,24 @@ impl ConsoleOperationRegistry {
             compiled_resources.insert(resource.resource_code.clone(), resource);
         }
 
-        let registrations = registrations.into_iter().collect::<Vec<_>>();
-        for registration in &registrations {
-            validate_operation(registration, &settings_feature_ids, &compiled_resources)?;
-        }
+        let registrations = registrations
+            .into_iter()
+            .map(|input| {
+                let (registration, published_target) = match input.into() {
+                    ConsoleOperationInput::Route(registration) => (registration, false),
+                    ConsoleOperationInput::PublishedWorkflowExtension { owner, order } => {
+                        (WorkflowExtensionTarget::registration(owner, order), true)
+                    }
+                };
+                validate_operation(
+                    &registration,
+                    published_target,
+                    &settings_feature_ids,
+                    &compiled_resources,
+                )?;
+                Ok(registration)
+            })
+            .collect::<Result<Vec<_>, ConsoleOperationRegistryError>>()?;
         validate_settings_feature_operation_coverage(settings_features, &registrations)?;
 
         for mut registration in registrations {
