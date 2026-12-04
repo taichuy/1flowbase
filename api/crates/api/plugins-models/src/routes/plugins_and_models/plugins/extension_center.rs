@@ -75,8 +75,8 @@ mod catalog_page;
 pub mod contribution_authority;
 mod dto;
 mod installed_metadata;
-use installed_metadata::populate_installed_entry_metadata;
 use contribution_authority::*;
+use installed_metadata::populate_installed_entry_metadata;
 pub mod interface;
 pub mod managed_execution;
 test_support_item! { , []
