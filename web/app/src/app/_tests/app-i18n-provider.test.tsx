@@ -7,6 +7,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { useTranslation } from 'react-i18next';
 import * as i18nModule from '../../shared/i18n/app-i18n';
 import { AppI18nProvider } from '../AppI18nProvider';
+import { ApplicationBootBoundary } from '../ApplicationBootBoundary';
 import { writeLocalePreferenceToStorage } from '../../shared/user-preferences/locale-preference';
 
 vi.mock('../../state/auth-store', () => ({
@@ -121,4 +122,21 @@ test('keeps an already displayed page and draft mounted while the next locale is
   expect(await screen.findByText(chinese)).toBeInTheDocument();
   expect(screen.getByText('unsaved draft')).toBe(draft);
   expect(mounts).toBe(1);
+});
+
+test('the boot boundary receives an initial namespace failure rather than stranding the skeleton', async () => {
+  const failure = new Error('namespace unavailable');
+  const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  vi.spyOn(i18nModule, 'isShellTopbarI18nReady').mockReturnValue(false);
+  vi.spyOn(i18nModule, 'prepareShellTopbarI18n').mockRejectedValue(failure);
+  render(
+    <ApplicationBootBoundary>
+      <AppI18nProvider>ready</AppI18nProvider>
+    </ApplicationBootBoundary>
+  );
+  expect(await screen.findByRole('alert')).toBeVisible();
+  expect(log).toHaveBeenCalledWith(
+    '[1flowbase-runtime] application failed',
+    expect.objectContaining({ error: failure })
+  );
 });

@@ -4,10 +4,10 @@
     {
       "file": "web/app/src/app/AppI18nProvider.tsx",
       "rule": "react-doctor/rerender-state-only-in-handlers",
-      "sourceSha256": "9bff5baf74490345cc4be89a75f8d011446be4e43fe7eb0199891fb5821ef9bd",
+      "sourceSha256": "630ff8784ed19d9b2ab1eb102d7f6dd44a81c5bd9a66eada11676ad793bbbe38",
       "reason": "initialError is read during render and thrown into the boundary if initial namespace loading fails. Merely putting the asynchronous rejection in a ref would strand the initial skeleton.",
       "evidenceSet": 0,
-      "targets": ["ac7bf148b7607f8965fee31439dbb5ee285196ee23442623269574ee9d74f931"]
+      "targets": ["a031ee26d1e45381e4c6e2009c545f36c7304bbdc3dcf208be009de4548ddf3f"]
     },
     {
       "file": "web/app/src/app/bootstrap/frontstage-startup-prefetch.ts",
@@ -30,8 +30,8 @@
     [
       {
         "file": "web/app/src/app/_tests/app-i18n-provider.test.tsx",
-        "sha256": "22596db5fe1009ed31e9bd2bdf9b70fb6be036398176a977ac338deec62fcdf7",
-        "witnesses": ["8b780b6eac3c44ce5e845c72bf140d2603feb776d30fce879f4bf4b34a7211c2","8d23ca15dce7b55f26cec062fac412e63a58bb555f9bcf1892e4877329765547","c33ae1e7f2d4f43d6f258c490a2f681c8e49185ecc0da416f51ca78833ce1cd0"]
+        "sha256": "686908dadb2f76684abc1cf718ed232cb8fedcc6b717f1bd5a19d262211a4be6",
+        "witnesses": ["82e114b884c0500130e1ad24747fece7d0b38e06da1753f3e7603b51c0a77d5f","8b780b6eac3c44ce5e845c72bf140d2603feb776d30fce879f4bf4b34a7211c2","c33ae1e7f2d4f43d6f258c490a2f681c8e49185ecc0da416f51ca78833ce1cd0","d958445820e6ff6392dcfacdf1c90ca785fa03f49bac0ed84f249e71bcc32cf8"]
       }
     ],
     [

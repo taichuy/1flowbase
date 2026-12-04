@@ -309,8 +309,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "84afb5fdb45b9ce05b641ab5c797e4562a7abb28d2b1ada5b105d3e760fd3122",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","42b4d1bb3a4e0527bba024288b430dc18160ab4e5a57130ddde4603c0063b880","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","78e1000bbc166dfbaf8e661220dfe9eb69eac4174f6ae9b020e8946a1b5c7624","893284e3932151e9550d4fc7861cf16b4dc6061f2c42abd78a5e48eca27e3c9a","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "2d87fb3d191685f20ffb50a92ad8964911a9dc4f1b27c4cfeec7b33764e374d3",
+          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","4ab07f72b700d8d92ea74c2f833a0fba56f02635085a944242774dca30273b26","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","560294fe3b952f9a0c6eaad4b0dd959d5b20fb92ff7c7b3164e9475fca9d9e9d","56b2e709b788dfadcbfd899e66eb26f6a8c08a2ceb18789f957b6dcd3615d8f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
         }
       ],
       "targets": ["bc39d622d3fa6dd104eadcbac0675de4ac2a7dbe6c7606b6f0e61360d5029ef3"]
@@ -368,7 +368,7 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
+      "sourceSha256": "27fbe6eeb8a13fa2929f56dfb9f287a577f02c86eb79976e162046301acb2c6e",
       "reason": "Risk challenge has not committed, and retry is still pending before the install promise resolves. Neither updates cached inventory. After a committed install the controller awaits invalidation of the actual installed, catalog and shell query keys. The lifecycle test also checks only the explicitly overridable warning is sent in the retry; the version-switch fixture exercises the shared invalidator on two MCP families.",
       "evidence": [
         {
@@ -382,7 +382,7 @@
           "witnesses": ["5e3688ed80b0fe121f80f768e1dc98b218b0206ffe99d445710522ac890c7f91"]
         }
       ],
-      "targets": ["0b49facb07b752aa54060ef6107f0ec445be6d765298a98e0cf3847a3fe58ebf"]
+      "targets": ["c217427b4969ac0094dc8446c75ea0450fb61a00330514ba5056d0cd101f8dc8"]
     },
     {
       "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",

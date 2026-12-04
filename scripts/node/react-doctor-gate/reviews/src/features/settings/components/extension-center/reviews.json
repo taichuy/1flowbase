@@ -190,8 +190,8 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/useExtensionCenterController.tsx",
-          "sha256": "c575ac38b8c0163d72dd7cac9649b2f0731e93bcbf7066ba9bc9b9948a52a3e0",
-          "witnesses": ["083a54585c8c7fc7bea5e203de55c9d40db09be48a71b225dcbd5c32a736f928","37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
+          "sha256": "27fbe6eeb8a13fa2929f56dfb9f287a577f02c86eb79976e162046301acb2c6e",
+          "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae","f853d90cefe4231c51c26b1f0155438f27388f843ec050053d69036f4872b4da"]
         }
       ],
       "targets": ["7086e11615360a2f1fa6be67f1bf07aabc090abb5b1aef707e0ce3f2b1428231"]
