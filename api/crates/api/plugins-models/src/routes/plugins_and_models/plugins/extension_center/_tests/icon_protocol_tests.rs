@@ -75,8 +75,8 @@ fn sample_plugin_record(
     }
 }
 
-#[test]
-fn canonical_assets_icon_svg_encodes_as_data_uri() {
+#[tokio::test]
+async fn canonical_assets_icon_svg_encodes_as_data_uri() {
     let dir = std::env::temp_dir().join(format!("ext-icon-canonical-{}", Uuid::now_v7()));
     fs::create_dir_all(dir.join("_assets")).unwrap();
     fs::write(
@@ -104,7 +104,8 @@ fn canonical_assets_icon_svg_encodes_as_data_uri() {
         Some(&plugin),
         Some(dir.to_str().unwrap()),
         None,
-    );
+    )
+    .await;
     let _ = fs::remove_dir_all(&dir);
 
     assert!(
@@ -117,8 +118,8 @@ fn canonical_assets_icon_svg_encodes_as_data_uri() {
     );
 }
 
-#[test]
-fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
+#[tokio::test]
+async fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
     let dir = std::env::temp_dir().join(format!("ext-icon-noncanonical-{}", Uuid::now_v7()));
     fs::create_dir_all(dir.join("_assets")).unwrap();
     fs::write(
@@ -149,7 +150,8 @@ fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
         Some(&legacy_plugin),
         Some(dir.to_str().unwrap()),
         None,
-    );
+    )
+    .await;
     assert_eq!(response.icon, None);
 
     let feature_only_plugin = sample_plugin_record(
@@ -172,15 +174,17 @@ fn non_canonical_icon_and_managed_feature_menu_token_return_none() {
         Some(&feature_only_plugin),
         Some(dir.to_str().unwrap()),
         None,
-    );
+    )
+    .await;
     let _ = fs::remove_dir_all(&dir);
 
     assert_eq!(response_feature_only.icon, None);
 }
 
-#[test]
-fn client_collector_receipt_cached_icon_populates_data_uri() {
-    let data_uri = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=";
+#[tokio::test]
+async fn client_collector_receipt_cached_icon_populates_data_uri() {
+    let data_uri =
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=";
     let current = sample_extension_record(
         "codex-logs-collector",
         None,
@@ -210,7 +214,7 @@ fn client_collector_receipt_cached_icon_populates_data_uri() {
         }),
     );
     let mut response = to_local_inventory_entry(current.clone()).unwrap();
-    populate_installed_entry_metadata(&mut response, &current, None, None, None);
+    populate_installed_entry_metadata(&mut response, &current, None, None, None).await;
 
     assert_eq!(response.icon.as_deref(), Some(data_uri));
     assert_eq!(response.plugin_type.as_deref(), Some("client_collector"));

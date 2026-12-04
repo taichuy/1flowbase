@@ -361,20 +361,23 @@ fn encode_svg_bytes_as_data_uri(bytes: &[u8]) -> Option<String> {
     ))
 }
 
-fn read_canonical_package_icon_data_uri(dir: &str, declared_icon: Option<&str>) -> Option<String> {
+async fn read_canonical_package_icon_data_uri(
+    dir: &str,
+    declared_icon: Option<&str>,
+) -> Option<String> {
     if declared_icon.and_then(clean_display_text).as_deref() != Some(CANONICAL_PACKAGE_ICON_PATH) {
         return None;
     }
     let icon_path = std::path::Path::new(dir).join(CANONICAL_PACKAGE_ICON_PATH);
-    let metadata = std::fs::symlink_metadata(&icon_path).ok()?;
+    let metadata = tokio::fs::symlink_metadata(&icon_path).await.ok()?;
     if !metadata.file_type().is_file() || metadata.len() > MAX_PACKAGE_ICON_BYTES {
         return None;
     }
-    let bytes = std::fs::read(&icon_path).ok()?;
+    let bytes = tokio::fs::read(&icon_path).await.ok()?;
     encode_svg_bytes_as_data_uri(&bytes)
 }
 
-fn read_installed_collector_icon_data_uri(
+async fn read_installed_collector_icon_data_uri(
     current: &domain::ExtensionInstallationRecord,
 ) -> Option<String> {
     if let Some(cached) = current
@@ -393,21 +396,22 @@ fn read_installed_collector_icon_data_uri(
     if manifest.icon.as_deref() != Some("icon.svg") {
         return None;
     }
-    let archive_path = current.local_path.as_deref()?;
-    if std::fs::symlink_metadata(archive_path)
-        .ok()?
-        .file_type()
-        .is_symlink()
-    {
-        return None;
-    }
-    let file = std::fs::File::open(archive_path).ok()?;
-    control_plane::plugin_management::extract_client_collector_icon_data_uri(file, &manifest)
-        .ok()
-        .flatten()
+    let archive_path = current.local_path.clone()?;
+    tokio::task::spawn_blocking(move || {
+        if !std::fs::symlink_metadata(&archive_path).ok()?.is_file() {
+            return None;
+        }
+        let file = std::fs::File::open(archive_path).ok()?;
+        control_plane::plugin_management::extract_client_collector_icon_data_uri(file, &manifest)
+            .ok()
+            .flatten()
+    })
+    .await
+    .ok()
+    .flatten()
 }
 
-pub(super) fn populate_installed_entry_metadata(
+pub(super) async fn populate_installed_entry_metadata(
     response: &mut LocalExtensionInventoryEntryResponse,
     current: &domain::ExtensionInstallationRecord,
     plugin: Option<&domain::PluginInstallationRecord>,
@@ -482,7 +486,7 @@ pub(super) fn populate_installed_entry_metadata(
         {
             if let Some(dir) = package_dir {
                 let manifest_path = std::path::Path::new(dir).join("manifest.yaml");
-                if let Ok(raw) = std::fs::read_to_string(manifest_path) {
+                if let Ok(raw) = tokio::fs::read_to_string(manifest_path).await {
                     if let Ok(manifest) = plugin_framework::parse_plugin_manifest(&raw) {
                         if response.display_name.is_none() {
                             response.display_name = clean_display_text(&manifest.display_name);
@@ -491,8 +495,7 @@ pub(super) fn populate_installed_entry_metadata(
                             response.description = clean_display_text(&manifest.description);
                         }
                         if declared_icon.is_none() {
-                            declared_icon =
-                                manifest.icon.as_deref().and_then(clean_display_text);
+                            declared_icon = manifest.icon.as_deref().and_then(clean_display_text);
                         }
                         if response.slot_codes.is_empty() && !manifest.slot_codes.is_empty() {
                             response.slot_codes = manifest.slot_codes.clone();
@@ -512,8 +515,12 @@ pub(super) fn populate_installed_entry_metadata(
                 }
             }
         }
-        response.icon = package_dir
-            .and_then(|dir| read_canonical_package_icon_data_uri(dir, declared_icon.as_deref()));
+        if let Some(dir) = package_dir {
+            response.icon =
+                read_canonical_package_icon_data_uri(dir, declared_icon.as_deref()).await;
+        } else {
+            response.icon = None;
+        }
     } else if domain::is_client_collector_receipt(&current.receipt) {
         if let Some(collector) = current.receipt.get("client_collector") {
             response.display_name = collector
@@ -525,7 +532,7 @@ pub(super) fn populate_installed_entry_metadata(
                 .and_then(serde_json::Value::as_str)
                 .and_then(clean_display_text);
         }
-        response.icon = read_installed_collector_icon_data_uri(current);
+        response.icon = read_installed_collector_icon_data_uri(current).await;
         response.plugin_type = Some("client_collector".to_string());
         if response.slot_codes.is_empty() {
             response.slot_codes = vec!["client_collector".to_string()];
@@ -566,9 +573,7 @@ pub(super) fn installed_entry_matches_slot(
             entry.slot_codes.iter().any(|s| {
                 matches!(
                     s.as_str(),
-                    "network_egress_provider"
-                        | "provider_distribution_rule"
-                        | "privacy_masking"
+                    "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
                 )
             }) || matches!(
                 entry.plugin_type.as_deref(),

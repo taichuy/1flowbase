@@ -146,7 +146,12 @@ impl ExtensionCenterAdapter {
                     Resources,
                     Single(domain::ExtensionCategory),
                 }
-                let category_filter = match query.category.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                let category_filter = match query
+                    .category
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                {
                     None => None,
                     Some("plugins") => Some(InstalledCategoryFilter::Plugins),
                     Some("resources") => Some(InstalledCategoryFilter::Resources),
@@ -280,7 +285,8 @@ impl ExtensionCenterAdapter {
                             plugin,
                             derived_dir.as_deref(),
                             catalog_fallback,
-                        );
+                        )
+                        .await;
                         if normalized_source
                             .as_deref()
                             .is_some_and(|src| !installed_entry_matches_source(&preview, src))
@@ -413,7 +419,8 @@ impl ExtensionCenterAdapter {
                         plugin_record,
                         artifact_local_path.as_deref(),
                         catalog_fallback,
-                    );
+                    )
+                    .await;
                     let managed_ids = response
                         .installed_versions
                         .iter()
