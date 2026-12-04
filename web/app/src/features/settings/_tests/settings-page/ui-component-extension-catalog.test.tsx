@@ -139,10 +139,10 @@ describe('Extension Center UI component catalog', () => {
     renderPanel();
     await screen.findByText('Bubble');
 
-    fireEvent.click(screen.getByRole('tab', { name: 'runtime-extensions' }));
+    fireEvent.click(screen.getByRole('tab', { name: '插件' }));
     expect(routerApi.navigate).toHaveBeenCalledWith({
       to: '/settings/extension-center/$category',
-      params: { category: 'runtime-extensions' },
+      params: { category: 'plugins' },
       search: { q: undefined, cursor: undefined }
     });
   });

@@ -3,13 +3,19 @@ use utoipa::{IntoParams, ToSchema};
 
 use super::{PluginCompatibilityOverrideBody, PluginRiskOverrideBody};
 
-#[derive(Debug, Deserialize, IntoParams, Clone, Serialize)]
+#[derive(Debug, Default, Deserialize, IntoParams, Clone, Serialize)]
 pub struct LocalExtensionInventoryQuery {
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub category: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub q: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slot_code: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub source_kind: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<usize>,
 }
 
@@ -58,6 +64,14 @@ pub struct LocalExtensionInventoryEntryResponse {
     pub category: String,
     pub organization: String,
     pub artifact_id: String,
+    pub display_name: Option<String>,
+    pub description: Option<String>,
+    pub icon: Option<String>,
+    pub protocol: Option<String>,
+    pub plugin_type: Option<String>,
+    pub slot_codes: Vec<String>,
+    pub host_version_requirement: Option<String>,
+    pub settings_path: Option<String>,
     pub version: String,
     pub node_id: String,
     pub source_kind: String,
@@ -140,16 +154,18 @@ pub struct ExtensionRiskChallengeResponse {
     pub compatibility: Option<ExtensionCompatibilityWarningResponse>,
 }
 
-#[derive(Debug, Deserialize, IntoParams, Clone, Serialize)]
+#[derive(Debug, Default, Deserialize, IntoParams, Clone, Serialize)]
 pub struct ExtensionCatalogGatewayQuery {
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub slot_code: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub q: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limit: Option<usize>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cursor: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub refresh: Option<bool>,
 }
 
 #[derive(Debug, Serialize, ToSchema, Clone)]

@@ -278,6 +278,14 @@ fn to_local_inventory_family(
         category: entry.identity.category.as_str().to_string(),
         organization: entry.identity.organization,
         artifact_id: entry.identity.artifact_id,
+        display_name: None,
+        description: None,
+        icon: None,
+        protocol: None,
+        plugin_type: None,
+        slot_codes: Vec::new(),
+        host_version_requirement: None,
+        settings_path: None,
         version: entry.identity.version,
         node_id: entry.node_id,
         source_kind: entry.source_kind,
@@ -316,6 +324,246 @@ fn to_local_inventory_family_entry(
     family: InstalledExtensionFamily,
 ) -> Result<LocalExtensionInventoryEntryResponse, ApiError> {
     to_local_inventory_family(family.current, family.installed_versions)
+}
+
+fn clean_display_text(value: &str) -> Option<String> {
+    let trimmed = value.trim().trim_matches('"').trim();
+    (!trimmed.is_empty()).then(|| trimmed.to_string())
+}
+
+fn normalize_host_requirement(value: &str) -> Option<String> {
+    let trimmed = value.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if trimmed.starts_with(">=") || trimmed == "*" {
+        Some(trimmed.to_string())
+    } else {
+        Some(format!(">={trimmed}"))
+    }
+}
+
+pub(super) fn populate_installed_entry_metadata(
+    response: &mut LocalExtensionInventoryEntryResponse,
+    current: &domain::ExtensionInstallationRecord,
+    plugin: Option<&domain::PluginInstallationRecord>,
+    artifact_local_path: Option<&str>,
+    catalog_fallback: Option<&OfficialExtensionCatalogEntry>,
+) {
+    if let Some(plugin) = plugin {
+        response.display_name = clean_display_text(&plugin.display_name);
+        response.protocol = clean_display_text(&plugin.protocol);
+        response.plugin_type = plugin
+            .metadata_json
+            .get("plugin_type")
+            .and_then(serde_json::Value::as_str)
+            .and_then(clean_display_text);
+        response.icon = plugin
+            .metadata_json
+            .get("icon")
+            .and_then(serde_json::Value::as_str)
+            .or_else(|| {
+                plugin
+                    .metadata_json
+                    .pointer("/managed_service/feature/icon")
+                    .and_then(serde_json::Value::as_str)
+            })
+            .and_then(clean_display_text);
+        response.description = plugin
+            .metadata_json
+            .get("description")
+            .and_then(serde_json::Value::as_str)
+            .or_else(|| {
+                plugin
+                    .metadata_json
+                    .pointer("/managed_service/feature/description")
+                    .and_then(serde_json::Value::as_str)
+            })
+            .and_then(clean_display_text);
+        if let Some(slots) = plugin
+            .metadata_json
+            .get("slot_codes")
+            .and_then(serde_json::Value::as_array)
+        {
+            response.slot_codes = slots
+                .iter()
+                .filter_map(serde_json::Value::as_str)
+                .filter_map(clean_display_text)
+                .collect();
+        } else if let Some(slot) = plugin
+            .metadata_json
+            .get("slot_code")
+            .and_then(serde_json::Value::as_str)
+            .and_then(clean_display_text)
+        {
+            response.slot_codes = vec![slot];
+        } else if response.plugin_type.as_deref() == Some("model_provider") {
+            response.slot_codes = vec!["model_provider".to_string()];
+        }
+        response.host_version_requirement = plugin
+            .metadata_json
+            .get("minimum_host_version")
+            .and_then(serde_json::Value::as_str)
+            .and_then(normalize_host_requirement);
+        response.settings_path = plugin
+            .metadata_json
+            .pointer("/managed_service/feature/path")
+            .and_then(serde_json::Value::as_str)
+            .and_then(clean_display_text)
+            .or_else(|| {
+                (response.plugin_type.as_deref() == Some("network_egress_provider"))
+                    .then(|| "/settings/network-center/proxy-types".to_string())
+            });
+
+        if response.description.is_none()
+            || response.host_version_requirement.is_none()
+            || (response.slot_codes.is_empty()
+                && response.plugin_type.as_deref() != Some("model_provider"))
+        {
+            if let Some(dir) = artifact_local_path.or(current.local_path.as_deref()) {
+                let manifest_path = std::path::Path::new(dir).join("manifest.yaml");
+                if let Ok(raw) = std::fs::read_to_string(manifest_path) {
+                    if let Ok(manifest) = plugin_framework::parse_plugin_manifest(&raw) {
+                        if response.display_name.is_none() {
+                            response.display_name = clean_display_text(&manifest.display_name);
+                        }
+                        if response.description.is_none() {
+                            response.description = clean_display_text(&manifest.description);
+                        }
+                        if response.icon.is_none() {
+                            response.icon =
+                                manifest.icon.as_deref().and_then(clean_display_text);
+                        }
+                        if response.slot_codes.is_empty() && !manifest.slot_codes.is_empty() {
+                            response.slot_codes = manifest.slot_codes.clone();
+                        }
+                        if response.host_version_requirement.is_none() {
+                            response.host_version_requirement =
+                                normalize_host_requirement(&manifest.minimum_host_version);
+                        }
+                        if response.settings_path.is_none() {
+                            response.settings_path = manifest
+                                .managed_service
+                                .as_ref()
+                                .and_then(|ms| ms.feature.as_ref())
+                                .and_then(|feature| clean_display_text(&feature.path));
+                        }
+                    }
+                }
+            }
+        }
+    } else if domain::is_client_collector_receipt(&current.receipt) {
+        if let Some(collector) = current.receipt.get("client_collector") {
+            response.display_name = collector
+                .get("display_name")
+                .and_then(serde_json::Value::as_str)
+                .and_then(clean_display_text);
+            response.protocol = collector
+                .get("protocol_version")
+                .and_then(serde_json::Value::as_str)
+                .and_then(clean_display_text);
+        }
+        response.plugin_type = Some("client_collector".to_string());
+        if response.slot_codes.is_empty() {
+            response.slot_codes = vec!["client_collector".to_string()];
+        }
+    }
+
+    if let Some(catalog) = catalog_fallback {
+        if response.display_name.is_none() {
+            response.display_name = clean_display_text(&catalog.name);
+        }
+        if response.description.is_none() {
+            response.description = clean_display_text(&catalog.description);
+        }
+        if response.host_version_requirement.is_none() {
+            response.host_version_requirement =
+                clean_display_text(&catalog.host_version_requirement);
+        }
+        if response.slot_codes.is_empty() && !catalog.slot_codes.is_empty() {
+            response.slot_codes = catalog.slot_codes.clone();
+        }
+    }
+}
+
+pub(super) fn installed_entry_matches_slot(
+    entry: &LocalExtensionInventoryEntryResponse,
+    slot: &str,
+) -> bool {
+    if entry.slot_codes.iter().any(|candidate| candidate == slot)
+        || entry.plugin_type.as_deref() == Some(slot)
+    {
+        return true;
+    }
+    let is_collector = entry.plugin_type.as_deref() == Some("client_collector")
+        || entry.slot_codes.iter().any(|s| s == "client_collector");
+    match slot {
+        "client_collector" => is_collector,
+        "gateway_network" => {
+            entry.slot_codes.iter().any(|s| {
+                matches!(
+                    s.as_str(),
+                    "network_egress_provider"
+                        | "provider_distribution_rule"
+                        | "privacy_masking"
+                )
+            }) || matches!(
+                entry.plugin_type.as_deref(),
+                Some("network_egress_provider" | "provider_distribution_rule")
+            ) || entry.artifact_id.contains("privacy-masking")
+        }
+        "managed_service" => {
+            matches!(
+                entry.category.as_str(),
+                "runtime-extensions" | "capability-plugins" | "host-extensions"
+            ) && !is_collector
+                && entry.plugin_type.as_deref() != Some("model_provider")
+                && !entry.slot_codes.iter().any(|s| {
+                    matches!(
+                        s.as_str(),
+                        "model_provider"
+                            | "network_egress_provider"
+                            | "provider_distribution_rule"
+                    )
+                })
+                && !entry.artifact_id.contains("privacy-masking")
+        }
+        _ => false,
+    }
+}
+
+pub(super) fn installed_entry_matches_query(
+    entry: &LocalExtensionInventoryEntryResponse,
+    needle: &str,
+) -> bool {
+    [
+        Some(entry.catalog_id.as_str()),
+        Some(entry.organization.as_str()),
+        Some(entry.artifact_id.as_str()),
+        entry.display_name.as_deref(),
+        entry.description.as_deref(),
+        entry.protocol.as_deref(),
+        entry.plugin_type.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .chain(entry.slot_codes.iter().map(String::as_str))
+    .any(|text| text.to_lowercase().contains(needle))
+}
+
+pub(super) fn installed_entry_matches_source(
+    entry: &LocalExtensionInventoryEntryResponse,
+    source_filter: &str,
+) -> bool {
+    match source_filter {
+        "official" => matches!(
+            entry.source_kind.as_str(),
+            "official" | "official_repository" | "official_registry" | "builtin"
+        ),
+        "mirror" => entry.source_kind == "mirror",
+        "uploaded" => matches!(entry.source_kind.as_str(), "uploaded" | "local"),
+        other => entry.source_kind == other,
+    }
 }
 
 test_support_item! { , []

@@ -15,6 +15,11 @@ export type ConsoleExtensionCategory =
   | 'mcp'
   | 'runtime-extensions';
 
+export type ConsoleInstalledExtensionCategoryFilter =
+  | ConsoleExtensionCategory
+  | 'plugins'
+  | 'resources';
+
 export type ConsoleExtensionApplicationAction =
   | 'none'
   | 'import_agent_flow'
@@ -73,6 +78,14 @@ export interface ConsoleInstalledExtension {
   catalog_id: string;
   organization: string;
   artifact_id: string;
+  display_name?: string | null;
+  description?: string | null;
+  icon?: string | null;
+  protocol?: string | null;
+  plugin_type?: string | null;
+  slot_codes?: string[];
+  host_version_requirement?: string | null;
+  settings_path?: string | null;
   version: string;
   node_id: string;
   source_kind: string;
@@ -272,14 +285,24 @@ interface ConsoleExtensionRiskChallengeErrorBody {
 
 const BASE = '/api/console/settings/extension-center';
 
+export interface ConsoleInstalledExtensionFilter {
+  q?: string;
+  slot_code?: string;
+  source_kind?: string;
+}
+
 export function listConsoleInstalledExtensions(
   cursor?: string,
   limit = 20,
-  category?: ConsoleExtensionCategory
+  category?: ConsoleInstalledExtensionCategoryFilter,
+  filters?: ConsoleInstalledExtensionFilter
 ) {
   const query = new URLSearchParams({ limit: String(limit) });
   if (cursor) query.set('cursor', cursor);
   if (category) query.set('category', category);
+  if (filters?.q) query.set('q', filters.q);
+  if (filters?.slot_code) query.set('slot_code', filters.slot_code);
+  if (filters?.source_kind) query.set('source_kind', filters.source_kind);
   return apiFetch<ConsoleInstalledExtensionPage>({
     path: `${BASE}/installed?${query.toString()}`
   });
@@ -335,12 +358,14 @@ export function listConsoleExtensionCatalog(
     slot_code,
     q,
     limit = 20,
-    cursor
+    cursor,
+    refresh
   }: {
     slot_code?: string;
     q?: string;
     limit?: number;
     cursor?: string;
+    refresh?: boolean;
   } = {}
 ) {
   const query = new URLSearchParams();
@@ -348,6 +373,7 @@ export function listConsoleExtensionCatalog(
   if (q) query.set('q', q);
   query.set('limit', String(limit));
   if (cursor) query.set('cursor', cursor);
+  if (refresh) query.set('refresh', 'true');
   return apiFetch<ConsoleExtensionCatalogPage>({
     path: `${BASE}/catalog/${category}?${query.toString()}`
   });

@@ -809,7 +809,7 @@ describe('AC-012/014 template editor and formal activation entry', () => {
       await renderSurface(
         <SettingsExtensionCenterSection category="installed" />
       );
-      const row = await screen.findByRole('row', { name: /preferences/ });
+      const row = await screen.findByRole('article', { name: /preferences/ });
       await click(
         within(row).getByRole('button', {
           name: locale === 'en_US' ? 'View' : '查看'

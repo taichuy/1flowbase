@@ -2,9 +2,8 @@ import { useConsoleOperationAccess } from '../../../../state/console-operation-a
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Empty, Flex, Input } from 'antd';
-import { Tabs } from 'antd';
-import { useNavigate } from '@tanstack/react-router';
 import { useAuthStore } from '../../../../state/auth-store';
+import { ExtensionCenterHeader } from '../extension-center/ExtensionCenterHeader';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
   DataTable,
@@ -34,7 +33,6 @@ type PricingCatalogRule = SettingsPricingCatalog['items'][number];
 
 export function PricingCatalogPanel() {
   const can = useConsoleOperationAccess();
-  const navigate = useNavigate();
   const csrf = useAuthStore((s) => s.csrfToken);
   const client = useQueryClient();
   const [page, setPage] = useState(1);
@@ -210,40 +208,7 @@ export function PricingCatalogPanel() {
   return (
     <SettingsSectionSurface heightMode="fill">
       <section className="pricing-catalog-panel">
-        <Tabs
-          activeKey="model-pricing"
-          onChange={(category) =>
-            void navigate({
-              to: '/settings/extension-center/$category',
-              params: { category },
-              search: { q: undefined, cursor: undefined }
-            })
-          }
-          items={[
-            {
-              key: 'installed',
-              label: i18nText('settings', 'auto.installed_extensions')
-            },
-            {
-              key: 'application-templates',
-              label: i18nText('settings', 'auto.application_templates')
-            },
-            { key: 'agent-flow', label: 'agent-flow' },
-            { key: 'capability-plugins', label: 'capability-plugins' },
-            { key: 'host-extensions', label: 'host-extensions' },
-            { key: 'i18n', label: 'i18n' },
-            { key: 'mcp', label: 'mcp' },
-            { key: 'runtime-extensions', label: 'runtime-extensions' },
-            {
-              key: 'ui-components',
-              label: i18nText('settings', 'auto.ui_components')
-            },
-            {
-              key: 'model-pricing',
-              label: i18nText('settings', 'auto.billing_vendor_model_pricing')
-            }
-          ]}
-        />
+        <ExtensionCenterHeader activeCategory="model-pricing" />
         <DataTableLayout
           filters={
             <DataTableFilterForm

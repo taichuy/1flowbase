@@ -618,6 +618,8 @@ const settingsExtensionCenterRoute = createRoute({
 const extensionCenterCategories = new Set<SettingsExtensionCenterCategory>([
   'application-templates',
   'installed',
+  'discover',
+  'plugins',
   'agent-flow',
   'capability-plugins',
   'host-extensions',

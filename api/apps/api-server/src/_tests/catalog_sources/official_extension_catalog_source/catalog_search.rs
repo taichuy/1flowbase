@@ -298,3 +298,105 @@ async fn root_1545_ac_2_v1_source_reads_all_category_pages_and_later_page_detail
 
     server.abort();
 }
+
+#[tokio::test]
+async fn snapshot_ttl_reuses_verified_snapshot_across_scroll_and_search_until_invalidated() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let base_url = format!("http://{}", listener.local_addr().unwrap());
+    let (documents, sources) = catalog_documents(&base_url);
+    let requests = Arc::new(Mutex::new(Vec::new()));
+    let fixture = CatalogHttpFixture {
+        documents: Arc::new(documents),
+        requests: Arc::clone(&requests),
+    };
+    let server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            Router::new().fallback(catalog_response).with_state(fixture),
+        )
+        .await
+        .unwrap();
+    });
+    let source =
+        ApiOfficialExtensionCatalogSource::new(sources).with_snapshot_ttl(Duration::from_secs(300));
+
+    let first = source
+        .search(
+            "runtime-extensions",
+            OfficialExtensionCatalogSearchQuery {
+                slot_code: Some("model_provider".to_string()),
+                q: None,
+                limit: 1,
+                cursor: None,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(first.entries[0].artifact, "openai");
+    let next_cursor = first.next_cursor.expect("second page cursor expected");
+
+    requests.lock().unwrap().clear();
+    let second = source
+        .search(
+            "runtime-extensions",
+            OfficialExtensionCatalogSearchQuery {
+                slot_code: Some("model_provider".to_string()),
+                q: None,
+                limit: 1,
+                cursor: Some(next_cursor),
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(second.entries[0].artifact, "later-runtime");
+    assert_eq!(
+        requests.lock().unwrap().as_slice(),
+        &["/runtime-extensions/catalog/v1/pages/2.json"],
+        "scrolling within snapshot TTL fetches only uncached page bytes without re-probing index"
+    );
+
+    requests.lock().unwrap().clear();
+    let cached_query = source
+        .search(
+            "runtime-extensions",
+            OfficialExtensionCatalogSearchQuery {
+                slot_code: Some("model_provider".to_string()),
+                q: Some("later-runtime".to_string()),
+                limit: 20,
+                cursor: None,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(cached_query.entries.len(), 1);
+    assert_eq!(cached_query.entries[0].artifact, "later-runtime");
+    assert!(
+        requests.lock().unwrap().is_empty(),
+        "searching cached pages within snapshot TTL performs zero external HTTP requests"
+    );
+
+    source.invalidate_snapshot("runtime-extensions");
+    let refreshed = source
+        .search(
+            "runtime-extensions",
+            OfficialExtensionCatalogSearchQuery {
+                slot_code: Some("model_provider".to_string()),
+                q: Some("later-runtime".to_string()),
+                limit: 20,
+                cursor: None,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(refreshed.entries.len(), 1);
+    assert_eq!(refreshed.entries[0].artifact, "later-runtime");
+    assert_eq!(
+        requests.lock().unwrap().as_slice(),
+        &[
+            "/runtime-extensions/catalog/v1/index.json",
+            "/runtime-extensions/catalog/v1/search-index.json"
+        ]
+    );
+
+    server.abort();
+}

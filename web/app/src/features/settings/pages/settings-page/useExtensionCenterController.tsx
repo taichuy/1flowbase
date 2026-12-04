@@ -1,18 +1,28 @@
-import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { extensionOperationErrorText } from '../../lib/extension-operation-error';
-import { extensionRiskWarningText } from '../../lib/extension-risk-warning';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react';
+import {
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+  type QueryClient
+} from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Badge, Button, Modal, Space, Switch, Tag, Tooltip, App } from 'antd';
+import { App, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { settingsConsoleNavigationQueryKey } from '../../api/console-navigation';
 import { shellSurfacesQueryKey } from '../../../../shared/api/shell-surfaces';
 import { systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
 import { useAuthStore } from '../../../../state/auth-store';
-
-import { type DataTableColumn } from '../../../../shared/ui/data-table/DataTable';
-import { usePersistedDataTableConfiguration } from '../../../../shared/ui/data-table/data-table-state';
+import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
+import {
+  settingsConsoleNavigationQueryKey,
+  type SettingsConsoleNavigation
+} from '../../api/console-navigation';
 import {
   checkSettingsExtensionUpdates,
   deleteSettingsInstalledExtension,
@@ -25,9 +35,12 @@ import {
   installSettingsExtension,
   settingsExtensionCatalogQueryKey,
   settingsInstalledExtensionsQueryKey,
+  type SettingsExtensionCatalogEntry,
   type SettingsExtensionCategory,
   type SettingsExtensionCenterCategory,
-  type SettingsInstalledExtension
+  type SettingsInstalledCategoryFilter,
+  type SettingsInstalledExtension,
+  type SettingsInstalledExtensionFilter
 } from '../../api/extensions/extensions';
 import {
   activateSettingsInstalledI18nCatalog,
@@ -45,6 +58,45 @@ import {
   settingsUiTemplatesQueryKey
 } from '../../api/ui-management';
 import type { ExtensionApplicationTarget } from '../../components/extension-center/ExtensionApplicationFlow';
+import { extensionOperationErrorText } from '../../lib/extension-operation-error';
+import { extensionRiskWarningText } from '../../lib/extension-risk-warning';
+import {
+  extensionCatalogId,
+  extensionKey,
+  isInstalledRow,
+  isPluginFamilyCategory,
+  resolveBackendCatalogCategory,
+  type ExtensionOperation,
+  type ExtensionOverrides,
+  type ExtensionRow,
+  type PluginSlotFilterKey,
+  type UpdateState
+} from './extension-center-presentation';
+
+export type InstalledScopeKey = 'plugins' | 'resources';
+export type InstalledSourceFilterKey =
+  | 'all'
+  | 'official'
+  | 'mirror'
+  | 'uploaded';
+
+function readAccessibleSettingsPathsKey(queryClient: QueryClient): string {
+  const paths: string[] = [];
+  const cached = queryClient.getQueriesData<SettingsConsoleNavigation>({
+    queryKey: settingsConsoleNavigationQueryKey
+  });
+  for (const [, data] of cached) {
+    if (data && Array.isArray(data.route_definitions)) {
+      for (const route of data.route_definitions) {
+        if (typeof route.path === 'string') {
+          paths.push(route.path);
+        }
+      }
+    }
+  }
+  paths.sort();
+  return paths.join('\n');
+}
 
 export function useExtensionCenterController({
   category: activeTab,
@@ -64,6 +116,7 @@ export function useExtensionCenterController({
   const navigate = useNavigate();
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const queryClient = useQueryClient();
+
   const [selected, setSelected] = useState<ExtensionRow | null>(null);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [updateStates, setUpdateStates] = useState<Record<string, UpdateState>>(
@@ -77,81 +130,177 @@ export function useExtensionCenterController({
   const [pendingI18nUpdate, setPendingI18nUpdate] =
     useState<ExtensionOperation | null>(null);
   const [searchText, setSearchText] = useState(q ?? '');
+  const [installedScope, setInstalledScope] =
+    useState<InstalledScopeKey>('plugins');
+  const [slotFilter, setSlotFilter] = useState<PluginSlotFilterKey>('all');
+  const [sourceFilter, setSourceFilter] =
+    useState<InstalledSourceFilterKey>('all');
+  const [refreshingCatalog, setRefreshingCatalog] = useState(false);
+
   const updateCheckRequestRef = useRef(0);
+  const loadingNextInstalledRef = useRef(false);
+  const loadingNextCatalogRef = useRef(false);
+
+  const isInstalledMode = activeTab === 'installed';
+  const isDiscoverAllMode = activeTab === 'discover';
+  const backendCatalogCategory: SettingsExtensionCategory | null =
+    isInstalledMode || isDiscoverAllMode
+      ? null
+      : resolveBackendCatalogCategory(activeTab);
 
   useEffect(() => {
     updateCheckRequestRef.current += 1;
     setSelected(null);
     setUpdateStates({});
+    setSlotFilter('all');
+    setSourceFilter('all');
+  }, [activeTab]);
+
+  useEffect(() => {
     setSearchText(q ?? '');
   }, [activeTab, cursor, q]);
 
-  const installedQuery = useQuery({
-    queryKey: settingsInstalledExtensionsQueryKey(
-      activeTab === 'installed' ? cursor : undefined,
-      activeTab === 'installed' ? undefined : activeTab
-    ),
-    queryFn: () =>
-      fetchSettingsInstalledExtensions(
-        activeTab === 'installed' ? cursor : undefined,
-        activeTab === 'installed' ? undefined : activeTab
-      ),
+  const effectiveInstalledCategory:
+    | SettingsInstalledCategoryFilter
+    | undefined = isInstalledMode
+    ? installedScope
+    : isDiscoverAllMode
+      ? undefined
+      : (backendCatalogCategory ?? undefined);
+
+  const activeInstalledFilters = useMemo<
+    SettingsInstalledExtensionFilter | undefined
+  >(() => {
+    if (!isInstalledMode) return undefined;
+    const normalizedQuery = q?.trim() || undefined;
+    const effectiveSlot =
+      installedScope === 'plugins' && slotFilter !== 'all'
+        ? slotFilter
+        : undefined;
+    const effectiveSource = sourceFilter !== 'all' ? sourceFilter : undefined;
+    if (!normalizedQuery && !effectiveSlot && !effectiveSource) {
+      return undefined;
+    }
+    return {
+      q: normalizedQuery,
+      slot_code: effectiveSlot,
+      source_kind: effectiveSource
+    };
+  }, [installedScope, isInstalledMode, q, slotFilter, sourceFilter]);
+
+  const installedInitialCursor = isInstalledMode ? cursor : undefined;
+
+  const installedQuery = useInfiniteQuery({
+    queryKey: activeInstalledFilters
+      ? settingsInstalledExtensionsQueryKey(
+          installedInitialCursor,
+          effectiveInstalledCategory,
+          activeInstalledFilters
+        )
+      : settingsInstalledExtensionsQueryKey(
+          installedInitialCursor,
+          effectiveInstalledCategory
+        ),
+    initialPageParam: installedInitialCursor,
+    queryFn: ({ pageParam }) =>
+      activeInstalledFilters
+        ? fetchSettingsInstalledExtensions(
+            pageParam,
+            effectiveInstalledCategory,
+            activeInstalledFilters
+          )
+        : fetchSettingsInstalledExtensions(
+            pageParam,
+            effectiveInstalledCategory
+          ),
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
     retry: false
   });
-  const catalogQuery = useQuery({
-    queryKey:
-      activeTab === 'installed'
-        ? ['settings', 'extension-center', 'catalog', 'inactive']
-        : settingsExtensionCatalogQueryKey(activeTab, {
-            q,
-            slot_code: undefined,
-            cursor
-          }),
-    queryFn: async () => {
-      const category = activeTab;
-      if (category === 'installed') throw new Error('catalog tab required');
-      const page = await fetchSettingsExtensionCatalog(category, {
+
+  const effectiveCatalogSlotCode =
+    !isInstalledMode &&
+    !isDiscoverAllMode &&
+    isPluginFamilyCategory(activeTab) &&
+    slotFilter !== 'all'
+      ? slotFilter
+      : undefined;
+
+  const catalogQuery = useInfiniteQuery({
+    queryKey: backendCatalogCategory
+      ? settingsExtensionCatalogQueryKey(backendCatalogCategory, {
+          q,
+          slot_code: effectiveCatalogSlotCode,
+          cursor
+        })
+      : ['settings', 'extension-center', 'catalog', 'inactive'],
+    initialPageParam: cursor,
+    queryFn: async ({ pageParam }) => {
+      if (!backendCatalogCategory) {
+        throw new Error('catalog tab required');
+      }
+      const page = await fetchSettingsExtensionCatalog(backendCatalogCategory, {
         q,
-        slot_code: undefined,
-        cursor
+        slot_code: effectiveCatalogSlotCode,
+        cursor: pageParam
       });
       if (
-        page.category !== category ||
-        page.entries.some((entry) => entry.category !== category)
+        page.category !== backendCatalogCategory ||
+        page.entries.some((entry) => entry.category !== backendCatalogCategory)
       ) {
         throw new Error('extension catalog category mismatch');
       }
       return page;
     },
-    enabled: activeTab !== 'installed' && installedQuery.isSuccess,
+    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
+    enabled: Boolean(backendCatalogCategory) && installedQuery.isSuccess,
     retry: false
   });
 
-  const rows: ExtensionRow[] = useMemo(
-    () =>
-      activeTab === 'installed'
-        ? (installedQuery.data?.entries ?? [])
-        : catalogQuery.data?.category === activeTab
-          ? catalogQuery.data.entries
-          : (installedQuery.data?.entries ?? []),
-    [
-      activeTab,
-      catalogQuery.data?.category,
-      catalogQuery.data?.entries,
-      installedQuery.data?.entries
-    ]
+  const installedEntries = useMemo(
+    () => installedQuery.data?.pages.flatMap((page) => page.entries) ?? [],
+    [installedQuery.data]
   );
-  const updateRows =
-    activeTab === 'installed' ? rows : (installedQuery.data?.entries ?? []);
+
+  const catalogEntries = useMemo(() => {
+    if (!backendCatalogCategory || !catalogQuery.data) return null;
+    if (catalogQuery.data.pages[0]?.category !== backendCatalogCategory) {
+      return null;
+    }
+    return catalogQuery.data.pages.flatMap((page) => page.entries);
+  }, [backendCatalogCategory, catalogQuery.data]);
+
+  const rows: ExtensionRow[] = useMemo(() => {
+    if (isInstalledMode) return installedEntries;
+    if (isDiscoverAllMode) return [];
+    if (catalogEntries !== null) return catalogEntries;
+    return catalogQuery.isError ? installedEntries : [];
+  }, [
+    catalogEntries,
+    catalogQuery.isError,
+    installedEntries,
+    isDiscoverAllMode,
+    isInstalledMode
+  ]);
+
+  const updateRows = isInstalledMode ? rows : installedEntries;
 
   const checkVisibleUpdates = useCallback(
     async (candidateRows: ExtensionRow[]) => {
-      if (!csrfToken || !can('extension_center.update_check') || candidateRows.length === 0) return;
+      if (
+        !csrfToken ||
+        !can('extension_center.update_check') ||
+        candidateRows.length === 0
+      ) {
+        return;
+      }
 
       const checkableRows = candidateRows.filter(
         (row) =>
           (isInstalledRow(row)
-            ? row.status !== 'uninstalled'
+            ? row.status !== 'uninstalled' &&
+              !['builtin', 'local', 'upload', 'uploaded'].includes(
+                row.source_kind
+              )
             : row.installation_status === 'installed' &&
               row.current_version !== null) &&
           (isInstalledRow(row) || row.catalog_source !== 'builtin')
@@ -209,13 +358,13 @@ export function useExtensionCenterController({
   );
 
   useEffect(() => {
-    if (activeTab === 'installed' || !installedQuery.isSuccess) return;
-    void checkVisibleUpdates(installedQuery.data.entries);
+    if (isInstalledMode || !installedQuery.isSuccess) return;
+    void checkVisibleUpdates(installedEntries);
   }, [
-    activeTab,
     checkVisibleUpdates,
-    installedQuery.data,
-    installedQuery.isSuccess
+    installedEntries,
+    installedQuery.isSuccess,
+    isInstalledMode
   ]);
 
   const invalidateExtensionApplicationState = useCallback(async () => {
@@ -243,6 +392,7 @@ export function useExtensionCenterController({
       queryClient.invalidateQueries({ queryKey: systemMetadataQueryKey })
     ]);
   }, [queryClient]);
+
   const closeApplicationFlow = useCallback(
     () => setApplicationTarget(null),
     []
@@ -413,6 +563,7 @@ export function useExtensionCenterController({
       message.error(extensionOperationErrorText(error, t));
     }
   });
+
   const deleteInstalledExtensionMutation = useMutation({
     mutationFn: async (installationId: string) => {
       if (!csrfToken) throw new Error('csrf token required');
@@ -425,6 +576,7 @@ export function useExtensionCenterController({
     },
     onError: (error) => message.error(extensionOperationErrorText(error, t))
   });
+
   const activationMutation = useMutation({
     mutationFn: async ({
       installationId,
@@ -444,6 +596,7 @@ export function useExtensionCenterController({
     },
     onError: (error) => message.error(extensionOperationErrorText(error, t))
   });
+
   const deleteInstalledExtension = deleteInstalledExtensionMutation.mutate;
   const deleteInstalledExtensionAsync =
     deleteInstalledExtensionMutation.mutateAsync;
@@ -453,7 +606,7 @@ export function useExtensionCenterController({
       : null;
   const toggleInstalledExtensionActivation = activationMutation.mutate;
   const activatingInstallationId = activationMutation.isPending
-    ? activationMutation.variables?.installationId
+    ? activationMutation.variables?.installationId ?? null
     : null;
   const runOperation = operationMutation.mutate;
 
@@ -477,6 +630,13 @@ export function useExtensionCenterController({
     [submitOperation]
   );
 
+  const handleInstallOrUpdateCatalog = useCallback(
+    (entry: SettingsExtensionCatalogEntry, update: boolean) => {
+      requestOperation({ kind: 'catalog', entry, update });
+    },
+    [requestOperation]
+  );
+
   const resolveInstalledUpdate = useCallback(
     async (row: SettingsInstalledExtension) => {
       const key = extensionKey(row);
@@ -498,6 +658,7 @@ export function useExtensionCenterController({
     },
     [message, requestOperation, t]
   );
+
   const resolveInstalledReinstall = useCallback(
     async (row: SettingsInstalledExtension) => {
       const key = extensionKey(row);
@@ -516,344 +677,160 @@ export function useExtensionCenterController({
     [message, requestOperation, t]
   );
 
-  const columns = useMemo<Array<DataTableColumn<ExtensionRow>>>(
-    () => [
-      {
-        title: t('auto.name'),
-        key: 'name',
-        width: 180,
-        render: (_, row) => extensionName(row),
-        ellipsis: true
-      },
-      {
-        title: t('auto.kind'),
-        dataIndex: 'category',
-        key: 'category',
-        width: 180,
-        render: (value) => <Tag>{String(value)}</Tag>
-      },
-      {
-        title: t('auto.description'),
-        key: 'description',
-        width: 280,
-        sizing: 'fill',
-        render: (_, row) => extensionDescription(row) ?? '—',
-        ellipsis: true
-      },
-      {
-        title:
-          activeTab === 'installed'
-            ? t('auto.current_version')
-            : t('auto.latest_version'),
-        key: 'version',
-        width: 130,
-        render: (_, row) => extensionVersion(row)
-      },
-      {
-        title: t('auto.system_requirements'),
-        key: 'host_version_requirement',
-        width: 160,
-        render: (_, row) => extensionHostRequirement(row) ?? '—'
-      },
-      {
-        title: t('auto.installation'),
-        key: 'installation_status',
-        width: 190,
-        render: (_, row) => (
-          <Space size={4} wrap>
-            <Tag>{extensionInstallationStatusLabel(row, t)}</Tag>
-            {isInstalledRow(row) ? (
-              <>
-                <Tag>{row.desired_state ?? '—'}</Tag>
-                <Tag
-                  data-testid="plugin-runtime-status"
-                  data-runtime-status={row.runtime_status ?? undefined}
-                >
-                  {row.runtime_status === 'active'
-                    ? t('auto.running')
-                    : row.runtime_status === 'inactive'
-                      ? t('auto.plugin_runtime_inactive')
-                      : row.runtime_status === 'load_failed'
-                        ? t('auto.plugin_runtime_load_failed')
-                        : (row.runtime_status ?? '—')}
-                </Tag>
-                <Tag
-                  data-testid="plugin-availability-status"
-                  data-availability-status={
-                    row.availability_status ?? undefined
-                  }
-                >
-                  {row.availability_status === 'pending_restart'
-                    ? t('auto.plugin_pending_restart')
-                    : (row.availability_status ?? '—')}
-                </Tag>
-                <Tag>
-                  {extensionApplicationStatusLabel(row.application_status, t)}
-                </Tag>
-              </>
-            ) : null}
-          </Space>
-        )
-      },
-      ...(activeTab === 'installed'
-        ? [
-            {
-              title: t('auto.enabled'),
-              key: 'enabled',
-              width: 100,
-              align: 'center' as const,
-              render: (_: unknown, row: ExtensionRow) => {
-                if (
-                  !isInstalledRow(row) ||
-                  ![
-                    'runtime-extensions',
-                    'capability-plugins',
-                    'host-extensions'
-                  ].includes(row.category)
-                ) {
-                  return '—';
-                }
-                const control = (
-                  <Switch
-                    aria-label={`${extensionName(row)} ${t('auto.enabled')}`}
-                    checked={
-                      row.status !== 'uninstalled' &&
-                      row.desired_state !== 'disabled'
-                    }
-                    disabled={row.status === 'uninstalled' || !can(row.desired_state === 'disabled' ? 'extension_center.installed.enable' : 'extension_center.installed.disable')}
-                    loading={activatingInstallationId === row.id}
-                    onChange={(enabled) =>
-                      toggleInstalledExtensionActivation({
-                        installationId: row.id,
-                        enabled
-                      })
-                    }
-                  />
-                );
-                return row.category === 'host-extensions' ? (
-                  <Tooltip
-                    title={t('auto.extension_activation_requires_restart')}
-                  >
-                    {control}
-                  </Tooltip>
-                ) : (
-                  control
-                );
-              }
-            }
-          ]
-        : []),
-      {
-        title: t('auto.source'),
-        key: 'source',
-        width: 160,
-        render: (_, row) => extensionSource(row)
-      },
-      {
-        title: t('auto.trust'),
-        key: 'trust',
-        width: 120,
-        render: (_, row) => (isInstalledRow(row) ? row.trust_level : row.trust)
-      },
-      {
-        title: t('auto.operation'),
-        key: 'actions',
-        width: 150,
-        minWidth: 150,
-        align: 'center',
-        render: (_, row) => {
-          const key = extensionKey(row);
-          const updateState = updateStates[key] ?? 'unchecked';
-          const action = isInstalledRow(row) ? (
-            <Space size={4}>
-              {row.status !== 'uninstalled' ? (
-                <span data-update-state={updateState}>
-                  <Tooltip
-                    title={
-                      updateState === 'update_available'
-                        ? t('auto.update_available')
-                        : updateState === 'current'
-                          ? t('auto.currently_latest_version')
-                          : updateState === 'unknown_error'
-                            ? t('auto.update_check_failed')
-                            : t('auto.check_updates')
-                    }
-                  >
-                    <Badge
-                      dot
-                      color={
-                        updateState === 'update_available'
-                          ? '#ffba00'
-                          : updateState === 'current'
-                            ? 'transparent'
-                            : updateState === 'unknown_error'
-                              ? '#fb565b'
-                              : 'transparent'
-                      }
-                    >
-                      <Button
-                        type="link"
-                        loading={activeOperationKey === key}
-                        disabled={
-                          !can('extension_center.update') ||
-                          updateState !== 'update_available' ||
-                          (activeOperationKey !== null &&
-                            activeOperationKey !== key)
-                        }
-                        onClick={() => void resolveInstalledUpdate(row)}
-                      >
-                        {t('auto.sync_latest')}
-                      </Button>
-                    </Badge>
-                  </Tooltip>
-                </span>
-              ) : null}
-              {isFamilyUninstallRow(row) && row.status === 'uninstalled' ? (
-                <Button
-                  type="link"
-                  loading={activeOperationKey === key}
-                  disabled={!can('extension_center.install')}
-                  onClick={() => void resolveInstalledReinstall(row)}
-                >
-                  {t('auto.reinstall')}
-                </Button>
-              ) : isFamilyUninstallRow(row) ? (
-                <Button
-                  danger
-                  type="link"
-                  loading={deletingInstalledExtensionId === row.id}
-                  disabled={
-                    !can('extension_center.installed.delete') ||
-                    deletingInstalledExtensionId !== null &&
-                    deletingInstalledExtensionId !== row.id
-                  }
-                  onClick={() => deleteInstalledExtension(row.id)}
-                >
-                  {t('auto.uninstall_plugin')}
-                </Button>
-              ) : null}
-              {row.application_action === 'configure_model_provider' ? (
-                <Button
-                  type="link"
-                  onClick={() =>
-                    window.location.assign(
-                      '/settings/model-providers/providers'
-                    )
-                  }
-                >
-                  {t('auto.configure_provider')}
-                </Button>
-              ) : row.application_action !== 'none' ? (
-                <Button
-                  type="link"
-                  disabled={row.application_status === 'applied' || !can(row.application_action === 'import_mcp' ? 'import_official_mcp_bundle' : row.application_action === 'activate_i18n' ? 'i18n_catalog.update.activate' : 'applications.orchestration.template.import')}
-                  onClick={() =>
-                    setApplicationTarget({
-                      installationId: row.id,
-                      action: row.application_action
-                    })
-                  }
-                >
-                  {row.application_status === 'applied'
-                    ? t('auto.extension_application_applied')
-                    : row.application_action === 'activate_i18n'
-                      ? t('auto.activate')
-                      : t('auto.apply_to_workspace')}
-                </Button>
-              ) : null}
-            </Space>
-          ) : row.catalog_source === 'builtin' ? null : (
-            <span
-              data-update-state={
-                row.installation_status !== 'installed'
-                  ? row.installation_status
-                  : updateState
-              }
-            >
-              <Badge
-                dot
-                color={
-                  row.installation_status !== 'installed'
-                    ? 'transparent'
-                    : updateState === 'update_available'
-                      ? '#ffba00'
-                      : updateState === 'current'
-                        ? 'transparent'
-                        : updateState === 'unknown_error'
-                          ? '#fb565b'
-                          : 'transparent'
-                }
-              >
-                <Button
-                  type="link"
-                  loading={activeOperationKey === key}
-                  disabled={
-                    !can(row.installation_status === 'installed' ? 'extension_center.update' : 'extension_center.install') ||
-                    activeOperationKey !== null && activeOperationKey !== key
-                  }
-                  onClick={() =>
-                    requestOperation({
-                      kind: 'catalog',
-                      entry: row,
-                      update: row.installation_status === 'installed'
-                    })
-                  }
-                >
-                  {row.installation_status === 'installed'
-                    ? t('auto.update')
-                    : row.installation_status === 'uninstalled'
-                      ? t('auto.reinstall')
-                      : t('auto.install')}
-                </Button>
-              </Badge>
-            </span>
-          );
-          return (
-            <Space size={4}>
-              {action}
-              <Button type="link" onClick={() => setSelected(row)}>
-                {t('auto.view')}
-              </Button>
-            </Space>
-          );
-        }
+  const refreshCatalog = useCallback(async () => {
+    setRefreshingCatalog(true);
+    try {
+      if (isDiscoverAllMode) {
+        const shelfCategories: SettingsExtensionCategory[] = [
+          'runtime-extensions',
+          'mcp',
+          'agent-flow',
+          'i18n'
+        ];
+        await Promise.allSettled(
+          shelfCategories.map((cat) =>
+            fetchSettingsExtensionCatalog(cat, {
+              q,
+              limit: 6,
+              refresh: true
+            })
+          )
+        );
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: ['settings', 'extension-center', 'catalog']
+          }),
+          queryClient.invalidateQueries({
+            queryKey: ['settings', 'system-templates', 'catalog']
+          })
+        ]);
+      } else if (backendCatalogCategory) {
+        await fetchSettingsExtensionCatalog(backendCatalogCategory, {
+          q,
+          slot_code: effectiveCatalogSlotCode,
+          refresh: true
+        });
+        await catalogQuery.refetch();
       }
-    ],
-    [
-      can,
-      activeOperationKey,
-      activeTab,
-      activatingInstallationId,
-      deleteInstalledExtension,
-      deletingInstalledExtensionId,
-      resolveInstalledReinstall,
-      resolveInstalledUpdate,
-      requestOperation,
-      t,
-      toggleInstalledExtensionActivation,
-      updateStates
-    ]
-  );
-  const tableConfiguration = usePersistedDataTableConfiguration({
-    columns,
-    storageKey: 'settings.extension_center'
-  });
+      if (installedEntries.length > 0) {
+        await checkVisibleUpdates(installedEntries);
+      }
+    } catch (error) {
+      message.error(extensionOperationErrorText(error, t));
+    } finally {
+      setRefreshingCatalog(false);
+    }
+  }, [
+    backendCatalogCategory,
+    catalogQuery,
+    checkVisibleUpdates,
+    effectiveCatalogSlotCode,
+    installedEntries,
+    isDiscoverAllMode,
+    message,
+    q,
+    queryClient,
+    t
+  ]);
 
-  const nextCursor =
-    activeTab === 'installed'
-      ? installedQuery.data?.next_cursor
-      : catalogQuery.data?.next_cursor;
-  const totalEntries =
-    activeTab === 'installed'
-      ? (installedQuery.data?.total_entries ?? 0)
-      : (catalogQuery.data?.total_entries ??
-        installedQuery.data?.total_entries ??
-        0);
-  const tableLoading =
-    activeTab === 'installed'
-      ? installedQuery.isLoading || installedQuery.isFetching
-      : installedQuery.isLoading ||
-        (catalogQuery.isLoading && rows.length === 0);
+  const loadMore = useCallback(async () => {
+    if (isInstalledMode) {
+      if (
+        loadingNextInstalledRef.current ||
+        installedQuery.isFetching ||
+        !installedQuery.hasNextPage
+      ) {
+        return;
+      }
+      loadingNextInstalledRef.current = true;
+      try {
+        await installedQuery.fetchNextPage({ cancelRefetch: false });
+      } finally {
+        loadingNextInstalledRef.current = false;
+      }
+      return;
+    }
+
+    if (
+      loadingNextCatalogRef.current ||
+      catalogQuery.isFetching ||
+      !catalogQuery.hasNextPage
+    ) {
+      return;
+    }
+    loadingNextCatalogRef.current = true;
+    try {
+      await catalogQuery.fetchNextPage({ cancelRefetch: false });
+    } finally {
+      loadingNextCatalogRef.current = false;
+    }
+  }, [catalogQuery, installedQuery, isInstalledMode]);
+
+  const subscribeNavigationCache = useCallback(
+    (onStoreChange: () => void) =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (
+          event.query.queryKey[0] === 'settings' &&
+          event.query.queryKey[1] === 'console-navigation'
+        ) {
+          onStoreChange();
+        }
+      }),
+    [queryClient]
+  );
+
+  const accessiblePathsSnapshot = useSyncExternalStore(
+    subscribeNavigationCache,
+    () => readAccessibleSettingsPathsKey(queryClient),
+    () => ''
+  );
+
+  const accessibleSettingsPaths = useMemo(
+    () =>
+      new Set(
+        accessiblePathsSnapshot ? accessiblePathsSnapshot.split('\n') : []
+      ),
+    [accessiblePathsSnapshot]
+  );
+
+  const navigateSettingsPath = useCallback(
+    (path: string) => {
+      void navigate({ to: path as never });
+    },
+    [navigate]
+  );
+
+  const hasMore = isInstalledMode
+    ? Boolean(installedQuery.hasNextPage)
+    : Boolean(catalogQuery.hasNextPage);
+  const loadingMore = isInstalledMode
+    ? installedQuery.isFetchingNextPage
+    : catalogQuery.isFetchingNextPage;
+  const loadMoreFailed = isInstalledMode
+    ? installedQuery.isFetchNextPageError
+    : catalogQuery.isFetchNextPageError;
+
+  const totalEntries = isInstalledMode
+    ? (installedQuery.data?.pages[0]?.total_entries ?? installedEntries.length)
+    : (catalogQuery.data?.pages[0]?.total_entries ??
+      installedQuery.data?.pages[0]?.total_entries ??
+      rows.length);
+
+  const initialLoading = isInstalledMode
+    ? installedQuery.isLoading
+    : !isDiscoverAllMode &&
+      (installedQuery.isLoading ||
+        (catalogQuery.isLoading &&
+          !catalogQuery.isError &&
+          catalogEntries === null));
+
+  const catalogFreshness = catalogQuery.data?.pages.at(-1)?.freshness ?? null;
+  const catalogInitialError =
+    !isInstalledMode &&
+    !isDiscoverAllMode &&
+    catalogQuery.isError &&
+    !catalogQuery.isFetchNextPageError;
+
   return {
     t,
     navigate,
@@ -863,45 +840,47 @@ export function useExtensionCenterController({
     uploadOpen,
     setUploadOpen,
     updateStates,
+    activeOperationKey,
     applicationTarget,
     setApplicationTarget,
     pendingI18nUpdate,
     setPendingI18nUpdate,
     searchText,
     setSearchText,
+    installedScope,
+    setInstalledScope,
+    slotFilter,
+    setSlotFilter,
+    sourceFilter,
+    setSourceFilter,
+    refreshingCatalog,
+    refreshCatalog,
     catalogQuery,
+    catalogFreshness,
+    catalogInitialError,
     rows,
     updateRows,
     checkVisibleUpdates,
     invalidateExtensionApplicationState,
     closeApplicationFlow,
+    deleteInstalledExtension,
     deleteInstalledExtensionAsync,
     deletingInstalledExtensionId,
     toggleInstalledExtensionActivation,
     activatingInstallationId,
     submitOperation,
-    columns,
-    tableConfiguration,
-    nextCursor,
+    handleInstallOrUpdateCatalog,
+    resolveInstalledUpdate,
+    resolveInstalledReinstall,
+    accessibleSettingsPaths,
+    navigateSettingsPath,
+    loadMore,
+    hasMore,
+    loadingMore,
+    loadMoreFailed,
     totalEntries,
-    tableLoading
+    initialLoading,
+    isInstalledMode,
+    isDiscoverAllMode
   };
 }
-
-import {
-  type ExtensionRow,
-  type UpdateState,
-  type ExtensionOperation,
-  type ExtensionOverrides,
-  isInstalledRow,
-  isFamilyUninstallRow,
-  extensionCatalogId,
-  extensionName,
-  extensionVersion,
-  extensionHostRequirement,
-  extensionSource,
-  extensionDescription,
-  extensionInstallationStatusLabel,
-  extensionApplicationStatusLabel,
-  extensionKey
-} from './extension-center-presentation';

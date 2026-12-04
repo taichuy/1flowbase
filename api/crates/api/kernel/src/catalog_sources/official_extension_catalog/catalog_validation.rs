@@ -99,6 +99,41 @@ pub(super) fn encode_search_cursor(
     )
 }
 
+pub(super) fn entry_matches_slot_filter(entry: &CatalogSearchEntry, slot: &str) -> bool {
+    if entry.slot_codes.iter().any(|candidate| candidate == slot) {
+        return true;
+    }
+    let is_collector = entry
+        .source
+        .metadata
+        .get("distribution_kind")
+        .and_then(Value::as_str)
+        == Some("client_collector");
+    match slot {
+        "client_collector" => is_collector,
+        "gateway_network" => entry.slot_codes.iter().any(|candidate| {
+            matches!(
+                candidate.as_str(),
+                "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
+            )
+        }) || entry.artifact.contains("privacy-masking"),
+        "managed_service" => {
+            entry.category == "runtime-extensions"
+                && !is_collector
+                && !entry.slot_codes.iter().any(|candidate| {
+                    matches!(
+                        candidate.as_str(),
+                        "model_provider"
+                            | "network_egress_provider"
+                            | "provider_distribution_rule"
+                    )
+                })
+                && !entry.artifact.contains("privacy-masking")
+        }
+        _ => false,
+    }
+}
+
 pub(super) fn decode_search_cursor(
     cursor: Option<&str>,
     checksum: &str,
@@ -149,7 +184,7 @@ pub(super) fn select_search_entries<'a>(
         .filter(|entry| {
             normalized_slot
                 .as_ref()
-                .is_none_or(|slot| entry.slot_codes.iter().any(|candidate| candidate == slot))
+                .is_none_or(|slot| entry_matches_slot_filter(entry, slot))
                 && normalized_q
                     .as_ref()
                     .is_none_or(|needle| entry.matches(needle))

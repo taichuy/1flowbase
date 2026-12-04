@@ -141,17 +141,41 @@ impl ExtensionCenterAdapter {
                 ))
             }
             ExtensionCenterInput::ListInstalled(query) => {
-                let category = query
-                    .category
-                    .as_deref()
-                    .map(|value| {
+                enum InstalledCategoryFilter {
+                    Plugins,
+                    Resources,
+                    Single(domain::ExtensionCategory),
+                }
+                let category_filter = match query.category.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
+                    None => None,
+                    Some("plugins") => Some(InstalledCategoryFilter::Plugins),
+                    Some("resources") => Some(InstalledCategoryFilter::Resources),
+                    Some(value) => Some(InstalledCategoryFilter::Single(
                         domain::ExtensionCategory::parse(value).ok_or(
                             control_plane::errors::ControlPlaneError::InvalidInput(
                                 "extension_catalog_category",
                             ),
-                        )
-                    })
-                    .transpose()?;
+                        )?,
+                    )),
+                };
+                let normalized_q = query
+                    .q
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_lowercase);
+                let normalized_slot = query
+                    .slot_code
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_lowercase);
+                let normalized_source = query
+                    .source_kind
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(str::to_lowercase);
                 let limit = query.limit.unwrap_or(20).clamp(1, 50);
                 let mut families = extension_installation_service(&self.0)
                     .list_installed_families_for_node(&self.0.api_node_id)
@@ -186,21 +210,112 @@ impl ExtensionCenterAdapter {
                         family.current.is_current = false;
                     }
                 }
-                if let Some(category) = category {
-                    families.retain(|family| family.current.identity.category == category);
+                if let Some(filter) = &category_filter {
+                    families.retain(|family| match filter {
+                        InstalledCategoryFilter::Plugins => matches!(
+                            family.current.identity.category,
+                            domain::ExtensionCategory::RuntimeExtensions
+                                | domain::ExtensionCategory::CapabilityPlugins
+                                | domain::ExtensionCategory::HostExtensions
+                        ),
+                        InstalledCategoryFilter::Resources => matches!(
+                            family.current.identity.category,
+                            domain::ExtensionCategory::AgentFlow
+                                | domain::ExtensionCategory::Mcp
+                                | domain::ExtensionCategory::I18n
+                                | domain::ExtensionCategory::ApplicationsDemo
+                        ),
+                        InstalledCategoryFilter::Single(category) => {
+                            family.current.identity.category == *category
+                        }
+                    });
+                }
+                let plugin_installations: std::collections::HashMap<
+                    Uuid,
+                    domain::PluginInstallationRecord,
+                > = control_plane::ports::PluginRepository::list_installations(&self.0.store)
+                    .await?
+                    .into_iter()
+                    .map(|item| (item.id, item))
+                    .collect();
+                let mut catalog_fallbacks = std::collections::HashMap::new();
+                for cat in [
+                    "runtime-extensions",
+                    "capability-plugins",
+                    "host-extensions",
+                    "agent-flow",
+                    "mcp",
+                    "i18n",
+                ] {
+                    if let Some(cached) = self
+                        .0
+                        .official_extension_catalog_source
+                        .cached_verified_entries(cat, None)
+                    {
+                        for entry in cached.entries {
+                            catalog_fallbacks.insert(entry.id.clone(), entry);
+                        }
+                    }
+                }
+                if normalized_q.is_some()
+                    || normalized_slot.is_some()
+                    || normalized_source.is_some()
+                {
+                    let mut filtered = Vec::with_capacity(families.len());
+                    for family in families {
+                        let mut preview = to_local_inventory_family_entry(family.clone())?;
+                        let catalog_fallback = catalog_fallbacks.get(&preview.catalog_id);
+                        let plugin = plugin_installations.get(&family.current.id);
+                        let derived_dir = plugin.map(|p| {
+                            std::path::Path::new(&self.0.provider_install_root)
+                                .join("installed")
+                                .join(&p.provider_code)
+                                .join(&p.plugin_version)
+                                .display()
+                                .to_string()
+                        });
+                        populate_installed_entry_metadata(
+                            &mut preview,
+                            &family.current,
+                            plugin,
+                            derived_dir.as_deref(),
+                            catalog_fallback,
+                        );
+                        if normalized_source
+                            .as_deref()
+                            .is_some_and(|src| !installed_entry_matches_source(&preview, src))
+                        {
+                            continue;
+                        }
+                        if normalized_slot
+                            .as_deref()
+                            .is_some_and(|slot| !installed_entry_matches_slot(&preview, slot))
+                        {
+                            continue;
+                        }
+                        if normalized_q
+                            .as_deref()
+                            .is_some_and(|needle| !installed_entry_matches_query(&preview, needle))
+                        {
+                            continue;
+                        }
+                        filtered.push(family);
+                    }
+                    families = filtered;
                 }
                 let (total_entries, next_cursor, page_entries) =
                     paginate_installed_families(families, query.cursor.as_deref(), limit);
                 let mut entries = Vec::with_capacity(page_entries.len());
                 for family in page_entries {
+                    let current_record = family.current.clone();
                     let status = workspace_application_status(
                         &self.0,
                         actor.current_workspace_id,
-                        &family.current,
+                        &current_record,
                     )
                     .await?;
                     let collector_states =
-                        if domain::is_client_collector_receipt(&family.current.receipt) {
+                        if domain::is_client_collector_receipt(&current_record.receipt) {
                             let install_service = extension_installation_service(&self.0);
                             let mut states = std::collections::HashMap::new();
                             for version in &family.installed_versions {
@@ -227,17 +342,21 @@ impl ExtensionCenterAdapter {
                             }
                         }
                     }
-                    if let Some(installation) =
-                        control_plane::ports::PluginRepository::get_installation(
-                            &self.0.store,
-                            Uuid::parse_str(&response.id).map_err(|_| {
-                                control_plane::errors::ControlPlaneError::InvalidInput(
-                                    "extension_installation_id",
-                                )
-                            })?,
+                    let installation_uuid = Uuid::parse_str(&response.id).map_err(|_| {
+                        control_plane::errors::ControlPlaneError::InvalidInput(
+                            "extension_installation_id",
                         )
-                        .await?
-                    {
+                    })?;
+                    let plugin_record = plugin_installations.get(&installation_uuid);
+                    let mut artifact_local_path = plugin_record.map(|p| {
+                        std::path::Path::new(&self.0.provider_install_root)
+                            .join("installed")
+                            .join(&p.provider_code)
+                            .join(&p.plugin_version)
+                            .display()
+                            .to_string()
+                    });
+                    if let Some(installation) = plugin_record {
                         let has_target = installation.category
                             != domain::ExtensionCategory::HostExtensions
                             || native_targets
@@ -253,6 +372,9 @@ impl ExtensionCenterAdapter {
                             )
                             .await?
                         {
+                            if let Some(path) = artifact.local_path.clone() {
+                                artifact_local_path = Some(path);
+                            }
                             let availability_status = if has_target
                                 && installation.category
                                     == domain::ExtensionCategory::HostExtensions
@@ -284,6 +406,14 @@ impl ExtensionCenterAdapter {
                             }
                         }
                     }
+                    let catalog_fallback = catalog_fallbacks.get(&response.catalog_id);
+                    populate_installed_entry_metadata(
+                        &mut response,
+                        &current_record,
+                        plugin_record,
+                        artifact_local_path.as_deref(),
+                        catalog_fallback,
+                    );
                     let managed_ids = response
                         .installed_versions
                         .iter()

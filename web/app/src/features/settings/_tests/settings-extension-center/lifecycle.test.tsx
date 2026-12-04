@@ -41,7 +41,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
     await renderSection('runtime-extensions');
     const row = await screen.findByRole(
-      'row',
+      'article',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
@@ -70,7 +70,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
     await renderSection('runtime-extensions');
     const row = await screen.findByRole(
-      'row',
+      'article',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
@@ -80,12 +80,12 @@ describe('SettingsExtensionCenterSection', () => {
     expect(await screen.findByText('扩展操作失败')).toBeInTheDocument();
   });
 
-  test('Root-AC-003 manages executable plugin activation from the installed table', async () => {
+  test('Root-AC-003 manages executable plugin activation from the installed card store', async () => {
     const { queryClient } = await renderSection('installed');
     const surfaceKey = [...shellSurfacesQueryKey, 'fixture-scope'];
     queryClient.setQueryData(surfaceKey, { items: [] });
 
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     const activation = within(row).getByRole('switch', {
       name: 'openai 启用'
     });
@@ -97,13 +97,15 @@ describe('SettingsExtensionCenterSection', () => {
         extensionsApi.disableSettingsInstalledExtension
       ).toHaveBeenCalledWith('extension-installation-1', 'csrf-123');
     });
-    await waitFor(() => expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true));
+    await waitFor(() =>
+      expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true)
+    );
   });
 
   test('AC-001 exposes direct uninstall for a runtime extension and hides legacy version deletion', async () => {
     await renderSection();
 
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '卸载' }));
     await waitFor(() => {
       expect(
@@ -123,7 +125,7 @@ describe('SettingsExtensionCenterSection', () => {
       installedEntry
     );
     await renderSection();
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '查看' }));
     const drawer = await screen.findByRole('dialog');
     const buttons = within(drawer).getAllByRole('button', {
@@ -155,7 +157,7 @@ describe('SettingsExtensionCenterSection', () => {
       ]
     });
     await renderSection();
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '查看' }));
     const drawer = await screen.findByRole('dialog');
     await click(
@@ -183,7 +185,7 @@ describe('SettingsExtensionCenterSection', () => {
       })
     );
     await renderSection();
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('switch'));
     expect(
       await screen.findByText('Plugin has in-progress operations')
@@ -206,9 +208,12 @@ describe('SettingsExtensionCenterSection', () => {
         }
       ]
     });
+    extensionsApi.fetchSettingsExtensionCatalog.mockRejectedValueOnce(
+      new Error('catalog unavailable')
+    );
     await renderSection('capability-plugins');
 
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '卸载' }));
     await waitFor(() => {
       expect(
@@ -236,7 +241,7 @@ describe('SettingsExtensionCenterSection', () => {
     });
     await renderSection();
 
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     expect(within(row).getByText('已卸载')).toBeInTheDocument();
     expect(
       within(row).queryByRole('button', { name: '卸载' })
@@ -282,11 +287,11 @@ describe('SettingsExtensionCenterSection', () => {
     });
     await renderSection();
 
-    const openaiRows = await screen.findAllByRole('row', { name: /openai/ });
+    const openaiRows = await screen.findAllByRole('article', {
+      name: /openai/
+    });
     expect(openaiRows).toHaveLength(1);
-    await click(
-      within(openaiRows[0]).getByRole('button', { name: '查看' })
-    );
+    await click(within(openaiRows[0]).getByRole('button', { name: '查看' }));
     const drawer = await screen.findByRole('dialog');
     expect(within(drawer).getByText('已安装版本')).toBeInTheDocument();
     expect(within(drawer).getByText('0.9.0')).toBeInTheDocument();
@@ -311,7 +316,7 @@ describe('SettingsExtensionCenterSection', () => {
 
   test('Root-AC-004 resolves and performs an installed-row update instead of switching tabs', async () => {
     await renderSection();
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(screen.getByRole('button', { name: '检查更新' }));
     await waitFor(() =>
       expect(
@@ -403,7 +408,7 @@ describe('SettingsExtensionCenterSection', () => {
 
     await renderSection('i18n');
     const row = await screen.findByRole(
-      'row',
+      'article',
       { name: /Platform translations/ },
       { timeout: 5000 }
     );
@@ -435,7 +440,7 @@ describe('SettingsExtensionCenterSection', () => {
     });
     expect(screen.queryByText('激活多语言目录')).not.toBeInTheDocument();
 
-    const refreshedRow = await screen.findByRole('row', {
+    const refreshedRow = await screen.findByRole('article', {
       name: /Platform translations/
     });
     await click(within(refreshedRow).getByRole('button', { name: '更新' }));
@@ -503,15 +508,16 @@ describe('SettingsExtensionCenterSection', () => {
     });
 
     await renderSection();
-    const targetRow = await screen.findByRole('row', { name: /openai/ });
-    const otherRow = await screen.findByRole('row', { name: /anthropic/ });
-    const targetButton = within(targetRow).getByRole('button', {
-      name: '同步最新版本'
-    });
-    const otherButton = within(otherRow).getByRole('button', {
-      name: '同步最新版本'
-    });
+    const targetRow = await screen.findByRole('article', { name: /openai/ });
+    const otherRow = await screen.findByRole('article', { name: /anthropic/ });
     await click(screen.getByRole('button', { name: '检查更新' }));
+
+    const targetButton = await within(targetRow).findByRole('button', {
+      name: '同步最新版本'
+    });
+    const otherButton = await within(otherRow).findByRole('button', {
+      name: '同步最新版本'
+    });
     await waitFor(() => {
       expect(targetButton).toBeEnabled();
       expect(otherButton).toBeEnabled();
@@ -520,15 +526,40 @@ describe('SettingsExtensionCenterSection', () => {
 
     await waitFor(() => {
       expect(extensionsApi.installSettingsExtension).toHaveBeenCalled();
-      expect(targetButton).toHaveClass('ant-btn-loading');
-      expect(otherButton).toBeDisabled();
-      expect(otherButton).not.toHaveClass('ant-btn-loading');
+      expect(
+        within(screen.getByRole('article', { name: /openai/ })).getByRole(
+          'button',
+          { name: /同步最新版本$/ }
+        )
+      ).toHaveClass('ant-btn-loading');
+      expect(
+        within(screen.getByRole('article', { name: /anthropic/ })).getByRole(
+          'button',
+          { name: '同步最新版本' }
+        )
+      ).toBeDisabled();
+      expect(
+        within(screen.getByRole('article', { name: /anthropic/ })).getByRole(
+          'button',
+          { name: '同步最新版本' }
+        )
+      ).not.toHaveClass('ant-btn-loading');
     });
 
     await pendingUpdate.resolve(updateResult);
     await waitFor(() => {
-      expect(targetButton).not.toHaveClass('ant-btn-loading');
-      expect(otherButton).toBeEnabled();
+      expect(
+        within(screen.getByRole('article', { name: /openai/ })).getByRole(
+          'button',
+          { name: '同步最新版本' }
+        )
+      ).not.toHaveClass('ant-btn-loading');
+      expect(
+        within(screen.getByRole('article', { name: /anthropic/ })).getByRole(
+          'button',
+          { name: '同步最新版本' }
+        )
+      ).toBeEnabled();
     });
   });
 
@@ -565,7 +596,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
     const { queryClient } = await renderSection('runtime-extensions');
     const row = await screen.findByRole(
-      'row',
+      'article',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
@@ -590,7 +621,6 @@ describe('SettingsExtensionCenterSection', () => {
       }
     });
 
-    // Active local queries can clear isInvalidated on refetch; record the transition.
     const watchedKeys = new Set(keys.map((key) => JSON.stringify(key)));
     const invalidatedKeys = new Set<string>();
     const unsubscribe = queryClient.getQueryCache().subscribe((event) => {
@@ -604,10 +634,9 @@ describe('SettingsExtensionCenterSection', () => {
       await click(within(row).getByRole('button', { name: '更新' }));
       await waitFor(() => expect(Modal.confirm).toHaveBeenCalledTimes(1));
       expect(
-        within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
-          'button',
-          { name: /更新$/ }
-        )
+        within(
+          screen.getByRole('article', { name: /OpenAI Provider/ })
+        ).getByRole('button', { name: /更新$/ })
       ).toHaveClass('ant-btn-loading');
       const riskConfirmation = vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0];
       await renderSettled(riskConfirmation?.content as ReactNode);
@@ -645,10 +674,9 @@ describe('SettingsExtensionCenterSection', () => {
       expect(queryClient.getQueryState(surfaceKey)?.isInvalidated).toBe(true);
       await waitFor(() => {
         expect(
-          within(screen.getByRole('row', { name: /OpenAI Provider/ })).getByRole(
-            'button',
-            { name: /更新$/ }
-          )
+          within(
+            screen.getByRole('article', { name: /OpenAI Provider/ })
+          ).getByRole('button', { name: /更新$/ })
         ).not.toHaveClass('ant-btn-loading');
       });
     } finally {
@@ -662,13 +690,13 @@ describe('SettingsExtensionCenterSection', () => {
     );
     const view = await renderSection();
 
-    const row = await screen.findByRole('row', { name: /openai/ });
+    const row = await screen.findByRole('article', { name: /openai/ });
     await click(screen.getByRole('button', { name: '检查更新' }));
     await waitFor(() => {
       expect(
         within(row)
           .getByRole('button', { name: '同步最新版本' })
-          .closest('span')?.parentElement
+          .closest('[data-update-state]')
       ).toHaveAttribute('data-update-state', 'unknown_error');
     });
 
@@ -678,7 +706,7 @@ describe('SettingsExtensionCenterSection', () => {
     view.unmount();
   });
 
-  test('AC-001 loads only the generic catalog row being installed and disables the other row', async () => {
+  test('AC-001 loads only the generic catalog card being installed and disables the other card', async () => {
     const fusionEntry = {
       ...catalogEntry,
       id: 'capability-plugins:taichuy/fusion',
@@ -719,11 +747,11 @@ describe('SettingsExtensionCenterSection', () => {
 
     await renderSection('capability-plugins');
     const targetRow = await screen.findByRole(
-      'row',
+      'article',
       { name: /Fusion/ },
       { timeout: 5000 }
     );
-    await screen.findByRole('row', { name: /Deepseek V4/ });
+    await screen.findByRole('article', { name: /Deepseek V4/ });
     const targetButton = within(targetRow).getByRole('button', {
       name: '安装'
     });
@@ -731,10 +759,10 @@ describe('SettingsExtensionCenterSection', () => {
 
     await waitFor(() => {
       const currentTargetButton = within(
-        screen.getByRole('row', { name: /Fusion/ })
+        screen.getByRole('article', { name: /Fusion/ })
       ).getByRole('button', { name: /安装$/ });
       const currentOtherButton = within(
-        screen.getByRole('row', { name: /Deepseek V4/ })
+        screen.getByRole('article', { name: /Deepseek V4/ })
       ).getByRole('button', { name: '安装' });
       expect(extensionsApi.installSettingsExtension).toHaveBeenCalledWith(
         fusionEntry,
@@ -750,10 +778,10 @@ describe('SettingsExtensionCenterSection', () => {
     await pendingInstall.resolve(installResult);
     await waitFor(() => {
       const currentTargetButton = within(
-        screen.getByRole('row', { name: /Fusion/ })
+        screen.getByRole('article', { name: /Fusion/ })
       ).getByRole('button', { name: '安装' });
       const currentOtherButton = within(
-        screen.getByRole('row', { name: /Deepseek V4/ })
+        screen.getByRole('article', { name: /Deepseek V4/ })
       ).getByRole('button', { name: '安装' });
       expect(currentTargetButton).not.toHaveClass('ant-btn-loading');
       expect(currentOtherButton).toBeEnabled();

@@ -992,10 +992,7 @@ describe('section shell routing', () => {
           catalog_page_checksum: 'sha256:fixture',
           catalog_page_locator: 'fixture',
           limit: 20,
-          next_cursor:
-            category === 'runtime-extensions' && !query.cursor
-              ? 'cursor-2'
-              : null,
+          next_cursor: null,
           total_entries: 0,
           entries: []
         })
@@ -1003,32 +1000,45 @@ describe('section shell routing', () => {
       authenticateWithPermissions([], 'root');
       renderApp('/settings/extension-center/installed');
       expect(
+        (
+          await screen.findByRole(
+            'radio',
+            { name: '已安装' },
+            SECTION_REDIRECT_WAIT_OPTIONS
+          )
+        ).closest('.ant-segmented-item')
+      ).toHaveClass('ant-segmented-item-selected');
+
+      fireEvent.click(screen.getByRole('radio', { name: '发现' }));
+      await waitFor(() => {
+        expect(window.location.pathname).toBe(
+          '/settings/extension-center/discover'
+        );
+      });
+      expect(
         await screen.findByRole(
           'tab',
-          {
-            name: '已安装扩展',
-            selected: true
-          },
+          { name: '全部', selected: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: 'mcp' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'MCP' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe('/settings/extension-center/mcp');
       });
       expect(
         await screen.findByRole(
           'tab',
-          { name: 'mcp', selected: true },
+          { name: 'MCP', selected: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: 'runtime-extensions' }));
+      fireEvent.click(screen.getByRole('tab', { name: '插件' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe(
-          '/settings/extension-center/runtime-extensions'
+          '/settings/extension-center/plugins'
         );
         expect(window.location.search).toBe('');
         expect(
@@ -1039,33 +1049,6 @@ describe('section shell routing', () => {
           cursor: undefined
         });
       });
-      fireEvent.click(
-        await screen.findByRole(
-          'button',
-          { name: '下一页' },
-          SECTION_REDIRECT_WAIT_OPTIONS
-        )
-      );
-      await waitFor(() => {
-        expect(window.location.search).toBe('?cursor=cursor-2');
-        expect(
-          extensionsApi.fetchSettingsExtensionCatalog
-        ).toHaveBeenCalledWith('runtime-extensions', {
-          q: undefined,
-          slot_code: undefined,
-          cursor: 'cursor-2'
-        });
-      });
-
-      act(() => window.history.back());
-      await waitFor(() => expect(window.location.search).toBe(''));
-      expect(
-        await screen.findByRole(
-          'tab',
-          { name: 'runtime-extensions', selected: true },
-          SECTION_REDIRECT_WAIT_OPTIONS
-        )
-      ).toBeInTheDocument();
 
       act(() => window.history.back());
       await waitFor(() => {
@@ -1075,30 +1058,22 @@ describe('section shell routing', () => {
       expect(
         await screen.findByRole(
           'tab',
-          { name: 'mcp', selected: true },
+          { name: 'MCP', selected: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
-      expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
-        'runtime-extensions',
-        { q: undefined, slot_code: undefined, cursor: undefined }
-      );
 
       act(() => window.history.forward());
       await waitFor(() => {
         expect(window.location.pathname).toBe(
-          '/settings/extension-center/runtime-extensions'
+          '/settings/extension-center/plugins'
         );
         expect(window.location.search).toBe('');
-      });
-      act(() => window.history.forward());
-      await waitFor(() => {
-        expect(window.location.search).toBe('?cursor=cursor-2');
       });
       expect(
         await screen.findByRole(
           'tab',
-          { name: 'runtime-extensions', selected: true },
+          { name: '插件', selected: true },
           SECTION_REDIRECT_WAIT_OPTIONS
         )
       ).toBeInTheDocument();
@@ -1107,7 +1082,7 @@ describe('section shell routing', () => {
   );
 
   test(
-    'AC-003/AC-007 keeps remote search in URL history, resets cursor, and retains q across pagination',
+    'AC-003/AC-007 keeps remote search in URL history, resets cursor, and clears q when switching category',
     async () => {
       consoleNavigationApi.fetchSettingsConsoleNavigation.mockResolvedValue(
         settingsConsoleNavigation(['extension-center'])
@@ -1123,7 +1098,7 @@ describe('section shell routing', () => {
           catalog_page_checksum: 'sha256:search-fixture',
           catalog_page_locator: 'search-fixture',
           limit: 20,
-          next_cursor: query.cursor ? null : 'search-cursor-2',
+          next_cursor: null,
           total_entries: 0,
           entries: []
         })
@@ -1153,20 +1128,7 @@ describe('section shell routing', () => {
         });
       });
 
-      fireEvent.click(
-        await screen.findByRole(
-          'button',
-          { name: '下一页' },
-          SECTION_REDIRECT_WAIT_OPTIONS
-        )
-      );
-      await waitFor(() => {
-        const params = new URLSearchParams(window.location.search);
-        expect(params.get('q')).toBe('openai');
-        expect(params.get('cursor')).toBe('search-cursor-2');
-      });
-
-      fireEvent.click(screen.getByRole('tab', { name: 'agent-flow' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Agent Flow' }));
       await waitFor(() => {
         expect(window.location.pathname).toBe(
           '/settings/extension-center/agent-flow'

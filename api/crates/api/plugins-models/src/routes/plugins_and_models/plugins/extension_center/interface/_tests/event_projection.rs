@@ -81,6 +81,7 @@ fn extension_catalog_filters_keep_only_documented_parameters_and_upload_remains_
             q: Some("connector".into()),
             limit: Some(20),
             cursor: None,
+            refresh: None,
         },
     };
     assert_eq!(
