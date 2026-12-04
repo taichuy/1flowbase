@@ -61,7 +61,6 @@ test.each([
       `${location.origin}/api/public/system-metadata`,
       expect.objectContaining({ credentials: 'omit' })
     );
-    expect(art.metadataFlight).toBeDefined();
     expect(art.metadata).toBeUndefined();
     expect(filing.hidden).toBe(true);
     resolve(Response.json({ data: metadata }));

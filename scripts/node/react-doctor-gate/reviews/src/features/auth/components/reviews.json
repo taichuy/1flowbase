@@ -93,7 +93,7 @@
     {
       "file": "web/app/src/features/auth/components/hero/SignInPanel.tsx",
       "rule": "react-doctor/no-danger",
-      "sourceSha256": "245d23bc595acb4dd03d50e79095b3db64bf4cf99c394f04fc93802e8c347be2",
+      "sourceSha256": "9d6e4dea065f81b0b5402798e460cb77cf2cbb36dde8dfa86fb609835359e05c",
       "reason": "This exact sink implements the verbatim filing_html site-publisher contract, not a general safe-HTML primitive. The live caller passes only the public metadata field; the static caller passes no filing prop. The authenticated PUT binds system.branding.save, not the read grant; anonymous and read-only saves are denied. The public GET composes persisted base branding (not visitor input or the commercial overlay) and the round-trip and UI witnesses preserve registration markup and attributes. Changing the publisher boundary, projection, caller, sink, or structure evidence requires review; this does not assert that arbitrary HTML is safe.",
       "evidence": [
         {
@@ -148,16 +148,16 @@
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
-          "sha256": "3ef2c97125588eca554fa42971b395c79981fb952ab4f83f44f98925dcfd031c",
-          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","289afed9b418e181987936252aca67cbe0e3a42d48172ab46e50b5aa0a040fcb","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","65b2e98a71ffddb0ad77ada96417cf094a561496da210fac922991a9121253ca","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","bdf02b9c83768aa856aa55ebb9e6a8a03c7d47ec78d01dc2a84a83bf8d90f455","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
+          "sha256": "ab1faa9780ea2962653ba220c63be5dbb9136622b3052a6e270aa11b07d39d5a",
+          "witnesses": ["02054b66c261341a094f119216ce8d557563c789eca8382f928bda0a368fe8cb","1064d81ae87be0af353a73018b872ee2239c9a0c76b2f510015a4e8e6ccfc5cf","1176542e785680ba41cbc86ae345aa486eac3b21a3828865226f80a4f840b716","1535e8930ea550adb178dfafd1b4ec74207af2113fcfeba911b651729b9daba5","16ae3e818e531ec20daa43839854d0ca24a3856b03785f4610e702b5d805fec5","18793c58d9f8918660e3ac9e587f811a3936d262db946c4726114a6e578f0ea6","1cfd746bd637a8331b69fa36f4411ea8a47a66ebf65cbe557e9917b72bb2190b","27f19df12e9408a588ed351b1049f936cf6a04929d85be7a5bbb23187df917b0","3026cfff1c5f3fe9d5e392387bfab38ace6cc07cd54842af2023535d4e54984d","30451d5af6160c27618c6db44c9da200d30b56d2ac359126cad383c36827b808","455f3fb2f15286174ab81e9678194eeac236a6a7c77299d3210b5cc14543d8e7","4ce03115cf895e9e257ddb00fa79ec74852acfd902f20ba7a73ba165f349b887","65b2e98a71ffddb0ad77ada96417cf094a561496da210fac922991a9121253ca","6726a941b9cf2484b416af517ca59423eee1639bd9e767a64b6419dad3b52299","bdf02b9c83768aa856aa55ebb9e6a8a03c7d47ec78d01dc2a84a83bf8d90f455","c6e2c60dbda62942a93ab3a10a7cf7dfb15f9823b8ad88019010197385ca52d7","c748f37fa9b02cc602eabd2cd2feed4bdb4a3e81785ac17d191bff27683243b3","c9ecd7e8bc65e5b0f6aea6657797840e2740f5968da05b172ffc3f23b7e78823","d296d90801f0cf4209a40589ef8e7788c3f1cf9e01dabf078dab8e4a5a87eee9","d8317f5fa276c76b115246cbdfad34b75f723e28f421719650923c3f0d4f05d4"]
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
-          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
+          "sha256": "15bdf9d2292731c8a3229984f57835a39257954d66b034963c388a59d834564a",
+          "witnesses": ["f8a488934339231c35a5c4665afcad885f48c2ffc82c72bce67a2b3a44be3167"]
         }
       ],
-      "targets": ["51fe02af3eac633494432a065bb69cc685bd0d1642b206e4dc9c86bf0da8d62c"]
+      "targets": ["48dc6e9a84ededb6c90743a35ab0f602aa4f3c446368b4edd8af1d10284d2985"]
     },
     {
       "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
@@ -177,8 +177,8 @@
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
-          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
+          "sha256": "15bdf9d2292731c8a3229984f57835a39257954d66b034963c388a59d834564a",
+          "witnesses": ["f8a488934339231c35a5c4665afcad885f48c2ffc82c72bce67a2b3a44be3167"]
         }
       ],
       "targets": ["839ef9efaa883676eb5878da188e8219b492643d3fe630b36413cedc2c5475bd"]
@@ -262,10 +262,10 @@
     {
       "file": "web/app/src/features/auth/components/BuiltinPasswordSignIn.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "12b1306e84b2796a5309f7c98ce67e8e7799acacf2a229df289376bfb2833935",
+      "sourceSha256": "02ef2c628cc8b6d09fcdb731b9bc2919a3baf84d963d430ad9a7b210d239f78b",
       "reason": "An auth owner change resets failed and pending UI and invalidates the previous request generation. This is independent of a submit click; an obsolete request must not complete into the replacement owner.",
       "evidenceSet": 2,
-      "targets": ["1b689ab71eb7ee6788f4590b384a00a2bccb5a06459e3db70277355076353765"]
+      "targets": ["8f118a57ea408a1ae0ce76b12f752878eadd0707129443bc88ce9f3df29c76e9"]
     },
     {
       "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -285,8 +285,8 @@
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
-          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
+          "sha256": "15bdf9d2292731c8a3229984f57835a39257954d66b034963c388a59d834564a",
+          "witnesses": ["f8a488934339231c35a5c4665afcad885f48c2ffc82c72bce67a2b3a44be3167"]
         }
       ],
       "targets": ["df82685838688ec8db050c47e79f7ab35278b3b6c4e857d81a3d68ba88f26c95"]
@@ -315,8 +315,8 @@
     [
       {
         "file": "web/app/src/features/auth/_tests/builtin-password-sign-in.test.tsx",
-        "sha256": "34b551fd835e1dcb70c4d9546009051935368090020b0b5910506e2327250f70",
-        "witnesses": ["00598f840ce03cc3c9d606322715f466fe0aeac91254c28a5bc4452d5166435d","85bdd57b47f02b47a3ff992d8d419bbc4b686f63098e87539e9292af3bef1e97","9a44ea16f7b3d03c2d35a569b57727e7f05ccad33cac414a9d63b6aa207d482a"]
+        "sha256": "1d59a6c0d8364fd379db6e65b1be1717f2f297a6ee7712a5a9daa23c8c91682c",
+        "witnesses": ["347547bcf771a57c4174f2bbc8e86fc3b91b090560c28871dccd126e008f79e4","caf7d07e436017762d55f2ab1070cffa10440515c1947302db92e80435518a9b","db5b06ce3dd0a4e5e6bfb5d409aa3b11cd12500df965a3254d179bcfae3eaa92"]
       }
     ]
   ]

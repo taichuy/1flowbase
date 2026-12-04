@@ -100,7 +100,7 @@ vi.mock('../components/PublicAuthBlock', () => ({
 }));
 
 vi.mock('../components/BuiltinPasswordSignIn', () => ({
-  BuiltinPasswordSignIn: () => <form aria-label="Sign in with a password" />
+  BuiltinPasswordSignIn: () => <form aria-label="Escape password sign in" />
 }));
 
 import { useAuthStore } from '../../../state/auth-store';
@@ -416,7 +416,7 @@ describe('SignInPage', () => {
     );
 
     expect(
-      await screen.findByRole('form', { name: 'Sign in with a password' })
+      await screen.findByRole('form', { name: 'Escape password sign in' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(renderedBlocks).not.toHaveBeenCalled();
@@ -431,7 +431,7 @@ describe('SignInPage', () => {
     );
 
     expect(
-      await screen.findByRole('form', { name: 'Sign in with a password' })
+      await screen.findByRole('form', { name: 'Escape password sign in' })
     ).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
