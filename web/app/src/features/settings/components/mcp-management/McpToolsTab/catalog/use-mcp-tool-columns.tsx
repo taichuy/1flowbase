@@ -1,3 +1,4 @@
+import { mcpRiskLabel, mcpStatusLabel } from '../../i18n/enum-labels';
 import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -70,7 +71,7 @@ export function useMcpToolColumns({
         dataIndex: 'risk_level',
         width: 120,
         render: (value) => (
-          <Tag color={riskColor(String(value))}>{String(value)}</Tag>
+          <Tag color={riskColor(String(value))}>{mcpRiskLabel(String(value), t)}</Tag>
         )
       },
       {
@@ -99,7 +100,7 @@ export function useMcpToolColumns({
         dataIndex: 'status',
         width: 120,
         render: (value) => (
-          <Tag color={statusColor(String(value))}>{String(value)}</Tag>
+          <Tag color={statusColor(String(value))}>{mcpStatusLabel(String(value), t)}</Tag>
         )
       }
     ],

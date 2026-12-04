@@ -1,4 +1,16 @@
 {
+  "status": {
+    "draft": "Draft",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "archived": "Archived"
+  },
+  "risk": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
   "auto": {
     "previous_step": "Previous step",
     "next_step": "Next step",
@@ -223,6 +235,7 @@
     "upstream_no_fields": "No structured fields declared",
     "tool_type": "Tool type",
     "tool_type_interface_wrapper": "Interface wrapper",
+    "tool_type_assistant_client": "Assistant client",
     "tool_type_mcp_proxy": "MCP proxy",
     "execution_source": "Execution source",
     "upstream_connection_id": "Third-party connection ID",

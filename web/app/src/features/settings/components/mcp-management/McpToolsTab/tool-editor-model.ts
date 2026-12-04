@@ -92,7 +92,7 @@ export function toolTypeLabel(
   tool: Pick<ConsoleMcpToolSummary, 'execution_target'>
 ) {
   if (tool.execution_target.kind === 'assistant_client') {
-    return 'Assistant client';
+    return i18nText('settingsMcpManagement', 'auto.tool_type_assistant_client');
   }
   return tool.execution_target.kind === 'mcp_proxy'
     ? i18nText('settingsMcpManagement', 'auto.tool_type_mcp_proxy')

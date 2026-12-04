@@ -123,6 +123,9 @@ describe('McpManagementPanel', () => {
     await click(within(toolRow).getAllByRole('button')[0]);
 
     const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('已启用')).toBeVisible();
+    await mouseDown(within(dialog).getByRole('combobox', { name: '状态' }));
+    await selectAntdOption('草稿');
     await clickSegmentedOption(dialog, '接口');
     expect(within(dialog).getByText('019b-connection')).toBeInTheDocument();
     expect(within(dialog).getByText('search_documents')).toBeInTheDocument();
@@ -132,7 +135,7 @@ describe('McpManagementPanel', () => {
     await mouseDown(
       within(dialog).getByRole('combobox', { name: '风险等级' })
     );
-    await selectAntdOption('medium');
+    await selectAntdOption('中');
 
     await clickSegmentedOption(dialog, '输入映射');
     expect(within(dialog).getByText('参数结构')).toBeInTheDocument();
@@ -224,6 +227,7 @@ describe('McpManagementPanel', () => {
             type: 'object',
             properties: { local_title: { type: 'string' } }
           },
+          status: 'draft',
           risk_level: 'medium'
         }),
         expect.any(String)

@@ -1,3 +1,5 @@
+import { mcpStatusOptions } from '../i18n/enum-labels';
+import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../../state/console-operation-access';
 import type {
   ConsoleMcpInstance,
@@ -120,6 +122,7 @@ export function McpInstanceEditorModal({
   onClose: () => void;
   onSave: (values: SaveConsoleMcpInstanceBody) => void;
 }) {
+  const { t } = useTranslation('settingsMcpManagement');
   const can = useConsoleOperationAccess();
   const canSave = can(instance ? 'mcp.instances.update' : 'mcp.instances.create');
   return (
@@ -169,11 +172,9 @@ export function McpInstanceEditorModal({
         <Form.Item name="description_short" label="description_short">
           <Input />
         </Form.Item>
-        <Form.Item name="status" label="status" rules={[{ required: true }]}>
+        <Form.Item name="status" label={i18nText('settings', 'auto.status')} rules={[{ required: true }]}>
           <Select
-            options={['draft', 'enabled', 'disabled', 'archived'].map(
-              (value) => ({ label: value, value })
-            )}
+            options={mcpStatusOptions(t)}
           />
         </Form.Item>
         <Form.Item

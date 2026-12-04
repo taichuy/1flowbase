@@ -1,3 +1,4 @@
+import { mcpStatusOptions } from '../../i18n/enum-labels';
 import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
@@ -95,9 +96,7 @@ export function McpToolBasicFields({
         rules={[{ required: true }]}
       >
         <Select
-          options={['draft', 'enabled', 'disabled', 'archived'].map(
-            (value) => ({ label: value, value })
-          )}
+          options={mcpStatusOptions(t)}
         />
       </Form.Item>
       <Form.Item

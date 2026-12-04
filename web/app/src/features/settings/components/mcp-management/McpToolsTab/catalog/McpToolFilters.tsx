@@ -1,3 +1,4 @@
+import { mcpRiskOptions, mcpStatusOptions } from '../../i18n/enum-labels';
 import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import { Input, Select } from 'antd';
@@ -32,12 +33,10 @@ export function McpToolFilters({
           <DataTableFilterField label={t('auto.risk_level')}>
             <Select<McpToolsRouteState['risk_level']>
               allowClear
+              aria-label={t('auto.risk_level')}
               placeholder={t('auto.risk_level')}
               value={filterDraft.risk_level}
-              options={['low', 'medium', 'high', 'critical'].map((value) => ({
-                label: value,
-                value
-              }))}
+              options={mcpRiskOptions(t)}
               onChange={(risk_level) =>
                 setFilterDraft((current) => ({
                   ...current,
@@ -56,8 +55,8 @@ export function McpToolFilters({
                   : (String(filterDraft.des_id_required) as 'true' | 'false')
               }
               options={[
-                { label: 'true', value: 'true' },
-                { label: 'false', value: 'false' }
+                { label: i18nText('settings', 'auto.yes'), value: 'true' },
+                { label: i18nText('settings', 'auto.no'), value: 'false' }
               ]}
               onChange={(value) =>
                 setFilterDraft((current) => ({
@@ -71,11 +70,10 @@ export function McpToolFilters({
           <DataTableFilterField label={i18nText('settings', 'auto.status')}>
             <Select<McpToolsRouteState['status']>
               allowClear
+              aria-label={i18nText('settings', 'auto.status')}
               placeholder={i18nText('settings', 'auto.status')}
               value={filterDraft.status}
-              options={['draft', 'enabled', 'disabled', 'archived'].map(
-                (value) => ({ label: value, value })
-              )}
+              options={mcpStatusOptions(t)}
               onChange={(status) =>
                 setFilterDraft((current) => ({ ...current, status }))
               }

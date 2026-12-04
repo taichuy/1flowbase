@@ -1,3 +1,5 @@
+import { mcpStatusLabel } from '../i18n/enum-labels';
+import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../../state/console-operation-access';
 import CopyOutlined from '@ant-design/icons/es/icons/CopyOutlined';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -66,6 +68,7 @@ export function McpInstanceTable({
   onRestoreDefault: (instance: ConsoleMcpInstance) => void;
   onDelete: (instance: ConsoleMcpInstance) => Promise<unknown>;
 }) {
+  const { t } = useTranslation('settingsMcpManagement');
   const can = useConsoleOperationAccess();
   const columns = useMemo<Array<DataTableColumn<ConsoleMcpInstance>>>(
     () => [
@@ -103,7 +106,7 @@ export function McpInstanceTable({
         title: i18nText('settings', 'auto.status'),
         dataIndex: 'status',
         render: (status) => (
-          <Tag color={statusColor(String(status))}>{String(status)}</Tag>
+          <Tag color={statusColor(String(status))}>{mcpStatusLabel(String(status), t)}</Tag>
         )
       },
       {
@@ -259,6 +262,7 @@ export function McpInstanceTable({
       }
     ],
     [
+      t,
       can,
       onEdit,
       onOpenDirectory,

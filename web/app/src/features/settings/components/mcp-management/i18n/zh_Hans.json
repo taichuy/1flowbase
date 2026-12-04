@@ -1,4 +1,16 @@
 {
+  "status": {
+    "draft": "草稿",
+    "enabled": "已启用",
+    "disabled": "已禁用",
+    "archived": "已归档"
+  },
+  "risk": {
+    "low": "低",
+    "medium": "中",
+    "high": "高",
+    "critical": "严重"
+  },
   "auto": {
     "previous_step": "上一步",
     "next_step": "下一步",
@@ -223,6 +235,7 @@
     "upstream_no_fields": "未声明结构化字段",
     "tool_type": "Tool 类型",
     "tool_type_interface_wrapper": "接口封装",
+    "tool_type_assistant_client": "助手客户端",
     "tool_type_mcp_proxy": "MCP 代理",
     "execution_source": "执行来源",
     "upstream_connection_id": "第三方连接 ID",

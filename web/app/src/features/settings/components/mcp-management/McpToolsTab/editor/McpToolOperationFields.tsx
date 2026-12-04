@@ -1,3 +1,4 @@
+import { mcpRiskLabel, mcpRiskOptions } from '../../i18n/enum-labels';
 import { useTranslation } from 'react-i18next';
 import { i18nText } from '../../../../../../shared/i18n/text';
 import { useMcpInterfaceOptions } from '../use-mcp-interface-options';
@@ -35,10 +36,7 @@ export function McpToolOperationFields({
             rules={[{ required: true }]}
           >
             <Select
-              options={['low', 'medium', 'high', 'critical'].map((value) => ({
-                label: value,
-                value
-              }))}
+              options={mcpRiskOptions(t)}
             />
           </Form.Item>
         </Space>
@@ -75,10 +73,7 @@ export function McpToolOperationFields({
             rules={[{ required: true }]}
           >
             <Select
-              options={['low', 'medium', 'high', 'critical'].map((value) => ({
-                label: value,
-                value
-              }))}
+              options={mcpRiskOptions(t)}
             />
           </Form.Item>
         </Space>
@@ -108,7 +103,7 @@ export function McpToolOperationFields({
                 {selectedInterface.interface_id}
               </Descriptions.Item>
               <Descriptions.Item label={t('auto.risk_level')}>
-                {selectedInterface.risk_level}
+                {mcpRiskLabel(selectedInterface.risk_level, t)}
               </Descriptions.Item>
               <Descriptions.Item label={t('auto.permission_code')}>
                 {selectedInterface.permission_code ?? '-'}
