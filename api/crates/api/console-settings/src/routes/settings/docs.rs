@@ -129,7 +129,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
     path = "/api/console/docs/catalog",
     operation_id = "get_console_docs_catalog",
     summary = "Get console docs catalog",
-    description = "Get console docs catalog in the system backend.",
+    description = "Return the categories of API documentation available through the console.",
     responses((status = 200, body = DocsCatalog))
 )]
 pub async fn get_docs_catalog(
@@ -154,7 +154,7 @@ pub async fn get_docs_catalog(
     path = "/api/console/docs/categories/{category_id}/operations",
     operation_id = "list_console_docs_category_operations",
     summary = "List console docs category operations",
-    description = "List console docs category operations in the system backend.",
+    description = "List API operations belonging to a console documentation category.",
     params(("category_id" = String, Path),DocsCategoryOperationsQuery),
     responses((status = 200, body = DocsCatalogCategoryOperationsPage))
 )]
@@ -182,7 +182,7 @@ pub async fn get_category_operations(
     path = "/api/console/docs/categories/{category_id}/openapi.json",
     operation_id = "get_console_docs_category_openapi",
     summary = "Get console docs category openapi",
-    description = "Get console docs category openapi in the system backend.",
+    description = "Return an OpenAPI document for one console documentation category.",
     params(("category_id" = String, Path)),
     responses((status = 200, body = openapi::ConsoleOpenApiDocumentSchema))
 )]
@@ -209,7 +209,7 @@ pub async fn get_category_openapi(
     path = "/api/console/docs/operations/{operation_id}/openapi.json",
     operation_id = "get_console_docs_operation_openapi",
     summary = "Get console docs operation openapi",
-    description = "Get console docs operation openapi in the system backend.",
+    description = "Read the OpenAPI document for a single console operation.",
     params(("operation_id" = String, Path)),
     responses((status = 200, body = openapi::ConsoleOpenApiDocumentSchema))
 )]
@@ -234,6 +234,7 @@ pub async fn get_operation_openapi(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/model-definitions/{model_id}/openapi.json",
+    description = "View the data model OpenAPI contract",
     params(("model_id" = String, Path, description = "Data Model id")),
     responses((status = 200, body = DataModelOpenApiDocumentResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]

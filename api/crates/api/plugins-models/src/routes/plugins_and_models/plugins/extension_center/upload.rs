@@ -597,6 +597,7 @@ pub(crate) async fn install_uploaded_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/install-upload",
+    description = "Install an extension from the supplied upload.",
     operation_id = "extension_center_install_upload",
     request_body(content = inline(ExtensionUploadMultipartBody), content_type = "multipart/form-data"),
     responses((status = 201, body = ExtensionInstallResponse), (status = 409, body = ExtensionRiskChallengeErrorResponse), (status = 400, body = crate::error_response::ErrorBody))

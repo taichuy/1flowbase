@@ -469,7 +469,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
     path = "/api/console/settings/billing/pricing-rules",
     operation_id = "billing.pricing_rules.list",
     summary = "List billing pricing rules",
-    description = "List billing pricing rules in the system backend.",
+    description = "List the configured billing pricing rules.",
     params(PricingRuleQuery),
     responses((status = 200, body = PricingRulesPageResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -525,7 +525,7 @@ pub async fn list_pricing_targets(
     path = "/api/console/settings/billing/pricing-rules",
     operation_id = "billing.pricing_rules.create",
     summary = "Create billing pricing rules",
-    description = "Create billing pricing rules in the system backend.",
+    description = "Add a billing rule to the pricing configuration.",
     request_body = PricingRuleBody,
     responses((status = 200, body = PricingRuleResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -552,7 +552,7 @@ pub async fn create_pricing_rule(
     path = "/api/console/settings/billing/pricing-rules/{id}",
     operation_id = "billing.pricing_rules.update",
     summary = "Update billing pricing rules",
-    description = "Update billing pricing rules in the system backend.",
+    description = "Change a specific rule used to calculate billing prices.",
     params(("id" = Uuid, Path, description = "Pricing rule identifier")),
     request_body = PricingRuleBody,
     responses((status = 200, body = PricingRuleResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
@@ -581,7 +581,7 @@ pub async fn update_pricing_rule(
     path = "/api/console/settings/billing/pricing-rules/{id}",
     operation_id = "billing.pricing_rules.delete",
     summary = "Delete billing pricing rules",
-    description = "Delete billing pricing rules in the system backend.",
+    description = "Remove the specified rule from billing pricing configuration.",
     params(("id" = Uuid, Path, description = "Pricing rule identifier")),
     responses((status = 200, body = BillingPricingRuleDeleteResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -609,7 +609,7 @@ pub async fn delete_pricing_rule(
     path = "/api/console/settings/billing/pricing-catalog",
     operation_id = "billing.pricing_catalog.view",
     summary = "View billing pricing catalog",
-    description = "View billing pricing catalog in the system backend.",
+    description = "Read the billing catalog used to configure pricing.",
     params(PricingCatalogQuery),
     responses((status = 200, body = PricingCatalogPageResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -640,7 +640,7 @@ pub struct ImportCatalogBody {
     path = "/api/console/settings/billing/pricing-catalog/import",
     operation_id = "billing.pricing_catalog.import",
     summary = "Import billing pricing catalog",
-    description = "Import billing pricing catalog in the system backend.",
+    description = "Import pricing data into the billing catalog.",
     request_body = ImportCatalogBody,
     responses((status = 200, body = BillingPricingCatalogImportResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -705,7 +705,7 @@ pub struct PageQuery {
     path = "/api/console/settings/billing/credit-accounts",
     operation_id = "billing.credit_accounts.list",
     summary = "List billing credit accounts",
-    description = "List billing credit accounts in the system backend.",
+    description = "List users' billing credit accounts.",
     params(PageQuery),
     responses((status = 200, body = Vec<BillingCreditAccountResponse>), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -732,7 +732,7 @@ pub async fn list_credit_accounts(
     path = "/api/console/settings/billing/credit-accounts/{user_id}",
     operation_id = "billing.credit_accounts.view",
     summary = "View billing credit accounts",
-    description = "View billing credit accounts in the system backend.",
+    description = "Retrieve the credit account associated with one user.",
     params(("user_id" = Uuid, Path, description = "User whose credit account is returned")),
     responses((status = 200, body = Option<BillingCreditAccountResponse>), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -759,7 +759,7 @@ pub async fn get_credit_account(
     path = "/api/console/settings/billing/credit-ledger",
     operation_id = "billing.credit_ledger.list",
     summary = "List billing credit ledger",
-    description = "List billing credit ledger in the system backend.",
+    description = "Read entries recorded in the billing credit ledger.",
     params(PageQuery),
     responses((status = 200, body = Vec<BillingCreditTransactionResponse>), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -831,7 +831,7 @@ credit_handler!(
     "billing.credit.grant",
     "/api/console/settings/billing/credits/{user_id}/grant",
     "Billing credit grant",
-    "Billing credit grant in the system backend."
+    "Grant credit to the specified user's billing account."
 );
 credit_handler!(
     charge_credit,
@@ -840,7 +840,7 @@ credit_handler!(
     "billing.credit.charge",
     "/api/console/settings/billing/credits/{user_id}/charge",
     "Billing credit charge",
-    "Billing credit charge in the system backend."
+    "Charge an amount to the user's billing credit account."
 );
 credit_handler!(
     adjust_credit,
@@ -849,7 +849,7 @@ credit_handler!(
     "billing.credit.adjust",
     "/api/console/settings/billing/credits/{user_id}/adjust",
     "Billing credit adjust",
-    "Billing credit adjust in the system backend."
+    "Adjust the credit balance for the specified user."
 );
 credit_handler!(
     enable_charge,
@@ -858,7 +858,7 @@ credit_handler!(
     "billing.credit.enable",
     "/api/console/settings/billing/credits/{user_id}/enable",
     "Enable billing credit",
-    "Enable billing credit in the system backend."
+    "Enable credit for the identified billing account."
 );
 credit_handler!(
     disable_charge,
@@ -867,7 +867,7 @@ credit_handler!(
     "billing.credit.disable",
     "/api/console/settings/billing/credits/{user_id}/disable",
     "Disable billing credit",
-    "Disable billing credit in the system backend."
+    "Disable credit for the identified billing account."
 );
 credit_handler!(
     refund_credit,
@@ -876,7 +876,7 @@ credit_handler!(
     "billing.credit.refund",
     "/api/console/settings/billing/credits/{user_id}/refund",
     "Billing credit refund",
-    "Billing credit refund in the system backend."
+    "Refund credit to the specified user's billing account."
 );
 
 async fn invoke(

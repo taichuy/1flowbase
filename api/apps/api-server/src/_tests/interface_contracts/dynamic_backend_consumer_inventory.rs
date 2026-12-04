@@ -17,7 +17,6 @@ struct Consumer {
 #[derive(Deserialize)]
 struct InterfaceInventory {
     projected_interface_count: usize,
-    description_template: String,
     interfaces: Vec<(String, String, String, String)>,
 }
 
@@ -63,10 +62,6 @@ fn console_interface_projection_inventory_is_key_only_and_exact() {
 
     assert_eq!(fixture.projected_interface_count, projected.len());
     assert_eq!(fixture.projected_interface_count, fixture.interfaces.len());
-    assert_eq!(
-        fixture.description_template,
-        "{summary} in the system backend."
-    );
     let compiled = projected
         .iter()
         .map(|interface| {

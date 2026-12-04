@@ -127,6 +127,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/session",
+    description = "Read the current console session and its active context.",
     responses((status = 200, body = SessionResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn get_session(
@@ -152,6 +153,7 @@ pub async fn get_session(
 #[utoipa::path(
     delete,
     path = "/api/console/session",
+    description = "End the current console session.",
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn delete_session(
@@ -181,6 +183,7 @@ pub async fn delete_session(
 #[utoipa::path(
     post,
     path = "/api/console/session/actions/revoke-all",
+    description = "Revoke all sessions for the currently authenticated user.",
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn revoke_all_sessions(
@@ -245,6 +248,7 @@ pub async fn redeem_invitation(
 #[utoipa::path(
     post,
     path = "/api/console/session/actions/switch-workspace",
+    description = "Change the workspace selected by the console session.",
     request_body = SwitchWorkspaceBody,
     responses(
         (status = 200, body = SessionResponse),
@@ -278,6 +282,7 @@ pub async fn switch_workspace(
 #[utoipa::path(
     post,
     path = "/api/console/session/actions/switch-role",
+    description = "Select the active role for the console session.",
     request_body = SwitchActiveRoleBody,
     responses(
         (status = 200, body = SessionResponse),

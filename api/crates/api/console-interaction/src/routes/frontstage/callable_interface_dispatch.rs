@@ -342,6 +342,7 @@ pub fn compile_registry(
 #[utoipa::path(
     post,
     path = "/api/console/frontstage/pages/{page_id}/tabs/{tab_id}/callable-interfaces/dispatch",
+    description = "Invoke the selected callable interface from Frontstage.",
     request_body = DispatchFrontstageCallableBody,
     params(
         ("page_id" = String, Path, description = "Page id"),

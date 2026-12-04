@@ -453,6 +453,7 @@ fn paginate_installed_families(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/installed",
+    description = "List extensions installed on this system.",
     params(LocalExtensionInventoryQuery),
     operation_id = "extension_center_list_installed",
     responses((status = 200, body = LocalExtensionInventoryPageResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -480,6 +481,7 @@ pub async fn list_local_extension_inventory(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/enable",
+    description = "Enable the identified installed extension.",
     operation_id = "extension_center.installed.enable",
     summary = "Enable an installed executable extension",
     responses((status = 200, body = PluginTaskResponse), (status = 409, body = crate::error_response::ErrorBody))
@@ -506,6 +508,7 @@ pub async fn enable_installed_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/disable",
+    description = "Disable the identified installed extension.",
     operation_id = "extension_center.installed.disable",
     summary = "Disable an installed executable extension",
     responses((status = 200, body = PluginTaskResponse), (status = 409, body = crate::error_response::ErrorBody))
@@ -623,6 +626,7 @@ impl InstalledCatalogJoinStatus {
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}",
+    description = "List extension catalog entries in the selected category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_list_catalog",
     responses((status = 200, body = ExtensionCatalogGatewayPageResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -650,6 +654,7 @@ pub async fn list_extension_catalog_gateway(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}/{catalog_id}",
+    description = "Read one extension catalog entry within its category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_get_catalog_entry",
     responses((status = 200, body = ExtensionCatalogGatewayEntryResponse), (status = 404, body = crate::error_response::ErrorBody))
@@ -680,6 +685,7 @@ pub async fn get_extension_catalog_entry(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update-check",
+    description = "Check whether an extension update is available without installing it.",
     operation_id = "extension_center_check_updates",
     request_body = ExtensionUpdateCheckBody,
     responses((status = 200, body = ExtensionUpdateCheckResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -1107,6 +1113,7 @@ async fn inspect_node_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/install",
+    description = "Install the selected extension catalog entry.",
     operation_id = "extension_center_install",
     request_body = InstallOfficialExtensionBody,
     responses((status = 201, body = ExtensionInstallResponse), (status = 409, body = ExtensionRiskChallengeErrorResponse))
@@ -1133,6 +1140,7 @@ pub async fn install_official_extension(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update",
+    description = "Apply an update to the selected extension.",
     operation_id = "extension_center_update",
     request_body = InstallOfficialExtensionBody,
     responses((status = 201, body = ExtensionInstallResponse), (status = 409, body = ExtensionRiskChallengeErrorResponse))

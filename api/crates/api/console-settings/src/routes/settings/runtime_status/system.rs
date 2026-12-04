@@ -352,6 +352,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/system/release-status",
+    description = "Allow users to view release status",
     responses(
         (status = 200, body = ConsoleReleaseStatusResponse),
         (status = 401, body = crate::error_response::ErrorBody)
@@ -378,6 +379,7 @@ pub async fn get_release_status(
 #[utoipa::path(
     get,
     path = "/api/console/system/runtime-profile",
+    description = "Allow users to view runtime profile",
     params(SystemRuntimeProfileQuery),
     responses(
         (status = 200, body = SystemRuntimeProfileResponse),
@@ -413,6 +415,7 @@ pub async fn get_runtime_profile(
     operation_id = "system.runtime_processes.view",
     get,
     path = "/api/console/system/runtime-processes",
+    description = "List backend runtime processes exposed by the system.",
     responses(
         (status = 200, body = SystemRuntimeProcessListResponse),
         (status = 401, body = crate::error_response::ErrorBody),
@@ -441,6 +444,7 @@ pub async fn get_runtime_processes(
     operation_id = "system.runtime_process.terminate",
     post,
     path = "/api/console/system/runtime-profile/processes/{pid}/terminate",
+    description = "Request termination of a runtime process by process ID.",
     params(("pid" = u32, Path, description = "Process id to terminate")),
     responses(
         (status = 200, body = SystemProcessTerminationResponse),

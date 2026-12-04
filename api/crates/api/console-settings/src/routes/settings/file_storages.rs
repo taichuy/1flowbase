@@ -562,6 +562,7 @@ pub fn compile_registry(
 #[utoipa::path(
     get,
     path = "/api/console/settings/files/storages",
+    description = "List configured file storages",
     responses((status = 200, body = [FileStorageResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_file_storages(
@@ -585,6 +586,7 @@ pub async fn list_file_storages(
 #[utoipa::path(
     post,
     path = "/api/console/settings/files/storages",
+    description = "Create a file storage configuration",
     request_body = CreateFileStorageBody,
     responses((status = 201, body = FileStorageResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -610,6 +612,7 @@ pub async fn create_file_storage(
     operation_id = "file_storages.update",
     put,
     path = "/api/console/settings/files/storages/{id}",
+    description = "Update a file storage configuration",
     request_body = UpdateFileStorageBody,
     params(("id" = String, Path, description = "File storage id")),
     responses((status = 200, body = FileStorageResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -640,6 +643,7 @@ pub async fn update_file_storage(
     operation_id = "file_storages.delete",
     delete,
     path = "/api/console/settings/files/storages/{id}",
+    description = "Delete a file storage configuration",
     params(("id" = String, Path, description = "File storage id")),
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]

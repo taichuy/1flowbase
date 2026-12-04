@@ -427,7 +427,7 @@ pub(crate) async fn import_library_bundle(
     path = "/api/console/mcp/bundles/library/{organization}/{bundle_id}/current/{bundle_version}",
     operation_id = "mcp.bundle_library.current.switch",
     summary = "Switch MCP bundle library release",
-    description = "Switch MCP bundle library release in the system backend.",
+    description = "Select the current release of an organization's library bundle.",
     params(("organization" = String, Path, description = "Bundle publisher organization"), ("bundle_id" = String, Path, description = "Stable bundle identifier"), ("bundle_version" = String, Path, description = "Bundle release version")),
     responses((status = 200, body = crate::official_mcp_bundles::LocalMcpBundleReceipt), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -459,7 +459,7 @@ pub(crate) async fn switch_library_bundle(
     path = "/api/console/mcp/bundles/library/{organization}/{bundle_id}/releases/{bundle_version}",
     operation_id = "mcp.bundle_library.releases.delete",
     summary = "Delete MCP bundle library release",
-    description = "Delete MCP bundle library release in the system backend.",
+    description = "Remove the specified version of a bundle from the organization's library.",
     params(("organization" = String, Path, description = "Bundle publisher organization"), ("bundle_id" = String, Path, description = "Stable bundle identifier"), ("bundle_version" = String, Path, description = "Bundle release version")),
     responses((status = 200, body = openapi::McpBundleLibraryDeleteResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -493,7 +493,7 @@ pub(crate) async fn delete_library_bundle_release(
     path = "/api/console/mcp/bundles/library/{organization}/{bundle_id}/releases/{bundle_version}/repair",
     operation_id = "mcp.bundle_library.releases.repair",
     summary = "Repair MCP bundle library release",
-    description = "Repair MCP bundle library release in the system backend.",
+    description = "Repair the specified release in the MCP bundle library.",
     params(("organization" = String, Path, description = "Bundle publisher organization"), ("bundle_id" = String, Path, description = "Stable bundle identifier"), ("bundle_version" = String, Path, description = "Bundle release version")),
     responses((status = 200, body = crate::official_mcp_bundles::LocalMcpBundleReceipt), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -525,7 +525,7 @@ pub(crate) async fn repair_library_bundle_release(
     path = "/api/console/mcp/bundles/official",
     operation_id = "mcp.bundles.official.list",
     summary = "List MCP bundles official",
-    description = "List MCP bundles official in the system backend.",
+    description = "Allow users to list official MCP bundles",
     responses((status = 200, body = openapi::OfficialMcpBundleCatalogSnapshotDocument), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
 pub(crate) async fn list_official_bundles(
@@ -553,7 +553,7 @@ pub(crate) async fn list_official_bundles(
     path = "/api/console/mcp/bundles/preview-official",
     operation_id = "preview_official_mcp_bundle",
     summary = "Preview official MCP bundle",
-    description = "Preview official MCP bundle in the system backend.",
+    description = "Inspect an official MCP bundle before importing it.",
     request_body = McpBundleSourceBody,
     responses((status = 200, body = McpBundlePreviewSourceResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -581,7 +581,7 @@ pub(crate) async fn preview_official_bundle(
     path = "/api/console/mcp/bundles/import-official",
     operation_id = "import_official_mcp_bundle",
     summary = "Import official MCP bundle",
-    description = "Import official MCP bundle in the system backend.",
+    description = "Import an MCP bundle from the official catalog.",
     request_body = McpBundleSourceBody,
     responses((status = 200, body = McpBundleImportSourceResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = InstalledMcpExtensionIntegrityChallengeResponse), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -646,7 +646,7 @@ pub struct McpBundleExportDefaults {
     path = "/api/console/mcp/bundles/export-defaults",
     operation_id = "get_mcp_bundle_export_defaults",
     summary = "Get MCP bundle export defaults",
-    description = "Get MCP bundle export defaults in the system backend.",
+    description = "Read default settings for MCP bundle export.",
     responses((status = 200, body = McpBundleExportDefaults), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
 pub(crate) async fn export_bundle_defaults(
@@ -672,7 +672,7 @@ pub(crate) async fn export_bundle_defaults(
     path = "/api/console/mcp/bundles/export",
     operation_id = "export_mcp_bundle",
     summary = "Export MCP bundle",
-    description = "Export MCP bundle in the system backend.",
+    description = "Export an MCP bundle using the requested selection.",
     request_body = ExportMcpBundleBody,
     responses((status = 200, body = inline(crate::openapi::OpenApiBinaryBody), content_type = "application/zip"), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -700,7 +700,7 @@ pub(crate) async fn export_bundle(
     path = "/api/console/mcp/instances/{instance_id}/bundles/export",
     operation_id = "mcp.instances.export",
     summary = "Export MCP instances",
-    description = "Export MCP instances in the system backend.",
+    description = "Allow users to export MCP instances",
     params(("instance_id" = String, Path, description = "MCP instance identifier")),
     request_body = ExportMcpInstanceBundleBody,
     responses((status = 200, body = inline(crate::openapi::OpenApiBinaryBody), content_type = "application/zip"), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
@@ -756,7 +756,7 @@ fn bundle_archive_response(
     path = "/api/console/mcp/bundles/preview-upload",
     operation_id = "preview_uploaded_mcp_bundle",
     summary = "Preview uploaded MCP bundle",
-    description = "Preview uploaded MCP bundle in the system backend.",
+    description = "Inspect an uploaded MCP bundle before importing it.",
     request_body(content = inline(openapi::McpBundleUploadMultipartBody), content_type = "multipart/form-data"),
     responses((status = 200, body = domain::McpBundlePreview), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
@@ -785,7 +785,7 @@ pub(crate) async fn preview_uploaded_bundle(
     path = "/api/console/mcp/bundles/import-upload",
     operation_id = "import_uploaded_mcp_bundle",
     summary = "Import uploaded MCP bundle",
-    description = "Import uploaded MCP bundle in the system backend.",
+    description = "Import the MCP bundle supplied in the upload.",
     request_body(content = inline(openapi::McpBundleUploadMultipartBody), content_type = "multipart/form-data"),
     responses((status = 200, body = domain::McpBundleImportReport), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]

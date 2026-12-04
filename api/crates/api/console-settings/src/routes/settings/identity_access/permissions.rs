@@ -75,6 +75,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/roles/permission-options",
+    description = "Allow users to list role permission options",
     responses((status = 200, body = [PermissionResponse]), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_permissions(

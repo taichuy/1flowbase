@@ -129,6 +129,8 @@ fn ac_003_005_all_console_routes_have_distinct_static_english_interface_metadata
             && !interface.description.trim().is_empty()
             && interface.summary.is_ascii()
             && interface.description.is_ascii()
+            && !interface.description.ends_with(" in the system backend.")
+            && domain::CatalogMessageIdentity::new(interface.description.as_str()).is_ok()
     }));
 
     let user_api_key_interfaces = registry
@@ -158,6 +160,27 @@ fn ac_003_005_all_console_routes_have_distinct_static_english_interface_metadata
             .collect::<BTreeSet<_>>()
             .len(),
         4
+    );
+}
+
+#[test]
+fn valid_operation_summary_does_not_document_an_unknown_method_and_path() {
+    let settings = compile_core_settings_feature_registry().unwrap();
+    let mut bindings = migrated_core_console_contract_bindings();
+    let binding = bindings
+        .iter_mut()
+        .find(|binding| {
+            binding.ownership
+                == ConsoleRouteOwnership::ConsoleOperation("billing.pricing_rules.delete".into())
+        })
+        .expect("registered pricing rule deletion");
+    // Keep the registered operation ID, hence its valid English summary, unchanged.
+    binding.route.path.push_str("/undocumented");
+    let error = compile_migrated_core_console_operation_registry(&settings, &bindings)
+        .expect_err("an operation summary cannot substitute for its route description");
+    assert!(
+        error.to_string().contains("interface description"),
+        "{error}"
     );
 }
 

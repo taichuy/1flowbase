@@ -423,6 +423,7 @@ fn to_agent_flow_option_response(
 #[utoipa::path(
     get,
     path = "/api/console/data-sources/agent-flow-options",
+    description = "List data sources available for selection in Agent Flow.",
     responses((status = 200, body = [AgentFlowDataSourceOptionResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_agent_flow_data_source_options(
@@ -855,6 +856,7 @@ impl ConsoleInterfacePort<DataSourcesInput, DataSourcesOutput> for DataSourcesAd
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/data-sources/catalog",
+    description = "Allow access to data model settings",
     operation_id = "data_source_list_catalog",
     responses((status = 200, body = DataSourceCatalogResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -878,6 +880,7 @@ pub async fn list_catalog(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/data-sources",
+    description = "List data source definitions",
     operation_id = "data_source_list",
     responses((status = 200, body = [DataSourceResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -901,6 +904,7 @@ pub async fn list_data_sources(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/data-sources",
+    description = "Create a data source definition",
     operation_id = "data_source_create",
     request_body = CreateDataSourceBody,
     responses((status = 201, body = DataSourceResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -926,6 +930,7 @@ pub async fn create_data_source(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/defaults",
+    description = "Update data source default configuration",
     operation_id = "data_source_update_defaults",
     request_body = UpdateDataSourceDefaultsBody,
     responses((status = 200, body = DataSourceResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -955,6 +960,7 @@ pub async fn update_defaults(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/validate",
+    description = "Validate a data source connection",
     operation_id = "data_source_validate",
     responses((status = 200, body = ValidateDataSourceResponse), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -979,6 +985,7 @@ pub async fn validate_data_source(
 #[utoipa::path(
     post,
     path = "/api/console/data-sources/{data_source_id}/secret/rotate",
+    description = "Rotate a data source secret through the control plane",
     operation_id = "data_source_rotate_secret",
     request_body = RotateDataSourceSecretBody,
     responses((status = 200, body = DataSourceResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -1008,6 +1015,7 @@ pub async fn rotate_secret(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/resources",
+    description = "Read data source instances within the permitted row scope",
     operation_id = "data_source_list_resources",
     responses((status = 200, body = DataSourceResourcesResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -1032,6 +1040,7 @@ pub async fn list_resources(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/resources/discover",
+    description = "Discover the available data source schema",
     operation_id = "data_source_discover_resources",
     responses((status = 200, body = DataSourceResourcesResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -1056,6 +1065,7 @@ pub async fn discover_resources(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/preview-read",
+    description = "Preview records from a data source",
     operation_id = "data_source_preview_read",
     request_body = PreviewDataSourceReadBody,
     responses((status = 200, body = PreviewDataSourceReadResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -1085,6 +1095,7 @@ pub async fn preview_read(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/data-sources/{data_source_id}/resources/map-to-model",
+    description = "Map a data source schema to a data model",
     operation_id = "data_source_map_resource_to_model",
     request_body = MapDataSourceResourceToModelBody,
     responses((status = 201, body = ModelDefinitionResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))

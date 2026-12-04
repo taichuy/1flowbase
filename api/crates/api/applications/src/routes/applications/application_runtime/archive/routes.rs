@@ -3,6 +3,7 @@ use super::*;
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/archive",
+    description = "Export archive data for a single logged application run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -43,6 +44,7 @@ pub async fn export_application_run_archive(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive",
+    description = "Export the selected application runs as archive data.",
     request_body = ApplicationRunArchiveBody,
     params(("id" = String, Path, description = "Application id")),
     responses(
@@ -79,6 +81,7 @@ pub async fn export_application_runs_archive(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions",
+    description = "Open an upload session for importing an application run archive.",
     request_body = RunArchiveUploadSessionCreateBody,
     params(("id" = String, Path, description = "Application id")),
     responses(
@@ -120,6 +123,7 @@ pub async fn create_run_archive_upload_session(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions/{session_id}/chunks/{chunk_index}",
+    description = "Upload an indexed chunk to the specified run archive import session.",
     request_body(content = Vec<u8>, content_type = "application/octet-stream"),
     params(
         ("id" = String, Path, description = "Application id"),
@@ -165,6 +169,7 @@ pub async fn upload_run_archive_chunk(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/logs/runs/archive/import-sessions/{session_id}/complete",
+    description = "Finish the specified archive upload session for import.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("session_id" = String, Path, description = "Upload session id")
@@ -201,6 +206,7 @@ pub async fn complete_run_archive_upload_session(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/archive/import-jobs/{job_id}",
+    description = "Read an application run archive import job by ID.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("job_id" = String, Path, description = "Import job id")

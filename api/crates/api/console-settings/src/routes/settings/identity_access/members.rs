@@ -214,6 +214,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/members/role-options",
+    description = "Allow users to list member role options",
     operation_id = "members.role_options.list",
     security(("sessionCookie" = []), ("patBearer" = [])),
     responses(
@@ -246,6 +247,7 @@ pub async fn list_member_role_options(
 #[utoipa::path(
     get,
     path = "/api/console/settings/members",
+    description = "Allow users to list members",
     params(("department_id" = Option<String>, Query, description = "Department id, including descendants")),
     responses((status = 200, body = [MemberResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -275,6 +277,7 @@ pub async fn list_members(
 #[utoipa::path(
     post,
     path = "/api/console/settings/members",
+    description = "Allow users to create members",
     request_body = CreateMemberBody,
     responses((status = 201, body = MemberResponse), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -302,6 +305,7 @@ pub async fn create_member(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/members/{id}",
+    description = "Allow users to update members",
     request_body = UpdateMemberBody,
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 200, body = MemberResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -331,6 +335,7 @@ pub async fn update_member(
 #[utoipa::path(
     post,
     path = "/api/console/settings/members/{id}/disable",
+    description = "Allow users to disable members",
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -359,6 +364,7 @@ pub async fn disable_member(
 #[utoipa::path(
     post,
     path = "/api/console/settings/members/{id}/enable",
+    description = "Allow users to enable members",
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -387,6 +393,7 @@ pub async fn enable_member(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/members/{id}",
+    description = "Allow users to delete members",
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
 )]
@@ -415,6 +422,7 @@ pub async fn delete_member(
 #[utoipa::path(
     post,
     path = "/api/console/settings/members/{id}/reset-password",
+    description = "Allow users to reset member passwords",
     request_body = ResetMemberPasswordBody,
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody))
@@ -445,6 +453,7 @@ pub async fn reset_member(
 #[utoipa::path(
     put,
     path = "/api/console/settings/members/{id}/roles",
+    description = "Allow users to replace member roles",
     request_body = ReplaceMemberRolesBody,
     params(("id" = String, Path, description = "Member user id")),
     responses((status = 204), (status = 403, body = crate::error_response::ErrorBody))

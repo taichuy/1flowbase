@@ -515,7 +515,8 @@ pub(super) fn module_asset_response(
         .into_response()
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/templates", responses((status = 200, body = TemplateListResponse), (status = 403, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/templates",
+    description = "List templates managed by UI settings.", responses((status = 200, body = TemplateListResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn list_templates(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -534,7 +535,8 @@ pub async fn list_templates(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/ui-management/templates", request_body = TemplateBody, responses((status = 201, body = ManagedTemplateResponse), (status = 403, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(post, path = "/api/console/settings/ui-management/templates",
+    description = "Create a template in UI management.", request_body = TemplateBody, responses((status = 201, body = ManagedTemplateResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn create_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -554,7 +556,8 @@ pub async fn create_template(
     Ok((StatusCode::CREATED, Json(ApiSuccess::new(value))))
 }
 
-#[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}", request_body = UpdateTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
+#[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}",
+    description = "Update the identified template in UI management.", request_body = UpdateTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
 pub async fn update_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -575,7 +578,8 @@ pub async fn update_template(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/ui-management/templates/{id}/publish", request_body = PublishTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/ui-management/templates/{id}/publish",
+    description = "Publish the identified managed UI template.", request_body = PublishTemplateBody, params(("id" = String, Path)), responses((status = 200, body = ManagedTemplateResponse)))]
 pub async fn publish_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -595,7 +599,8 @@ pub async fn publish_template(
     };
     Ok(Json(ApiSuccess::new(value)))
 }
-#[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}/default", params(("id" = String, Path)), responses((status = 204)))]
+#[utoipa::path(put, path = "/api/console/settings/ui-management/templates/{id}/default",
+    description = "Select the identified template as the UI default.", params(("id" = String, Path)), responses((status = 204)))]
 pub async fn set_default_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -614,7 +619,8 @@ pub async fn set_default_template(
     };
     Ok(StatusCode::NO_CONTENT)
 }
-#[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/default", request_body = ResetDefaultTemplateBody, responses((status = 204)))]
+#[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/default",
+    description = "Clear the default UI template selection.", request_body = ResetDefaultTemplateBody, responses((status = 204)))]
 pub async fn reset_default_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -633,7 +639,8 @@ pub async fn reset_default_template(
     };
     Ok(StatusCode::NO_CONTENT)
 }
-#[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/{id}", params(("id" = String, Path)), responses((status = 204), (status = 404, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(delete, path = "/api/console/settings/ui-management/templates/{id}",
+    description = "Delete the specified UI template.", params(("id" = String, Path)), responses((status = 204), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn delete_template(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -653,7 +660,8 @@ pub async fn delete_template(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components", responses((status = 200, body = [ComponentRecordResponse])))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components",
+    description = "List registered components in UI management.", responses((status = 200, body = [ComponentRecordResponse])))]
 pub async fn list_components(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -672,7 +680,8 @@ pub async fn list_components(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components/{id}", params(("id" = String, Path)), responses((status = 200, body = ComponentRecordResponse), (status = 404, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components/{id}",
+    description = "Inspect one managed UI component by ID.", params(("id" = String, Path)), responses((status = 200, body = ComponentRecordResponse), (status = 404, body = crate::error_response::ErrorBody)))]
 pub async fn get_component(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -692,7 +701,8 @@ pub async fn get_component(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/ui-management/components", request_body = CreateComponentBody, responses((status = 201, body = ComponentRecordResponse), (status = 400, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(post, path = "/api/console/settings/ui-management/components",
+    description = "Register a new managed UI component.", request_body = CreateComponentBody, responses((status = 201, body = ComponentRecordResponse), (status = 400, body = crate::error_response::ErrorBody)))]
 pub async fn create_component(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -712,7 +722,8 @@ pub async fn create_component(
     Ok((StatusCode::CREATED, Json(ApiSuccess::new(value))))
 }
 
-#[utoipa::path(put, path = "/api/console/settings/ui-management/components/{id}", params(("id" = String, Path)), request_body = UpdateComponentBody, responses((status = 200, body = ComponentRecordResponse), (status = 409, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(put, path = "/api/console/settings/ui-management/components/{id}",
+    description = "Change the definition of a registered UI component.", params(("id" = String, Path)), request_body = UpdateComponentBody, responses((status = 200, body = ComponentRecordResponse), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn update_component(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -733,7 +744,8 @@ pub async fn update_component(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(delete, path = "/api/console/settings/ui-management/components/{id}", params(("id" = String, Path)), responses((status = 204), (status = 409, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(delete, path = "/api/console/settings/ui-management/components/{id}",
+    description = "Remove a registered UI component by ID.", params(("id" = String, Path)), responses((status = 204), (status = 409, body = crate::error_response::ErrorBody)))]
 pub async fn delete_component(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -753,7 +765,8 @@ pub async fn delete_component(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/index", responses((status = 200, body = CatalogIndexResponse), (status = 403, body = crate::error_response::ErrorBody)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/index",
+    description = "Read the index of the UI component catalog.", responses((status = 200, body = CatalogIndexResponse), (status = 403, body = crate::error_response::ErrorBody)))]
 pub async fn catalog_index(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -772,7 +785,8 @@ pub async fn catalog_index(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/pages/{page}", params(("page" = u32, Path)), responses((status = 200, body = CatalogPageResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/pages/{page}",
+    description = "Read one numbered page from the UI component catalog.", params(("page" = u32, Path)), responses((status = 200, body = CatalogPageResponse)))]
 pub async fn catalog_page(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -792,7 +806,8 @@ pub async fn catalog_page(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/search", params(("q" = String, Query), ("page" = Option<u32>, Query), ("page_size" = Option<usize>, Query)), responses((status = 200, body = CatalogSearchResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/search",
+    description = "Search the UI component catalog for matching entries.", params(("q" = String, Query), ("page" = Option<u32>, Query), ("page_size" = Option<usize>, Query)), responses((status = 200, body = CatalogSearchResponse)))]
 pub async fn catalog_search(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -812,7 +827,8 @@ pub async fn catalog_search(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/update-status", responses((status = 200, body = CatalogUpdateStatusResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/ui-management/components/catalog/update-status",
+    description = "Check the UI component catalog's update status.", responses((status = 200, body = CatalogUpdateStatusResponse)))]
 pub async fn catalog_update_status(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -831,7 +847,8 @@ pub async fn catalog_update_status(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/{component_code}/download", params(("component_code" = String, Path)), responses((status = 200, body = CatalogComponentResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/{component_code}/download",
+    description = "Download the catalog component identified by its component code.", params(("component_code" = String, Path)), responses((status = 200, body = CatalogComponentResponse)))]
 pub async fn catalog_download(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -851,7 +868,8 @@ pub async fn catalog_download(
     Ok(Json(ApiSuccess::new(value)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/groups/{source}/{group}/sync", params(("source" = String, Path), ("group" = String, Path)), responses((status = 200, body = CatalogSyncResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/ui-management/components/catalog/groups/{source}/{group}/sync",
+    description = "Synchronize the identified source group of the UI component catalog.", params(("source" = String, Path), ("group" = String, Path)), responses((status = 200, body = CatalogSyncResponse)))]
 pub async fn catalog_sync_group(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

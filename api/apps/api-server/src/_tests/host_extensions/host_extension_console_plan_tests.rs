@@ -84,7 +84,7 @@ fn ac_001_active_linked_host_console_contribution_is_compiled_and_mounted() {
         })
         .expect("linked HostExtension route must have static interface metadata");
     assert!(!interface.summary.trim().is_empty());
-    assert!(!interface.description.trim().is_empty());
+    assert_eq!(interface.description, "Read a fixture scan record");
 }
 
 #[test]

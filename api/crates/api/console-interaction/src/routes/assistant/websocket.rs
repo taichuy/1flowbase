@@ -94,7 +94,7 @@ pub async fn create_ticket(
     path = "/api/console/assistant/runs/websocket",
     operation_id = "assistant_runs_websocket",
     summary = "Open an embedded Assistant WebSocket",
-    description = "Upgrades a Cookie session request using the ticket offered as the 1flowbase.assistant.ticket.<token> WebSocket subprotocol. The selected subprotocol is 1flowbase.assistant.v1.",
+    description = "Upgrade a cookie session using a ticket in the offered WebSocket subprotocol. The selected subprotocol is 1flowbase.assistant.v1.",
     responses(
         (status = 101, description = "WebSocket upgrade"),
         (status = 401, body = crate::error_response::ErrorBody),

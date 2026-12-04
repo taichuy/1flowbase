@@ -10,6 +10,7 @@ pub struct RecordTraceChildrenQuery {
 /// Read the selected task root without loading transcripts or descendants.
 /// Every node has an explicit record_id for its own client trajectory.
 #[utoipa::path(get, path="/api/console/applications/{id}/logs/records/{record_id}/trace-tree",
+    description = "Read the trace tree associated with a single application log record.",
     params(("id"=Uuid,Path),("record_id"=Uuid,Path)),
     responses((status=200,body=log_query::schemas::RecordTraceTreeSchema)))]
 pub async fn get_record_trace_tree(
@@ -37,6 +38,7 @@ pub async fn get_record_trace_tree(
 /// Page direct child task metadata in this record's source namespace.
 /// Reject foreign nodes and cursors; load each child's own content through its record_id.
 #[utoipa::path(get, path="/api/console/applications/{id}/logs/records/{record_id}/trace-tree/{trace_node_id}/children",
+    description = "List children of a specific node in the log record's trace tree.",
     params(("id"=Uuid,Path),("record_id"=Uuid,Path),("trace_node_id"=Uuid,Path),("cursor"=Option<String>,Query),("page_size"=Option<i64>,Query)),
     responses((status=200,body=log_query::schemas::RecordTraceChildrenSchema)))]
 pub async fn list_record_trace_children(

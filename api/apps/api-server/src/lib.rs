@@ -245,6 +245,7 @@ async fn intake_active_data_source_templates_at_startup(
 #[utoipa::path(
     get,
     path = "/api/console/health",
+    description = "Report the health of the console API.",
     responses((status = 200, body = HealthResponse))
 )]
 pub(crate) async fn console_health() -> Json<HealthResponse> {

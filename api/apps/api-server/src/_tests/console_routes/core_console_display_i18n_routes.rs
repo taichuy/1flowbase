@@ -50,30 +50,30 @@ const INTERFACE_TEXTS: &[(&str, &str, &str, &str, &str)] = &[
     (
         "list_user_api_keys",
         "List user API keys",
-        "List user API keys in the system backend.",
+        "List API keys belonging to the signed-in user.",
         "列出用户 API 密钥（动态）",
-        "列出系统后端中的用户 API 密钥（动态）。",
+        "列出当前用户的 API 密钥（动态）。",
     ),
     (
         "list_user_api_key_role_options",
         "List user API key role options",
-        "List user API key role options in the system backend.",
+        "List the roles available when configuring a personal API key.",
         "列出用户 API 密钥角色选项（动态）",
-        "列出系统后端中的用户 API 密钥角色选项（动态）。",
+        "列出个人 API 密钥可用的角色（动态）。",
     ),
     (
         "create_user_api_key",
         "Create user API key",
-        "Create user API key in the system backend.",
+        "Issue a personal API key for the signed-in user.",
         "创建用户 API 密钥（动态）",
-        "在系统后端中创建用户 API 密钥（动态）。",
+        "为当前用户签发个人 API 密钥（动态）。",
     ),
     (
         "revoke_user_api_key",
         "Revoke user API key",
-        "Revoke user API key in the system backend.",
+        "Revoke the identified key belonging to the signed-in user.",
         "撤销用户 API 密钥（动态）",
-        "撤销系统后端中的用户 API 密钥（动态）。",
+        "撤销当前用户指定的个人 API 密钥（动态）。",
     ),
 ];
 

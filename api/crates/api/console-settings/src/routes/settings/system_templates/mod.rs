@@ -53,7 +53,8 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
         )
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-templates/catalog", params(CatalogQuery), responses((status = 200, body = Object)))]
+#[utoipa::path(get, path = "/api/console/settings/system-templates/catalog",
+    description = "Read the system templates available from the catalog.", params(CatalogQuery), responses((status = 200, body = Object)))]
 pub async fn catalog(
     State(state): State<Arc<ApiState>>,
     Query(query): Query<CatalogQuery>,
@@ -72,7 +73,8 @@ pub async fn catalog(
     Ok(Json(ApiSuccess::new(output.0)))
 }
 
-#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/export", params(ExportQuery), responses((status = 200, body = Object)))]
+#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/export",
+    description = "Export system configuration as a template.", params(ExportQuery), responses((status = 200, body = Object)))]
 pub async fn export(
     State(state): State<Arc<ApiState>>,
     Query(query): Query<ExportQuery>,
@@ -124,7 +126,8 @@ pub async fn download(
     Ok(Json(ApiSuccess::new(output.0)))
 }
 
-#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/preview", responses((status = 200, body = Object)))]
+#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/preview",
+    description = "Preview a system template before installation.", responses((status = 200, body = Object)))]
 pub async fn preview(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -143,7 +146,8 @@ pub async fn preview(
     Ok(Json(ApiSuccess::new(output.0)))
 }
 
-#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/install", responses((status = 200, body = Object)))]
+#[utoipa::path(post, request_body = Object, path = "/api/console/settings/system-templates/install",
+    description = "Apply the supplied system template to this installation.", responses((status = 200, body = Object)))]
 pub async fn install(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

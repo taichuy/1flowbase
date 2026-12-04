@@ -498,7 +498,8 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         })
         .cloned()
         .collect::<Vec<_>>();
-    let mut interfaces = compile_console_interface_metadata(&metadata_bindings, &registry)?;
+    let mut interfaces =
+        compile_console_interface_metadata(&metadata_bindings, &registry, settings_features)?;
     for metadata in managed_services.iter().flat_map(|s| s.metadata()) {
         interfaces.retain(|existing| existing.interface_id != metadata.interface_id);
         interfaces.push(metadata);

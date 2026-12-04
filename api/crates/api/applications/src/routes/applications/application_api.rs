@@ -628,6 +628,7 @@ fn map_application_api_key_not_found(error: anyhow::Error) -> ApiError {
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-keys",
+    description = "List the keys associated with this application's API.",
     params(("application_id" = Uuid, Path, description = "Application id")),
     responses(
         (status = 200, body = [ApplicationApiKeyResponse]),
@@ -655,6 +656,7 @@ pub async fn list_application_api_keys(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{application_id}/api-keys",
+    description = "Issue a key for accessing the selected application's API.",
     params(("application_id" = Uuid, Path, description = "Application id")),
     request_body = CreateApplicationApiKeyBody,
     responses(
@@ -700,6 +702,7 @@ pub async fn create_application_api_key(
 #[utoipa::path(
     delete,
     path = "/api/console/applications/{application_id}/api-keys/{key_id}",
+    description = "Revoke the identified key for this application's API.",
     params(
         ("application_id" = Uuid, Path, description = "Application id"),
         ("key_id" = Uuid, Path, description = "Application API key id")
@@ -733,6 +736,7 @@ pub async fn revoke_application_api_key(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-mapping",
+    description = "Read the application's API mapping configuration.",
     params(("application_id" = Uuid, Path, description = "Application id")),
     responses(
         (status = 200, body = ApplicationApiMappingBody),
@@ -760,6 +764,7 @@ pub async fn get_application_api_mapping(
 #[utoipa::path(
     put,
     path = "/api/console/applications/{application_id}/api-mapping",
+    description = "Replace the selected application's API mapping configuration.",
     params(("application_id" = Uuid, Path, description = "Application id")),
     request_body = ApplicationApiMappingBody,
     responses(
@@ -866,6 +871,7 @@ pub async fn publish_application_api(
 #[utoipa::path(
     delete,
     path = "/api/console/applications/{application_id}/api-publication",
+    description = "Withdraw the application's active API publication.",
     params(("application_id" = Uuid, Path, description = "Application id")),
     responses(
         (status = 204),
@@ -896,6 +902,7 @@ pub async fn unpublish_application_api(
 #[utoipa::path(
     patch,
     path = "/api/console/applications/{application_id}/api-status",
+    description = "Enable or disable the application API",
     params(("application_id" = Uuid, Path, description = "Application id")),
     request_body = PatchApplicationApiStatusBody,
     responses(
@@ -999,6 +1006,7 @@ pub async fn replace_workflow_schedule_trigger(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-docs/catalog",
+    description = "Return the documentation catalog for this application's public API.",
     params(
         ("application_id" = Uuid, Path, description = "Application id"),
         ("locale" = Option<String>, Query, description = "Requested docs locale")
@@ -1035,6 +1043,7 @@ pub async fn get_application_api_docs_catalog(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-docs/categories/{category_id}/operations",
+    description = "List the operations in one category of this application's API documentation.",
     params(
         ("application_id" = Uuid, Path, description = "Application id"),
         ("category_id" = String, Path, description = "Application public API docs category id"),
@@ -1076,6 +1085,7 @@ pub async fn get_application_api_docs_category_operations(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-docs/categories/{category_id}/openapi.json",
+    description = "Return the OpenAPI document scoped to one application documentation category.",
     params(
         ("application_id" = Uuid, Path, description = "Application id"),
         ("category_id" = String, Path, description = "Application public API docs category id"),
@@ -1114,6 +1124,7 @@ pub async fn get_application_api_docs_category_openapi(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{application_id}/api-docs/operations/{operation_id}/openapi.json",
+    description = "Return the OpenAPI document for one operation of this application's API.",
     params(
         ("application_id" = Uuid, Path, description = "Application id"),
         ("operation_id" = String, Path, description = "Application public API docs operation id"),

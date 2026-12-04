@@ -142,7 +142,7 @@ async fn installation_icon_path(
     path = "/api/console/model-providers/providers/{provider_code}/icon",
     operation_id = "model_providers.icons.view",
     summary = "View model providers icons",
-    description = "View model providers icons in the system backend.",
+    description = "Allow users to view model provider icons",
     params(("provider_code" = String, Path)),
     responses((status = 200, content((crate::openapi::OpenApiBinaryBody = "image/svg+xml"),(crate::openapi::OpenApiBinaryBody = "image/png"),(crate::openapi::OpenApiBinaryBody = "image/jpeg"),(crate::openapi::OpenApiBinaryBody = "image/webp"),(crate::openapi::OpenApiBinaryBody = "image/gif"),(crate::openapi::OpenApiBinaryBody = "application/octet-stream"))))
 )]
