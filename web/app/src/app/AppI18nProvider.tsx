@@ -72,6 +72,9 @@ export function AppI18nProvider({ children }: PropsWithChildren) {
     getAppliedLocale,
     getAppliedLocale
   );
+  useEffect(() => {
+    document.documentElement.lang = appliedLocale.replace('_', '-');
+  }, [appliedLocale]);
   const [ready, setReady] = useState(
     () =>
       appliedLocale === appLocale &&

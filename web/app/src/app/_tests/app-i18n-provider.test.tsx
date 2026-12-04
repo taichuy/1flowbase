@@ -32,11 +32,13 @@ test('date range calendar follows the app language, including months and weekday
   );
 
   expect(await screen.findByText('11月')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('zh-Hans');
   expect(screen.getAllByText('一').length).toBeGreaterThan(0);
   expect(screen.queryByText('Nov')).not.toBeInTheDocument();
 
   await act(async () => writeLocalePreferenceToStorage('en_US'));
   expect(await screen.findByText('Nov')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en-US');
   expect(screen.getAllByText('Mo').length).toBeGreaterThan(0);
   expect(screen.queryByText('11月')).not.toBeInTheDocument();
 

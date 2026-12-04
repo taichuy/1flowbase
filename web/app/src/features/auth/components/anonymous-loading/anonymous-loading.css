@@ -53,6 +53,7 @@
   animation: anonymous-loading-rotate 1s linear infinite;
 }
 .anonymous-loading__indicator span {
+  white-space: nowrap;
   font-size: 14px;
   line-height: 1;
   text-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
