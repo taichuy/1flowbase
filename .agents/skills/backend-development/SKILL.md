@@ -1,61 +1,51 @@
 ---
 name: backend-development
-description: 实现或审查 1flowbase api/ 的接口、业务、状态与模块边界。先理解后端架构并定位 AGENTS / 架构章节；需求决策用 problem-framing，正式验收用 qa-evaluation。
+description: 实现或审查 1flowbase api/ 的协议适配六域、统一调用内核、控制面业务、插件与 Host Service 契约、数学/状态机/PostgreSQL 原生建模及热冷存储边界。按渐进式路由按需加载对应 reference 与架构章节；需求决策用 problem-framing，正式验收用 qa-evaluation。
 ---
 
 # Backend Development
 
 ## Outcome and Entry
 
-把已确认目标落到正确的后端 owner，保持 contract、状态和调用边界。先读 [api/AGENTS.md](../../../api/AGENTS.md)；改 crate 前读 [crates/AGENTS.md](../../../api/crates/AGENTS.md)，再读改动目录的局部规则。复用用户已确认的目标、授权与 AC，不重复审批。
+把已确认目标落到唯一的后端语义 owner，守住**功能完整性 > 稳定性（可靠性） > 性能 > 可演进性**。进入 `api/` 先读 [api/AGENTS.md](../../../api/AGENTS.md)；改库代码前读 [crates/AGENTS.md](../../../api/crates/AGENTS.md) 与改动 crate 局部规则（改 HTTP 层必读 [crates/api/AGENTS.md](../../../api/crates/api/AGENTS.md)）。复用已确认的目标、授权与 AC，不重复审批；仅当业务语义、权限、历史数据影响或对外 contract 出现未决变化时回到 `problem-framing`，行为验证遵循 `test-driven-development`。
 
-行为验证使用 `test-driven-development`；只有业务语义、权限、数据影响或范围尚未确定时回到 `problem-framing`，不把局部实现判断变成新的产品决策。
+## Development Pipeline
 
-## Backend Architecture Map
+1. **定契约面与语义 Owner**：区分外部业务调用、协议控制面与受管插件贡献，按 [interface-lifecycle](../../../docs/architecture/interface-lifecycle.md) 锁定调用身份、授权真值与状态写入口。
+2. **选 Crate 落点与扩展形态**：HTTP 路由与 OpenAPI 落入 `crates/api/<domain>` 六域（`api-server` 仅作进程内装配根），业务决策与事务落 `control-plane`，稳定契约落 `*-contracts`；插件能力按治理边界区分可信 `HostExtension` 与受管 v2 `managed_service`。
+3. **第一性原理与原生栈定界**：用 Rust 类型系统、确定性状态机、单次调用有界图/索引与 PostgreSQL 原生约束（见 [mathematical-and-storage-modeling](references/mathematical-and-storage-modeling.md)）收敛复杂度；严守热冷存储与容量边界。
+4. **窄边界实现与反过度防御**：在协议/插件/存储入口一次性完成 `TryFrom` 校验，内部信任强类型不变量；不写多层重复判空、静默吞错或无授权兼容别名。
+5. **分层静态门禁与定向行为验证**：先跑零链接成本的 Level 1 静态卫生检查，再用仓库包装入口按编译 target 做定向测试或 `api-debug` 运行态取证（见 [verification-and-hygiene-gates](references/verification-and-hygiene-gates.md)）。
 
-先理解 [请求架构与调用生命周期](../../../docs/architecture/interface-lifecycle.md) 的总体结构与维护边界，再按任务读主题，无需先遍历全项目架构。
+## Core Invariants
 
-```text
-api-server（唯一进程内 composition root）
-  Protocol Adapter → Canonical Interface / 冻结计划
-                   → typed Handler → Business / Execution
-                   → 结果与收尾 → 协议投影
-```
+1. **三态独立与装配同源**：`api-server` 合并冻结 Registry 快照；实际 HTTP mount 与 Catalog 同源。调用终态（Kernel）、业务事务（`control-plane`/PG）与协议交付（Adapter）严格独立，断连不自动等于取消业务。
+2. **原生栈优先与依赖禁令**：优先使用 Rust 标准库/既有 workspace 能力与 PostgreSQL 原生特性；**未经用户明确授权，禁止引入新的第三方依赖**。外部 HTTP 必须走 Host-owned Network Egress，禁业务模块裸建 `reqwest::Client`。
+3. **热冷存储与零猜测容量上限**：`storage/ephemeral` 仅存短期高频（TTL 约 `5m`）、小型可重建启动/运行热数据；持久化上下文留存 PostgreSQL 按主键/索引按需读取。不对客户端载荷或表体积预设猜测性业务容量硬上限，也不在规则或代码中写死机器资源数值。
+4. **底座收敛协议，插件保持单一**：stdio 多路复用、worker 生命周期（`per_call` / `actor_scope` 租约）、并发与流合并及 typed Host Service 统一归底座与 `runtime-extension-sdk`；受管插件不持平台数据库连接、不自建重复协议。
+5. **后端唯一真值与零静默回退**：API 字段沿用领域/DTO 原名，前端需要筛选/排序/聚合时补职责单一的后端查询；AI Gateway 上游报错保留原始状态码与扩展字段，内部归档或 GC 故障不得覆盖上游错误。
 
-- Protocol Adapter 负责协议解析、认证接入和响应投影；业务入口经注册 Binding / Plan 进入统一调用内核。
-- Canonical Interface 拥有调用身份、阶段与终态；业务 owner 拥有规则和事务，执行与存储模块承接稳定 ports。
-- 调用终态、业务 commit/rollback、协议 delivery/ack 各有 owner，不能互相推断；关闭连接不自动等于取消业务。
-- 这是调用关系，不是 Cargo 依赖图。crate owner 与允许依赖只维护在 `api/crates/AGENTS.md`；实际 mount 与 Catalog、声明与编译快照的关系由架构文档解释。
-- 插件选型按[治理边界、贡献、执行方式与作用域](../../../docs/architecture/plugin-composition.md)分别判断；可信宿主内部实现归 HostExtension，公开协议受管贡献不因设置页、数据或接口注册而升级类型。旧 RuntimeExtension / CapabilityPlugin 分配限制单独作为当前实现事实取证。
+## Read by Task
 
-## Truth and Task Routing
+**渐进式加载原则**：架构文档定义系统关系，`AGENTS.md` 定义硬边界，本表按当前任务信号只加载命中的单篇 `reference` 或对应架构锚点，不预读无关专项。
 
-架构文档定义关系，AGENTS 定义执行约束，源码与运行态揭示实际行为。三者不一致时定位偏离；不自动扩大授权去改架构或业务语义。
-
-| 当前任务 | 读取与定位 |
+| 任务信号 | 按需读取入口 |
 | --- | --- |
-| 接口装配、认证、Binding、Kernel、stream / cancel / deadline | [interface-lifecycle](references/interface-lifecycle.md) → 架构对应主题 |
-| API 输入输出、错误模型 | [api-design](references/api-design.md) → route / DTO / typed Handler |
-| 状态转换、事务、幂等 | [state-and-consistency](references/state-and-consistency.md) → 状态写 owner |
-| 核心与适配器、外部依赖、HostExtension | [boundary-design](references/boundary-design.md) → 局部 AGENTS / ports |
-| 新资源或实现落点 | [implementation-rules](references/implementation-rules.md) |
-| Rust 类型、async、锁与实现自查 | [rust-backend-practices](references/rust-backend-practices.md) 的相关章节及 completion self-check |
-| 内置模型、metadata overlay、runtime read model | [builtin-data-model-contract](references/builtin-data-model-contract.md) |
-| Settings API、注册、角色 operation 授权 | [console-settings-registration](references/console-settings-registration.md) |
-| Agent Flow 节点输入、debug artifact、运行日志 | [agentflow-runtime-node-payload](references/agentflow-runtime-node-payload.md) |
-| 新抽象、公共参数、重复防御、转发层或通用数学/算法建模 | [design-rules](../_shared/design-rules.md)；具体坏味道查 [anti-patterns](references/anti-patterns.md) |
-| 判断规则例外 | [examples](references/examples.md) |
-
-## Implementation Decisions
-
-- 状态变更经唯一明确 owner；核心规则不依赖外部协议格式、存储细节或临时 UI 形态。
-- 公共接口表达具体对象和动作，Rust 类型表达不变量，错误显式传播；不为拆分而增加无职责包装层。
-- 前端缺业务字段、排序 / 筛选 / 聚合结果时补职责单一的后端 DTO / API / 查询；字段沿用 DTO / 领域原名。
-- 系统内置数据与用户 metadata、宿主与插件写集等专项边界，按上表加载对应真值；不因任何后端改动加载所有专项。
-- 新增或改变目标、source of truth、权限、历史数据处理或对外 contract 时回到需求对齐；已批准范围内的装配、fixture 与局部实现修正继续。
+| 新入口、认证 Principal、Binding/冻结计划、流式收尾或显式取消 | [interface-lifecycle](references/interface-lifecycle.md) → [请求与调用生命周期](../../../docs/architecture/interface-lifecycle.md#ingress-and-ownership) |
+| HTTP 六域落点、新增写资源模板、中间件、审计或存储命名 | [implementation-rules](references/implementation-rules.md) → [crates/api/AGENTS.md](../../../api/crates/api/AGENTS.md) |
+| API DTO 命名、字段兼容、`PageRequest` 分页、OpenAPI 合并或错误透传 | [api-design](references/api-design.md) |
+| 状态机流转、多读模型同源锚点、事务边界或 `Resource Action Kernel` | [state-and-consistency](references/state-and-consistency.md) |
+| 核心 vs 适配器、`HostExtension` vs 受管插件 v2、`PluginData` 或 Host Service | [boundary-design](references/boundary-design.md) → [插件组合](../../../docs/architecture/plugin-composition.md) / [插件数据模型](../../../docs/architecture/plugin-managed-data-model.md) |
+| 状态爆炸、DAG/索引复杂度、流式跨块还原、PG 原生约束或 `ephemeral` 缓存判据 | [mathematical-and-storage-modeling](references/mathematical-and-storage-modeling.md) → [design-rules](../_shared/design-rules.md) |
+| Rust 类型/锁/async 规范、安全作用域、反过度防御与完成前自检 | [rust-backend-practices](references/rust-backend-practices.md)（坏味道与判例查 [anti-patterns](references/anti-patterns.md) / [examples](references/examples.md)） |
+| Level 1 五大静态门禁、`test-backend.js` target 选择、动态资源预算或 `api-debug` | [verification-and-hygiene-gates](references/verification-and-hygiene-gates.md) |
+| 系统内置数据建模、`model_definitions`、metadata overlay 或 reconcile | [builtin-data-model-contract](references/builtin-data-model-contract.md) |
+| 后台 `SettingsFeature` 注册、单接口 console operation 授权或 inventory | [console-settings-registration](references/console-settings-registration.md) |
+| Agent Flow 节点 `input/debug/output` 三段真值或字段级 artifact 截断 | [agentflow-runtime-node-payload](references/agentflow-runtime-node-payload.md) |
+| AI Gateway 协议转换、Responses 兼容、v3 历史证明或执行轨迹观察 | [Responses 兼容](../../../docs/architecture/ai-gateway/compatibility.md) / [执行证据](../../../docs/architecture/ai-gateway-observation.md) |
+| 隐私脱敏双阶段核、流式 LIFO 还原或插件策略代际熔断 | [隐私脱敏架构](../../../docs/architecture/privacy-masking.md) |
+| 事件中心、可靠 Outbox、Runtime 热回放冷恢复、有序树或选择性备份 | [插件与事件生命周期](../../../docs/architecture/plugin-lifecycle-contracts.md) / [事件中心](../../../docs/architecture/event-center/README.md) / [热回放](../../../docs/architecture/runtime-replay/README.md) / [PG 有序树](../../../docs/architecture/ordered-tree/README_CN.md) / [选择性备份](../../../docs/architecture/system-backup/README.md) |
 
 ## Evidence and Exit
 
-完成开发后用 `qa-evaluation` 对照架构与行为验收。交付保留 route / service / domain / adapter 等改动 owner、关键决策与证据指针；已有 AC 标明已覆盖、未覆盖及延后项。
-
-执行成本、Cargo 并发、证据复用与资源失败转向沿用 `test-driven-development`。当前行为与直接风险证据充分即停止；编译或源码门禁不代替行为测试，未运行的重型验证不冒充通过。
+直接风险与目标行为有真实执行证据即停；编译检查或静态扫描不代替行为测试，未运行的重型门禁标明原因与适用阶段，完成开发后交 `qa-evaluation` 验收。
