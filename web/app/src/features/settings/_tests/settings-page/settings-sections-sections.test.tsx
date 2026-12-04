@@ -106,7 +106,7 @@ describe('SettingsPage', () => {
     expect(screen.queryByText('zh_Hans')).not.toBeInTheDocument();
     expect(screen.queryByText('相关进程内存')).not.toBeInTheDocument();
     expect(
-      screen.getByRole('img', { name: '运行资源实时曲线' })
+      await screen.findByRole('img', { name: '运行资源实时曲线' })
     ).toBeInTheDocument();
     expect(
       screen.queryByText('Runtime Extension Host')

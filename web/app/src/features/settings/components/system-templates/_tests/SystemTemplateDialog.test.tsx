@@ -631,7 +631,8 @@ describe('portable template flow', () => {
       screen.getByRole('button', { name: 'Install template' })
     ).toBeDisabled();
     replaceFile(selectedArchive());
-    expect(await screen.findByText('selected.zip')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Install template' })).toBeEnabled());
+    expect(screen.getByText('selected.zip')).toBeInTheDocument();
     expect(screen.queryByText('target-model')).not.toBeInTheDocument();
     expect(screen.queryAllByText('Application publish failed')).toHaveLength(0);
     expect(api.installSystemTemplate).toHaveBeenCalledOnce();
