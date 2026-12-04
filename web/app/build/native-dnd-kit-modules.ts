@@ -180,6 +180,7 @@ function listJavaScriptFiles(directory: string, prefix = ''): string[] {
       );
     }
     return entry.isFile() &&
+      !entry.name.endsWith('.development.js') &&
       JAVASCRIPT_EXTENSIONS.some((extension) => entry.name.endsWith(extension))
       ? [relativePath]
       : [];

@@ -2,6 +2,7 @@ const DEV_GENERATION_META_NAME = '1flowbase-dev-generation';
 const DEV_RELOAD_PREFIX = '1flowbase.dev-runtime.reload';
 
 export function currentDevGeneration() {
+  if (!import.meta.env.DEV) return 'unknown';
   return (
     document
       .querySelector(`meta[name="${DEV_GENERATION_META_NAME}"]`)
@@ -14,6 +15,7 @@ function reloadKey() {
 }
 
 export function resetDevModuleRecovery() {
+  if (!import.meta.env.DEV) return;
   try {
     sessionStorage.removeItem(reloadKey());
   } catch {
@@ -21,16 +23,23 @@ export function resetDevModuleRecovery() {
   }
 }
 
-export function recoverDevModuleGraph(error: unknown): boolean {
+export function matchesModuleLoadError(error: unknown): boolean {
+  return /dynamically imported module|importing a module script failed|chunkloaderror|loading (?:css )?chunk .+ failed/iu.test(
+    String(error)
+  );
+}
+
+export function matchesDevModuleGraphError(error: unknown): boolean {
   if (!import.meta.env.DEV) return false;
   const message = error instanceof Error ? error.message : String(error);
-  if (
-    !/does not provide an export|dynamically imported module|outdated optimize dep|importing a module script failed/iu.test(
-      message
-    )
-  ) {
-    return false;
-  }
+  return (
+    matchesModuleLoadError(error) ||
+    /does not provide an export|outdated optimize dep/iu.test(message)
+  );
+}
+
+export function recoverDevModuleGraph(error: unknown): boolean {
+  if (!import.meta.env.DEV || !matchesDevModuleGraphError(error)) return false;
 
   // Share the budget across bootstrap, React and router boundaries, including
   // across reloads. React.lazy caches rejected imports until the page reloads.

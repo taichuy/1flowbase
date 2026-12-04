@@ -17,12 +17,12 @@ function hasModulePreload(resolvedHref: string): boolean {
 }
 
 function createLowPriorityPreload(href: string): HTMLLinkElement {
-  const link = document.createElement('link');
-  link.rel = 'modulepreload';
-  link.href = href;
-  link.crossOrigin = 'anonymous';
-  link.fetchPriority = 'low';
-  return link;
+  return Object.assign(document.createElement('link'), {
+    rel: 'modulepreload',
+    href,
+    crossOrigin: 'anonymous',
+    fetchPriority: 'low'
+  });
 }
 
 export function pauseAuthenticatedPrewarm(
@@ -39,11 +39,9 @@ export function pauseAuthenticatedPrewarm(
 }
 
 function prioritizeActiveLocaleInQueue(queue: readonly string[]): string[] {
-  const docLang = typeof document !== 'undefined' ? document.documentElement.lang : '';
+  const docLang = document.documentElement.lang;
   const rawLang =
-    docLang && !/^en$/iu.test(docLang)
-      ? docLang
-      : (typeof navigator !== 'undefined' ? navigator.language : '') || docLang;
+    docLang && !/^en$/iu.test(docLang) ? docLang : navigator.language || docLang;
   const inactiveRe = /^en\b/iu.test(rawLang)
     ? /\/i18n-shell-zh-[^/]+\.js$/u
     : /\/i18n-shell-en-[^/]+\.js$/u;
@@ -52,10 +50,10 @@ function prioritizeActiveLocaleInQueue(queue: readonly string[]): string[] {
   let inTail = false;
   for (const href of queue) {
     if (inactiveRe.test(href)) continue;
-    if (/\/(?:frontstage-canvas|native-host)-/u.test(href)) inTail = true;
+    inTail ||= /\/(?:frontstage-canvas|native-host)-/u.test(href);
     (inTail ? tail : primary).push(href);
   }
-  return [...primary, ...tail];
+  return primary.concat(tail);
 }
 
 function streamTransitionDeltaPreloads(
@@ -66,9 +64,10 @@ function streamTransitionDeltaPreloads(
   if (typeof window.fetch !== 'function') return;
   void window
     .fetch('/authenticated-prewarm.json', { credentials: 'same-origin' })
-    .then(async (res) => {
-      if (!res.ok || !isActive() || prewarmEpoch !== epoch) return;
-      const manifest = (await res.json()) as { files?: readonly string[] };
+    .then((res) =>
+      res.ok && isActive() && prewarmEpoch === epoch ? res.json() : null
+    )
+    .then((manifest: { files?: readonly string[] } | null) => {
       if (!isActive() || prewarmEpoch !== epoch || !Array.isArray(manifest?.files)) return;
       const seen = new Set<string>();
       const rawQueue: string[] = [];
@@ -95,13 +94,11 @@ function streamTransitionDeltaPreloads(
           inFlight += 1;
           const link = createLowPriorityPreload(href);
           pendingDeltaLinks.add(link);
-          const settle = () => {
+          link.onload = link.onerror = () => {
             pendingDeltaLinks.delete(link);
             inFlight = Math.max(0, inFlight - 1);
             pump();
           };
-          link.addEventListener('load', settle, { once: true });
-          link.addEventListener('error', settle, { once: true });
           document.head.append(link);
         }
       };

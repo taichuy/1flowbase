@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ConfigProvider } from 'antd';
 
@@ -20,7 +20,10 @@ import {
   createApplicationLogTraceLoader
 } from './application-log-trace-loader';
 import '../../pages/application-logs-page.css';
-import { shadowViewerStyles } from './application-run-viewer-styles';
+
+const LazyViewerShadowStyles = lazy(
+  () => import('./workspace/ApplicationRunViewerShadowStyles')
+);
 
 export type ApplicationRunLogViewerProps = {
   applicationId: string;
@@ -67,9 +70,9 @@ export function ApplicationRunLogViewer({
   return createPortal(
     <>
       {blockSurface ? (
-        <style data-application-run-log-viewer-styles>
-          {shadowViewerStyles}
-        </style>
+        <Suspense fallback={null}>
+          <LazyViewerShadowStyles />
+        </Suspense>
       ) : null}
       <ConfigProvider prefixCls="ant">
         <ApplicationLogsFloatingWindow

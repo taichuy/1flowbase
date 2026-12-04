@@ -22,6 +22,24 @@ const SCENARIO_CHUNK_NAMES = new Set([
   'antd-data',
   'antd-picker',
   'antd-display',
+  'antd-extras',
+  'antd-locales',
+  'antd-icons-0',
+  'antd-icons-1',
+  'antd-icons-2',
+  'antd-icons-3',
+  'charts-runtime',
+  'dayjs-demand',
+  'dnd-kit-demand',
+  'markdown-vendor',
+  'scalar-vendor',
+  'vendor-utils',
+  'i18n-apps-zh',
+  'i18n-apps-en',
+  'i18n-settings-zh',
+  'i18n-settings-en',
+  'monaco-base',
+  'monaco-editor-core',
   'shell-core',
   'frontstage-shell',
   'frontstage-canvas',
@@ -33,6 +51,59 @@ const SCENARIO_CHUNK_NAMES = new Set([
   'monaco-runtime',
   'settings-shared'
 ]);
+
+const ICON_SHARD_COUNT = 4;
+
+export function deterministicIconShard(iconName: string): string {
+  let hash = 2166136261;
+  for (let index = 0; index < iconName.length; index += 1) {
+    hash ^= iconName.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `antd-icons-${(hash >>> 0) % ICON_SHARD_COUNT}`;
+}
+
+function isProductIconName(iconName: string): boolean {
+  const suffix = `/${iconName}.js`;
+  const winSuffix = `\\${iconName}.js`;
+  for (const resolvedId of PRODUCT_ANT_DESIGN_ICON_RESOLVED_IDS) {
+    if (resolvedId.endsWith(suffix) || resolvedId.endsWith(winSuffix)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+export function classifyAntDesignIconDemandShard(id: string): string | null {
+  if (PRODUCT_ANT_DESIGN_ICON_RESOLVED_IDS.has(id)) return null;
+  const normalized = id.replaceAll('\\', '/');
+  const virtualLeaf =
+    /^\0virtual:1flowbase-native-ant-design-icon-leaf\/([A-Za-z][A-Za-z0-9]*)$/u.exec(
+      normalized
+    );
+  if (virtualLeaf) return deterministicIconShard(virtualLeaf[1]!);
+
+  const iconLeaf =
+    /\/node_modules\/@ant-design\/icons\/(?:es|lib)\/icons\/([A-Za-z][A-Za-z0-9]*)\.js$/u.exec(
+      normalized
+    );
+  if (iconLeaf) {
+    return isProductIconName(iconLeaf[1]!)
+      ? 'antd-core'
+      : deterministicIconShard(iconLeaf[1]!);
+  }
+
+  const asnLeaf =
+    /\/node_modules\/@ant-design\/icons-svg\/(?:es|lib)\/asn\/([A-Za-z][A-Za-z0-9]*)\.js$/u.exec(
+      normalized
+    );
+  if (asnLeaf) {
+    return isProductIconName(asnLeaf[1]!)
+      ? 'antd-core'
+      : deterministicIconShard(asnLeaf[1]!);
+  }
+  return null;
+}
 
 /**
  * Stable semantic partitions for dependencies that strongly co-occur in real
@@ -87,13 +158,13 @@ export function planScenarioChunk(
 
 const ANTD_SHELL_EQUIVALENCE_GROUPS = new Set([
   'antd-core',
-  'antd-icons',
-  'antd-overlay',
-  'antd-feedback',
-  'antd-navigation'
+  'antd-icons'
 ]);
 
 const ANTD_DEMAND_PRIORITIES: ReadonlyArray<readonly [string, number]> = [
+  ['antd-overlay', 6.7],
+  ['antd-feedback', 6.6],
+  ['antd-navigation', 6.5],
   ['antd-form', 6.4],
   ['antd-display', 6.3],
   ['antd-data', 6.2],
@@ -137,13 +208,23 @@ export const scenarioCodeSplitting = {
       test: /[\\/]src[\\/](?:app[\\/]i18n|app-shell[\\/]i18n|shared[\\/]i18n[\\/]resources|shared[\\/]ui[\\/]i18n)[\\/]en_US\.json$/u,
       priority: 7
     },
+    // Isolated ECharts runtime above frontstage-shell / native-host so backstage
+    // monitoring & settings charts never invert topological rank into native-host,
+    // with includeDependenciesRecursively: false so it never captures shared leaves.
+    {
+      name: 'charts-runtime',
+      test: /[\\/]packages[\\/]charts[\\/]src[\\/](?!lifecycle(?:-context)?\.tsx?$)|[\\/]node_modules[\\/](?:echarts|zrender)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 6.05
+    },
     // Layer 1: Quotient equivalence class for authenticated startup + Topbar shell + route frame
-    // Own the shared section layout here: Settings must not import the Frontstage workspace chunk for it.
+    // Own the shared section layout and tiny chart lifecycle context here: Settings
+    // and EChart consumers must never import Frontstage workspace or native-host for them.
     // PublishedShellSurface stays at its lazy entry; only its catalog and slot host are shell code.
     // (priority 5.5 < antd-core 8 so shell-core never swallows AntD widget groups).
     {
       name: 'shell-core',
-      test: /[\\/]packages[\\/]ui[\\/]src[\\/]|[\\/]src[\\/](?:app[\\/](?:bootstrap[\\/]|AuthenticatedAppRuntime|AppProviders|AppI18nProvider|router)|app-shell[\\/](?!TopbarNavigationDesigner\.tsx$|shell-surfaces[\\/]PublishedShellSurface\.tsx$|_tests[\\/])|routes[\\/](?!LazyRouteResult\.tsx$|_tests[\\/])|state[\\/]navigation-query-scope\.ts$|features[\\/](?:auth[\\/](?:api[\\/]session-actions\.ts$|components[\\/]anonymous-loading[\\/]WorkspaceShellSkeleton\.tsx$)|frontstage[\\/](?:api[\\/]|(?:hooks|lib)[\\/]runtime-i18n[\\/])|settings[\\/]api[\\/]console-navigation\.ts$)|shared[\\/](?:api[\\/]system-metadata\.ts$|i18n[\\/](?:text|app-i18n|application-i18n-demand|application-i18n-resources|application-resource-loader)\.ts$|ui[\\/](?:section-page-layout[\\/](?!_tests)|window-workspace[\\/](?:WindowWorkspaceProvider|window-workspace-context))))/u,
+      test: /[\\/]packages[\\/](?:ui[\\/]src[\\/]|charts[\\/]src[\\/]lifecycle(?:-context)?\.tsx?$)|[\\/]src[\\/](?:app[\\/](?:bootstrap[\\/]|AuthenticatedAppRuntime|AppProviders|AppI18nProvider|router)|app-shell[\\/](?!TopbarNavigationDesigner\.tsx$|shell-surfaces[\\/]PublishedShellSurface\.tsx$|_tests[\\/])|routes[\\/](?!LazyRouteResult\.tsx$|_tests[\\/])|state[\\/]navigation-query-scope\.ts$|features[\\/](?:auth[\\/](?:api[\\/]session-actions\.ts$|components[\\/]anonymous-loading[\\/]WorkspaceShellSkeleton\.tsx$)|frontstage[\\/](?:api[\\/]|(?:hooks|lib)[\\/]runtime-i18n[\\/])|settings[\\/]api[\\/]console-navigation\.ts$)|shared[\\/](?:api[\\/]system-metadata\.ts$|i18n[\\/](?:text|app-i18n|application-i18n-demand|application-i18n-resources|application-resource-loader)\.ts$|ui[\\/](?:section-page-layout[\\/](?!_tests)|window-workspace[\\/](?:WindowWorkspaceProvider|window-workspace-context))))/u,
       priority: 5.5
     },
     // Layer 2: Quotient equivalence class for Frontstage Left Sidebar + Page Tree shell
@@ -208,7 +289,92 @@ export const scenarioCodeSplitting = {
           ? 'antd-core'
           : planned;
       },
-      debugName: 'scenario-fallback'
+      debugName: 'scenario-fallback',
+      priority: 3.5
+    },
+    // Equivalence-class coalescing for demand-only runtime leaves: eliminates
+    // 1,600+ micro-chunks (<5 KB) without pulling anything onto eager scenes.
+    {
+      name: 'antd-extras',
+      test: /^\0virtual:1flowbase-native-antd-es-loaders$|[\\/]node_modules[\\/]antd[\\/](?:es|lib)[\\/](?:affix|anchor|back-top|border-beam|carousel|float-button|masonry|qr-code|tour)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 3.4
+    },
+    {
+      name: classifyAntDesignIconDemandShard,
+      debugName: 'antd-icon-shards',
+      includeDependenciesRecursively: false,
+      priority: 3.3
+    },
+    {
+      name: 'dayjs-demand',
+      test: /^\0virtual:1flowbase-native-dayjs-|[\\/]node_modules[\\/]dayjs[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 3.2
+    },
+    {
+      name: 'antd-locales',
+      test: /[\\/]node_modules[\\/](?:antd[\\/](?:es|lib)[\\/](?:locale|date-picker[\\/]locale|time-picker[\\/]locale|calendar[\\/]locale)|@rc-component[\\/](?:picker|pagination)[\\/](?:es|lib)[\\/]locale)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 3.1
+    },
+    {
+      name: 'dnd-kit-demand',
+      test: /^\0virtual:1flowbase-native-dnd-kit-|[\\/]node_modules[\\/]@dnd-kit[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 3.0
+    },
+    {
+      name: 'monaco-base',
+      test: /[\\/]node_modules[\\/]monaco-editor[\\/]esm[\\/]vs[\\/](?:base|platform)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 2.5
+    },
+    {
+      name: 'monaco-editor-core',
+      test: /[\\/]node_modules[\\/](?:monaco-editor[\\/]esm[\\/]vs[\\/]editor|@monaco-editor)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 2.3
+    },
+    {
+      name: 'i18n-apps-zh',
+      test: /[\\/]src[\\/]features[\\/](?:applications|agent-flow|workflow)[\\/]i18n[\\/]zh_Hans\.json$/u,
+      includeDependenciesRecursively: false,
+      priority: 2.25
+    },
+    {
+      name: 'i18n-apps-en',
+      test: /[\\/]src[\\/]features[\\/](?:applications|agent-flow|workflow)[\\/]i18n[\\/]en_US\.json$/u,
+      includeDependenciesRecursively: false,
+      priority: 2.25
+    },
+    {
+      name: 'i18n-settings-zh',
+      test: /[\\/]src[\\/]features[\\/](?:settings|notifications)[\\/](?:.*[\\/])?i18n[\\/]zh_Hans\.json$/u,
+      includeDependenciesRecursively: false,
+      priority: 2.24
+    },
+    {
+      name: 'i18n-settings-en',
+      test: /[\\/]src[\\/]features[\\/](?:settings|notifications)[\\/](?:.*[\\/])?i18n[\\/]en_US\.json$/u,
+      includeDependenciesRecursively: false,
+      priority: 2.24
+    },
+    {
+      name: 'vendor-utils',
+      test: /[\\/]node_modules[\\/](?:lodash|copy-to-clipboard|lru-cache|tslib|toggle-selection)[\\/]/u,
+      includeDependenciesRecursively: false,
+      priority: 2.1
+    },
+    {
+      name: 'markdown-vendor',
+      test: /[\\/]node_modules[\\/](?:katex|marked|dompurify|prismjs|refractor|cytoscape[^\\/]*|dagre[^\\/]*|khroma|elkjs|roughjs|@upsetjs|venn\.js|d3-[^\\/]+)[\\/]/u,
+      priority: 1.5
+    },
+    {
+      name: 'scalar-vendor',
+      test: /[\\/]node_modules[\\/](?:codemirror|@codemirror|@lezer|vue|@vue|@scalar[\\/](?:icons|themes|components|oas-utils|types|galaxy))[\\/]/u,
+      priority: 1.4
     },
     // Settings tables and their dialogs co-occur. Keep the lightweight section
     // surface and JSON/clipboard UI independent of the table demand class.
@@ -222,6 +388,84 @@ export const scenarioCodeSplitting = {
   ]
 };
 
+/**
+ * Tarjan's O(|V| + |E|) Strongly Connected Components check over emitted Rollup/Rolldown
+ * chunk static imports. Enforces that the production quotient graph Q = G / ~ is a strict
+ * DAG so ES Module evaluation can never hit uninitialized cyclic CommonJS/ESM bindings.
+ */
+export function assertAcyclicChunkGraph(
+  bundle: Record<string, { type: string; imports?: readonly string[] }>
+): void {
+  const adjacency = new Map<string, readonly string[]>();
+  for (const [fileName, entry] of Object.entries(bundle)) {
+    if (entry.type === 'chunk') {
+      adjacency.set(fileName, entry.imports ?? []);
+    }
+  }
+
+  let nextIndex = 0;
+  const indices = new Map<string, number>();
+  const lowlinks = new Map<string, number>();
+  const onStack = new Set<string>();
+  const stack: string[] = [];
+  const cycles: string[][] = [];
+
+  const visit = (node: string): void => {
+    indices.set(node, nextIndex);
+    lowlinks.set(node, nextIndex);
+    nextIndex += 1;
+    stack.push(node);
+    onStack.add(node);
+
+    for (const neighbor of adjacency.get(node) ?? []) {
+      if (!adjacency.has(neighbor)) continue;
+      if (neighbor === node) {
+        cycles.push([node, node]);
+        continue;
+      }
+      const neighborIndex = indices.get(neighbor);
+      if (neighborIndex === undefined) {
+        visit(neighbor);
+        lowlinks.set(
+          node,
+          Math.min(lowlinks.get(node)!, lowlinks.get(neighbor)!)
+        );
+      } else if (onStack.has(neighbor)) {
+        lowlinks.set(node, Math.min(lowlinks.get(node)!, neighborIndex));
+      }
+    }
+
+    if (lowlinks.get(node) === indices.get(node)) {
+      const component: string[] = [];
+      while (stack.length > 0) {
+        const popped = stack.pop()!;
+        onStack.delete(popped);
+        component.push(popped);
+        if (popped === node) break;
+      }
+      if (component.length > 1) {
+        cycles.push(component);
+      }
+    }
+  };
+
+  for (const fileName of adjacency.keys()) {
+    if (!indices.has(fileName)) {
+      visit(fileName);
+    }
+  }
+
+  if (cycles.length > 0) {
+    const summary = cycles
+      .slice(0, 3)
+      .map((scc) => scc.join(' <-> '))
+      .join('; ');
+    throw new Error(
+      `Production chunk static import graph is not a DAG (${cycles.length} cyclic SCCs: ${summary})`
+    );
+  }
+}
+
 export function scenarioChunkManifestPlugin(): Plugin {
   return {
     name: '1flowbase-scenario-chunk-manifest',
@@ -231,6 +475,7 @@ export function scenarioChunkManifestPlugin(): Plugin {
     generateBundle: {
       order: 'post',
       handler(_options, bundle) {
+        assertAcyclicChunkGraph(bundle);
         assertSignInVisualBoundary(bundle);
         const budget = assertSignInBudget(bundle);
         if (budget)

@@ -135,6 +135,9 @@ export function collectScenarioDemandManifest(bundle: Bundle) {
       modules: /\/(?:features\/settings\/api\/billing\.ts|packages\/api-client\/src\/console\/administration\/billing\.ts|PricingRulesPanel\.tsx|ModelProviderRequestLogsPanel\.tsx)$/u,
       chunks: noFrontstageRuntime
     },
+    settingsSystemRuntime: {
+      chunks: noFrontstageRuntime
+    },
     settingsApplications: {
       chunks: noFrontstageRuntime
     },
@@ -170,8 +173,9 @@ export function collectScenarioDemandManifest(bundle: Bundle) {
     for (const file of scenes[scene]!.staticClosure) {
       const name = byFile.get(file)!.name;
       const splitter = owners.get(file)!.find((id) => /\/node_modules\/antd\/(?:es|lib)\/splitter\//u.test(id));
-      if (/^settings-shared(?:~|$)/u.test(name) || splitter) {
-        throw new Error(`[scenario-demand] ${scene} eagerly includes ${splitter ?? name} in ${file}`);
+      const echartsLeak = owners.get(file)!.find((id) => /\/node_modules\/(?:echarts|zrender)\//u.test(id));
+      if (/^(?:settings-shared|charts-runtime)(?:~|$)/u.test(name) || splitter || echartsLeak) {
+        throw new Error(`[scenario-demand] ${scene} eagerly includes ${splitter ?? echartsLeak ?? name} in ${file}`);
       }
     }
   }

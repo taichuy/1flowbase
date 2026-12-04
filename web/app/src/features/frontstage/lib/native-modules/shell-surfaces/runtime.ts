@@ -42,7 +42,9 @@ export async function resolveTemplateTarget(query: ShellTemplateTargetQuery, sig
 export async function navigate(to: string): Promise<void> {
   if (!isInternalShellPath(to))
     throw new TypeError('Expected a root-relative shell path');
-  await getShellSurfaceCommands().navigate(to);
+  const commands = getShellSurfaceCommands();
+  if (!commands) throw new Error('Shell surface provider is not mounted');
+  await commands.navigate(to);
 }
 
 export function useShellTrigger(surfaceId: string, handler: () => void): void {
@@ -90,23 +92,23 @@ export const spotlight = Object.freeze({
   highlight(targetId: string): void {
     if (typeof targetId !== 'string' || !targetId.trim())
       throw new TypeError('Expected a spotlight target ID');
-    getShellSurfaceCommands().setSpotlightTarget(targetId);
+    getShellSurfaceCommands()?.setSpotlightTarget(targetId);
   },
   focus(spec: ShellSpotlightSpec): void {
     if (!spec || typeof spec !== 'object')
       throw new TypeError('Expected a spotlight spec object');
-    getShellSurfaceCommands().setSpotlight(spec);
+    getShellSurfaceCommands()?.setSpotlight(spec);
   },
   click(query: ShellSpotlightTargetQuery): boolean {
-    return getShellSurfaceCommands().clickSpotlightTarget(query);
+    return getShellSurfaceCommands()?.clickSpotlightTarget(query) ?? false;
   },
   hover(query: ShellSpotlightTargetQuery): boolean {
-    return getShellSurfaceCommands().hoverSpotlightTarget(query);
+    return getShellSurfaceCommands()?.hoverSpotlightTarget(query) ?? false;
   },
   exists(query: ShellSpotlightTargetQuery): boolean {
-    return getShellSurfaceCommands().hasSpotlightTarget(query);
+    return getShellSurfaceCommands()?.hasSpotlightTarget(query) ?? false;
   },
   clear(): void {
-    getShellSurfaceCommands().setSpotlightTarget(null);
+    getShellSurfaceCommands()?.setSpotlightTarget(null);
   }
 });

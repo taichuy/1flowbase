@@ -1,5 +1,13 @@
-import { existsSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync
+} from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import type { Plugin, ResolvedConfig } from 'vite';
 
 import {
@@ -16,34 +24,109 @@ export const NATIVE_MODULE_DECLARATIONS_VIRTUAL_ID =
   'virtual:1flowbase-native-module-declarations';
 const RESOLVED_VIRTUAL_ID = `\0${NATIVE_MODULE_DECLARATIONS_VIRTUAL_ID}`;
 const RESOURCE_PREFIX = 'assets/native-declarations/';
+const CACHE_SCHEMA_VERSION = 'v1';
 
 type Options = { moduleSources: readonly string[]; projectRoot: string };
+type DeclarationResources = ReturnType<typeof createDeclarationResources>;
 
 export function collectNativeModuleDeclarations(options: Options) {
   return collectNativeModuleDeclarationGraph(options).extraLibs;
 }
 
+function selectPrimarySources(moduleSources: readonly string[]) {
+  return moduleSources.filter(
+    (source) =>
+      FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES.some(
+        (primary) => primary === source
+      ) ||
+      (source.startsWith('@dnd-kit/') &&
+        isFrontstageNativeReactResolvedDeclarationSource(source))
+  );
+}
+
+function resolveLockfileCacheMeta(options: Options): {
+  cacheFile: string;
+  watchFiles: string[];
+} | null {
+  const lockfilePath = resolve(options.projectRoot, '..', 'pnpm-lock.yaml');
+  const appManifestPath = resolve(options.projectRoot, 'package.json');
+  const cacheRoot = resolve(
+    options.projectRoot,
+    'node_modules',
+    '.cache',
+    '1flowbase-native-declarations'
+  );
+  if (
+    !existsSync(lockfilePath) ||
+    !existsSync(appManifestPath) ||
+    !existsSync(resolve(options.projectRoot, 'node_modules'))
+  ) {
+    return null;
+  }
+  const digest = createHash('sha256')
+    .update(CACHE_SCHEMA_VERSION)
+    .update('\0')
+    .update(readFileSync(lockfilePath))
+    .update('\0')
+    .update(readFileSync(appManifestPath))
+    .update('\0')
+    .update(JSON.stringify(options.moduleSources))
+    .update('\0')
+    .update(JSON.stringify(selectPrimarySources(options.moduleSources)))
+    .digest('hex');
+  return {
+    cacheFile: join(cacheRoot, `${digest}.json`),
+    watchFiles: [lockfilePath, appManifestPath]
+  };
+}
+
 export function nativeModuleDeclarationsPlugin(options: Options): Plugin {
-  let graph: ReturnType<typeof collectNativeModuleDeclarationGraph> | undefined;
-  let resources: ReturnType<typeof createDeclarationResources> | undefined;
+  let resources: DeclarationResources | undefined;
+  let watchedFiles: string[] | undefined;
   let config: ResolvedConfig;
-  const collect = () => {
-    graph ??= collectNativeModuleDeclarationGraph(options);
-    // Reuse the editor's explicit public entries and discovered DnD package
-    // roots. Deep antd/dayjs imports stay indexed, but do not split primaries.
-    resources ??= createDeclarationResources(
-      graph,
-      options.moduleSources.filter(
-        (source) =>
-          FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES.some(
-            (primary) => primary === source
-          ) ||
-          (source.startsWith('@dnd-kit/') &&
-            isFrontstageNativeReactResolvedDeclarationSource(source))
-      )
+
+  const collect = (): DeclarationResources => {
+    if (resources) return resources;
+
+    const cacheMeta = resolveLockfileCacheMeta(options);
+    if (cacheMeta && existsSync(cacheMeta.cacheFile)) {
+      try {
+        const cached = JSON.parse(
+          readFileSync(cacheMeta.cacheFile, 'utf8')
+        ) as DeclarationResources;
+        if (cached && cached.roots && cached.resources) {
+          resources = cached;
+          watchedFiles = cacheMeta.watchFiles;
+          return resources;
+        }
+      } catch {
+        // Recompute when a cached artifact is unreadable or truncated.
+      }
+    }
+
+    const computedGraph = collectNativeModuleDeclarationGraph(options);
+    const computedResources = createDeclarationResources(
+      computedGraph,
+      selectPrimarySources(options.moduleSources)
     );
+    resources = computedResources;
+    watchedFiles = cacheMeta
+      ? cacheMeta.watchFiles
+      : computedGraph.watchedFiles;
+
+    if (cacheMeta) {
+      try {
+        mkdirSync(dirname(cacheMeta.cacheFile), { recursive: true });
+        const staging = `${cacheMeta.cacheFile}.${process.pid}.${Date.now()}.tmp`;
+        writeFileSync(staging, JSON.stringify(computedResources), 'utf8');
+        renameSync(staging, cacheMeta.cacheFile);
+      } catch {
+        // Cache persistence is best-effort; build correctness never depends on it.
+      }
+    }
     return resources;
   };
+
   return {
     name: '1flowbase-native-module-declarations',
     enforce: 'pre',
@@ -63,7 +146,7 @@ export function nativeModuleDeclarationsPlugin(options: Options): Plugin {
       handler(id) {
         if (id !== RESOLVED_VIRTUAL_ID) return undefined;
         const index = collect();
-        for (const file of graph!.watchedFiles) this.addWatchFile(file);
+        for (const file of watchedFiles ?? []) this.addWatchFile(file);
         return serializeDeclarationIndex(index, (hash) => {
           const source = index.resources[hash]!;
           const fileName = `${RESOURCE_PREFIX}${hash}.json`;
@@ -111,9 +194,11 @@ export function nativeModuleDeclarationsPlugin(options: Options): Plugin {
         return next();
       });
     },
-    watchChange() {
-      graph = undefined;
-      resources = undefined;
+    watchChange(id) {
+      if (!watchedFiles || watchedFiles.includes(id)) {
+        resources = undefined;
+        watchedFiles = undefined;
+      }
     }
   };
 }

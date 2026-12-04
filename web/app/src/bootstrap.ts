@@ -1,8 +1,8 @@
 import { discardDocumentScene } from './features/auth/components/hero/document-motion';
 import { startLoginEntryDiscovery } from './features/auth/api/login-entry-discovery';
 import { startAuthSessionDiscovery } from './features/auth/api/auth-session-discovery';
+import { bootFailureCopy } from './app/bootstrap/boot-failure-copy';
 import {
-  currentDevGeneration,
   recoverDevModuleGraph,
   resetDevModuleRecovery
 } from './app/bootstrap/dev-module-recovery';
@@ -16,36 +16,22 @@ if (import.meta.hot) {
   import.meta.hot.on('vite:beforeUpdate', resetDevModuleRecovery);
 }
 
-function rootElement() {
+function renderBootFailure(error: unknown) {
+  console.error('[1flowbase-bootstrap] application startup failed', error);
+  if (import.meta.env.DEV && recoverDevModuleGraph(error)) return;
+  discardDocumentScene();
+  const { title, detail, retry } = bootFailureCopy(error);
   const root = document.getElementById('root');
   if (!root) throw new Error('application root is missing');
-  return root;
-}
-
-function renderBootFailure(error: unknown) {
-  console.error('[1flowbase-bootstrap] application module graph failed', error);
-  if (recoverDevModuleGraph(error)) return;
-  discardDocumentScene();
-  const generation = currentDevGeneration();
-
-  const root = rootElement();
-  const alert = document.createElement('div');
-  alert.className = 'application-bootstrap-failure';
-  alert.setAttribute('role', 'alert');
-
-  const title = document.createElement('strong');
-  title.textContent = '开发应用启动失败';
-  const detail = document.createElement('span');
-  detail.textContent = `模块 generation ${generation.slice(0, 12)} 无法完成加载。`;
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.textContent = '重新加载';
-  retry.addEventListener('click', () => {
-    resetDevModuleRecovery();
-    window.location.reload();
-  });
-  alert.append(title, detail, retry);
-  root.replaceChildren(alert);
+  root.innerHTML = '<div class="application-bootstrap-failure" role="alert"><strong></strong><span></span><button type="button"></button></div>';
+  const [heading, description, button] = root.firstElementChild!.children;
+  heading.textContent = title;
+  description.textContent = detail;
+  button.textContent = retry;
+  (button as HTMLButtonElement).onclick = () => {
+    if (import.meta.env.DEV) resetDevModuleRecovery();
+    location.reload();
+  };
 }
 
 const sessionFlight = startAuthSessionDiscovery();

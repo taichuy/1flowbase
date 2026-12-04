@@ -112,7 +112,7 @@ function parseAllowedOrigins(value?: string) {
 }
 
 const PREVIEW_HASHED_VITE_ASSET_RE =
-  /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css|html|svg|json|woff2?|ttf|wasm)$/u;
+  /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|css|html|svg|json|woff2?|ttf|wasm)$/u;
 
 function previewStaticCacheHeadersPlugin(): Plugin {
   return {
@@ -130,12 +130,12 @@ function previewStaticCacheHeadersPlugin(): Plugin {
         const rawPathname = request.url?.split('?')[0] ?? '/';
         if (!rawPathname.startsWith(normalizedBase)) return next();
         const relPath = `/${rawPathname.slice(normalizedBase.length)}`;
+        if (relPath.startsWith('/assets/') && !isExistingFile(relPath.slice(1))) {
+          response.statusCode = 404;
+          response.end();
+          return;
+        }
         if (PREVIEW_HASHED_VITE_ASSET_RE.test(relPath)) {
-          if (!isExistingFile(relPath.slice(1))) {
-            response.statusCode = 404;
-            response.end();
-            return;
-          }
           response.setHeader(
             'Cache-Control',
             'public, max-age=31536000, immutable'
@@ -340,6 +340,14 @@ export default defineConfig(({ command, mode }) => {
           ? devServerPort
           : 3100,
       strictPort: true,
+      watch: {
+        ignored: [
+          '**/node_modules/**',
+          '**/dist/**',
+          '**/tmp/**',
+          '**/.vite-generations/**'
+        ]
+      },
       warmup: {
         clientFiles: [
           './src/bootstrap.ts',

@@ -206,11 +206,9 @@ export function productAntDesignChunk(id: string): string | undefined {
   if (
     [
       'drawer',
-      'dropdown',
       'modal',
       'popover',
       'popconfirm',
-      'tooltip',
       'watermark'
     ].includes(component)
   )
@@ -259,20 +257,16 @@ export function productAntDesignChunk(id: string): string | undefined {
   if (
     [
       'alert',
-      'avatar',
-      'badge',
       'empty',
       'message',
       'notification',
       'progress',
       'result',
-      'skeleton',
-      'spin',
       'tag'
     ].includes(component)
   )
     return 'antd-feedback';
-  if (['breadcrumb', 'menu', 'steps', 'tabs'].includes(component))
+  if (['breadcrumb', 'steps', 'tabs'].includes(component))
     return 'antd-navigation';
   if (
     ['card', 'collapse', 'image', 'splitter', 'statistic', 'timeline'].includes(component)
@@ -457,14 +451,23 @@ function renderNativeAntDesignEsModules(
       .sort(([left], [right]) => left.localeCompare(right))
       .map(([exportName, exportPath]) => [exportName, `antd/es/${exportPath}`])
   );
+  const encodeAntdPrefix = (sources: readonly AntDesignEsModuleSource[]) =>
+    sources.map(({ moduleSource }) =>
+      moduleSource.startsWith('antd/es/')
+        ? `~${moduleSource.slice('antd/es/'.length)}`
+        : moduleSource
+    );
   return `
-const productSources = new Set(${JSON.stringify(productEntries.map(({ moduleSource }) => moduleSource))});
-const deepSources = new Set(${JSON.stringify(deepEntries.map(({ moduleSource }) => moduleSource))});
+const expandAntd = (list) => list.map((s) => (s.charCodeAt(0) === 126 ? 'antd/es/' + s.slice(1) : s));
+const productList = expandAntd(${JSON.stringify(encodeAntdPrefix(productEntries))});
+const deepList = expandAntd(${JSON.stringify(encodeAntdPrefix(deepEntries))});
+const productSources = new Set(productList);
+const deepSources = new Set(deepList);
 
 export const ANTD_PRODUCT_EXPORT_PATHS = Object.freeze(${JSON.stringify(productExportMap)});
 
 export const ANTD_ES_MODULE_DEFINITIONS = Object.freeze(
-  ${JSON.stringify(moduleSources.map(({ moduleSource }) => moduleSource))}.map((module_source) => ({ module_source, exports: ['*'] }))
+  productList.concat(deepList).sort().map((module_source) => ({ module_source, exports: ['*'] }))
 );
 
 export const ANTD_ROOT_EXPORTS = Object.freeze(${JSON.stringify(rootExports)});

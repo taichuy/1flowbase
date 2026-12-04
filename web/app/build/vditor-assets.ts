@@ -52,7 +52,10 @@ export function vditorAssetsPlugin(): Plugin {
         if (directory === 'dist/js' && !SCRIPT_DIRECTORIES.has(entry.name))
           continue;
         visit(relative);
-      } else if (MIME[path.extname(relative)])
+      } else if (
+        MIME[path.extname(relative)] &&
+        relative !== 'dist/index.js'
+      )
         files.set(relative, path.join(root, relative));
     }
   };

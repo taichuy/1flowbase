@@ -14,7 +14,9 @@ export function AuthBootstrap({ children }: PropsWithChildren) {
 
     const bootstrap = async () => {
       const discovery = await startAuthSessionDiscovery();
-      if (cancelled) return;
+      if (cancelled || useAuthStore.getState().sessionStatus !== 'unknown') {
+        return;
+      }
       if (discovery.status === 'authenticated') {
         discardDocumentScene();
         discardLoginEntryDiscovery();

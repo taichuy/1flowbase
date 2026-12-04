@@ -101,7 +101,17 @@ test('the mounted shell receives validated SPA and spotlight commands; trigger u
     release();
   }
   expect(unsubscribe).toHaveBeenCalledTimes(1);
-  await expect(navigate('/')).rejects.toThrow();
+  await expect(navigate('/')).rejects.toThrow('Shell surface provider is not mounted');
+  await expect(navigate('//evil.example')).rejects.toBeInstanceOf(TypeError);
+  expect(() => spotlight.clear()).not.toThrow();
+  expect(() => spotlight.highlight('topbar')).not.toThrow();
+  expect(() => spotlight.focus({ selector: 'button' })).not.toThrow();
+  expect(() => spotlight.highlight(' ')).toThrow(TypeError);
+  expect(() => spotlight.focus(null!)).toThrow(TypeError);
+});
+
+test('shell hooks still reject when no provider is mounted', () => {
+  expect(() => renderHook(useShellLocation)).toThrow('Shell surface provider is not mounted');
 });
 
 test('preferences wait for me, merge consecutive patches and publish the server response', async () => {
