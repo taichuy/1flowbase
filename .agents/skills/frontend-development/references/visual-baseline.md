@@ -14,7 +14,7 @@
 | 小屏降级、键盘焦点与触摸目标 | §10（`L406–L422`） | 受影响页面桌面与 `390×844` 移动端截图 |
 | 全局动态主题联动 vs 页面局部样式自管隔离 | §11–§13（`L424–L485`） | 局部 `.css` 前缀命名与 `style-boundary` |
 
-## 2. Dynamic Theme × Page-Isolated CSS（防跨页破坏核心法则）
+## 2. Dynamic Theme × Page-Isolated CSS
 
 1. **全局只留给动态主题设置**：全局颜色、主按钮 `soft / solid` 风格与页面环境底色统一由 `theme-derivation.ts` 派生到 `:root` CSS 变量与 `ConfigProvider`；未经用户明确同意，业务开发禁止修改 `globals.css`、`antd-defaults.css` 或为单页布局特例污染 `shared/ui`。
 2. **页面自己管自己样式**：在复用 `antd` 与 `shared/ui` 结构原语的基础上，页面的栅格、槽位间距与局部控件细节写在**同目录 co-located `.css`** 中，并使用**页面专属块前缀**（如 `.ext-center__*`、`.ext-card__*`）完全隔离选择器作用域。

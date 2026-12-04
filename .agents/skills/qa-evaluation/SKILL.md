@@ -1,88 +1,64 @@
 ---
 name: qa-evaluation
-description: 验收或审计 1flowbase 当前任务、PR 或项目质量。对照已确认目标、设计/架构约束和当前实现收集证据，识别开发偏离并报告已验证、失败与未验证；不默认扩展为全量测试或修复。
+description: 多阶段独立质量验收、数学化门禁裁剪与专门会话项目质量体检。按任务快验、合入切片与专门体检会话三阶段，用变更影响锥、偏序吸收剪枝与 WSPT 故障密度漏斗控制耗时，输出已验证、失败与未验证结论。
 ---
 
-# QA Evaluation
+# Multi-Stage QA Evaluation And Project Health Audit
 
 ## Outcome and Authority
 
-独立判断实现是否满足目标与架构边界，不能只复述开发者说明或测试绿灯。QA 负责取证与结论，默认不修改产品；已有修复授权可由对应开发 skill 承接，不重复申请同一授权，也不扩张到未授权清理。
+本 Skill 专职服务**阶段二：独立裁判验收、门禁调度与项目质量体检外环**（默认只读，不修改业务代码、schema 或真值文档；已有修复授权时交回对应开发 skill 执行）。
 
-QA 同时取得原始用户目标、明确批准的变化与 Root AC，核对 AC 是否完整承接目标；不能按开发实现边界默默缩小验收。记忆不替代当前授权与当前事实。
+- QA 同时对照**原始用户目标、明确批准的变化与 Root AC**，核查 AC 是否被按开发边界默默缩水；不把开发者自述或单测绿灯直接当成独立结论。
+- 架构符合性（是否绕过 Kernel/owner、是否产生越界 Cargo 边）与运行行为正确性分别结算；证据不足一律写 `未验证，不下确定结论`。
 
-当前任务的目标 / AC、设计和架构约束、源码与行为证据分别承担不同职责。文档与实现冲突时定位偏离及影响，不把改文档、改测试或改产品视为自动获准。
+## Three QA Stages (Choose Stage First)
 
-## Architecture Baseline
+进入评估先锁定当前所处阶段（详见 [gate-lanes](references/governance/gate-lanes.md) 与 [modes](references/governance/modes.md)），**未经用户明确要求，严禁把 Stage 1 升级为全仓重门禁**：
 
-先取得本次所需的架构认知，再检查实际调用与效果；不要求先读全局架构或所有专项。
+| 阶段 | 触发场景 | 核心数学策略与成本漏斗 | 默认输出 |
+| --- | --- | --- | --- |
+| **Stage 1：任务快速验收**（`Dev Acceptance`） | 单功能/修复完成，或 Issue Tree 全部 Packet 冻结后的唯一集中 QA | 收据复用 $\text{Cone}(\Delta) \cap D(e) = \emptyset$ → $L_0$ 零链接静态门禁（$\le 5\text{s}$）→ 差集缺口单 target 补测（$L_1$）与必要单路由取证（$L_2$）→ **风险闭合即早停** | 紧凑 AC 结算表、冲击半径抽查与未验证项 |
+| **Stage 2：合入切片核验**（`PR Merge`） | PR 校验、`verify-repo.js level2 --base-ref` 或四基座候选收据判读 | 变更影响锥路由 + 门禁偏序吸收剪枝 + 优先读取候选绑定的 CI / `foundation-contracts` 收据 | blocker / warning / advisory、耗时与合并风险 |
+| **Stage 3：专门会话项目体检**（`Project Health`） | 用户专门开启会话做全项质量评估、代码审计或门禁治理 | **本地禁盲跑 `verify-ci` 全量重编译**；执行 **H1 零编译全仓遥测（$\le 30\text{s}$）+ CI 收据拉取 → H2 风险向量 $R(m)$ 选 Top 1–3 只读 subagent 并发深挖 → H3 代码健康 + 门禁效用 $\text{Utility}(g)$ 双报告**（见 [project-evaluation-checklist](references/governance/project-evaluation-checklist.md)） | 全局健康矩阵、高危热区证据链与低效冗余门禁瘦身建议 |
 
-| 范围 | 规范真值与阅读路径 | 核对实际实现 |
-| --- | --- | --- |
-| 前端 | [DESIGN.md](../../../DESIGN.md) 的真值 / 视觉层及相关章节；[web/AGENTS.md](../../../web/AGENTS.md) 与最近局部规则 | 页面任务、详情模型、状态 / 权限消费、组件与样式 owner |
-| 后端 | [api/AGENTS.md](../../../api/AGENTS.md)；[调用架构](../../../docs/architecture/interface-lifecycle.md) 总览及相关主题；crate 变化查 [crates/AGENTS.md](../../../api/crates/AGENTS.md) | Protocol → Canonical Interface / 冻结计划 → typed Handler → Business / Execution；调用图不冒充 Cargo 依赖图 |
-| 跨前后端 | 后端 DTO / interface 与已确认用户流程 | 字段原名、授权与业务真值 owner、真实消费者，不以 UI 隐藏证明 API 权限 |
-| 规则 / tooling | 当前规则 owner、调用入口、历史失败及合法反例 | 能否识别目标失败且不误伤合法任务；不因文档改动启动产品门禁 |
+## Mathematical Gate Optimization & Stop Laws
 
-架构符合性与行为正确性分别结算：测试通过不能证明未绕过 Kernel / owner；源码符合架构也不能证明运行行为通过。源码可证明具体依赖或调用越界，运行后果若未取证则注明限制。
-
-## Code Acceptance Checks
+为彻底消除“门禁多但不知有没用、每次跑 QA 都很慢”，所有阶段严格执行以下四条数学裁剪与调度律（命令映射与吸收表见 [repo-quality-gates](references/governance/repo-quality-gates.md)）：
 
 ```text
-C = 本次验收目标 ∪ 适用架构约束 ∪ 直接传播风险
-R = {规则 r | r 与 C 相关}
-结论(c) ∈ {通过, 失败, 未验证}，c ∈ C
+C = 本次验收目标 ∪ 适用架构约束 ∪ 直接传播风险 Cone(Δ)
+Cone(Δ) ∩ D(e) = ∅  ⇒  原始有效收据 e 直接复用（换 agent 不失效，但须核验 SHA 与非零用例数）
+S(g₁) ⊆ S(g₂) ∧ g₂ ∈ Selected  ⇒  剪除子集门禁 g₁（禁止同轮重复覆盖）
+Schedule = sort_desc( P_fail(g) / T_exec(g) )  ⇒  严格 L0(秒级静态) → L1(单target) → L2(切片/运行态) 早停
 ```
 
-`C` 是本次应评估事项，`R` 是需读取的规则；项目体检的 `C` 来自完整质量维度矩阵，不能被局部 diff 限缩。逐项寻找证据，不因名字相似加载全部专项。
+- **同 Target 聚批禁串行拆分**：同一 crate / 前端作用域的多个缺失断言必须合并为单次 target 调用，禁止对同一包循环启动多次 Cargo / Vitest；编译成功但执行 `0` 用例一律判失败。
+- **动态机器预算**：同一 worktree 同时只跑一条重进程，复用仓库包装脚本与本地私有 `.1flowbase.verify.local.json`，**不在规则或命令中写死 CPU 比例或内存 GiB 数值**；资源受阻时立即停止该重路径并标明 `未验证`。
+- **真值单向引用与缺陷归因**：前端视觉/隔离规范以 [DESIGN.md](../../../DESIGN.md) 与 `frontend-development` 为准，后端六域/生命周期/插件契约以 [api/AGENTS.md](../../../api/AGENTS.md)、[调用架构](../../../docs/architecture/interface-lifecycle.md) 与 `backend-development` 为准。失败先归因产品回归、contract 破坏、fixture / 环境故障或过期预期；`existing-codebase` 默认按 introduced-only 判 blocker，既有债归 warning，禁为收绿加无授权兼容层或改用户可见文案值。
+- **真实消费链与基座收据**：受影响的最终消费者契约（如 MCP 公开 schema → 构造请求 → 业务结果）必须进入 AC，直调 API 绿不能替代消费链路；四基座要求对应 candidate-bound receipt。
 
-- finding 绑定规则来源、具体位置 / 调用链、证据与影响，并检查合法反例；命名、行数或主观复杂度仅是调查信号。
-- 维护性检查聚焦真实职责与复杂度传播；单调用方层承担事务、权限或错误映射时不算空转抽象。方法长不自动阻断。
-- 核对静默 fallback、吞错、泛化错误和重复防御是否违背当前 contract；不把新增兼容层当作默认修复。
-- 失败先归因产品回归、contract 破坏、fixture / 环境故障或过期预期。旧测试不自动构成兼容要求，不能为收绿弱化当前 contract。
-- `existing-codebase` 只把本次引入 / 触发或已纳入范围的问题作为 blocker；既有债默认 warning。证据不足写 `未验证，不下确定结论`。
-- QA / i18n 清理不得顺手改变用户可见文案值；用户明确授权的文案变更按任务处理。临时字段兼容沿用项目 `@field-contract-compat` 规则及 warning，不新增展示字段别名。
+## Read by Risk (Progressive Routing)
 
-## Lane and Evidence
-
-默认 Dev Acceptance；按 [gate-lanes](references/governance/gate-lanes.md) 区分任务验收、PR 合并门禁与项目体检，遇到模式歧义再查 [modes](references/governance/modes.md)。
-
-- Dev Acceptance：当前目标与直接风险，复用有效证据，补缺口；不自动跑全仓门禁。
-- PR Merge：使用对应候选的 CI / artifact；本地通过不冒充远端门禁通过。
-- Project Health：先用 [project-evaluation-checklist](references/governance/project-evaluation-checklist.md) 建质量维度矩阵，再归类证据与风险；单个失败脚本不代表体检全范围。
-- Issue Tree：遵循 [long-running-work](../problem-framing/references/long-running-work.md)，全部产品与 fixture 装配冻结后由一个 fresh QA 集中验收，不做 per-packet QA。一次返回全部 blocker，修复后仍由新的独立 QA 核对原始 receipt 并只补受影响证据，不沿用旧 PASS 或开发者背书；fixture 语义变化须验证仍能拒绝原缺陷。语义 / 范围变化或同根因第二次失败回到 Root 定界。
-- 执行成本、并发、资源失败转向、日志和证据失效条件统一使用 [test-driven-development](../test-driven-development/SKILL.md#execution-cost-and-stop-conditions)。换 agent 或进入收尾不自动使证据失效；编译、零用例与未完成链接不算行为测试通过。
-- 受影响的最终实际消费者契约须进入原 AC，例如 MCP 公开 schema → 构造请求 → 业务结果；直调 API 绿不能替代实际消费链路。基线推进时核对目标分支快照与实际合并结果，只补受影响的交互证据，不为无关功能扩展任务。
-- 四基座需要对应 candidate-bound receipt，通用 tooling green 不替代；资源限制触发时停止该验证路径并列出缺口，不宣布验收通过。
-
-## Read by Risk
-
-下表是检索路由，不是全量阅读清单。命中后只读相关章节；工具选择结合真实执行成本，已有有效 artifact 可复用。
+只按当前 `C` 命中的风险加载单篇参考，不预读无关专项：
 
 | 风险 / 任务信号 | 证据与专项入口 |
 | --- | --- |
-| 当前任务的 AC、直接回归 | [task-mode-checklist](references/governance/task-mode-checklist.md) |
-| 选择命令或修改质量规则 | [repo-quality-gates](references/governance/repo-quality-gates.md)，规则变更检查目标、反例、证据、资源与授权 |
-| 页面 / 壳层 / 样式 / 第三方 slot | [frontend-quality-gates](references/frontend/frontend-quality-gates.md)，结合 DESIGN.md；`check-style-boundary` 只证明样式边界 |
-| 层级、入口、同类对象交互 | [interaction-architecture-gate](../frontend-development/references/interaction-architecture-gate.md) |
-| 页面运行态与认证浏览器 | [browser-verification](../frontend-development/references/browser-verification.md)，`page-debug`；无运行态证据则限制视觉结论 |
-| 共享 DTO / consumer / style-boundary mock | `node scripts/node/cli/quality/test-contracts.js` 或等价定向 consumer 证据，并核对仓库 gate 接入 |
-| i18n 资源、语言切换、key 引用 | [i18n-hygiene-gate](references/frontend/i18n-hygiene-gate.md)，运行或读取有效 `i18n-hygiene`，保留动态 key 原因 |
-| 后端 API / 状态 / 插件 / 上游错误 contract | [backend-regression-steps](references/backend/backend-regression-steps.md)；认证运行态使用 `api-debug` session owner |
-| 入口装配、认证、Kernel、stream 或协议等价 | [interface-lifecycle-gate](references/backend/interface-lifecycle-gate.md) → 架构相关章节，取有限真实边界证据 |
-| Rust 类型、async、锁、事务、幂等 | [rust-backend-quality-gates](references/backend/rust-backend-quality-gates.md)；核对相关 completion self-check，不跑无关子系统 |
+| 选择 QA 阶段、门禁吸收剪枝表与 $L_0\text{–}L_3$ 耗时漏斗 | [gate-lanes](references/governance/gate-lanes.md) / [repo-quality-gates](references/governance/repo-quality-gates.md)（模式边界查 [modes](references/governance/modes.md)） |
+| Stage 1 任务 AC 快速验收与跨模块 Blast Radius 抽查 | [task-mode-checklist](references/governance/task-mode-checklist.md) |
+| Stage 3 专门会话项目质量体检与门禁边际效用审计 | [project-evaluation-checklist](references/governance/project-evaluation-checklist.md) + [code-audit-model](references/audit/code-audit-model.md) |
+| 页面 / 局部样式隔离 / 动态主题 / 双视口运行态与第三方 slot | [frontend-quality-gates](references/frontend/frontend-quality-gates.md) + [browser-verification](../frontend-development/references/browser-verification.md)（`page-debug`） |
+| 层级、入口、Drawer/Inspector 同类对象交互一致性 | [interaction-architecture-gate](../frontend-development/references/interaction-architecture-gate.md) |
+| i18n 资源、语言切换、key 引用 | [i18n-hygiene-gate](references/frontend/i18n-hygiene-gate.md) |
+| 后端 API / 状态 / 插件 / 上游错误 contract | [backend-regression-steps](references/backend/backend-regression-steps.md) / [rust-backend-quality-gates](references/backend/rust-backend-quality-gates.md) |
+| 入口装配、认证、Kernel、stream 或协议等价 | [interface-lifecycle-gate](references/backend/interface-lifecycle-gate.md) |
 | 系统内置模型与用户 metadata | [builtin-data-model-contract-gate](references/backend/builtin-data-model-contract-gate.md) |
-| Settings API / 注册 / operation 授权 | [console-settings-registration-gate](references/backend/console-settings-registration-gate.md)，不能用 UI 隐藏或 regex 代替 compiled ownership 与授权正反例 |
-| workspace / system / scope_id | [scope-id-routing](references/backend/scope-id-routing.md) |
+| Settings API / 注册 / operation 授权 | [console-settings-registration-gate](references/backend/console-settings-registration-gate.md) |
+| workspace / system / `scope_id` 物理路由语义 | [scope-id-routing](references/backend/scope-id-routing.md) |
 | 数据、算法、并发、日志、测试资产或完整代码审计 | [code-audit-model](references/audit/code-audit-model.md) → 只加载命中的专项卡 |
-| 四基座与组合缝隙 | [foundation-contract-gates](references/governance/foundation-contract-gates.md)；审计用 [foundation-audit-cards](references/audit/foundation-audit-cards.md) |
-| 过度抽象、死代码、错误兜底 | [maintainability-dead-abstraction](references/governance/maintainability-dead-abstraction.md)、[anti-patterns](references/governance/anti-patterns.md) |
-| 热点 / 反复修改 / churn 复盘 | [hotspot-prevention](references/governance/hotspot-prevention.md)，从实际任务提炼下一次可避免的返工 |
-| 容器 / 镜像 / Trivy / GHCR | [container-image-security](references/security/container-image-security.md) |
-| 周期性质量值守或 GitHub 闭环 | [quality-gate-watch](references/governance/quality-gate-watch.md)，外部操作沿用用户授权 |
+| 四基座契约收据、周期值守或容器镜像安全 | [foundation-contract-gates](references/governance/foundation-contract-gates.md) / [quality-gate-watch](references/governance/quality-gate-watch.md) / [container-image-security](references/security/container-image-security.md) |
+| 过度抽象、死代码、重复防御吞错或高频 churn 复盘 | [maintainability-dead-abstraction](references/governance/maintainability-dead-abstraction.md) / [anti-patterns](references/governance/anti-patterns.md) / [hotspot-prevention](references/governance/hotspot-prevention.md) |
 
 ## Report and Stop
 
-已有 AC 按点给结论、证据和残余风险；没有编号则按目标与风险表达。不把实现者声明作为独立验收，不把机械门禁作为完整业务结论。需要报告格式或分级时查 [report-template](references/governance/report-template.md)、[severity-rules](references/governance/severity-rules.md)。
-
-交付用简短指针说明改动、owner、关键决策、有效证据与未验证项；warning / coverage / 日志产物写入 `tmp/test-governance/`。当前证据足够或继续取证突破资源边界时停止；需要改变产品目标、架构约束、权限或数据语义时交回需求决策，不自行修正真值。
+按阶段使用 [report-template](references/governance/report-template.md)（Stage 1 用紧凑骨架，Stage 2/3 用完整审计结构）与 [severity-rules](references/governance/severity-rules.md)；日志与治理产物落盘 `tmp/test-governance/`。目标风险证据闭合或触及阶段资源上限即停止；需调整产品目标、架构约束或数据语义时交回 `problem-framing`。

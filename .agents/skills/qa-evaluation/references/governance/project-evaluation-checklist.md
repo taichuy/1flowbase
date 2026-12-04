@@ -1,53 +1,52 @@
-# Project Evaluation Checklist
+# Dedicated Project Health & Gate Utility Audit (Stage 3)
 
-## Context First
+## Design Goal For Dedicated Sessions
 
-- 阅读 `.memory/AGENTS.md`
-- 阅读 `.memory/user-memory.md`
-- 阅读项目记忆和反馈记忆中与当前项目相关的内容
-- 阅读与评估范围直接相关的 spec、模块 README、设计稿和近期 QA 记录
-- 如果评估范围命中后端，优先对齐最近的后端项目记忆，例如接口内核、插件边界、质量规范和实施计划阶段记忆
+当用户**专门开启一个独立会话进行项目质量体检**时，核心痛点是“本地跑全仓门禁太慢太重、19 个维度平铺漫游抓不住重点、大量既有门禁不知是否真的有用”。本清单将项目体检收敛为**本地零重编译的三步定量漏斗**，默认只输出诊断与治理建议，不直接修改代码或删除资产。
 
-如果项目记忆或反馈记忆为空，应在报告里明确说明上下文缺口。
+## Three-Phase Budgeted Audit Funnel
 
-## Coverage Matrix
+### Phase H1: Zero-Build Global Telemetry & Receipt Harvest ($\le 30\text{s}$)
 
-| 维度 | 要检查什么 | 典型证据 |
-| --- | --- | --- |
-| UI 一致性 | 壳层、画布、详情层、状态表达是否仍属于同一产品系统 | 截图、页面行为、视觉对照 |
-| UI 质量门禁 | 风格和 UI 质量是否被当成正式验收项，而不是“能跑即可” | 截图、设计对照、关键页面真实体验 |
-| 路由级运行态证据 | 单一路由、受保护页面、登录跳转和 ready signal 是否已被真实验证，是否记录请求路由与最终 URL | `page-debug` JSON、`outputDir`、`meta.json`、`page.png`、`console.ndjson`、最终 URL |
-| 样式边界 | 是否存在无边界第三方样式递归覆盖、是否破坏原生组件布局或交互 | CSS 规则、wrapper class、blast radius 审查、组件回归 |
-| 导航真值层 | 导航文案、`route id`、`path`、选中态和权限映射是否仍单一真相层维护 | 路由配置、导航配置、选中态逻辑、spec 对照 |
-| 页面与流程逻辑 | 页面边界、入口设计、主路径、下钻模型是否成立 | 手动流程、结构对照、页面行为 |
-| 响应式与降级 | 小屏策略是否诚实，是否按优先级重排而不是硬堆桌面结构 | 小屏截图、响应式断点验证 |
-| API 契约 | 请求输入是否清楚、短、平、单动作，调用方是否仍成立；前端字段名是否沿用后端 DTO / 领域语义，是否存在未标记字段别名 | 接口定义、调用样例、OpenAPI / DTO、api-client 类型、日志 |
-| 状态与数据一致性 | 状态集合、流转、展示和存储是否一致 | 状态字段、页面结果、日志、数据库样例 |
-| 架构边界 | 核心规则、适配层、状态入口、插件边界是否被污染 | 代码结构、写路径、接口边界 |
-| 后端入口与责任平面 | 入口分区与Protocol/Canonical Interface/Business/Execution职责是否清楚；统一生命周期是否被绕过 | [专项验收](../backend/interface-lifecycle-gate.md)、真实装配、Registry与调用链 |
-| Resource Action Kernel / Dynamic Modeling | `Resource Action Kernel` 是否仍由宿主托管，`dynamic modeling` 是否仍是元数据系统而不是 runtime 数据本身 | resource/action registry、hook pipeline、descriptor、模型发布流程、runtime engine |
-| 插件消费分类 | 是否分别验证可信宿主/受管治理、贡献契约、执行方式和激活作用域；旧分类/绑定限制是否被误当成永久权限边界 | plugin-framework、runtime-core、host contribution、分配/绑定逻辑、provider/node/datasource/publish 配置 |
-| HostExtension 启动面 | HostExtension manifest contribution、load plan、pre-state infra provider、route/worker/migration namespace 是否仍受宿主管理 | host-extension.yaml、loader、host infrastructure registry、route/worker/migration registry、PostgreSQL extension migration tracking |
-| 工程质量门禁 | `route / service / repository / domain / mapper` 是否仍分层，`storage/durable/postgres` 内的 `storage-durable-postgres` 是否保持 repository / mapper 拆分，`storage-durable / storage-object` 是否仍守住各自边界，验证命令和测试目录规则是否被执行 | 代码结构、storage/durable/postgres、storage-durable、storage-object 目录、测试文件、验证脚本、命令输出 |
-| 测试缺口 | 当前项目最关键的行为是否缺少自动化或手动验证覆盖 | 测试文件、命令结果、缺口清单 |
-| 目录与文件边界 | 目录规划是否仍对齐 spec，路由、壳层、feature、测试文件是否分工清楚 | 目录树、文件职责、spec 对照、行数与目录压力 |
-| Maintainability / Dead Abstraction | 是否存在过度抽象、无用代码、空转封装、过期兼容层或无真实消费者的公共入口 | 调用图、导出点、运行路径、边界职责、废弃计划、`repo-hygiene`、churn |
-| 热点预防层 | 近期反复修改是否暴露 AI 前置判断缺口，是否需要更新 skill、AGENTS、质量脚本或代码环境规则 | `git log`、`git numstat`、高频文件、现有 skill 缺口、建议 patch 点 |
+1. **对齐记忆与当前基线**：按预算读取 `.memory/AGENTS.md`、`.memory/user-memory.md` 及相关有效记忆，锁定当前分支与目标 commit SHA。
+2. **采集远端与现成收据（禁在本地盲跑 `verify-ci` / 全仓 Cargo）**：读取最近一次 GitHub Actions 门禁结论与本地 `tmp/test-governance/*.json` 现有报告（标注每份产物的生成时间与绑定 SHA）。
+3. **运行毫秒～秒级零链接静态遥测**（仅在现有报告缺失或过期时补跑）：
+   - `node scripts/node/tooling.js repo-hygiene`（大文件/大目录压力、`@field-contract-compat`、弱断言、禁止构造点）
+   - `node scripts/node/tooling.js check-rust-backend`（Rust 逃逸宏、敏感泄漏、阻塞 IO、失效 baseline 锚点）
+   - `node scripts/node/tooling.js pagination-hygiene` & `i18n-hygiene`
+   - `node scripts/node/cli/hotspot-review.js`（近阶段高频反复修改文件与预防归因）
 
-## Output Rules
+### Phase H2: Risk Vector Ranking & Top-$K$ Orthogonal Deep Dive ($K \in [1, 3]$)
 
-- 默认只出评估和报告，不直接进入修复
-- Findings 按严重度从高到低排序
-- 不要把“代码看起来合理”当成通过证据
-- 若前端结论来自 `page-debug`，报告里应明确写出请求路由、最终 URL 和 `outputDir`
-- 不能验证的项要单独列入 `未覆盖项 / 风险`
-- 发现旧字段兼容 alias 时，必须列出 `@field-contract-compat` 标记、废弃计划、测试证据和 `repo-hygiene` warning；没有标记时按契约漂移报告
-- 发现 maintainability / dead abstraction 问题时，必须列出证据和 warning；修复、删除、合并抽象或改公共接口须核对现有授权；未授权时再请求用户同意
-- 命中后端评估时，如果没有核对最新 `.memory/project-memory`，应在报告中明确说明结论可能存在旧口径偏差
-- 命中热点 churn 复盘时，必须输出“AI 下次如何避免”的预防层建议；不能只给业务代码修复建议
+用 H1 遥测数据对模块/子系统计算归一化风险得分，**拒绝无重点地通读全仓代码**：
 
-## Escalation
+$$R(m) = \widehat{\text{Churn}}(m) + \widehat{\text{BlastRadius}}(m) + \widehat{\text{StaticDebt}}(m) + \widehat{\text{UnverifiedSeam}}(m)$$
 
-- 前端结构问题联动 `frontend-development` 的 `interaction-architecture-gate`
-- 前端实现一致性问题联动 `frontend-development`
-- 后端契约、状态和边界问题联动 `backend-development`
+- **只选得分最高且彼此正交的 Top 1–3 个高危域**（结合上轮体检记录做轮转，避免每次重复看同一正常模块）。
+- 可并发派发 **1–3 个 `fork_turns=none` 只读审计 subagent**，按 [code-audit-model](../audit/code-audit-model.md) 只加载命中的专项卡（数据库/`ephemeral`、算法/状态机/并发、日志与可观测性、测试资产、四基座缝隙），逐条验证 `Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked`。
+- 需要抽查关键页面真实体验时，仅对选定热区的代表性路由用 `page-debug` 抓双视口快照，不扫全站路由。
+
+### Phase H3: Dual Output — Code Health + Gate Marginal Utility Audit
+
+专门体检会话必须同时回答**“业务与架构哪里有隐患”**以及**“现有门禁与测试资产哪些低效冗余”**。对门禁脚本与测试集计算边际效用：
+
+$$\text{Utility}(g) = \frac{|\text{UniqueFailures}(g) \setminus \bigcup_{h \neq g} \text{Failures}(h)| \times \text{Severity}(g)}{T_{\text{wall}}(g) + C_{\text{maint}}(g) + \text{Flake}(g)}$$
+
+重点揪出以下三类门禁/测试负债并列入瘦身建议（遵循 [test-asset-lifecycle](../audit/test-asset-lifecycle.md)，确认前不擅自删改）：
+
+1. **零独占覆盖门禁（$|\text{UniqueFailures}(g)| = 0$）**：检查范围已被更快或更权威门禁 100% 吸收，却仍在独立占用编排链路。
+2. **串行碎片化慢门禁（高 $T_{\text{wall}}$）**：对同一 Cargo 包或同一测试集按过滤词拆成多次串行子进程启动、重复锁等待或拉起无关脚本全集。
+3. **高维护低识错资产（高 $C_{\text{maint}}$ / `Flake`）**：锁定实现细节而非契约不变量、过期 `@field-contract-compat` 兼容分支、失效 SHA256 baseline 条目或长期 `skip/todo`。
+
+## Six Macro Dimensions For Health Matrix
+
+将历史散乱维度收敛为 6 个正交主轴填入报告覆盖矩阵（对照最新唯一真值源，不照搬过期 spec）：
+
+| 主轴 | 核验核心（单向引用最新真值） |
+| --- | --- |
+| 1. 前端视觉与隔离边界 | 对照 `DESIGN.md` 与 `frontend-development`：全局动态主题 × 页面同目录 `.css` 隔离、有框/无框层级、导航同源与双端实渲染 |
+| 2. 后端协议六域与调用内核 | 对照 `api/AGENTS.md` 与 `backend-development`：`crates/api` 六域无横向边、冻结计划与三态独立、DTO 原名与上游报错保真 |
+| 3. 状态、存储热冷与数据安全 | 唯一状态写入口、`ephemeral` 约 `5m` 可重建热数据 vs PG 主库真值、`scope_id` 与 `schema/pagination-hygiene` 合规 |
+| 4. 底座、受管插件 v2 与基座缝隙 | 底座/SDK 吸收协议复杂度、受管 `managed_service` 免重启代际与零信任 Host Service、四基座契约闭合 |
+| 5. 可维护性与反过度防御 | 空转 `Manager/Wrapper`、层层吞错 `unwrap_or`、1500 行/15 文件压力与高频 churn 预防闭环（输出下次 AI 防错规则补丁点） |
+| 6. 测试与门禁投资回报率（ROI） | 关键路径数学不变量覆盖缺口 vs 低效重复门禁/测试资产的合并与提速建议 |
