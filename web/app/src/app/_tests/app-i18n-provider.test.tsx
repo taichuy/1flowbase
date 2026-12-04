@@ -10,15 +10,26 @@ import { AppI18nProvider } from '../AppI18nProvider';
 import { ApplicationBootBoundary } from '../ApplicationBootBoundary';
 import { writeLocalePreferenceToStorage } from '../../shared/user-preferences/locale-preference';
 
+const auth = vi.hoisted(() => ({ me: null as { preferred_locale: string } | null }));
 vi.mock('../../state/auth-store', () => ({
-  useAuthStore: (selector: (state: { me: null }) => unknown) =>
-    selector({ me: null })
+  useAuthStore: (selector: (state: typeof auth) => unknown) => selector(auth)
 }));
 
 afterEach(() => {
+  auth.me = null;
   vi.restoreAllMocks();
   localStorage.clear();
   dayjs.locale('en');
+});
+
+test('a profile locale applies to the protected shell when browser storage is denied', async () => {
+  auth.me = { preferred_locale: 'zh_Hans' };
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Storage disabled', 'SecurityError');
+  });
+  render(<AppI18nProvider><DatePicker.RangePicker open defaultPickerValue={[dayjs('2026-11-04'), dayjs('2026-12-04')]} /></AppI18nProvider>);
+  expect(await screen.findByText('11月')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('zh-Hans');
 });
 
 test('date range calendar follows the app language, including months and weekdays', async () => {

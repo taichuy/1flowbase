@@ -50,7 +50,10 @@ beforeEach(async () => {
   patchUserPreferences.mockReset();
   await appI18n.changeLanguage('zh_Hans');
 });
-afterEach(() => resetAuthStore());
+afterEach(() => {
+  vi.restoreAllMocks();
+  resetAuthStore();
+});
 
 describe('language preference operation access', () => {
   it.each(
@@ -84,11 +87,16 @@ describe('language preference operation access', () => {
   );
 
   it.each([
-    { role: 'root', permissions: [] },
-    { role: 'member', permissions: ['patch_me_meta'] }
+    { role: 'root', permissions: [], failure: null },
+    ...[null, 'SecurityError', 'QuotaExceededError'].map((failure) => ({
+      role: 'member', permissions: ['patch_me_meta'], failure
+    }))
   ])(
-    'allows the exact preference operation for $role',
-    async ({ role, permissions }) => {
+    'persists the authorized $role locale with browser write failure=$failure',
+    async ({ role, permissions, failure }) => {
+      if (failure) vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new DOMException('Local persistence unavailable', failure);
+      });
       authenticate(role, permissions);
       patchUserPreferences.mockResolvedValue(useAuthStore.getState().me);
       const view = render(<LanguageChromeMenu />);
@@ -112,7 +120,7 @@ describe('language preference operation access', () => {
       expect(useAuthStore.getState().me?.preferred_locale).toBe('en_US');
       expect(
         window.localStorage.getItem('1flowbase.ui.locale_preference')
-      ).toBe('en_US');
+      ).toBe(failure ? null : 'en_US');
       view.unmount();
     }
   );
