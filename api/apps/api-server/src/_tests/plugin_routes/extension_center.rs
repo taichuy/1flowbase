@@ -405,7 +405,7 @@ async fn root_1545_ac_3_installed_route_reads_generic_inventory_shape() {
             .oneshot(
                 Request::builder()
                     .method("GET")
-                    .uri(&format!(
+                    .uri(format!(
                         "/api/console/settings/extension-center/installed?category={group_category}&limit=20"
                     ))
                     .header("cookie", &cookie)
