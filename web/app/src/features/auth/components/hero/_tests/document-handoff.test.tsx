@@ -88,7 +88,8 @@ test('the first paint carries its non-interactive soft lights without hiding the
   );
   const lights = [...scene.querySelectorAll('.hero-shape')];
   expect(lights).toHaveLength(3);
-  for (const light of [scene.querySelector('canvas'), ...lights]) {
+  expect(scene.querySelector('canvas')).toHaveAttribute('inert');
+  for (const light of lights) {
     expect(light).toHaveAttribute('aria-hidden', 'true');
     expect(light).not.toHaveAttribute('style');
   }

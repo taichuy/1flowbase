@@ -11,7 +11,7 @@ export function HeroTagline({
 }) {
   return (
     <div className="hero-text-block">
-      <div className="hero-tagline" aria-label="brand name and slogan">
+      <div className="hero-tagline">
         <div className="hero-text-line hero-title-line">{title}</div>
         <div className="hero-text-line hero-slogan-line">{slogan}</div>
       </div>
@@ -22,7 +22,7 @@ export function HeroTagline({
 export function HeroArtwork({ children }: PropsWithChildren) {
   return (
     <>
-      <canvas className="auth-hero-canvas" aria-hidden="true" />
+      <canvas className="auth-hero-canvas" inert />
       <div className="auth-sign-in-hero">
         <div className="hero-shape shape-1" aria-hidden="true" />
         <div className="hero-shape shape-2" aria-hidden="true" />
