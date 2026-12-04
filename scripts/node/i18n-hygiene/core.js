@@ -658,7 +658,7 @@ function collectOwnerFindings({ owner, files }) {
 function collectParsedFileEntries(files) {
   const findings = [];
   const entries = [];
-  const keysByOwnerLocale = new Map();
+  const valuesByOwnerLocale = new Map();
 
   for (const file of files) {
     const owner = ownerFromRelativePath(file.relativePath);
@@ -686,9 +686,9 @@ function collectParsedFileEntries(files) {
     }
 
     const flattened = flattenStringValues(parsed);
-    keysByOwnerLocale.set(
+    valuesByOwnerLocale.set(
       `${owner}\0${locale}`,
-      new Set(flattened.map((entry) => entry.key))
+      new Map(flattened.map(({ key, value }) => [key, value]))
     );
     entries.push(
       ...flattened.map((entry) => ({
@@ -701,43 +701,42 @@ function collectParsedFileEntries(files) {
     );
   }
 
-  return { findings, entries, keysByOwnerLocale };
+  return { findings, entries, valuesByOwnerLocale };
 }
 
-function collectLocaleKeyMismatchFindings({ owners, keysByOwnerLocale }) {
+// i18next arguments form a set: a translation may move or repeat an argument.
+function interpolationInputs(value) {
+  const inputs = [...value.matchAll(/\{\{\s*-?\s*([^,{}]+?)(?:,[^{}]*)?\s*\}\}/gu)]
+    .map(match => match[1].trim());
+  return JSON.stringify([...new Set(inputs)].sort());
+}
+
+function collectLocalePairFindings({ owners, valuesByOwnerLocale }) {
   const findings = [];
-
   for (const [owner] of owners) {
-    const scheme = schemeForOwner(owner);
-    const localeKeys = scheme.locales.map((locale) => ({
-      locale,
-      keys: keysByOwnerLocale.get(`${owner}\0${locale}`) || new Set()
-    }));
-    const allKeys = new Set(localeKeys.flatMap(({ keys }) => [...keys]));
-
-    for (const key of [...allKeys].sort((left, right) =>
-      left.localeCompare(right)
-    )) {
-      const missingLocales = localeKeys
-        .filter(({ keys }) => !keys.has(key))
-        .map(({ locale }) => locale);
-      if (missingLocales.length === 0) {
-        continue;
+    const locales = schemeForOwner(owner).locales;
+    const maps = locales.map(locale => valuesByOwnerLocale.get(`${owner}\0${locale}`) ?? new Map());
+    const keys = new Set(maps.flatMap(map => [...map.keys()]));
+    for (const key of keys) {
+      const base = { severity: 'error', owner, key, file: `${owner}/i18n` };
+      const missing = locales.filter((_, i) => !maps[i].has(key));
+      const values = maps.map(map => map.get(key));
+      for (const [i, value] of values.entries()) {
+        if (value !== undefined && !value.trim()) {
+          findings.push(createFinding({ ...base, rule: 'empty-translation', locale: locales[i],
+            file: `${base.file}/${locales[i]}.json`, message: `translation for "${key}" is blank` }));
+        }
       }
-
-      findings.push(
-        createFinding({
-          severity: 'error',
-          rule: 'locale-key-mismatch',
-          file: `${owner}/i18n`,
-          owner,
-          key,
-          message: `i18n key "${key}" is missing in locale(s): ${missingLocales.join(', ')}`
-        })
-      );
+      if (missing.length) {
+        findings.push(createFinding({ ...base, rule: 'locale-key-mismatch',
+          message: `i18n key "${key}" is missing in locale(s): ${missing.join(', ')}` }));
+      } else {
+        const signatures = values.map(interpolationInputs);
+        if (new Set(signatures).size > 1) findings.push(createFinding({ ...base, rule: 'interpolation-mismatch',
+          message: `i18n key "${key}" requires different inputs: ${locales.map((l, i) => `${l}=${signatures[i]}`).join('; ')}` }));
+      }
     }
   }
-
   return findings;
 }
 
@@ -928,9 +927,9 @@ function collectI18nHygieneFindings({
   const parsed = collectParsedFileEntries(files);
   findings.push(...parsed.findings);
   findings.push(
-    ...collectLocaleKeyMismatchFindings({
+    ...collectLocalePairFindings({
       owners,
-      keysByOwnerLocale: parsed.keysByOwnerLocale
+      valuesByOwnerLocale: parsed.valuesByOwnerLocale
     })
   );
   findings.push(

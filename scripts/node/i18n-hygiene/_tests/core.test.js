@@ -783,3 +783,15 @@ test('one scan reuses its frontend inventory and bootstrap reads without caching
     { rule: 'unused-i18n-key', severity: 'warning', key: 'title' }
   ]);
 });
+
+test('locale pairs require nonblank leaves and the same interpolation inputs, not word order or multiplicity', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-inputs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writeI18nPair(root, 'web/app/src/features/fixtures',
+    { blank: '　', same: '{{a}}/{{b}}/{{a}}', name: '你好 {{name}}', absent: '共计' },
+    { blank: 'Clear', same: '{{ b }} / {{a}}', name: 'Hello {{nane}}', absent: '{{count}} total' });
+  const errors = collectI18nHygieneFindings({ repoRoot: root }).filter(f => f.severity === 'error');
+  assert.deepEqual(errors.map(f => `${f.rule}:${f.key}`).sort(), [
+    'empty-translation:blank', 'interpolation-mismatch:absent', 'interpolation-mismatch:name'
+  ]);
+});
