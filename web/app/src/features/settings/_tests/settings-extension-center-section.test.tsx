@@ -41,7 +41,8 @@ describe('SettingsExtensionCenterSection', () => {
     ).toBeInTheDocument();
     expect(extensionsApi.fetchSettingsInstalledExtensions).toHaveBeenCalledWith(
       undefined,
-      'runtime-extensions'
+      'runtime-extensions',
+      expect.objectContaining({ locale: 'zh_Hans' })
     );
     await waitFor(() => {
       expect(
@@ -99,7 +100,8 @@ describe('SettingsExtensionCenterSection', () => {
     ).toBeInTheDocument();
     expect(extensionsApi.fetchSettingsInstalledExtensions).toHaveBeenCalledWith(
       undefined,
-      'plugins'
+      'plugins',
+      expect.objectContaining({ locale: 'zh_Hans' })
     );
     expect(extensionsApi.fetchSettingsExtensionCatalog).not.toHaveBeenCalled();
     expect(extensionsApi.checkSettingsExtensionUpdates).not.toHaveBeenCalled();
@@ -175,9 +177,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
     const chips = document.querySelector('.ext-center__chips');
     expect(chips).not.toBeNull();
-    expect(within(chips as HTMLElement).getAllByRole('button')).toHaveLength(
-      8
-    );
+    expect(within(chips as HTMLElement).getAllByRole('button')).toHaveLength(8);
     expect(
       within(chips as HTMLElement).getByRole('button', {
         name: '插件',
@@ -314,10 +314,13 @@ describe('SettingsExtensionCenterSection', () => {
     expect(
       screen.getByRole('article', { name: /OpenAI Provider/ })
     ).toBeInTheDocument();
-    expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenLastCalledWith(
-      'runtime-extensions',
-      { q: undefined, slot_code: undefined, cursor: 'cursor-page-2' }
-    );
+    expect(
+      extensionsApi.fetchSettingsExtensionCatalog
+    ).toHaveBeenLastCalledWith('runtime-extensions', {
+      q: undefined,
+      slot_code: undefined,
+      cursor: 'cursor-page-2'
+    });
     expect(routerApi.navigate).not.toHaveBeenCalled();
     expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledTimes(
       1
@@ -365,6 +368,7 @@ describe('SettingsExtensionCenterSection', () => {
       expect(
         extensionsApi.fetchSettingsInstalledExtensions
       ).toHaveBeenLastCalledWith(undefined, 'plugins', {
+        locale: 'zh_Hans',
         q: undefined,
         slot_code: 'gateway_network',
         source_kind: undefined
@@ -378,6 +382,7 @@ describe('SettingsExtensionCenterSection', () => {
       expect(
         extensionsApi.fetchSettingsInstalledExtensions
       ).toHaveBeenLastCalledWith(undefined, 'plugins', {
+        locale: 'zh_Hans',
         q: undefined,
         slot_code: 'gateway_network',
         source_kind: 'uploaded'
@@ -389,6 +394,7 @@ describe('SettingsExtensionCenterSection', () => {
       expect(
         extensionsApi.fetchSettingsInstalledExtensions
       ).toHaveBeenLastCalledWith(undefined, 'resources', {
+        locale: 'zh_Hans',
         q: undefined,
         slot_code: undefined,
         source_kind: 'uploaded'
@@ -400,6 +406,7 @@ describe('SettingsExtensionCenterSection', () => {
       expect(
         extensionsApi.fetchSettingsInstalledExtensions
       ).toHaveBeenLastCalledWith(undefined, undefined, {
+        locale: 'zh_Hans',
         q: undefined,
         slot_code: 'other',
         source_kind: 'uploaded'
@@ -419,9 +426,7 @@ describe('SettingsExtensionCenterSection', () => {
         next_cursor: null,
         total_entries: category === 'runtime-extensions' ? 1 : 0,
         entries:
-          category === 'runtime-extensions'
-            ? [installableCatalogEntry]
-            : []
+          category === 'runtime-extensions' ? [installableCatalogEntry] : []
       })
     );
 

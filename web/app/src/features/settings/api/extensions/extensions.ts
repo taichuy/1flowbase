@@ -59,7 +59,8 @@ export const settingsInstalledExtensionsQueryKey = (
     filters?.q ?? '',
     filters?.slot_code ?? 'all-slots',
     filters?.source_kind ?? 'all-sources',
-    cursor ?? 'start'
+    cursor ?? 'start',
+    ...(filters?.locale ? [filters.locale] : [])
   ] as const;
 
 export const settingsInstalledExtensionsInfiniteQueryKey = (

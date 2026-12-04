@@ -286,6 +286,7 @@ interface ConsoleExtensionRiskChallengeErrorBody {
 const BASE = '/api/console/settings/extension-center';
 
 export interface ConsoleInstalledExtensionFilter {
+  locale?: string;
   q?: string;
   slot_code?: string;
   source_kind?: string;
@@ -304,7 +305,10 @@ export function listConsoleInstalledExtensions(
   if (filters?.slot_code) query.set('slot_code', filters.slot_code);
   if (filters?.source_kind) query.set('source_kind', filters.source_kind);
   return apiFetch<ConsoleInstalledExtensionPage>({
-    path: `${BASE}/installed?${query.toString()}`
+    path: `${BASE}/installed?${query.toString()}`,
+    headers: filters?.locale
+      ? { 'x-1flowbase-locale': filters.locale }
+      : undefined
   });
 }
 

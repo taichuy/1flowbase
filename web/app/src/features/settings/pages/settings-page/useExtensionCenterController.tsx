@@ -15,6 +15,7 @@ import {
 import { useNavigate } from '@tanstack/react-router';
 import { App, Modal } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { resolveAppLocale } from '../../../../shared/i18n/locales';
 import { shellSurfacesQueryKey } from '../../../../shared/api/shell-surfaces';
 import { systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
 import { useAuthStore } from '../../../../state/auth-store';
@@ -112,7 +113,8 @@ export function useExtensionCenterController({
 }) {
   const can = useConsoleOperationAccess();
   const { message } = App.useApp();
-  const { t } = useTranslation('settings');
+  const { t, i18n } = useTranslation('settings');
+  const locale = resolveAppLocale(i18n.resolvedLanguage ?? i18n.language);
   const navigate = useNavigate();
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const queryClient = useQueryClient();
@@ -171,53 +173,33 @@ export function useExtensionCenterController({
       ? undefined
       : (backendCatalogCategory ?? undefined);
 
-  const activeInstalledFilters = useMemo<
-    SettingsInstalledExtensionFilter | undefined
-  >(() => {
-    if (!isInstalledMode) return undefined;
-    const normalizedQuery = q?.trim() || undefined;
-    const effectiveSlot =
-      installedScope === 'other'
+  const activeInstalledFilters: SettingsInstalledExtensionFilter = {
+    locale,
+    q: isInstalledMode ? q?.trim() || undefined : undefined,
+    slot_code: !isInstalledMode
+      ? undefined
+      : installedScope === 'other'
         ? 'other'
         : installedScope === 'plugins' && slotFilter !== 'all'
           ? slotFilter
-          : undefined;
-    const effectiveSource = sourceFilter !== 'all' ? sourceFilter : undefined;
-    if (!normalizedQuery && !effectiveSlot && !effectiveSource) {
-      return undefined;
-    }
-    return {
-      q: normalizedQuery,
-      slot_code: effectiveSlot,
-      source_kind: effectiveSource
-    };
-  }, [installedScope, isInstalledMode, q, slotFilter, sourceFilter]);
-
+          : undefined,
+    source_kind:
+      isInstalledMode && sourceFilter !== 'all' ? sourceFilter : undefined
+  };
   const installedInitialCursor = isInstalledMode ? cursor : undefined;
-
   const installedQuery = useInfiniteQuery({
-    queryKey: activeInstalledFilters
-      ? settingsInstalledExtensionsQueryKey(
-          installedInitialCursor,
-          effectiveInstalledCategory,
-          activeInstalledFilters
-        )
-      : settingsInstalledExtensionsQueryKey(
-          installedInitialCursor,
-          effectiveInstalledCategory
-        ),
+    queryKey: settingsInstalledExtensionsQueryKey(
+      installedInitialCursor,
+      effectiveInstalledCategory,
+      activeInstalledFilters
+    ),
     initialPageParam: installedInitialCursor,
     queryFn: ({ pageParam }) =>
-      activeInstalledFilters
-        ? fetchSettingsInstalledExtensions(
-            pageParam,
-            effectiveInstalledCategory,
-            activeInstalledFilters
-          )
-        : fetchSettingsInstalledExtensions(
-            pageParam,
-            effectiveInstalledCategory
-          ),
+      fetchSettingsInstalledExtensions(
+        pageParam,
+        effectiveInstalledCategory,
+        activeInstalledFilters
+      ),
     getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
     retry: false
   });
@@ -611,7 +593,7 @@ export function useExtensionCenterController({
       : null;
   const toggleInstalledExtensionActivation = activationMutation.mutate;
   const activatingInstallationId = activationMutation.isPending
-    ? activationMutation.variables?.installationId ?? null
+    ? (activationMutation.variables?.installationId ?? null)
     : null;
   const runOperation = operationMutation.mutate;
 

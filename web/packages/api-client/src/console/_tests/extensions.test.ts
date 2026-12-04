@@ -28,8 +28,11 @@ describe('extension center client contract', () => {
 
   test('D4-AC-001 keeps installed inventory local and paginated', async () => {
     await expect(
-      listConsoleInstalledExtensions('cursor-1', 20, 'agent-flow')
+      listConsoleInstalledExtensions('cursor-1', 20, 'agent-flow', {
+        locale: 'zh_Hans'
+      })
     ).resolves.toMatchObject({
+      headers: { 'x-1flowbase-locale': 'zh_Hans' },
       path: '/api/console/settings/extension-center/installed?limit=20&cursor=cursor-1&category=agent-flow'
     });
   });
