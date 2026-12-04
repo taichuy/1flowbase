@@ -1,4 +1,5 @@
 mod managed_projection;
+mod native_targets;
 
 use std::sync::Arc;
 
@@ -205,16 +206,13 @@ impl ExtensionCenterAdapter {
                         &self.0.store,
                     )
                     .await?;
+                let target_index = native_targets::NativeTargetIndex::new(&native_targets);
                 for family in &mut families {
                     if family.current.identity.category != domain::ExtensionCategory::HostExtensions
                     {
                         continue;
                     }
-                    let target = native_targets.iter().find(|t| {
-                        t.category == family.current.identity.category
-                            && t.organization == family.current.identity.organization
-                            && t.artifact_id == family.current.identity.artifact_id
-                    });
+                    let target = target_index.first_for_family(&family.current.identity);
                     for version in &mut family.installed_versions {
                         version.is_current =
                             target.is_some_and(|t| t.enabled && t.installation_id == version.id);
@@ -381,9 +379,7 @@ impl ExtensionCenterAdapter {
                     if let Some(installation) = plugin_record {
                         let has_target = installation.category
                             != domain::ExtensionCategory::HostExtensions
-                            || native_targets
-                                .iter()
-                                .any(|t| t.installation_id == installation.id);
+                            || target_index.contains_installation(installation.id);
                         response.desired_state =
                             has_target.then(|| installation.desired_state.as_str().to_string());
                         if let Some(artifact) =
