@@ -374,13 +374,20 @@ test('source-bound review matches complete current content without historical li
   assert.equal(findings[0].suppressionReason, 'the fixed Some literal cannot be None in this fixture');
 });
 
+// These three read-only contracts inspect one checkout; mutation fixtures below
+// still call the real scanner against their own roots on every change.
+let currentSnapshot;
+const currentRepoFindings = () => currentSnapshot ??= collectRustBackendFindings({
+  repoRoot: path.resolve(__dirname, '../../../..'), includeSuppressed: true,
+});
+
 test('every current Rust baseline exception matches a live finding', () => {
   const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
   const baseline = JSON.parse(fs.readFileSync(
     path.join(repoRoot, 'scripts', 'node', 'check-rust-backend', 'baseline.json'),
     'utf8'
   ));
-  const findings = collectRustBackendFindings({ repoRoot, includeSuppressed: true });
+  const findings = currentRepoFindings();
   const key = (entry) => JSON.stringify([entry.rule, entry.file, entry.snippet]);
   const liveKeys = new Set(findings.map(key));
   const stale = baseline.allowedFindings.filter((entry) => !liveKeys.has(key(entry)));
@@ -391,10 +398,9 @@ test('every current Rust baseline exception matches a live finding', () => {
 });
 
 test('current api routes do not contain active blocking IO warnings', () => {
-  const repoRoot = path.resolve(__dirname, '..', '..', '..', '..');
-  const findings = collectRustBackendFindings({ repoRoot }).filter(
+  const findings = currentRepoFindings().filter(
     (finding) =>
-      finding.rule === 'blocking-in-async-context'
+      !finding.suppressed && finding.rule === 'blocking-in-async-context'
       && (finding.file.startsWith('api/apps/api-server/src/routes/')
         || /^api\/crates\/api\/[^/]+\/src\/(?:routes|contracts\/routes|slices\/routes)\//u.test(finding.file))
   );
@@ -414,7 +420,7 @@ test('OAuth consent hash persistence exception does not exempt response credenti
     assert.equal(typeof fields, 'string');
     assert.doesNotMatch(fields, /\b(?:token_hash|password_hash|api_key_secret)\b/u);
   }
-  const findings = collectRustBackendFindings({ repoRoot, includeSuppressed: true });
+  const findings = currentRepoFindings();
   const persisted = findings.filter((item) => item.file === relativePath && item.rule === 'no-sensitive-serialize');
   assert.equal(persisted.length, 1);
   assert.equal(persisted[0].snippet, 'token_hash: String,');
