@@ -111,12 +111,14 @@ pub(super) fn entry_matches_slot_filter(entry: &CatalogSearchEntry, slot: &str) 
         == Some("client_collector");
     match slot {
         "client_collector" => is_collector,
-        "gateway_network" => entry.slot_codes.iter().any(|candidate| {
-            matches!(
-                candidate.as_str(),
-                "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
-            )
-        }) || entry.artifact.contains("privacy-masking"),
+        "gateway_network" => {
+            entry.slot_codes.iter().any(|candidate| {
+                matches!(
+                    candidate.as_str(),
+                    "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
+                )
+            }) || entry.artifact.contains("privacy-masking")
+        }
         "managed_service" => {
             entry.category == "runtime-extensions"
                 && !is_collector
