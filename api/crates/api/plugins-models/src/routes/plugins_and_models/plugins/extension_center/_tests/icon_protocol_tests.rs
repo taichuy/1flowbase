@@ -256,14 +256,111 @@ async fn installed_collector_description_drives_localized_search_and_falls_back_
         if let Some(zh) = zh {
             descriptions.insert("zh_Hans".into(), json!(zh));
         }
-        let locale = super::interface::installed_inventory_locale(preferred.map(str::to_owned));
+        let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(
+            &axum::http::HeaderMap::new(),
+        )
+        .resolve(preferred.map(str::to_owned));
         let mut response = to_local_inventory_entry(current.clone()).unwrap();
-        populate_installed_entry_metadata(&mut response, &current, None, None, None, &locale).await;
+        populate_installed_entry_metadata(
+            &mut response,
+            &current,
+            None,
+            None,
+            None,
+            locale.as_str(),
+        )
+        .await;
         assert_eq!(response.description.as_deref(), Some(expected));
         assert!(installed_entry_matches_query(
             &response,
             &expected.to_lowercase()
         ));
         assert!(!installed_entry_matches_query(&response, absent));
+    }
+}
+
+#[tokio::test]
+async fn installed_frontstage_copy_respects_request_locale_and_provenance() {
+    let manifest = plugin_framework::parse_plugin_manifest(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../plugins/capability-plugins/1flowbase/manifest.yaml"
+    )))
+    .unwrap();
+    for (requested, preferred, source, reserved, organization, custom_name, translated) in [
+        (
+            "zh_Hans",
+            "en_US",
+            "builtin",
+            true,
+            "1flowbase",
+            false,
+            true,
+        ),
+        (
+            "en_US",
+            "zh_Hans",
+            "builtin",
+            true,
+            "1flowbase",
+            false,
+            false,
+        ),
+        (
+            "zh_Hans",
+            "en_US",
+            "uploaded",
+            false,
+            "1flowbase",
+            false,
+            false,
+        ),
+        ("zh_Hans", "en_US", "builtin", true, "other", false, false),
+        ("zh_Hans", "en_US", "builtin", true, "1flowbase", true, true),
+    ] {
+        let mut headers = axum::http::HeaderMap::new();
+        headers.insert("x-1flowbase-locale", requested.parse().unwrap());
+        let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers)
+            .resolve(Some(preferred.into()));
+        let mut record = sample_extension_record("1flowbase", None, json!({}));
+        record.identity.category = domain::ExtensionCategory::CapabilityPlugins;
+        record.identity.organization = organization.into();
+        record.source_kind = source.into();
+        record.is_system_reserved = reserved;
+        let mut plugin = sample_plugin_record(
+            record.id,
+            "1flowbase",
+            json!({"description":manifest.description}),
+        );
+        plugin.display_name = if custom_name {
+            "My block".into()
+        } else {
+            manifest.display_name.clone()
+        };
+        let mut response = to_local_inventory_entry(record.clone()).unwrap();
+        populate_installed_entry_metadata(
+            &mut response,
+            &record,
+            Some(&plugin),
+            None,
+            None,
+            locale.as_str(),
+        )
+        .await;
+        assert_eq!(
+            response.display_name.as_deref(),
+            Some(if translated && !custom_name {
+                "1flowbase 内置前台区块"
+            } else {
+                &plugin.display_name
+            })
+        );
+        assert_eq!(
+            response.description.as_deref(),
+            Some(if translated {
+                "系统内置的通用原生 React 区块类型，可在所有工作区使用。"
+            } else {
+                &manifest.description
+            })
+        );
     }
 }

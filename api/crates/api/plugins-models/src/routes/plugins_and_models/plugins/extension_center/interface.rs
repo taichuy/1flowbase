@@ -22,7 +22,10 @@ pub(crate) enum ExtensionCenterInput {
     GrantContributionPermission(Uuid, GrantContributionPermissionRequest),
     RevokeContributionPermission(Uuid, RevokeContributionPermissionRequest),
     QueryContributionAuthorizations(Uuid),
-    ListInstalled(LocalExtensionInventoryQuery),
+    ListInstalled(
+        LocalExtensionInventoryQuery,
+        console_interface::ConsoleLocaleHints,
+    ),
     Select(Uuid),
     Enable(Uuid),
     Disable(Uuid),
@@ -54,13 +57,6 @@ pub(crate) enum ExtensionCenterOutput {
 }
 
 struct ExtensionCenterAdapter(ExtensionCenterDependencies);
-
-pub(super) fn installed_inventory_locale(preferred_locale: Option<String>) -> String {
-    console_interface::ConsoleLocaleHints::from_headers(&HeaderMap::new())
-        .resolve(preferred_locale)
-        .as_str()
-        .to_owned()
-}
 
 impl ExtensionCenterAdapter {
     async fn execute_inner(
@@ -148,7 +144,7 @@ impl ExtensionCenterAdapter {
                     snapshot.try_into()?,
                 ))
             }
-            ExtensionCenterInput::ListInstalled(query) => {
+            ExtensionCenterInput::ListInstalled(query, hints) => {
                 enum InstalledCategoryFilter {
                     Plugins,
                     Resources,
@@ -197,7 +193,7 @@ impl ExtensionCenterAdapter {
                     .await?
                     .ok_or(control_plane::errors::ControlPlaneError::NotAuthenticated)?
                     .preferred_locale;
-                let locale = installed_inventory_locale(preferred_locale);
+                let locale = hints.resolve(preferred_locale);
                 let mut families = extension_installation_service(&self.0)
                     .list_installed_families_for_node(&self.0.api_node_id)
                     .await?;
@@ -298,7 +294,7 @@ impl ExtensionCenterAdapter {
                             plugin,
                             derived_dir.as_deref(),
                             catalog_fallback,
-                            &locale,
+                            locale.as_str(),
                         )
                         .await;
                         if normalized_source
@@ -431,7 +427,7 @@ impl ExtensionCenterAdapter {
                         plugin_record,
                         artifact_local_path.as_deref(),
                         catalog_fallback,
-                        &locale,
+                        locale.as_str(),
                     )
                     .await;
                     let managed_ids = response

@@ -462,11 +462,12 @@ pub async fn list_local_extension_inventory(
     headers: HeaderMap,
     Query(query): Query<LocalExtensionInventoryQuery>,
 ) -> Result<Json<ApiSuccess<LocalExtensionInventoryPageResponse>>, ApiError> {
+    let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers);
     let output = invoke_interface(
         state,
         headers,
         "http.console.extension-center.installed.v1",
-        interface::ExtensionCenterInput::ListInstalled(query),
+        interface::ExtensionCenterInput::ListInstalled(query, locale),
         false,
     )
     .await?;

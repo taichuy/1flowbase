@@ -81,7 +81,7 @@ impl ApiInput for ExtensionCenterInput {
             | Self::Enable(installation_id)
             | Self::Disable(installation_id)
             | Self::Delete(installation_id) => json!({"path":{"installation_id":installation_id}}),
-            Self::ListInstalled(query) => json!({"query":event::to_value(query)?}),
+            Self::ListInstalled(query, _) => json!({"query":event::to_value(query)?}),
             Self::ListCatalog { category, query } => {
                 json!({"path":{"category":category},"query":event::to_value(query)?})
             }

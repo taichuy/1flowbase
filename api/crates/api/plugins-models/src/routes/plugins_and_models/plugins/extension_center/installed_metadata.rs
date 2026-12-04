@@ -234,4 +234,23 @@ pub(super) async fn populate_installed_entry_metadata(
             response.slot_codes = catalog.slot_codes.clone();
         }
     }
+
+    // Translate only the bundled manifest copy, not custom text or another installation.
+    if locale == "zh_Hans"
+        && current.is_system_reserved
+        && current.source_kind == "builtin"
+        && current.identity.category == domain::ExtensionCategory::CapabilityPlugins
+        && current.identity.organization == "1flowbase"
+        && current.identity.artifact_id == "1flowbase"
+    {
+        if response.display_name.as_deref() == Some("1flowbase Built-in Frontstage Block") {
+            response.display_name = Some("1flowbase 内置前台区块".into());
+        }
+        if response.description.as_deref()
+            == Some("System-owned generic Native React block type available in every workspace.")
+        {
+            response.description =
+                Some("系统内置的通用原生 React 区块类型，可在所有工作区使用。".into());
+        }
+    }
 }
