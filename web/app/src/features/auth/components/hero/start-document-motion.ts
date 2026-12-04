@@ -22,7 +22,9 @@ if (art) {
     art.querySelector('.auth-sign-in-hero')!
   );
 
-  const chinese = getInitialAppLocale() === 'zh_Hans';
+  const locale = getInitialAppLocale();
+  document.documentElement.lang = locale.replace('_', '-');
+  const chinese = locale === 'zh_Hans';
   const slogan = chinese ? zhTagline : enTagline;
   const scene = document.getElementById(documentSceneId)!;
   const footer = scene.querySelector<HTMLElement>('.auth-sign-in-footer')!;
