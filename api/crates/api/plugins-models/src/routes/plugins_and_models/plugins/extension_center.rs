@@ -1126,7 +1126,7 @@ pub async fn install_official_extension(
     let interface::ExtensionCenterOutput::Install(outcome) = output else {
         unreachable!("extension install binding returned a different output")
     };
-    Ok(project_install_outcome(outcome))
+    Ok(project_install_outcome(*outcome))
 }
 
 #[utoipa::path(
@@ -1152,7 +1152,7 @@ pub async fn update_official_extension(
     let interface::ExtensionCenterOutput::Install(outcome) = output else {
         unreachable!("extension update binding returned a different output")
     };
-    Ok(project_install_outcome(outcome))
+    Ok(project_install_outcome(*outcome))
 }
 
 pub mod upload;

@@ -123,7 +123,7 @@ impl ApiOutput for ExtensionCenterOutput {
             Self::Catalog(value) => event::to_value(value),
             Self::CatalogEntry(value) => event::to_value(value),
             Self::Updates(value) => event::to_value(value),
-            Self::Install(value) => match value {
+            Self::Install(value) => match value.as_ref() {
                 ExtensionInstallOutcome::Existing(value)
                 | ExtensionInstallOutcome::Created(value) => {
                     event::to_value(&InstallEvent::Installed(value))

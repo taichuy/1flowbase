@@ -618,5 +618,5 @@ pub async fn install_uploaded_extension(
     let interface::ExtensionCenterOutput::Install(outcome) = output else {
         unreachable!("extension upload binding returned a different output")
     };
-    Ok(project_install_outcome(outcome))
+    Ok(project_install_outcome(*outcome))
 }

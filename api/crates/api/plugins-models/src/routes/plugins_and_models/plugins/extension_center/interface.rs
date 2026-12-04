@@ -50,7 +50,7 @@ pub(crate) enum ExtensionCenterOutput {
     Catalog(ExtensionCatalogGatewayPageResponse),
     CatalogEntry(ExtensionCatalogGatewayEntryResponse),
     Updates(ExtensionUpdateCheckResponse),
-    Install(ExtensionInstallOutcome),
+    Install(Box<ExtensionInstallOutcome>),
 }
 
 struct ExtensionCenterAdapter(ExtensionCenterDependencies);
@@ -775,26 +775,30 @@ impl ExtensionCenterAdapter {
                     },
                 ))
             }
-            ExtensionCenterInput::InstallOfficial(body) => Ok(ExtensionCenterOutput::Install(
-                install_or_update_official_extension(
-                    &self.0,
-                    actor,
-                    body,
-                    "extension_center.install",
-                )
-                .await?,
-            )),
-            ExtensionCenterInput::UpdateOfficial(body) => Ok(ExtensionCenterOutput::Install(
-                install_or_update_official_extension(
-                    &self.0,
-                    actor,
-                    body,
-                    "extension_center.update",
-                )
-                .await?,
-            )),
+            ExtensionCenterInput::InstallOfficial(body) => {
+                Ok(ExtensionCenterOutput::Install(Box::new(
+                    install_or_update_official_extension(
+                        &self.0,
+                        actor,
+                        body,
+                        "extension_center.install",
+                    )
+                    .await?,
+                )))
+            }
+            ExtensionCenterInput::UpdateOfficial(body) => {
+                Ok(ExtensionCenterOutput::Install(Box::new(
+                    install_or_update_official_extension(
+                        &self.0,
+                        actor,
+                        body,
+                        "extension_center.update",
+                    )
+                    .await?,
+                )))
+            }
             ExtensionCenterInput::InstallUploaded(fields) => Ok(ExtensionCenterOutput::Install(
-                upload::install_uploaded_artifact(&self.0, actor, fields).await?,
+                Box::new(upload::install_uploaded_artifact(&self.0, actor, fields).await?),
             )),
         }
     }
