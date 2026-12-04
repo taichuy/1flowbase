@@ -2,17 +2,17 @@
 
 ## 1. Authority & DESIGN.md Routing
 
-[DESIGN.md](../../../../DESIGN.md) 是唯一视觉设计真值；本文件提供**按任务定位章节**、**页面样式自管隔离规范**与**微观排布蓝图**，不维护第二套配色或圆角体系。精确值查 [tokens.css](../../../../web/app/src/styles/tokens.css)、[theme-derivation.ts](../../../../web/packages/ui/src/theme-derivation.ts) 与 [theme.ts](../../../../web/packages/ui/src/theme.ts)。
+[DESIGN.md](../../../../DESIGN.md) 是唯一视觉设计真值；本文件提供**按问题局部跳转章节行号**、**页面样式自管隔离规范**与**微观排布蓝图**（查 `DESIGN.md` 时只按下方行号范围局部读取，无需整篇通读）。触碰动态主题底层或 `web/packages/*` 时另读 [theme-and-packages](theme-and-packages.md)。
 
-| 设计与布局问题 | DESIGN.md 入口 | 实现取证 |
+| 设计与布局问题 | DESIGN.md 局部读取范围 | 实现取证 |
 | --- | --- | --- |
-| 属于 Brand / Product / Tool 哪一层 | §1 真值、§2 三种视觉表达层 | `theme-derivation.ts`、`app-shell`、当前 feature |
-| 品牌色、交互蓝、状态色与动态主题派生 | §3 语义颜色系统、§9 Editor UI | `tokens.css`、`theme-derivation.ts`、状态 DTO |
-| 字号档位、`tabular-nums`、温润圆角、可逆动效 | §4 排版、密度、圆角层级（§4.3）与动效（§4.5） | `tokens.css`、同目录局部 `.css` |
-| 页面骨架、双层筛选、有框/无框按钮与货架 Recipe | §5 页面构造（含 §5.4）、§8 Recipe | `extension-center`、当前 route 与 section |
-| 共享组件选择与 Drawer / Inspector / Modal | §5.3 详情模型、§6–§7 组件规则 | `shared/ui` 与同类对象入口 |
-| 小屏降级、键盘焦点与触摸目标 | §10 响应式与可访问性 | 受影响页面桌面与 `390×844` 移动端截图 |
-| 全局动态主题联动 vs 页面局部样式自管隔离 | §11 主题联动与页面样式隔离边界 | 局部 `.css` 前缀命名与 `style-boundary` |
+| 属于 Brand / Product / Tool 哪一层 | §1–§2（`L3–L88`） | `app-shell`、当前 feature |
+| 品牌色、交互蓝、状态色与中性色阶 | §3（`L90–L155`）、§9 Editor UI（`L382–L404`） | `tokens.css`、`theme-derivation.ts`、状态 DTO |
+| 字号档位、`tabular-nums`、温润圆角、可逆动效 | §4（`L157–L232`） | `tokens.css`、同目录局部 `.css` |
+| 页面骨架、双层筛选、有框/无框按钮与货架 Recipe | §5（`L234–L281`）、§8 Recipe（`L364–L380`） | `extension-center`、当前 route 与 section |
+| 共享组件选择与 Drawer / Inspector / Modal 规则 | §5.3（`L259–L268`）、§6–§7（`L283–L362`） | `shared/ui` 与同类对象入口 |
+| 小屏降级、键盘焦点与触摸目标 | §10（`L406–L422`） | 受影响页面桌面与 `390×844` 移动端截图 |
+| 全局动态主题联动 vs 页面局部样式自管隔离 | §11–§13（`L424–L485`） | 局部 `.css` 前缀命名与 `style-boundary` |
 
 ## 2. Dynamic Theme × Page-Isolated CSS（防跨页破坏核心法则）
 
