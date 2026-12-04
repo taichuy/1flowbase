@@ -451,7 +451,7 @@ function buildPrVerifyPlan({ changedFiles = [], repoRoot = getRepoRoot() } = {})
   const files = changedFiles.filter((file) => !isIgnoredPath(file));
   const backendFiles = files.filter((file) => file.startsWith('api/'));
   const globalPath = files.length === 0 || files.some((file) =>
-    !/^(?:api|web|docs)\//u.test(file) || /(?:[./-]lock(?:b|file)?(?:\.ya?ml|\.json)?|shrinkwrap\.(?:ya?ml|json))$/iu.test(file)
+    (!/^(?:api|web|docs)\//u.test(file) && !/^\.agents\/skills\/.+\.md$/u.test(file)) || /(?:[./-]lock(?:b|file)?(?:\.ya?ml|\.json)?|shrinkwrap\.(?:ya?ml|json))$/iu.test(file)
     || /^api\/(?:Cargo\.toml|\.cargo\/|rust-toolchain)/u.test(file));
   const impacted = !globalPath && backendFiles.length ? getImpactedCheckScopes(repoRoot, backendFiles) : [];
   const global = globalPath || impacted === null;
