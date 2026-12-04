@@ -108,8 +108,8 @@
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c",
-          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d164ffd5b3b9671bd9873fefd405bba4ecaf7186c8f8b73c2b7a50b024bf4eff","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
+          "sha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","8532854c459467a7e538a386e4d07aa968ccb782002ee362a8cae8941b77170f","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/document-motion.ts",
@@ -153,8 +153,8 @@
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8667cdbf88f46b8f0a19c4f86850b01a10b97b3b25b3e0e5e30b23a5facd015f",
-          "witnesses": ["76d80d73c98622e0fa9347a34eb631c60fc7de06ca406b0feb570af27c78d86d"]
+          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
+          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
         }
       ],
       "targets": ["51fe02af3eac633494432a065bb69cc685bd0d1642b206e4dc9c86bf0da8d62c"]
@@ -162,8 +162,8 @@
     {
       "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
       "rule": "deslop/unused-file",
-      "sourceSha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c",
-      "reason": "The login document builder names this file as an explicit Vite IIFE library entry, then embeds the generated script in the served opening HTML. The build witness requires inline requestAnimationFrame and the start metadata endpoint with no dynamic import. The missing React import is deliberate, not evidence that the file is unused.",
+      "sourceSha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
+      "reason": "The login document builder names this file as an explicit Vite IIFE library entry, then embeds the generated script in the served opening HTML. The build witness requires inline requestAnimationFrame and the start metadata endpoint with no dynamic import. The missing React import is deliberate, not evidence that the file is unused. Executing the emitted inline script sets the document language before the metadata response and hands that exact request to the live UI.",
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.ts",
@@ -177,11 +177,11 @@
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8667cdbf88f46b8f0a19c4f86850b01a10b97b3b25b3e0e5e30b23a5facd015f",
-          "witnesses": ["76d80d73c98622e0fa9347a34eb631c60fc7de06ca406b0feb570af27c78d86d"]
+          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
+          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
         }
       ],
-      "targets": ["06ad130540f08b605542ebc5b2666f4719b362b64bf2c4f8ba78974169026c28"]
+      "targets": ["839ef9efaa883676eb5878da188e8219b492643d3fe630b36413cedc2c5475bd"]
     },
     {
       "file": "web/app/src/features/auth/lib/default-login-artifact.ts",
@@ -280,13 +280,13 @@
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "c1d0963ceb7db21027874ccf262b22eecfd72d6578cc3b9fb8e5abba28b4c44c",
-          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d164ffd5b3b9671bd9873fefd405bba4ecaf7186c8f8b73c2b7a50b024bf4eff","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
+          "sha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","8532854c459467a7e538a386e4d07aa968ccb782002ee362a8cae8941b77170f","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
-          "sha256": "8667cdbf88f46b8f0a19c4f86850b01a10b97b3b25b3e0e5e30b23a5facd015f",
-          "witnesses": ["76d80d73c98622e0fa9347a34eb631c60fc7de06ca406b0feb570af27c78d86d"]
+          "sha256": "8f7e5a6bcc9d054cbda41c73aaccecc1a58076098d16b6beb21c12ccd3069d04",
+          "witnesses": ["7059935fe4116841cf9eef2c775572f6363bfd8a968adca608e39a92e4656b09"]
         }
       ],
       "targets": ["df82685838688ec8db050c47e79f7ab35278b3b6c4e857d81a3d68ba88f26c95"]
