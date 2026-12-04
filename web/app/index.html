@@ -156,12 +156,13 @@
         data-testid="application-bootstrap-shell"
         role="status"
         aria-live="polite"
-        aria-label="thinking"
+        data-document-loader
+        aria-label="Loading"
       >
         <div class="application-bootstrap-shell__content">
           <div class="application-bootstrap-shell__indicator">
             <div class="application-bootstrap-shell__spinner"></div>
-            <span>thinking</span>
+            <span data-loading-caption>Loading</span>
           </div>
           <div class="application-bootstrap-shell__surface" aria-hidden="true">
             <div

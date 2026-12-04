@@ -1,3 +1,4 @@
+import { anonymousLoadingLabel } from './loading-copy';
 import React from 'react';
 
 export const AUTH_LOADING_ICON_PATH =
@@ -23,6 +24,7 @@ export function AnonymousLoadingState({
   showSpinner = true,
   showSkeleton = true
 }: AnonymousLoadingStateProps) {
+  const label = anonymousLoadingLabel();
   return (
     <div
       className={[
@@ -33,9 +35,10 @@ export function AnonymousLoadingState({
       ]
         .filter(Boolean)
         .join(' ')}
+      data-document-loader=""
       role="status"
       aria-live="polite"
-      aria-label="thinking"
+      aria-label={label}
     >
       <div
         className={`anonymous-loading__spin${showSpinner ? ' anonymous-loading__spin--active' : ''}`}
@@ -45,7 +48,7 @@ export function AnonymousLoadingState({
             <svg viewBox="0 0 1024 1024" focusable="false" fill="currentColor">
               <path d={AUTH_LOADING_ICON_PATH} />
             </svg>
-            <span>thinking</span>
+            <span data-loading-caption="">{label}</span>
           </div>
         )}
         <div className="anonymous-loading__container" aria-hidden="true">
