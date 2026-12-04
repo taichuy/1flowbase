@@ -66,6 +66,7 @@ function ResetBoundary({
 }
 
 test('production route failures log the cause but only render recovery copy', () => {
+  window.localStorage.removeItem('1flowbase.ui.locale_preference');
   vi.stubEnv('DEV', false);
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {

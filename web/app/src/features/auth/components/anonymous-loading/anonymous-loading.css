@@ -44,7 +44,7 @@
   align-items: center;
   flex-direction: column;
   gap: 12px;
-  color: #1677ff;
+  color: var(--color-primary, #1677ff);
 }
 .anonymous-loading__indicator svg {
   display: block;

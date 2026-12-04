@@ -1,3 +1,4 @@
+import { getInitialAppLocale } from '../../shared/i18n/initial-locale';
 import {
   matchesDevModuleGraphError,
   matchesModuleLoadError
@@ -6,7 +7,8 @@ import {
 // Both startup fallbacks render before the app's translation provider is available.
 export function bootFailureCopy(error: unknown) {
   const lang = document.documentElement.lang;
-  const zh = /^zh(?:-|$)/i.test(lang && lang !== 'en' ? lang : navigator.language);
+  const fallback = /^zh(?:-|$)/i.test(lang && lang !== 'en' ? lang : navigator.language) ? 'zh_Hans' : 'en_US';
+  const zh = getInitialAppLocale([fallback]) === 'zh_Hans';
   const retry = zh ? '重新加载' : 'Reload';
 
   if (import.meta.env.DEV && matchesDevModuleGraphError(error)) {

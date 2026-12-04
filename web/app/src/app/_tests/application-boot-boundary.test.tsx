@@ -20,6 +20,7 @@ function BrokenRuntime({ message }: { message: string }): ReactNode {
 
 describe('ApplicationBootBoundary', () => {
   beforeEach(() => {
+    window.localStorage.removeItem('1flowbase.ui.locale_preference');
     document.documentElement.lang = 'zh-CN';
     vi.mocked(recoverDevModuleGraph).mockClear();
   });
