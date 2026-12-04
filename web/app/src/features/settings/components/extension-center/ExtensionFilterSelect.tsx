@@ -45,15 +45,7 @@ export function ExtensionFilterSelect<T extends string>({
           }
         }}
         content={
-          <div
-            className="ext-filter-menu"
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') {
-                event.stopPropagation();
-                setOpen(false);
-              }
-            }}
-          >
+          <div className="ext-filter-menu">
             {options.map((option) => {
               const selected = option.value === value;
               return (
@@ -62,6 +54,12 @@ export function ExtensionFilterSelect<T extends string>({
                   type="button"
                   className="ext-filter-menu__item"
                   data-selected={selected ? 'true' : 'false'}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Escape') {
+                      event.stopPropagation();
+                      setOpen(false);
+                    }
+                  }}
                   onClick={() => {
                     onChange(option.value);
                     setOpen(false);

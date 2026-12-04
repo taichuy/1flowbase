@@ -52,7 +52,7 @@
         },
         {
           "file": "DESIGN.md",
-          "sha256": "9c62c8af055a6d65e44e84bcaa7cbfa039811556daee31d92cb525caca64ba93"
+          "sha256": "19924677f38f75f082c3da9bbdf7387dfce54569c36881cd6f0f64a4dc204238"
         }
       ],
       "targets": ["96a13b6edbd6847d7254d5155e2112626b8828c38b8119c62812d893f29391ad"]
@@ -85,7 +85,7 @@
         },
         {
           "file": "DESIGN.md",
-          "sha256": "9c62c8af055a6d65e44e84bcaa7cbfa039811556daee31d92cb525caca64ba93"
+          "sha256": "19924677f38f75f082c3da9bbdf7387dfce54569c36881cd6f0f64a4dc204238"
         }
       ],
       "targets": ["96a13b6edbd6847d7254d5155e2112626b8828c38b8119c62812d893f29391ad"]
