@@ -64,6 +64,32 @@ test('unrelated WebSocket recovery counts controlled upstream attempts from the 
   assert.equal(result.rows.length, ERROR_FIDELITY_ROWS.length);
 });
 
+test('HTTP 5xx outer replay counts cumulative typed attempts, not the final epoch alone', async () => {
+  for (const [charged, expected] of [[2, 'PASS'], [1, 'FAIL'], [3, 'FAIL'], [null, 'FAIL']]) {
+    const fixture = fixtureDependencies();
+    const { observeClient, observeRun } = fixture.dependencies;
+    const retried = new Set();
+    fixture.dependencies.observeClient = async (...args) => {
+      const result = await observeClient(...args);
+      if (args[0] === 'responses-sse' && args[2].id === 'json') {
+        retried.add(args[3]);
+        await observeClient(...args);
+      }
+      return result;
+    };
+    fixture.dependencies.observeRun = async (target, trace) => {
+      const run = await observeRun(target, trace);
+      if (retried.has(trace)) run.durable.error_payload.ai_native_recovery = {
+        outer_attempt: 1, provider_attempts_consumed: 1, total_attempts_charged: charged,
+        total_attempt_budget: 4, decision: 'attempt_budget_exhausted', provider_disposition: 'logical_invocation_retry',
+      };
+      return run;
+    };
+    const result = await runGatewayErrorMatrix({ ready: { targets: {} }, mockSnapshot: fixture.mockSnapshot }, fixture.dependencies);
+    assert.equal(result.rows.find(row => row.id === 'json/responses-sse').verdict, expected);
+  }
+});
+
 test('WebSocket semantic retry success rejects an unexpected HTTP fallback', async () => {
   const fixture = fixtureDependencies(false, false, true);
   const result = await runGatewayErrorMatrix({ ready: { targets: {} }, mockSnapshot: fixture.mockSnapshot }, fixture.dependencies);
