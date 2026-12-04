@@ -51,10 +51,10 @@ const {
   importOrigin,
   importedCall,
   finiteValueProof,
-} = require("./source-unit.js");
+} = require("../source-unit.js");
 const {
   createNativeReceiverCertificate,
-} = require("./native-provenance/receiver.js");
+} = require("../native-provenance/receiver.js");
 const digest = (source) => createHash("sha256").update(source).digest("hex");
 
 function functionOwner(unit, node) {

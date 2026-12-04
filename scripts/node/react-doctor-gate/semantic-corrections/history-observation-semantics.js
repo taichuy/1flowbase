@@ -1,13 +1,13 @@
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const { completionObservation } = require("./history-observation/completion.js");
+const { completionObservation } = require("../history-observation/completion.js");
 const {
   parseUnit,
   unwrap,
   memberName,
   immutable,
   importedCall,
-} = require("./source-unit.js");
+} = require("../source-unit.js");
 
 const TOOL = "react-doctor@0.2.16";
 const EVENT_PROP =

@@ -1,6 +1,6 @@
 const path = require("node:path");
 const { createHash } = require("node:crypto");
-const { parseUnit, unwrap, immutable } = require("./source-unit.js");
+const { parseUnit, unwrap, immutable } = require("../source-unit.js");
 
 const TOOL = "react-doctor@0.2.16";
 const RULE = "design-no-em-dash-in-jsx-text";

@@ -8,7 +8,7 @@ const {
   immutable,
   importOrigin,
   importedCall,
-} = require("./source-unit.js");
+} = require("../source-unit.js");
 
 const TOOL = "react-doctor@0.2.16";
 const FUNCTIONS = new Set([

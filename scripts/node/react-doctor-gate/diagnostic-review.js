@@ -3,16 +3,16 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { targetAt, witnesses, containsWitnesses } = require('./anchors/fingerprints.js');
 const { parseUnit, withSourceUnitCache } = require('./source-unit.js');
-const { createEffectSemanticCorrections } = require('./effect-semantics.js');
-const { createAsyncSemanticCorrections } = require('./async-semantics.js');
-const { createRenderSemanticCorrections } = require('./render-semantics.js');
-const { createQueryInvalidationSemanticCorrections } = require('./query-invalidation-semantics.js');
-const { createCompositionSemanticCorrections } = require('./composition-semantics.js');
-const { createResourceSemanticCorrections } = require('./resource-semantics.js');
-const { createHistoryObservationSemanticCorrections } = require('./history-observation-semantics.js');
-const { createNativeContentSemanticCorrections } = require('./native-content-semantics.js');
-const { createDraftRenderSemanticCorrections } = require('./draft-render-semantics.js');
-const { createMarkerSemanticCorrections } = require('./marker-semantics.js');
+const { createEffectSemanticCorrections } = require('./semantic-corrections/effect-semantics.js');
+const { createAsyncSemanticCorrections } = require('./semantic-corrections/async-semantics.js');
+const { createRenderSemanticCorrections } = require('./semantic-corrections/render-semantics.js');
+const { createQueryInvalidationSemanticCorrections } = require('./semantic-corrections/query-invalidation-semantics.js');
+const { createCompositionSemanticCorrections } = require('./semantic-corrections/composition-semantics.js');
+const { createResourceSemanticCorrections } = require('./semantic-corrections/resource-semantics.js');
+const { createHistoryObservationSemanticCorrections } = require('./semantic-corrections/history-observation-semantics.js');
+const { createNativeContentSemanticCorrections } = require('./semantic-corrections/native-content-semantics.js');
+const { createDraftRenderSemanticCorrections } = require('./semantic-corrections/draft-render-semantics.js');
+const { createMarkerSemanticCorrections } = require('./semantic-corrections/marker-semantics.js');
 
 const REVIEW_FILE = 'scripts/node/react-doctor-gate/reviews.json';
 

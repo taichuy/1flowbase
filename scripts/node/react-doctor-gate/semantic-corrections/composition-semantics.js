@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { parseUnit, unwrap, memberName, immutable, importOrigin, importedCall } = require('./source-unit.js');
+const { parseUnit, unwrap, memberName, immutable, importOrigin, importedCall } = require('../source-unit.js');
 
 const TOOL = 'react-doctor@0.2.16';
 const COMMIT = '2d1ab245f0cbaa87529067e6e3ed9ac08362d1fc';

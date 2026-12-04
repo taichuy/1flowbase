@@ -5,8 +5,8 @@ const {
   unwrap,
   memberName,
   immutable,
-} = require("./source-unit.js");
-const { createRenderContracts } = require("./render-contracts.js");
+} = require("../source-unit.js");
+const { createRenderContracts } = require("../render-contracts.js");
 
 const TOOL = "react-doctor@0.2.16";
 const TAGS = {

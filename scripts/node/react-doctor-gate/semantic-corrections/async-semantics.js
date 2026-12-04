@@ -2,7 +2,7 @@ const path = require("node:path");
 const { createHash } = require("node:crypto");
 const {
   createSharedHttpMutationProof,
-} = require("./async-semantics/shared-http-mutation.js");
+} = require("../async-semantics/shared-http-mutation.js");
 const {
   parseUnit,
   unwrap,
@@ -10,7 +10,7 @@ const {
   immutable,
   importedCall,
   finiteValueProof,
-} = require("./source-unit.js");
+} = require("../source-unit.js");
 
 const TOOL = "react-doctor@0.2.16";
 const PROVENANCE = {

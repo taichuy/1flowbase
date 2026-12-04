@@ -6,10 +6,10 @@ const {
   memberName,
   immutable,
   importedCall,
-} = require("./source-unit.js");
+} = require("../source-unit.js");
 const {
   createNativeReceiverCertificate,
-} = require("./native-provenance/receiver.js");
+} = require("../native-provenance/receiver.js");
 
 const TOOL = "react-doctor@0.2.16";
 const RULE = "query-mutation-missing-invalidation";
