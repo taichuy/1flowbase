@@ -30,10 +30,10 @@ export function IssuesDrawer({
     >
       {issues.length > 0 ? (
         <ul className="structured-list__items">
-          {issues.map((issue, index) => (
+          {issues.map((issue) => (
             <li
               className="structured-list__item"
-              key={`${issue.sectionKey ?? 'issue'}-${index}`}
+              key={issue.id}
             >
               <div className="structured-list__meta issues-drawer__entry">
                 <Button

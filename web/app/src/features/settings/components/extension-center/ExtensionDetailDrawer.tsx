@@ -13,6 +13,8 @@ import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
+  extensionCategoryLabel,
+  extensionSourceLabel,
   extensionDescription,
   extensionHostRequirement,
   extensionIdentifierLabel,
@@ -25,7 +27,6 @@ import {
   supportsFamilyUninstall,
   type ExtensionRow
 } from '../../pages/settings-page/extension-center-presentation';
-import { extensionCategoryLabel, extensionSourceLabel } from './ExtensionCard';
 import type { ExtensionApplicationTarget } from './ExtensionApplicationFlow';
 import { InstalledExtensionVersionSwitch } from './InstalledExtensionVersionSwitch';
 

@@ -1,7 +1,7 @@
 import { act, fireEvent, render, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConfigProvider, theme } from 'antd';
-import { useContext } from 'react';
+import { use } from 'react';
 import { ConfigContext } from 'antd/es/config-provider/context';
 import { useSystemThemeStore } from '../../../../../../state/system-theme-store';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,7 +39,7 @@ vi.mock('../../../../api/data-blocks', async (importOriginal) => ({
 vi.mock('@ant-design/x-markdown', () => ({
   default: function FormTokenProbe() {
     const { token } = theme.useToken();
-    const config = useContext(ConfigContext);
+    const config = use(ConfigContext);
     return (
       <>
         <output aria-label="form primary color">{token.colorPrimary}</output>

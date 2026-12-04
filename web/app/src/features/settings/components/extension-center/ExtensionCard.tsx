@@ -8,6 +8,8 @@ import type {
 } from '../../api/extensions/extensions';
 import {
   extensionApplicationStatusLabel,
+  extensionCategoryLabel,
+  extensionSourceLabel,
   extensionDescription,
   extensionIcon,
   extensionIdentifierLabel,
@@ -22,47 +24,6 @@ import {
   type ExtensionRow,
   type UpdateState
 } from '../../pages/settings-page/extension-center-presentation';
-
-export function extensionCategoryLabel(value: string, t: (key: string) => string) {
-  switch (value) {
-    case 'runtime-extensions':
-      return t('extension_market.runtime_extensions');
-    case 'host-extensions':
-      return t('extension_market.host_extensions');
-    case 'capability-plugins':
-      return t('extension_market.capability_plugins');
-    case 'applications-demo':
-      return t('auto.application_templates');
-    case 'mcp':
-      return t('extension_market.tab_mcp');
-    case 'agent-flow':
-      return t('extension_market.tab_agent_flow');
-    case 'i18n':
-      return t('auto.translation_catalog_title');
-    default:
-      return value;
-  }
-}
-
-export function extensionSourceLabel(value: string, t: (key: string) => string) {
-  switch (value) {
-    case 'official':
-    case 'official_repository':
-    case 'official_registry':
-      return t('auto.billing_source_official');
-    case 'mirror':
-    case 'mirror_registry':
-      return t('extension_market.badge_mirror');
-    case 'uploaded':
-    case 'local':
-    case 'upload':
-      return t('extension_market.badge_uploaded');
-    case 'builtin':
-      return t('auto.built_in');
-    default:
-      return value;
-  }
-}
 
 function monogramOf(name: string): string {
   const cleaned = name.trim();
