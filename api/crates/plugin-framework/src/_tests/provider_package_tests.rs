@@ -48,6 +48,10 @@ impl Drop for TempProviderPackage {
 fn make_package_fixture() -> TempProviderPackage {
     let fixture = TempProviderPackage::new();
     fixture.write(
+        "_assets/icon.svg",
+        r#"<svg xmlns="http://www.w3.org/2000/svg"/>"#,
+    );
+    fixture.write(
         "manifest.yaml",
         r#"manifest_version: 1
 plugin_id: acme_openai_compatible
@@ -56,7 +60,7 @@ publisher_namespace: taichuy
 vendor: taichuy
 display_name: Acme OpenAI Compatible
 description: Acme provider package
-icon: icon.svg
+icon: _assets/icon.svg
 source_kind: official_registry
 trust_level: verified_official
 consumption_kind: runtime_extension
@@ -246,7 +250,7 @@ fn provider_package_loads_manifest_v1_runtime_entry_and_static_models() {
     );
     assert!(catalog_entry.form_schema[3].advanced);
     assert_eq!(catalog_entry.predefined_models.len(), 1);
-    assert_eq!(catalog_entry.icon.as_deref(), Some("icon.svg"));
+    assert_eq!(catalog_entry.icon.as_deref(), Some("_assets/icon.svg"));
 }
 
 #[test]

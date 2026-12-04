@@ -53,7 +53,6 @@ publisher_namespace: taichuy
 vendor: taichuy
 display_name: Acme OpenAI Compatible
 description: Acme provider package
-icon: icon.svg
 source_kind: official_registry
 trust_level: verified_official
 consumption_kind: runtime_extension
@@ -158,7 +157,6 @@ publisher_namespace: taichuy
 vendor: taichuy
 display_name: Acme OpenAI Compatible
 description: Acme provider package
-icon: icon.svg
 source_kind: official_registry
 trust_level: verified_official
 consumption_kind: runtime_extension
