@@ -23,16 +23,16 @@
    - `Page frame`（页框外边距与顶层共享基线）→ `Region layout`（按内容关系选普通流/Flex/Grid，不强套 12 列栅格）→ `Component interior`（组件内边距、图标文字基线与同心圆角 $r_{\text{inner}} = \max(0, r_{\text{outer}} - d)$）。
    - 删除或条件隐藏某个区块/副标题后，必须同步移除残留的空轨道、空包裹容器或死 `min-height`（residual gaps），同时保留分组之间有意图的呼吸留白。
 
-## 3. Micro-Layout Slot Blueprints（拒绝拥挤与按钮墙）
+## 3. Micro-Layout Slot Blueprints
 
-### 3.1 普通页头 / 区块头
+### 3.1 Page & Section Headers
 ```text
 [ 标题 (20px/15px 600) ]                     [ 无框辅助动作 ] [ 唯一有框主 CTA ]
 [ 可选单行简短说明 (<= 65ch, text-secondary) ]
 ```
 - 标题与操作左右分槽；操作区最多 1 个带焦点权重的主按钮，说明文案下沉次级行、`extra`、`Tooltip` 或 `Drawer`。
 
-### 3.2 双层导航筛选 + 目录货架（标杆：`settings/components/extension-center`）
+### 3.2 Two-Tier Filter Header & Catalog Shelf (`settings/components/extension-center`)
 ```text
 [ 一级底线导航: 已安装 | 发现 ]          [ 前缀搜索框 ] [ 无框刷新/检查 ] [ 带框独立入口(上传) ]
 -------------------------------------------------------------------------------------------
@@ -46,7 +46,7 @@
   - **后台静默刷新不遮罩已有内容**：已有列表或卡片数据时的后台 `isFetching` 只驱动刷新按钮 `loading` 旋转，禁止对整个内容区套 `Spin` 半透明遮罩造成画面发灰重影（仅首次无数据 `isLoading` 展示 `LoadingState`）。
 - 表格行操作遵守 `DESIGN.md §2.2`：总操作 `<= 3` 直接平铺；`>= 4` 显示前 2 项其余进“更多”（禁为单个剩余项套“更多”），操作列 `white-space: nowrap`。
 
-### 3.3 有框 vs 无框按钮、图标文案角色与动效卫生
+### 3.3 Bordered vs Borderless Controls, Contextual Icons & Motion Hygiene
 
 | 交互角色 | 推荐形态（温润圆角基调） | 禁止写法 |
 | --- | --- | --- |

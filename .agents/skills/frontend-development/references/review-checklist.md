@@ -4,7 +4,7 @@
 
 实现期检查已确认结果与直接风险；进入正式验收时由 `qa-evaluation` 选择 [gate lane](../../qa-evaluation/references/governance/gate-lanes.md)。区分 `required | default | advisory` 与 `pass | fail | not_tested`，不无差别运行全仓门禁。
 
-## Pre-Delivery UI Craft & Style Isolation Audit（可见 UI 改动必查）
+## Pre-Delivery UI Craft & Style Isolation Audit
 
 - [ ] **全局主题联动 × 页面样式隔离**：新样式是否落在同目录独立块前缀 `.css` 中？颜色/柔底/焦点是否全部使用 `var(--color-primary-*)` / `var(--bg-*)` / `var(--border-*)` 主题变量而非硬编码品牌色？是否未擅改 `globals.css` / `antd-defaults.css` 或裸写 `.ant-*`？
 - [ ] **槽位分离与零残余空隙**：标题、简短说明（`<= 65ch`）、状态与操作是否分槽排布？删除或隐藏元素后是否已清理空轨道/废包裹层（residual gaps）？表格行操作是否满足 `<= 3` 平铺 / `>= 4` 收敛“更多”？

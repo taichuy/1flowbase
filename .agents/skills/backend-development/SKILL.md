@@ -43,7 +43,7 @@ api-server（唯一进程内 composition root）
 | 内置模型、metadata overlay、runtime read model | [builtin-data-model-contract](references/builtin-data-model-contract.md) |
 | Settings API、注册、角色 operation 授权 | [console-settings-registration](references/console-settings-registration.md) |
 | Agent Flow 节点输入、debug artifact、运行日志 | [agentflow-runtime-node-payload](references/agentflow-runtime-node-payload.md) |
-| 新抽象、公共参数、重复防御、转发层 | [design-rules](../_shared/design-rules.md)；具体坏味道查 [anti-patterns](references/anti-patterns.md) |
+| 新抽象、公共参数、重复防御、转发层或通用数学/算法建模 | [design-rules](../_shared/design-rules.md)；具体坏味道查 [anti-patterns](references/anti-patterns.md) |
 | 判断规则例外 | [examples](references/examples.md) |
 
 ## Implementation Decisions

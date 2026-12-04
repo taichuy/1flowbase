@@ -6,7 +6,7 @@
 - 受保护路由需要自动登录、等待稳定态、指定视口并导出截图 / 控制台 / `meta.json` 证据时，默认使用 `node scripts/node/page-debug/cli.js`（支持 `--viewport 1440x900`、`--viewport 390x844`、`--wait-for-selector`、`--wait-for-url`）。
 - 不要把 Chrome 浏览器 MCP / `chrome-devtools` 当成前端默认链路，除非用户明确指定。
 
-## Evidence Levels & Honest Disposition（三维分离判定）
+## Evidence Levels & Honest Disposition
 
 审稿与报告时严格区分**检查级别**、**实测状态**与**处置结论**，不混为一谈：
 
@@ -17,17 +17,17 @@
 - **Status（状态）**：`pass | fail | not_tested`。缺浏览器或服务不可达必须标为 `not_tested`，**严禁把未测试标为 `pass`**。
 - **Disposition（处置）**：`advisory` 告警用于辅助定位真实遮挡、溢出或阅读障碍；若目视确认属已批准紧凑设计（`intentional choice`），如实保留测量值并说明原因，**严禁为了清空 `advisory` 计数去裸覆写 `.ant-*` 破坏组件边界**。
 
-## Visual Critique Hard Gate（可见 UI 改动默认硬门禁）
+## Visual Critique Hard Gate
 
 凡涉及**页面布局、组件排布、文案密度、有框/无框控件、壳层、浮层、响应式、主题或局部样式**的可见 UI 改动，交付前默认必须通过本地 dev/preview 或远端实渲染截图完成视觉自审；**仅纯非视觉逻辑改动**（DTO、hook、store、纯单测）可明示跳过。
 
-### 必采视口与状态
+### Required Viewports & States
 1. **桌面端首屏**（如 `--viewport 1440x900`，核对导航、双层页头、筛选与主内容首屏）。
 2. **桌面端滚动下方区域**（页面超一屏时，核对下方内容节奏与对齐）。
-3. **移动端 `--viewport 390x844`**（核对单列降级、筛选折行、Drawer 全宽、画布诚实降级与零横向溢出）。
+3. **移动端 `--viewport 390x844t`**（核对单列降级、筛选折行、Drawer 全宽、画布诚实降级与零横向溢出）。
 4. **关键交互态与主题兼容性**（涉及 Drawer、Modal、Popover、空态/错误态时补打开态检查；涉及局部自定义颜色样式时确认其引用 `var(--*)` 未写死色值）。
 
-### 交付前 8 项视觉审稿清单（结合 `page.png` 与 `meta.json` `advisoryDiagnostics` 逐项核对）
+### Pre-Delivery 8-Point Visual Checklist
 - [ ] **首屏直奔任务**：工作区零营销头图，标题、筛选与主内容边界清楚，无删减残留的空轨道/废间隙（residual gaps）。
 - [ ] **零交互文字碰撞与零遮挡**：无文字与按钮/图标重叠，无控件热区被意外浮层遮挡，无按钮文字异常折断。
 - [ ] **圆润质感与有框/无框层次和谐**：圆角温润统一，同区主 CTA `<= 1`，辅助动作无框降噪、收尾关键入口有框锚定，无按钮墙、无新注侧边彩条、无假 `LIVE` 红点或 `Card` 套 `Card`。
@@ -37,7 +37,7 @@
 - [ ] **浮层可逆与反馈真实**：Drawer/Modal/Popover 标题、滚动区与底部动作分离清楚，关闭后焦点与滚动锁正常释放，无调试文本或原始 JSON。
 - [ ] **移动端诚实降级**：`390×844` 下单列自然排布，无水平溢出或关键操作裁切。
 
-### 单轮集中修复
+### Single-Pass Remediation
 审稿发现真实视觉或交互缺陷，在最近页面/组件 owner **单轮集中修复**后重拍受影响视口确认通过，再进入交付。
 
 ## Execution Rules & Fallback

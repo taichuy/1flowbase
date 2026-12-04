@@ -2,53 +2,64 @@
 
 ## Purpose & Occam's Razor Gate
 
-数学在 `1flowbase` 前端用于三个目的：**明确边界不变量（消除硬编码魔数与布局抖动）**、**零外部依赖实现克制流畅的视觉/动效/换肤**、**用可证明的图论与调度模型优化分包和首屏**。
+数学在前端不是固定的几个历史公式，而是面对**任意未知布局、交互、动效、状态或构建性能问题**时的通用建模工具：用最少的状态变量和可证明的不变量明确开发边界、消除魔数抖动，并在零新增第三方依赖下实现流畅效果与确定性分包。
 
-- **何时不用（奥卡姆剃刀）**：普通表单、管理表格、双栏分区与卡片网格，直接用原生 CSS Normal Flow / Flexbox / Grid（如 `minmax(0, 1fr)`、`repeat(auto-fill, minmax(300px, 1fr))`）一步到位；**严禁为常规静态布局引入 ResizeObserver + JS 像素计算或未经授权的第三方动画/布局库**。
-- **何时必用**：命中动态主题色彩派生、视口钳制、拖拽命中分区、画布自动排布/防重叠、Brand Layer 程序化动效、生产 chunk 划分与空闲预热时，复用下方已验证数学模型与仓库真值实现。
-
----
-
-## 1. 色彩空间变换与动态主题对比度求解
-
-- **真值入口**：[theme-derivation.ts](../../../../web/packages/ui/src/theme-derivation.ts)、[app-theme-provider.tsx](../../../../web/packages/ui/src/app-theme-provider.tsx)
-- **数学模型**：
-  - 将 `SystemThemeSeed`（`primary_color`、`accent_color`、`bg_page`、`button_style: 'soft' | 'solid'`）转换至 HSL 空间 $(h, s, l)$，通过明度/饱和度受控偏移生成柔底 `primarySoft`（$l = 0.94, s \le 0.65$）与悬浮态 `primaryHover`（$\text{clamp}(l + 0.06, 0.25, 0.62)$）。
-  - 基于 WCAG 相对亮度 $L = 0.2126 R_{\text{lin}} + 0.7152 G_{\text{lin}} + 0.0722 B_{\text{lin}}$ 与对比度公式 $C(a, b) = \frac{\max(L_a, L_b) + 0.05}{\min(L_a, L_b) + 0.05}$，单调递减明度求解满足 $C \ge 4.5$ 的可读文本色 `readableOn(color, bg, 4.5)`，并自动判定 `solid` 按钮前景取白字或深色字。
-- **开发边界**：业务页面局部 `.css` 消费派生后的 `:root` CSS 变量；Canvas 绘制通过 `getComputedStyle(document.documentElement)` + `MutationObserver` 同步读取主题变量，不写死默认翡翠绿。
+- **Occam's Razor（何时直接用原生 CSS 止步）**：常规一维/二维静态布局、流式折行与等比伸缩，CSS Normal Flow / Flexbox / Grid / 原生 `clamp()` / `minmax()` 本身就是完备的声明式约束求解器——直接用 CSS 表达即停，**严禁为普通表单或静态列表硬加 `ResizeObserver` + JS 坐标测量**。
+- **When to Model Mathematically（何时启用数学建模）**：一旦出现以下任一信号——① 需要手调第 3 个像素/时间魔数；② 拖拽、缩放、吸附或滚动出现正反馈闪烁抖动；③ 需要跨任意自定义颜色保证可读性；④ 需要无外部动画库实现自然物理/空间动效；⑤ 大列表、依赖图或网络预热出现卡顿、循环依赖或请求风暴——立即按下方通用四步法建模。
 
 ---
 
-## 2. 空间几何、防抖拖拽投影与碰撞消解
+## Universal Four-Step Modeling Workflow
 
-- **真值入口**：
-  - 视口钳制：[window-workspace-geometry.ts](../../../../web/app/src/shared/ui/window-workspace/window-workspace-geometry.ts)
-  - 拖拽投影：[projection.ts](../../../../web/app/src/features/frontstage/lib/navigation-drag/projection.ts)
-  - 画布拓扑与防重叠：[layout.ts](../../../../web/app/src/features/agent-flow/lib/document/transforms/layout.ts)、[container-geometry.ts](../../../../web/app/src/features/agent-flow/lib/document/transforms/container-geometry.ts)
-- **核心不变量**：
-  1. **闭区间视口投影（Clamping）**：浮动窗口、可调宽 Drawer/Dock 尺寸与位置统一通过 $\text{clamp}(x, x_{\min}, x_{\max})$ 投影至扣除安全边距与顶栏 inset 后的有效视口，保证标题拖拽条始终可见可抓。
-  2. **稳定原边界归一化区间命中（消除拖拽震荡）**：树节点或列表拖拽判定 `before | inside | after` 时，**必须在未位移的原始行几何边界 $[s, s + w]$ 上计算归一化比例** $r = \frac{p - s}{w}$（如容器节点 $r \in (0.28, 0.72) \Rightarrow \text{inside}$，否则以 $0.5$ 二分前后），严禁拿插入预览槽后的动态坐标做命中测试导致正反馈高频跳变。
-  3. **网格量化 + DAG 泳道传播 + 2D AABB 最小平移消解（MTV）**：画布自动整理先按 `Math.round(v / GRID) * GRID` 对齐网格并传播工具挂载泳道不动点，再用 2D 轴对齐包围盒（AABB）重叠检测沿 Y 轴施加最小平移向量做有界迭代消解，避免死循环。
-  4. **同心圆角几何基准**：圆角内盒紧贴圆角外盒边角时，起始内圆角按 $r_{\text{inner}} = \max(0, r_{\text{outer}} - d)$（$d$ 为内缩间距）对齐视觉曲率中心。
+无论遇到什么具体前端新需求，统一沿以下四步推导，不死背固定常数：
+
+```text
+Step 1: Define Variables & Invariants
+  提取输入量 x ∈ X（指针坐标、滚动偏移、深度 z、色相种子、模块边集 E）
+  声明输出必须恒满足的不变量 I(y)：
+    - Boundedness（不越出视口/容器）
+    - Input-Output Decoupling（命中判定源不随预览态自激震荡）
+    - Monotonicity（过渡单向收敛，不反复跳变）
+    - Acyclicity（静态依赖有向图零环路）
+    - Perceptual Floor（字号与对比度下界可读）
+        ↓
+Step 2: Map Problem Archetype to Canonical Structure
+  按下方矩阵匹配最简数学结构 / 经典算法（O(1) 公式或 O(|V|+|E|) 线性图算法）
+        ↓
+Step 3: Choose Lowest-Cost Execution Surface
+  CSS 变量 / 原生函数 > 纯函数 TS 几何映射 > 合成层 transform/opacity > Canvas DPR 循环 / 构建期插件
+        ↓
+Step 4: Verify Extremes & Degenerate Cases
+  验证极小视口(390px)、空数据、超长文案、0 时长动效(prefers-reduced-motion)与构建静态闭包门禁
+```
 
 ---
 
-## 3. 程序化视觉与物理动效（零第三方动画库）
+## Frontend Problem-to-Mathematics Matrix
 
-- **真值入口**：[leaf-motion.ts](../../../../web/app/src/features/auth/components/hero/leaf-motion.ts)、[HeroArtwork.tsx](../../../../web/app/src/features/auth/components/hero/HeroArtwork.tsx)
-- **数学模型**：
-  - **伪 3D 透视投影**：以深度 $z \in [0.05, 1.0]$ 线性映射粒子尺寸缩放 $s(z) = 0.3 + 0.7z$、水平面 Y 轴位置与水波椭圆纵轴透视比 $p_y(z) = 0.12 + 0.18z$（远景扁平、近景饱满）。
-  - **波包叠加与阻尼动力学**：落水涟漪采用三环同心椭圆波包并按半径比线性衰减透明度；鼠标扰动与入水阻力采用指数速度衰减 $v_{t+1} = \gamma v_t$（$\gamma \in [0.90, 0.94]$）与正弦相位飘落，路径过渡使用三次贝塞尔曲线。
-- **开发边界**：Canvas 必须乘 `window.devicePixelRatio` 保证高清屏锐利，组件卸载时完整回收 `requestAnimationFrame`、`resize` 监听与 `MutationObserver`；常规 Product Layer 界面保持克制 CSS `transform / opacity` 过渡，不把 Brand Layer 粒子复制到后台管理页。
+遇到新场景时，按**问题同构型**检索对应数学工具族并自行推导参数：
+
+| 前端问题同构型（含未知新场景） | 通用数学结构 / 算法族 | 核心不变量与工程收益 |
+| --- | --- | --- |
+| **有界定位、分栏拖拽、时间轴缩放、浮动面板** | `Closed-Interval Projection`（$\text{clamp}(x, \min, \max)$）、仿射变换 $y = ax + b$、对数缩放 | 任何视口 resize 或极端拖拽下控制柄与内容永不丢失越界 |
+| **拖拽排序、树节点移入/前后插、磁吸对齐** | `Stable-Domain Normalized Partition`（在**未位移原始边界** $[s, s+w]$ 上算 $r=(p-s)/w$ 分区）、网格量化 $\text{round}(x/g)\cdot g$ | 彻底消除“预览槽位移改变命中盒 → 命中反转 → 高频闪烁”的自激震荡 |
+| **画布自动排布、多浮窗避让、密集标注防遮挡** | `DAG Topological Layering`、2D `AABB` 包围盒重叠判定 + `Minimum Translation Vector (MTV)` 有界迭代消解 | 节点/浮层不重叠、连线层次清晰，且有界迭代保证确定性终止 |
+| **嵌套圆角、光学对齐、高分屏锐利绘制** | 同心曲率 $r_{\text{inner}} = \max(0, r_{\text{outer}} - d)$、`devicePixelRatio` 矩阵缩放 | 消除内外框拐角厚薄不均与 Retina 屏幕 Canvas 模糊 |
+| **自然手势回弹、粒子/波纹氛围、路径引导动画** | `Damped Difference Equation`（$v_{t+1} = \gamma v_t$ 指数阻尼 / 临界阻尼弹簧）、三次 Bezier / 样条、伪 3D 透视线性插值 | 零第三方动画库（无 GSAP/Framer 体积负担），帧率稳定且物理质感自然 |
+| **大列表/大表格/长画布按需虚拟化渲染** | `Sliding Interval Intersection`（计算视口区间 $[y_0, y_1]$ 与前缀和偏移二分查找 $O(\log N)$ 求交集） | DOM 节点数与总数据量 $N$ 解耦，消除大数据量首帧主线程卡死 |
+| **动态主题换肤、暗亮色阶派生、状态可读性** | `Color Space Transform`（HSL / OKLCH）+ WCAG 相对亮度对比度不等式单调求解 $C(c_{\text{fg}}, c_{\text{bg}}) \ge \tau$ | 用户任选种子色或切换 `soft / solid` 按钮时，全站文字与边框对比度恒达标 |
+| **模块拆包、懒加载边界、预热排队、流式节流** | `Quotient Graph`（场景共现商集 $Q=G/\sim$）、`Tarjan SCC` 严格 DAG 校验、确定性哈希取模、`SPT` 最短处理时间优先队列 | 编译期根除 CJS/ESM 循环绑定崩溃，消灭上千微包排队与首屏带宽争抢 |
 
 ---
 
-## 4. 模块依赖商图、Tarjan 无环门禁与加载调度
+## Reference Implementations in Repository (Examples Only)
 
-- **真值入口**：[scenario-chunk-planner.ts](../../../../web/app/build/scenario-chunk-planner.ts)、[sign-in-visual-boundary.ts](../../../../web/app/build/sign-in-visual-boundary.ts)、[authenticated-prewarm.ts](../../../../web/app/src/features/auth/lib/authenticated-prewarm.ts)
-- **核心机制**：
-  1. **场景共现商图等价类（$Q = G / \sim$）**：按真实用户场景（匿名登录、认证壳层、前台页树、低代码宿主、后台设置表格）的共现关系归并模块，严禁按“固定文件大小/模块个数”拍脑袋切包；重型按需库（`echarts`、`monaco`、`markdown`）保持动态边界与 `includeDependenciesRecursively: false`，防止反向吞并共享叶子模块。
-  2. **Tarjan $O(|V| + |E|)$ 强连通分量无环门禁**：`assertAcyclicChunkGraph` 在生产 `generateBundle` 阶段校验静态 chunk 导入图严格为 DAG（`Cyclic SCCs = 0`），从编译期根除 CJS/ESM 循环绑定导致的运行时 `undefined` 崩溃。
-  3. **FNV-1a 确定性哈希分片**：非首屏按需图标按 `fnv1a32(iconName) % 4` 稳定映射到固定分片，消除上千个 `<5 KB` 微包排队。
-  4. **效用分层 SPT + $K=1$ BDP 预热与单调过渡**：认证后增量预热按场景优先级做集合差，同层内按字节升序（Shortest-Processing-Time First）排队，空闲时受控并发注入低优 `modulepreload`，登录表单提交瞬间递增 `prewarmEpoch` 暂停让路；页面切换在单区域最多发生一次从稳态占位到真实内容的单调收敛。
-- **验证入口**：改动路由懒加载、重型库引入、`vite.config.ts` 或 `web/app/build/*` 时，必须运行 `pnpm --dir web/app build`（验证 Tarjan DAG 与 `SIGN_IN_BUDGET`）与 `node scripts/node/vite-lazy-deps-gate/cli.js`；需分析生产包分布时用 `node scripts/node/production-bundle-profile/cli.js`。
+以下文件只是本仓将上述通用方法落地后的**参考范例（非限定清单）**；改动这些领域时直接复用其 owner，开发其他新领域时沿用同套推导逻辑：
+
+1. **动态主题色彩对比度求解示例**：[theme-derivation.ts](../../../../web/packages/ui/src/theme-derivation.ts)（HSL 变换 + WCAG 对比度 4.5 单调搜索派生 `:root` CSS 变量与 `ConfigProvider` token）。
+2. **空间钳制、稳定域拖拽投影与 AABB 消解示例**：
+   - 视口闭区间钳制：[window-workspace-geometry.ts](../../../../web/app/src/shared/ui/window-workspace/window-workspace-geometry.ts)
+   - 树拖拽稳定原边界三段比例投影：[projection.ts](../../../../web/app/src/features/frontstage/lib/navigation-drag/projection.ts)
+   - 画布网格量化、泳道不动点与 2D AABB+MTV 消解：[layout.ts](../../../../web/app/src/features/agent-flow/lib/document/transforms/layout.ts)
+3. **伪 3D 透视投影与阻尼波包动效示例**：[leaf-motion.ts](../../../../web/app/src/features/auth/components/hero/leaf-motion.ts)、[HeroArtwork.tsx](../../../../web/app/src/features/auth/components/hero/HeroArtwork.tsx)（深度 $z$ 线性尺度与椭圆纵轴压缩、指数阻尼、DPR 适配与 `MutationObserver` 读取主题变量）。
+4. **场景共现商图、Tarjan 无环门禁与分层 SPT 预热示例**：[scenario-chunk-planner.ts](../../../../web/app/build/scenario-chunk-planner.ts)、[sign-in-visual-boundary.ts](../../../../web/app/build/sign-in-visual-boundary.ts)、[authenticated-prewarm.ts](../../../../web/app/src/features/auth/lib/authenticated-prewarm.ts)（改动懒加载/分包时跑 `pnpm --dir web/app build` 与 `node scripts/node/vite-lazy-deps-gate/cli.js` 验证 `Cyclic SCCs = 0`）。

@@ -17,7 +17,7 @@ description: 实现或审查 1flowbase web/ 页面、局部样式隔离、动态
 
 1. **定视觉层与页面语法**：查 [DESIGN.md](../../../DESIGN.md) 判定页面属 `Brand / Product / Tool` 哪一层，确定主任务骨架、L1 详情模型（`Drawer` vs `Inspector`）及圆润度/有框无框层级。
 2. **查地图定复用与落点**：查 [codebase-map](references/codebase-map.md) 与 [placement-rules](references/placement-rules.md)，优先组合 `antd` 与 `web/app/src/shared/ui/` 既有共享原语，确定 `features/<domain>/{pages,components,api,hooks,lib,i18n}` 边界。
-3. **数学定界与状态契约**：常规一维/二维静态排布直接用原生 CSS Flow / Flex / Grid 解决；涉及**主题色彩派生、物理/几何动效、拖拽命中投影、碰撞布局、懒加载闭包或构建分包**时按 [mathematical-frontend](references/mathematical-frontend.md) 用确定性数学不变量消除魔数与环路；接口与流式状态按 [consumer-contracts](references/consumer-contracts.md) 原字段消费。
+3. **数学定界与状态契约**：常规一维/二维静态排布直接用原生 CSS Flow / Flex / Grid 解决；一旦遇到**多分支魔数、拖拽/缩放防抖、空间碰撞、色彩对比度派生、自然物理动效、虚拟化窗口或依赖图拆包/预热**，按 [mathematical-frontend](references/mathematical-frontend.md) 与 [design-rules](../_shared/design-rules.md) 用通用数学不变量建模；接口与流式状态按 [consumer-contracts](references/consumer-contracts.md) 原字段消费。
 4. **先搭组件组合，再写页面隔离样式**：先跑通功能与状态流转，再用**同目录独立块前缀 `.css` 自管页面排布与微观细节**，内部色值统一引用 `:root` 主题 CSS 变量。
 5. **风险门禁与实渲染审稿**：跑受影响单测与定向门禁，可见 UI 改动通过 `page-debug` 采集桌面与 `390×844` 移动端真图并单轮修完缺陷。
 
@@ -36,7 +36,7 @@ description: 实现或审查 1flowbase web/ 页面、局部样式隔离、动态
 | --- | --- |
 | 快速定位 feature、现成 `shared/ui`、主题与路由真值 | [codebase-map](references/codebase-map.md) |
 | 页面排布、双层筛选、有框/无框按钮、圆润层次与局部样式隔离 | [visual-baseline](references/visual-baseline.md) → `DESIGN.md` 对应章节 |
-| 主题色彩数学派生、3D/阻尼动效、拖拽防抖投影、AABB 碰撞、DAG 分包与预热 | [mathematical-frontend](references/mathematical-frontend.md) |
+| 任意复杂交互/空间/动效/虚拟化/色彩/分包的通用数学建模 | [mathematical-frontend](references/mathematical-frontend.md) → [design-rules](../_shared/design-rules.md) |
 | 目录落点、API 编排、上提边界、schema / node 分层 | [placement-rules](references/placement-rules.md) |
 | 入口层级、L0–L3、Drawer/Inspector、同类对象行为 | [interaction-architecture-gate](references/interaction-architecture-gate.md) |
 | DTO、权限消费、取消、SSE/流式状态 | [consumer-contracts](references/consumer-contracts.md) → 受影响源码 |
