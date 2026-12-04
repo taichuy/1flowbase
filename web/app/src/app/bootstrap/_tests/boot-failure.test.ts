@@ -1,0 +1,27 @@
+import { afterEach, expect, test, vi } from 'vitest';
+
+vi.mock('../../../main', () => { throw new Error('startup failed'); });
+vi.mock('../../../features/auth/api/auth-session-discovery', () => ({
+  startAuthSessionDiscovery: async () => ({ status: 'authenticated' })
+}));
+vi.mock('../../../shared/theme/theme-cache', () => ({ hydrateThemeFromCache() {} }));
+
+afterEach(() => {
+  document.body.replaceChildren();
+  document.documentElement.removeAttribute('lang');
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
+test.each([['zh-CN', '重新加载'], ['en-US', 'Reload']])('main import failure leaves an actionable %s alert', async (lang, retry) => {
+  document.documentElement.lang = lang;
+  document.body.innerHTML = '<main id="root"></main>';
+  const reload = vi.fn();
+  vi.stubGlobal('location', { pathname: '/', reload });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await import('../../../bootstrap');
+  await vi.waitFor(() => expect(document.querySelector('#root [role="alert"] button')?.textContent).toBe(retry));
+  document.querySelector<HTMLButtonElement>('#root [role="alert"] button')!.click();
+  expect(reload).toHaveBeenCalledOnce();
+});
