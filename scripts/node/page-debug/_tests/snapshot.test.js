@@ -80,3 +80,31 @@ test('buildMetaPayload records evidence counts and artifact paths', () => {
     0
   );
 });
+
+test('buildMetaPayload preserves advisoryDiagnostics when supplied', () => {
+  const advisory = {
+    level: 'advisory',
+    viewport: { width: 390, height: 844 },
+    horizontalOverflow: false,
+    horizontalOverflowPx: 0,
+    smallTextCount: 0,
+    occludedControlCount: 1,
+    compactTargetCount: 0,
+  };
+  const meta = buildMetaPayload({
+    requestedUrl: '/settings',
+    finalUrl: 'http://127.0.0.1:3100/settings',
+    webBaseUrl: 'http://127.0.0.1:3100',
+    apiBaseUrl: 'http://127.0.0.1:7800',
+    account: 'root',
+    readyState: 'ready',
+    storageStatePath: '/tmp/run/storage-state.json',
+    screenshotPath: '/tmp/run/page.png',
+    consoleLogPath: '/tmp/run/console.ndjson',
+    consoleEntries: [],
+    resources: [],
+    warnings: [],
+    advisoryDiagnostics: advisory,
+  });
+  assert.deepEqual(meta.advisoryDiagnostics, advisory);
+});

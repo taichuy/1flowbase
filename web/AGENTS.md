@@ -43,6 +43,7 @@
 - 前端连接、监听与请求状态不替代后端业务状态；断流、组件卸载或请求 abort 不证明业务取消、成功或回滚，显式取消与终态确认遵循后端 contract。
 - 前端 `i18n/` key 没有静态代码引用时由 `i18n-hygiene` 以 `unused-i18n-key` warning 暴露；保留动态 key 必须写明原因。
 - 样式改动固定按 `theme token -> first-party wrapper -> explicit slot -> stop`；禁止裸写 `.ant-*` 递归覆盖。
+- 全局样式仅承载动态主题设置（`theme-derivation.ts` + `tokens.css`）；页面与业务组件使用同目录独立前缀 `.css` 自管布局并引用 `var(--*)` 主题变量，禁止写死品牌色绕过主题切换。
 - 管理台/后台页面禁止 `Card` 套 `Card` 和卡片墙式堆叠；优先使用 `Table`、`Descriptions`、`Form`、`Typography`、`Divider`、`Space/Flex` 组织信息。
 - 前端测试资源限制统一由仓库根 `.1flowbase.verify.local.json` 驱动；需要调整 `turbo` 并发或 `vitest` workers 时，同步更新 `.1flowbase.verify.local.json.example`，不要在 `web/package.json` 或 `web/app/package.json` 重新写死并发。
 - 需要吃到本地资源限制时，优先走仓库标准入口：`pnpm --dir web test`、`pnpm --dir web/app test`、`node scripts/node/test-frontend.js fast|full`；不要直接用裸 `pnpm exec vitest` 或 `pnpm exec turbo` 绕过限制。

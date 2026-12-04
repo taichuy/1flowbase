@@ -27,6 +27,22 @@ test('parseCliArgs defaults to snapshot mode for a bare route', () => {
     password: null,
     waitForSelector: null,
     waitForUrl: null,
+    viewport: null,
+  });
+});
+
+test('parseCliArgs parses desktop and touch mobile viewports', () => {
+  assert.deepEqual(parseCliArgs(['/settings', '--viewport', '390x844t']).viewport, {
+    width: 390,
+    height: 844,
+    isMobile: true,
+    hasTouch: true,
+  });
+  assert.deepEqual(parseCliArgs(['/settings', '--viewport', '1440x900']).viewport, {
+    width: 1440,
+    height: 900,
+    isMobile: false,
+    hasTouch: false,
   });
 });
 

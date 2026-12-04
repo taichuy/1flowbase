@@ -29,14 +29,18 @@ Feature 局部样式
 精确实现值以当前代码为准：
 
 - CSS 变量：`web/app/src/styles/tokens.css`
-- Ant Design 主题：`web/packages/ui/src/theme.ts`
-- 应用级基线：`web/app/src/styles/globals.css`
+- 动态主题派生与注入：`web/packages/ui/src/theme-derivation.ts`、`web/packages/ui/src/app-theme-provider.tsx`
+- Ant Design 主题基准：`web/packages/ui/src/theme.ts`
+- 应用级基线与主题白名单：`web/app/src/styles/globals.css`、`web/app/src/styles/antd-defaults.css`
 - 后台共享组件：`web/app/src/shared/ui/`
 - 壳层：`web/app/src/app-shell/`
 - 品牌入口参考：`web/app/src/features/auth/`
+- 目录货架与局部样式隔离参考：`web/app/src/features/settings/components/extension-center/`
 - 编辑器：`web/app/src/features/agent-flow/components/editor/`
 
-不得从业务页面偶然出现的硬编码颜色反推全局规范。需要新增全局视觉角色时，先进入主题或 token；只服务单一场景时，留在最近 owner。
+**全局动态主题 × 页面样式自管隔离**：
+- 全局样式保持极简，唯一合法的全局动态联动入口是**系统主题设置**（由 `SystemThemeSeed` 按 HSL 空间与 WCAG 对比度派生 `:root` CSS 变量与 `ConfigProvider` token，统一控制主色、强调色、环境底色与 `soft / solid` 按钮风格）。
+- 具体页面与 feature 开发默认采用**同目录独立前缀 `.css` 样式隔离**（自己管自己的布局、间距与微观细节），但内部颜色、柔和表面与焦点环**必须引用全局 `:root` 主题变量**（如 `var(--color-primary)`、`var(--color-primary-soft)`、`var(--color-primary-text)`、`var(--border-subtle)`、`var(--focus-ring)`），禁止硬编码品牌色绕过主题切换，也禁止为单页布局特例扩写全局样式。
 
 ---
 
@@ -65,7 +69,7 @@ Feature 局部样式
 - 使用暖白浅绿页面基底、白色或近白结构面、低饱和暖灰绿边框。
 - 依靠表面层差、边框和轻阴影组织信息，不依靠大面积彩色填充。
 - 导航、筛选、表格、表单、Descriptions、Drawer 和 Modal 优先复用 Ant Design 与 `shared/ui`。
-- 管理页面优先使用纵向结构和数据表格，不使用 Card 套 Card 或卡片墙。
+- 管理页面优先使用纵向结构和数据表格，不使用 Card 套 Card 或把表单字段拆成卡片墙；**插件/模板/组件市场等目录发现场景**允许使用圆润单层货架网格（`repeat(auto-fill, minmax(300px, 1fr))`，卡片内禁止再套子卡片，参考 `extension-center`）。
 - 单行状态、轻量工具条和摘要不单独包成高白大卡片。
 - 共享表格行操作在总操作数不超过三个时直接平铺展示；总操作数不少于四个（即溢出项不少于两个）时默认直接显示前两个操作，其余收纳进“更多”，禁止为单个剩余操作套“更多”按钮；操作与“更多”均通过单击触发。
 
@@ -196,17 +200,20 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 
 间距表达信息关系，不为制造“高级感”堆积空白。
 
-### 4.3 圆角层级
+### 4.3 圆角层级（温润柔和基调）
+
+整体形状语言保持**圆润温和、边缘柔和**，拒绝冷硬直角或机械死板的几何比例教条：
 
 | 层级 | 建议范围 | 适用对象 |
 | --- | --- | --- |
-| Micro | `4px` | 状态标记、代码标签、紧凑 badge |
-| Control | `8px` | Input、Button、Collapse、代码块、内部区域 |
-| Surface | `12px` | Modal、Drawer 内容面、普通独立面板 |
-| Page surface | `16–18px` | 筛选区、大型工作区、浮层菜单 |
-| Pill | `999px` | 登录方式、明确胶囊按钮、少量状态标签 |
+| Micro | `4px` | 状态标记、代码标签、紧凑键盘焦点内衬 |
+| Compact item | `7–8px` | 下拉菜单项（`7px`）、筛选芯片、紧凑下拉触发器、常规 Input / Button / Collapse |
+| Icon / Popover | `9–10px` | 应用/扩展图标底托（`9px`）、轻量气泡菜单容器（`10px`） |
+| Surface | `12px` | 目录货架卡片、Modal、Drawer 内容面、普通独立面板 |
+| Page surface | `16–18px` | 筛选区、大型工作区、浮层大面板 |
+| Pill | `999px` | 登录方式、明确胶囊标签、滚动条滑块 |
 
-同一视觉层级保持一致，比强制全站只有三档数值更重要。不得在相邻同类组件中无理由混用圆角。
+同一视觉层级保持一致，比强制全站只有三档数值更重要。嵌套圆角紧贴外框边角时，可参考同心几何关系 $r_{\text{inner}} = \max(0, r_{\text{outer}} - d)$（$d$ 为内边距）做自然过渡；不得在相邻同类组件中无理由混用圆角。
 
 ### 4.4 阴影与半透明
 
@@ -220,7 +227,7 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 
 - 后台工作区、表格、筛选区与导航列表保持原生直接滚动，不叠加滚动画效或视差。
 - 交互过渡时长保持克制（`140–240ms`，使用平滑 `ease-out` 如 `cubic-bezier(0.22, 1, 0.36, 1)`），明确声明过渡属性（如 `color / background-color / border-color / opacity / transform`），禁止使用 `transition: all`。
-- 尊重 `@media (prefers-reduced-motion: reduce)`；禁止无业务语义的常驻呼吸、弹跳或闪烁动画。
+- **可逆原点与零时长安全**：瞬态浮层（右侧 Drawer、锚点 Popover/下拉菜单）打开与收起须保持空间原点与轴向可逆，中途反向触发时从当前状态平滑折返；尊重 `@media (prefers-reduced-motion: reduce)`，且零时长路径不得依赖动画结束事件完成焦点恢复、DOM 卸载或滚动锁清理。禁止无业务语义的常驻呼吸、弹跳或闪烁动画。
 
 ---
 
@@ -260,12 +267,15 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 
 创建、确认、批量配置等必须阻断当前任务的操作可使用 Modal，但不能用 Modal 代替同类对象的常规详情路径。
 
-### 5.4 信息分层与交互文案分离
+### 5.4 信息分层、有框/无框控件层次与交互文案分离
 
-- **槽位分离**：页头、区块头、工具栏、表格行与表单项必须将「标题 / 简短说明 / 状态事实 / 操作动作」分槽排布；禁止把长解释文案、多个 Tag 与多组按钮挤在同一行。
-- **单一主 CTA 与控件选型**：同一区块或操作组最多保留 1 个主 CTA（或唯一带框焦点动作）；刷新、检查等低频辅助操作退为轻量图标文字按钮（`type="text"`），模式切换、视图切换、筛选条件与开关选择使用 `Segmented`、`Tabs`、`Radio`、`Switch`、`Select` 等非按钮选择控件，禁止用一排带框按钮拼成按钮墙。
-- **双层导航与筛选协同**：页头存在“一级模式切换 + 二级维度筛选”两行结构时，一级导航使用贯穿全宽底线的指示条锚定首屏基线，二级筛选统一使用无外框轻选中胶囊与无框下拉（`borderless Select`）；禁止上下叠放两个灰底 `Segmented` 或双底线 `Tabs`，工具栏内搜索优先采用单体前缀图标输入框以保持同排控件圆角与高度和谐。
-- **零装饰噪音**：区块直接以标题开头，不加眉标（eyebrow/kicker）、无顺序意义的装饰编号（`01 / 02`）、假遥测（`LIVE` 红点）或无交互装饰性胶囊/边框 Tag；分类与元信息用排版层级或中性文本表达，状态 Tag 仅用于系统真实状态。
+- **槽位分离與残余空隙清理**：页头、区块头、工具栏、表格行与表单项必须将「标题 / 简短说明 / 状态事实 / 操作动作」分槽排布；禁止把长解释文案、多个 Tag 与多组按钮挤在同一行。删减或隐藏元素后必须同步清除残留的空网格轨道、废包裹层或死最小高度（residual gaps），只保留有意图的分组留白。
+- **有框与无框按钮按槽位权重分层（拒绝一刀切与按钮墙）**：
+  - **保留外框（锚定独立可点击边界）**：① 区块唯一主 CTA（`Button type="primary"`，随主题自动适配 `soft` 柔绿边框浅底或 `solid` 实心）；② 工具栏收尾的独立关键业务入口（如顶栏最右侧的带框 `[上传插件]` / `[导入]`）；③ 未激活过滤态的紧凑下拉触发器（`1px solid var(--border-subtle)` 半透白底，激活过滤后切换为无框主题柔底 `var(--color-primary-soft)`）。
+  - **去掉外框（降低同排视觉噪音）**：① 工具栏内与搜索框并排的辅助工具动作（如 `[刷新目录]`、`[检查更新]` 使用 `Button type="text"` 图标+文字无框）；② 一级底线模式切换与二级圆润轻胶囊芯片（`8px` 圆角，选中态填充 `var(--color-primary-soft)` 无硬框）；③ 卡片底栏或行内的次级跳转、查看、卸载文字动作。
+- **双层导航与筛选协同（参考 `extension-center`）**：页头存在“一级模式切换 + 二级维度筛选”两行结构时，一级导航使用贯穿底线的指示条锚定基线，右侧并排单体前缀搜索框、无框辅助动作与收尾带框入口；二级栏左侧放无外框轻选中芯片，右侧放紧凑前缀下拉触发器与跨模块文字跳转；禁止上下叠放两个灰底 `Segmented` 或双底线 `Tabs`。
+- **角色化图标与文案**：熟悉紧凑动作（关闭、清除、展开）可用纯图标并配键盘焦点可达 Tooltip；主要业务动作使用“明确动词（可配语义图标）”；导航、侧栏、Tab 与下拉选项必须保留可见文字标签（不强塞无意义图标，也不把可见文字导航误判为按钮墙）。
+- **零装饰噪音**：区块直接以标题开头，不加眉标（eyebrow/kicker）、无顺序意义的装饰编号（`01 / 02`）、新注入的侧边彩色竖条（accent stripes）、假遥测（`LIVE` 红点）或无交互装饰性胶囊 Tag；状态色与圆点仅表达系统真实状态。
 - **直白克制文案**：标题和按钮直接表达用户动作或业务对象，不堆砌空洞修饰词；补充说明下沉到次级行、表单 `extra`、Tooltip 或 Drawer 详情区，不与主操作争抢同一行空间。
 
 ---
@@ -361,7 +371,8 @@ font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", monos
 | Application API | 发布契约、认证、请求响应结构 | 示例、版本、变更提示 |
 | Application Logs | 筛选 + 运行列表 + Run Drawer | 时间范围、计数、导出 |
 | Application Monitoring | 健康摘要 + 指标 / 图 + 异常列表 | 时间范围、阈值、刷新时间 |
-| Settings | `SectionPageLayout` + 当前 section body | section 导航与必要说明 |
+| Settings | `SectionPageLayout` + `SettingsSectionSurface` + 当前 section body | section 导航与必要说明 |
+| Extension / Catalog Store | 双层页头（底线模式 + 轻芯片/紧凑下拉）+ 圆润单层货架网格（`minmax(300px, 1fr)`） | 搜索、无框刷新/检查、带框上传入口、详情 Drawer |
 | Data Management | `DataTableLayout` + `DataTable` | Drawer / Modal 深层任务 |
 
 Recipe 约束任务结构，不规定每个页面必须拥有相同像素布局。
@@ -410,23 +421,23 @@ Recipe 约束任务结构，不规定每个页面必须拥有相同像素布局�
 
 ---
 
-## 11. 样式实现边界
+## 11. 主题联动与页面样式隔离边界
 
-样式调整固定遵循：
+样式架构遵循**“全局主题变量统一派生 × 页面局部样式隔离自管”**：
 
 ```text
-Theme Token
-  → First-Party Wrapper
-    → Explicit Third-Party Slot
-      → Stop
+SystemThemeSeed (theme-derivation.ts)
+  → Global Theme Tokens (:root CSS vars & Antd ConfigProvider)
+    → Page / Feature Co-located CSS (独立块前缀自管布局，消费 var(--*))
+      → Explicit Third-Party Slot (仅在自有 wrapper 下命中单层明确 slot)
+        → Stop
 ```
 
-- 全局统一颜色、字体、圆角、阴影和基础密度时，优先修改主题与 token。
-- 页面和组件布局由最近的 first-party wrapper 负责。
-- 只有明确知道 blast radius 时，才从自有 wrapper 命中一个第三方 slot。
-- 禁止裸写全局 `.ant-*` 或依赖第三方递归内部 DOM 链。
-- 禁止为局部视觉问题无边界修改第三方内部 `display / position / height / padding / gap / overflow`。
-- Feature 私有样式跟随最近 owner；只有跨 feature 稳定复用后才上提。
+- **全局层只属于主题与基础重置**：全局颜色、主按钮 `soft / solid` 风格、表面色阶与基础圆角由 `theme-derivation.ts`、`theme.ts` 和 `tokens.css` 统一派生；未经用户明确同意，业务开发不得修改 `globals.css`、`antd-defaults.css` 或共享组件去迁就单页特例。
+- **页面级样式自管隔离**：每个 feature 或页面使用同目录 co-located `.css` 与独立命名前缀（如 `.ext-center__*`、`.ext-card__*`）管理自身栅格、间距与局部控件形态，确保 AI 修改单个页面样式时不会跨页污染其他模块。
+- **局部样式必须消费主题变量**：私有 `.css` 与 Canvas 绘制必须读取 `var(--color-primary)`、`var(--color-primary-soft)`、`var(--color-primary-text)`、`var(--bg-surface)`、`var(--border-subtle)`、`var(--focus-ring)` 等动态变量，禁止硬编码默认翡翠绿 `#00ab73` / `#e6f7f2` 导致用户切换主题后局部失真。
+- **第三方组件覆写止步于显式单层 slot**：只有明确知道 blast radius 时，才从自有前缀 wrapper 出发命中一个第三方明确 slot；禁止裸写全局 `.ant-*`、禁止跨多级第三方内部 DOM 链递归覆写，也禁止无边界篡改第三方内部 `display / position / height / padding / gap / overflow`。
+- 只有被两个以上 feature 真实稳定复用的结构才上提到 `shared/ui`。
 
 ---
 

@@ -28,6 +28,20 @@ function getRepoRoot() {
   return path.resolve(__dirname, '..', '..', '..');
 }
 
+function parseViewportSpec(raw) {
+  const match = /^(\d+)x(\d+)(t?)$/iu.exec(String(raw ?? '').trim());
+  if (!match) {
+    throw new Error(`无效视口格式：${raw}（示例：1440x900 或 390x844t）`);
+  }
+  const width = Number.parseInt(match[1], 10);
+  const height = Number.parseInt(match[2], 10);
+  if (width <= 0 || height <= 0) {
+    throw new Error(`视口宽高必须为正整数：${raw}`);
+  }
+  const touch = match[3].toLowerCase() === 't';
+  return { width, height, isMobile: touch, hasTouch: touch };
+}
+
 function parseCliArgs(argv) {
   const options = {
     help: false,
@@ -42,6 +56,7 @@ function parseCliArgs(argv) {
     password: null,
     waitForSelector: null,
     waitForUrl: null,
+    viewport: null,
   };
 
   const args = [...argv];
@@ -79,6 +94,8 @@ function parseCliArgs(argv) {
       options.waitForSelector = args.shift();
     } else if (arg === '--wait-for-url') {
       options.waitForUrl = args.shift();
+    } else if (arg === '--viewport') {
+      options.viewport = parseViewportSpec(args.shift());
     } else {
       throw new Error(`未知参数：${arg}`);
     }
@@ -172,6 +189,126 @@ function writeStdoutJson(payload) {
 async function captureDomSnapshot(page) {
   return page.evaluate(
     ({ stylePrefix, scriptPrefix }) => {
+      const px = (value) => Number.parseFloat(value) || 0;
+      const isShown = (el) =>
+        typeof el.checkVisibility === 'function'
+          ? el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+          : true;
+      const describeEl = (el) => {
+        const one = (node) =>
+          node.tagName.toLowerCase() +
+          (node.id
+            ? `#${node.id}`
+            : [...(node.classList ?? [])]
+                .slice(0, 2)
+                .map((cls) => `.${cls}`)
+                .join(''));
+        const parts = [];
+        for (let cur = el; cur && cur !== document.body && parts.length < 3; cur = cur.parentElement) {
+          parts.unshift(one(cur));
+          if (cur.id) break;
+        }
+        return parts.join(' > ');
+      };
+      const scaleOf = (el) => {
+        for (let cur = el; cur && cur !== document.documentElement; cur = cur.parentElement) {
+          const style = getComputedStyle(cur);
+          if (style.transform !== 'none' || style.scale !== 'none' || (style.zoom && style.zoom !== '1')) {
+            const block = el.closest('*:not(a, span, em, strong, b, i, code, kbd, small, label)') ?? el;
+            return block.offsetWidth > 0 ? block.getBoundingClientRect().width / block.offsetWidth : 1;
+          }
+        }
+        return 1;
+      };
+
+      // Style-neutral physical geometry probe (advisory only; zero corner/radius opinion).
+      const cjkRe = /[\u2E80-\u2FDF\u3040-\u30FF\u3100-\u312F\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]/u;
+      const smallText = [];
+      const seenText = new Set();
+      if (document.body && typeof document.createTreeWalker === 'function') {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = (node.textContent || '').trim();
+          const el = node.parentElement;
+          if (!text || !el || el.closest('script,style,noscript,template') || !isShown(el)) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 2 || rect.height < 2) continue;
+          const renderedSize = px(getComputedStyle(el).fontSize) * (el instanceof SVGElement ? 1 : scaleOf(el));
+          const floor = cjkRe.test(text) ? 12 : 10;
+          const key = `${describeEl(el)}|${renderedSize.toFixed(1)}`;
+          if (renderedSize < floor - 0.05 && !seenText.has(key)) {
+            seenText.add(key);
+            smallText.push({
+              element: describeEl(el),
+              renderedPx: Number(renderedSize.toFixed(1)),
+              floorPx: floor,
+              sample: text.slice(0, 32),
+            });
+          }
+        }
+      }
+
+      const occludedControls = [];
+      const compactTargets = [];
+      const selector =
+        'a[href], button, input:not([type=hidden]), select, textarea, [role=button], [role=tab], [role=switch]';
+      for (const el of document.querySelectorAll(selector)) {
+        if (
+          el.disabled ||
+          el.getAttribute('aria-disabled') === 'true' ||
+          el.closest('[inert]') ||
+          !isShown(el) ||
+          getComputedStyle(el).pointerEvents === 'none'
+        ) {
+          continue;
+        }
+        if (el.tagName === 'A' && getComputedStyle(el).display === 'inline') continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.width < 2 || rect.height < 2) continue;
+        if (rect.bottom <= 0 || rect.right <= 0 || rect.top >= window.innerHeight || rect.left >= window.innerWidth) {
+          continue;
+        }
+        if (rect.width < 20 || rect.height < 20) {
+          compactTargets.push({
+            element: describeEl(el),
+            box: `${Math.round(rect.width)}x${Math.round(rect.height)}`,
+          });
+        }
+        const cx = Math.min(window.innerWidth - 1, Math.max(1, (rect.left + rect.right) / 2));
+        const cy = Math.min(window.innerHeight - 1, Math.max(1, (rect.top + rect.bottom) / 2));
+        const hit = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(cx, cy) : null;
+        const labels = [...(el.labels ?? [])];
+        if (
+          hit &&
+          hit !== el &&
+          !el.contains(hit) &&
+          !hit.contains(el) &&
+          !labels.some((label) => label === hit || label.contains(hit))
+        ) {
+          occludedControls.push({
+            element: describeEl(el),
+            coveredBy: describeEl(hit),
+          });
+        }
+      }
+
+      const docEl = document.documentElement;
+      const horizontalOverflowPx = Math.max(0, Math.round(docEl.scrollWidth - docEl.clientWidth));
+      const advisoryDiagnostics = {
+        level: 'advisory',
+        viewport: { width: window.innerWidth, height: window.innerHeight },
+        horizontalOverflow: horizontalOverflowPx > 1,
+        horizontalOverflowPx,
+        smallTextCount: smallText.length,
+        occludedControlCount: occludedControls.length,
+        compactTargetCount: compactTargets.length,
+        samples: {
+          smallText: smallText.slice(0, 10),
+          occludedControls: occludedControls.slice(0, 10),
+          compactTargets: compactTargets.slice(0, 10),
+        },
+      };
+
       const clone = document.documentElement.cloneNode(true);
       const ownerDocument = clone.ownerDocument || document;
       const inlineStyles = [];
@@ -198,6 +335,7 @@ async function captureDomSnapshot(page) {
         html: '<!DOCTYPE html>\n' + clone.outerHTML,
         inlineStyles,
         inlineScripts,
+        advisoryDiagnostics,
       };
     },
     {
@@ -279,7 +417,18 @@ async function runPageDebug(options, deps = {}) {
         });
       });
     }
-    const context = await browser.newContext({ storageState: artifacts.storageStatePath });
+    const contextOptions = { storageState: artifacts.storageStatePath };
+    if (options.viewport) {
+      contextOptions.viewport = {
+        width: options.viewport.width,
+        height: options.viewport.height,
+      };
+      if (options.viewport.isMobile) {
+        contextOptions.isMobile = true;
+        contextOptions.hasTouch = true;
+      }
+    }
+    const context = await browser.newContext(contextOptions);
     const page = await context.newPage();
     const collector = createConsoleCollector();
     const resourceRecords = [];
@@ -365,6 +514,7 @@ async function runPageDebug(options, deps = {}) {
         consoleEntries: collector.entries,
         resources: [...externalRecords, ...inlineArtifacts.inlineStyles, ...inlineArtifacts.inlineScripts],
         warnings,
+        advisoryDiagnostics: domSnapshot.advisoryDiagnostics ?? null,
       });
 
       writeSnapshotArtifacts({
