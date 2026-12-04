@@ -171,7 +171,9 @@ test('changing language relabels the open file draft without rediscovery or losi
     expect(
       screen.getByRole('combobox', { name: 'Bind storage' })
     ).toBeVisible();
-    expect(screen.queryByRole('combobox', { name: '绑定存储' })).toBeNull();
+    expect(
+      screen.queryByRole('combobox', { name: '绑定存储' })
+    ).not.toBeInTheDocument();
     expect(screen.getByLabelText('Code')).toHaveValue('documents');
     await click(screen.getByRole('button', { name: /^create$/i }));
     await waitFor(() =>
