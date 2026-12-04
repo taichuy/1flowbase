@@ -26,6 +26,8 @@ import type { FrontstageBlockInstance } from '../../frontstage/lib/page-document
 import type { PasswordSignInResponse, PublicLoginEntry } from '../api/session';
 import { LoadingState } from '../../../shared/ui/loading-state/LoadingState';
 import { BuiltinPasswordSignIn } from './BuiltinPasswordSignIn';
+import { useAuthLocale } from '../lib/auth-i18n';
+import type { AppLocale } from '../../../shared/i18n/locales';
 import { defaultLoginImports } from '../lib/default-login-imports';
 import { matchingDefaultLoginArtifact } from '../lib/default-login-artifact';
 import { publicAuthCompilation } from '../lib/public-auth-compilation';
@@ -72,13 +74,15 @@ type PublicAuthRenderSnapshot =
 
 // Resolve the exact module payload before mounting the configured runtime; a
 // slow download is not a compiler failure. Unexpected imports use the full host.
+type RuntimeProps = PublicAuthBlockProps & { shippedLocale?: AppLocale };
+
 const ShippedPasswordBlock = lazy(async () => {
   const registry = await import('../lib/default-login-registry').catch(
     () => null
   );
   return {
     default: registry
-      ? (props: PublicAuthBlockProps) => (
+      ? (props: RuntimeProps) => (
           <PublicAuthBlockRuntime
             {...props}
             nativeModuleRegistryFactory={registry.createDefaultLoginRegistry}
@@ -89,6 +93,7 @@ const ShippedPasswordBlock = lazy(async () => {
 });
 
 export function PublicAuthBlock(props: PublicAuthBlockProps) {
+  const locale = useAuthLocale();
   const shipped = useMemo(
     () =>
       matchingDefaultLoginArtifact(
@@ -101,9 +106,12 @@ export function PublicAuthBlock(props: PublicAuthBlockProps) {
     !props.nativeModuleRegistryFactory &&
     !props.nativeCompiler &&
     !props.nativeCompilerWorkerFactory ? (
-    <ShippedPasswordBlock {...props} />
+    <ShippedPasswordBlock {...props} shippedLocale={locale} />
   ) : (
-    <PublicAuthBlockRuntime {...props} />
+    <PublicAuthBlockRuntime
+      {...props}
+      shippedLocale={shipped ? locale : undefined}
+    />
   );
 }
 
@@ -114,8 +122,9 @@ function PublicAuthBlockRuntime({
   invitationToken,
   nativeCompiler = publicAuthCompilation.compile,
   nativeCompilerWorkerFactory,
-  nativeModuleRegistryFactory
-}: PublicAuthBlockProps) {
+  nativeModuleRegistryFactory,
+  shippedLocale
+}: RuntimeProps) {
   const [renderRoot, setRenderRoot] = useState<HTMLDivElement | null>(null);
   const [snapshot, setSnapshot] = useState<PublicAuthRenderSnapshot>({
     status: 'discovering'
@@ -127,6 +136,19 @@ function PublicAuthBlockRuntime({
     [instance]
   );
   const escapeFallbackVisible = snapshot.status === 'failed';
+
+  const seed =
+    snapshot.status === 'ready' || snapshot.status === 'mounting'
+      ? snapshot.value.context
+      : undefined;
+  // Locale is presentation state, not a reason to recompile or remount a form.
+  const context = useMemo(
+    () =>
+      seed && shippedLocale
+        ? { ...seed, ui: { ...seed.ui, locale: shippedLocale } }
+        : seed,
+    [seed, shippedLocale]
+  );
 
   const markContentCommitted = useCallback((renderEpoch: string) => {
     setSnapshot((current) =>
@@ -303,13 +325,14 @@ function PublicAuthBlockRuntime({
       />
       {(snapshot.status === 'mounting' || snapshot.status === 'ready') &&
       renderRoot &&
+      context &&
       !escapeFallbackVisible ? (
         <FrontstageNativeTrustedBlockPortalHost
           root={renderRoot}
           renderEpoch={snapshot.value.renderEpoch}
           plan={snapshot.value.plan}
           component={snapshot.value.component}
-          ctx={snapshot.value.context}
+          ctx={context}
           moduleAssets={snapshot.value.moduleAssets}
           moduleSources={snapshot.value.moduleSources}
           onInitialContentCommit={

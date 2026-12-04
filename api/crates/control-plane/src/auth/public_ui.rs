@@ -3,6 +3,11 @@ use serde_json::{json, Map, Value};
 pub const PASSWORD_LOCAL_PUBLIC_UI_BLOCK: &str =
     include_str!("public_ui_blocks/password_local.tsx");
 
+// Frozen target of the selector-button upgrade, not a pointer to the latest
+// template: changing new-entry defaults must not rewrite saved login copy.
+pub const SELECTOR_PASSWORD_LOCAL_PUBLIC_UI_BLOCK: &str =
+    include_str!("public_ui_blocks/password_local_selector_snapshot.tsx");
+
 // Kept as the exact comparison source for the startup upgrade. User-edited
 // Blocks never match this value and therefore remain untouched.
 pub const PREVIOUS_PASSWORD_LOCAL_PUBLIC_UI_BLOCK: &str = r#"import { useState } from 'react';

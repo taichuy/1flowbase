@@ -8,6 +8,7 @@ import {
   screen,
   waitFor
 } from '@testing-library/react';
+import { writeLocalePreferenceToStorage } from '../../../../../shared/user-preferences/locale-preference';
 import { StrictMode } from 'react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { apiFetch } from '@1flowbase/api-client/auth';
@@ -72,6 +73,59 @@ function fillSignIn() {
 function submit() {
   fireEvent.submit(screen.getByLabelText('Password').closest('form')!);
 }
+
+test('switches the official form locale without replacing its fields or translating API errors', async () => {
+  const previousUrl = location.href;
+  try {
+    history.replaceState(null, '', '/sign-in?language=zh');
+    render(
+      <DefaultPasswordSignIn
+        instance={entry({ self_registration_enabled: true })}
+        loginEntrySelector={{ request: vi.fn() }}
+        onAuthenticated={vi.fn()}
+      />
+    );
+    expect(screen.getByRole('heading', { name: '登录' })).toBeVisible();
+    expect(
+      screen.getByRole('button', { name: '返回其他登录方式' })
+    ).toBeVisible();
+    fireEvent.change(screen.getByLabelText('账号或邮箱'), {
+      target: { value: 'alice' }
+    });
+    vi.mocked(apiFetch).mockRejectedValueOnce(null);
+    fireEvent.submit(
+      screen.getByRole('button', { name: '登录' }).closest('form')!
+    );
+    expect(await screen.findByRole('alert')).toHaveTextContent('登录失败');
+    act(() => writeLocalePreferenceToStorage('en_US'));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Authentication failed'
+    );
+    act(() => writeLocalePreferenceToStorage('zh_Hans'));
+    fireEvent.click(screen.getByRole('button', { name: '创建账号' }));
+    expect(screen.getByRole('heading', { name: '创建账号' })).toBeVisible();
+    expect(screen.getByLabelText('账号')).toBeRequired();
+    expect(screen.getByLabelText('邮箱')).toHaveAttribute('type', 'email');
+    vi.mocked(apiFetch).mockRejectedValueOnce(null);
+    fireEvent.submit(screen.getByLabelText('密码').closest('form')!);
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('注册失败')
+    );
+    expect(screen.getByRole('button', { name: '注册' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: '返回登录' }));
+    vi.mocked(apiFetch).mockRejectedValueOnce(new Error('Configured message'));
+    fireEvent.submit(screen.getByLabelText('密码').closest('form')!);
+    await waitFor(() =>
+      expect(screen.getByRole('alert')).toHaveTextContent('Configured message')
+    );
+    act(() => writeLocalePreferenceToStorage('en_US'));
+    expect(screen.getByLabelText('Account or email')).toHaveValue('alice');
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible();
+  } finally {
+    localStorage.removeItem('1flowbase.ui.locale_preference');
+    history.replaceState(null, '', previousUrl);
+  }
+});
 
 test('exact UTF-8 SHA identifies the backend source; whitespace and same-length modifications fail closed', () => {
   expect(sourceSha256).toBe(createHash('sha256').update(source).digest('hex'));

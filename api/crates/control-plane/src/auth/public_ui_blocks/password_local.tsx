@@ -12,6 +12,7 @@ type AuthInputs = {
 
 type AuthContext = {
   inputs: AuthInputs;
+  ui?: { locale?: string };
   api: {
     post<TResponse = unknown>(
       path: string,
@@ -26,11 +27,27 @@ type AuthContext = {
 export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
   const [mode, setMode] = useState<'sign_in' | 'sign_up'>('sign_in');
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<Error | 'sign_in' | 'sign_up' | null>(
+    null
+  );
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [account, setAccount] = useState('');
   const [email, setEmail] = useState('');
+  const zh = ctx.ui?.locale === 'zh_Hans';
+  const errorMessage =
+    error === 'sign_in'
+      ? zh
+        ? '登录失败'
+        : 'Authentication failed'
+      : error === 'sign_up'
+        ? zh
+          ? '注册失败'
+          : 'Registration failed'
+        : error?.message;
+  const signIn = zh ? '登录' : 'Sign in';
+  const createAccount = zh ? '创建账号' : 'Create an account';
+  const passwordLabel = zh ? '密码' : 'Password';
   const registrationEnabled =
     ctx.inputs.public_variables?.self_registration_enabled === true;
   const authenticatorSelectionAvailable =
@@ -49,7 +66,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
         }
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Authentication failed');
+      setError(cause instanceof Error ? cause : 'sign_in');
     } finally {
       setPending(false);
     }
@@ -69,7 +86,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
         }
       });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Registration failed');
+      setError(cause instanceof Error ? cause : 'sign_up');
     } finally {
       setPending(false);
     }
@@ -79,7 +96,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
     <Space direction="vertical" size="middle" style={{ width: '100%' }}>
       {authenticatorSelectionAvailable ? (
         <Button
-          aria-label="Back to other sign-in options"
+          aria-label={zh ? '返回其他登录方式' : 'Back to other sign-in options'}
           disabled={pending}
           icon={<ArrowLeftOutlined aria-hidden="true" />}
           onClick={() => ctx.events.emit('authenticator_selector_requested')}
@@ -87,14 +104,14 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
           type="text"
         />
       ) : null}
-      <h2>
-        {mode === 'sign_in' ? 'Sign in' : 'Create an account'}
-      </h2>
-      {error ? <Alert type="error" showIcon message={error} /> : null}
+      <h2>{mode === 'sign_in' ? signIn : createAccount}</h2>
+      {errorMessage ? (
+        <Alert type="error" showIcon message={errorMessage} />
+      ) : null}
       {mode === 'sign_in' ? (
         <form onSubmit={submitSignIn} style={{ display: 'grid', gap: 12 }}>
           <label style={{ display: 'grid', gap: 6 }}>
-            Account or email
+            {zh ? '账号或邮箱' : 'Account or email'}
             <Input
               required
               autoComplete="username"
@@ -103,7 +120,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
             />
           </label>
           <label style={{ display: 'grid', gap: 6 }}>
-            Password
+            {passwordLabel}
             <Input
               required
               type="password"
@@ -113,13 +130,13 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
             />
           </label>
           <Button htmlType="submit" type="primary" block loading={pending}>
-            Sign in
+            {signIn}
           </Button>
         </form>
       ) : (
         <form onSubmit={submitSignUp} style={{ display: 'grid', gap: 12 }}>
           <label style={{ display: 'grid', gap: 6 }}>
-            Account
+            {zh ? '账号' : 'Account'}
             <Input
               required
               autoComplete="username"
@@ -128,7 +145,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
             />
           </label>
           <label style={{ display: 'grid', gap: 6 }}>
-            Email
+            {zh ? '邮箱' : 'Email'}
             <Input
               type="email"
               autoComplete="email"
@@ -137,7 +154,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
             />
           </label>
           <label style={{ display: 'grid', gap: 6 }}>
-            Password
+            {passwordLabel}
             <Input
               required
               type="password"
@@ -147,7 +164,7 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
             />
           </label>
           <Button htmlType="submit" type="primary" block loading={pending}>
-            Register
+            {zh ? '注册' : 'Register'}
           </Button>
         </form>
       )}
@@ -155,11 +172,17 @@ export default function PasswordLocalAuth({ ctx }: { ctx: AuthContext }) {
         <Button
           type="link"
           disabled={pending}
-          onClick={() => setMode((current) =>
-            current === 'sign_in' ? 'sign_up' : 'sign_in'
-          )}
+          onClick={() =>
+            setMode((current) =>
+              current === 'sign_in' ? 'sign_up' : 'sign_in'
+            )
+          }
         >
-          {mode === 'sign_in' ? 'Create an account' : 'Back to sign in'}
+          {mode === 'sign_in'
+            ? createAccount
+            : zh
+              ? '返回登录'
+              : 'Back to sign in'}
         </Button>
       ) : null}
     </Space>
