@@ -197,7 +197,7 @@ docker compose up -d web
 
 ## 本地构建缓存
 
-API 镜像的模型价格资源由 `docker/api-server.Dockerfile` 中的 `MODEL_PRICING_REF` 固定到官方仓库的提交。升级资源时更新该提交（或构建时传入明确的提交 SHA），不要使用 `main` 等可变分支作为缓存键。打包脚本会拒绝非 v2 的价格文件，避免构建成功后 API 才因格式不兼容退出。
+CI、原生安装包构建与 `build-local-deploy-images` 会在构建前通过 `git ls-remote` 自动解析官方仓库 `main` 最新提交 SHA 并通过构建参数传入，`docker/api-server.Dockerfile` 中的 `MODEL_PRICING_REF` 仅作为离线或裸 `docker build` 的不可变兜底快照（不要把 `main` 等可变分支名直接写进 Dockerfile 以免缓存永久命中）。打包脚本会拒绝非 v2 的价格文件，避免构建成功后 API 才因格式不兼容退出。
 
 Dockerfile 已启用 BuildKit cache mount：
 
@@ -234,4 +234,4 @@ CI 使用 buildx 发布 `linux/amd64` 和 `linux/arm64` 镜像，并复用 GitHu
 
 在部署 `.env` 设置 `API_APPLICATION_TEMPLATE_AUTO_UPDATE=false`，可同时关闭空库初始化与已有库自动升级。扩展中心“应用模板”保留手动安装入口。恢复为 `true` 后重启后端即可继续自动同步。
 
-`API_APPLICATION_TEMPLATE_ROOT` 指定镜像模板目录，默认镜像路径 `/app/api/resources/application-templates`。构建参数 `APPLICATION_TEMPLATE_REPOSITORY` 与 `APPLICATION_TEMPLATE_REF` 指定来源与不可变 commit；模板变更须递增其 `release.release_version`。同版本不同内容会拒绝更新，失败不会记录成功版本。
+`API_APPLICATION_TEMPLATE_ROOT` 指定镜像模板目录，默认镜像路径 `/app/api/resources/application-templates`。CI、原生包发布与本地构建脚本会自动解析 `taichuy/1flowbase-official-plugins` 最新已签名提交并传入 `APPLICATION_TEMPLATE_REF`（`Dockerfile` 默认值为离线兜底快照）；模板变更须递增其 `release.release_version`。同版本不同内容会拒绝更新，失败不会记录成功版本。

@@ -125,6 +125,10 @@ jobs:
       enabled: ${{ steps.select.outputs.enabled }}
       image_tag: ${{ steps.select.outputs.image_tag }}
       old_tag: ${{ steps.select.outputs.old_tag }}
+      pricing_repository: ${{ steps.bootstrap_snapshot.outputs.pricing_repository }}
+      pricing_commit: ${{ steps.bootstrap_snapshot.outputs.pricing_commit }}
+      template_repository: ${{ steps.bootstrap_snapshot.outputs.template_repository }}
+      template_commit: ${{ steps.bootstrap_snapshot.outputs.template_commit }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -173,19 +177,26 @@ jobs:
             echo "old_tag=$old_tag"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Resolve official bootstrap snapshot
+        id: bootstrap_snapshot
+        if: steps.select.outputs.enabled == 'true'
+        run: node scripts/node/native-release/resources.js --resolve-github-output
+
   select-release:
     needs: [select-web, select-api-server]
     runs-on: ubuntu-latest
     outputs:
       enabled: ${{ steps.release.outputs.enabled }}
       tag: ${{ steps.release.outputs.tag }}
+      pricing_commit: ${{ steps.bootstrap_snapshot.outputs.pricing_commit }}
+      template_commit: ${{ steps.bootstrap_snapshot.outputs.template_commit }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: '24.22.1'
       - name: Verify release orchestration
-        run: node --test scripts/node/native-release/_tests/plan.test.js scripts/node/native-release/_tests/release.test.js
+        run: node --test scripts/node/native-release/_tests/plan.test.js scripts/node/native-release/_tests/release.test.js scripts/node/native-release/_tests/resources.test.js
       - id: release
         name: Select the shared Docker and native version
         env:
@@ -198,6 +209,13 @@ jobs:
           RELEASE_WEB_TAG: ${{ needs.select-web.outputs.image_tag }}
           RELEASE_API_TAG: ${{ needs.select-api-server.outputs.image_tag }}
         run: node scripts/node/native-release/plan.js
+      - name: Resolve shared bootstrap snapshot for native release
+        id: bootstrap_snapshot
+        if: steps.release.outputs.enabled == 'true'
+        env:
+          MODEL_PRICING_REF: ${{ needs.select-api-server.outputs.pricing_commit }}
+          APPLICATION_TEMPLATE_REF: ${{ needs.select-api-server.outputs.template_commit }}
+        run: node scripts/node/native-release/resources.js --resolve-github-output
 
   build-native:
     needs:
@@ -208,6 +226,8 @@ jobs:
     with:
       target: all
       release_tag: ${{ needs.select-release.outputs.tag }}
+      pricing_commit: ${{ needs.select-release.outputs.pricing_commit }}
+      template_commit: ${{ needs.select-release.outputs.template_commit }}
 
   build-web-dist:
     needs:
@@ -582,19 +602,6 @@ jobs:
             echo "buildcache_ref=ghcr.io/${{ github.repository_owner }}/1flowbase-api-server:buildcache"
           } >> "$GITHUB_OUTPUT"
 
-      - name: Resolve official model pricing snapshot
-        id: model_pricing_snapshot
-        shell: bash
-        run: |
-          set -euo pipefail
-          repository="taichuy/1flowbase-official-plugins"
-          commit="$(git ls-remote "https://github.com/${repository}.git" refs/heads/main | awk '{print $1}')"
-          test -n "$commit"
-          {
-            echo "repository=$repository"
-            echo "commit=$commit"
-          } >> "$GITHUB_OUTPUT"
-
       - name: Build and push prebuilt api-server scan candidate
         id: api_server_candidate
         uses: docker/build-push-action@v7
@@ -613,10 +620,10 @@ jobs:
             org.opencontainers.image.version=${{ needs.select-api-server.outputs.image_tag }}
             org.opencontainers.image.title=1flowbase-api-server
           build-args: |
-            MODEL_PRICING_REPOSITORY=${{ steps.model_pricing_snapshot.outputs.repository }}
-            MODEL_PRICING_REF=${{ steps.model_pricing_snapshot.outputs.commit }}
-            APPLICATION_TEMPLATE_REPOSITORY=${{ steps.model_pricing_snapshot.outputs.repository }}
-            APPLICATION_TEMPLATE_REF=${{ steps.model_pricing_snapshot.outputs.commit }}
+            MODEL_PRICING_REPOSITORY=${{ needs.select-api-server.outputs.pricing_repository }}
+            MODEL_PRICING_REF=${{ needs.select-api-server.outputs.pricing_commit }}
+            APPLICATION_TEMPLATE_REPOSITORY=${{ needs.select-api-server.outputs.template_repository }}
+            APPLICATION_TEMPLATE_REF=${{ needs.select-api-server.outputs.template_commit }}
           build-contexts: |
             api_server_binaries=./tmp/api-server-binaries
           cache-from: |

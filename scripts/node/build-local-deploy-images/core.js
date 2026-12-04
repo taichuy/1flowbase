@@ -98,6 +98,7 @@ function log(message, writeStdout = (text) => process.stdout.write(text)) {
 }
 
 function buildImage({
+  buildArgs = [],
   dockerfile,
   image,
   repoRoot,
@@ -119,6 +120,9 @@ function buildImage({
       '--build-arg',
       `TARGETARCH=${targetArch}`,
     ];
+  for (const arg of buildArgs) {
+    args.push('--build-arg', arg);
+  }
   for (const name of ['HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY',
     'http_proxy', 'https_proxy', 'all_proxy', 'no_proxy']) {
     if (env[name]) args.push('--build-arg', name);
@@ -134,6 +138,58 @@ function buildImage({
     env: { ...env, DOCKER_BUILDKIT: useBuildx ? '1' : '0' },
   });
   ensureCommandSuccess(`build ${image}`, result);
+}
+
+function resolveApiBootstrapBuildArgs({ repoRoot, runCommand, env, writeStdout }) {
+  const dockerfilePath = path.join(repoRoot, 'docker', 'api-server.Dockerfile');
+  if (!fs.existsSync(dockerfilePath)) return [];
+  const dockerfile = fs.readFileSync(dockerfilePath, 'utf8');
+  const readArg = (name) => dockerfile.match(new RegExp(`^ARG ${name}=(.+)$`, 'mu'))?.[1]?.trim();
+  const pricingRepository = env.MODEL_PRICING_REPOSITORY?.trim() || readArg('MODEL_PRICING_REPOSITORY');
+  const templateRepository = env.APPLICATION_TEMPLATE_REPOSITORY?.trim() || readArg('APPLICATION_TEMPLATE_REPOSITORY');
+  if (!pricingRepository && !templateRepository) return [];
+
+  const remoteCommits = new Map();
+  const resolveRef = (envKey, repository) => {
+    if (!repository) return '';
+    const explicit = env[envKey]?.trim();
+    if (explicit) {
+      if (!/^[0-9a-f]{40}$/u.test(explicit)) {
+        throw new Error(`${envKey} must be a lowercase 40-character commit SHA`);
+      }
+      return explicit;
+    }
+    if (remoteCommits.has(repository)) return remoteCommits.get(repository);
+    const result = runCommand(
+      'git',
+      ['ls-remote', '--exit-code', `https://github.com/${repository}.git`, 'refs/heads/main'],
+      { captureOutput: true, cwd: repoRoot, env },
+    );
+    const match = !result.error && result.status === 0
+      ? String(result.stdout || '').match(/^([0-9a-f]{40})\s+refs\/heads\/main$/mu)
+      : null;
+    if (!match) {
+      if (env.CI === 'true') {
+        ensureCommandSuccess(`resolve ${repository} refs/heads/main`, result);
+        throw new Error(`Cannot parse refs/heads/main SHA for ${repository}`);
+      }
+      log(`warning: could not query ${repository} refs/heads/main; falling back to Dockerfile snapshot`, writeStdout);
+      remoteCommits.set(repository, '');
+      return '';
+    }
+    log(`resolved ${repository} refs/heads/main -> ${match[1]}`, writeStdout);
+    remoteCommits.set(repository, match[1]);
+    return match[1];
+  };
+
+  const buildArgs = [];
+  if (env.MODEL_PRICING_REPOSITORY?.trim()) buildArgs.push(`MODEL_PRICING_REPOSITORY=${pricingRepository}`);
+  const pricingRef = resolveRef('MODEL_PRICING_REF', pricingRepository);
+  if (pricingRef) buildArgs.push(`MODEL_PRICING_REF=${pricingRef}`);
+  if (env.APPLICATION_TEMPLATE_REPOSITORY?.trim()) buildArgs.push(`APPLICATION_TEMPLATE_REPOSITORY=${templateRepository}`);
+  const templateRef = resolveRef('APPLICATION_TEMPLATE_REF', templateRepository);
+  if (templateRef) buildArgs.push(`APPLICATION_TEMPLATE_REF=${templateRef}`);
+  return buildArgs;
 }
 
 function localDockerTarget() {
@@ -284,9 +340,17 @@ function runLocalDeployImageBuild({
     log(`legacy Cargo compile jobs: ${recommendedCargoJobs()}`, writeStdout);
   }
 
+  const apiBootstrapBuildArgs = resolveApiBootstrapBuildArgs({
+    repoRoot,
+    runCommand,
+    env,
+    writeStdout,
+  });
+
   try {
     log(`building ${images.apiServer}`, writeStdout);
     buildImage({
+      buildArgs: apiBootstrapBuildArgs,
       dockerfile: dockerfiles.apiServer,
       image: images.apiServer,
       repoRoot,

@@ -12,6 +12,12 @@ on:
       rust_cold:
         type: boolean
         default: false
+      pricing_commit:
+        type: string
+        default: ''
+      template_commit:
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -37,7 +43,10 @@ jobs:
           require('./scripts/node/native-release/plan.js').validateBuildInputs({ target, tag });
           if (cold === 'true' && (target !== 'macos-x64' || tag)) throw new Error('Rust cold validation requires macos-x64 and no release tag');
           NODE
-      - name: Prepare pinned bootstrap resources
+      - name: Prepare bootstrap resources
+        env:
+          MODEL_PRICING_REF: ${{ inputs.pricing_commit }}
+          APPLICATION_TEMPLATE_REF: ${{ inputs.template_commit }}
         run: node scripts/node/native-release/resources.js tmp/native-resources
       - uses: actions/upload-artifact@v7
         with:
