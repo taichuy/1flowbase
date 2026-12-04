@@ -171,6 +171,15 @@ async fn settings_scope_round_trip_deduplicates_and_rejects_invalid_replacements
         request(
             &f.app,
             Method::GET,
+            &format!("{path}/applications?kind=agent_flow"),
+            root,
+            None,
+            StatusCode::NOT_FOUND,
+        )
+        .await;
+        request(
+            &f.app,
+            Method::GET,
             &path,
             root,
             None,
