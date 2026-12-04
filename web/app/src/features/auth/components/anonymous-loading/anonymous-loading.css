@@ -83,7 +83,7 @@
   width: 100%;
   vertical-align: top;
 }
-.anonymous-loading__section h3 {
+.anonymous-loading__title {
   font-size: 1.17em;
   margin: 1em 0;
 }
@@ -91,7 +91,7 @@
   padding: 0;
   margin: 24px 0 1em;
 }
-.anonymous-loading__section h3,
+.anonymous-loading__title,
 .anonymous-loading__section li {
   height: 16px;
   border-radius: 6px;

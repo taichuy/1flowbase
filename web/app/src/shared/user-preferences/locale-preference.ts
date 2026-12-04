@@ -31,8 +31,13 @@ export function mergeLocalePreferenceMeta(
 
 export function readLocalePreferenceFromStorage(): ProfileLocalePreference | null {
   if (typeof window === 'undefined') return null;
-  const v = window.localStorage.getItem(STORAGE_KEY);
-  return isPref(v) ? v : null;
+  try {
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    return isPref(v) ? v : null;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'SecurityError') return null;
+    throw error;
+  }
 }
 
 export function readLocalePreferenceFromUrl(): ProfileLocalePreference | null {

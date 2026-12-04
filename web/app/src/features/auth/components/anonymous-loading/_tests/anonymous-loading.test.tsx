@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test } from 'vitest';
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { AnonymousLoadingState } from '../AnonymousLoadingState';
 import { WorkspaceShellSkeleton } from '../WorkspaceShellSkeleton';
 
@@ -27,10 +27,10 @@ test('loading preserves status, compact skeleton rows, spinner and caller classe
     'viewBox',
     '0 0 1024 1024'
   );
-  expect(view.container.querySelector('h3')).toHaveStyle({ width: '38%' });
+  expect(view.container.querySelector('.anonymous-loading__title')).toHaveStyle({ width: '38%' });
   view.rerender(<AnonymousLoadingState />);
   expect(view.container.querySelectorAll('li')).toHaveLength(5);
-  expect(view.container.querySelector('h3')).toHaveStyle({ width: '28%' });
+  expect(view.container.querySelector('.anonymous-loading__title')).toHaveStyle({ width: '28%' });
 });
 test('SSR switches omit only requested visuals, not the accessible status', () => {
   const view = render(
@@ -49,6 +49,21 @@ test('the anonymous spinner and workspace skeleton use the URL locale without a 
     expect(screen.getAllByRole('status', { name: '正在加载' })).toHaveLength(2);
     expect(screen.getByText('正在加载')).toBeVisible();
   } finally {
+    history.replaceState(null, '', previous);
+  }
+});
+
+test('denied storage cannot abort anonymous startup or mask the URL locale', () => {
+  const previous = location.href;
+  const storage = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+    throw new DOMException('Storage unavailable', 'SecurityError');
+  });
+  try {
+    history.replaceState(null, '', '?language=zh');
+    render(<AnonymousLoadingState />);
+    expect(screen.getByRole('status', { name: '正在加载' })).toBeVisible();
+  } finally {
+    storage.mockRestore();
     history.replaceState(null, '', previous);
   }
 });

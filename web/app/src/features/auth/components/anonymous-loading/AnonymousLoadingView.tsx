@@ -56,7 +56,7 @@ export function AnonymousLoadingState({
             {showSkeleton && (
               <div className="anonymous-loading__skeleton">
                 <div className="anonymous-loading__section">
-                  <h3 style={{ width: compact ? '38%' : '28%' }} />
+                  <div className="anonymous-loading__title" style={{ width: compact ? '38%' : '28%' }} />
                   <ul>
                     {['92%', '84%', '76%', '68%', '52%']
                       .slice(0, compact ? 3 : 5)
