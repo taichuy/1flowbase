@@ -46,22 +46,30 @@ function requireExecutedCargoTests(output, requiredFilters = []) {
 
 // Cargo runs libtest binaries serially. Keep their stderr launch order paired
 // with stdout suites so a neighboring package cannot satisfy a protected filter.
-function requireCargoTestTargets({ stdout = '', stderr = '' }, targets) {
+function parseCargoSuites({ stdout = '', stderr = '' }) {
   const launches = [...stripVTControlCharacters(stderr).matchAll(
     /^\s*(?:Running .+ \(([^\r\n]+)\)|Doc-tests\s+(\S+))\s*$/gmu,
   )];
   const suites = [...stripVTControlCharacters(stdout).matchAll(
-    /^running \d+ tests?\r?\n([\s\S]*?)^test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed;[^\r\n]*$/gmu,
+    /^running \d+ tests?\r?\n([\s\S]*?)^test result: (ok|FAILED)\. (\d+) passed; (\d+) failed;[^\r\n]*$/gmu,
   )];
   if (launches.length === 0 || launches.length !== suites.length) {
     throw new Error('Cargo launch/suite evidence is incomplete; refusing protected target reuse');
   }
-  const executions = suites.map((suite, index) => ({
+  return suites.map((suite, index) => ({
     binary: launches[index][1]
-      ? path.basename(launches[index][1]).replace(/-[\da-f]+(?:\.exe)?$/u, '')
+      ? path.win32.basename(launches[index][1]).replace(/-[\da-f]+(?:\.exe)?$/u, '')
       : null,
     passed: [...suite[1].matchAll(/^test (.+) \.\.\. ok\r?$/gmu)].map((match) => match[1]),
+    failed: [...suite[1].matchAll(/^test (.+) \.\.\. FAILED\r?$/gmu)].map((match) => match[1]),
+    verdict: suite[2],
+    passedCount: Number(suite[3]),
+    failedCount: Number(suite[4]),
   }));
+}
+
+function requireCargoTestTargets(result, targets) {
+  const executions = parseCargoSuites(result);
   for (const target of targets) {
     const binary = target.testTarget || target.packageName.replaceAll('-', '_');
     if (!executions.some((suite) => suite.binary === binary
@@ -95,4 +103,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { parseCargoTestCounts, requireExecutedCargoTests, requireCargoTestTargets };
+module.exports = { parseCargoSuites, parseCargoTestCounts, requireExecutedCargoTests, requireCargoTestTargets };
