@@ -225,19 +225,6 @@ export function extensionSlotGroup(
   return 'managed_service';
 }
 
-function extensionInstallationStatus(row: ExtensionRow) {
-  return isInstalledRow(row) ? row.status : row.installation_status;
-}
-
-export function extensionInstallationStatusLabel(
-  row: ExtensionRow,
-  t: (key: string) => string
-) {
-  return extensionInstallationStatus(row) === 'uninstalled'
-    ? t('auto.uninstalled')
-    : extensionInstallationStatus(row);
-}
-
 export function extensionApplicationStatusLabel(
   status: SettingsInstalledExtension['application_status'],
   t: (key: string) => string
