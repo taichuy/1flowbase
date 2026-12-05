@@ -20,24 +20,44 @@ pub fn spawn_trace_projection_worker(
     tokio::spawn(async move {
         let shutdown = crate::shutdown_signal();
         tokio::pin!(shutdown);
+        let mut backoff = control_plane::lifecycle_outbox_dispatcher::IdleBackoff::new(
+            Duration::from_millis(250),
+        );
+        let mut worked = true;
         loop {
             tokio::select! {
-                _=&mut shutdown => return,
-                _=tokio::time::sleep(Duration::from_millis(250)) => {}
+                biased;
+                _ = &mut shutdown => return,
+                _ = backoff.after_poll(worked) => {},
             }
-            if let Ok(_permit) =
+            let settled = if let Ok(_permit) =
                 maintenance.try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
             {
-                if let Err(error) = store.settle_next_application_log_projection().await {
-                    tracing::warn!(%error, "conversation projection settlement failed; will retry");
-                }
-            }
-            if let Err(error) = refresh_next(&store, &maintenance).await {
-                tracing::warn!(%error, "trace projection refresh failed; durable queue will retry");
-            }
+                store.settle_next_application_log_projection().await
+            } else {
+                Ok(false)
+            };
+            let refreshed = refresh_next(&store, &maintenance).await;
+            worked = projection_progress(settled, refreshed);
         }
     });
 }
+
+// Both queues are polled independently; a failure in one must not mask progress in the other.
+fn projection_progress(settled: anyhow::Result<bool>, refreshed: anyhow::Result<bool>) -> bool {
+    let settled = settled.unwrap_or_else(|error| {
+        tracing::warn!(%error,"conversation projection settlement failed; will retry");
+        false
+    });
+    let refreshed = refreshed.unwrap_or_else(|error| {
+        tracing::warn!(%error,"trace projection refresh failed; durable queue will retry");
+        false
+    });
+    settled || refreshed
+}
+#[cfg(test)]
+#[path = "_tests/trace_projection.rs"]
+mod tests;
 
 pub(crate) async fn refresh_next_trace_projection(state: &ApiState) -> anyhow::Result<bool> {
     refresh_next(&state.store, &state.system_maintenance).await

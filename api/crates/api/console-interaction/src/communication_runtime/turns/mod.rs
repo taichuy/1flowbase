@@ -17,12 +17,13 @@ mod dispatch;
 
 #[cfg(any(test, feature = "test-support"))]
 pub async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
-    run_current(fixed_source(state), key, stop).await
+    run_current(fixed_source(state), key, stop, &ChannelWakes::default()).await
 }
 pub(super) async fn run_current(
     source: Source,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
+    wakes: &ChannelWakes,
 ) {
     let mut tasks = JoinSet::new();
     loop {
@@ -60,6 +61,7 @@ pub(super) async fn run_current(
         tokio::select! {
             _ = stop.changed() => break,
             _ = tasks.join_next(), if !tasks.is_empty() => {},
+            _ = wakes.turns.notified()=>{},
             _ = tokio::time::sleep(RETRY_DELAY) => {},
         }
     }

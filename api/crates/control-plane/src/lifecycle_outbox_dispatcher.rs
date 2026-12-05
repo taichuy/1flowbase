@@ -15,6 +15,45 @@ use serde::{Deserialize, Serialize};
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
 
+/// Delay after an empty durable scan. Smaller test/configured intervals scale the ceiling too.
+/// Local single-consumer wakeups use retained Notify permits; the timer reconciles remote writes.
+pub struct IdleBackoff {
+    base: StdDuration,
+    current: StdDuration,
+    ceiling: StdDuration,
+}
+impl IdleBackoff {
+    pub fn new(base: StdDuration) -> Self {
+        Self {
+            base,
+            current: base,
+            ceiling: base.saturating_mul(25).min(StdDuration::from_secs(5)),
+        }
+    }
+    pub fn reset(&mut self) {
+        self.current = self.base;
+    }
+    pub fn next_idle(&mut self) -> StdDuration {
+        let delay = self.current;
+        self.current = delay.saturating_mul(2).min(self.ceiling);
+        delay
+    }
+    /// Do not insert a timer between successfully claimed batches.
+    pub async fn after_poll(&mut self, worked: bool) {
+        if worked {
+            self.reset()
+        } else {
+            tokio::time::sleep(self.next_idle()).await
+        }
+    }
+    pub async fn wait(&mut self, wake: &tokio::sync::Notify) {
+        tokio::select! { _=wake.notified()=>self.reset(), _=tokio::time::sleep(self.next_idle())=>{} }
+    }
+}
+#[cfg(test)]
+#[path = "_tests/lifecycle_outbox_backoff.rs"]
+mod backoff_tests;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LifecycleFactDeliveryCompletion {
     pub event_id: Uuid,
@@ -280,17 +319,26 @@ where
     }
 
     async fn run_until_closed(self, mut stop: tokio::sync::watch::Receiver<bool>) {
+        let mut backoff = IdleBackoff::new(self.poll_interval);
         loop {
             if *stop.borrow() {
                 break;
             }
             // Never select cancellation against a claimed batch: it finishes its durable updates.
-            if let Err(error) = self.run_once().await {
-                tracing::error!(%error, worker_id = %self.worker_id, "lifecycle outbox dispatch failed");
+            match self.run_once().await {
+                Ok(0) => {}
+                Ok(_) => {
+                    backoff.reset();
+                    continue;
+                }
+                Err(error) => {
+                    backoff.reset();
+                    tracing::error!(%error, worker_id = %self.worker_id, "lifecycle outbox dispatch failed");
+                }
             }
             tokio::select! {
                 _ = stop.changed() => { if *stop.borrow() { break; } }
-                _ = tokio::time::sleep(self.poll_interval) => {}
+                _ = tokio::time::sleep(backoff.next_idle()) => {}
             }
         }
     }

@@ -22,6 +22,7 @@ use uuid::Uuid;
 
 mod activity;
 mod authorization;
+mod catalog;
 mod command_catalog;
 mod event_commands;
 pub use event_commands::*;
@@ -170,19 +171,6 @@ where
             .bootstrap_system_notification_instances()
             .await
     }
-    async fn ensure_actor(&self, actor: &ActorContext) -> Result<()> {
-        if !actor.is_root
-            && !self
-                .repository
-                .notification_recipient_options(actor.current_workspace_id)
-                .await?
-                .iter()
-                .any(|member| member.id == actor.user_id)
-        {
-            return Err(Error::PermissionDenied("workspace_access_denied").into());
-        }
-        Ok(())
-    }
     async fn manage(&self, actor: &ActorContext, operation: &str) -> Result<()> {
         self.ensure_actor(actor).await?;
         let group = domain::ConsolePolicyGroup::settings_feature(NOTIFICATIONS_SETTINGS_FEATURE)?;
@@ -201,115 +189,35 @@ where
         }
         Ok(())
     }
-    pub async fn types(&self, actor: &ActorContext) -> Result<Vec<NotificationTypeCatalogEntry>> {
-        self.ensure_actor(actor).await?;
-        let mut builtin = system_notification_descriptor();
-        builtin.input_form.fields[0].options = self
-            .repository
-            .notification_recipient_options(actor.current_workspace_id)
-            .await?
-            .into_iter()
-            .map(|member| extension_contracts::PluginFormOption {
-                label: member.display_name,
-                value: json!(member.id),
-                description: None,
-                disabled: None,
-            })
-            .collect();
-        let mut types = vec![NotificationTypeCatalogEntry {
-            descriptor: builtin,
-            installation_id: None,
-            available: true,
-            unavailable_reason: None,
-        }];
-        let assigned = self
-            .repository
-            .list_assignments(actor.current_workspace_id)
-            .await?
-            .into_iter()
-            .map(|assignment| assignment.installation_id)
-            .collect::<BTreeSet<_>>();
-        for installation in self.repository.list_installations().await? {
-            if !assigned.contains(&installation.id) {
-                continue;
-            }
-            let Some(raw) = installation.metadata_json.get("notification_types") else {
-                continue;
-            };
-            let descriptors: Vec<NotificationTypeDescriptor> = serde_json::from_value(raw.clone())
-                .map_err(|_| Error::Conflict("notification_type_metadata"))?;
-            for descriptor in descriptors {
-                descriptor
-                    .validate()
-                    .map_err(|_| Error::Conflict("notification_type_metadata"))?;
-                let active =
-                    installation.desired_state == domain::PluginDesiredState::ActiveRequested;
-                let available = if active {
-                    match &self.provider {
-                        Some(provider) => provider
-                            .available(actor, installation.id, &descriptor.contribution_id)
-                            .await
-                            .unwrap_or(false),
-                        None => false,
-                    }
-                } else {
-                    false
-                };
-                types.push(NotificationTypeCatalogEntry {
-                    descriptor,
-                    installation_id: Some(installation.id),
-                    available,
-                    unavailable_reason: (!available).then_some("plugin_unavailable"),
-                });
-            }
-        }
-        Ok(types)
-    }
-    async fn type_entry(
-        &self,
-        actor: &ActorContext,
-        type_code: &str,
-        installation_id: Option<Uuid>,
-    ) -> Result<NotificationTypeCatalogEntry> {
-        self.types(actor)
-            .await?
-            .into_iter()
-            .find(|entry| {
-                entry.descriptor.type_code == type_code && entry.installation_id == installation_id
-            })
-            .ok_or_else(|| Error::Conflict("type_unavailable").into())
-    }
     async fn project_instance(
         &self,
         actor: &ActorContext,
         record: NotificationInstanceRecord,
     ) -> Result<NotificationInstance> {
-        self.project_instance_with_types(actor, record, &self.types(actor).await?)
+        self.ensure_actor(actor).await?;
+        let entry = self
+            .lookup(actor, &record.type_code, record.installation_id)
+            .await?;
+        self.project_instance_with_entry(actor, record, entry.as_ref())
             .await
     }
-    async fn project_instance_with_types(
+    async fn project_instance_with_entry(
         &self,
         actor: &ActorContext,
         record: NotificationInstanceRecord,
-        types: &[NotificationTypeCatalogEntry],
+        entry: Option<&NotificationTypeCatalogEntry>,
     ) -> Result<NotificationInstance> {
-        let entry = types.iter().find(|entry| {
-            entry.descriptor.type_code == record.type_code
-                && entry.installation_id == record.installation_id
-        });
         let reason = if record.status == NotificationInstanceStatus::Disabled {
             Some("instance_disabled")
         } else {
-            entry
-                .as_ref()
-                .map_or(Some("type_unavailable"), |entry| entry.unavailable_reason)
+            entry.map_or(Some("type_unavailable"), |entry| entry.unavailable_reason)
         };
         let persisted = self
             .repository
             .notification_authorization_view(actor.current_workspace_id, record.id)
             .await?;
         let authorization = match persisted {
-            Some(view) => Some(match &entry {
+            Some(view) => Some(match entry {
                 Some(entry) => authorization::project_for_descriptor(view, &entry.descriptor),
                 None => authorization::project_authorization(view),
             }),
@@ -360,8 +268,12 @@ where
                 Some(types) => types,
                 None => types.insert(self.types(actor).await?),
             };
+            let entry = types.iter().find(|entry| {
+                entry.installation_id == record.installation_id
+                    && entry.descriptor.type_code == record.type_code
+            });
             output.push(
-                self.project_instance_with_types(actor, record, types)
+                self.project_instance_with_entry(actor, record, entry)
                     .await?,
             );
         }

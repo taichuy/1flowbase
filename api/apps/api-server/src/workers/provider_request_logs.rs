@@ -264,32 +264,41 @@ pub fn spawn_provider_request_log_worker(state: &ApiState) {
 async fn run_provider_request_log_worker(state: WorkerPorts) {
     let shutdown = crate::shutdown_signal();
     tokio::pin!(shutdown);
+    let mut backoff = control_plane::lifecycle_outbox_dispatcher::IdleBackoff::new(IDLE_SLEEP);
     loop {
-        tokio::select! {
-            _ = &mut shutdown => {
-                drain_provider_request_logs(&state).await;
-                return;
-            }
-            outcome = consume_batch(&state, WORKER_ID, VISIBILITY_TIMEOUT) => {
-                match outcome {
-                    Ok(ProviderRequestLogWorkerOutcome::PausedForMaintenance) => {
-                        // Return to the select promptly so shutdown can still win
-                        // while recovery keeps the worker paused.
-                        tokio::time::sleep(IDLE_SLEEP).await;
-                    }
-                    Ok(ProviderRequestLogWorkerOutcome::NoTask | ProviderRequestLogWorkerOutcome::QueueUnavailable) => {
-                        tokio::time::sleep(IDLE_SLEEP).await;
-                    }
-                    Ok(_) => {}
-                    Err(worker_error) => {
-                        error!(error = %worker_error, "provider request log worker iteration failed");
-                        tokio::time::sleep(IDLE_SLEEP).await;
-                    }
-                }
-            }
+        let outcome = tokio::select! {biased; _=&mut shutdown=>break, outcome=consume_batch(&state,WORKER_ID,VISIBILITY_TIMEOUT)=>outcome};
+        let Some(delay) = poll_delay(&mut backoff, outcome) else {
+            continue;
+        };
+        tokio::select! { _=&mut shutdown=>break, _=tokio::time::sleep(delay)=>{} }
+    }
+    drain_provider_request_logs(&state).await;
+}
+
+fn poll_delay(
+    backoff: &mut control_plane::lifecycle_outbox_dispatcher::IdleBackoff,
+    outcome: Result<ProviderRequestLogWorkerOutcome>,
+) -> Option<StdDuration> {
+    match outcome {
+        Ok(ProviderRequestLogWorkerOutcome::NoTask) => return Some(backoff.next_idle()),
+        Ok(ProviderRequestLogWorkerOutcome::Processed { .. }) => {
+            backoff.reset();
+            return None;
+        }
+        Ok(
+            ProviderRequestLogWorkerOutcome::PausedForMaintenance
+            | ProviderRequestLogWorkerOutcome::QueueUnavailable,
+        ) => {}
+        Err(worker_error) => {
+            error!(error=%worker_error,"provider request log worker iteration failed")
         }
     }
+    backoff.reset();
+    Some(IDLE_SLEEP)
 }
+#[cfg(test)]
+#[path = "_tests/provider_request_logs.rs"]
+mod tests;
 
 async fn drain_provider_request_logs(state: &WorkerPorts) {
     let deadline = tokio::time::Instant::now() + SHUTDOWN_DRAIN_TIMEOUT;

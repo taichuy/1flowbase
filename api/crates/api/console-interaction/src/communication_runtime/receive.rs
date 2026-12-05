@@ -10,12 +10,13 @@ use extension_contracts::{
 
 #[cfg(any(test, feature = "test-support"))]
 pub async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
-    run_current(fixed_source(state), key, stop).await
+    run_current(fixed_source(state), key, stop, &ChannelWakes::default()).await
 }
 pub(super) async fn run_current(
     source: Source,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
+    wakes: &ChannelWakes,
 ) {
     loop {
         let Some(lease) = source.current_generation() else {
@@ -24,7 +25,7 @@ pub(super) async fn run_current(
         let state = &lease.state;
         tokio::select! {
             _ = stop.changed() => return,
-            result = receive(state,key) => {
+            result = receive(state,key,wakes) => {
                 if result.is_err() {
                     // Only a safe fixed code is logged. Runtime envelopes can contain credentials.
                     tracing::warn!(instance_id=%key.1, "communication_receive_failed");
@@ -35,7 +36,7 @@ pub(super) async fn run_current(
         tokio::select! { _ = stop.changed() => return, _ = tokio::time::sleep(RETRY_DELAY) => {} }
     }
 }
-async fn receive(state: &ApiState, key: (Uuid, Uuid)) -> Result<()> {
+async fn receive(state: &ApiState, key: (Uuid, Uuid), wakes: &ChannelWakes) -> Result<()> {
     let _write_permit = match state
         .system_maintenance
         .try_enter_write(control_plane::system_recovery::SystemWriteOwner::CommunicationReceive)
@@ -137,6 +138,7 @@ async fn receive(state: &ApiState, key: (Uuid, Uuid)) -> Result<()> {
             anyhow::bail!("receive_provider_rejected")
         }
     };
+    let received = !messages.is_empty();
     let committed = state
         .notification_service
         .commit_receive(CommitCommunicationReceiveInput {
@@ -153,5 +155,9 @@ async fn receive(state: &ApiState, key: (Uuid, Uuid)) -> Result<()> {
         })
         .await?;
     ensure!(committed.is_some(), "receive_superseded");
+    if received {
+        wakes.admission.notify_one();
+        wakes.turns.notify_one();
+    }
     Ok(())
 }
