@@ -77,6 +77,35 @@ fn sample_plugin_record(
     }
 }
 
+#[test]
+fn installed_source_filter_preserves_order_and_source_aliases() {
+    let sources = [
+        "uploaded",
+        "builtin",
+        "local",
+        "mirror",
+        "official_repository",
+        "custom",
+        "official",
+        "official_registry",
+        "builtin",
+    ];
+    for (filter, expected) in [
+        ("official", vec![1, 4, 6, 7, 8]),
+        ("uploaded", vec![0, 2]),
+        ("mirror", vec![3]),
+        ("custom", vec![5]),
+        ("unknown", vec![]),
+    ] {
+        let matches: Vec<_> = sources
+            .iter()
+            .enumerate()
+            .filter_map(|(i, source)| super::installed_source_matches(source, filter).then_some(i))
+            .collect();
+        assert_eq!(matches, expected);
+    }
+}
+
 #[tokio::test]
 async fn canonical_assets_icon_svg_encodes_as_data_uri() {
     let dir = std::env::temp_dir().join(format!("ext-icon-canonical-{}", Uuid::now_v7()));

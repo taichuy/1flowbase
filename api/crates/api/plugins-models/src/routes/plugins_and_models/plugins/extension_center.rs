@@ -405,18 +405,14 @@ pub(super) fn installed_entry_matches_query(
     .any(|text| text.to_lowercase().contains(needle))
 }
 
-pub(super) fn installed_entry_matches_source(
-    entry: &LocalExtensionInventoryEntryResponse,
-    source_filter: &str,
-) -> bool {
+pub(super) fn installed_source_matches(source: &str, source_filter: &str) -> bool {
     match source_filter {
         "official" => matches!(
-            entry.source_kind.as_str(),
+            source,
             "official" | "official_repository" | "official_registry" | "builtin"
         ),
-        "mirror" => entry.source_kind == "mirror",
-        "uploaded" => matches!(entry.source_kind.as_str(), "uploaded" | "local"),
-        other => entry.source_kind == other,
+        "uploaded" => matches!(source, "uploaded" | "local"),
+        other => source == other,
     }
 }
 
