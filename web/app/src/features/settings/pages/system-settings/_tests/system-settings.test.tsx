@@ -1,5 +1,5 @@
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { useQueryClient } from '@tanstack/react-query';
 const { fetchSettings, saveSettings } = vi.hoisted(() => ({
@@ -15,6 +15,7 @@ import { AppProviders } from '../../../../../app/AppProviders';
 import { SystemSettingsPanel } from '../SystemSettingsPanel';
 import { useAuthStore } from '../../../../../state/auth-store';
 import { systemMetadataQueryKey } from '../../../../../shared/api/system-metadata';
+import { setSeededPublicSystemMetadata } from '../../../../../shared/api/system-metadata-seed';
 const initial = {
   logo_url: '/icon.svg',
   system_name: '1flowbase',
@@ -37,6 +38,7 @@ function PublicBrandObserver() {
   );
 }
 beforeEach(() => {
+  setSeededPublicSystemMetadata({...initial, page_title: initial.system_name});
   fetchSettings.mockReset().mockResolvedValue(initial);
   saveSettings.mockReset().mockImplementation(async (value) => value);
   setOperations(['system.branding.get', 'system.branding.save']);
@@ -175,6 +177,8 @@ test('saving system settings preserves commercial white-label fields in public m
   fireEvent.click(screen.getByRole('button', { name: '保 存' }));
   await screen.findByText('系统设置已保存');
   fireEvent.click(screen.getByText('Inspect cache'));
+  expect(document.title).toBe('Custom Commercial Title');
+  expect(JSON.parse(localStorage.getItem('1flowbase.ui.branding')!)).toMatchObject({ system_name: 'Updated Console Name' });
   expect(latestPublicCache).toMatchObject({
     system_name: 'Updated Console Name',
     page_title: 'Custom Commercial Title',
@@ -182,4 +186,17 @@ test('saving system settings preserves commercial white-label fields in public m
     hide_powered_by: true,
     login_hero_title: 'Acme AI'
   });
+});
+
+test('renders seeded branding before the settings response and preserves a dirty draft', async () => {
+  let resolve!: (value: typeof initial) => void;
+  fetchSettings.mockReturnValue(new Promise(done => { resolve = done; }));
+  setSeededPublicSystemMetadata({ ...initial, system_name: 'Cached', logo_url: '/cached.png', hide_login_tagline: true });
+  render(<AppProviders><SystemSettingsPanel /></AppProviders>);
+  expect(screen.getByLabelText('系统名称')).toHaveValue('Cached');
+  expect(document.querySelector('.system-settings__logo')).toHaveAttribute('src', '/cached.png');
+  expect(screen.getByRole('switch')).toBeChecked();
+  fireEvent.change(screen.getByLabelText('系统名称'), {target: {value: 'Draft'}});
+  await act(async () => { resolve(initial); });
+  expect(screen.getByLabelText('系统名称')).toHaveValue('Draft');
 });

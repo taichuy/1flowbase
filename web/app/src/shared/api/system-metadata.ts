@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchPublicSystemMetadata } from '@1flowbase/api-client/auth';
-import { syncActiveSystemTheme } from '../../state/system-theme-store';
 import {
+  type PublicSystemMetadataSeed,
+  setSeededPublicSystemMetadata,
   getSeededPublicSystemMetadata,
   getSeededPublicSystemMetadataUpdatedAt,
   SYSTEM_METADATA_INVALIDATE_EVENT
@@ -14,10 +15,23 @@ type SystemMetadataResponse = Awaited<
   ReturnType<typeof fetchPublicSystemMetadata>
 >;
 
+export function applyDocumentBranding(branding: Pick<PublicSystemMetadataSeed, 'page_title' | 'system_name' | 'logo_url'>) {
+  if (typeof document === 'undefined') return;
+  const nextTitle = branding.page_title?.trim() || branding.system_name?.trim();
+  if (nextTitle && document.title !== nextTitle) document.title = nextTitle;
+  const link = document.querySelector<HTMLLinkElement>('link[rel=icon]');
+  if (link) {
+    link.removeAttribute('type');
+    link.href = branding.logo_url?.trim() || '/icon.svg';
+  }
+}
+
 export async function fetchSystemMetadata({ signal }: { signal: AbortSignal }) {
   const metadata = await fetchPublicSystemMetadata(signal);
-  if (!signal.aborted && metadata.active_theme)
-    syncActiveSystemTheme(metadata.active_theme);
+  if (!signal.aborted) {
+    setSeededPublicSystemMetadata(metadata);
+    applyDocumentBranding(metadata);
+  }
   return metadata;
 }
 
@@ -48,12 +62,8 @@ export function useSystemMetadata() {
   });
 
   useEffect(() => {
-    const nextTitle =
-      query.data?.page_title?.trim() || query.data?.system_name?.trim();
-    if (nextTitle && document.title !== nextTitle) {
-      document.title = nextTitle;
-    }
-  }, [query.data?.page_title, query.data?.system_name]);
+    if (query.data) applyDocumentBranding(query.data);
+  }, [query.data]);
 
   useEffect(() => {
     const onInvalidate = () => {

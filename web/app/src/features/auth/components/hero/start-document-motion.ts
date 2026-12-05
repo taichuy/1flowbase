@@ -37,6 +37,7 @@ if (art) {
       const nextTitle =
         metadata.page_title?.trim() || metadata.system_name?.trim();
       if (nextTitle) document.title = nextTitle;
+      document.querySelector<HTMLLinkElement>('link[rel=icon]')!.href = metadata.logo_url?.trim() || '/icon.svg';
       if (!scene.isConnected) return;
       setDocumentBrand(
         art,

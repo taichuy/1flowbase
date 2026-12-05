@@ -21,7 +21,8 @@ import type {
 } from '@1flowbase/api-client/auth';
 import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
+import { applyDocumentBranding, systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
+import { getSeededPublicSystemMetadata, setSeededPublicSystemMetadata } from '../../../../shared/api/system-metadata-seed';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
 import {
@@ -39,31 +40,35 @@ export function SystemSettingsPanel() {
   const can = useConsoleOperationAccess();
   const canSave = can('system.branding.save');
   const [form] = Form.useForm<SystemBranding>();
-  const logo_url = Form.useWatch('logo_url', form);
   const query = useQuery({
     queryKey: systemSettingsQueryKey,
-    queryFn: fetchConsoleSystemSettings
+    queryFn: fetchConsoleSystemSettings,
+    staleTime: 60_000,
+    placeholderData: () => {
+      const seed = queryClient.getQueryData<SystemMetadata>(systemMetadataQueryKey) ?? getSeededPublicSystemMetadata();
+      if (seed?.system_name === undefined || seed.hide_login_tagline === undefined) return undefined;
+      return {
+        system_name: seed.system_name, hide_login_tagline: seed.hide_login_tagline,
+        logo_url: seed.logo_url ?? '', system_description: seed.system_description ?? '', filing_html: seed.filing_html ?? ''
+      };
+    }
   });
+  const logo_url = Form.useWatch('logo_url', form) ?? query.data?.logo_url;
   useEffect(() => {
-    if (query.data) form.setFieldsValue(query.data);
+    if (query.data && !form.isFieldsTouched()) form.setFieldsValue(query.data);
   }, [query.data, form]);
   const mutation = useMutation({
     mutationFn: (value: SystemBranding) =>
       saveConsoleSystemSettings(value, csrfToken ?? ''),
     onSuccess(value) {
       queryClient.setQueryData(systemSettingsQueryKey, value);
-      queryClient.setQueryData<SystemMetadata | undefined>(
-        systemMetadataQueryKey,
-        (previous) => ({
-          ...previous,
-          ...value,
-          page_title:
-            previous?.page_title &&
-            previous.page_title !== previous.system_name
-              ? previous.page_title
-              : value.system_name
-        })
-      );
+      const previous = queryClient.getQueryData<SystemMetadata>(systemMetadataQueryKey) ?? getSeededPublicSystemMetadata();
+      const page_title = previous?.page_title && previous.page_title !== previous.system_name
+        ? previous.page_title : value.system_name;
+      const branding = { ...value, page_title };
+      queryClient.setQueryData(systemMetadataQueryKey, { ...previous, ...branding });
+      setSeededPublicSystemMetadata(branding);
+      applyDocumentBranding(branding);
       void queryClient.invalidateQueries({ queryKey: systemMetadataQueryKey });
       form.setFieldsValue(value);
       void message.success(t('system_settings.saved'));
@@ -97,6 +102,7 @@ export function SystemSettingsPanel() {
         <Divider />
         <Form
           form={form}
+          initialValues={query.data}
           layout="horizontal"
           labelCol={{ xs: { span: 24 }, sm: { flex: '180px' } }}
           wrapperCol={{ xs: { span: 24 }, sm: { flex: 1 } }}

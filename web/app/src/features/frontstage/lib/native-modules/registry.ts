@@ -293,6 +293,7 @@ const registrations: readonly NativeReactFrontendModuleRegistration[] = [
     '@1flowbase/plugin-settings',
     [
       'request',
+      'peekCachedResponse',
       'openStream',
       'RecordPermissionEditor',
       'getRecordCapabilities'

@@ -101,7 +101,5 @@ export const pluginSettingsPageQueryOptions = (route_id: string, scope: string) 
     return page;
   },
   retry: false,
-  refetchOnMount: 'always' as const,
-  refetchOnWindowFocus: 'always' as const,
-  refetchOnReconnect: 'always' as const
+  staleTime: 60_000
 });
