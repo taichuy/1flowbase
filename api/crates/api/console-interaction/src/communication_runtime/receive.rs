@@ -8,21 +8,32 @@ use extension_contracts::{
     NOTIFICATION_MAX_RECEIVE_MESSAGES, NOTIFICATION_MAX_RECEIVE_WAIT_SECONDS,
 };
 
-test_support_item! { pub(super), []
-async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+#[cfg(any(test, feature = "test-support"))]
+pub async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
+    run_current(fixed_source(state), key, stop).await
+}
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+) {
     loop {
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
         tokio::select! {
             _ = stop.changed() => return,
-            result = receive(&state,key) => {
+            result = receive(state,key) => {
                 if result.is_err() {
                     // Only a safe fixed code is logged. Runtime envelopes can contain credentials.
                     tracing::warn!(instance_id=%key.1, "communication_receive_failed");
                 }
             }
         }
+        drop(lease);
         tokio::select! { _ = stop.changed() => return, _ = tokio::time::sleep(RETRY_DELAY) => {} }
     }
-}
 }
 async fn receive(state: &ApiState, key: (Uuid, Uuid)) -> Result<()> {
     let _write_permit = match state

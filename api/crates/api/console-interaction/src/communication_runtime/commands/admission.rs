@@ -3,17 +3,26 @@ use control_plane::notifications::CommunicationCommandIntent;
 use domain::CommunicationConversationScope;
 use std::collections::BTreeSet;
 
-pub(super) async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+) {
     loop {
         if *stop.borrow() {
             return;
         }
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
         tokio::select! {
             _ = stop.changed() => return,
-            result = admit_available(&state, key) => {
+            result = admit_available(state, key) => {
                 if let Err(error) = result { tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication command admission deferred"); }
             }
         }
+        drop(lease);
         if !wait(&mut stop).await {
             return;
         }

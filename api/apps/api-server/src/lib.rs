@@ -105,7 +105,7 @@ use tower_http::{
     trace::TraceLayer,
 };
 use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt, EnvFilter};
-use utoipa::{OpenApi, ToSchema};
+use utoipa::ToSchema;
 use utoipa_swagger_ui::{Config as SwaggerUiConfig, SwaggerUi};
 
 use crate::{
@@ -283,7 +283,12 @@ fn base_router(include_docs_ui: bool, static_openapi: bool) -> Router {
     let router = Router::new().route("/health", get(health));
 
     if include_docs_ui && static_openapi {
-        router.merge(SwaggerUi::new("/docs").url("/openapi.json", openapi::ApiDoc::openapi()))
+        router
+            .route(
+                "/openapi.json",
+                get(|| async { Json(openapi::base_document()) }),
+            )
+            .merge(SwaggerUi::new("/docs").config(SwaggerUiConfig::from("/openapi.json")))
     } else if include_docs_ui {
         router.merge(SwaggerUi::new("/docs").config(SwaggerUiConfig::from("/openapi.json")))
     } else {
@@ -373,23 +378,23 @@ pub fn app() -> Router {
 
 pub fn app_with_state(state: Arc<ApiState>) -> Router {
     network_egress_client::ensure_rustls_ring_provider();
-    let owner = state.extension_boot_snapshot.as_ref().map(|snapshot| {
-        snapshot
-            .publish_complete_catalog(&state)
-            .expect("complete interface catalog must publish before router construction")
-    });
-    let interface_snapshot = state
-        .extension_boot_snapshot
-        .as_ref()
-        .and_then(|snapshot| snapshot.interface_registry())
-        .map(|registry| registry.snapshot());
-    let assembly = routes::console_route_assembly::migrated_core_console_route_assembly_with_interface_operations(
-        interface_snapshot.as_deref(),
-    );
-    let openapi_document = serde_json::to_value(openapi::ApiDoc::openapi())
-        .expect("static OpenAPI document must serialize");
-    let (router, mounted) = console_router_with_assembly(state.clone(), true, assembly);
-    publish_external_endpoint_catalog(&state, &mounted, true, &openapi_document)
+    let (owner, (router, mounted)) = match &state.extension_boot_snapshot {
+        Some(snapshot) => {
+            let (owner, routes) = snapshot
+                .publish_complete_catalog_and_routes(&state, true, None)
+                .expect("complete interface catalog must publish before serving");
+            (Some(owner), routes)
+        }
+        None => {
+            let assembly = routes::console_route_assembly::migrated_core_console_route_assembly_with_interface_operations(None);
+            (
+                None,
+                console_router_with_assembly(state.clone(), true, assembly),
+            )
+        }
+    };
+    let openapi_document = openapi::base_document();
+    publish_external_endpoint_catalog(&state, &mounted, true, openapi_document)
         .expect("external endpoint catalog must publish before router construction");
     let router = match owner {
         Some(owner) => generation_dispatch::serving_router(router, owner),
@@ -408,35 +413,48 @@ fn console_router(state: Arc<ApiState>, include_openapi: bool) -> Router {
         .as_ref()
         .and_then(|snapshot| snapshot.interface_registry())
         .map(|registry| registry.snapshot());
-    console_router_for_registry(state, include_openapi, interface_snapshot.as_deref())
+    console_router_for_registry(state, include_openapi, interface_snapshot.as_deref()).0
 }
 
+/// The unmanaged convenience ingress exposes native routes only. Extend its raw router
+/// for internal dispatch with just the managed subtree, not a second native route table.
 fn console_router_for_registry(
     state: Arc<ApiState>,
     include_openapi: bool,
     interface_registry: Option<&interface_runtime::CompiledInterfaceRegistry>,
-) -> Router {
-    #[cfg(test)]
-    if let Some(boot) = &state.extension_boot_snapshot {
-        boot.record_dispatch_assembly();
+) -> (Router, CompiledRoutes) {
+    let assembly = routes::console_route_assembly::migrated_core_console_route_assembly_with_interface_operations(interface_registry);
+    let native = console_router_with_assembly(state.clone(), include_openapi, assembly);
+    let mut dispatch = native.0.clone();
+    let services = state.console_surface_registry.managed_services();
+    if !services.is_empty() {
+        let managed = crate::managed_services::route_assembly(services);
+        let classifier = middleware::system_maintenance::SystemMaintenanceRequestClassifier::new(
+            managed.maintenance_control_routes().to_vec(),
+        );
+        let routes = external_route_assembly::ExternalRouteAssembly::new().nest(
+            "/api/console",
+            external_route_assembly::ExternalRouteAssembly::console(managed),
+        );
+        dispatch = dispatch.merge(protect_routes(state, routes.into_router(), classifier));
     }
-    let assembly = routes::console_route_assembly::migrated_core_console_route_assembly_with_interface_operations(
-        interface_registry,
-    );
-    let assembly = assembly.merge(crate::managed_services::route_assembly(
-        state.console_surface_registry.managed_services(),
-    ));
-    console_router_with_assembly(state, include_openapi, assembly).0
+    (dispatch, native)
 }
+
+type CompiledRoutes = (
+    Router,
+    Vec<external_endpoint_catalog::ExternalEndpointContribution>,
+);
 
 fn console_router_with_assembly(
     state: Arc<ApiState>,
     include_openapi: bool,
     console_route_assembly: routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
-) -> (
-    Router,
-    Vec<external_endpoint_catalog::ExternalEndpointContribution>,
-) {
+) -> CompiledRoutes {
+    #[cfg(test)]
+    if let Some(boot) = &state.extension_boot_snapshot {
+        boot.record_dispatch_assembly();
+    }
     let maintenance_classifier =
         middleware::system_maintenance::SystemMaintenanceRequestClassifier::new(
             console_route_assembly.maintenance_control_routes().to_vec(),
@@ -479,8 +497,18 @@ fn console_router_with_assembly(
     };
 
     let mounted = router.contributions();
-    let router = router
-        .into_router()
+    (
+        protect_routes(state, router.into_router(), maintenance_classifier),
+        mounted,
+    )
+}
+
+fn protect_routes(
+    state: Arc<ApiState>,
+    router: Router<Arc<ApiState>>,
+    maintenance_classifier: middleware::system_maintenance::SystemMaintenanceRequestClassifier,
+) -> Router {
+    router
         .layer(axum_middleware::from_fn_with_state(
             state.clone(),
             middleware::require_settings_feature_permission::require_settings_feature_permission,
@@ -493,8 +521,7 @@ fn console_router_with_assembly(
             maintenance_classifier,
             middleware::system_maintenance::classify_system_maintenance_request,
         ))
-        .with_state(state);
-    (router, mounted)
+        .with_state(state)
 }
 
 pub fn app_with_state_and_config(mut state: Arc<ApiState>, config: &ApiConfig) -> Router {
@@ -511,23 +538,7 @@ pub fn app_with_state_and_config(mut state: Arc<ApiState>, config: &ApiConfig) -
         interface_snapshot.as_deref(),
         config.plugin_upload_max_bytes,
     );
-    let owner = state.extension_boot_snapshot.as_ref().map(|snapshot| {
-        snapshot
-            .publish_complete_catalog_with_route_assembly(&state, assembly.clone())
-            .expect("complete interface catalog must publish before router construction")
-    });
-    let openapi_document = serde_json::to_value(openapi::ApiDoc::openapi())
-        .expect("static OpenAPI document must serialize");
-    let router = app_with_state_and_config_and_console_route_assembly(
-        state,
-        config,
-        assembly,
-        &openapi_document,
-    );
-    match owner {
-        Some(owner) => generation_dispatch::serving_router(router, owner),
-        None => router,
-    }
+    app_with_compiled_generation(state, config, assembly, openapi::base_document())
 }
 
 #[cfg(any(test, feature = "test-support"))]
@@ -537,30 +548,42 @@ pub fn app_with_state_config_and_managed_assembly(
     config: &ApiConfig,
     assembly: routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
 ) -> Router {
-    use utoipa::OpenApi;
-    let owner = state.extension_boot_snapshot.as_ref().map(|snapshot| {
-        snapshot
-            .publish_complete_catalog_with_route_assembly(&state, assembly.clone())
-            .expect("complete interface catalog must publish before router construction")
-    });
-    let mut openapi_document = serde_json::to_value(openapi::ApiDoc::openapi())
-        .expect("static OpenAPI document must serialize");
+    let mut openapi_document = openapi::base_document().clone();
     managed_services::append_openapi(
         &mut openapi_document,
         state.console_surface_registry.managed_services(),
     );
-    let router = app_with_state_and_config_and_console_route_assembly(
-        state,
-        config,
-        assembly,
-        &openapi_document,
-    );
+    app_with_compiled_generation(state, config, assembly, &openapi_document)
+}
+
+fn app_with_compiled_generation(
+    state: Arc<ApiState>,
+    config: &ApiConfig,
+    assembly: routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
+    document: &serde_json::Value,
+) -> Router {
+    let include_docs = config.env != ApiEnvironment::Production;
+    let (owner, routes) = match &state.extension_boot_snapshot {
+        Some(snapshot) => {
+            let (owner, routes) = snapshot
+                .publish_complete_catalog_and_routes(&state, include_docs, Some(assembly))
+                .expect("complete interface catalog must publish before serving");
+            (Some(owner), routes)
+        }
+        None => (
+            None,
+            console_router_with_assembly(state.clone(), include_docs, assembly),
+        ),
+    };
+    let router = configured_ingress(&state, config, routes, document);
     match owner {
         Some(owner) => generation_dispatch::serving_router(router, owner),
         None => router,
     }
 }
 
+#[cfg_attr(test, api_test_selection::group(public_api))]
+#[cfg(test)]
 fn app_with_state_and_config_and_console_route_assembly(
     state: Arc<ApiState>,
     config: &ApiConfig,
@@ -570,8 +593,22 @@ fn app_with_state_and_config_and_console_route_assembly(
     let include_docs = config.env != ApiEnvironment::Production;
     let (router, mounted) =
         console_router_with_assembly(state.clone(), include_docs, console_route_assembly);
-    publish_external_endpoint_catalog(&state, &mounted, include_docs, openapi_document)
-        .expect("external endpoint catalog must publish before router construction");
+    configured_ingress(&state, config, (router, mounted), openapi_document)
+}
+
+fn configured_ingress(
+    state: &Arc<ApiState>,
+    config: &ApiConfig,
+    (router, mounted): CompiledRoutes,
+    openapi_document: &serde_json::Value,
+) -> Router {
+    publish_external_endpoint_catalog(
+        state,
+        &mounted,
+        config.env != ApiEnvironment::Production,
+        openapi_document,
+    )
+    .expect("external endpoint catalog must publish before router construction");
     router
         .layer(axum_middleware::from_fn(
             api_host_kernel::middleware::response_compression::compress_bounded_http_response,

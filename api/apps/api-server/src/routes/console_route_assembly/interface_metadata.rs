@@ -6,7 +6,7 @@ struct DocumentedOperation {
 }
 
 fn documented_operations() -> anyhow::Result<BTreeMap<(String, String), DocumentedOperation>> {
-    let document = serde_json::to_value(crate::openapi::ApiDoc::openapi())?;
+    let document = crate::openapi::base_document();
     let paths = document["paths"]
         .as_object()
         .ok_or_else(|| anyhow::anyhow!("OpenAPI paths are missing"))?;

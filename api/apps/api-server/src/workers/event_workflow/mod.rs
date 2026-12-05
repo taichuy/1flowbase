@@ -1,7 +1,10 @@
 //! Generation-owned, ephemeral subscription receivers. One serial execution owner per queue.
 mod execution;
 mod status;
-use crate::{app_state::ApiState, generation_dispatch::GenerationDispatch};
+use crate::app_state::ApiState;
+#[cfg(test)]
+use crate::generation_dispatch::GenerationDispatch;
+type Source = Arc<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource>;
 use control_plane::{
     application_public_api::{
         publications::ApplicationPublicationVersionRecord,
@@ -61,16 +64,25 @@ impl Drop for EventWorkflowLoopHandle {
         let _ = self.stop.send(true);
     }
 }
+#[cfg(test)]
 pub(crate) fn spawn_event_workflow_loop(
     state: Arc<ApiState>,
     owner: Arc<GenerationDispatch>,
     statuses: EventWorkflowStatuses,
 ) -> EventWorkflowLoopHandle {
+    spawn_current(
+        Arc::new(crate::communication_runtime::FixedGeneration(
+            crate::generation_dispatch::GenerationLease { state, owner },
+        )),
+        statuses,
+    )
+}
+pub(crate) fn spawn_current(
+    source: Source,
+    statuses: EventWorkflowStatuses,
+) -> EventWorkflowLoopHandle {
     let (stop, receiver) = watch::channel(false);
-    let task = tokio::spawn(async move {
-        let _generation = owner;
-        run(state, statuses, receiver).await;
-    });
+    let task = tokio::spawn(run(source, statuses, receiver));
     EventWorkflowLoopHandle {
         stop,
         task: Some(task),
@@ -98,6 +110,7 @@ struct LogicalSubscription {
 }
 
 async fn reconcile(
+    source: &Source,
     state: &Arc<ApiState>,
     statuses: &EventWorkflowStatuses,
     running: &mut BTreeMap<Uuid, Running>,
@@ -221,7 +234,9 @@ async fn reconcile(
             }
         };
         let (stop, receiver) = watch::channel(false);
-        let task_state = state.clone();
+        let source = source.clone();
+        let changes = state.event_workflow_changes.clone();
+        let maintenance = state.system_maintenance.clone();
         let task_statuses = statuses.clone();
         let task_snapshot = snapshot.clone();
         let task_subscription = subscription.clone();
@@ -229,7 +244,9 @@ async fn reconcile(
         let task_id = tasks
             .spawn(async move {
                 consume(
-                    task_state,
+                    source,
+                    changes,
+                    maintenance,
                     task_snapshot,
                     task_subscription,
                     task_statuses,
@@ -294,11 +311,7 @@ fn same_identity(left: &WorkflowEventTriggerRecord, right: &WorkflowEventTrigger
         && left.configuration.source == right.configuration.source
 }
 
-async fn run(
-    state: Arc<ApiState>,
-    statuses: EventWorkflowStatuses,
-    mut stop: watch::Receiver<bool>,
-) {
+async fn run(source: Source, statuses: EventWorkflowStatuses, mut stop: watch::Receiver<bool>) {
     let mut running = BTreeMap::new();
     let mut tasks = JoinSet::new();
     let mut logical = BTreeMap::new();
@@ -306,8 +319,13 @@ async fn run(
     let shutdown = crate::shutdown_signal();
     tokio::pin!(shutdown);
     loop {
+        let Some(lease) = source.current_generation() else {
+            break;
+        };
+        let changes = lease.event_workflow_changes.clone();
         let refresh = reconcile(
-            &state,
+            &source,
+            &lease.state,
             &statuses,
             &mut running,
             &mut tasks,
@@ -315,6 +333,7 @@ async fn run(
             restoring,
         )
         .await;
+        drop(lease);
         let refresh_failed = refresh.is_err();
         statuses.refreshed(
             refresh
@@ -339,7 +358,7 @@ async fn run(
             biased;
             _ = stop.changed() => break,
             _ = &mut shutdown => break,
-            _ = state.event_workflow_changes.notified() => {},
+            _ = changes.notified() => {},
             done = tasks.join_next_with_id(), if !tasks.is_empty() => {
                 match done {
                     Some(Ok((_task_id, id))) => { running.remove(&id); }
@@ -410,7 +429,9 @@ async fn authorized_actor(
 }
 
 async fn consume(
-    state: Arc<ApiState>,
+    source: Source,
+    changes: Arc<tokio::sync::Notify>,
+    maintenance: Arc<control_plane::system_recovery::SystemMaintenance>,
     snapshot: Snapshot,
     subscription: Arc<EventCenterSubscription>,
     statuses: EventWorkflowStatuses,
@@ -434,29 +455,30 @@ async fn consume(
                     "unavailable",
                     Some(status::public_error_code(&error, "receiver_failed")),
                 );
-                state.event_workflow_changes.notify_one();
+                changes.notify_one();
                 return;
             }
         }
         // Readiness owns no delivery and holds no maintenance lease while idle. Maintenance
         // may wait here; current authorization must therefore be checked after acquiring it.
         let permit = loop {
-            match state
-                .system_maintenance
-                .try_enter_write(SystemWriteOwner::EventWorkflowExecution)
-            {
+            match maintenance.try_enter_write(SystemWriteOwner::EventWorkflowExecution) {
                 Ok(permit) => break permit,
                 Err(_) => tokio::select! {
                     biased;
                     _ = stop.changed() => return,
-                    _ = state.system_maintenance.wait_until_online() => {},
+                    _ = maintenance.wait_until_online() => {},
                 },
             }
         };
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
         let validity = tokio::select! {
             biased;
             _ = stop.changed() => return,
-            validity = execution::validate_handoff(&state, &snapshot) => validity,
+            validity = execution::validate_handoff(state, &snapshot) => validity,
         };
         if let Err(error) = validity {
             statuses.activation(
@@ -465,7 +487,7 @@ async fn consume(
                 Some(status::public_error_code(&error, "handoff_rejected")),
             );
             subscription.close();
-            state.event_workflow_changes.notify_one();
+            changes.notify_one();
             return;
         }
         if *stop.borrow() {
@@ -481,11 +503,11 @@ async fn consume(
                     "unavailable",
                     Some(status::public_error_code(&error, "receiver_failed")),
                 );
-                state.event_workflow_changes.notify_one();
+                changes.notify_one();
                 return;
             }
         };
-        let outcome = execution::execute_delivery(&state, &snapshot, &delivery, &statuses).await;
+        let outcome = execution::execute_delivery(state, &snapshot, &delivery, &statuses).await;
         if let Err(error) = &outcome {
             statuses.delivery(
                 snapshot.trigger.application_id,
@@ -495,7 +517,7 @@ async fn consume(
                 Some(status::public_error_code(error, "consumer_failed")),
             );
             tracing::warn!(application_id = %snapshot.trigger.application_id, %error, "event workflow consumer failed after handoff");
-            state.event_workflow_changes.notify_one();
+            changes.notify_one();
         }
         drop(permit);
         delivery.complete();

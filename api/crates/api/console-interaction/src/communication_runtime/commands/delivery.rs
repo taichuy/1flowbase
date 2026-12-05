@@ -9,14 +9,23 @@ use control_plane::{
 use domain::NotificationSource;
 use serde_json::json;
 
-pub(super) async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+) {
     loop {
         if *stop.borrow() {
             return;
         }
-        if let Err(error) = deliver_pending(&state, key, stop.clone()).await {
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
+        if let Err(error) = deliver_pending(state, key, stop.clone()).await {
             tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication command response deferred");
         }
+        drop(lease);
         if !wait(&mut stop).await {
             return;
         }

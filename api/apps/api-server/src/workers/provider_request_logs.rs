@@ -38,6 +38,28 @@ pub async fn consume_provider_request_log_batch(
     worker_id: &str,
     visibility_timeout: Duration,
 ) -> Result<ProviderRequestLogWorkerOutcome> {
+    consume_batch(&WorkerPorts::new(&state), worker_id, visibility_timeout).await
+}
+
+struct WorkerPorts {
+    store: storage_durable_postgres::MainDurableStore,
+    system_maintenance: Arc<control_plane::system_recovery::SystemMaintenance>,
+    infrastructure: Arc<crate::host_infrastructure::HostInfrastructureRegistry>,
+}
+impl WorkerPorts {
+    fn new(state: &ApiState) -> Self {
+        Self {
+            store: state.store.clone(),
+            system_maintenance: state.system_maintenance.clone(),
+            infrastructure: state.infrastructure.clone(),
+        }
+    }
+}
+async fn consume_batch(
+    state: &WorkerPorts,
+    worker_id: &str,
+    visibility_timeout: Duration,
+) -> Result<ProviderRequestLogWorkerOutcome> {
     let _write_permit = match state
         .system_maintenance
         .try_enter_write(SystemWriteOwner::ProviderRequestLogPersistence)
@@ -116,7 +138,7 @@ pub async fn consume_provider_request_log_batch(
         });
     }
 
-    let write_result = insert_batch_with_retries(state.as_ref(), &records).await;
+    let write_result = insert_batch_with_retries(&state.store, &records).await;
     let persisted = if write_result.is_ok() {
         records.len()
     } else {
@@ -199,11 +221,10 @@ pub(crate) fn safe_provider_timing_log_receipt(receipt: &Value) -> Option<Value>
 }
 
 async fn insert_batch_with_retries(
-    state: &ApiState,
+    store: &storage_durable_postgres::MainDurableStore,
     records: &[ProviderRequestLogTask],
 ) -> Result<()> {
-    let mut result = state
-        .store
+    let mut result = store
         .insert_model_provider_request_logs_batch(records)
         .await;
     for delay in WRITE_RETRY_DELAYS {
@@ -211,8 +232,7 @@ async fn insert_batch_with_retries(
             break;
         }
         tokio::time::sleep(delay).await;
-        result = state
-            .store
+        result = store
             .insert_model_provider_request_logs_batch(records)
             .await;
     }
@@ -237,20 +257,20 @@ async fn acknowledge_task(
     }
 }
 
-pub fn spawn_provider_request_log_worker(state: Arc<ApiState>) {
-    tokio::spawn(run_provider_request_log_worker(state));
+pub fn spawn_provider_request_log_worker(state: &ApiState) {
+    tokio::spawn(run_provider_request_log_worker(WorkerPorts::new(state)));
 }
 
-async fn run_provider_request_log_worker(state: Arc<ApiState>) {
+async fn run_provider_request_log_worker(state: WorkerPorts) {
     let shutdown = crate::shutdown_signal();
     tokio::pin!(shutdown);
     loop {
         tokio::select! {
             _ = &mut shutdown => {
-                drain_provider_request_logs(state.clone()).await;
+                drain_provider_request_logs(&state).await;
                 return;
             }
-            outcome = consume_provider_request_log_batch(state.clone(), WORKER_ID, VISIBILITY_TIMEOUT) => {
+            outcome = consume_batch(&state, WORKER_ID, VISIBILITY_TIMEOUT) => {
                 match outcome {
                     Ok(ProviderRequestLogWorkerOutcome::PausedForMaintenance) => {
                         // Return to the select promptly so shutdown can still win
@@ -271,11 +291,10 @@ async fn run_provider_request_log_worker(state: Arc<ApiState>) {
     }
 }
 
-async fn drain_provider_request_logs(state: Arc<ApiState>) {
+async fn drain_provider_request_logs(state: &WorkerPorts) {
     let deadline = tokio::time::Instant::now() + SHUTDOWN_DRAIN_TIMEOUT;
     while tokio::time::Instant::now() < deadline {
-        match consume_provider_request_log_batch(state.clone(), WORKER_ID, VISIBILITY_TIMEOUT).await
-        {
+        match consume_batch(state, WORKER_ID, VISIBILITY_TIMEOUT).await {
             Ok(
                 ProviderRequestLogWorkerOutcome::PausedForMaintenance
                 | ProviderRequestLogWorkerOutcome::NoTask

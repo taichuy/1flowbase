@@ -73,13 +73,34 @@ pub struct DocsCatalog {
     pub categories: Vec<DocsCatalogCategory>,
 }
 
+#[cfg(test)]
+#[path = "openapi_docs/_tests/overlay.rs"]
+mod overlay_tests;
+
+#[derive(Debug, Clone)]
+struct Canonical {
+    base: Arc<Value>,
+    overlay: Arc<Value>,
+}
+impl Canonical {
+    fn path_source(&self, path: &str) -> &Value {
+        if self.overlay["paths"].get(path).is_some() {
+            &self.overlay
+        } else {
+            &self.base
+        }
+    }
+    fn path(&self, path: &str) -> &Value {
+        &self.path_source(path)["paths"][path]
+    }
+}
 #[derive(Debug, Clone)]
 pub struct ApiDocsRegistry {
-    catalog: DocsCatalog,
-    category_operations: HashMap<String, DocsCatalogCategoryOperations>,
-    canonical: Value,
-    category_plans: HashMap<String, ScopePlan>,
-    operation_plans: HashMap<String, ScopePlan>,
+    catalog: Arc<DocsCatalog>,
+    category_operations: Arc<HashMap<String, Arc<DocsCatalogCategoryOperations>>>,
+    canonical: Canonical,
+    category_plans: Arc<HashMap<String, Arc<ScopePlan>>>,
+    operation_plans: Arc<HashMap<String, Arc<ScopePlan>>>,
     document_cache: Option<DocumentCache>,
 }
 
@@ -92,15 +113,18 @@ impl ApiDocsRegistry {
     /// Independent, runtime-free placeholder; generation preparation replaces it before use.
     pub fn empty() -> Self {
         Self {
-            catalog: DocsCatalog {
+            catalog: Arc::new(DocsCatalog {
                 title: String::new(),
                 version: String::new(),
                 categories: Vec::new(),
+            }),
+            category_operations: Default::default(),
+            canonical: Canonical {
+                base: Arc::new(Value::Null),
+                overlay: Arc::new(Value::Null),
             },
-            category_operations: HashMap::new(),
-            canonical: Value::Null,
-            category_plans: HashMap::new(),
-            operation_plans: HashMap::new(),
+            category_plans: Default::default(),
+            operation_plans: Default::default(),
             document_cache: None,
         }
     }
@@ -175,7 +199,7 @@ impl ApiDocsRegistry {
     }
 
     pub fn category_operations(&self, category_id: &str) -> Option<&DocsCatalogCategoryOperations> {
-        self.category_operations.get(category_id)
+        self.category_operations.get(category_id).map(Arc::as_ref)
     }
 
     pub fn category_spec(&self, category_id: &str) -> Option<Value> {
@@ -260,8 +284,76 @@ pub fn build_api_docs_registry_with_cookie_name(
     canonical: Value,
     cookie_name: &str,
 ) -> Result<ApiDocsRegistry> {
-    let canonical = enrich_canonical_openapi(canonical, cookie_name)?;
+    let canonical = Canonical {
+        base: Arc::new(enrich_canonical_openapi(canonical, cookie_name)?),
+        overlay: Arc::new(Value::Null),
+    };
+    compile_registry(canonical, None)
+}
+
+impl ApiDocsRegistry {
+    /// Overlay operations on native paths, retaining the native path order and metadata.
+    pub fn with_overlay_paths(&self, paths: Map<String, Value>) -> Result<Self> {
+        anyhow::ensure!(
+            self.canonical.overlay.is_null(),
+            "overlay requires a base registry"
+        );
+        if paths.is_empty() {
+            return self.clone().with_cache_policy(None);
+        }
+        let mut overlay = json!({"paths": {}});
+        for (path, methods) in &paths {
+            let mut item = self.canonical.base["paths"]
+                .get(path)
+                .cloned()
+                .unwrap_or_else(|| json!({}));
+            item.as_object_mut()
+                .context("path item must be an object")?
+                .extend(
+                    methods
+                        .as_object()
+                        .context("overlay path item must be an object")?
+                        .clone(),
+                );
+            overlay["paths"][path] = item;
+        }
+        annotate_console_operation_security(overlay.as_object_mut().expect("object literal"))?;
+        // Raw source views also follow response $refs. Mirror only referenced component
+        // entries in the overlay; scoped projections always resolve against the shared base.
+        let mut pending = BTreeSet::new();
+        collect_refs(&overlay["paths"], &mut pending);
+        while let Some(reference) = pending.pop_first() {
+            let Some(target) = reference.strip_prefix("#/components/") else {
+                continue;
+            };
+            let mut tokens = target.split('/').map(unescape_json_pointer_token);
+            let (Some(kind), Some(name)) = (tokens.next(), tokens.next()) else {
+                continue;
+            };
+            if overlay["components"][&kind].get(&name).is_none() {
+                let Some(value) = self.canonical.base["components"][&kind].get(&name) else {
+                    continue;
+                };
+                overlay["components"][&kind][&name] = value.clone();
+                collect_refs(value, &mut pending);
+            }
+        }
+        compile_registry(
+            Canonical {
+                base: self.canonical.base.clone(),
+                overlay: Arc::new(overlay),
+            },
+            Some((self, &paths)),
+        )
+    }
+}
+fn compile_registry(
+    canonical: Canonical,
+    overlay_base: Option<(&ApiDocsRegistry, &Map<String, Value>)>,
+) -> Result<ApiDocsRegistry> {
+    let base = overlay_base.map(|(registry, _)| registry);
     let canonical_map = canonical
+        .base
         .as_object()
         .context("canonical OpenAPI document must be a JSON object")?;
     let title = canonical_map
@@ -295,11 +387,34 @@ pub fn build_api_docs_registry_with_cookie_name(
     let mut operation_plans = HashMap::new();
     let mut seen_ids = HashSet::new();
 
-    for (path, path_item) in paths {
-        let path_item_map = path_item
+    let overlay = canonical.overlay["paths"].as_object();
+    // Replacing an operationId on a singleton path can affect both its old and new category.
+    let mut touched_categories = HashSet::new();
+    for (path, item) in overlay.into_iter().flatten() {
+        for item in paths.get(path).into_iter().chain(std::iter::once(item)) {
+            for method in HTTP_METHODS {
+                if let Some(id) = item[*method]["operationId"].as_str() {
+                    touched_categories.insert(derive_category(path, id).0);
+                }
+            }
+        }
+    }
+    let extra_paths = overlay
+        .into_iter()
+        .flat_map(|p| p.keys())
+        .filter(|p| !paths.contains_key(*p));
+    for path in paths.keys().chain(extra_paths) {
+        let path_item_map = canonical
+            .path(path)
             .as_object()
             .with_context(|| format!("path item `{path}` must be an object"))?;
-
+        let edits = overlay_base
+            .and_then(|(_, paths)| paths.get(path))
+            .and_then(Value::as_object);
+        // Path-level fields apply to every method. An explicitly replaced operation must
+        // be recompiled even when JSON equality ignores a change to its field order.
+        let edits_metadata =
+            edits.is_some_and(|p| p.keys().any(|key| !HTTP_METHODS.contains(&key.as_str())));
         for method in HTTP_METHODS {
             let Some(operation) = path_item_map.get(*method) else {
                 continue;
@@ -321,8 +436,15 @@ pub fn build_api_docs_registry_with_cookie_name(
                 bail!("duplicate operationId `{operation_id}`");
             }
 
-            let tags = extract_tags(operation);
             let (category_id, category_label, is_singleton) = derive_category(path, operation_id);
+            category_singleton_flags.insert(category_id.clone(), is_singleton);
+            if let Some(b) = base.filter(|_| !touched_categories.contains(&category_id)) {
+                operation_plans.insert(
+                    operation_id.to_owned(),
+                    b.operation_plans[operation_id].clone(),
+                );
+                continue;
+            }
             let catalog_operation = DocsCatalogOperation {
                 id: operation_id.to_string(),
                 method: method.to_ascii_uppercase(),
@@ -335,7 +457,7 @@ pub fn build_api_docs_registry_with_cookie_name(
                     .get("description")
                     .and_then(Value::as_str)
                     .map(ToString::to_string),
-                tags: tags.clone(),
+                tags: extract_tags(operation),
                 group: category_label.clone(),
                 deprecated: operation_map
                     .get("deprecated")
@@ -343,7 +465,6 @@ pub fn build_api_docs_registry_with_cookie_name(
                     .unwrap_or(false),
             };
 
-            category_singleton_flags.insert(category_id.clone(), is_singleton);
             category_members
                 .entry(category_id.clone())
                 .or_default()
@@ -358,25 +479,43 @@ pub fn build_api_docs_registry_with_cookie_name(
                 .operations
                 .push(catalog_operation);
 
+            let shared_plan = base
+                .filter(|_| !edits_metadata && !edits.is_some_and(|p| p.contains_key(*method)))
+                .map(|b| &b.operation_plans[operation_id]);
             operation_plans.insert(
                 operation_id.to_string(),
-                ScopePlan::compile(&canonical, &[(path.to_string(), (*method).to_string())])?,
+                match shared_plan {
+                    Some(p) => p.clone(),
+                    None => Arc::new(ScopePlan::compile(
+                        &canonical,
+                        &[(path.to_string(), (*method).to_string())],
+                    )?),
+                },
             );
         }
     }
 
-    for operations in category_operations.values_mut() {
+    let mut compiled_categories = HashMap::new();
+    for (id, mut operations) in category_operations {
+        let members = &category_members[&id];
         operations.operations.sort_by(compare_operations);
-    }
-
-    for (category_id, members) in &category_members {
         category_plans.insert(
-            category_id.clone(),
-            ScopePlan::compile(&canonical, members)?,
+            id.clone(),
+            Arc::new(ScopePlan::compile(&canonical, members)?),
         );
+        compiled_categories.insert(id, Arc::new(operations));
     }
-
-    let mut categories = category_operations
+    if let Some(base) = base {
+        for (id, ops) in base
+            .category_operations
+            .iter()
+            .filter(|(id, _)| !touched_categories.contains(*id))
+        {
+            compiled_categories.insert(id.clone(), ops.clone());
+            category_plans.insert(id.clone(), base.category_plans[id].clone());
+        }
+    }
+    let mut categories = compiled_categories
         .values()
         .map(|operations| DocsCatalogCategory {
             id: operations.id.clone(),
@@ -388,15 +527,15 @@ pub fn build_api_docs_registry_with_cookie_name(
 
     Ok(ApiDocsRegistry {
         document_cache: None,
-        catalog: DocsCatalog {
+        catalog: Arc::new(DocsCatalog {
             title,
             version,
             categories,
-        },
-        category_operations,
+        }),
+        category_operations: Arc::new(compiled_categories),
         canonical,
-        category_plans,
-        operation_plans,
+        category_plans: Arc::new(category_plans),
+        operation_plans: Arc::new(operation_plans),
     })
 }
 
@@ -731,21 +870,17 @@ pub fn collect_refs(value: &Value, refs: &mut BTreeSet<String>) {
 }
 
 fn collect_scoped_security_requirements(
-    canonical_map: &Map<String, Value>,
+    canonical: &Canonical,
     scoped_operations: &[(String, String)],
 ) -> Result<Vec<Value>> {
-    let canonical_paths = canonical_map
-        .get("paths")
-        .and_then(Value::as_object)
-        .context("canonical OpenAPI document must contain paths")?;
-    let default_security = canonical_map.get("security").and_then(Value::as_array);
+    let default_security = canonical.base.get("security").and_then(Value::as_array);
     let mut collected = Vec::new();
     let mut seen = BTreeSet::new();
 
     for (path, method) in scoped_operations {
-        let path_item_map = canonical_paths
-            .get(path)
-            .and_then(Value::as_object)
+        let path_item_map = canonical
+            .path(path)
+            .as_object()
             .with_context(|| format!("path `{path}` not found in canonical document"))?;
         let operation = path_item_map.get(method).with_context(|| {
             format!("operation `{method} {path}` not found in canonical document")

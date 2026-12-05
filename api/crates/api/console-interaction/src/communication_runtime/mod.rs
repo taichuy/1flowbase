@@ -47,19 +47,48 @@ const LEASE_SECONDS: u32 = 120;
 }
 const RETRY_DELAY: Duration = Duration::from_secs(2);
 
+use api_host_kernel::resource_import_ports::CurrentGenerationSource;
+type Source = Arc<dyn CurrentGenerationSource>;
+
+#[cfg(any(test, feature = "test-support"))]
+#[doc(hidden)]
+pub struct FixedGeneration(pub api_host_kernel::generation_dispatch::GenerationLease);
+#[cfg(any(test, feature = "test-support"))]
+impl CurrentGenerationSource for FixedGeneration {
+    fn current_generation(&self) -> Option<api_host_kernel::generation_dispatch::GenerationLease> {
+        Some(api_host_kernel::generation_dispatch::GenerationLease {
+            state: self.0.state.clone(),
+            owner: self.0.owner.clone(),
+        })
+    }
+}
+#[cfg(any(test, feature = "test-support"))]
+fn fixed_source(state: Arc<ApiState>) -> Source {
+    let owner = crate::generation_dispatch::GenerationDispatch::acquire(&state)
+        .expect("fixture must publish its generation");
+    Arc::new(FixedGeneration(
+        api_host_kernel::generation_dispatch::GenerationLease { state, owner },
+    ))
+}
 pub struct CommunicationWorker {
     stop: watch::Sender<bool>,
     task: tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 impl CommunicationWorker {
+    #[cfg(any(test, feature = "test-support"))]
     pub fn spawn(
         state: Arc<ApiState>,
         owner: Arc<crate::generation_dispatch::GenerationDispatch>,
     ) -> Self {
+        Self::spawn_current(Arc::new(FixedGeneration(
+            api_host_kernel::generation_dispatch::GenerationLease { state, owner },
+        )))
+    }
+    pub fn spawn_current(source: Source) -> Self {
         let (stop, signal) = watch::channel(false);
         Self {
             stop,
-            task: tokio::sync::Mutex::new(Some(tokio::spawn(supervise(state, owner, signal)))),
+            task: tokio::sync::Mutex::new(Some(tokio::spawn(supervise(source, signal)))),
         }
     }
 
@@ -71,18 +100,17 @@ impl CommunicationWorker {
     }
 }
 
-async fn supervise(
-    state: Arc<ApiState>,
-    owner: Arc<crate::generation_dispatch::GenerationDispatch>,
-    mut stop: watch::Receiver<bool>,
-) {
+async fn supervise(source: Source, mut stop: watch::Receiver<bool>) {
     let mut workers = HashMap::<(Uuid, Uuid), watch::Sender<bool>>::new();
     let mut tasks = JoinSet::new();
     loop {
         tokio::select! {
             _ = stop.changed() => break,
             _ = tokio::time::sleep(RETRY_DELAY) => {
-                if let Ok(bindings) = state.notification_service.enabled_bound_channels().await {
+                let Some(lease) = source.current_generation() else { break };
+                let bindings = lease.notification_service.enabled_bound_channels().await;
+                drop(lease);
+                if let Ok(bindings) = bindings {
                     workers.retain(|key, signal| {
                         let active = !signal.is_closed() && bindings.iter().any(|b| (b.workspace_id,b.instance_id)==*key);
                         if !active { let _ = signal.send(true); }
@@ -93,15 +121,13 @@ async fn supervise(
                         if workers.contains_key(&key) { continue; }
                         let (signal, receiver) = watch::channel(false);
                         workers.insert(key, signal);
-                        let state = state.clone();
-                        let generation = owner.clone();
+                        let source = source.clone();
                         tasks.spawn(async move {
-                            let _generation = generation;
                             tokio::join!(
-                                receive::run(state.clone(), key, receiver.clone()),
-                                commands::run(state.clone(), key, receiver.clone()),
-                                turns::run(state.clone(), key, receiver.clone()),
-                                execution::run(state, key, receiver),
+                                receive::run_current(source.clone(), key, receiver.clone()),
+                                commands::run_current(source.clone(), key, receiver.clone()),
+                                turns::run_current(source.clone(), key, receiver.clone()),
+                                execution::run_current(source, key, receiver),
                             );
                             key
                         });

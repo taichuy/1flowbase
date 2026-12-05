@@ -176,7 +176,13 @@ async fn event_worker_executes_published_workflow_and_shutdown_retires_all_membe
     let _router = crate::app_with_state_and_config(state.clone(), &test_config());
     let statuses = EventWorkflowStatuses::default();
     let (stop, receiver) = watch::channel(false);
-    let task = tokio::spawn(run(state.clone(), statuses.clone(), receiver));
+    let source = Arc::new(crate::communication_runtime::FixedGeneration(
+        crate::generation_dispatch::GenerationLease {
+            owner: GenerationDispatch::acquire(&state).unwrap(),
+            state: state.clone(),
+        },
+    ));
+    let task = tokio::spawn(run(source, statuses.clone(), receiver));
     tokio::time::timeout(Duration::from_secs(5), async {
         loop {
             if statuses
@@ -353,8 +359,23 @@ async fn rejects_before_handoff(invalidation: Invalidation, idle: bool) {
     if !idle {
         invalidate(&fixture, invalidation).await;
     }
+    use crate::extension_bus::SnapshotAssembly;
+    let owner = fixture
+        .state
+        .extension_boot_snapshot
+        .as_ref()
+        .unwrap()
+        .publish_complete_catalog(&fixture.state)
+        .unwrap();
     let task = tokio::spawn(consume(
-        fixture.state.clone(),
+        Arc::new(crate::communication_runtime::FixedGeneration(
+            crate::generation_dispatch::GenerationLease {
+                state: fixture.state.clone(),
+                owner,
+            },
+        )),
+        fixture.state.event_workflow_changes.clone(),
+        fixture.state.system_maintenance.clone(),
         fixture.snapshot.clone(),
         subscription.clone(),
         statuses.clone(),

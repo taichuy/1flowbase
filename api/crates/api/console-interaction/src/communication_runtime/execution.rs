@@ -16,15 +16,24 @@ use domain::{CommunicationHistoryScope, CommunicationProcessingStatus, Notificat
 use serde_json::json;
 use std::sync::atomic::{AtomicU8, Ordering};
 
-pub(super) async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+) {
     loop {
         if *stop.borrow() {
             return;
         }
-        let _ = process_next(&state, key, stop.clone()).await;
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
+        let _ = process_next(state, key, stop.clone()).await;
         if *stop.borrow() {
             return;
         }
+        drop(lease);
         tokio::select! { _ = stop.changed() => return, _ = tokio::time::sleep(RETRY_DELAY) => {} }
     }
 }

@@ -15,13 +15,24 @@ use std::sync::atomic::{AtomicU8, Ordering};
 mod delivery;
 mod dispatch;
 
-test_support_item! { pub(super), []
-async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+#[cfg(any(test, feature = "test-support"))]
+pub async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
+    run_current(fixed_source(state), key, stop).await
+}
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+) {
     let mut tasks = JoinSet::new();
     loop {
         if *stop.borrow() {
             break;
         }
+        let Some(lease) = source.current_generation() else {
+            break;
+        };
+        let state = &lease.state;
         let claimed = match state.system_maintenance.try_enter_write(
             control_plane::system_recovery::SystemWriteOwner::CommunicationExecution,
         ) {
@@ -35,12 +46,17 @@ async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<
         };
         match claimed {
             Ok(Some(input)) => {
-                tasks.spawn(own_turn(state.clone(), input, stop.clone()));
+                let stop = stop.clone();
+                tasks.spawn(async move {
+                    own_turn(lease.state.clone(), input, stop).await;
+                    drop(lease);
+                });
                 continue;
             }
             Err(_) => tracing::warn!(instance_id=%key.1, "communication_turn_claim_failed"),
             Ok(None) => {}
         }
+        drop(lease);
         tokio::select! {
             _ = stop.changed() => break,
             _ = tasks.join_next(), if !tasks.is_empty() => {},
@@ -48,7 +64,6 @@ async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<
         }
     }
     while tasks.join_next().await.is_some() {}
-}
 }
 
 async fn own_turn(

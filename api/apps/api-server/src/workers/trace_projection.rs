@@ -13,7 +13,10 @@ use control_plane::{
 };
 use std::{sync::Arc, time::Duration};
 
-pub fn spawn_trace_projection_worker(state: Arc<ApiState>) {
+pub fn spawn_trace_projection_worker(
+    store: storage_durable_postgres::MainDurableStore,
+    maintenance: Arc<control_plane::system_recovery::SystemMaintenance>,
+) {
     tokio::spawn(async move {
         let shutdown = crate::shutdown_signal();
         tokio::pin!(shutdown);
@@ -22,15 +25,14 @@ pub fn spawn_trace_projection_worker(state: Arc<ApiState>) {
                 _=&mut shutdown => return,
                 _=tokio::time::sleep(Duration::from_millis(250)) => {}
             }
-            if let Ok(_permit) = state
-                .system_maintenance
-                .try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
+            if let Ok(_permit) =
+                maintenance.try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
             {
-                if let Err(error) = state.store.settle_next_application_log_projection().await {
+                if let Err(error) = store.settle_next_application_log_projection().await {
                     tracing::warn!(%error, "conversation projection settlement failed; will retry");
                 }
             }
-            if let Err(error) = refresh_next_trace_projection(&state).await {
+            if let Err(error) = refresh_next(&store, &maintenance).await {
                 tracing::warn!(%error, "trace projection refresh failed; durable queue will retry");
             }
         }
@@ -38,20 +40,24 @@ pub fn spawn_trace_projection_worker(state: Arc<ApiState>) {
 }
 
 pub(crate) async fn refresh_next_trace_projection(state: &ApiState) -> anyhow::Result<bool> {
-    let Ok(_permit) = state
-        .system_maintenance
-        .try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
+    refresh_next(&state.store, &state.system_maintenance).await
+}
+
+async fn refresh_next(
+    store: &storage_durable_postgres::MainDurableStore,
+    maintenance: &Arc<control_plane::system_recovery::SystemMaintenance>,
+) -> anyhow::Result<bool> {
+    let Ok(_permit) = maintenance.try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
     else {
         return Ok(false);
     };
-    let Some(job) = state.store.claim_application_run_trace_refresh().await? else {
+    let Some(job) = store.claim_application_run_trace_refresh().await? else {
         return Ok(false);
     };
-    let result = rebuild_trace_projection(&state.store, job.application_id, job.flow_run_id).await;
+    let result = rebuild_trace_projection(store, job.application_id, job.flow_run_id).await;
     if let Err(error) = &result {
         let now = time::OffsetDateTime::now_utc();
-        state
-            .store
+        store
             .upsert_application_run_trace_projection_status(
                 &UpsertApplicationRunTraceProjectionStatusInput {
                     flow_run_id: job.flow_run_id,
@@ -74,8 +80,7 @@ pub(crate) async fn refresh_next_trace_projection(state: &ApiState) -> anyhow::R
             )
             .await?;
     }
-    state
-        .store
+    store
         .finish_application_run_trace_refresh(&job, result.is_ok())
         .await?;
     result?;

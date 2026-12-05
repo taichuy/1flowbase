@@ -343,54 +343,83 @@ async fn streaming_body_and_atomic_host_callback_each_keep_selected_generation_u
 }
 
 #[tokio::test]
-async fn initial_communication_worker_keeps_its_generation_and_releases_on_stop() {
+async fn idle_workers_follow_publication_without_pinning_initial_generation() {
     let (state, _) = test_api_state_with_database_url().await;
-    let owner = state
+    let (owner, (raw, _)) = state
         .extension_boot_snapshot
         .as_ref()
         .unwrap()
-        .publish_complete_catalog(&state)
+        .publish_complete_catalog_and_routes(&state, true, None)
         .unwrap();
-    let user: Uuid = sqlx::query_scalar("select id from users where account='root'")
-        .fetch_one(state.store.pool())
-        .await
-        .unwrap();
-    let actor =
-        control_plane::ports::AuthRepository::load_actor_context_for_user(&state.store, user)
-            .await
-            .unwrap();
     let state_probe = Arc::downgrade(&state);
     let owner_probe = Arc::downgrade(&owner);
-    let retired = owner.retirement_notification();
-    let worker =
-        crate::communication_runtime::CommunicationWorker::spawn(state.clone(), owner.clone());
-    let publisher = ManagedGenerationPublisher::new(
-        &state,
-        default_test_config(),
-        vec![],
-        crate::console_router(state.clone(), true),
-    )
+    let publisher =
+        ManagedGenerationPublisher::new(&state, default_test_config(), vec![], raw).unwrap();
+    let next = publisher.prepare(vec![], BTreeMap::new()).await.unwrap();
+    let next_owner = next.owner.clone();
+    use api_host_kernel::resource_import_ports::CurrentGenerationSource;
+    struct Observed {
+        publisher: Arc<ManagedGenerationPublisher>,
+        selected: tokio::sync::watch::Sender<Option<Uuid>>,
+    }
+    impl CurrentGenerationSource for Observed {
+        fn current_generation(&self) -> Option<crate::generation_dispatch::GenerationLease> {
+            let lease = self.publisher.current_generation()?;
+            self.selected
+                .send_replace(Some(lease.owner.generation_id()));
+            Some(lease)
+        }
+    }
+    let (selected, mut observed) = tokio::sync::watch::channel(None);
+    let source: Arc<dyn CurrentGenerationSource> = Arc::new(Observed {
+        publisher: publisher.clone(),
+        selected,
+    });
+    let idle_owner_count = Arc::strong_count(&owner);
+    crate::workers::provider_request_logs::spawn_provider_request_log_worker(&state);
+    crate::workers::trace_projection::spawn_trace_projection_worker(
+        state.store.clone(),
+        state.system_maintenance.clone(),
+    );
+    crate::workers::application_log_deletion::spawn(
+        state.store.clone(),
+        state.system_maintenance.clone(),
+    );
+    crate::workers::billing::spawn_billing_worker(state.store.clone());
+    let worker = crate::communication_runtime::CommunicationWorker::spawn_current(source.clone());
+    let events = crate::workers::event_workflow::spawn_current(
+        source.clone(),
+        state.event_workflow_statuses.clone(),
+    );
+    crate::workers::workflow_schedule::spawn_workflow_schedule_loops(source.clone());
+    // Wait for a real initial tick and its lease release. On this current-thread runtime
+    // no worker can start another tick between the idle boundary and synchronous publish.
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        observed
+            .wait_for(|id| *id == Some(owner.generation_id()))
+            .await
+            .unwrap();
+        while Arc::strong_count(&owner) != idle_owner_count {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
     .unwrap();
     drop(owner);
     drop(state);
-    publisher.publish(publisher.prepare(vec![], BTreeMap::new()).await.unwrap());
-    let initial = state_probe.upgrade().unwrap();
-    let boot = initial.extension_boot_snapshot.as_ref().unwrap();
-    let assemblies = boot.dispatch_assembly_count();
-    let factory = crate::runtime_internal_tool_invoker_factory(&initial, &actor)
-        .await
-        .unwrap();
-    assert_eq!(boot.dispatch_assembly_count(), assemblies);
-    drop(factory);
-    drop(initial);
-    assert!(owner_probe.upgrade().is_some());
-    worker.stop().await;
-    drop(worker);
-    tokio::time::timeout(std::time::Duration::from_secs(5), retired.notified())
-        .await
-        .unwrap();
+    publisher.publish(next);
     assert!(state_probe.upgrade().is_none());
     assert!(owner_probe.upgrade().is_none());
+    // No manual sample: the notification must come from an actual worker tick.
+    tokio::time::timeout(
+        std::time::Duration::from_secs(5),
+        observed.wait_for(|id| *id == Some(next_owner.generation_id())),
+    )
+    .await
+    .unwrap()
+    .unwrap();
+    worker.stop().await;
+    events.shutdown().await;
 }
 
 #[tokio::test]
