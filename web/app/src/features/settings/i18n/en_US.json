@@ -1172,6 +1172,7 @@
     "logo_invalid": "Choose a PNG, JPG or SVG image smaller than 512 KB.",
     "logo_failed": "Could not read the image. Please choose it again.",
     "upload": "Upload logo",
+    "remove_logo": "Remove logo",
     "system_name": "System name",
     "system_name_help": "Shown in the top navigation and mobile menu.",
     "name_required": "Enter a system name",

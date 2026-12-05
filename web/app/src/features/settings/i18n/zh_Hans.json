@@ -1172,6 +1172,7 @@
     "logo_invalid": "请选择不超过 512 KB 的 PNG、JPG 或 SVG 图片。",
     "logo_failed": "图片读取失败，请重新选择。",
     "upload": "上传 Logo",
+    "remove_logo": "删除 Logo",
     "system_name": "系统名称",
     "system_name_help": "显示在顶部导航和移动端菜单。",
     "name_required": "请输入系统名称",

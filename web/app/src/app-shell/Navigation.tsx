@@ -492,7 +492,13 @@ export function Navigation({
             placement="left"
             title={
               <span className="app-shell-mobile-navigation-brand">
-                <img alt="" aria-hidden="true" src={metadata?.logo_url} />
+                {metadata?.logo_url?.trim() ? (
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    src={metadata.logo_url.trim()}
+                  />
+                ) : null}
                 <span className="ant-typography">{metadata?.system_name}</span>
               </span>
             }

@@ -59,3 +59,7 @@ export function setSeededPublicSystemMetadata(
 
 export const getSeededPublicSystemMetadata = () => seededPublicSystemMetadata;
 export const getSeededPublicSystemMetadataUpdatedAt = () => seededAtTimestamp;
+export function resetSeededPublicSystemMetadataForTests(): void {
+  seededPublicSystemMetadata = undefined;
+  seededAtTimestamp = 0;
+}

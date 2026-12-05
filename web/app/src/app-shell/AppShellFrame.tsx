@@ -68,7 +68,7 @@ function AppShellFrameContent({
   return (
     <AppShell
       title={metadata?.system_name ?? ''}
-      logoUrl={metadata?.logo_url}
+      logoUrl={metadata ? metadata.logo_url : ''}
       navigation={
         <Navigation pathname={pathname} useRouterLinks={useRouterLinks} />
       }

@@ -59,7 +59,10 @@ export function WorkspaceShellSkeleton({
 }) {
   const seeded = getSeededPublicSystemMetadata();
   const brandTitle = seeded?.system_name?.trim() || '1flowbase';
-  const brandLogo = seeded?.logo_url?.trim() || '/icon.svg';
+  const brandLogo =
+    seeded?.logo_url === undefined
+      ? '/icon.svg'
+      : (seeded.logo_url?.trim() ?? '');
 
   return (
     <div
@@ -81,7 +84,7 @@ export function WorkspaceShellSkeleton({
           })}
         >
           <div style={row(12)}>
-            <img src={brandLogo} alt="" width={20} height={20} />
+            {brandLogo ? <img src={brandLogo} alt="" width={20} height={20} /> : null}
             <span style={{ fontSize: 17, fontWeight: 600, lineHeight: 1, color: '#16211d' }}>
               {brandTitle}
             </span>

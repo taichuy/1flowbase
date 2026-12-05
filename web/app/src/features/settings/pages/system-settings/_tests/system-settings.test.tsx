@@ -121,8 +121,36 @@ test('view access preserves branding data while save and upload stay disabled', 
   expect(screen.getByLabelText('系统名称')).toBeDisabled();
   expect(screen.getByRole('button', { name: '保 存' })).toBeDisabled();
   expect(container.querySelector('input[type="file"]')).toBeDisabled();
+  expect(screen.queryByRole('button', { name: '删除 Logo' })).not.toBeInTheDocument();
   fireEvent.submit(container.querySelector('form')!);
   expect(saveSettings).not.toHaveBeenCalled();
+});
+
+test('removes logo from preview, restores on reset, and persists empty logo_url on save', async () => {
+  render(<AppProviders><SystemSettingsPanel /></AppProviders>);
+  await screen.findByDisplayValue('1flowbase');
+  expect(document.querySelector('.system-settings__logo')).toHaveAttribute('src', '/icon.svg');
+
+  fireEvent.click(screen.getByRole('button', { name: '删除 Logo' }));
+  expect(document.querySelector('.system-settings__logo')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '删除 Logo' })).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '重 置' }));
+  expect(document.querySelector('.system-settings__logo')).toHaveAttribute('src', '/icon.svg');
+
+  fireEvent.click(screen.getByRole('button', { name: '删除 Logo' }));
+  fireEvent.click(screen.getByRole('button', { name: '保 存' }));
+  await waitFor(() =>
+    expect(saveSettings).toHaveBeenCalledWith(
+      { ...initial, logo_url: '' },
+      'csrf-test'
+    )
+  );
+  await screen.findByText('系统设置已保存');
+  expect(document.querySelector('.system-settings__logo')).not.toBeInTheDocument();
+  expect(JSON.parse(localStorage.getItem('1flowbase.ui.branding')!)).toMatchObject({
+    logo_url: ''
+  });
 });
 
 test('the exact branding save grant enables a member to save', async () => {
