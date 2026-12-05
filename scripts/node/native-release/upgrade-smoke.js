@@ -16,6 +16,20 @@ async function freePort() {
   await new Promise(resolve => socket.close(resolve));
   return port;
 }
+// Keep the linker (and its PDB) out of the installation. NTFS may still
+// have a transient handle on the launcher that just completed --check-startup.
+async function installLauncherFixture(evidence, destination) {
+  const staged = path.join(evidence, path.basename(destination));
+  const compiled = spawnSync('rustc', ['--edition=2021', path.join(__dirname, '_tests/launcher.rs'), '-o', staged], { encoding: 'utf8' });
+  assert.equal(compiled.status, 0, compiled.error?.message || compiled.stderr);
+  for (let delay = 25; ; delay *= 2) {
+    try { return await fs.promises.rename(staged, destination); }
+    catch (error) {
+      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || delay > 800) throw error;
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+}
 async function smoke(stage, evidence) {
   stage = path.resolve(stage); evidence = path.resolve(evidence);
   assert.ok(!fs.existsSync(evidence), 'Use a fresh evidence directory');
@@ -116,8 +130,7 @@ async function smoke(stage, evidence) {
     assert.ok(!fs.existsSync(path.join(evidence,'.old installation-update')));
     // Exercise the public launcher and replace its own scripts/executable from an unrelated cwd.
     // Only release lookup is adapted to a known fixture; the real installer and startup check run.
-    const compiled = spawnSync('rustc',['--edition=2021',path.join(__dirname,'_tests/launcher.rs'),'-o',path.join(target,executable)],{encoding:'utf8'});
-    assert.equal(compiled.status,0,compiled.stderr);
+    await installLauncherFixture(evidence, path.join(target, executable));
     const launcherManifest = JSON.parse(fs.readFileSync(path.join(target,'native-distribution.json')));
     launcherManifest.version = '0.0.0';
     launcherManifest.build_id += '-launcher-fixture';
@@ -139,4 +152,4 @@ async function smoke(stage, evidence) {
   }
 }
 if(require.main===module)smoke(process.argv[2],process.argv[3]).catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={smoke};
+module.exports={smoke, installLauncherFixture};
