@@ -16,25 +16,23 @@ async function freePort() {
   await new Promise(resolve => socket.close(resolve));
   return port;
 }
-// Keep the linker (and its PDB) out of the installation. NTFS may still
-// have a transient handle on the launcher that just completed --check-startup.
-async function installLauncherFixture(evidence, destination) {
-  const staged = path.join(evidence, path.basename(destination));
+// Fork the stopped installation for the launcher scenario. Never overwrite a
+// recently executed image: on Windows the image or its replacement can still be locked.
+function stageLauncherFixture(source, destination, executable) {
+  const oldImage = path.join(source, executable);
+  fs.cpSync(source, destination, { recursive: true, errorOnExist: true, force: false,
+    mode: fs.constants.COPYFILE_FICLONE, filter: file => file !== oldImage });
+  // Keep linker sidecars out of the managed tree. The destination has never run.
+  const staged = path.join(path.dirname(destination), executable);
   const compiled = spawnSync('rustc', ['--edition=2021', path.join(__dirname, '_tests/launcher.rs'), '-o', staged], { encoding: 'utf8' });
   assert.equal(compiled.status, 0, compiled.error?.message || compiled.stderr);
-  for (let delay = 25; ; delay *= 2) {
-    try { return await fs.promises.rename(staged, destination); }
-    catch (error) {
-      if (process.platform !== 'win32' || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code) || delay > 800) throw error;
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-  }
+  fs.copyFileSync(staged, path.join(destination, executable), fs.constants.COPYFILE_EXCL);
 }
 async function smoke(stage, evidence) {
   stage = path.resolve(stage); evidence = path.resolve(evidence);
   assert.ok(!fs.existsSync(evidence), 'Use a fresh evidence directory');
   fs.mkdirSync(evidence, { recursive: true });
-  const target = path.join(evidence, 'old installation');
+  let target = path.join(evidence, 'old installation');
   const candidate = path.join(evidence, 'new package');
   const suffix = process.platform === 'win32' ? '.exe' : '';
   const executable = `1flowbase${suffix}`;
@@ -68,7 +66,7 @@ async function smoke(stage, evidence) {
     assert.equal(result.status, 0, result.stderr || result.error?.message);
     return result.stdout.trim();
   }
-  const cluster = path.join(target, 'data/postgres');
+  let cluster = path.join(target, 'data/postgres');
   function withDatabase(callback) {
     const values = readEnv(target);
     const password = decodeURIComponent(new URL(values.API_DATABASE_URL).password);
@@ -130,7 +128,10 @@ async function smoke(stage, evidence) {
     assert.ok(!fs.existsSync(path.join(evidence,'.old installation-update')));
     // Exercise the public launcher and replace its own scripts/executable from an unrelated cwd.
     // Only release lookup is adapted to a known fixture; the real installer and startup check run.
-    await installLauncherFixture(evidence, path.join(target, executable));
+    const launcherTarget = path.join(evidence, 'launcher installation');
+    stageLauncherFixture(target, launcherTarget, executable);
+    target = launcherTarget;
+    cluster = path.join(target, 'data/postgres');
     const launcherManifest = JSON.parse(fs.readFileSync(path.join(target,'native-distribution.json')));
     launcherManifest.version = '0.0.0';
     launcherManifest.build_id += '-launcher-fixture';
@@ -152,4 +153,4 @@ async function smoke(stage, evidence) {
   }
 }
 if(require.main===module)smoke(process.argv[2],process.argv[3]).catch(error=>{console.error(error);process.exitCode=1;});
-module.exports={smoke, installLauncherFixture};
+module.exports={smoke, stageLauncherFixture};
