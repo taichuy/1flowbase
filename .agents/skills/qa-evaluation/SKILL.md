@@ -37,6 +37,7 @@ Schedule = sort_desc( P_fail(g) / T_exec(g) )  ⇒  严格 L0(秒级静态) → 
 - **动态机器预算**：同一 worktree 同时只跑一条重进程，复用仓库包装脚本与本地私有 `.1flowbase.verify.local.json`，**不在规则或命令中写死 CPU 比例或内存 GiB 数值**；资源受阻时立即停止该重路径并标明 `未验证`。
 - **真值单向引用与缺陷归因**：前端视觉/隔离规范以 [DESIGN.md](../../../DESIGN.md) 与 `frontend-development` 为准，后端六域/生命周期/插件契约以 [api/AGENTS.md](../../../api/AGENTS.md)、[调用架构](../../../docs/architecture/interface-lifecycle.md) 与 `backend-development` 为准。失败先归因产品回归、contract 破坏、fixture / 环境故障或过期预期；`existing-codebase` 默认按 introduced-only 判 blocker，既有债归 warning，禁为收绿加无授权兼容层或改用户可见文案值。
 - **真实消费链与基座收据**：受影响的最终消费者契约（如 MCP 公开 schema → 构造请求 → 业务结果）必须进入 AC，直调 API 绿不能替代消费链路；四基座要求对应 candidate-bound receipt。
+- **反人造极端故障与冻结单调收敛律**：对照 [design-rules](../_shared/design-rules.md)“只在系统边界校验，内部不散落重复防御”，反例验证仅限真实可达输入与公开契约边界；**严禁靠人工 mock 宿主底层多重极端异常（如同时禁读写内置存储、伪造不可能并存的底层故障）定 `Blocking/High/Medium`，严禁倒逼业务内部堆叠防御性 `try/catch` 或 `unwrap_or`**。发版冻结复查执行单调收敛：只拦当前候选的真实契约/运行破坏与 CI 红灯，禁在收尾期重开非新增历史低优债或倒逼扩写门禁扫描器。
 
 ## Read by Risk (Progressive Routing)
 

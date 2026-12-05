@@ -51,6 +51,8 @@ Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked
 
 - 单调用方层承担事务、权限、错误映射或外部协议边界时，不是空转抽象。
 - 标题或代码形状相同但 owner、invariant、scope 或失败模式不同，不是语义重复。
+- 遵循 [design-rules](../../../_shared/design-rules.md)“边界校验、内部依赖不变量”的实现，未对人工伪造的宿主底层多重极端异常（如 mock 浏览器同时禁读写存储）包防御性 `try/catch` / `unwrap_or` 时，属于合法不设防，不是缺陷。
+- 处于发版收口/冻结复查阶段时，未纳入本次变更范围的历史机械文案、存量尺寸压力或新门禁设想保持既有 `warning / advisory`，不升级为阻断项。
 - 未运行重型证据且已按 lane 延后时，不把“未运行”误报为失败。
 - warningFiles 非空但 component 通过时，保持 advisory，不自动失败。
 
@@ -73,6 +75,8 @@ Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked
 ## Stop Conditions
 
 - 规则只能依赖关键词、文本相似、命名印象或主观“最佳实践”。
+- 需要靠人工伪造非真实可达的宿主极端故障，或要求业务违背奥卡姆剃刀增加过度防御包装层才能成立的 finding。
+- 在收尾冻结复查中要求扩写新门禁扫描特性，或将非本次引入的全仓历史低优存量重新升级为阻塞返工单。
 - candidate、artifact freshness、环境或真实消费者无法确认。
 - 审计要求修改产品语义、用户内容、schema、索引、状态、权限或自动删除资产。
 - 新 reference 开始复制现有专项真值，而不是路由和补充缺口。

@@ -78,16 +78,31 @@ function archivePackage(stage, platform) {
       : spawnSync('tar', ['-czf', archive, '-C', path.dirname(stage), path.basename(stage)], { stdio: 'inherit' });
   }
   if (result.error || result.status !== 0) throw result.error || new Error('Archive creation failed');
-  let listed;
-  if (platform === 'windows' && process.platform === 'win32') {
-    listed = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = [System.IO.Compression.ZipFile]::OpenRead($env:FLOWBASE_PACKAGE_ARCHIVE); try { $zip.Entries | ForEach-Object { $_.FullName } } finally { $zip.Dispose() }'], { env: { ...process.env, FLOWBASE_PACKAGE_ARCHIVE: archive }, encoding: 'utf8' });
-  } else {
-    listed = platform === 'windows'
-      ? spawnSync('unzip', ['-Z1', archive], { encoding: 'utf8' })
-      : spawnSync('tar', ['-tzf', archive], { encoding: 'utf8' });
+  const listPath = `${archive}.entries.tmp`;
+  let listedText = '';
+  try {
+    const listFd = fs.openSync(listPath, 'w');
+    let listed;
+    try {
+      if (platform === 'windows' && process.platform === 'win32') {
+        listed = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', '[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false); Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = [System.IO.Compression.ZipFile]::OpenRead($env:FLOWBASE_PACKAGE_ARCHIVE); try { $zip.Entries | ForEach-Object { $_.FullName } } finally { $zip.Dispose() }'], { env: { ...process.env, FLOWBASE_PACKAGE_ARCHIVE: archive }, stdio: ['ignore', listFd, 'pipe'], encoding: 'utf8' });
+      } else {
+        listed = platform === 'windows'
+          ? spawnSync('unzip', ['-Z1', archive], { stdio: ['ignore', listFd, 'pipe'], encoding: 'utf8' })
+          : spawnSync('tar', ['-tzf', archive], { stdio: ['ignore', listFd, 'pipe'], encoding: 'utf8' });
+      }
+    } finally {
+      fs.closeSync(listFd);
+    }
+    if (listed.error || listed.status !== 0) {
+      const detail = (listed.stderr || listed.error?.message || '').trim();
+      throw new Error(`Could not verify distribution archive entries${detail ? `: ${detail}` : ''}`);
+    }
+    listedText = fs.readFileSync(listPath, 'utf8');
+  } finally {
+    fs.rmSync(listPath, { force: true });
   }
-  if (listed.status !== 0) throw new Error('Could not verify distribution archive entries');
-  const entries = new Set(listed.stdout.replaceAll('\\', '/').split(/\r?\n/));
+  const entries = new Set(listedText.replaceAll('\\', '/').split(/\r?\n/));
   const manifest = JSON.parse(fs.readFileSync(path.join(stage, 'native-distribution.json'), 'utf8'));
   for (const name of [...Object.keys(manifest.files), '.env', 'native-distribution.json']) {
     if (!entries.has(`${path.basename(stage)}/${name}`)) throw new Error(`Archive omitted ${name}`);
