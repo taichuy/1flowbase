@@ -837,7 +837,7 @@ export function DataModelFieldDrawer({
                                   { value1: index + 1 }
                                 )}
                                 disabled={!canUpdatePresentation}
-                                placeholder="value"
+                                placeholder={t('auto.stored_value')}
                               />
                             </Form.Item>
                           </div>
@@ -862,7 +862,7 @@ export function DataModelFieldDrawer({
                                   { value1: index + 1 }
                                 )}
                                 disabled={!canUpdatePresentation}
-                                placeholder="label"
+                                placeholder={t('auto.display_value')}
                               />
                             </Form.Item>
                           </div>

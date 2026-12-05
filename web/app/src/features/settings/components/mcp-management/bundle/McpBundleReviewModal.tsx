@@ -144,7 +144,7 @@ export function McpBundleReviewModal({
         loading
           ? i18nText('settingsMcpManagement', 'auto.mcp_bundle_preview')
           : imported
-            ? i18nText('settings', 'auto.close')
+            ? i18nText('settingsMcpManagement', 'auto.close')
             : i18nText(
                 'settingsMcpManagement',
                 mode === 'restore'

@@ -244,6 +244,12 @@ impl ExtensionCenterAdapter {
                         }
                     });
                 }
+                // Source is stored on the selected installation; it never depends on display metadata.
+                if let Some(source) = normalized_source.as_deref() {
+                    families.retain(|family| {
+                        installed_source_matches(&family.current.source_kind, source)
+                    });
+                }
                 let plugin_installations: std::collections::HashMap<
                     Uuid,
                     domain::PluginInstallationRecord,
@@ -271,10 +277,7 @@ impl ExtensionCenterAdapter {
                         }
                     }
                 }
-                if normalized_q.is_some()
-                    || normalized_slot.is_some()
-                    || normalized_source.is_some()
-                {
+                if normalized_q.is_some() || normalized_slot.is_some() {
                     let mut filtered = Vec::with_capacity(families.len());
                     for family in families {
                         let mut preview = to_local_inventory_family_entry(family.clone())?;
@@ -297,12 +300,6 @@ impl ExtensionCenterAdapter {
                             locale.as_str(),
                         )
                         .await;
-                        if normalized_source
-                            .as_deref()
-                            .is_some_and(|src| !installed_entry_matches_source(&preview, src))
-                        {
-                            continue;
-                        }
                         if normalized_slot
                             .as_deref()
                             .is_some_and(|slot| !installed_entry_matches_slot(&preview, slot))
@@ -358,12 +355,7 @@ impl ExtensionCenterAdapter {
                             }
                         }
                     }
-                    let installation_uuid = Uuid::parse_str(&response.id).map_err(|_| {
-                        control_plane::errors::ControlPlaneError::InvalidInput(
-                            "extension_installation_id",
-                        )
-                    })?;
-                    let plugin_record = plugin_installations.get(&installation_uuid);
+                    let plugin_record = plugin_installations.get(&current_record.id);
                     let mut artifact_local_path = plugin_record.map(|p| {
                         std::path::Path::new(&self.0.provider_install_root)
                             .join("installed")

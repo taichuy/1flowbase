@@ -3,6 +3,8 @@
     "title": "Event center"
   },
   "auto": {
+    "resize_data_model_details": "Resize data model details",
+    "resize_data_model_drawer": "Resize data model drawer",
     "ui_management": "UI management",
     "translation_catalog_title": "Languages",
     "translation_catalog_locale": "Language",

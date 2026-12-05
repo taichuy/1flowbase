@@ -66,7 +66,7 @@
       "sourceSha256": "d05bee6be33ecfe676e09835c00b2febaed7e7d73f3d1eea790b73317e276b95",
       "reason": "McpBundleReviewModal.tsx:107,163–180 的缺省 integrityWarnings=[] 仅用于 length 与 map 为 li，没有进入 memo/effect dependency，也没有以数组身份传给 memo child 或创建资源。mcp-management-bundles.test.tsx 的 previews an MCP bundle, warns for older source and imports the remaining items 断言版本警告、缺接口/凭据行、确认导入及部分警告结果；library 场景断言真实预检和导入 API。无 identity 依赖由源码直接证明，这些 flow 测试支持 modal 内容/确认合同，但没有单独测试省略 prop 的默认分支。 Reassessed 2026-11-03: canImport now disables confirmation before import completion; the imported receipt retains its close action and existing modal ownership.",
       "evidenceSet": 1,
-      "targets": ["37b5b5eab9b3ee31f404826c2a0b9b9c3b164260bcf4077b3a6fd24f58a0ddc9"]
+      "targets": ["d7377664583f8c57a0424cae959fd32f183584ef69d97fcedc6c213de65e9d63"]
     },
     {
       "file": "web/app/src/features/settings/components/mcp-management/bundle/McpTemplateLibrary.tsx",

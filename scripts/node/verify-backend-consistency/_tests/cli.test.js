@@ -18,7 +18,7 @@ const {
 test('buildCommands targets backend consistency suites without workspace-wide reruns', () => {
   const commands = buildCommands({ cargoJobs: 4, cargoTestThreads: 1 });
 
-  assert.equal(commands.length, BACKEND_CONSISTENCY_TARGETS.length - 1);
+  assert.equal(commands.length, BACKEND_CONSISTENCY_TARGETS.length - 2);
   assert.deepEqual(commands.flatMap(command => command.targets), BACKEND_CONSISTENCY_TARGETS);
   for (const command of commands) {
     assert.equal(command.command, 'cargo');
@@ -31,7 +31,10 @@ test('buildCommands targets backend consistency suites without workspace-wide re
     assert.deepEqual(command.args.slice(3, 5), ['--jobs', '4']);
     const [target] = command.targets;
     assert.equal(command.args[2], target.packageName);
-    if (command.targets.length > 1) {
+    if (command.targets.length > 1 && !target.filter) {
+      assert.deepEqual(command.args.slice(5), ['--test', 'runtime_record_integration',
+        '--test', 'orchestration_runtime_integration', '--', '--test-threads=1', '--format=pretty']);
+    } else if (command.targets.length > 1) {
       assert.deepEqual(command.args.slice(5), ['--test', 'api_application', '--',
         '--test-threads=1', '--format=pretty', 'model_definition_routes', 'runtime_model_routes']);
     } else {
@@ -110,7 +113,7 @@ test('main routes one consistency group through an independently reportable scop
     'node scripts/node/cli/quality/verify-backend-consistency.js storage'
   );
   assert.deepEqual(
-    capturedOptions.commands.map((command) => command.label),
+    capturedOptions.commands.flatMap(command => command.targets.map(target => target.label)),
     BACKEND_CONSISTENCY_TARGETS
       .filter((target) => target.group === 'storage')
       .map((target) => target.label)
@@ -330,4 +333,33 @@ test('batched API receipts require each selector in the selected libtest binary'
   assert.equal(run([], 2)[0], 1);
   assert.deepEqual(run([[model, 'ok'], [runtime, 'FAILED']], 1, 1, 'api_application', 101),
     [101, ['failed', 1, 0], ['failed', 0, 1]]);
+});
+
+test('whole storage binaries need independent nonzero receipts regardless of Cargo launch order', t => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'consistency-storage-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const commands = buildCommands({ group: 'storage', cargoJobs: 2, cargoTestThreads: 1 })
+    .filter(command => command.targets[0].packageName === 'control-plane-postgres-tests');
+  assert.equal(commands.length, 1);
+  const [record, orchestration] = commands[0].targets.map(target => target.testTarget);
+  function run(rows, code = 0) {
+    const status = runBackendConsistencyCommandSequence({ repoRoot, env: {}, scope: 'storage', commands,
+      spawnSyncImpl: () => ({ status: code,
+        stderr: rows.map(([bin]) => `     Running tests/${bin}/mod.rs (target/debug/deps/${bin}-ab12)`).join('\n'),
+        stdout: rows.map(([, passed, failed = 0]) => `running ${passed + failed} tests\n` +
+          Array.from({ length: passed }, (_, i) => `test case${i} ... ok\n`).join('') +
+          (failed ? 'test bad ... FAILED\n' : '') +
+          `test result: ${failed ? 'FAILED' : 'ok'}. ${passed} passed; ${failed} failed;`).join('\n'),
+      }), writeStdout() {}, writeStderr() {},
+    });
+    const { targets } = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tmp/test-governance/backend-consistency-targets.json')));
+    return [status, ...targets.map(t => [t.status, t.passedCount])];
+  }
+  assert.deepEqual(run([[orchestration, 2], [record, 1]]), [0, ['passed', 1], ['passed', 2]]);
+  assert.deepEqual(run([[record, 3], [orchestration, 0]]), [1, ['passed', 3], ['failed', 0]]);
+  assert.deepEqual(run([[orchestration, 2], [record, 0, 1]], 101), [101, ['failed', 0], ['passed', 2]]);
+  assert.deepEqual(run([[orchestration, 1, 1]], 101), [101, ['skipped', null], ['failed', 1]]);
+  for (const other of [[], [[record, 1]], [['wrong_binary', 1]]]) {
+    assert.equal(run([[record, 1], ...other])[0], 1);
+  }
 });

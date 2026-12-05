@@ -12,6 +12,7 @@
     "critical": "严重"
   },
   "auto": {
+    "close": "关闭",
     "previous_step": "上一步",
     "next_step": "下一步",
     "tool_step_interface": "接口",

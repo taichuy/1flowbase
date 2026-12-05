@@ -40,8 +40,11 @@ function buildBackendConsistencyCommands({
     const batch = batches.at(-1);
     const previous = batch?.at(-1);
     // Preserve inventory/fail-fast order. A package alone is not a libtest binary.
-    if (target.filter && target.testTarget && previous?.filter && previous.group === target.group
-        && previous.packageName === target.packageName && previous.testTarget === target.testTarget) {
+    if (target.testTarget && previous?.testTarget && previous.group === target.group
+        && previous.packageName === target.packageName && (
+          (target.filter && previous.filter && previous.testTarget === target.testTarget) ||
+          (!target.filter && !previous.filter && !batch.some(t => t.testTarget === target.testTarget))
+        )) {
       batch.push(target);
     } else {
       batches.push([target]);
@@ -50,14 +53,16 @@ function buildBackendConsistencyCommands({
   return batches.map(targets => {
     const [first] = targets;
     const batched = targets.length > 1;
+    const wholeBinaries = batched && !first.filter;
+    const binaries = wholeBinaries ? targets : [first];
     return {
       label: batched ? `consistency-${first.group}-${first.testTarget}-batch` : first.label,
       targets,
       command: 'cargo',
       args: ['test', '-p', first.packageName, '--jobs', String(cargoJobs),
-        ...(!batched ? [first.filter] : []), ...(first.testTarget ? ['--test', first.testTarget] : []),
+        ...(!batched ? [first.filter] : []), ...binaries.flatMap(t => t.testTarget ? ['--test', t.testTarget] : []),
         '--', `--test-threads=${cargoTestThreads}`,
-        ...(batched ? ['--format=pretty', ...targets.map(target => target.filter)] : []),
+        ...(batched ? ['--format=pretty', ...(wholeBinaries ? [] : targets.map(t => t.filter))] : []),
       ],
       cwd: 'api',
       env: buildCargoCommandEnv({ cargoParallelism: cargoJobs, incremental, testProfile: true }),
@@ -67,6 +72,21 @@ function buildBackendConsistencyCommands({
 
 function readBatchCounts(result, targets) {
   const suites = parseCargoSuites(result);
+  if (!targets[0].filter) {
+    const byBinary = new Map(suites.map(suite => [suite.binary, suite]));
+    // Cargo may reorder binaries and stops launching them after a failed suite.
+    const stopped = result.status !== 0 && suites.at(-1)?.verdict === 'FAILED';
+    if (byBinary.size !== suites.length || (!stopped && suites.length !== targets.length) ||
+        suites.some(s => !targets.some(t => t.testTarget === s.binary) ||
+          (s.verdict === 'ok') !== (s.failedCount === 0) ||
+          s.passed.length !== s.passedCount || s.failed.length !== s.failedCount)) {
+      throw new Error('missing binary or inconsistent whole-target Cargo test results');
+    }
+    return targets.map(t => {
+      const suite = byBinary.get(t.testTarget);
+      return suite ? { passedCount: suite.passedCount, failedCount: suite.failedCount } : null;
+    });
+  }
   const [suite] = suites;
   if (suites.length !== 1 || suite.binary !== targets[0].testTarget ||
       (suite.verdict === 'ok') !== (suite.failedCount === 0) ||
@@ -101,9 +121,13 @@ function runBackendConsistencyCommandSequence(sequenceOptions) {
       let exitCode = result.status ?? 1;
       for (const [index, { label }] of command.targets.entries()) {
         const target = targetByLabel.get(label);
+        if (counts?.[index] === null) continue; // not launched after Cargo failed fast
         if (counts) Object.assign(target, counts[index]);
         const executed = target.passedCount > 0 && target.failedCount === 0;
-        target.exitCode = result.status === 0 && !executed ? 1 : (result.status ?? 1);
+        const otherBinaryFailed = batch && !command.targets[0].filter && executed &&
+          counts.some(row => row?.failedCount > 0);
+        target.exitCode = otherBinaryFailed ? 0 : (result.status ?? 1);
+        if (!target.exitCode && !executed) target.exitCode = 1;
         target.status = target.exitCode === 0 ? 'passed' : 'failed';
         // A shared process has no individually measured per-selector duration.
         target.durationMs = batch ? null : Math.max(0, finishedAtMs - startedAtMs);

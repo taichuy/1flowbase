@@ -123,6 +123,7 @@ export function McpInstanceEditorModal({
   onSave: (values: SaveConsoleMcpInstanceBody) => void;
 }) {
   const { t } = useTranslation('settingsMcpManagement');
+  const generateIdLabel = t('auto.generate_id', { field: 'instance_id' });
   const can = useConsoleOperationAccess();
   const canSave = can(instance ? 'mcp.instances.update' : 'mcp.instances.create');
   return (
@@ -153,11 +154,11 @@ export function McpInstanceEditorModal({
               >
                 <Input id="instance_id" />
               </Form.Item>
-              <Tooltip title="随机生成 instance_id">
+              <Tooltip title={generateIdLabel}>
                 <Button
                   htmlType="button"
                   icon={<ReloadOutlined />}
-                  aria-label="随机生成 instance_id"
+                  aria-label={generateIdLabel}
                   onClick={() =>
                     form.setFieldValue('instance_id', buildRandomToolIdSeed())
                   }

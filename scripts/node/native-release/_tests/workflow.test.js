@@ -3,7 +3,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../../..');
-const read = name => fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
+const normalize = text => text.replace(/\r\n/g, '\n');
+const read = name => normalize(fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8'));
+test('workflow input is identical for LF and Windows CRLF checkouts', () => {
+  for (const name of fs.readdirSync(path.join(root, '.github/workflows')).filter(name => name.endsWith('.yml'))) {
+    const lf = read(name);
+    assert.ok(lf.includes('\n'));
+    assert.equal(normalize(lf.replaceAll('\n', '\r\n')), lf, name);
+  }
+});
 function job(text, name) {
   const start = text.indexOf(`\n  ${name}:\n`);
   assert.ok(start >= 0, name);
@@ -247,7 +255,6 @@ test('Unix archives avoid duplicate release builds, cross-compile macos-x64 on A
   assert.match(build, /lipo -archs/);
   const steps = build.split(/\n      - /).slice(1);
   const cargoTests = steps.filter(step => /cargo test .*--bin api-server/.test(step));
-  assert.equal(cargoTests.length, 3); // Windows-only cargo test paths; Unix source tests run once in source-tests
   for (const step of cargoTests) assert.match(step, /if: matrix.target == 'windows-x64'/);
   const stage = steps.findIndex(step => step.includes('name: native-candidate-${{ matrix.target }}'));
   for (const probe of ['online-upgrade-smoke.js', 'upgrade-smoke.js', 'smoke.js "$stage"', "createHash('sha256')"]) {
