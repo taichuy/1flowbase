@@ -29,7 +29,7 @@ pub(crate) enum ExtensionCenterInput {
     Select(Uuid),
     Enable(Uuid),
     Disable(Uuid),
-    Delete(Uuid),
+    Delete(Uuid, Option<String>),
     ListCatalog {
         category: String,
         query: ExtensionCatalogGatewayQuery,
@@ -422,41 +422,35 @@ impl ExtensionCenterAdapter {
                         locale.as_str(),
                     )
                     .await;
-                    let managed_ids = response
-                        .installed_versions
-                        .iter()
-                        .filter(|version| {
-                            version.contract_version.as_deref()
-                                == Some("1flowbase.extension-bus/v1")
-                        })
-                        .map(|version| Uuid::parse_str(&version.id))
-                        .collect::<Result<Vec<_>, _>>()
-                        .map_err(|_| {
+                    for version in &mut response.installed_versions {
+                        let version_id = Uuid::parse_str(&version.id).map_err(|_| {
                             control_plane::errors::ControlPlaneError::InvalidInput(
                                 "extension_installation_id",
                             )
                         })?;
-                    let managed_removal_blocked = if managed_ids.is_empty() {
-                        false
-                    } else {
-                        match self.0.provider_runtime.managed_composition() {
-                            Ok(composition) => control_plane_contracts::ports::ManagedArtifactRemovalGuard::guard_managed_artifact_removal(composition.as_ref(),&managed_ids).await.is_err(),
-                            Err(_) => true,
-                        }
-                    };
-                    for version in &mut response.installed_versions {
-                        if let Some(decision) = control_plane::ports::ExtensionInstallationRepository::extension_deletion_decision(&self.0.store, &self.0.api_node_id, Uuid::parse_str(&version.id).map_err(|_| control_plane::errors::ControlPlaneError::InvalidInput("extension_installation_id"))?).await? {
+                        if let Some(decision) = control_plane::ports::ExtensionInstallationRepository::extension_deletion_decision(&self.0.store, &self.0.api_node_id, version_id).await? {
                             version.deletable = decision.deletable;
                             version.delete_reasons = decision.reasons;
                         }
-                        if managed_removal_blocked
-                            && version.contract_version.as_deref()
-                                == Some("1flowbase.extension-bus/v1")
+                        if version.contract_version.as_deref()
+                            == Some("1flowbase.extension-bus/v1")
                         {
-                            version.deletable = false;
-                            version
-                                .delete_reasons
-                                .push("managed_execution_references_or_backlog".into());
+                            let managed_removal_blocked =
+                                match self.0.provider_runtime.managed_composition() {
+                                    Ok(composition) => control_plane_contracts::ports::ManagedArtifactRemovalGuard::guard_managed_artifact_removal(
+                                        composition.as_ref(),
+                                        &[version_id],
+                                    )
+                                    .await
+                                    .is_err(),
+                                    Err(_) => true,
+                                };
+                            if managed_removal_blocked {
+                                version.deletable = false;
+                                version
+                                    .delete_reasons
+                                    .push("managed_execution_references_or_backlog".into());
+                            }
                         }
                     }
                     response.application_status = status.to_string();
@@ -588,11 +582,22 @@ impl ExtensionCenterAdapter {
                     .await?;
                 Ok(ExtensionCenterOutput::Task(to_task_response(task)?))
             }
-            ExtensionCenterInput::Delete(installation_id) => {
+            ExtensionCenterInput::Delete(installation_id, scope) => {
+                let version_only = match scope.as_deref() {
+                    None => false,
+                    Some("version") => true,
+                    Some(_) => {
+                        return Err(control_plane::errors::ControlPlaneError::InvalidInput(
+                            "delete_scope",
+                        )
+                        .into());
+                    }
+                };
                 let existing = control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(&self.0.store, &self.0.api_node_id, installation_id).await?
                     .ok_or(control_plane::errors::ControlPlaneError::NotFound("extension_installation"))?;
                 let managed_schema_identity = existing.identity.clone();
-                let installation = if is_runtime_uninstall_category(existing.identity.category)
+                let installation = if !version_only
+                    && is_runtime_uninstall_category(existing.identity.category)
                     && !domain::is_client_collector_receipt(&existing.receipt)
                 {
                     let plugin = control_plane::ports::PluginRepository::get_installation(
@@ -630,12 +635,44 @@ impl ExtensionCenterAdapter {
                         ..existing
                     }
                 } else {
-                    extension_installation_service(&self.0)
+                    let package_path =
+                        control_plane::ports::PluginRepository::get_artifact_instance(
+                            &self.0.store,
+                            &self.0.api_node_id,
+                            installation_id,
+                        )
+                        .await?
+                        .and_then(|artifact| artifact.package_path);
+                    let removed = extension_installation_service(&self.0)
                         .delete_local_installation(&self.0.api_node_id, installation_id)
                         .await?
                         .ok_or(control_plane::errors::ControlPlaneError::NotFound(
                             "extension_installation",
-                        ))?
+                        ))?;
+                    if let Some(package_path) = package_path {
+                        if removed.local_path.as_deref() != Some(package_path.as_str()) {
+                            let path = std::path::Path::new(&package_path);
+                            let cleanup = match tokio::fs::symlink_metadata(path).await {
+                                Ok(metadata) if metadata.is_dir() => {
+                                    tokio::fs::remove_dir_all(path).await
+                                }
+                                Ok(_) => tokio::fs::remove_file(path).await,
+                                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                                    Ok(())
+                                }
+                                Err(error) => Err(error),
+                            };
+                            if let Err(error) = cleanup {
+                                tracing::warn!(
+                                    installation_id = %installation_id,
+                                    package_path = %package_path,
+                                    error = %error,
+                                    "deleted extension version package cleanup failed"
+                                );
+                            }
+                        }
+                    }
+                    removed
                 };
                 retain_managed_schema(
                     &self.0,

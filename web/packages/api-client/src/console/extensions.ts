@@ -347,12 +347,25 @@ export function disableConsoleInstalledExtension(
 
 export function deleteConsoleInstalledExtension(
   installationId: string,
-  csrfToken: string
+  csrfToken: string,
+  options?: { scope?: 'version' }
 ) {
+  const query = options?.scope
+    ? `?scope=${encodeURIComponent(options.scope)}`
+    : '';
   return apiFetch<ConsoleInstalledExtension>({
-    path: `${BASE}/installed/${encodeURIComponent(installationId)}`,
+    path: `${BASE}/installed/${encodeURIComponent(installationId)}${query}`,
     method: 'DELETE',
     csrfToken
+  });
+}
+
+export function deleteConsoleInstalledExtensionVersion(
+  installationId: string,
+  csrfToken: string
+) {
+  return deleteConsoleInstalledExtension(installationId, csrfToken, {
+    scope: 'version'
   });
 }
 

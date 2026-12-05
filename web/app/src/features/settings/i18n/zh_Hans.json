@@ -1279,6 +1279,13 @@
     "clear_filters": "清除筛选条件",
     "browse_discover": "前往发现市场",
     "configure_network_proxy": "配置网络代理",
-    "refresh_catalog": "刷新目录"
+    "refresh_catalog": "刷新目录",
+    "detail_tab_overview": "插件详情",
+    "detail_tab_history": "安装历史",
+    "version_detail_title": "版本详情 · v{{version}}",
+    "switch_version_short": "切换",
+    "managed_execution_references_or_backlog": "存在托管执行引用或待处理投递",
+    "empty_install_history": "暂无安装历史记录",
+    "delete_version_confirm_content": "确认删除历史版本 v{{version}}？不会影响当前激活版本。"
   }
 }

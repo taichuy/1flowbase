@@ -1279,6 +1279,13 @@
     "clear_filters": "Clear filters",
     "browse_discover": "Browse Discover",
     "configure_network_proxy": "Configure proxy",
-    "refresh_catalog": "Refresh catalog"
+    "refresh_catalog": "Refresh catalog",
+    "detail_tab_overview": "Plugin details",
+    "detail_tab_history": "Install history",
+    "version_detail_title": "Version details · v{{version}}",
+    "switch_version_short": "Switch",
+    "managed_execution_references_or_backlog": "Referenced by managed executions or pending deliveries",
+    "empty_install_history": "No install history records",
+    "delete_version_confirm_content": "Delete historical version v{{version}}? The currently active version will not be affected."
   }
 }

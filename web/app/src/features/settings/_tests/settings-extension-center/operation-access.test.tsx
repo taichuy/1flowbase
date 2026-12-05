@@ -1,5 +1,5 @@
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import { useAuthStore } from '../../../../state/auth-store';
 import { setupExtensionCenterFixture, extensionsApi, installableCatalogEntry, renderSection, click } from './fixture';
@@ -21,6 +21,13 @@ describe('Extension center exact operations', () => {
     const activation = await screen.findByRole('switch');
     expect(activation).toBeDisabled();
     await click(screen.getByRole('button', { name: /查\s*看/ }));
+    const modal = await screen.findByRole('dialog');
+    expect(within(modal).getByRole('switch')).toBeDisabled();
+    await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+    const previous = within(modal).getByText('0.9.0').closest('li')!;
+    expect(within(previous).getByRole('button', { name: '切换' })).toBeDisabled();
+    expect(within(previous).getByRole('button', { name: '删除' })).toBeDisabled();
+    await click(within(previous).getByRole('button', { name: '查看' }));
     expect(await screen.findByText('sha256:previous')).toBeInTheDocument();
     expect(extensionsApi.checkSettingsExtensionUpdates).not.toHaveBeenCalled();
     expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();

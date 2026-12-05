@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as transport from '../../transport';
 import {
   deleteConsoleInstalledExtension,
+  deleteConsoleInstalledExtensionVersion,
   disableConsoleInstalledExtension,
   checkConsoleExtensionUpdates,
   getConsoleExtensionCatalogEntry,
@@ -113,6 +114,13 @@ describe('extension center client contract', () => {
       deleteConsoleInstalledExtension('installation old', 'csrf')
     ).resolves.toMatchObject({
       path: '/api/console/settings/extension-center/installed/installation%20old',
+      method: 'DELETE',
+      csrfToken: 'csrf'
+    });
+    await expect(
+      deleteConsoleInstalledExtensionVersion('installation old', 'csrf')
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/extension-center/installed/installation%20old?scope=version',
       method: 'DELETE',
       csrfToken: 'csrf'
     });

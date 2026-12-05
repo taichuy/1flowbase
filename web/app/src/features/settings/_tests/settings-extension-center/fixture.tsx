@@ -52,6 +52,7 @@ const extensionsApi = vi.hoisted(() => ({
   enableSettingsInstalledExtension: vi.fn(),
   disableSettingsInstalledExtension: vi.fn(),
   deleteSettingsInstalledExtension: vi.fn(),
+  deleteSettingsInstalledExtensionVersion: vi.fn(),
   getSettingsExtensionRiskChallenge: vi.fn(),
   previewSettingsInstalledMcpExtension: vi.fn(),
   applySettingsInstalledMcpExtension: vi.fn(),
@@ -376,6 +377,9 @@ export function setupExtensionCenterFixture() {
       application_status: 'available'
     });
     extensionsApi.deleteSettingsInstalledExtension.mockResolvedValue(undefined);
+    extensionsApi.deleteSettingsInstalledExtensionVersion.mockResolvedValue(
+      undefined
+    );
     extensionsApi.enableSettingsInstalledExtension.mockResolvedValue({
       ...installedEntry,
       desired_state: 'active_requested',

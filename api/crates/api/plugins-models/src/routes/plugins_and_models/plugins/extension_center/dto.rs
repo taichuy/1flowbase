@@ -19,6 +19,12 @@ pub struct LocalExtensionInventoryQuery {
     pub limit: Option<usize>,
 }
 
+#[derive(Debug, Default, Deserialize, IntoParams, Clone, Serialize)]
+pub struct DeleteInstalledExtensionQuery {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scope: Option<String>,
+}
+
 #[derive(Debug, Serialize, ToSchema, Clone)]
 pub struct ExtensionRiskWarningResponse {
     pub code: String,

@@ -457,22 +457,25 @@ where
                 ControlPlaneError::Conflict(deletion_conflict_code(&decision.reasons)).into(),
             );
         }
-        let Some(local_path) = record.local_path.as_deref() else {
-            return Ok(None);
-        };
-        let local_path = PathBuf::from(local_path);
-        let tombstone = local_path.with_file_name(format!(
-            ".{}.deleting-{}",
-            local_path
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or("extension-artifact"),
-            Uuid::now_v7()
-        ));
-        let moved = match fs::rename(&local_path, &tombstone).await {
-            Ok(()) => true,
-            Err(error) if error.kind() == ErrorKind::NotFound => false,
-            Err(error) => return Err(error).context("failed to stage extension artifact deletion"),
+        let staged = if let Some(local_path) = record.local_path.as_deref() {
+            let local_path = PathBuf::from(local_path);
+            let tombstone = local_path.with_file_name(format!(
+                ".{}.deleting-{}",
+                local_path
+                    .file_name()
+                    .and_then(|name| name.to_str())
+                    .unwrap_or("extension-artifact"),
+                Uuid::now_v7()
+            ));
+            match fs::rename(&local_path, &tombstone).await {
+                Ok(()) => Some((local_path, tombstone)),
+                Err(error) if error.kind() == ErrorKind::NotFound => None,
+                Err(error) => {
+                    return Err(error).context("failed to stage extension artifact deletion");
+                }
+            }
+        } else {
+            None
         };
         let removed = self
             .repository
@@ -481,7 +484,7 @@ where
         let removed = match removed {
             Ok(removed) => removed,
             Err(error) => {
-                if moved {
+                if let Some((local_path, tombstone)) = staged {
                     fs::rename(&tombstone, &local_path)
                         .await
                         .context("failed to restore extension artifact after database rejection")?;
@@ -489,7 +492,7 @@ where
                 return Err(error);
             }
         };
-        if moved {
+        if let Some((_, tombstone)) = staged {
             remove_local_artifact(&tombstone)
                 .await
                 .context("failed to remove staged extension artifact")?;

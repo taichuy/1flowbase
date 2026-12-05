@@ -558,21 +558,23 @@ pub async fn select_local_extension_installation(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/extension-center/installed/{installation_id}",
+    params(DeleteInstalledExtensionQuery),
     operation_id = "extension_center_delete_installed_version",
     summary = "Remove a locally installed extension artifact",
-    description = "Runtime extensions and capability plugins unload their complete plugin family while preserving durable data. Other extension categories retain the legacy version deletion rules.",
-    responses((status = 200, body = LocalExtensionInventoryEntryResponse), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
+    description = "Runtime extensions and capability plugins unload their complete plugin family while preserving durable data by default. Pass scope=version to delete only a single inactive historical version. Other extension categories retain the single-version deletion rules.",
+    responses((status = 200, body = LocalExtensionInventoryEntryResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
 )]
 pub async fn delete_local_extension_installation(
     State(state): State<Arc<ApiState>>,
     Path(installation_id): Path<Uuid>,
+    Query(query): Query<DeleteInstalledExtensionQuery>,
     headers: HeaderMap,
 ) -> Result<Json<ApiSuccess<LocalExtensionInventoryEntryResponse>>, ApiError> {
     let output = invoke_interface(
         state,
         headers,
         "http.console.extension-center.delete.v1",
-        interface::ExtensionCenterInput::Delete(installation_id),
+        interface::ExtensionCenterInput::Delete(installation_id, query.scope),
         true,
     )
     .await?;

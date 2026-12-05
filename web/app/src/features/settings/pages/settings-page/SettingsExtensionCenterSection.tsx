@@ -23,7 +23,7 @@ import { SettingsSectionSurface } from '../../components/SettingsSectionSurface'
 import { DiscoverAllShelvesView } from '../../components/extension-center/DiscoverAllShelvesView';
 import { ExtensionCard } from '../../components/extension-center/ExtensionCard';
 import { ExtensionCenterHeader } from '../../components/extension-center/ExtensionCenterHeader';
-import { ExtensionDetailDrawer } from '../../components/extension-center/ExtensionDetailDrawer';
+import { ExtensionDetailModal } from '../../components/extension-center/ExtensionDetailModal';
 import { ExtensionFilterSelect } from '../../components/extension-center/ExtensionFilterSelect';
 import { ExtensionInfiniteScrollFooter } from '../../components/extension-center/ExtensionInfiniteScrollFooter';
 import { ExtensionUploadModal } from '../../components/extension-center/ExtensionUploadModal';
@@ -438,8 +438,9 @@ function GenericExtensionCenterSection({
     invalidateExtensionApplicationState,
     closeApplicationFlow,
     deleteInstalledExtension,
-    deleteInstalledExtensionAsync,
+    deleteInstalledVersionAsync,
     deletingInstalledExtensionId,
+    deletingVersionId,
     toggleInstalledExtensionActivation,
     activatingInstallationId,
     submitOperation,
@@ -731,11 +732,12 @@ function GenericExtensionCenterSection({
         />
       ) : null}
 
-      <ExtensionDetailDrawer
+      <ExtensionDetailModal
         selected={selected}
         csrfToken={csrfToken}
         activatingInstallationId={activatingInstallationId}
         deletingInstalledExtensionId={deletingInstalledExtensionId}
+        deletingVersionId={deletingVersionId}
         onClose={() => setSelected(null)}
         onSetApplicationTarget={setApplicationTarget}
         onInvalidateState={invalidateExtensionApplicationState}
@@ -745,7 +747,7 @@ function GenericExtensionCenterSection({
             onDone ? { onSuccess: onDone } : undefined
           )
         }
-        onDeleteVersion={deleteInstalledExtensionAsync}
+        onDeleteVersion={deleteInstalledVersionAsync}
         onUninstallFamily={deleteInstalledExtension}
       />
 
