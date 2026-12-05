@@ -77,11 +77,11 @@ test('reload seed stays stale and live branding updates the one document icon', 
   icon.rel = 'icon';
   icon.type = 'image/svg+xml';
   for (const logo_url of ['data:image/jpeg;base64,abc', '/new.PNG?v=1', '']) {
-    seed.setSeededPublicSystemMetadata({logo_url});
+    seed.setSeededPublicSystemMetadata({logo_url: ` ${logo_url} `, system_name: ' Reload ', page_title: '  '});
     applyDocumentBranding(seed.getSeededPublicSystemMetadata()!);
     expect(icon.getAttribute('href')).toBe(logo_url || '/icon.svg');
     expect(icon.hasAttribute('type')).toBe(false);
-    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({system_name: 'Reload', logo_url});
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({system_name: 'Reload', logo_url, page_title: ''});
     expect(document.title).toBe('Reload');
     expect(seed.getSeededPublicSystemMetadataUpdatedAt()).toBeGreaterThan(0);
   }

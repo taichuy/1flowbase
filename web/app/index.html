@@ -5,7 +5,7 @@
     <meta name=viewport content="width=device-width,initial-scale=1">
     <link rel=icon href=/icon.svg>
     <title>1flowbase</title>
-    <script>try{const d=document,g=k=>localStorage.getItem(k),k='1flowbase.ui.active_theme',[t,v]=JSON.parse(g(k+'_css'))||[];if(t===g(k))for(const p in v)p.startsWith('--')&&d.documentElement.style.setProperty(p,v[p]);const b=JSON.parse(g('1flowbase.ui.branding')),n=b?.page_title?.trim()||b?.system_name?.trim(),h=b?.logo_url?.trim(),l=h&&d.querySelector?.('link[rel=icon]');if(n)d.title=n;if(l)l.href=h}catch{}</script>
+    <script>try{const d=document,g=k=>localStorage.getItem(k),k='1flowbase.ui.active_theme',[t,v]=JSON.parse(g(k+'_css'))||[];if(t===g(k))for(const p in v)p.startsWith('--')&&d.documentElement.style.setProperty(p,v[p]);const b=JSON.parse(g('1flowbase.ui.branding')),n=b?.page_title||b?.system_name,h=b?.logo_url,l=h&&d.querySelector?.('link[rel=icon]');if(n)d.title=n;if(l)l.href=h}catch{}</script>
     <style>
       html,
       body,

@@ -27,7 +27,8 @@ const brandingKey = '1flowbase.ui.branding';
 
 let seededPublicSystemMetadata: PublicSystemMetadataSeed | undefined;
 try {
-  seededPublicSystemMetadata = JSON.parse(localStorage.getItem(brandingKey) || 'null') ?? undefined;
+  const stored = localStorage.getItem(brandingKey);
+  if (stored) seededPublicSystemMetadata = JSON.parse(stored);
 } catch { /* Leave the seed empty. */ }
 
 let seededAtTimestamp = 0;
@@ -41,8 +42,11 @@ export function setSeededPublicSystemMetadata(
     ...metadata
   };
   seededAtTimestamp = Date.now();
-  try { localStorage.setItem(brandingKey, JSON.stringify({ ...seededPublicSystemMetadata, active_theme: undefined })); }
-  catch { /* Storage is optional. */ }
+  try {
+    localStorage.setItem(brandingKey, JSON.stringify(seededPublicSystemMetadata, (key, value) =>
+      key === 'active_theme' ? undefined : value?.trim?.() ?? value
+    ));
+  } catch { /* Storage is optional. */ }
   const { active_theme } = metadata;
   if (active_theme) {
     const apply = (store: typeof import('../../state/system-theme-store')) => {

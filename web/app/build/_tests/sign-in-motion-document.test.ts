@@ -87,7 +87,7 @@ test('paints only a matching cached server theme before the application module',
   storage.set('1flowbase.ui.active_theme', JSON.stringify({ id: 'new-theme' }));
   runInNewContext(script!, context);
   expect(applied.size).toBe(0);
-  storage.set('1flowbase.ui.branding', JSON.stringify({ page_title: ' Team ', system_name: 'Fallback', logo_url: '/logo.PNG?v=2' }));
+  storage.set('1flowbase.ui.branding', JSON.stringify({ page_title: 'Team', system_name: 'Fallback', logo_url: '/logo.PNG?v=2' }));
   const link = { href: '' };
   Object.assign(context.document, { querySelector: () => link });
   runInNewContext(script!, context);
