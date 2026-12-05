@@ -103,8 +103,14 @@ export async function motionDocument(
       throw new Error('Opening CSS build missing stylesheet');
     return { code: String(style.source).trimEnd() };
   };
+  const documentCSS = `
+    #${documentSceneId} { color: #16211d; font: 14px/1.5714285714285714 'IBM Plex Sans', 'Segoe UI', sans-serif }
+    #${documentSceneId} * { box-sizing: border-box }
+    #${documentSceneId} ~ #root { display: none }
+    [data-opening-brand]:not([hidden]) { display: contents }
+  `;
   const [styles, openingScene] = await Promise.all([
-    minifyStyle(`${frameCSS}\n${loadingCSS}`),
+    minifyStyle(`${frameCSS}\n${loadingCSS}\n${documentCSS}`),
     renderDocumentScene(root)
   ]);
   let scene = openingScene;
@@ -143,11 +149,7 @@ export async function motionDocument(
     }
   );
   return document
-    .replace(
-      '</head>',
-      `<style>${styles.code}\n#${documentSceneId}{color:#16211d;font:14px/1.5714285714285714 'IBM Plex Sans','Segoe UI',sans-serif}
-#${documentSceneId} * {box-sizing:border-box}\n#${documentSceneId} ~ #root {display:none}\n[data-opening-brand]:not([hidden]){display:contents}</style></head>`
-    )
+    .replace('</head>', () => `<style>${styles.code}</style></head>`)
     .replace(
       '<body>',
       () =>
