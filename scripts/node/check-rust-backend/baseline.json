@@ -156,8 +156,8 @@
       "evidence": [
         {
           "file": "api/apps/api-server/src/workers/workflow_schedule.rs",
-          "anchor": "        let task_queue = state.infrastructure.registered_task_queue();\n        let service = WorkflowScheduleTriggerService::new(state.store.clone())\n            .with_published_plan_cache(state.infrastructure.published_plan_cache());\n        match service\n            .dispatch_due_schedules(OffsetDateTime::now_utc(), task_queue.as_deref())\n            .await\n        {",
-          "sha256": "5287ca0aef14f1a183c650d4f406361365eb7c6d323f54f063f33020d6284a94",
+          "anchor": "        let task_queue = state.infrastructure.registered_task_queue();\n        let service = WorkflowScheduleTriggerService::new(state.store.clone())\n            .with_published_plan_cache(state.infrastructure.published_plan_cache());\n        let outcome = service\n            .dispatch_due_schedules(OffsetDateTime::now_utc(), task_queue.as_deref())\n            .await;\n        drop(lease);\n        match outcome {",
+          "sha256": "25f027734b52a66557bf0f898084b4e37a3a6cb1d9ed8fb762fd8869229f21b2",
           "reason": "The scheduler awaits dispatch_due_schedules rather than calling the synchronous local-time helper."
         }
       ]

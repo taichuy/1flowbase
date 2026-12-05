@@ -286,7 +286,12 @@ fn base_router(include_docs_ui: bool, static_openapi: bool) -> Router {
         router
             .route(
                 "/openapi.json",
-                get(|| async { Json(openapi::base_document()) }),
+                get(|| async {
+                    (
+                        [(axum::http::header::CONTENT_TYPE, "application/json")],
+                        openapi::base_document_bytes(),
+                    )
+                }),
             )
             .merge(SwaggerUi::new("/docs").config(SwaggerUiConfig::from("/openapi.json")))
     } else if include_docs_ui {
@@ -393,9 +398,13 @@ pub fn app_with_state(state: Arc<ApiState>) -> Router {
             )
         }
     };
-    let openapi_document = openapi::base_document();
-    publish_external_endpoint_catalog(&state, &mounted, true, openapi_document)
-        .expect("external endpoint catalog must publish before router construction");
+    publish_external_endpoint_catalog(
+        &state,
+        &mounted,
+        true,
+        &openapi::fresh_base_paths_document(),
+    )
+    .expect("external endpoint catalog must publish before router construction");
     let router = match owner {
         Some(owner) => generation_dispatch::serving_router(router, owner),
         None => router,
@@ -538,7 +547,12 @@ pub fn app_with_state_and_config(mut state: Arc<ApiState>, config: &ApiConfig) -
         interface_snapshot.as_deref(),
         config.plugin_upload_max_bytes,
     );
-    app_with_compiled_generation(state, config, assembly, openapi::base_document())
+    app_with_compiled_generation(
+        state,
+        config,
+        assembly,
+        &openapi::fresh_base_paths_document(),
+    )
 }
 
 #[cfg(any(test, feature = "test-support"))]
@@ -548,7 +562,7 @@ pub fn app_with_state_config_and_managed_assembly(
     config: &ApiConfig,
     assembly: routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
 ) -> Router {
-    let mut openapi_document = openapi::base_document().clone();
+    let mut openapi_document = openapi::fresh_base_document();
     managed_services::append_openapi(
         &mut openapi_document,
         state.console_surface_registry.managed_services(),

@@ -2,7 +2,7 @@ pub use api_host_kernel::openapi::*;
 #[cfg_attr(test, api_test_selection::group(core))]
 #[cfg(test)]
 use control_plane::application_public_api::mapping::WorkflowExtensionResponseMode;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::anyhow;
 use axum::{extract::State, Json};
@@ -69,12 +69,43 @@ fn compose_category(
     document
 }
 
-/// Process-wide raw contract. Dynamic response builders mutate only their own copy.
-pub(crate) fn base_document() -> &'static Value {
-    static DOCUMENT: std::sync::OnceLock<Value> = std::sync::OnceLock::new();
+struct BaseDocumentBytes {
+    full_json: Box<[u8]>,
+    paths_json: Box<[u8]>,
+}
+
+fn cached_document_bytes() -> &'static BaseDocumentBytes {
+    static DOCUMENT: OnceLock<BaseDocumentBytes> = OnceLock::new();
     DOCUMENT.get_or_init(|| {
-        serde_json::to_value(ApiDoc::openapi()).expect("static OpenAPI document must serialize")
+        let mut document = serde_json::to_value(ApiDoc::openapi())
+            .expect("static OpenAPI document must serialize");
+        let full_json = serde_json::to_vec(&document).expect("static OpenAPI JSON must serialize");
+        let paths = Value::Object(Map::from_iter([("paths".into(), document["paths"].take())]));
+        BaseDocumentBytes {
+            full_json: full_json.into_boxed_slice(),
+            paths_json: serde_json::to_vec(&paths)
+                .expect("static OpenAPI paths JSON must serialize")
+                .into_boxed_slice(),
+        }
     })
+}
+
+pub(crate) fn base_document_bytes() -> &'static [u8] {
+    &cached_document_bytes().full_json
+}
+
+fn base_paths_bytes() -> &'static [u8] {
+    &cached_document_bytes().paths_json
+}
+
+pub(crate) fn fresh_base_document() -> Value {
+    serde_json::from_slice(base_document_bytes())
+        .expect("cached static OpenAPI JSON must deserialize")
+}
+
+pub(crate) fn fresh_base_paths_document() -> Value {
+    serde_json::from_slice(base_paths_bytes())
+        .expect("cached static OpenAPI paths JSON must deserialize")
 }
 
 pub(crate) async fn dynamic_openapi_document(state: &ApiState) -> Result<Value, ApiError> {
@@ -96,7 +127,7 @@ pub(crate) async fn dynamic_openapi_document_with(
     cookie_name: &str,
     template_catalog: &runtime_core::data_model_template_registry::DataModelTemplateCatalog,
 ) -> Result<Value, ApiError> {
-    let mut document = base_document().clone();
+    let mut document = fresh_base_document();
     document["components"]["securitySchemes"]["UserApiKey"] = json!({
         "type": "http",
         "scheme": "bearer",
@@ -143,10 +174,7 @@ pub(crate) async fn endpoint_catalog_document(
     state: &ApiState,
     managed_paths: Map<String, Value>,
 ) -> Result<Value, ApiError> {
-    let mut document = Value::Object(Map::from_iter([(
-        "paths".into(),
-        base_document()["paths"].clone(),
-    )]));
+    let mut document = fresh_base_paths_document();
     append_dynamic_paths(
         &mut document,
         &state.store,
@@ -218,6 +246,14 @@ mod workflow_operation_tests {
     use std::collections::BTreeMap;
     use time::OffsetDateTime;
     use uuid::Uuid;
+
+    #[test]
+    fn openapi_docs_cached_documents_preserve_full_contract_and_only_project_paths() {
+        let mut expected = serde_json::to_value(ApiDoc::openapi()).unwrap();
+        assert_eq!(fresh_base_document(), expected);
+        let paths = expected["paths"].take();
+        assert_eq!(fresh_base_paths_document(), json!({"paths": paths}));
+    }
 
     #[derive(Debug, PartialEq)]
     struct OpenApiInventory {

@@ -19,7 +19,7 @@ pub fn build_default_api_docs_registry_with_cookie_name(
     let entry = match bases.entry(cookie_name.to_owned()) {
         Entry::Occupied(entry) => entry.into_mut(),
         Entry::Vacant(entry) => entry.insert(build_api_docs_registry_with_cookie_name(
-            crate::openapi::base_document().clone(),
+            crate::openapi::fresh_base_document(),
             cookie_name,
         )?),
     };

@@ -1,12 +1,21 @@
 use super::*;
+use std::sync::OnceLock;
 
 struct DocumentedOperation {
     id: String,
     description: Option<String>,
 }
 
-fn documented_operations() -> anyhow::Result<BTreeMap<(String, String), DocumentedOperation>> {
-    let document = crate::openapi::base_document();
+fn documented_operations() -> &'static BTreeMap<(String, String), DocumentedOperation> {
+    static DOCUMENTED: OnceLock<BTreeMap<(String, String), DocumentedOperation>> = OnceLock::new();
+    DOCUMENTED.get_or_init(|| {
+        build_documented_operations().expect("static OpenAPI operations must be valid")
+    })
+}
+
+fn build_documented_operations() -> anyhow::Result<BTreeMap<(String, String), DocumentedOperation>>
+{
+    let document = crate::openapi::fresh_base_paths_document();
     let paths = document["paths"]
         .as_object()
         .ok_or_else(|| anyhow::anyhow!("OpenAPI paths are missing"))?;
@@ -250,7 +259,7 @@ fn documented_operations() -> anyhow::Result<BTreeMap<(String, String), Document
 pub(super) fn expand_core_interface_registrations(
     registrations: Vec<ConsoleOperationRegistration>,
 ) -> anyhow::Result<Vec<ConsoleOperationRegistration>> {
-    let documented = documented_operations()?;
+    let documented = documented_operations();
     let mut expanded = Vec::new();
     let mut missing = Vec::new();
     for registration in registrations {
@@ -537,7 +546,7 @@ pub(super) fn compile_console_interface_metadata(
     registry: &ConsoleOperationRegistry,
     settings: &SettingsFeatureRegistry,
 ) -> anyhow::Result<Vec<ConsoleInterfaceRegistration>> {
-    let documented = documented_operations()?;
+    let documented = documented_operations();
     let mut missing = Vec::new();
     let mut interfaces = Vec::with_capacity(bindings.len());
     for binding in bindings {
