@@ -295,3 +295,12 @@ test('Unix archives avoid duplicate release builds, cross-compile macos-x64 on A
   }
   assert.match(promote, /pattern: native-candidate-\*[\s\S]*sha256sum -c[\s\S]*name: 1flowbase-macos-x64/);
 });
+
+test('quality gate container-images lane rehearses full-scale native archive packaging and extraction', () => {
+  const quality = read('quality-gate.yml');
+  const imageJob = job(quality, 'container-images-gate');
+  assert.match(imageJob, /node scripts\/node\/native-release\/resources\.js tmp\/qg-native\/resources/);
+  assert.match(imageJob, /fetchPostgres\("linux-x64", "tmp\/qg-native\/postgres"\)/);
+  assert.match(imageJob, /node scripts\/node\/native-release\/package\.js[\s\S]*--platform linux --arch arm64/);
+  assert.match(imageJob, /node scripts\/node\/native-release\/unpack\.js[\s\S]*1flowbase-linux-arm64/);
+});

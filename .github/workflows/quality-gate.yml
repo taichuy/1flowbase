@@ -966,6 +966,46 @@ jobs:
           set -euo pipefail
           bash .github/scripts/verify-builtin-application-templates.sh "1flowbase-api-server:$QUALITY_GATE_TARGET_SHA" 2>&1 \
             | tee tmp/test-governance/builtin-application-template-bootstrap.log
+      - name: Verify full-scale native distribution packaging from candidate images
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf tmp/qg-native
+          mkdir -p tmp/qg-native/web/dist tmp/qg-native/bin
+          web_cid=""
+          api_cid=""
+          cleanup_native_rehearsal() {
+            if [[ -n "$web_cid" ]]; then docker rm -f "$web_cid" >/dev/null 2>&1 || true; fi
+            if [[ -n "$api_cid" ]]; then docker rm -f "$api_cid" >/dev/null 2>&1 || true; fi
+            rm -rf tmp/qg-native
+          }
+          trap cleanup_native_rehearsal EXIT
+          web_cid="$(docker create "1flowbase-web:$QUALITY_GATE_TARGET_SHA")"
+          api_cid="$(docker create "1flowbase-api-server:$QUALITY_GATE_TARGET_SHA")"
+          docker cp "$web_cid:/usr/share/nginx/html/." tmp/qg-native/web/dist
+          docker cp "$api_cid:/usr/local/bin/api-server" tmp/qg-native/bin/api-server
+          docker cp "$api_cid:/usr/local/bin/system_recovery" tmp/qg-native/bin/system_recovery
+          chmod 0755 tmp/qg-native/bin/api-server tmp/qg-native/bin/system_recovery
+          node scripts/node/native-release/resources.js tmp/qg-native/resources
+          node -e '
+            const fs = require("node:fs");
+            const { fetchPostgres } = require("./scripts/node/native-release/fetch-postgres.js");
+            fs.writeFileSync("tmp/qg-native/pg-root.txt", fetchPostgres("linux-x64", "tmp/qg-native/postgres"));
+          '
+          pg_root="$(cat tmp/qg-native/pg-root.txt)"
+          node scripts/node/native-release/package.js \
+            --platform linux --arch arm64 \
+            --api-binary tmp/qg-native/bin/api-server \
+            --recovery-binary tmp/qg-native/bin/system_recovery \
+            --web-dir tmp/qg-native/web/dist \
+            --postgres-dir "$pg_root" \
+            --resources-dir tmp/qg-native/resources \
+            --out tmp/qg-native/out \
+            --version "$(tr -d '[:space:]' < VERSION)"
+          node scripts/node/native-release/unpack.js \
+            tmp/qg-native/out/1flowbase-linux-arm64 \
+            tmp/qg-native/extracted \
+            | tee tmp/test-governance/native-distribution-rehearsal.log
       - name: Generate web HIGH Trivy warning report
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25
         env:
