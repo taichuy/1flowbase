@@ -101,7 +101,7 @@ jobs:
           root=tmp/test-governance/native-release/source
           mkdir -p "$root"
           echo "$GITHUB_SHA" > "$root/sha.txt"
-          node --test scripts/node/native-release/_tests/*.test.js scripts/node/container-image-security/_tests/restore-cargo-inputs.test.js | tee "$root/node.log"
+          node --test scripts/node/native-release/_tests/*.test.js scripts/node/native-release/build/_tests/*.test.js scripts/node/container-image-security/_tests/restore-cargo-inputs.test.js | tee "$root/node.log"
           cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution --timings 2>&1 | tee "$root/rust.log"
           cp api/target/cargo-timings/cargo-timing.html "$root/test-cargo-timing.html"
           node - "$root/rust.log" <<'NODE'
@@ -229,9 +229,10 @@ jobs:
           export FLOWBASE_NATIVE_CACHE_EVIDENCE_ROOT=tmp/test-governance/native-release/backend
           node --test scripts/node/native-release/_tests/*.test.js scripts/node/container-image-security/_tests/restore-cargo-inputs.test.js
           # Windows-specific runtime paths run in the native build; Unix sources run in source-tests.
-          node scripts/node/native-release/build/measure.js tmp/test-governance/native-release/backend/test-compile cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution --timings
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUNNER="node ../../../scripts/node/native-release/build/cargo-runner.js capture" \
+            node scripts/node/native-release/build/measure.js tmp/test-governance/native-release/backend/test-compile cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution --timings
           cp api/target/cargo-timings/cargo-timing.html tmp/test-governance/native-release/backend/test-cargo-timing.html
-          cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution::tests::bundled_postgres_uses_tcp_only -- --ignored --exact
+          node scripts/node/native-release/build/cargo-runner.js native_distribution::tests::bundled_postgres_uses_tcp_only --ignored --exact
           tested=$(date +%s)
           echo "test_seconds=$((tested - started))" >> "$GITHUB_OUTPUT"
       - name: Build release binaries
@@ -340,22 +341,16 @@ jobs:
         env:
           NATIVE_TARGET: ${{ matrix.target }}
         run: node scripts/node/native-release/unpack.js "tmp/native-release/1flowbase-$NATIVE_TARGET" tmp/native-extracted
-      - name: Verify actual archive through the updater download and extraction path
+      - name: Verify Windows archive extraction, application bootstrap and reopen
         if: matrix.target == 'windows-x64'
         env:
-          NATIVE_TARGET: ${{ matrix.target }}
-          NATIVE_PLATFORM: ${{ matrix.platform }}
+          FLOWBASE_TEST_PACKAGE_ROOT: ${{ github.workspace }}/tmp/native-extracted/1flowbase-${{ matrix.target }}
+          ARCHIVE: ${{ github.workspace }}/tmp/native-release/1flowbase-${{ matrix.target }}.zip
         run: |
-          export FLOWBASE_TEST_PACKAGE_ROOT="$(node -e 'console.log(require("node:path").resolve("tmp/native-extracted/1flowbase-" + process.env.NATIVE_TARGET))')"
-          export FLOWBASE_TEST_ARCHIVE_PATH="$(node -e 'console.log(require("node:path").resolve("tmp/native-release/1flowbase-" + process.env.NATIVE_TARGET + (process.env.NATIVE_PLATFORM === "windows" ? ".zip" : ".tar.gz")))')"
-          cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution::upgrade::online::tests::packaged_archive_downloads_and_extracts -- --ignored --exact
-      - name: Verify packaged application bootstrap and reopen
-        if: matrix.target == 'windows-x64'
-        env:
-          NATIVE_TARGET: ${{ matrix.target }}
-        run: |
-          export FLOWBASE_TEST_PACKAGE_ROOT="$(node -e 'console.log(require("node:path").resolve("tmp/native-extracted/1flowbase-" + process.env.NATIVE_TARGET))')"
-          cargo test --manifest-path api/Cargo.toml --release --locked -p api-server --bin api-server native_distribution::tests::bootstrap::packaged_application_bootstraps_and_reopens -- --ignored --exact
+          runner=scripts/node/native-release/build/cargo-runner.js
+          FLOWBASE_TEST_ARCHIVE_PATH="$ARCHIVE" \
+            node "$runner" native_distribution::upgrade::online::tests::packaged_archive_downloads_and_extracts --ignored --exact
+          node "$runner" native_distribution::tests::bootstrap::packaged_application_bootstraps_and_reopens --ignored --exact
       - name: Verify Unix archive through the packaged updater
         if: runner.os != 'Windows' && !matrix.verify_on_intel
         env:

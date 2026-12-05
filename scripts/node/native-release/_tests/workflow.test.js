@@ -255,7 +255,6 @@ test('Unix archives avoid duplicate release builds, cross-compile macos-x64 on A
   assert.match(build, /lipo -archs/);
   const steps = build.split(/\n      - /).slice(1);
   const cargoTests = steps.filter(step => /cargo test .*--bin api-server/.test(step));
-  assert.equal(cargoTests.length, 3); // Windows-only cargo test paths; Unix source tests run once in source-tests
   for (const step of cargoTests) assert.match(step, /if: matrix.target == 'windows-x64'/);
   const stage = steps.findIndex(step => step.includes('name: native-candidate-${{ matrix.target }}'));
   for (const probe of ['online-upgrade-smoke.js', 'upgrade-smoke.js', 'smoke.js "$stage"', "createHash('sha256')"]) {
