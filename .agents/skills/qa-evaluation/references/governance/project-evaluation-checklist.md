@@ -23,7 +23,7 @@
 $$R(m) = \widehat{\text{Churn}}(m) + \widehat{\text{BlastRadius}}(m) + \widehat{\text{StaticDebt}}(m) + \widehat{\text{UnverifiedSeam}}(m)$$
 
 - **只选得分最高且彼此正交的 Top 1–3 个高危域**（结合上轮体检记录做轮转，避免每次重复看同一正常模块）。
-- 可并发派发 **1–3 个 `fork_turns=none` 只读审计 subagent**，按 [code-audit-model](../audit/code-audit-model.md) 只加载命中的专项卡（数据库/`ephemeral`、算法/状态机/并发、日志与可观测性、测试资产、四基座缝隙），逐条验证 `Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked`。
+- 可并发派发 **1–3 个 `fork_turns=none` 只读审计 subagent**，按 [code-audit-model](../audit/code-audit-model.md) 只加载命中的专项卡（数据库/`ephemeral`、算法/状态机/并发、日志与可观测性、测试资产、四基座缝隙），逐条验证 `Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked`（反例限真实可达输入，禁人造宿主极端故障 mock）。
 - 需要抽查关键页面真实体验时，仅对选定热区的代表性路由用 `page-debug` 抓双视口快照，不扫全站路由。
 
 ### Phase H3: Dual Output — Code Health + Gate Marginal Utility Audit
