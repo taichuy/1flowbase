@@ -25,6 +25,7 @@ pub(super) async fn run_current(
     mut stop: watch::Receiver<bool>,
     wakes: &ChannelWakes,
 ) {
+    let mut backoff = IdleBackoff::new(RETRY_DELAY);
     let mut tasks = JoinSet::new();
     loop {
         if *stop.borrow() {
@@ -47,6 +48,7 @@ pub(super) async fn run_current(
         };
         match claimed {
             Ok(Some(input)) => {
+                backoff.reset();
                 let stop = stop.clone();
                 tasks.spawn(async move {
                     own_turn(lease.state.clone(), input, stop).await;
@@ -61,8 +63,7 @@ pub(super) async fn run_current(
         tokio::select! {
             _ = stop.changed() => break,
             _ = tasks.join_next(), if !tasks.is_empty() => {},
-            _ = wakes.turns.notified()=>{},
-            _ = tokio::time::sleep(RETRY_DELAY) => {},
+            _ = backoff.wait(&wakes.turns) => {},
         }
     }
     while tasks.join_next().await.is_some() {}

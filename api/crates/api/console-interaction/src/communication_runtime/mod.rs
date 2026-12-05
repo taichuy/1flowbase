@@ -2,6 +2,7 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
 use anyhow::{ensure, Context, Result};
+use control_plane::lifecycle_outbox_dispatcher::IdleBackoff;
 use control_plane::ports::{NotificationRepository, WorkspaceRepository};
 use domain::{
     ActorContext, CommunicationBindingRecord, NotificationInstanceRecord,
@@ -52,7 +53,27 @@ struct ChannelWakes {
     effects: tokio::sync::Notify,
     delivery: tokio::sync::Notify,
     turns: tokio::sync::Notify,
+    execution: Arc<tokio::sync::Notify>,
 }
+impl ChannelWakes {
+    fn inputs_committed(&self) {
+        self.admission.notify_one();
+        self.turns.notify_one();
+        self.execution.notify_one();
+    }
+}
+
+fn scan_delay(backoff: &mut IdleBackoff, changed: bool) -> Duration {
+    if changed {
+        backoff.reset();
+    }
+    backoff.next_idle()
+}
+
+#[cfg(test)]
+#[path = "_tests/polling.rs"]
+mod polling_tests;
+
 const RETRY_DELAY: Duration = Duration::from_secs(2);
 
 use api_host_kernel::resource_import_ports::CurrentGenerationSource;
@@ -111,23 +132,27 @@ impl CommunicationWorker {
 async fn supervise(source: Source, mut stop: watch::Receiver<bool>) {
     let mut workers = HashMap::<(Uuid, Uuid), watch::Sender<bool>>::new();
     let mut tasks = JoinSet::new();
+    let mut backoff = IdleBackoff::new(RETRY_DELAY);
+    let mut changed = false;
     loop {
         tokio::select! {
             _ = stop.changed() => break,
-            _ = tokio::time::sleep(RETRY_DELAY) => {
+            _ = tokio::time::sleep(scan_delay(&mut backoff, changed)) => {
                 let Some(lease) = source.current_generation() else { break };
                 let bindings = lease.notification_service.enabled_bound_channels().await;
                 drop(lease);
+                changed = false;
                 if let Ok(bindings) = bindings {
                     workers.retain(|key, signal| {
                         let active = !signal.is_closed() && bindings.iter().any(|b| (b.workspace_id,b.instance_id)==*key);
-                        if !active { let _ = signal.send(true); }
+                        if !active { changed = true; let _ = signal.send(true); }
                         active
                     });
                     for binding in bindings {
                         let key = (binding.workspace_id, binding.instance_id);
                         if workers.contains_key(&key) { continue; }
                         let (signal, receiver) = watch::channel(false);
+                        changed = true;
                         workers.insert(key, signal);
                         let source = source.clone();
                         tasks.spawn(async move {
@@ -136,7 +161,7 @@ async fn supervise(source: Source, mut stop: watch::Receiver<bool>) {
                                 receive::run_current(source.clone(), key, receiver.clone(), &wakes),
                                 commands::run_current(source.clone(), key, receiver.clone(), &wakes),
                                 turns::run_current(source.clone(), key, receiver.clone(), &wakes),
-                                execution::run_current(source, key, receiver),
+                                execution::run_current(source, key, receiver, wakes.execution.clone()),
                             );
                             key
                         });
@@ -144,6 +169,7 @@ async fn supervise(source: Source, mut stop: watch::Receiver<bool>) {
                 }
             }
             Some(result) = tasks.join_next(), if !tasks.is_empty() => {
+                changed = true;
                 if let Ok(key) = result {
                     if workers.get(&key).is_some_and(|sender| sender.is_closed()) { workers.remove(&key); }
                 }

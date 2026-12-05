@@ -156,8 +156,7 @@ async fn receive(state: &ApiState, key: (Uuid, Uuid), wakes: &ChannelWakes) -> R
         .await?;
     ensure!(committed.is_some(), "receive_superseded");
     if received {
-        wakes.admission.notify_one();
-        wakes.turns.notify_one();
+        wakes.inputs_committed();
     }
     Ok(())
 }

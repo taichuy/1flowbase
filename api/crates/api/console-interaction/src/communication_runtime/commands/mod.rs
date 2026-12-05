@@ -2,7 +2,7 @@
 use super::{active_binding, actor_for_binding, ApiState, ChannelWakes, Source, LEASE_SECONDS};
 use anyhow::{ensure, Context, Result};
 use control_plane::lifecycle_outbox_dispatcher::IdleBackoff;
-use std::{sync::Arc, time::Duration};
+use std::time::Duration;
 use tokio::sync::watch;
 use uuid::Uuid;
 
@@ -20,7 +20,7 @@ pub(super) mod event_replies;
 const POLL_INTERVAL: Duration = Duration::from_millis(250);
 
 #[cfg(any(test, feature = "test-support"))]
-pub async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
+pub async fn run(state: std::sync::Arc<ApiState>, key: (Uuid, Uuid), stop: watch::Receiver<bool>) {
     run_current(
         super::fixed_source(state),
         key,

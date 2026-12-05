@@ -353,6 +353,12 @@ async fn idle_workers_follow_publication_without_pinning_initial_generation() {
         .unwrap();
     let state_probe = Arc::downgrade(&state);
     let owner_probe = Arc::downgrade(&owner);
+    let weak_docs = Arc::downgrade(&state.api_docs);
+    let weak_boot = Arc::downgrade(state.extension_boot_snapshot.as_ref().unwrap());
+    // Only the old router owns this marker once the layer is installed.
+    let marker = Arc::new(());
+    let weak_router_marker = Arc::downgrade(&marker);
+    let raw = raw.layer(axum::Extension(marker));
     let publisher =
         ManagedGenerationPublisher::new(&state, default_test_config(), vec![], raw).unwrap();
     let next = publisher.prepare(vec![], BTreeMap::new()).await.unwrap();
@@ -410,6 +416,9 @@ async fn idle_workers_follow_publication_without_pinning_initial_generation() {
     publisher.publish(next);
     assert!(state_probe.upgrade().is_none());
     assert!(owner_probe.upgrade().is_none());
+    assert!(weak_docs.upgrade().is_none());
+    assert!(weak_boot.upgrade().is_none());
+    assert!(weak_router_marker.upgrade().is_none());
     // No manual sample: the notification must come from an actual worker tick.
     tokio::time::timeout(
         std::time::Duration::from_secs(5),

@@ -1,8 +1,5 @@
 //! Durable, coalesced trace projection updates. Log reads never run this work.
-use crate::{
-    app_state::ApiState,
-    routes::application_runtime::enrich_application_run_trace_projection_source_visible_internal_llm_route_traces,
-};
+use crate::routes::application_runtime::enrich_application_run_trace_projection_source_visible_internal_llm_route_traces;
 use control_plane::{
     orchestration_runtime::trace_projection::{
         build_application_run_trace_projection_from_source,
@@ -59,7 +56,10 @@ fn projection_progress(settled: anyhow::Result<bool>, refreshed: anyhow::Result<
 #[path = "_tests/trace_projection.rs"]
 mod tests;
 
-pub(crate) async fn refresh_next_trace_projection(state: &ApiState) -> anyhow::Result<bool> {
+#[cfg(feature = "test-support")]
+pub(crate) async fn refresh_next_trace_projection(
+    state: &crate::app_state::ApiState,
+) -> anyhow::Result<bool> {
     refresh_next(&state.store, &state.system_maintenance).await
 }
 

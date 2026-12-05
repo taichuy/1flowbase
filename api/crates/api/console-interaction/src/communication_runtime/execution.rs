@@ -20,7 +20,9 @@ pub(super) async fn run_current(
     source: Source,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
+    wake: Arc<tokio::sync::Notify>,
 ) {
+    let mut backoff = IdleBackoff::new(RETRY_DELAY);
     loop {
         if *stop.borrow() {
             return;
@@ -28,13 +30,22 @@ pub(super) async fn run_current(
         let Some(lease) = source.current_generation() else {
             return;
         };
-        let state = &lease.state;
-        let _ = process_next(state, key, stop.clone()).await;
+        let result = process_next(&lease.state, key, stop.clone()).await;
+        drop(lease);
+        match result {
+            Ok(true) => {
+                backoff.reset();
+                continue;
+            }
+            Ok(false) => {}
+            Err(error) => {
+                tracing::warn!(workspace_id = %key.0, instance_id = %key.1, %error, "communication legacy execution deferred")
+            }
+        }
         if *stop.borrow() {
             return;
         }
-        drop(lease);
-        tokio::select! { _ = stop.changed() => return, _ = tokio::time::sleep(RETRY_DELAY) => {} }
+        tokio::select! { _ = stop.changed() => return, _ = backoff.wait(&wake) => {} }
     }
 }
 
@@ -42,20 +53,20 @@ async fn process_next(
     state: &Arc<ApiState>,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
-) -> Result<()> {
+) -> Result<bool> {
     let write_permit = match state
         .system_maintenance
         .try_enter_write(control_plane::system_recovery::SystemWriteOwner::CommunicationExecution)
     {
         Ok(permit) => permit,
-        Err(_) => return Ok(()),
+        Err(_) => return Ok(false),
     };
     let Some(input) = state
         .notification_service
         .claim_pending_legacy_input(key.0, key.1, LEASE_SECONDS)
         .await?
     else {
-        return Ok(());
+        return Ok(false);
     };
     let claim = CommunicationClaim {
         workspace_id: key.0,
@@ -86,25 +97,25 @@ async fn process_next(
         tokio::select! {
             _ = stop.changed() => {
                 record_interruption(state,&claim,&stage,"host_stopped").await;
-                return Ok(());
+                return Ok(true);
             }
             result = &mut work => {
                 if result.is_err() {
                     record_interruption(state,&claim,&stage,"communication_execution_failed").await;
                 }
-                return result;
+                return result.map(|()| true);
             }
             _ = heartbeat.tick() => {
                 if stage.load(Ordering::SeqCst)==1 { write_permit.take(); }
                 let renewal_permit=if write_permit.is_none() {
                     match state.system_maintenance.try_enter_write(control_plane::system_recovery::SystemWriteOwner::CommunicationExecution) {
-                        Ok(permit)=>Some(permit),Err(_)=>return Ok(()),
+                        Ok(permit)=>Some(permit),Err(_)=>return Ok(true),
                     }
                 } else {None};
                 if !state.notification_service.renew_claim(&claim,LEASE_SECONDS).await? {
                     // Preserve terminal evidence if disable raced work already in flight.
                     record_interruption(state,&claim,&stage,"claim_lost").await;
-                    return Ok(());
+                    return Ok(true);
                 }
                 drop(renewal_permit);
             }
