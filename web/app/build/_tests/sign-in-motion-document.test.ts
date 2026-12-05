@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
+import { gzipSync } from 'node:zlib';
 import { expect, test } from 'vitest';
 import { motionDocument } from '../sign-in-motion-document';
+import { SIGN_IN_BUDGET } from '../sign-in-visual-boundary';
 
 test('only the login document gets a self-starting animation before deferred runtime hints; no speculative form or visible tagline', async () => {
   const original = readFileSync('index.html', 'utf8').replace(
@@ -47,7 +49,10 @@ test('only the login document gets a self-starting animation before deferred run
   expect(page).not.toContain('data-document-skeleton');
   expect(page).toContain('application-bootstrap-failure');
   expect(original).toContain('application-bootstrap-shell');
-  expect(Buffer.byteLength(page)).toBeLessThanOrEqual(20000);
+  expect(Buffer.byteLength(page)).toBeLessThanOrEqual(SIGN_IN_BUDGET.htmlRaw);
+  expect(gzipSync(page, { level: 9 }).byteLength).toBeLessThanOrEqual(
+    SIGN_IN_BUDGET.htmlGzip
+  );
   expect(opening).toMatch(
     /<template id="sign-in-next-resources">[\s\S]*?href="\/deferred.js"[\s\S]*?<\/template>/
   );

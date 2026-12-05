@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  classifyAntDesignIconDemandShard,
   planScenarioChunk,
   scenarioCodeSplitting
 } from '../scenario-chunk-planner';
@@ -261,6 +262,20 @@ describe('scenario chunk planner', () => {
     expect(
       planScenarioChunk('/repo/node_modules/monaco-editor/esm/editor.js')
     ).toBeUndefined();
+    expect(
+      classifyAntDesignIconDemandShard(
+        '\0virtual:1flowbase-native-ant-design-icon-leaf/CloseOutlined'
+      )
+    ).toBe(
+      classifyAntDesignIconDemandShard(
+        '/repo/node_modules/@ant-design/icons-svg/es/asn/CloseOutlined.js'
+      )
+    );
+    expect(
+      classifyAntDesignIconDemandShard(
+        '\0virtual:1flowbase-native-ant-design-icon-leaf/CloseOutlined'
+      )
+    ).toMatch(/^antd-icons-[0-3]$/);
   });
 });
 
@@ -345,3 +360,22 @@ test.each([true, false])(
     expect(absent.length === 0).toBe(lateHook);
   }
 );
+
+test('assertAcyclicChunkGraph accepts strict DAGs and rejects cyclic chunk SCCs', async () => {
+  const { assertAcyclicChunkGraph } = await import('../scenario-chunk-planner');
+
+  expect(() =>
+    assertAcyclicChunkGraph({
+      'assets/entry.js': { type: 'chunk', imports: ['assets/shared.js'] },
+      'assets/shared.js': { type: 'chunk', imports: ['assets/leaf.js'] },
+      'assets/leaf.js': { type: 'chunk', imports: [] }
+    })
+  ).not.toThrow();
+
+  expect(() =>
+    assertAcyclicChunkGraph({
+      'assets/runtime.js': { type: 'chunk', imports: ['assets/overlays.js'] },
+      'assets/overlays.js': { type: 'chunk', imports: ['assets/runtime.js'] }
+    })
+  ).toThrow(/not a DAG/u);
+});

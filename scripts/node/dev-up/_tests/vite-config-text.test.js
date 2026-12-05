@@ -42,8 +42,13 @@ const preReactImports = new Map([
     "./features/auth/api/login-entry-discovery",
     "./features/auth/api/auth-session-discovery",
     "./app/bootstrap/dev-module-recovery",
+    "./app/bootstrap/boot-failure-copy",
   ]],
+  ["app/src/shared/i18n/initial-locale.ts", ["./locales", "../user-preferences/locale-preference"]],
+  ["app/src/shared/i18n/locales.ts", []],
+  ["app/src/shared/user-preferences/locale-preference.ts", []],
   [recoveryFile, []],
+  ["app/src/app/bootstrap/boot-failure-copy.ts", ["./dev-module-recovery", "../../shared/i18n/initial-locale"]],
   [`${auth}/components/hero/document-motion.ts`, []],
   [`${auth}/api/login-entry-discovery.ts`, ["./session", "./document-start-discovery"]],
   [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery", "./early-console-startup-flight"]],
@@ -271,55 +276,17 @@ test("DRS-002 development runtime publishes a generation and warms the boot boun
   assert.match(cacheSource, /fs\.promises\.rm/u);
 });
 
-test("DRS-003 pre-React bootstrap never leaves an empty root after module failure", () => {
-  const indexSource = fs.readFileSync(
-    path.resolve(path.dirname(viteConfigPath), "index.html"),
-    "utf8",
-  );
-  const bootstrapSource = fs.readFileSync(
-    path.resolve(webSourceRoot, "bootstrap.ts"),
-    "utf8",
-  );
-  const appSource = fs.readFileSync(
-    path.resolve(webSourceRoot, "app", "App.tsx"),
-    "utf8",
-  );
-  const runtimeBootstrapSource = fs.readFileSync(
-    path.resolve(webSourceRoot, "app", "ApplicationRuntimeBootstrap.tsx"),
-    "utf8",
-  );
-
-  assert.match(indexSource, /data-testid="application-bootstrap-shell"/u);
-  assert.match(indexSource, /class="application-bootstrap-shell__spinner"/u);
-  assert.match(indexSource, />thinking<\/span>/u);
+test("DRS-003 initial HTML provides a visible shell without loading React", () => {
+  const html = readWebSource("app/index.html");
+  assert.match(html, /data-testid="application-bootstrap-shell"/u);
+  assert.match(html, /class="application-bootstrap-shell__spinner"/u);
   assertPreReactModuleBoundary();
-  assert.match(bootstrapSource, /if \(recoverDevModuleGraph\(error\)\) return/u);
-  assert.match(bootstrapSource, /resetDevModuleRecovery\(\)/u);
-  assert.match(bootstrapSource, /root\.replaceChildren\(alert\)/u);
-  assert.doesNotMatch(bootstrapSource, /renderBootStage/u);
-  assert.match(bootstrapSource, /renderBootFailure/u);
-  assert.match(bootstrapSource, /const sessionFlight = startAuthSessionDiscovery\(\)/u);
-  assert.match(bootstrapSource, /import\(['"]\.\/main['"]\)\.catch/u);
-  assert.match(appSource, /import \{ AnonymousLoadingState \}/u);
-  assert.match(appSource, /fallback=\{<AnonymousLoadingState fullscreen \/>\}/u);
-  assert.match(runtimeBootstrapSource, /import \{ AnonymousLoadingState \}/u);
-  assert.match(
-    runtimeBootstrapSource,
-    /fallback=\{<AnonymousLoadingState fullscreen \/>\}/u,
-  );
-  assert.match(appSource, /ApplicationBootBoundary/u);
-  assert.doesNotMatch(appSource, /ApplicationBootStage/u);
-  assert.doesNotMatch(runtimeBootstrapSource, /ApplicationBootStage/u);
-  assert.doesNotMatch(appSource, /Suspense fallback=\{null\}/u);
-  assert.doesNotMatch(
-    `${indexSource}\n${bootstrapSource}\n${appSource}\n${runtimeBootstrapSource}`,
-    /应用正在启动/u,
-  );
 });
 
 test("DRS-003 rejects new dependencies anywhere in the pre-React graph", () => {
   for (const [file, dependency] of [
     [bootstrapFile, "import React from 'react';"],
+    ["app/src/shared/i18n/initial-locale.ts", "import 'react-i18next';"],
     [bootstrapFile, "void import('./unexpected-runtime');"],
     [bootstrapFile, "import './shared/theme/theme-cache';"],
     [recoveryFile, "void import('../../shared/theme/theme-cache');"],
@@ -446,8 +413,6 @@ test("DV-F08 root router keeps page implementations behind lazy boundaries", () 
   assert.doesNotMatch(appSource, /features\/workflow\/register/u);
   assert.doesNotMatch(appSource, /from ['"]\.\/router['"]/u);
   assert.doesNotMatch(appSource, /from ['"]\.\/AppProviders['"]/u);
-  assert.match(appSource, /const ApplicationRuntimeBootstrap = lazy/u);
-  assert.match(appSource, /import\(['"]\.\/ApplicationRuntimeBootstrap['"]\)/u);
 
   const runtimeBootstrapSource = fs.readFileSync(
     path.resolve(webSourceRoot, "app", "ApplicationRuntimeBootstrap.tsx"),

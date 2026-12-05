@@ -360,6 +360,19 @@ test('CI planner specializes only affected slices', () => {
   assert.deepEqual(buildPrVerifyPlan({ changedFiles: ['docs/guide.md'] }).expectedScopes, ['foundation-contracts']);
 });
 
+test('skill prose selects its tooling and foundation consumers without hiding mixed changes', () => {
+  const guide = '.agents/skills/frontend-development/references/visual-baseline.md';
+  const qa = '.agents/skills/qa-evaluation/SKILL.md';
+  assert.deepEqual(buildPrVerifyPlan({ changedFiles: [guide] }).expectedScopes,
+    ['repo-tooling', 'foundation-contracts']);
+  assert.deepEqual(buildPrVerifyPlan({ changedFiles: [qa] }).selectedFoundations,
+    buildPrVerifyPlan().selectedFoundations);
+  assert.ok(buildPrVerifyPlan({ changedFiles: [guide, 'web/app/src/App.tsx'] }).frontend);
+  for (const other of ['unknown.conf', '.agents/skills/tool/check.js', 'api/Cargo.lock']) {
+    assert.deepEqual(buildPrVerifyPlan({ changedFiles: [guide, other] }), buildPrVerifyPlan());
+  }
+});
+
 test('CI planner fails closed for workflow and lockfile changes, unknown root and unavailable diff', () => {
   const all = buildPrVerifyPlan();
   assert.equal(all.backendScopes.length, 7);

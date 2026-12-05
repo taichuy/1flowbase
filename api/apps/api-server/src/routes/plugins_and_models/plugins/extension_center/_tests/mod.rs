@@ -374,6 +374,7 @@ async fn root_1805_ac_009_catalog_search_resolves_the_current_workspace_route() 
             q: None,
             limit: None,
             cursor: None,
+            refresh: None,
         },
     )
     .await

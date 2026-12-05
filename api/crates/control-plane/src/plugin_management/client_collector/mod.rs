@@ -9,6 +9,8 @@ use std::{
 };
 use tokio::io::DuplexStream;
 
+const MAX_CLIENT_COLLECTOR_ICON_BYTES: u64 = 128 * 1024;
+
 pub fn inspect_client_collector_archive<R: Read>(
     reader: R,
 ) -> Result<domain::ClientCollectorManifest> {
@@ -139,7 +141,61 @@ fn validate_client_collector_manifest(manifest: &domain::ClientCollectorManifest
             bail!("required collector asset missing: {required}");
         }
     }
+    if let Some(icon) = &manifest.icon {
+        if icon != "icon.svg" || !names.contains("icon.svg") {
+            bail!("invalid client collector icon asset");
+        }
+    }
     Ok(())
+}
+
+pub fn extract_client_collector_icon_data_uri<R: Read>(
+    reader: R,
+    manifest: &domain::ClientCollectorManifest,
+) -> Result<Option<String>> {
+    if manifest.icon.as_deref() != Some("icon.svg") {
+        return Ok(None);
+    }
+    let icon_asset = manifest
+        .assets
+        .iter()
+        .find(|asset| asset.name == "icon.svg")
+        .context("collector icon asset missing from manifest")?;
+    if icon_asset.size == 0 || icon_asset.size > MAX_CLIENT_COLLECTOR_ICON_BYTES {
+        bail!("collector icon asset size out of bounds");
+    }
+    let decoder = flate2::read::MultiGzDecoder::new(reader);
+    let mut archive = tar::Archive::new(decoder);
+    archive.set_ignore_zeros(true);
+    for entry in archive.entries()? {
+        let mut entry = entry?;
+        if entry.path()?.to_str() == Some("icon.svg") {
+            if !entry.header().entry_type().is_file() || entry.size() != icon_asset.size {
+                bail!("collector icon entry header mismatch");
+            }
+            let mut bytes = Vec::with_capacity(icon_asset.size as usize);
+            (&mut entry)
+                .take(MAX_CLIENT_COLLECTOR_ICON_BYTES + 1)
+                .read_to_end(&mut bytes)?;
+            if bytes.len() as u64 != icon_asset.size {
+                bail!("collector icon byte length mismatch");
+            }
+            let actual_sha = format!("{:x}", base16ct::HexDisplay(&Sha256::digest(&bytes)));
+            if actual_sha != icon_asset.sha256 {
+                bail!("collector icon digest mismatch");
+            }
+            let svg_text = std::str::from_utf8(&bytes).context("collector icon is not UTF-8")?;
+            if !svg_text.contains("<svg") {
+                bail!("collector icon is not an SVG document");
+            }
+            use base64::Engine as _;
+            return Ok(Some(format!(
+                "data:image/svg+xml;base64,{}",
+                base64::engine::general_purpose::STANDARD.encode(&bytes)
+            )));
+        }
+    }
+    bail!("collector icon entry missing from archive")
 }
 
 fn validate_client_collector_release(

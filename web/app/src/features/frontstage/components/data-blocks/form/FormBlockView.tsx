@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import {
   Alert,
   Button,
@@ -9,7 +10,6 @@ import {
   Spin,
   Typography
 } from 'antd';
-import XMarkdown from '@ant-design/x-markdown';
 import { i18nText } from '../../../../../shared/i18n/text';
 import { dataBlockError } from '../../../lib/data-blocks/fields';
 import type { DataBlockHost } from '../../../lib/data-blocks/host-context';
@@ -254,6 +254,8 @@ export function FormBlockView({
   );
 }
 
+const LazyFormMarkdownContent = lazy(() => import('./FormMarkdownContent'));
+
 function FormItem({
   item,
   ctx,
@@ -279,7 +281,13 @@ function FormItem({
     );
   if (item.kind === 'markdown')
     return (
-      <XMarkdown content={item.text ?? ''} escapeRawHtml openLinksInNewTab />
+      <Suspense fallback={null}>
+        <LazyFormMarkdownContent
+          content={item.text ?? ''}
+          escapeRawHtml
+          openLinksInNewTab
+        />
+      </Suspense>
     );
   const field = fieldsByCode.get(item.field_code);
   if (!field)

@@ -33,6 +33,7 @@ fn debug_run_stream_from_sequence(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/debug-runs",
+    description = "Start a debug execution of the application's flow.",
     request_body = StartFlowDebugRunBody,
     params(
         ("id" = String, Path, description = "Application id")
@@ -75,6 +76,7 @@ pub async fn start_flow_debug_run(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/debug-runs/stream",
+    description = "Start a flow debug execution and stream its updates.",
     request_body = StartFlowDebugRunBody,
     params(
         ("id" = String, Path, description = "Application id"),
@@ -136,6 +138,7 @@ pub async fn start_flow_debug_run_stream(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration/runs/{run_id}/debug-stream",
+    description = "Subscribe to updates from an existing flow debug run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -197,6 +200,7 @@ pub async fn subscribe_flow_debug_run_stream(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration/runs/{run_id}/debug-snapshot",
+    description = "Retrieve a snapshot of the selected flow debug run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -234,6 +238,7 @@ pub async fn get_flow_debug_run_snapshot(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/runs/{run_id}/cancel",
+    description = "Request cancellation of the identified flow execution.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -271,6 +276,7 @@ pub async fn cancel_flow_run(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/runs/{run_id}/resume",
+    description = "Provide resume input for the identified flow execution.",
     request_body = ResumeFlowRunBody,
     params(
         ("id" = String, Path, description = "Application id"),
@@ -315,6 +321,7 @@ pub async fn resume_flow_run(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/callback-tasks/{callback_task_id}/complete",
+    description = "Submit completion data for the specified callback task.",
     request_body = CompleteCallbackTaskBody,
     params(
         ("id" = String, Path, description = "Application id"),
@@ -359,6 +366,7 @@ pub async fn complete_callback_task(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/nodes/{node_id}/debug-runs",
+    description = "Run a debug preview for a selected orchestration node.",
     request_body = StartNodeDebugPreviewBody,
     params(
         ("id" = String, Path, description = "Application id"),
@@ -403,6 +411,7 @@ pub async fn start_node_debug_preview(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration/debug-artifacts/{artifact_id}",
+    description = "Read a debugger artifact from this application's orchestration context.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("artifact_id" = String, Path, description = "Runtime debug artifact id")
@@ -444,6 +453,7 @@ pub async fn get_runtime_debug_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/applications/{id}/orchestration/debug-artifacts/resolve",
+    description = "Resolve the requested debugger artifact references.",
     request_body = ResolveRuntimeDebugArtifactsBody,
     params(
         ("id" = String, Path, description = "Application id")

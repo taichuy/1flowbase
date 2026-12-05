@@ -382,11 +382,12 @@ async fn root_1545_ac_3_installed_route_reads_generic_inventory_shape() {
     let app = test_app().await;
     let (cookie, _) = login_and_capture_cookie(&app, "root", "change-me").await;
     let response = app
+        .clone()
         .oneshot(
             Request::builder()
                 .method("GET")
                 .uri("/api/console/settings/extension-center/installed?limit=20")
-                .header("cookie", cookie)
+                .header("cookie", &cookie)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -397,6 +398,28 @@ async fn root_1545_ac_3_installed_route_reads_generic_inventory_shape() {
         serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap();
     assert_eq!(payload["data"]["limit"], 20);
     assert!(payload["data"]["entries"].is_array());
+
+    for group_category in ["plugins", "resources"] {
+        let grouped = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("GET")
+                    .uri(format!(
+                        "/api/console/settings/extension-center/installed?category={group_category}&limit=20"
+                    ))
+                    .header("cookie", &cookie)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(grouped.status(), StatusCode::OK);
+        let grouped_payload: Value =
+            serde_json::from_slice(&to_bytes(grouped.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        assert!(grouped_payload["data"]["entries"].is_array());
+    }
 }
 
 #[tokio::test]

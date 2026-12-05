@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { motionDocument } from './sign-in-motion-document';
+import { motionDocument } from './sign-in-motion-document.ts';
 
 /** Static reachability only: a lazy route, worker or form is not a visual dependency. */
 export function signInPreloads(

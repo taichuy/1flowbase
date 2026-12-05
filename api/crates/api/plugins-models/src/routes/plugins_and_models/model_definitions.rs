@@ -654,6 +654,7 @@ fn parse_field_kind(raw: &str) -> Result<domain::ModelFieldKind, ApiError> {
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/model-definitions",
+    description = "List data model definitions",
     params(ListModelsQuery),
     responses((status = 200, body = ListModelsResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
@@ -681,6 +682,7 @@ pub async fn list_models(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/model-templates",
+    description = "List templates available for creating data model definitions.",
     params(CompatibleTemplateCatalogQuery),
     responses((status = 200, body = [CompatibleTemplateCatalogEntryResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -705,6 +707,7 @@ pub async fn list_compatible_templates(
 #[utoipa::path(
     get,
     path = "/api/console/models/agent-flow-options",
+    description = "Allow users to list data model options used by Agent Flow",
     responses((status = 200, body = [AgentFlowDataModelOptionResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_agent_flow_options(
@@ -727,6 +730,7 @@ pub async fn list_agent_flow_options(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/model-definitions",
+    description = "Create a data model definition",
     request_body = CreateModelDefinitionBody,
     responses((status = 201, body = ModelDefinitionResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -751,6 +755,7 @@ pub async fn create_model(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/model-definitions/{id}/advisor-findings",
+    description = "View data model protection advice",
     params(("id" = String, Path, description = "Model definition id")),
     responses((status = 200, body = [DataModelAdvisorFindingResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -775,6 +780,7 @@ pub async fn get_advisor_findings(
 #[utoipa::path(
     get,
     path = "/api/console/settings/data-models/model-definitions/{id}/scope-grants",
+    description = "List data model scope grants",
     params(("id" = String, Path, description = "Model definition id")),
     responses((status = 200, body = [ScopeGrantResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -799,6 +805,7 @@ pub async fn list_scope_grants(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/data-models/model-definitions/{id}",
+    description = "Update a data model definition",
     request_body = UpdateModelDefinitionBody,
     params(("id" = String, Path, description = "Model definition id")),
     responses((status = 200, body = ModelDefinitionResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -825,6 +832,7 @@ pub async fn update_model(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/data-models/model-definitions/{id}",
+    description = "Delete the data model identified by the definition ID.",
     params(
         ("id" = String, Path, description = "Model definition id"),
         ("confirmed" = Option<bool>, Query, description = "Must be true to confirm deletion")
@@ -858,6 +866,7 @@ pub async fn delete_model(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/model-definitions:batchDelete",
+    description = "Delete the requested set of data model definitions.",
     request_body = BatchDeleteModelDefinitionsBody,
     responses((status = 200, body = BatchDeletedResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -882,6 +891,7 @@ pub async fn batch_delete_models(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/model-definitions/{id}/fields",
+    description = "Create a data model field",
     request_body = CreateModelFieldBody,
     params(("id" = String, Path, description = "Model definition id")),
     responses((status = 201, body = ModelFieldResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -909,6 +919,7 @@ pub async fn create_field(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/data-models/model-definitions/{id}/fields/{field_id}",
+    description = "Update a data model field",
     request_body = UpdateModelFieldBody,
     params(
         ("id" = String, Path, description = "Model definition id"),
@@ -942,6 +953,7 @@ pub async fn update_field(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/data-models/model-definitions/{id}/fields/{field_id}",
+    description = "Delete a data model field",
     params(
         ("id" = String, Path, description = "Model definition id"),
         ("field_id" = String, Path, description = "Model field id"),
@@ -978,6 +990,7 @@ pub async fn delete_field(
 #[utoipa::path(
     post,
     path = "/api/console/settings/data-models/model-definitions/{id}/scope-grants",
+    description = "Create a data model scope grant",
     request_body = CreateScopeGrantBody,
     params(("id" = String, Path, description = "Model definition id")),
     responses((status = 201, body = ScopeGrantResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -1005,6 +1018,7 @@ pub async fn create_scope_grant(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/data-models/model-definitions/{id}/scope-grants/{grant_id}",
+    description = "Update a data model scope grant",
     request_body = UpdateScopeGrantBody,
     params(
         ("id" = String, Path, description = "Model definition id"),

@@ -81,7 +81,7 @@ impl ApiInput for ExtensionCenterInput {
             | Self::Enable(installation_id)
             | Self::Disable(installation_id)
             | Self::Delete(installation_id) => json!({"path":{"installation_id":installation_id}}),
-            Self::ListInstalled(query) => json!({"query":event::to_value(query)?}),
+            Self::ListInstalled(query, _) => json!({"query":event::to_value(query)?}),
             Self::ListCatalog { category, query } => {
                 json!({"path":{"category":category},"query":event::to_value(query)?})
             }
@@ -123,7 +123,7 @@ impl ApiOutput for ExtensionCenterOutput {
             Self::Catalog(value) => event::to_value(value),
             Self::CatalogEntry(value) => event::to_value(value),
             Self::Updates(value) => event::to_value(value),
-            Self::Install(value) => match value {
+            Self::Install(value) => match value.as_ref() {
                 ExtensionInstallOutcome::Existing(value)
                 | ExtensionInstallOutcome::Created(value) => {
                     event::to_value(&InstallEvent::Installed(value))

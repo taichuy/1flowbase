@@ -5,6 +5,7 @@ pub(super) const MODEL_PROVIDER_PLUGIN_TYPE: &str = "model_provider";
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/plugins/families",
+    description = "Allow users to view model provider plugin families",
     params(PluginCatalogQuery),
     operation_id = "model_provider_settings_list_plugin_families",
     responses((status = 200, body = PluginFamilyCatalogResponse), (status = 401, body = crate::error_response::ErrorBody))
@@ -32,6 +33,7 @@ pub async fn list_families(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/plugins/official-catalog",
+    description = "Allow users to view official model provider plugin catalog",
     params(OfficialPluginCatalogQuery),
     operation_id = "model_provider_settings_list_official_plugins",
     responses((status = 200, body = OfficialPluginCatalogResponse), (status = 401, body = crate::error_response::ErrorBody))
@@ -241,6 +243,7 @@ fn catalog_metadata_optional(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/install-official",
+    description = "Allow users to install an official model provider plugin",
     operation_id = "model_provider_settings_install_official_plugin",
     request_body = InstallOfficialPluginBody,
     responses((status = 201, body = InstallPluginResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -267,6 +270,7 @@ pub async fn install_official_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/install-upload",
+    description = "Allow users to install an uploaded model provider plugin",
     operation_id = "model_provider_settings_install_uploaded_plugin",
     request_body(content = inline(PluginUploadMultipartBody), content_type = "multipart/form-data"),
     responses((status = 201, body = InstallPluginResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -297,6 +301,7 @@ pub async fn install_uploaded_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/{installation_id}/artifact/refresh",
+    description = "Allow users to refresh model provider plugin artifact",
     operation_id = "model_provider_settings_refresh_plugin_artifact",
     responses((status = 200, body = PluginArtifactInstanceResponse), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -322,6 +327,7 @@ pub async fn refresh_current_node_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/{installation_id}/artifact/install-current-node",
+    description = "Allow users to install model provider plugin artifact",
     operation_id = "model_provider_settings_install_plugin_artifact",
     responses((status = 200, body = PluginArtifactInstanceResponse), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -347,6 +353,7 @@ pub async fn install_current_node_artifact(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/families/{provider_code}/upgrade-latest",
+    description = "Allow users to upgrade model provider plugin families",
     operation_id = "model_provider_settings_upgrade_plugin_family",
     request_body = Option<UpgradeLatestPluginFamilyBody>,
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -379,6 +386,7 @@ pub async fn upgrade_latest(
 #[utoipa::path(
     post,
     path = "/api/console/settings/model-providers/plugins/families/{provider_code}/switch-version",
+    description = "Allow users to switch model provider plugin families",
     operation_id = "model_provider_settings_switch_plugin_family_version",
     request_body = SwitchPluginVersionBody,
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -409,6 +417,7 @@ pub async fn switch_version(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/model-providers/plugins/families/{provider_code}",
+    description = "Allow users to delete model provider plugin families",
     operation_id = "model_provider_settings_delete_plugin_family",
     responses((status = 200, body = PluginTaskResponse), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -434,6 +443,7 @@ pub async fn delete_family(
 #[utoipa::path(
     get,
     path = "/api/console/settings/model-providers/plugins/tasks/{task_id}",
+    description = "Allow users to view model provider plugin tasks",
     operation_id = "model_provider_settings_get_plugin_task",
     responses((status = 200, body = PluginTaskResponse), (status = 404, body = crate::error_response::ErrorBody))
 )]

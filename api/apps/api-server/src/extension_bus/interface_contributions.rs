@@ -363,12 +363,6 @@ pub(crate) fn production_interface_contributions(
         crate::routes::application_public_api::native::application_native_run_port(
             native_run_dependencies.clone(),
         );
-    let compatibility_execution_port = crate::routes::application_public_api::compatibility_interface::compatibility_execution_port(
-        crate::routes::application_public_api::compatibility_interface::CompatibilityExecutionDependencies {
-            native: native_run_dependencies,
-            provider_transport_store: state.infrastructure.provider_transport_store(),
-        },
-    );
 
     let mut contributions = vec![
         InterfaceRegistryContribution::new(
@@ -534,6 +528,7 @@ pub(crate) fn production_interface_contributions(
                 "console.shell_surfaces.list",
                 "console.shell_surfaces.document",
                 "console.shell_surfaces.module_asset",
+                "console.shell_surfaces.template_target",
             ],
             &["api-server.console-shell-surfaces"],
             crate::routes::shell_surfaces::compile_registry(
@@ -1103,11 +1098,12 @@ pub(crate) fn production_interface_contributions(
                 "application.compatibility.models.list",
             ],
             &["api-server.application-public-api"],
-            crate::routes::application_public_api::compatibility_interface::compile_registry(
-                Arc::clone(&compatibility_execution_port),
-                crate::routes::application_public_api::compatibility_interface::compatibility_models_port(
-                    state.store.clone(),
-                ),
+            crate::routes::application_public_api::compatibility_interface::compile_registry_from_dependencies(
+                crate::routes::application_public_api::compatibility_interface::CompatibilityExecutionDependencies {
+                    native: native_run_dependencies,
+                    provider_transport_store: state.infrastructure.provider_transport_store(),
+                },
+                state.store.clone(),
             )?,
         ),
         InterfaceRegistryContribution::new(

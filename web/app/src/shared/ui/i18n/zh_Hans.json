@@ -6,6 +6,7 @@
     "next_page": "下一页"
   },
   "auto": {
+    "section_navigation": "分区导航",
     "all_categories": "全部分类",
     "all_interfaces": "全部接口",
     "api_doc_permission_retry": "请确认当前账号仍具备 API 文档权限，并稍后重试。",

@@ -18,11 +18,8 @@ const {
 test('buildCommands targets backend consistency suites without workspace-wide reruns', () => {
   const commands = buildCommands({ cargoJobs: 4, cargoTestThreads: 1 });
 
-  assert.deepEqual(
-    commands.map((command) => [command.label, command.args[2], command.args[5]]),
-    BACKEND_CONSISTENCY_TARGETS.map((target) => [target.label, target.packageName, target.filter])
-  );
-
+  assert.equal(commands.length, BACKEND_CONSISTENCY_TARGETS.length - 1);
+  assert.deepEqual(commands.flatMap(command => command.targets), BACKEND_CONSISTENCY_TARGETS);
   for (const command of commands) {
     assert.equal(command.command, 'cargo');
     assert.equal(command.cwd, 'api');
@@ -32,17 +29,22 @@ test('buildCommands targets backend consistency suites without workspace-wide re
     });
     assert.deepEqual(command.args.slice(0, 2), ['test', '-p']);
     assert.deepEqual(command.args.slice(3, 5), ['--jobs', '4']);
-    const target = BACKEND_CONSISTENCY_TARGETS.find((row) => row.label === command.label);
-    assert.deepEqual(command.args.slice(6), [
-      ...(target.testTarget ? ['--test', target.testTarget] : []), '--', '--test-threads=1',
-    ]);
+    const [target] = command.targets;
+    assert.equal(command.args[2], target.packageName);
+    if (command.targets.length > 1) {
+      assert.deepEqual(command.args.slice(5), ['--test', 'api_application', '--',
+        '--test-threads=1', '--format=pretty', 'model_definition_routes', 'runtime_model_routes']);
+    } else {
+      assert.deepEqual(command.args.slice(5), [target.filter,
+        ...(target.testTarget ? ['--test', target.testTarget] : []), '--', '--test-threads=1']);
+    }
   }
 });
 
 test('buildCommands partitions the consistency inventory without overlap or omission', () => {
   const groupedLabels = BACKEND_CONSISTENCY_GROUPS.flatMap((group) => (
     buildCommands({ cargoJobs: 4, cargoTestThreads: 1, group })
-      .map((command) => command.label)
+      .flatMap(command => command.targets.map(target => target.label))
   ));
 
   assert.deepEqual(
@@ -290,4 +292,42 @@ test('migrated storage and API consistency suites use their real Cargo integrati
       `api/apps/api-server/tests/http/${nativeTarget}.rs`), 'utf8');
     assert.ok(source.includes(`src/_tests/targets/${nativeTarget}.rs`));
   }
+});
+
+
+test('batched API receipts require each selector in the selected libtest binary', t => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'consistency-batch-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const commands = buildCommands({ group: 'api', cargoJobs: 2, cargoTestThreads: 1 }).slice(0, 2);
+  const model = '_tests::application::model_definition_routes::external_mapping::create_external_model_and_field_mapping_keys';
+  const runtime = '_tests::application::runtime_model_routes::api_key_access::runtime_model_routes_reject_legacy_data_model_api_key';
+  const run = (rows, passed, failed = 0, binary = 'api_application', code = 0, verdict = failed ? 'FAILED' : 'ok') => {
+    let calls = 0;
+    const status = runBackendConsistencyCommandSequence({ repoRoot, env: {}, scope: 'batch', commands,
+      spawnSyncImpl() {
+        calls++;
+        return calls === 1 ? { status: code,
+          stderr: `     Running tests/http/${binary}.rs (target/debug/deps/${binary}-ab12)\n`,
+          stdout: `running ${rows.length} tests\n${rows.map(([name, verdict]) => `test ${name} ... ${verdict}`).join('\n')}\ntest result: ${verdict}. ${passed} passed; ${failed} failed; ${rows.filter(([, v]) => v === 'ignored').length} ignored; 0 measured; 0 filtered out;\n`,
+        } : { status: 0, stdout: 'test result: ok. 1 passed; 0 failed;', stderr: '' };
+      }, writeStdout() {}, writeStderr() {},
+    });
+    const { targets } = JSON.parse(fs.readFileSync(path.join(repoRoot, 'tmp/test-governance/backend-consistency-targets.json')));
+    assert.deepEqual(targets.map(row => row.label), BACKEND_CONSISTENCY_TARGETS.filter(row => row.group === 'api').slice(0, 3).map(row => row.label));
+    assert.deepEqual(targets.slice(0, 2).map(row => row.durationMs), [null, null]);
+    assert.equal(calls, status ? 1 : 2);
+    assert.equal(targets[2].status, status ? 'skipped' : 'passed');
+    return [status, ...targets.slice(0, 2).map(r => [r.status, r.passedCount, r.failedCount])];
+  };
+  const both = [[model, 'ok'], [runtime, 'ok']];
+  assert.deepEqual(run(both, 2), [0, ['passed', 1, 0], ['passed', 1, 0]]);
+  assert.deepEqual(run([[model, 'ok'], [runtime, 'ignored']], 1), [1, ['passed', 1, 0], ['failed', 0, 0]]);
+  assert.equal(run(both, 2, 0, 'api_identity')[0], 1);
+  assert.equal(run(both, 3)[0], 1);
+  assert.equal(run(both, 2, 0, 'api_application', 0, 'FAILED')[0], 1);
+  assert.equal(run([...both, both[0]], 3)[0], 1);
+  assert.equal(run([...both, ['another_selector', 'ok']], 3)[0], 1);
+  assert.equal(run([], 2)[0], 1);
+  assert.deepEqual(run([[model, 'ok'], [runtime, 'FAILED']], 1, 1, 'api_application', 101),
+    [101, ['failed', 1, 0], ['failed', 0, 1]]);
 });

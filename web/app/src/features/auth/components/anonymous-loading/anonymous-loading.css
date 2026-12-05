@@ -44,7 +44,7 @@
   align-items: center;
   flex-direction: column;
   gap: 12px;
-  color: #1677ff;
+  color: var(--color-primary, #1677ff);
 }
 .anonymous-loading__indicator svg {
   display: block;
@@ -53,6 +53,7 @@
   animation: anonymous-loading-rotate 1s linear infinite;
 }
 .anonymous-loading__indicator span {
+  white-space: nowrap;
   font-size: 14px;
   line-height: 1;
   text-shadow: 0 0 5px rgba(255, 255, 255, 0.9);
@@ -83,7 +84,7 @@
   width: 100%;
   vertical-align: top;
 }
-.anonymous-loading__section h3 {
+.anonymous-loading__title {
   font-size: 1.17em;
   margin: 1em 0;
 }
@@ -91,7 +92,7 @@
   padding: 0;
   margin: 24px 0 1em;
 }
-.anonymous-loading__section h3,
+.anonymous-loading__title,
 .anonymous-loading__section li {
   height: 16px;
   border-radius: 6px;

@@ -26,6 +26,7 @@ fn fixture_manifest() -> domain::ClientCollectorManifest {
         protocol_version: "1flowbase.agent-logs/v1".into(),
         entry: "codex-logs-collector".into(),
         minimum_host_version: "0.5.3".into(),
+        icon: None,
         description: BTreeMap::from([
             ("en_US".into(), "Local logs".into()),
             ("zh_Hans".into(), "本机日志".into()),
@@ -107,6 +108,9 @@ fn archive(
         }
         let bytes = if asset.name == "release.json" {
             serde_json::to_vec(&fixture_release(manifest)).unwrap()
+        } else if asset.name == "icon.svg" {
+            br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>"#
+                .to_vec()
         } else if corrupt && index == 0 {
             b"broken".to_vec()
         } else {
@@ -234,4 +238,32 @@ fn release_manifest_rejects_empty_duplicate_or_inconsistent_native_assets() {
         inspect_client_collector_archive(archive(&no_native, None, false, false).as_slice())
             .is_err()
     );
+}
+
+#[test]
+fn validates_and_extracts_canonical_collector_icon_svg_data_uri() {
+    let svg_bytes =
+        br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/></svg>"#;
+    let mut manifest = fixture_manifest();
+    manifest.icon = Some("icon.svg".into());
+    manifest.assets.push(domain::ClientCollectorAsset {
+        name: "icon.svg".into(),
+        size: svg_bytes.len() as u64,
+        sha256: format!("{:x}", base16ct::HexDisplay(&Sha256::digest(svg_bytes))),
+    });
+    let bytes = archive(&manifest, None, false, false);
+    let inspected = inspect_client_collector_archive(bytes.as_slice()).unwrap();
+    assert_eq!(inspected.icon.as_deref(), Some("icon.svg"));
+    let data_uri = extract_client_collector_icon_data_uri(bytes.as_slice(), &inspected)
+        .unwrap()
+        .expect("icon data uri must be extracted");
+    assert!(data_uri.starts_with("data:image/svg+xml;base64,"));
+
+    let mut non_canonical = manifest.clone();
+    non_canonical.icon = Some("_assets/icon.svg".into());
+    assert!(validate_client_collector_manifest(&non_canonical).is_err());
+
+    let mut missing_asset = fixture_manifest();
+    missing_asset.icon = Some("icon.svg".into());
+    assert!(validate_client_collector_manifest(&missing_asset).is_err());
 }

@@ -38,6 +38,8 @@ pub struct ClientCollectorManifest {
     pub protocol_version: String,
     pub entry: String,
     pub minimum_host_version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub icon: Option<String>,
     pub description: BTreeMap<String, String>,
     pub assets: Vec<ClientCollectorAsset>,
 }

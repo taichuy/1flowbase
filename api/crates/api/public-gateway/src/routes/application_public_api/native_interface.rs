@@ -307,7 +307,8 @@ pub(crate) type ApplicationNativeRunStreamFuture<'a> = Pin<
     >,
 >;
 
-pub trait ApplicationNativeRunPort: Send + Sync + 'static {
+test_support_item! { pub(crate), []
+trait ApplicationNativeRunPort: Send + Sync + 'static {
     fn create<'a>(
         &'a self,
         principal: &'a ApplicationPrincipal,
@@ -325,6 +326,7 @@ pub trait ApplicationNativeRunPort: Send + Sync + 'static {
         principal: &'a ApplicationPrincipal,
         input: ApplicationNativeRunInput,
     ) -> ApplicationNativeRunStreamFuture<'a>;
+}
 }
 
 enum ApplicationNativeRunHandlerMode {

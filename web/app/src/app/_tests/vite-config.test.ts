@@ -76,6 +76,15 @@ describe('vite config', () => {
     }
   });
 
+  test('asset misses cannot reach the SPA fallback or shadow immutable asset rules', async () => {
+    const nginx = await readFile('../../docker/web/nginx.conf', 'utf8');
+    expect(nginx).toMatch(/location \/assets\/ \{\s*try_files \$uri =404;/u);
+    expect(nginx).not.toContain('location ^~ /assets/');
+    const hashed = nginx.split('location ~ "^/assets/[^/]+-')[1]?.split('\n  }')[0];
+    expect(hashed).toContain('[A-Za-z0-9_-]{8,}');
+    expect(hashed).toContain('add_header Cache-Control "public, max-age=31536000, immutable";');
+  });
+
   test('can expose the dev proxy to configured frontend origins', async () => {
     const source = await readFile(
       path.resolve(process.cwd(), 'vite.config.ts'),

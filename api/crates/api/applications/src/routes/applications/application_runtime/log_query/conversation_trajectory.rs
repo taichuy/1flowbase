@@ -31,6 +31,7 @@ pub struct ConversationTrajectorySectionQuery {
 /// Query one canonical conversation including every owned subagent.
 /// Orders original events by timestamp and UUID. Subagent is a provenance filter, not an event category. Refresh without a cursor to include late-arriving history.
 #[utoipa::path(post, path="/api/console/applications/{id}/logs/conversations/{log_conversation_id}/client-trajectory/query",
+    description = "Query trajectory data for the identified logged conversation.",
     params(("id"=Uuid,Path),("log_conversation_id"=Uuid,Path)),
     request_body=ConversationTrajectoryQuery,
     responses((status=200,body=schemas::ConversationTrajectoryQueryPageSchema)))]
@@ -62,6 +63,7 @@ pub async fn query_conversation_trajectory(
 /// Read an original event section in the authorized canonical conversation.
 /// Resolves the event's actual owning record, including descendants, without copying or flattening its source identity.
 #[utoipa::path(get, path="/api/console/applications/{id}/logs/conversations/{log_conversation_id}/client-trajectory/{step_id}",
+    description = "Read a specific step in the logged conversation's client trajectory.",
     params(("id"=Uuid,Path),("log_conversation_id"=Uuid,Path),("step_id"=Uuid,Path),
         ("section"=Option<String>,Query),("cursor"=Option<i64>,Query),("limit"=Option<i64>,Query)),
     responses((status=200,body=schemas::TrajectorySectionSchema)))]

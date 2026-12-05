@@ -464,6 +464,33 @@
           "reason": "Requires a visible settings page registered under this key."
         }
       ]
+    },
+    {
+      "source": "web/app/src/features/frontstage/components/data-blocks/form/FormBlockView.tsx",
+      "specifier": "./FormMarkdownContent",
+      "smokePaths": [
+        {
+          "path": "/vite-lazy-deps-frontstage",
+          "requiresFixture": true
+        }
+      ]
+    },
+    {
+      "source": "web/app/src/features/settings/components/system-runtime/RuntimeMetricsChart.tsx",
+      "specifier": "./RuntimeMetricsChartSurface",
+      "smokePaths": [
+        "/settings/system-runtime"
+      ]
+    },
+    {
+      "source": "web/app/src/features/applications/components/logs/ApplicationRunLogViewer.tsx",
+      "specifier": "./workspace/ApplicationRunViewerShadowStyles",
+      "smokePaths": [
+        {
+          "path": "/applications/vite-lazy-deps-application/logs",
+          "requiresFixture": true
+        }
+      ]
     }
   ]
 }

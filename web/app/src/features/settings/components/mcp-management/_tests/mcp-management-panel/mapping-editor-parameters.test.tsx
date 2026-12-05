@@ -18,20 +18,20 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    fireEvent.change(within(dialog).getByLabelText('name'), {
+    fireEvent.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Create App' }
     });
-    fireEvent.change(within(dialog).getByLabelText('short_description'), {
+    fireEvent.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Create app' }
     });
     await setFullDescription('Create app');
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -50,7 +50,7 @@ describe('McpManagementPanel', () => {
     );
     expect(within(dialog).getByRole('button', { name: '全部' })).toBeDisabled();
 
-    clickSegmentedOption(dialog, 'debug');
+    clickSegmentedOption(dialog, '调试');
     fireEvent.click(within(dialog).getByRole('button', { name: '保存' }));
 
     await waitFor(() => {
@@ -144,13 +144,13 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -194,20 +194,20 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    fireEvent.change(within(dialog).getByLabelText('name'), {
+    fireEvent.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Create App' }
     });
-    fireEvent.change(within(dialog).getByLabelText('short_description'), {
+    fireEvent.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Create app' }
     });
     await setFullDescription('Create app');
-    clickSegmentedOption(dialog, 'interface');
+    clickSegmentedOption(dialog, '接口');
     fireEvent.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    clickSegmentedOption(dialog, 'input_mapping');
+    clickSegmentedOption(dialog, '输入映射');
     fireEvent.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -241,7 +241,7 @@ describe('McpManagementPanel', () => {
       target: { value: 'User id' }
     });
 
-    clickSegmentedOption(dialog, 'debug');
+    clickSegmentedOption(dialog, '调试');
     fireEvent.click(within(dialog).getByRole('button', { name: '保存' }));
 
     await waitFor(() => {

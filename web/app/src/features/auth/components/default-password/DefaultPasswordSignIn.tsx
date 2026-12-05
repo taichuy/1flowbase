@@ -1,4 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useAuthLocale } from '../../lib/auth-i18n';
 import PasswordLocalAuth from 'virtual:1flowbase-default-password';
 import { matchesDefaultPasswordSource } from './source-identity';
 import {
@@ -57,6 +58,7 @@ function PasswordInstance({
   onAuthenticated,
   invitationToken
 }: DefaultPasswordSignInProps) {
+  const locale = useAuthLocale();
   const active = useRef(false);
   const invitationTokenRef = useRef(invitationToken);
   invitationTokenRef.current = invitationToken;
@@ -67,13 +69,15 @@ function PasswordInstance({
     };
   }, []);
   const ctx = useMemo(
-    () =>
-      createDefaultPasswordContext(
+    () => ({
+      ui: { locale },
+      ...createDefaultPasswordContext(
         { instance, loginEntrySelector, onAuthenticated },
         () => active.current,
         () => invitationTokenRef.current
-      ),
-    [instance, loginEntrySelector, onAuthenticated]
+      )
+    }),
+    [instance, loginEntrySelector, onAuthenticated, locale]
   );
   return (
     <div

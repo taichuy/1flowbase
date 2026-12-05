@@ -1,4 +1,4 @@
-import { NATIVE_TRUSTED_BLOCK_ALLOWED_IMPORTS } from '../native-trusted-block-source-policy';
+import { NATIVE_TRUSTED_BLOCK_ALLOWED_IMPORTS } from '../native-trusted-block-source-policy.ts';
 import { tokenizer } from 'acorn';
 import {
   NATIVE_REACT_JSX_RUNTIME_IMPORT_SOURCE,
@@ -13,7 +13,7 @@ import {
   type SourceToken,
   type StatementEnd,
   type StringLiteralValue
-} from './source-evaluator-types';
+} from './source-evaluator-types.ts';
 
 export const MODULES_IDENTIFIER = '__flowbaseNativeTrustedBlockModules';
 export const DEFAULT_EXPORT_IDENTIFIER =

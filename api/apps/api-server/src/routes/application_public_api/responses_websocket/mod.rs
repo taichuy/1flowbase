@@ -6,6 +6,7 @@
 //! Connection ownership and run lifecycle are assembled here. Canonical
 //! server-event projection is supplied by the following delivery packet.
 
+#[cfg(any(test, feature = "test-support"))]
 pub use api_public_gateway::routes::application_public_api::responses_websocket::*;
 #[cfg_attr(test, api_test_selection::group(public_api))]
 #[cfg(test)]

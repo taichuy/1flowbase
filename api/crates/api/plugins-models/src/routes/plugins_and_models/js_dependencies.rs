@@ -75,6 +75,7 @@ fn to_response(entry: domain::JsDependencyRegistryEntry) -> JsDependencyCatalogE
 #[utoipa::path(
     get,
     path = "/api/console/js-dependencies",
+    description = "Allow users to view JavaScript dependencies",
     responses(
         (status = 200, body = [JsDependencyCatalogEntryResponse]),
         (status = 401, body = crate::error_response::ErrorBody),

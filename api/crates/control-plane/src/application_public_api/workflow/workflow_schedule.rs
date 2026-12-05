@@ -1,9 +1,9 @@
-use std::sync::Arc;
+use std::{path::Path, path::PathBuf, sync::Arc};
 
 use anyhow::Result;
 use serde_json::{json, Value};
 use time::OffsetDateTime;
-use time_tz::TimeZone;
+use time_tz::{OffsetDateTimeExt, TimeZone};
 use uuid::Uuid;
 
 use super::{
@@ -67,6 +67,7 @@ pub struct WorkflowScheduleDispatchResult {
 
 pub struct WorkflowScheduleTriggerService<R> {
     repository: R,
+    zone_source: ScheduleZoneSource,
     published_plan_cache: Option<Arc<dyn PublishedPlanCache>>,
 }
 
@@ -77,8 +78,18 @@ where
     pub fn new(repository: R) -> Self {
         Self {
             repository,
+            zone_source: ScheduleZoneSource::default(),
             published_plan_cache: None,
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn with_zone_files(mut self, etc: PathBuf) -> Self {
+        self.zone_source = ScheduleZoneSource {
+            etc,
+            tz_env: || None,
+        };
+        self
     }
 
     pub fn with_published_plan_cache(mut self, cache: Arc<dyn PublishedPlanCache>) -> Self {
@@ -243,9 +254,9 @@ where
             .await?;
         let mut entries = Vec::new();
 
+        let mut tick = TickTimezone::default();
         for trigger in triggers {
-            let Some(local) = resolve_workflow_schedule_local_time(&trigger.timezone, scheduled_at)
-            else {
+            let Some(timezone) = tick.resolve(&self.zone_source, &trigger.timezone).await? else {
                 entries.push(WorkflowScheduleTickEntry {
                     application_id: trigger.application_id,
                     outcome: WorkflowScheduleDispatchOutcome::Skipped {
@@ -255,17 +266,18 @@ where
                 continue;
             };
 
-            if !workflow_schedule_cron_matches(&trigger.cron, local) {
+            if !workflow_schedule_cron_matches(&trigger.cron, scheduled_at.to_timezone(timezone)) {
                 continue;
             }
 
             let outcome = self
-                .dispatch_due_schedule(
+                .dispatch_due_schedule_in_tick(
                     DispatchWorkflowScheduleCommand {
                         application_id: trigger.application_id,
                         scheduled_at,
                     },
                     task_queue,
+                    &mut tick,
                 )
                 .await?;
             entries.push(WorkflowScheduleTickEntry {
@@ -281,6 +293,23 @@ where
         &self,
         command: DispatchWorkflowScheduleCommand,
         task_queue: Option<&dyn TaskQueue>,
+    ) -> Result<WorkflowScheduleDispatchOutcome>
+    where
+        R: ApplicationPublicationRepository
+            + ApplicationCompiledPlanRepository
+            + ApplicationPublishedFlowRunRepository
+            + Clone
+            + 'static,
+    {
+        self.dispatch_due_schedule_in_tick(command, task_queue, &mut TickTimezone::default())
+            .await
+    }
+
+    async fn dispatch_due_schedule_in_tick(
+        &self,
+        command: DispatchWorkflowScheduleCommand,
+        task_queue: Option<&dyn TaskQueue>,
+        tick: &mut TickTimezone,
     ) -> Result<WorkflowScheduleDispatchOutcome>
     where
         R: ApplicationPublicationRepository
@@ -316,7 +345,7 @@ where
                 reason: "trigger_type_mismatch",
             });
         }
-        let Some(timezone) = resolve_workflow_schedule_timezone(&trigger.timezone) else {
+        let Some(timezone) = tick.resolve(&self.zone_source, &trigger.timezone).await? else {
             return Ok(WorkflowScheduleDispatchOutcome::Skipped {
                 reason: "invalid_timezone",
             });
@@ -427,29 +456,72 @@ pub fn resolve_workflow_schedule_local_time(
     timezone: &str,
     now_utc: OffsetDateTime,
 ) -> Option<OffsetDateTime> {
-    use time_tz::OffsetDateTimeExt;
-
-    let tz = resolve_workflow_schedule_timezone(timezone)?;
+    let source = ScheduleZoneSource::default();
+    let tz = source
+        .configured(timezone)
+        .unwrap_or_else(|| system_zone_from_files(&source.etc))?;
     Some(now_utc.to_timezone(tz))
 }
 
-fn resolve_workflow_schedule_timezone(timezone: &str) -> Option<&'static time_tz::Tz> {
-    let timezone = timezone.trim();
-    if !timezone.is_empty() {
-        return time_tz::timezones::get_by_name(timezone);
-    }
+struct ScheduleZoneSource {
+    etc: PathBuf,
+    tz_env: fn() -> Option<String>,
+}
 
-    // The server's TZ takes precedence over the Linux system zone files.
-    let system_timezone = std::env::var("TZ").ok().or_else(|| {
-        std::fs::read_link("/etc/localtime")
-            .ok()
-            .and_then(|path| {
-                path.to_str()?
-                    .rsplit_once("/zoneinfo/")
-                    .map(|(_, name)| name.to_owned())
-            })
-            .or_else(|| std::fs::read_to_string("/etc/timezone").ok())
-    })?;
+impl Default for ScheduleZoneSource {
+    fn default() -> Self {
+        Self {
+            etc: "/etc".into(),
+            tz_env: || std::env::var("TZ").ok(),
+        }
+    }
+}
+
+impl ScheduleZoneSource {
+    // Some(None) means an invalid explicit setting: do not fall back to files.
+    fn configured(&self, timezone: &str) -> Option<Option<&'static time_tz::Tz>> {
+        let timezone = timezone.trim();
+        if !timezone.is_empty() {
+            return Some(time_tz::timezones::get_by_name(timezone));
+        }
+        (self.tz_env)().map(|name| system_zone_by_name(&name))
+    }
+}
+
+#[derive(Default)]
+struct TickTimezone {
+    file_zone: Option<Option<&'static time_tz::Tz>>,
+}
+
+impl TickTimezone {
+    async fn resolve(
+        &mut self,
+        source: &ScheduleZoneSource,
+        timezone: &str,
+    ) -> Result<Option<&'static time_tz::Tz>> {
+        if let Some(zone) = source.configured(timezone).or(self.file_zone) {
+            return Ok(zone);
+        }
+        let etc = source.etc.clone();
+        let zone = tokio::task::spawn_blocking(move || system_zone_from_files(&etc)).await?;
+        self.file_zone = Some(zone);
+        Ok(zone)
+    }
+}
+
+fn system_zone_from_files(etc: &Path) -> Option<&'static time_tz::Tz> {
+    let name = std::fs::read_link(etc.join("localtime"))
+        .ok()
+        .and_then(|path| {
+            path.to_str()?
+                .rsplit_once("/zoneinfo/")
+                .map(|(_, name)| name.to_owned())
+        })
+        .or_else(|| std::fs::read_to_string(etc.join("timezone")).ok())?;
+    system_zone_by_name(&name)
+}
+
+fn system_zone_by_name(system_timezone: &str) -> Option<&'static time_tz::Tz> {
     let name = system_timezone.trim().trim_start_matches(':');
     let name = name
         .rsplit_once("/zoneinfo/")

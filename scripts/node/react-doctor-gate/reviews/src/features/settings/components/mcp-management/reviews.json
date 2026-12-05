@@ -74,8 +74,28 @@
       },
       {
         "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab.tsx",
-        "sha256": "813dd400cad1b2c17250044478c14f973cdf58e7576b5e478025453e3c834c91",
-        "witnesses": ["89aa44544a52d0aca9ca64e099a3ce75f8499c102e0c990c96f41bc9d41d9bd4"]
+        "sha256": "018102633f7719b2ca9c8f6e02019cc37fd7fcd9ebb8a65f90386d2ed4fcd336",
+        "witnesses": ["49bc2d79555395ec400bc3cc5fd3c473ff3eb7a704338c1ed0c8e9177aa04bd2"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/editor/McpToolEditorModal.tsx",
+        "sha256": "153823228a86acb96fab74f252caae30d4d907fac7d9a4dfbf97756edabc2e00",
+        "witnesses": ["55d984291afa1abeeace0e742e8f469b99e9dfc285a082ef3b930207ee3c44fc"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/editor/McpToolEditorForm.tsx",
+        "sha256": "89446178feecebf788314abadae383ec95eb0c0d4d8a4ee9657252a6b0c346a9",
+        "witnesses": ["922b54c671d13a5bcf8eb5cd1372c1f44326fe0953ad5db817b853f7d7bc83c7","fef9b74380e44895236c0083c7b49482fe15434b0674294f3fb5a2d87024217c"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/editor/McpToolInputFields.tsx",
+        "sha256": "e2cde246dc77cbe736806d3925040aba4001c5717108b0c84bbf1da3ddc5cd9a",
+        "witnesses": ["59e89833b5d9d2c7fc0cb57142a970ae631844ee2ad9b788c447166d4c902bd2"]
+      },
+      {
+        "file": "web/app/src/features/settings/components/mcp-management/McpToolsTab/use-mcp-tool-editor.ts",
+        "sha256": "78df0b1456160fbdd6f272b960c85d0c2e58794e5cd9d941890ac27e3fc1ed93",
+        "witnesses": ["477c9f21cc4e6d4bf9eaf7d65402f03001d2602a9d9e7bb7702be76642f44220"]
       }
     ],
     [
@@ -123,8 +143,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-client-credential-owner.test.tsx",
-          "sha256": "2924f24ac74560f384352204b0333343aedd211d82d8ed9632f41823fc84e9d7",
-          "witnesses": ["2c6c0174bb75b3a9c6c0622e4ca8180e585c8cf2bb9f82abe3e7a6d59ee6f107","5513c75cdd89e254fb2fc424d483b2cd68554e472a89f289d4f86de49be2fcae","9614620cbc9290bf5cbd4161e4ef82d4d0f3237d0815a283d75ba3c959e17ea6","cb15a7d64cb684421ba6df5fa3fe72d61cee8ce22f1faf5ea581e033d0691946","eeefa233ec1993cb13fbf8a2a9be67b87149b4bb97feffdf88eed20078668f1a"]
+          "sha256": "089fb04ae0f884451c4e9882fc4371b608d4a809bd8ea684363763d43fc9a083",
+          "witnesses": ["2c6c0174bb75b3a9c6c0622e4ca8180e585c8cf2bb9f82abe3e7a6d59ee6f107","5513c75cdd89e254fb2fc424d483b2cd68554e472a89f289d4f86de49be2fcae","9614620cbc9290bf5cbd4161e4ef82d4d0f3237d0815a283d75ba3c959e17ea6","cb15a7d64cb684421ba6df5fa3fe72d61cee8ce22f1faf5ea581e033d0691946","d771d4b8b0e2cbc9923ea642506196a6f67c85d718df8f489f87c715786292b8"]
         }
       ],
       "targets": ["8be68e1fd1f2bf9dccc160071806c565e6c69c728bbba1052d0fec7c3bbc303c"]
@@ -251,8 +271,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511",
-          "witnesses": ["02fa51baaf5cfefd840d7e063f353de288a3b044fefe96c58382d70e22fa643a","1c73babe988dd1d2d99b810f9f1a71ba8cc90c6e9171d09af82cd35663cfbd08","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244","5fb6b5b0f85eca83307cd44a0d664a62caa6eb9a2de67d271b92b5a750ecb080","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","9ebe593d768a00977f5463c2514373b9faa1e4271578660fb6d22b4c1bcba3da","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","e209add0365cae712c58715d1e26d376ea8e97eb787faed72e6b07d3826c4d9a","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda"]
+          "sha256": "7b275f16e658616e1402687d34c6a3e078c19441e988d1fd362edece0afafd8a",
+          "witnesses": ["00c490e68781cf2829bb7490cea496eb660b81971c0685640fc45e7fae5f37f7","208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","2483493be665d12ebaace425dff4cd5ee3596236841c559b9246277905aa4eb8","60ddcdd1a07d3d05da3ea84de642e180bd71f9e43b22c12c3563a43ca84ae65f","743d04cda50846920bed29476e79090a6e3debbd2e395099d995d56862ffbdea","b57c940394485540eceffba6329451300bd2488ea1060d4808eac7f8cdeb33e9","bd2424a89b7e744e8aee4231005285788c18fbc0e9732c181577cfa423bc4138","e209add0365cae712c58715d1e26d376ea8e97eb787faed72e6b07d3826c4d9a","e71289f3db6a75c24bc6567fbf98fe85cdba89666c2c13eb542e213c4b8d2cda","f145024b2f0dd4fc916506cb6364c40c56e7718bb3a2ea6deba612d7795f1f46"]
         }
       ],
       "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]
@@ -265,8 +285,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/mcp-management/_tests/mcp-management-panel/client-and-tool-editor-tool-editor.test.tsx",
-          "sha256": "8343c3b03448f19b9b91d0b9ed5bf6cd957e379082eaa5177889a45c63443511",
-          "witnesses": ["208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","3f255ccc59fbd8d05b00485c189d268f6ac30f64684d4c48259a3501022c8244"]
+          "sha256": "7b275f16e658616e1402687d34c6a3e078c19441e988d1fd362edece0afafd8a",
+          "witnesses": ["208098a11a32657883576a1bba5eb0fc231c3ee227f7616d5f2733fc557c4159","2483493be665d12ebaace425dff4cd5ee3596236841c559b9246277905aa4eb8"]
         }
       ],
       "targets": ["01ced6bdcf6b5a0fdce6965def97759fa6aa8f84b902b17d4e229cb5103c66ed"]

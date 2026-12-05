@@ -1,63 +1,33 @@
-# Gate Lanes
+# Multi-Stage Gate Lanes And Cost Funnel
 
 ## Purpose
 
-质量门禁先按场景分 lane，再选择证据。三条 lane 的目标、资源边界和停止条件不同，不要把开发后轻量验收、PR 合并门禁和项目全量体检混成一套脚本清单。当前本地开发分支默认只做结果验证和直接风险验证；仓库级、线上级、重型质量门禁默认交给 beta / CI / 专门质量工作区。Project Health Gate 先由质量维度矩阵定义体检范围，脚本失败、artifact 和日志只作为被归类的证据。
+QA 评估先定阶段（Lane），再按**史密斯法则（WSPT：单位时间最大故障检出率 $\max \frac{P_{\text{fail}}(g)}{T_{\text{exec}}(g)}$）**从低成本到高成本逐级推进。严禁把单次任务快验、PR 合入切片与专门会话项目体检混跑成同一套全量脚本。
 
-## Lane Matrix
+## Three-Stage Matrix
 
-| Lane | 目标 | 资源边界 | 优先执行面 | 算法模型 | 输出 | 停止条件 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `Dev Acceptance Gate` | 当前任务是否完成，是否明显破坏主路径 | 低，优先快 | 本地、TDD 结果、定向脚本、截图 / page-debug | 风险向量 -> 最小证据链 -> 证据充分即早停 | 已验证、未验证、残余风险 | 核心验收已被证据覆盖，或资源边界触发后明确未验证 |
-| `PR Merge Gate` | PR 是否达到可合入基线 | 中，允许 GitHub Actions 消耗 | CI、artifact、warningFiles、PR comment | Gate DAG -> 并行调度 -> 失败归因 -> 合并风险评分 | blocker、warning、advisory、cost | 足以判断能否合并，或缺少 artifact 时标 unavailable |
-| `Project Health Gate` | 当前项目整体健康度与维护方向 | 高，优先维度覆盖 | 质量维度矩阵、GitHub Actions、quality artifact、coverage、hygiene、security、热点数据 | lane 确认 -> 质量维度矩阵 -> 证据归类 -> 风险热力图 -> 趋势对比 -> 轮转深挖 | 健康快照、硬性失败、风险热区、维护建议 | 全量维度有证据或明确未覆盖，维护问题已转入建议 |
+| 阶段 / Lane | 核心问题 | 允许成本上限 | 数学调度模型 | 停止条件 |
+| --- | --- | --- | --- | --- |
+| **Stage 1：`Dev Acceptance Gate`**（任务快验） | 当前改动是否闭合原始目标与 AC，是否带坏直接上下游 | 低（默认只跑 $L_0 +$ 差集 $L_1$，必要时单点 $L_2$） | $\text{DiffGap} = \text{Cone}(\Delta) \setminus \bigcup D(e_{\text{valid}})$ → 最小集合覆盖早停 | 目标 AC 与直接 Blast Radius 已有真实非零证据，或受阻项标明 `未验证` |
+| **Stage 2：`PR Merge Gate`**（合入切片） | 候选提交是否满足受影响域与四基座合入契约 | 中（优先消费 CI 收据或本地 `level2 --base-ref` 受影响切片） | 门禁依赖 DAG + 偏序吸收剪枝 + 四基座 fast 收据核验 | 足以判定 blocker / warning / advisory，缺失远端收据标 `unavailable` |
+| **Stage 3：`Project Health Gate`**（专门会话体检） | 全仓架构/代码健康热区在哪，哪些现有门禁低效或重叠 | 严格分步控本（**本地禁盲跑全仓编译/覆盖率**；本地零编译遥测 + CI 制品 + Top 1–3 只读并发深挖） | H1 全局静态遥测 → H2 风险向量 $R(m)$ 排序选 Top-$K$ → H3 代码审计 + 门禁边际效用 $\text{Utility}(g)$ 评估 | 全维度已完成静态/收据归类，Top-$K$ 热区与低效门禁已给出量化证据 |
 
-## Foundation Axis
+## Four-Tier WSPT Execution Funnel ($L_0 \to L_3$)
 
-三条 lane 解决“何时、花多少资源验证”，四基座解决“哪个 contract 风险被验证”。选择证据时同时表达 `lane × foundation risk × evidence freshness`；通用 frontend/backend 结果不能替代基座 receipt。具体路由与 fast/full 边界见 `foundation-contract-gates.md`。
+任何阶段需要本地执行命令时，严格按以下成本阶梯递增；**低阶已发现阻断性错误或已闭合当前风险向量时立即停止，绝不向上升级**：
 
-## Dev Acceptance Gate
+1. **$L_0$ — 零编译静态扫描与既有收据核验（耗时 $\sim 1\text{–}5\text{s}$）**
+   - 先核查 `tmp/test-governance/` 中绑定当前输入未失效的收据（满足 $\text{Cone}(\Delta) \cap D(e) = \emptyset$ 直接复用）。
+   - 按变更域选跑纯 Node AST/DDL/目录扫描（`repo-hygiene`、`check-rust-backend`、`pagination-hygiene`、`schema-hygiene`、`i18n-hygiene`、`vite-lazy-deps-gate`）。纯文档/规则/文案改动在 $L_0$ 即刻收口。
+2. **$L_1$ — 单编译 Target / 单文件差集补测（耗时 $\sim 10\text{–}30\text{s}$）**
+   - 仅针对 `test-driven-development` 尚未覆盖的 AC 缺口或高危边界反例，按单个编译 target 聚批运行一次（如 `test-frontend.js fast <file>` 或 `test-backend.js --workspace --test <target>`）。
+3. **$L_2$ — 影响锥切片与单路由真实运行态取证（耗时 $\sim 30\text{–}120\text{s}$）**
+   - 仅当触碰共享组件/壳层、认证/CSRF 链路、流式协议或四基座边界时，按需运行受影响基座 `run-fast`、`check-style-boundary`、`page-debug`（桌面 + `390×844t`）或 `api-debug`。同一契约已有可靠集成证据且无运行环境差异时不重复运行。
+4. **$L_3$ — 全仓构建、全分片回归与覆盖率归并（耗时 $10\text{–}60\text{min}$）**
+   - 包括 `verify-repo.js all / level3`、`verify-ci.js`、`cargo clippy/test --workspace`、`verify-coverage.js`、容器安全扫描。**默认仅由 GitHub Actions / 夜间门禁承接；无用户明确指令，本地任何 QA 阶段均禁止自动拉起 $L_3$**。
 
-- 目标是加快开发反馈，不用仓库级门禁惩罚局部开发。
-- Issue Tree 使用 batch mode：全部开发与 fixture 装配冻结后只做一次独立集中验收；开发反馈遵循 `test-driven-development`，不为 Packet 或 Delivery 分别启动 reviewer、QA 或完整验收套件。
-- 优先复用仍有效的开发证据；按 `test-driven-development` 的执行成本与证据失效规则，只补当前变更相关且缺失的证据。换 agent 或进入收尾不使结果自动失效。
-- 选择覆盖当前风险的最小证据组合，不按命令数量限额；同一 contract 已被 targeted test 覆盖时，仅在真实环境差异仍待确认时补运行态取证。
-- 验证重点是当前任务结果、直接相关 API / 状态 / UI contract 和主路径；重型质量门禁判断标准见 `repo-quality-gates.md#heavy-gate-criteria`，默认留给 PR / Project Health lane。
-- `existing-codebase` 默认按 introduced-only 判断 blocker：本次 diff 引入的问题、被本次触发的回归或已确认验收点失败才阻断；历史债务和旧 warning 进入残余风险或后续 issue。
-- 样式、文案、布局微调默认不跑完整前端门禁；优先 `git diff --check`、截图、局部 page-debug 或定向 smoke。
-- 共享组件、公共 API、状态入口、契约、migration、权限或高 blast radius 才升级门禁。
-- 预计昂贵或会干扰运行态的验证，先说明证据收益、实际成本与停止条件，沿用已有授权和资源限制。发现未预期资源问题时切换验证路径，继续独立开发；无法取得关键行为证据时标明未验证，不能宣称任务验收通过。
+## Evidence Reuse & Dynamic Resource Discipline
 
-## PR Merge Gate
-
-- 目标是给贡献者和合并人合并信心，不做完整项目体检。
-- 优先使用 GitHub Actions、artifact 和 beta / 专门质量工作区结果；无权限时只能报告本地替代结果。
-- 按 gate DAG 解读：脚本 / tooling 失败时，先归因基础层，不继续把下游失败解释成业务失败。
-- 报告必须区分 `blocker`、`warning`、`advisory`，并列出 run URL 或本地命令、commit、耗时、失败 job、warningFiles 和关键 artifact。
-- flaky、资源耗尽或 artifact 缺失要单独标记，不和确定失败混在一起。
-
-## Project Health Gate
-
-- 目标是维护者感知和项目治理，不是单次合并判断。
-- 先建立质量维度矩阵，再用 GitHub Actions / artifact / warningFiles / 本地验证结果填充证据；本地 AI 主要负责证据归类、归纳风险、提出维护方向。
-- 当前失败脚本或错误报告必须先归入维度、硬性失败、warning、advisory 或未覆盖项，不得直接决定体检范围。
-- 硬性门禁失败可以进入质量回归修复；非硬性维护问题联动 `problem-framing`，输出现状、方向、风险收益和建议。
-- 自动化门禁要覆盖全局质量维度；人工深挖按风险热力图和轮转策略选择 1-3 个高风险域，不假装每次人工读完整仓库。
-- 报告要包含本次快照、相对上次的新增失败 / 新增 warning / 风险升降、未覆盖项和下一步维护优先级。
-
-## Algorithm Hints
-
-- `risk vector`: 由改动文件、共享程度、contract、状态写入口、权限、runtime、migration、历史失败和 churn 构成。
-- `minimum evidence set`: 选择能覆盖当前风险的最小门禁组合；只适用于开发后验收，不适用于项目体检的维度覆盖。
-- `gate DAG`: 门禁有依赖顺序；上游 tooling 失败时先修上游，避免浪费下游解释成本。
-- `evidence classification`: 把脚本输出、artifact、日志、截图、代码阅读和记忆证据映射到质量维度、严重级别、覆盖状态和归因。
-- `risk heatmap`: 用失败门禁、warning、coverage 缺口、churn、文件 / 目录压力、中心模块权重生成维护优先级。
-- `rotating deep dive`: 全量体检每次固定全局自动化，再轮转人工深挖高风险域，避免无限加重。
-
-## Hard Stops
-
-- 没有直接证据，不要用“应该会过”替代门禁结果。
-- 没有用户明确授权，不要从 `Dev Acceptance Gate` 升级到 `PR Merge Gate` 或 `Project Health Gate`。
-- 不要因为本地开发分支还有全局门禁未跑，就自动把 beta / CI 应承接的重门禁搬回当前任务。
-- `Project Health Gate` 的本地结论不能冒充远端 GitHub 门禁通过；必须有 workflow conclusion 和 artifact 证据。
-- `Project Health Gate` 没有维度矩阵和证据归类时，不要输出全量体检 findings。
+- **证据失效充要条件**：只有被测代码、fixture、契约预期、依赖或工具链的实际相关集合发生交集（$\text{Cone}(\Delta) \cap D(e) \neq \emptyset$）才使收据失效；切换会话、进入集中 QA 或修改无关模块不触发重跑。Issue Tree 的新 QA 须核实原始收据 SHA 与非零执行用例数，不盲信口头 PASS。
+- **动态资源边界**：同一 worktree 同时最多运行一条 Cargo / 构建重进程，复用仓库包装器与本地私有 `.1flowbase.verify.local.json`，不在规则或参数中硬编码机器核数或内存数值。
+- **既有债隔离**：`existing-codebase` 默认只把本次引入、本次触发或明确纳入 AC 的失败定为 `Blocking/High`；存量历史 warning 单列汇报，不自动扩大修复范围。

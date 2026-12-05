@@ -29,9 +29,14 @@ function submit() {
     target: { value: 'secret' }
   });
   fireEvent.submit(
-    screen.getByRole('form', { name: 'Escape password sign in' })
+    screen.getByRole('form', { name: 'Sign in with a password' })
   );
 }
+test.each([['en', 'Sign in with a password'], ['zh', '使用密码登录']])('fallback form has a localized accessible name in %s', (locale, name) => {
+  history.replaceState({}, '', `/sign-in?language=${locale}`);
+  render(<BuiltinPasswordSignIn onAuthenticated={vi.fn()} />);
+  expect(screen.getByRole('form', { name })).toBeVisible();
+});
 test('fallback preserves API payload, awaits auth callback, and prevents duplicate pending submissions', async () => {
   let finish!: (value: typeof session) => void;
   vi.mocked(signInWithPassword).mockReturnValue(

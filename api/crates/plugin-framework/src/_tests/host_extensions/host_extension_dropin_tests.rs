@@ -41,7 +41,6 @@ publisher_namespace: fixture
 vendor: fixture
 display_name: Fixture Host Extension
 description: Fixture host extension
-icon: icon.svg
 source_kind: filesystem_dropin
 trust_level: {trust_level}
 consumption_kind: host_extension

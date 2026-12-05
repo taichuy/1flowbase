@@ -182,6 +182,10 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "http.console.shell-surfaces.module-asset.get.v1",
         ),
         (
+            "console.shell_surfaces.template_target",
+            "http.console.shell-surfaces.template-target.get.v1",
+        ),
+        (
             "console.workspaces.invitations.redeem",
             "http.console.workspaces.invitations.redeem.v1",
         ),

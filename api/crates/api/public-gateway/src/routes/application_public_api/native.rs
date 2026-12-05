@@ -109,7 +109,7 @@ pub struct ApplicationNativeRunDependencies {
     pub runtime_invoker_factory: Arc<dyn NativeRuntimeInvokerFactory>,
 }
 
-struct ApplicationNativeRunAdapter(ApplicationNativeRunDependencies);
+pub struct ApplicationNativeRunAdapter(ApplicationNativeRunDependencies);
 
 impl ApplicationNativeRunPort for ApplicationNativeRunAdapter {
     fn create<'a>(
@@ -213,7 +213,7 @@ impl ApplicationNativeRunPort for ApplicationNativeRunAdapter {
 
 pub fn application_native_run_port(
     dependencies: ApplicationNativeRunDependencies,
-) -> Arc<dyn ApplicationNativeRunPort> {
+) -> Arc<ApplicationNativeRunAdapter> {
     Arc::new(ApplicationNativeRunAdapter(dependencies))
 }
 
@@ -291,7 +291,7 @@ pub(crate) fn application_actor_from_principal(
 }
 
 pub fn compile_native_interface_registry(
-    port: Arc<dyn ApplicationNativeRunPort>,
+    port: Arc<ApplicationNativeRunAdapter>,
 ) -> Result<
     Arc<interface_runtime::CompiledInterfaceRegistry>,
     interface_runtime::RegistryCompilationError,

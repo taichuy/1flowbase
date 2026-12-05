@@ -1,71 +1,61 @@
-# Visual Craft, Micro-Layout & Design Routing
+# Visual Craft, Micro-Layout, Style Isolation & Design Routing
 
 ## 1. Authority & DESIGN.md Routing
 
-[DESIGN.md](../../../../DESIGN.md) 是唯一视觉设计真值；本文件提供**按任务定位章节**与**页面内微观排布执行规范**，不另立平行配色、圆角或状态色体系。精确实现值查 [tokens.css](../../../../web/app/src/styles/tokens.css) 与 [theme.ts](../../../../web/packages/ui/src/theme.ts)。
+[DESIGN.md](../../../../DESIGN.md) 是唯一视觉设计真值；本文件提供**按问题局部跳转章节行号**、**页面样式自管隔离规范**与**微观排布蓝图**（查 `DESIGN.md` 时只按下方行号范围局部读取，无需整篇通读）。触碰动态主题底层或 `web/packages/*` 时另读 [theme-and-packages](theme-and-packages.md)。
 
-| 设计与布局问题 | DESIGN.md 入口 | 实现取证 |
+| 设计与布局问题 | DESIGN.md 局部读取范围 | 实现取证 |
 | --- | --- | --- |
-| 属于 Brand / Product / Tool 哪一层 | §1 真值、§2 三种视觉表达层 | `theme.ts`、`app-shell`、当前 feature |
-| 品牌色、交互蓝、状态色与中性色 | §3 语义颜色系统、§9 Editor UI | `tokens.css`、状态 DTO、共享组件 |
-| 字号档位、`tabular-nums`、间距、圆角、动效 | §4 排版、密度、形状、高程与动效 | `tokens.css`、最近 owner `.css` |
-| 页面骨架、信息分层、交互文案分离与 Recipe | §5 页面构造（含 §5.4）、§8 Recipe | 当前 route 与 section 定义 |
-| 共享组件选择与 Drawer / Inspector / Modal | §5.3 详情模型、§6–§7 组件规则 | `shared/ui` 与同类对象入口 |
-| 小屏降级、键盘焦点与触摸目标 | §10 响应式与可访问性 | 受影响页面桌面与移动端截图 |
-| 修改 token、first-party wrapper 或第三方 slot | §11 样式实现边界 | `style-boundary/scenario-manifest.json` |
+| 属于 Brand / Product / Tool 哪一层 | §1–§2（`L3–L88`） | `app-shell`、当前 feature |
+| 品牌色、交互蓝、状态色与中性色阶 | §3（`L90–L155`）、§9 Editor UI（`L382–L404`） | `tokens.css`、`theme-derivation.ts`、状态 DTO |
+| 字号档位、`tabular-nums`、温润圆角、可逆动效 | §4（`L157–L232`） | `tokens.css`、同目录局部 `.css` |
+| 页面骨架、双层筛选、有框/无框按钮与货架 Recipe | §5（`L234–L281`）、§8 Recipe（`L364–L380`） | `extension-center`、当前 route 与 section |
+| 共享组件选择与 Drawer / Inspector / Modal 规则 | §5.3（`L259–L268`）、§6–§7（`L283–L362`） | `shared/ui` 与同类对象入口 |
+| 小屏降级、键盘焦点与触摸目标 | §10（`L406–L422`） | 受影响页面桌面与 `390×844` 移动端截图 |
+| 全局动态主题联动 vs 页面局部样式自管隔离 | §11–§13（`L424–L485`） | 局部 `.css` 前缀命名与 `style-boundary` |
 
-## 2. Micro-Layout Slot Blueprints（拒绝“交互文字怼在一起”）
+## 2. Dynamic Theme × Page-Isolated CSS
 
-后台页面写丑的首要原因是**把标题、长解释、状态标签和多个按钮塞进同一个容器行**。高频区域固定按以下槽位排布：
+1. **全局只留给动态主题设置**：全局颜色、主按钮 `soft / solid` 风格与页面环境底色统一由 `theme-derivation.ts` 派生到 `:root` CSS 变量与 `ConfigProvider`；未经用户明确同意，业务开发禁止修改 `globals.css`、`antd-defaults.css` 或为单页布局特例污染 `shared/ui`。
+2. **页面自己管自己样式**：在复用 `antd` 与 `shared/ui` 结构原语的基础上，页面的栅格、槽位间距与局部控件细节写在**同目录 co-located `.css`** 中，并使用**页面专属块前缀**（如 `.ext-center__*`、`.ext-card__*`）完全隔离选择器作用域。
+3. **局部样式必须消费主题变量**：局部 `.css` 严禁硬编码 `#00ab73`、`#e6f7f2` 等品牌色，一律使用 `var(--color-primary)`、`var(--color-primary-soft)`、`var(--color-primary-text)`、`var(--bg-surface)`、`var(--bg-elevated)`、`var(--border-subtle)`、`var(--focus-ring)`，保证系统切换任意主题种子色与按钮风格时全站自然同步。
+4. **三层对齐作用域与清理残余空隙**：
+   - `Page frame`（页框外边距与顶层共享基线）→ `Region layout`（按内容关系选普通流/Flex/Grid，不强套 12 列栅格）→ `Component interior`（组件内边距、图标文字基线与同心圆角 $r_{\text{inner}} = \max(0, r_{\text{outer}} - d)$）。
+   - 删除或条件隐藏某个区块/副标题后，必须同步移除残留的空轨道、空包裹容器或死 `min-height`（residual gaps），同时保留分组之间有意图的呼吸留白。
 
-### 2.1 页头 / 区块头
+## 3. Micro-Layout Slot Blueprints
+
+### 3.1 Page & Section Headers
 ```text
-[ 标题 (20px/14px 600) ]                     [ 次级动作 ] [ 单一主 CTA ]
+[ 标题 (20px/15px 600) ]                     [ 无框辅助动作 ] [ 唯一有框主 CTA ]
 [ 可选单行简短说明 (<= 65ch, text-secondary) ]
 ```
-- 标题与操作区左右分槽；操作区放右侧且**最多 1 个 Primary 按钮**，不把说明文字或状态提示塞到按钮旁边。
-- 禁止在标题上方叠加眉标（eyebrow/kicker）、装饰编号（`01/02`）或无交互胶囊 Tag。
+- 标题与操作左右分槽；操作区最多 1 个带焦点权重的主按钮，说明文案下沉次级行、`extra`、`Tooltip` 或 `Drawer`。
 
-### 2.2 筛选区与表格工具条
+### 3.2 Two-Tier Filter Header & Catalog Shelf (`settings/components/extension-center`)
 ```text
-[ 筛选面 (DataTableLayout filter slot): 控件均匀换行, 动作归尾 ]
---------------------------------------------------------------
-[ 表格标题 / 摘要计数 ]                [ 刷新 / 列设置 / 主创建 ]
-[ DataTable 主区: 唯一滚动 owner, 数值列 tabular-nums ]
+[ 一级底线导航: 已安装 | 发现 ]          [ 前缀搜索框 ] [ 无框刷新/检查 ] [ 带框独立入口(上传) ]
+-------------------------------------------------------------------------------------------
+[ 二级圆润轻芯片(8px): 全部 | 插件 | 模板 ... ]            [ 前缀紧凑下拉 ] [ 跨模块文字跳转 ]
+[ 单一滚动视口: repeat(auto-fill, minmax(300px, 1fr)) 圆润 12px 单层卡片网格 ]
 ```
-- 筛选输入留在筛选面，表格级动作留在表格标题/工具条右侧，不把搜索框、说明段落和 5 个动作按钮混排成拥挤长条。
-- 表格行操作遵守 `DESIGN.md §2.2`：总操作 `<= 3` 直接平铺；`>= 4` 显示前 2 项其余进“更多”（禁止仅为 1 个剩余项套“更多”）。
-- 表格单元格语义明确：名称与长简介优先独立列或清晰主/副两行；操作列设置 `white-space: nowrap` 防止按钮文字折断挤压正文。
+- 区分**目录/市场发现场景的圆润单层货架卡片**（卡片内分 `head 身份+主控件 / 2行简介 / foot 状态+轻量文字链接`，禁套子卡）与**后台管理表单/数据列表**（优先纵向分组与 `DataTableLayout` + `DataTable`，禁把表单字段拆成卡片墙）。
+- **目录卡片与二级筛选实战防呆**：
+  - **卡片空元数据直接省略，禁印孤立 `—`**：表格单元格可用 `—` 对齐空列，但目录卡片内当副标题、分类或标签为空时应直接省略或回退有效标识符，禁止在每张卡片标题下方渲染一行孤立的 `—` 占位符。
+  - **二级筛选下拉紧凑自适应**：二级栏存在多个维度筛选时，优先采用紧凑前缀触发器（参考 `ExtensionFilterSelect` `28px` 轻胶囊）或 `AutosizeSelect`，避免并排堆放 4 个以上定宽标准边框 `Select`。
+  - **后台静默刷新不遮罩已有内容**：已有列表或卡片数据时的后台 `isFetching` 只驱动刷新按钮 `loading` 旋转，禁止对整个内容区套 `Spin` 半透明遮罩造成画面发灰重影（仅首次无数据 `isLoading` 展示 `LoadingState`）。
+- 表格行操作遵守 `DESIGN.md §2.2`：总操作 `<= 3` 直接平铺；`>= 4` 显示前 2 项其余进“更多”（禁为单个剩余项套“更多”），操作列 `white-space: nowrap`。
 
-### 2.3 表单、配置项与分组
-- 按任务分组用 `Section title` + `Divider` + 间距（`16–24px`），禁止 `Card` 套 `Card` 或为每组字段套独立白卡。
-- 字段补充解释放 `Form.Item` 的 `extra` 或标签旁问号 `Tooltip`；严禁把整段解释文字直接横排挤在输入框或 `Switch` 右侧。
+### 3.3 Bordered vs Borderless Controls, Contextual Icons & Motion Hygiene
 
-### 2.4 Drawer / Modal 与空状态
-- `ResizableDrawer` / `FixedHeightModal` 固定分为「清晰标题栏 + 独立可滚内容区 + 右对齐底部动作栏（次动作在左，主动作在右）」。
-- 空状态只保留 3 要素：「简明标题 + 1 句直白原因/引导 + 最多 1 个主动作」，不写营销式宣言或塞满辅助链接。
-
-## 3. Control Selection, Copy & Motion Hygiene
-
-| 交互意图 | 首选控件 | 禁止替代 |
+| 交互角色 | 推荐形态（温润圆角基调） | 禁止写法 |
 | --- | --- | --- |
-| 本区块唯一主动作 | `Button type="primary"`（每区 `<= 1`） | 并排多个 Primary 按钮 |
-| 破坏性操作（删除/停用） | `Button danger`（加确认） | 普通按钮冒充危险动作 |
-| 2–4 项互斥模式 / 视图切换 | `Segmented` 或 `Tabs` | 一排独立带框按钮（按钮墙） |
-| 多选 / 条件筛选 | `Select` / `AutosizeSelect` / `Radio` | 按钮墙或无交互 Tag 冒充筛选 |
-| 布尔启用开关 | `Switch` | 两个“启用/停用”并排按钮 |
-| 低权重行内/辅助跳转 | `Button type="link" / "text"` | 带重边框的次级按钮堆叠 |
+| 区块唯一主动作 | `Button type="primary"`（随主题呈现柔框浅底或实心，`8px` 圆角） | 同区并排多个 Primary 按钮 |
+| 工具栏收尾独立业务入口 | 默认带框 `Button`（配明确语义图标+动词，如“上传插件”） | 与三四个辅助按钮全部带框排成按钮墙 |
+| 同排辅助工具动作（刷新/检查） | 无外框 `Button type="text"`（图标+简短动词） | 重边框按钮抢夺主入口注意力 |
+| 二级分类/维度筛选 | 圆润无框轻芯片（`8px`，激活态 `var(--color-primary-soft)`）+ 紧凑前缀下拉 | 上下叠放双灰底 `Segmented` 或双底线 `Tabs` |
+| 紧凑熟悉动作（关闭/清除） | 纯图标控件 + 键盘焦点可达 `Tooltip` + `aria-label` | 无提示的神秘纯图标按钮 |
+| 导航 / 侧栏 / Tab / 下拉项 | 清晰可见文字标签（无需强塞装饰图标） | 把导航文字藏进纯图标或误判为按钮墙 |
 
-- **反装饰噪音**：除交互控件与表格/运行态真实系统状态外，禁止在标题、卡片、列表项上贴装饰性胶囊/方框 Tag，禁止假 `LIVE` 红点与无意义编号。
-- **直白短文案**：标题与按钮直指动作或对象，删除“无缝/赋能/极致”等空话；长提示按需收进 `Tooltip`、`extra` 或 Drawer；默认 UI 严禁出现提示词、调试文本、异常对象或原始 JSON。
-- **字号与动效**：正文锁定 3 档字号（密集台最多 4 档），靠字重与中性色阶分层，数值用 `tabular-nums`；交互过渡显式列属性（`140–240ms ease-out`），禁 `transition: all`，尊重 `prefers-reduced-motion`；后台列表保持原生滚动。
-
-## 4. Source Ownership & Legal Negatives
-
-- 应用详情分区真值：`web/app/src/features/applications/lib/application-sections.tsx`；设置分区真值：`web/app/src/features/settings/lib/settings-sections.tsx`。改分区先核对定义及消费者，不复制侧栏、路由或权限真值。
-- 外部样本（如其他开源设计系统）只借鉴具体技法，不覆盖 `DESIGN.md` 的翡翠绿/薄荷白/操作蓝语义体系。
-- **合法反例**：
-  - Brand Layer 登录页允许柔光与玻璃感，不等同于后台页违禁装饰；
-  - `DESIGN.md` 允许的 Surface / Page surface 圆角（`12px` / `16–18px`）不算违规；
-  - 创建 / 确认类阻断任务可使用 `FixedHeightModal`，不误判为新增第三种常规详情模型。
-- 源码符合边界不等于页面视觉合格；可见 UI 改动必须按 [browser-verification](browser-verification.md) 做实渲染截图审稿。
+- **反装饰噪音**：禁眉标 kicker、无序编号 `01/02`、新塞侧边彩色竖条（accent stripes）、假 `LIVE` 红点及无交互胶囊 Tag。
+- **可逆动效与零时长清理**：显式列过渡属性（`140–240ms ease-out`，禁 `transition: all`）；Drawer/Popover 收起沿打开原点平滑折返；`prefers-reduced-motion` 零时长路径必须同步完成焦点恢复与滚动锁释放，不等待动画回调。

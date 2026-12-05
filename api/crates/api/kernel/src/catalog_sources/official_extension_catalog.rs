@@ -1,7 +1,7 @@
 use std::{
     collections::{BTreeMap, HashMap, HashSet},
     sync::{Arc, Mutex},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use anyhow::{anyhow, bail, Context, Result};
@@ -41,8 +41,11 @@ const EXTENSION_CATALOG_SCHEMA_VERSION: &str = "1flowbase.extension-catalog/v1";
 const EXTENSION_CATALOG_SEARCH_SCHEMA_VERSION: &str = "1flowbase.extension-catalog-search/v1";
 const MAX_EXTENSION_CATALOG_DOCUMENT_BYTES: usize = 4 * 1024 * 1024;
 const MAX_EXTENSION_ARTIFACT_BYTES: usize = 64 * 1024 * 1024;
+const DEFAULT_OFFICIAL_EXTENSION_CATALOG_SNAPSHOT_TTL: Duration = Duration::from_secs(300);
+const OFFLINE_SNAPSHOT_BACKOFF: Duration = Duration::from_secs(30);
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum OfficialExtensionCatalogFreshness {
     Fresh,
     Stale,
@@ -168,7 +171,7 @@ impl OfficialExtensionCatalogEntrySource {
     }
 }
 
-#[derive(Debug, Clone, Deserialize, PartialEq)]
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct OfficialExtensionCatalogEntry {
     pub id: String,
     pub name: String,
@@ -195,7 +198,7 @@ pub struct OfficialExtensionCatalogSearchQuery {
     pub cursor: Option<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OfficialExtensionCatalogSearchResult {
     pub source_kind: String,
     pub category: String,
@@ -347,6 +350,8 @@ pub trait OfficialExtensionCatalogSourcePort: Send + Sync {
     ) -> Result<DownloadedOfficialExtensionArtifact> {
         self.download_artifact(entry).await
     }
+
+    fn invalidate_snapshot(&self, _category: &str) {}
 }
 
 #[derive(Clone)]
@@ -357,9 +362,11 @@ pub struct ApiOfficialExtensionCatalogSource {
     source_connect_timeout: Duration,
     catalog_request_timeout: Duration,
     artifact_download_timeout: Duration,
+    snapshot_ttl: Duration,
     network_egress: Option<NetworkEgressHttpClientResolver>,
     last_success: Arc<Mutex<HashMap<CatalogCacheKey, OfficialExtensionCatalogPage>>>,
     search_snapshots: Arc<Mutex<HashMap<String, VerifiedSearchSnapshot>>>,
+    last_failure_at: Arc<Mutex<HashMap<String, Instant>>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -383,6 +390,7 @@ struct VerifiedSearchSnapshot {
     locator: String,
     index: CatalogIndexDocument,
     document: CatalogSearchDocument,
+    fetched_at: Instant,
 }
 
 struct CatalogSearchSelection<'a> {
@@ -406,9 +414,11 @@ impl ApiOfficialExtensionCatalogSource {
             source_connect_timeout: config.official_extension_source_connect_timeout,
             catalog_request_timeout: config.official_extension_catalog_request_timeout,
             artifact_download_timeout: config.official_extension_artifact_download_timeout,
+            snapshot_ttl: DEFAULT_OFFICIAL_EXTENSION_CATALOG_SNAPSHOT_TTL,
             network_egress: None,
             last_success: Arc::new(Mutex::new(HashMap::new())),
             search_snapshots: Arc::new(Mutex::new(HashMap::new())),
+            last_failure_at: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 
@@ -426,9 +436,11 @@ impl ApiOfficialExtensionCatalogSource {
             source_connect_timeout: DEFAULT_OFFICIAL_EXTENSION_SOURCE_CONNECT_TIMEOUT,
             catalog_request_timeout: DEFAULT_OFFICIAL_EXTENSION_CATALOG_REQUEST_TIMEOUT,
             artifact_download_timeout: DEFAULT_OFFICIAL_EXTENSION_ARTIFACT_DOWNLOAD_TIMEOUT,
+            snapshot_ttl: Duration::ZERO,
             network_egress: None,
             last_success: Arc::new(Mutex::new(HashMap::new())),
             search_snapshots: Arc::new(Mutex::new(HashMap::new())),
+            last_failure_at: Arc::new(Mutex::new(HashMap::new())),
         }
     }
 
@@ -451,10 +463,17 @@ impl ApiOfficialExtensionCatalogSource {
             source_connect_timeout: DEFAULT_OFFICIAL_EXTENSION_SOURCE_CONNECT_TIMEOUT,
             catalog_request_timeout,
             artifact_download_timeout,
+            snapshot_ttl: Duration::ZERO,
             network_egress: None,
             last_success: Arc::new(Mutex::new(HashMap::new())),
             search_snapshots: Arc::new(Mutex::new(HashMap::new())),
+            last_failure_at: Arc::new(Mutex::new(HashMap::new())),
         }
+    }
+
+    pub fn with_snapshot_ttl(mut self, ttl: Duration) -> Self {
+        self.snapshot_ttl = ttl;
+        self
     }
 
     pub fn with_network_egress(mut self, resolver: NetworkEgressHttpClientResolver) -> Self {
@@ -618,6 +637,7 @@ impl ApiOfficialExtensionCatalogSource {
             locator,
             index: index.clone(),
             document,
+            fetched_at: Instant::now(),
         };
         Ok((index, snapshot))
     }
@@ -630,6 +650,25 @@ impl ApiOfficialExtensionCatalogSource {
         if let Ok(mut cache) = self.search_snapshots.lock() {
             cache.insert(category.to_string(), snapshot.clone());
         }
+        if let Ok(mut failures) = self.last_failure_at.lock() {
+            failures.remove(category);
+        }
+    }
+
+    fn record_snapshot_failure(&self, category: &str) {
+        if let Ok(mut failures) = self.last_failure_at.lock() {
+            failures.insert(category.to_string(), Instant::now());
+        }
+    }
+
+    fn recent_failure_within_backoff(&self, category: &str) -> bool {
+        self.snapshot_ttl > Duration::ZERO
+            && self
+                .last_failure_at
+                .lock()
+                .ok()
+                .and_then(|failures| failures.get(category).copied())
+                .is_some_and(|at| at.elapsed() < OFFLINE_SNAPSHOT_BACKOFF)
     }
 
     async fn fetch_selected_search_entries(

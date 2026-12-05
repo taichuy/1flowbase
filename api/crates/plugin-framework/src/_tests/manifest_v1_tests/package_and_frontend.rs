@@ -11,7 +11,7 @@ publisher_namespace: 1flowbase
 vendor: 1flowbase
 display_name: OpenAI Compatible
 description: Generic OpenAI-compatible provider runtime extension
-icon: icon.svg
+icon: _assets/icon.svg
 source_kind: official_registry
 trust_level: verified_official
 consumption_kind: runtime_extension

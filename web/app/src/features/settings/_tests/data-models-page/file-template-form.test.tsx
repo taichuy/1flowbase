@@ -9,6 +9,7 @@ import {
   waitFor
 } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { appI18n } from '../../../../shared/i18n/app-i18n';
 import { DataModelFormDrawer } from '../../components/data-models/DataModelFormDrawer';
 import { fetchSettingsFileStorages } from '../../api/file-management';
 import { resetAuthStore, useAuthStore } from '../../../../state/auth-store';
@@ -156,6 +157,41 @@ test('loading storage choices preserves title and code already entered by the us
       })
     )
   );
+});
+
+test('changing language relabels the open file draft without rediscovery or losing its storage binding', async () => {
+  const initialLanguage = appI18n.language;
+  try {
+    const onCreate = await form();
+    await mouseDown(screen.getByRole('combobox', { name: '绑定存储' }));
+    await click(await screen.findByText('归档存储 (archive)'));
+    await act(async () => {
+      await appI18n.changeLanguage('en_US');
+    });
+    expect(
+      screen.getByRole('combobox', { name: 'Bind storage' })
+    ).toBeVisible();
+    expect(
+      screen.queryByRole('combobox', { name: '绑定存储' })
+    ).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Code')).toHaveValue('documents');
+    await click(screen.getByRole('button', { name: /^create$/i }));
+    await waitFor(() =>
+      expect(onCreate).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: '资料',
+          code: 'documents',
+          template_code: 'file',
+          bound_storage_id: 'storage-1'
+        })
+      )
+    );
+    expect(fetchSettingsFileStorages).toHaveBeenCalledTimes(1);
+  } finally {
+    await act(async () => {
+      await appI18n.changeLanguage(initialLanguage);
+    });
+  }
 });
 
 async function renderSettled(...args: Parameters<typeof render>) {

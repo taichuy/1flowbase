@@ -31,6 +31,7 @@ export function SignInPanel({
         {hideFooter ? null : (
           <span className="auth-sign-in-footer" hidden={openingFooterHidden}>
             <a
+              lang="en"
               href="https://1flowbase.taichuy.com/"
               target="_blank"
               rel="noreferrer"

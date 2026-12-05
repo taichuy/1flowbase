@@ -273,6 +273,9 @@ function assertPublicLeafExport(
 export function generateNativeAntDesignIconsModule(
   inventory: AntDesignIconModuleInventory
 ): string {
+  const bareNames = inventory.modules.map(({ moduleSource }) =>
+    moduleSource.slice(`${PACKAGE_NAME}/`.length)
+  );
   return `
 let loaderDomainPromise;
 
@@ -284,10 +287,13 @@ async function loadLoaderDomain() {
   return loaderDomainPromise;
 }
 
+const iconNames = ${JSON.stringify(bareNames)};
+const rootExports = Object.freeze([...new Set([${JSON.stringify(ROOT_EXPORTS).slice(1, -1)}, ...iconNames])].sort());
+
 export const ANT_DESIGN_ICONS_MODULE_DEFINITIONS = Object.freeze([
-  { module_source: ${JSON.stringify(PACKAGE_NAME)}, exports: Object.freeze(${JSON.stringify(inventory.rootExports)}) },
-  ...${JSON.stringify(inventory.modules.map(({ moduleSource }) => moduleSource))}.map((module_source) => ({
-    module_source,
+  { module_source: ${JSON.stringify(PACKAGE_NAME)}, exports: rootExports },
+  ...iconNames.map((name) => ({
+    module_source: ${JSON.stringify(`${PACKAGE_NAME}/`)} + name,
     exports: Object.freeze(['default'])
   }))
 ]);

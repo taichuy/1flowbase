@@ -16,7 +16,7 @@
 
 ## Evidence
 
-新增 Chart primitive 时必须同步 `page-protocol` primitive / schema 校验、`antd-facade` factory、`block-renderer` 渲染与单元测试；涉及页面展示再补目标页面或 style-boundary 证据。
+新增 Chart primitive 时必须同步 `page-protocol` primitive / schema 校验、`native-components` / `page-runtime` 受控门面、`block-renderer` 渲染与单元测试；涉及页面展示再补目标页面或 style-boundary 证据。
 
 ## Stop Condition
 

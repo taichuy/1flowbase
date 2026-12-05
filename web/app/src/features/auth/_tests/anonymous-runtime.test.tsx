@@ -214,18 +214,20 @@ test('stale custom callbacks and in-flight canonical hydration cannot sign in af
     })
   );
   const view = render(<PublicRouterProvider />);
-  fireEvent.click(
-    await screen.findByRole('button', { name: 'Custom sign in' })
-  );
+  await screen.findByRole('button', { name: 'Custom sign in' });
   const callback = fixture.callbacks.at(-1)!;
+  const session = {
+    csrf_token: 'stale',
+    effective_display_role: 'member',
+    current_workspace_id: 'stale'
+  };
+  const pending = callback(session);
+  expect(fixture.me).toHaveBeenCalledTimes(1);
   view.unmount();
   await act(async () => {
     finish({ id: 'stale' });
-    await callback({
-      csrf_token: 'stale',
-      effective_display_role: 'member',
-      current_workspace_id: 'stale'
-    });
+    await pending;
+    await callback(session);
   });
   expect(useAuthStore.getState().sessionStatus).toBe('anonymous');
   expect(fixture.me).toHaveBeenCalledTimes(1);

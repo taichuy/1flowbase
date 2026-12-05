@@ -103,12 +103,24 @@ async function runGatewayErrorMatrix({ ready, mockSnapshot }, dependencies = {})
           const upstream = mockSnapshot().entries.filter((entry) => entry.sequence > before);
           const arrivals = upstream.filter((entry) => entry.event === 'arrival');
           row.attempts.push({ attempt, http_status: observed.http_status, client: projection, ...persisted, upstream_nonce: arrivals[0]?.nonce ?? null });
-          const providerAttempts = persisted.durable.error_payload?.ai_native_recovery?.provider_attempts_consumed;
+          const recovery = persisted.durable.error_payload?.ai_native_recovery;
+          const providerAttempts = recovery?.provider_attempts_consumed;
+          // A retryable HTTP 5xx can start a fresh logical invocation. Only a
+          // typed, budgeted outer replay justifies extra controlled arrivals;
+          // untyped failures charge a reservation, not a count of requests.
+          const httpReplay = surface === 'responses-sse' && fixture.status >= 500
+            && recovery?.decision === 'attempt_budget_exhausted'
+            && recovery.provider_disposition === 'logical_invocation_retry'
+            && Number.isSafeInteger(recovery.outer_attempt) && recovery.outer_attempt > 0
+            && Number.isSafeInteger(providerAttempts) && providerAttempts > 0
+            && Number.isSafeInteger(recovery.total_attempts_charged)
+            && recovery.total_attempts_charged >= recovery.outer_attempt + providerAttempts
+            && recovery.total_attempts_charged <= recovery.total_attempt_budget;
           // Semantic WebSocket errors are terminal. A second independent client
           // invocation exercises the fixture's recovery without an HTTP fallback.
           const expectedArrivals = surface === 'responses-websocket'
             ? (Number.isInteger(providerAttempts) ? providerAttempts : 1)
-            : 1;
+            : httpReplay ? recovery.total_attempts_charged : 1;
           if (arrivals.length !== expectedArrivals) {
             throw new Error(`error matrix observed ${arrivals.length} controlled upstream requests, expected ${expectedArrivals} from the provider recovery receipt`);
           }

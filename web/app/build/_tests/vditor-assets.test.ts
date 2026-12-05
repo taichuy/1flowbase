@@ -23,6 +23,7 @@ test('production emits the same local parser, rendering and font assets as devel
   expect(files).toContain('__1flowbase_vditor__/3.11.2/frame.html');
   expect(files.some((name) => name.endsWith('.woff2'))).toBe(true);
   expect(files.some((name) => name.includes('/echarts/'))).toBe(false);
+  expect(files).not.toContain('__1flowbase_vditor__/3.11.2/dist/index.js');
 });
 
 test('development refuses unknown assets instead of serving an HTML fallback', () => {

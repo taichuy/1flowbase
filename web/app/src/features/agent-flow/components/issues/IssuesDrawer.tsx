@@ -1,7 +1,7 @@
 import { Button, Space, Tag, Typography } from 'antd';
+import { useTranslation } from 'react-i18next';
 
 import type { AgentFlowIssue } from '../../lib/validate-document';
-import { i18nText } from '../../../../shared/i18n/text';
 import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/ResizableDrawer';
 import '../../../../shared/ui/structured-list/structured-list.css';
 import './issues-drawer.css';
@@ -19,20 +19,21 @@ export function IssuesDrawer({
   issues,
   onSelectIssue
 }: IssuesDrawerProps) {
+  const { t } = useTranslation('agentFlow');
   return (
     <ResizableDrawer
       open={open}
-      title="Issues"
-      resizeLabel={i18nText('agentFlow', 'auto.adjust_issues_drawer_width')}
+      title={t('auto.issues')}
+      resizeLabel={t('auto.adjust_issues_drawer_width')}
       defaultWidth={480}
       onClose={onClose}
     >
       {issues.length > 0 ? (
         <ul className="structured-list__items">
-          {issues.map((issue, index) => (
+          {issues.map((issue) => (
             <li
               className="structured-list__item"
-              key={`${issue.sectionKey ?? 'issue'}-${index}`}
+              key={issue.id}
             >
               <div className="structured-list__meta issues-drawer__entry">
                 <Button
@@ -45,8 +46,8 @@ export function IssuesDrawer({
                 <Space size={8} wrap>
                   <Tag color={issue.level === 'error' ? 'red' : 'gold'}>
                     {issue.level === 'error'
-                      ? i18nText('agentFlow', 'auto.error')
-                      : i18nText('agentFlow', 'auto.warning')}
+                      ? t('auto.error')
+                      : t('auto.warning')}
                   </Tag>
                   {issue.sectionKey ? <Tag>{issue.sectionKey}</Tag> : null}
                 </Space>
@@ -64,7 +65,7 @@ export function IssuesDrawer({
         </ul>
       ) : (
         <div className="structured-list__empty">
-          {i18nText('agentFlow', 'auto.static_issues_draft')}
+          {t('auto.static_issues_draft')}
         </div>
       )}
     </ResizableDrawer>

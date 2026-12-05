@@ -30,6 +30,14 @@ export function useAuthLocale() {
     () => 'en_US' as const
   );
 }
+// Callback codes select localized error copy, never the chooser action label.
+export function externalAuthErrorKey(code: string): string {
+  if (/^invitation_(expired|exhausted|revoked|email_mismatch)$/.test(code))
+    return 'external_auth.invitation_invalid';
+  return code !== 'other_methods' && Object.hasOwn(en_US.external_auth, code)
+    ? `external_auth.${code}`
+    : 'external_auth.failed';
+}
 function lookup(locale: AppLocale, key: string): string | undefined {
   let value: unknown = resources[locale];
   for (const part of key.split('.'))

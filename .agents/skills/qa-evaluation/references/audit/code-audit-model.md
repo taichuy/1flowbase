@@ -20,11 +20,11 @@ Finding = Rule ∧ Evidence ∧ Impact ∧ LegalNegativeChecked
 
 | 信号 | 加载 |
 | --- | --- |
-| 数据库、索引、query plan、capacity、JSONB、retention、ephemeral | `database-query-ephemeral.md` |
-| 算法、数据结构、状态机、并发、幂等、语义重复 | `algorithms-state-concurrency.md` |
-| 日志、trace、旁路、correlation、live/durable seam | `observability-log-pipeline.md` |
-| 测试生命周期、短命测试、harness、合并或删除候选 | `test-asset-lifecycle.md` |
-| AI Gateway、MCP Gateway、Application Backend、Native React / 低代码 | `foundation-audit-cards.md` |
+| 数据库、索引、query plan、capacity、JSONB、retention、ephemeral | [database-query-ephemeral](database-query-ephemeral.md) |
+| 算法、数据结构、状态机、并发、幂等、语义重复 | [algorithms-state-concurrency](algorithms-state-concurrency.md) |
+| 日志、trace、旁路、correlation、live/durable seam | [observability-log-pipeline](observability-log-pipeline.md) |
+| 测试生命周期、短命测试、harness、合并或删除候选 | [test-asset-lifecycle](test-asset-lifecycle.md) |
+| AI Gateway、MCP Gateway、Application Backend、Native React / 低代码 | [foundation-audit-cards](foundation-audit-cards.md) |
 | helper / manager / wrapper、死代码、过度抽象 | 复用 `../governance/maintainability-dead-abstraction.md` |
 
 只加载命中信号的卡片；完整项目审计也先建风险矩阵，再选卡片，不默认把全部 reference 注入上下文。

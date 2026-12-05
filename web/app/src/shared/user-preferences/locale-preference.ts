@@ -31,8 +31,13 @@ export function mergeLocalePreferenceMeta(
 
 export function readLocalePreferenceFromStorage(): ProfileLocalePreference | null {
   if (typeof window === 'undefined') return null;
-  const v = window.localStorage.getItem(STORAGE_KEY);
-  return isPref(v) ? v : null;
+  try {
+    const v = window.localStorage.getItem(STORAGE_KEY);
+    return isPref(v) ? v : null;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'SecurityError') return null;
+    throw error;
+  }
 }
 
 export function readLocalePreferenceFromUrl(): ProfileLocalePreference | null {
@@ -45,7 +50,14 @@ export function writeLocalePreferenceToStorage(
   preferredLocale: ProfileLocalePreference
 ): void {
   if (typeof window === 'undefined') return;
-  window.localStorage.setItem(STORAGE_KEY, preferredLocale);
+  try {
+    window.localStorage.setItem(STORAGE_KEY, preferredLocale);
+  } catch (error) {
+    // The profile remains authoritative when this optional browser cache is unavailable.
+    if (!(error instanceof DOMException &&
+      (error.name === 'SecurityError' || error.name === 'QuotaExceededError'))) throw error;
+    return;
+  }
   window.dispatchEvent(
     new CustomEvent(LOCALE_PREFERENCE_CHANGE_EVENT, { detail: preferredLocale })
   );

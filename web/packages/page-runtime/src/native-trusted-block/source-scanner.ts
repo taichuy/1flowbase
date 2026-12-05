@@ -3,7 +3,7 @@ import {
   deniedAntdStaticModalMethods,
   deniedCallIdentifiers,
   deniedEscapeIdentifiers
-} from './source-policy-constants';
+} from './source-policy-constants.ts';
 import type { BlockProtocolError } from '@1flowbase/page-protocol';
 
 export interface SourceToken {

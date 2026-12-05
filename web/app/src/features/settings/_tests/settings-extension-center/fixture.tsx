@@ -13,11 +13,18 @@ import { afterEach, beforeEach, expect, vi } from 'vitest';
 
 const extensionsApi = vi.hoisted(() => ({
   settingsInstalledExtensionsQueryKey: vi.fn(
-    (cursor?: string, category?: string) => [
+    (
+      cursor?: string,
+      category?: string,
+      filters?: { q?: string; slot_code?: string; source_kind?: string }
+    ) => [
       'settings',
       'extension-center',
       'installed',
       category ?? 'all',
+      filters?.q ?? '',
+      filters?.slot_code ?? 'all-slots',
+      filters?.source_kind ?? 'all-sources',
       cursor ?? 'start'
     ]
   ),
@@ -242,6 +249,8 @@ function authenticate() {
 async function renderSection(
   category:
     | 'installed'
+    | 'discover'
+    | 'plugins'
     | 'agent-flow'
     | 'capability-plugins'
     | 'host-extensions'

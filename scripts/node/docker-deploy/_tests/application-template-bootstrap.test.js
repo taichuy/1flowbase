@@ -68,6 +68,74 @@ test('image packager rejects an invalid release and mutable references', (t) => 
   assert.notEqual(mutable.status, 0);
 });
 
+test('remote packager falls back across in-flight unsigned HEAD commit but fails closed on tampered checksum', (t) => {
+  const { createHash } = require('node:crypto');
+  const f = fixture(t, 20);
+  const templateDir = path.join(f.source, 'applications-demo/@taichuy/gateway-demo');
+  const v20Sha256 = `sha256:${createHash('sha256').update(f.bytes).digest('hex')}`;
+  const v20Url = 'https://github.com/test/official/releases/download/application-template-taichuy-gateway-demo-v20/taichuy-gateway-demo-v20.zip';
+  const entry = {
+    name: 'Demo',
+    version: '20',
+    source: { kind: 'application_template_release', metadata: { template_id: '@taichuy/gateway-demo', release_version: 20 } },
+    checksum: v20Sha256,
+    download_locator: { kind: 'https', locator: v20Url },
+  };
+  fs.writeFileSync(path.join(templateDir, 'catalog-entry.json'), `${JSON.stringify(entry, null, 2)}\n`);
+  assert.equal(run('git', ['add', '.'], f.source).status, 0);
+  assert.equal(run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'publish signed v20'], f.source).status, 0);
+  const signedV20Commit = run('git', ['rev-parse', 'HEAD'], f.source).stdout.trim();
+
+  // Simulate export-application-template pushing v21 to main while catalog signing workflow is still running (catalog-entry.json removed).
+  const v21Manifest = {
+    schema_version: '1flowbase.portable-template/v1',
+    release: { template_id: '@taichuy/gateway-demo', release_version: 21, name: 'Demo' },
+    pages: [{ page_id: 'new' }], applications: [], data_models: [], plugins: [],
+  };
+  fs.writeFileSync(path.join(templateDir, 'manifest.json'), `${JSON.stringify(v21Manifest, null, 2)}\n`);
+  fs.rmSync(path.join(templateDir, 'catalog-entry.json'));
+  assert.equal(run('git', ['add', '-A'], f.source).status, 0);
+  assert.equal(run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'export v21 awaiting signing'], f.source).status, 0);
+  const unsignedV21Commit = run('git', ['rev-parse', 'HEAD'], f.source).stdout.trim();
+
+  const fakeBin = path.join(f.root, 'fake-bin');
+  fs.mkdirSync(fakeBin, { recursive: true });
+  const assetPath = path.join(f.root, 'v20.zip');
+  fs.writeFileSync(assetPath, f.bytes);
+  const curlShim = path.join(fakeBin, 'curl');
+  fs.writeFileSync(curlShim, `#!/bin/sh\ncat "${assetPath}"\n`, { mode: 0o755 });
+
+  const env = {
+    ...process.env,
+    PATH: `${fakeBin}:${process.env.PATH}`,
+    GIT_CONFIG_COUNT: '1',
+    GIT_CONFIG_KEY_0: `url.file://${f.source}.insteadOf`,
+    GIT_CONFIG_VALUE_0: 'https://github.com/test/official.git',
+  };
+  const fallbackOut = path.join(f.root, 'fallback-out');
+  const fallbackResult = spawnSync('sh', [packager, 'test/official', unsignedV21Commit, fallbackOut], { cwd: repoRoot, env, encoding: 'utf8' });
+  assert.equal(fallbackResult.status, 0, fallbackResult.stderr);
+  const receipt = JSON.parse(fs.readFileSync(path.join(fallbackOut, 'receipt.json'), 'utf8'));
+  assert.equal(receipt.resolved_commit, signedV20Commit);
+  assert.equal(receipt.packages[0].release_version, 20);
+  assert.equal(fs.readFileSync(path.join(fallbackOut, '@taichuy/gateway-demo/template.zip'), 'utf8'), f.bytes);
+
+  // Tampered commit where catalog-entry.json claims release_version 21 with wrong checksum MUST still fail closed.
+  fs.writeFileSync(path.join(templateDir, 'catalog-entry.json'), `${JSON.stringify({
+    ...entry,
+    version: '21',
+    source: { kind: 'application_template_release', metadata: { template_id: '@taichuy/gateway-demo', release_version: 21 } },
+  }, null, 2)}\n`);
+  assert.equal(run('git', ['add', '.'], f.source).status, 0);
+  assert.equal(run('git', ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'tampered v21'], f.source).status, 0);
+  const tamperedCommit = run('git', ['rev-parse', 'HEAD'], f.source).stdout.trim();
+  const tamperedOut = path.join(f.root, 'tampered-out');
+  const tamperedResult = spawnSync('sh', [packager, 'test/official', tamperedCommit, tamperedOut], { cwd: repoRoot, env, encoding: 'utf8' });
+  assert.notEqual(tamperedResult.status, 0);
+  assert.match(tamperedResult.stderr, /release archive checksum mismatch/);
+  assert.equal(fs.existsSync(path.join(tamperedOut, 'receipt.json')), false);
+});
+
 test('both API image targets inherit templates and compose passes the opt-out switch', () => {
   const dockerfile = fs.readFileSync(path.join(repoRoot, 'docker/api-server.Dockerfile'), 'utf8');
   assert.match(dockerfile, /COPY --from=application-template-bootstrap \/application-templates \/app\/api\/resources\/application-templates/);

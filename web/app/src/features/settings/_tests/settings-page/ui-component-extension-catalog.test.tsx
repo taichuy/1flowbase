@@ -74,15 +74,26 @@ describe('Extension Center UI component catalog', () => {
     resetAuthStore();
     authenticateEditor(['ui_management.catalog.download'], 'member');
     useAuthStore.setState({ csrfToken: 'csrf' });
-    uiManagementApi.fetchSettingsUiCatalogPage.mockResolvedValue({
-      catalog_version: '1.0.0',
-      total_components: 1,
-      page_size: 100,
-      page: 1,
-      cursor: 'start',
-      next_cursor: null,
-      records: [catalogComponent, notDownloadedCatalogComponent]
-    });
+    uiManagementApi.fetchSettingsUiCatalogPage.mockImplementation(
+      async (page: number) => ({
+        catalog_version: '1.0.0',
+        total_components: 3,
+        page_size: 2,
+        page,
+        cursor: page === 1 ? 'start' : 'page-2',
+        next_cursor: page === 1 ? 'page-2' : null,
+        records:
+          page === 1
+            ? [catalogComponent, notDownloadedCatalogComponent]
+            : [
+                {
+                  ...catalogComponent,
+                  component_code: 'taichuy.ant-design-x.composer',
+                  name: 'Composer'
+                }
+              ]
+      })
+    );
     uiManagementApi.searchSettingsUiCatalog.mockResolvedValue({
       catalog_version: '1.0.0',
       page: 1,
@@ -104,45 +115,56 @@ describe('Extension Center UI component catalog', () => {
     expect(
       screen.queryByRole('button', { name: '同步分组' })
     ).not.toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'UI 组件' })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    expect(
+      screen.getByRole('button', { name: 'UI 组件', pressed: true })
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '前往 UI 管理' })).toHaveAttribute(
       'href',
       '/settings/ui-management/components'
     );
+    const table = screen.getByRole('table');
     expect(
-      screen.queryByRole('button', { name: /安装|启用|停用|卸载/ })
+      within(table).queryByRole('button', { name: /安装|启用|停用|卸载/ })
     ).not.toBeInTheDocument();
 
-    const bubbleRow = screen.getByText('Bubble').closest('tr');
-    const senderRow = screen.getByText('Sender').closest('tr');
-    expect(bubbleRow).not.toBeNull();
-    expect(senderRow).not.toBeNull();
-    expect(
-      within(bubbleRow!).getByRole('button', { name: '更新' })
-    ).toBeInTheDocument();
-    expect(
-      within(senderRow!).getByRole('button', { name: '下载' })
-    ).toBeInTheDocument();
-
-    fireEvent.click(within(bubbleRow!).getByRole('button', { name: '更新' }));
-    await waitFor(() =>
-      expect(
-        uiManagementApi.downloadSettingsUiCatalogComponent
-      ).toHaveBeenCalledWith('taichuy.ant-design-x.bubble', 'csrf')
-    );
+    const bubble = within(table).getByRole('row', { name: /Bubble/ });
+    const sender = within(table).getByRole('row', { name: /Sender/ });
+    for (const [row, action, code] of [
+      [bubble, '更新', catalogComponent.component_code],
+      [sender, '下载', notDownloadedCatalogComponent.component_code]
+    ] as const) {
+      fireEvent.click(within(row).getByRole('button', { name: action }));
+      await waitFor(() =>
+        expect(
+          uiManagementApi.downloadSettingsUiCatalogComponent
+        ).toHaveBeenCalledWith(code, 'csrf')
+      );
+    }
   });
 
-  test('navigates to another extension center category through the shared tab contract', async () => {
+  test('loads the next numbered page and replaces the previous rows', async () => {
+    renderPanel();
+    await screen.findByRole('row', { name: /Bubble/ });
+    fireEvent.click(screen.getByRole('button', { name: /^(页|Page) 2$/ }));
+    expect(
+      await screen.findByRole('row', { name: /Composer/ })
+    ).toBeInTheDocument();
+    expect(uiManagementApi.fetchSettingsUiCatalogPage).toHaveBeenCalledWith(2);
+    expect(
+      screen.queryByRole('row', { name: /Bubble/ })
+    ).not.toBeInTheDocument();
+  });
+
+  test('navigates to another extension center category through the category button', async () => {
     renderPanel();
     await screen.findByText('Bubble');
 
-    fireEvent.click(screen.getByRole('tab', { name: 'runtime-extensions' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: '插件', pressed: false })
+    );
     expect(routerApi.navigate).toHaveBeenCalledWith({
       to: '/settings/extension-center/$category',
-      params: { category: 'runtime-extensions' },
+      params: { category: 'plugins' },
       search: { q: undefined, cursor: undefined }
     });
   });

@@ -2,7 +2,7 @@ import { existsSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, URL } from 'node:url';
 
-import { oauthAwareApiProxy } from './vite/oauth-proxy';
+import { oauthAwareApiProxy } from './vite/oauth-proxy.ts';
 
 import react from '@vitejs/plugin-react';
 import {
@@ -12,39 +12,39 @@ import {
   type Plugin
 } from 'vite';
 
-import { signInResourceHintsPlugin } from './build/sign-in-resource-hints';
-import { staticAssetCompressionPlugin } from './build/static-assets/compression';
-import { publicSignInPlugin } from './build/public-sign-in';
-import { nativeModuleDeclarationsPlugin } from './build/native-module-declarations';
+import { signInResourceHintsPlugin } from './build/sign-in-resource-hints.ts';
+import { staticAssetCompressionPlugin } from './build/static-assets/compression.ts';
+import { publicSignInPlugin } from './build/public-sign-in.ts';
+import { nativeModuleDeclarationsPlugin } from './build/native-module-declarations.ts';
 import {
   collectAntDesignEsModuleSources,
   nativeAntDesignEsModulesPlugin
-} from './build/native-antd-es-modules';
+} from './build/native-antd-es-modules.ts';
 import {
   collectAntDesignIconModuleSources,
   nativeAntDesignIconsModulesPlugin
-} from './build/native-ant-design-icons-modules';
+} from './build/native-ant-design-icons-modules.ts';
 import {
   collectDndKitModuleSources,
   nativeDndKitModulesPlugin
-} from './build/native-dnd-kit-modules';
-import { vditorAssetsPlugin } from './build/vditor-assets';
-import { pageTreeIconAssetsPlugin } from './build/page-tree-icon-assets';
+} from './build/native-dnd-kit-modules.ts';
+import { vditorAssetsPlugin } from './build/vditor-assets.ts';
+import { pageTreeIconAssetsPlugin } from './build/page-tree-icon-assets.ts';
 import {
   collectDayjsModuleSources,
   nativeDayjsModulesPlugin
-} from './build/native-dayjs-modules';
-import { resolveProductionModulePreloadDependencies } from './build/production-module-preload';
+} from './build/native-dayjs-modules.ts';
+import { resolveProductionModulePreloadDependencies } from './build/production-module-preload.ts';
 import {
   scenarioCodeSplitting,
   scenarioChunkManifestPlugin
-} from './build/scenario-chunk-planner';
-import { FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES } from './src/features/frontstage/lib/native-modules/resolved-dependency-sources';
+} from './build/scenario-chunk-planner.ts';
+import { FRONTSTAGE_NATIVE_REACT_RESOLVED_DECLARATION_SOURCES } from './src/features/frontstage/lib/native-modules/resolved-dependency-sources.ts';
 import {
   DEV_CRITICAL_INTEROP_SPECIFIERS,
   devGenerationCacheDirectory,
   oneFlowbaseDevRuntimePlugin
-} from './vite/dev-runtime';
+} from './vite/dev-runtime.ts';
 
 const reactDraggableBrowserDefines = {
   'process.env.DRAGGABLE_DEBUG': 'false'
@@ -112,7 +112,7 @@ function parseAllowedOrigins(value?: string) {
 }
 
 const PREVIEW_HASHED_VITE_ASSET_RE =
-  /^\/assets\/[^/]+-[A-Za-z0-9_-]{8}\.(?:js|css|html|svg|json|woff2?|ttf|wasm)$/u;
+  /^\/assets\/[^/]+-[A-Za-z0-9_-]{8,}\.(?:js|css|html|svg|json|woff2?|ttf|wasm)$/u;
 
 function previewStaticCacheHeadersPlugin(): Plugin {
   return {
@@ -130,12 +130,12 @@ function previewStaticCacheHeadersPlugin(): Plugin {
         const rawPathname = request.url?.split('?')[0] ?? '/';
         if (!rawPathname.startsWith(normalizedBase)) return next();
         const relPath = `/${rawPathname.slice(normalizedBase.length)}`;
+        if (relPath.startsWith('/assets/') && !isExistingFile(relPath.slice(1))) {
+          response.statusCode = 404;
+          response.end();
+          return;
+        }
         if (PREVIEW_HASHED_VITE_ASSET_RE.test(relPath)) {
-          if (!isExistingFile(relPath.slice(1))) {
-            response.statusCode = 404;
-            response.end();
-            return;
-          }
           response.setHeader(
             'Cache-Control',
             'public, max-age=31536000, immutable'
@@ -340,6 +340,14 @@ export default defineConfig(({ command, mode }) => {
           ? devServerPort
           : 3100,
       strictPort: true,
+      watch: {
+        ignored: [
+          '**/node_modules/**',
+          '**/dist/**',
+          '**/tmp/**',
+          '**/.vite-generations/**'
+        ]
+      },
       warmup: {
         clientFiles: [
           './src/bootstrap.ts',

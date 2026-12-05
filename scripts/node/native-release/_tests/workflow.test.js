@@ -22,6 +22,12 @@ test('Docker release and manual native release share the same build-only workflo
   assert.match(job(docker, 'build-native'), /uses: \.\/\.github\/workflows\/native-build.yml/);
   assert.match(job(docker, 'build-native'), /target: all/);
   assert.match(job(docker, 'build-native'), /release_tag: \$\{\{ needs.select-release.outputs.tag \}\}/);
+  assert.match(job(docker, 'build-native'), /pricing_commit: \$\{\{ needs.select-release.outputs.pricing_commit \}\}/);
+  assert.match(job(docker, 'build-native'), /template_commit: \$\{\{ needs.select-release.outputs.template_commit \}\}/);
+  assert.match(job(docker, 'publish-api-server'), /MODEL_PRICING_REF=\$\{\{ needs\.select-api-server\.outputs\.pricing_commit \}\}/);
+  assert.match(job(docker, 'publish-api-server'), /APPLICATION_TEMPLATE_REF=\$\{\{ needs\.select-api-server\.outputs\.template_commit \}\}/);
+  assert.match(job(build, 'select'), /MODEL_PRICING_REF: \$\{\{ inputs\.pricing_commit \}\}/);
+  assert.match(job(build, 'select'), /APPLICATION_TEMPLATE_REF: \$\{\{ inputs\.template_commit \}\}/);
   assert.match(job(manual, 'build'), /uses: \.\/\.github\/workflows\/native-build.yml/);
   assert.match(job(manual, 'build'), /release_tag: \$\{\{ inputs.release_tag \}\}/);
   for (const target of ['linux-x64', 'linux-arm64', 'macos-x64', 'macos-arm64', 'windows-x64']) assert.ok(build.includes(`target:'${target}'`));

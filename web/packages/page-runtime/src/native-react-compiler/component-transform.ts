@@ -3,8 +3,8 @@ import type { BlockProtocolError } from '@1flowbase/page-protocol';
 import {
   validateNativeTrustedBlockJavaScript,
   validateNativeTrustedBlockSource
-} from '../native-trusted-block-source-policy';
-import { RUNTIME_CAPABILITY_GUARD_BINDING_NAMES } from '../native-trusted-block/runtime-capability-guard';
+} from '../native-trusted-block-source-policy.ts';
+import { RUNTIME_CAPABILITY_GUARD_BINDING_NAMES } from '../native-trusted-block/runtime-capability-guard.ts';
 import {
   DEFAULT_EXPORT_IDENTIFIER,
   MODULES_IDENTIFIER,
@@ -14,13 +14,13 @@ import {
   createModuleBindingPreamble,
   parseTopLevelModuleSyntax,
   tokenizeJavaScriptSource
-} from '../native-trusted-block/source-evaluator-transform';
+} from '../native-trusted-block/source-evaluator-transform.ts';
 import {
   NATIVE_REACT_JSX_RUNTIME_IMPORT_SOURCE,
   type NativeTrustedBlockImportBinding,
   type NativeTrustedBlockInjectedModule
-} from '../native-trusted-block/source-evaluator-types';
-import { transformNativeReactTsx } from './tsx-transform';
+} from '../native-trusted-block/source-evaluator-types.ts';
+import { transformNativeReactTsx } from './tsx-transform.ts';
 
 export type NativeReactComponentTransformResult =
   | {

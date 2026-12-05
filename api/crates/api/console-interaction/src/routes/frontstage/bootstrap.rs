@@ -77,7 +77,7 @@ pub(crate) enum FrontstageBootstrapRead {
     path = "/api/console/frontstage/bootstrap",
     params(FrontstageBootstrapQuery),
     summary = "Bootstrap Frontstage workspace landing and visible block source codes",
-    description = "Resolves the visible Frontstage page tree, target landing page, localized tabs, active page document, and—when the caller's role permits block/code read operations—the root block tree and live database source code in a single HTTP round-trip.",
+    description = "Resolves the visible Frontstage page tree, target landing page, localized tabs, active page document, and, when the caller's role permits block/code read operations, the root block tree and live database source code in a single HTTP round-trip.",
     responses(
         (status = 200, body = FrontstageBootstrapResponse),
         (status = 304, description = "Workspace landing and block revisions unchanged"),

@@ -7,7 +7,7 @@ import {
   useRef,
   useState
 } from 'react';
-import { useAuthTranslation } from '../lib/auth-i18n';
+import { externalAuthErrorKey, useAuthTranslation } from '../lib/auth-i18n';
 
 import {
   navigatePublicRoute,
@@ -21,8 +21,7 @@ import { startEarlyConsoleStartupFlight } from '../api/early-console-startup-fli
 import {
   fetchCurrentMe,
   fetchCurrentSession,
-  type PublicLoginEntry,
-  type PublicOnboardingMode
+  type PublicLoginEntry
 } from '../api/session';
 const BuiltinPasswordSignIn = lazy(() =>
   import('../components/BuiltinPasswordSignIn').then((module) => ({
@@ -30,7 +29,7 @@ const BuiltinPasswordSignIn = lazy(() =>
   }))
 );
 
-import { consumeLoginEntryDiscovery } from '../api/login-entry-discovery';
+import { useLoginEntrySelection } from '../hooks/use-login-entry-selection';
 import { SignInPanel } from '../components/hero/SignInPanel';
 import { HeroAnimation } from '../components/HeroAnimation';
 
@@ -68,36 +67,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     inviteToken?.trim() ||
     locationUrl.searchParams.get('invite')?.trim() ||
     undefined;
-  const invInvalid = t('external_auth.invitation_invalid');
-  const externalErrorMessages: Record<string, string> = externalError
-    ? {
-        registration_disabled: t('external_auth.registration_disabled'),
-        account_too_new: t('external_auth.account_too_new'),
-        email_required: t('external_auth.email_required'),
-        identity_exists: t('external_auth.identity_exists'),
-        identity_unlinked: t('external_auth.identity_unlinked'),
-        registration_ineligible: t('external_auth.registration_ineligible'),
-        cancelled: t('external_auth.cancelled'),
-        invalid_state: t('external_auth.invalid_state'),
-        entry_unavailable: t('external_auth.entry_unavailable'),
-        provider_unavailable: t('external_auth.provider_unavailable'),
-        session_expired: t('external_auth.session_expired'),
-        user_disabled: t('external_auth.user_disabled'),
-        invitation_required: t('external_auth.invitation_required'),
-        invitation_invalid: invInvalid,
-        invitation_expired: invInvalid,
-        invitation_exhausted: invInvalid,
-        invitation_revoked: invInvalid,
-        invitation_email_mismatch: invInvalid
-      }
-    : {};
   const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
-  const [loginEntries, setLoginEntries] = useState<PublicLoginEntry[]>([]);
-  const [onboardingMode, setOnboardingMode] = useState<
-    PublicOnboardingMode | undefined
-  >(undefined);
-  const [loading, setLoading] = useState(true);
-  const [discoveryFailed, setDiscoveryFailed] = useState(false);
   const [startingEntryId, setStartingEntryId] = useState<string | null>(null);
   const [startFailed, setStartFailed] = useState(false);
   const startingRef = useRef(false);
@@ -137,33 +107,13 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     },
     [effectiveInviteToken, navigate]
   );
-  const selectedLoginEntry = useMemo(
-    () =>
-      loginEntries.length === 1
-        ? loginEntries[0]
-        : (loginEntries.find((item) => item.id === loginEntryId) ?? null),
-    [loginEntryId, loginEntries]
-  );
-  const hasInviteToken = Boolean(effectiveInviteToken);
-  const effectiveLoginEntry = useMemo(() => {
-    if (!selectedLoginEntry) return null;
-    if (
-      (hasInviteToken ||
-        onboardingMode === 'personal_workspace' ||
-        onboardingMode === 'default_workspace') &&
-      selectedLoginEntry.auth_type === 'password-local' &&
-      selectedLoginEntry.public_variables.self_registration_enabled !== true
-    ) {
-      return {
-        ...selectedLoginEntry,
-        public_variables: {
-          ...selectedLoginEntry.public_variables,
-          self_registration_enabled: true
-        }
-      };
-    }
-    return selectedLoginEntry;
-  }, [hasInviteToken, onboardingMode, selectedLoginEntry]);
+  const {
+    loginEntries,
+    loading,
+    discoveryFailed,
+    selectedLoginEntry,
+    effectiveLoginEntry
+  } = useLoginEntrySelection(loginEntryId, Boolean(effectiveInviteToken));
   const isDefaultPassword = useMemo(
     () =>
       Boolean(
@@ -186,29 +136,6 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
       authOwner.active = false;
     };
   }, [authOwner]);
-
-  useEffect(() => {
-    let active = true;
-    consumeLoginEntryDiscovery()
-      .then((payload) => {
-        if (!active) return;
-        setLoginEntries(payload.login_entries);
-        setOnboardingMode(payload.onboarding_mode);
-        setDiscoveryFailed(false);
-      })
-      .catch(() => {
-        if (!active) return;
-        setLoginEntries([]);
-        setOnboardingMode(undefined);
-        setDiscoveryFailed(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const requestLoginEntrySelector = useCallback(() => {
     void navigate({
@@ -250,16 +177,18 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
         fetchCurrentMe(),
         fetchCurrentSession()
       ]);
-      if (!authOwner.active) return;
-      const snapshot = {
-        csrfToken: currentSession.csrf_token,
-        actor: currentSession.actor,
-        me,
-        availableRoles: currentSession.available_roles
-      };
-      startEarlyConsoleStartupFlight(snapshot, '/');
-      setAuthenticated(snapshot);
-      await navigate({ to: '/' });
+      // Commit only to the entry that initiated these reads.
+      if (authOwner.active) {
+        const snapshot = {
+          csrfToken: currentSession.csrf_token,
+          actor: currentSession.actor,
+          me,
+          availableRoles: currentSession.available_roles
+        };
+        startEarlyConsoleStartupFlight(snapshot, '/');
+        setAuthenticated(snapshot);
+        navigate({ to: '/' });
+      }
     },
     [authOwner, navigate, setAuthenticated]
   );
@@ -289,18 +218,16 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           filing_html={metadata?.filing_html}
         >
           {urlInviteToken ? (
-            <div
+            <output
               className="auth-sign-in-invite-banner"
               data-testid="sign-in-invitation-banner"
-              role="status"
             >
-              <span>{t('sign_in.invitation_detected')}</span>
-            </div>
+              {t('sign_in.invitation_detected')}
+            </output>
           ) : null}
           {externalError ? (
             <AuthError>
-              {externalErrorMessages[externalError] ??
-                t('external_auth.failed')}
+              {t(externalAuthErrorKey(externalError))}
             </AuthError>
           ) : null}
           {startFailed ? (

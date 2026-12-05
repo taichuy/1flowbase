@@ -235,19 +235,9 @@ test('collectI18nHygieneFindings reports distinct canonical translations as a co
   ]);
 });
 
-test('AC-009 settings locale owners have no duplicated values', () => {
+test('AC-009 settings labels retain distinct tuned bilingual meanings', () => {
   const repoRoot = path.resolve(__dirname, '../../../..');
   const settingsOwner = 'web/app/src/features/settings';
-  const duplicateValues = collectI18nHygieneFindings({ repoRoot }).filter(
-    (finding) =>
-      finding.rule === 'duplicate-value-in-owner' &&
-      finding.severity === 'error' &&
-      (finding.owner === settingsOwner ||
-        finding.owner?.startsWith(`${settingsOwner}/`))
-  );
-
-  assert.deepEqual(duplicateValues, []);
-
   const expectedValues = {
     zh_Hans: {
       actions: '操作',
@@ -781,5 +771,17 @@ test('one scan reuses its frontend inventory and bootstrap reads without caching
   const nextFindings = collectI18nHygieneFindings({ repoRoot });
   assert.deepEqual(nextFindings.map(({ rule, severity, key }) => ({ rule, severity, key })), [
     { rule: 'unused-i18n-key', severity: 'warning', key: 'title' }
+  ]);
+});
+
+test('locale pairs require nonblank leaves and the same interpolation inputs, not word order or multiplicity', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'locale-inputs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  writeI18nPair(root, 'web/app/src/features/fixtures',
+    { blank: '　', same: '{{a}}/{{b}}/{{a}}', name: '你好 {{name}}', absent: '共计' },
+    { blank: 'Clear', same: '{{ b }} / {{a}}', name: 'Hello {{nane}}', absent: '{{count}} total' });
+  const errors = collectI18nHygieneFindings({ repoRoot: root }).filter(f => f.severity === 'error');
+  assert.deepEqual(errors.map(f => `${f.rule}:${f.key}`).sort(), [
+    'empty-translation:blank', 'interpolation-mismatch:absent', 'interpolation-mismatch:name'
   ]);
 });

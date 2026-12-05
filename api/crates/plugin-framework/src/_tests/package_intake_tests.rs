@@ -635,6 +635,11 @@ async fn package_intake_accepts_node_packaged_signed_archive() {
     assert_eq!(result.signature_status, "verified");
     assert_eq!(result.trust_level, "verified_official");
     assert_eq!(result.manifest.plugin_id, "openai_compatible@0.2.0");
+    assert_eq!(result.manifest.icon.as_deref(), Some("_assets/icon.svg"));
+    assert_eq!(
+        fs::read(result.extracted_root.join("_assets/icon.svg")).unwrap(),
+        fs::read(fixture_dir.path().join("_assets/icon.svg")).unwrap()
+    );
 }
 
 fn create_signed_package_fixture(input: SignedFixtureInput<'_>) -> SignedPackageFixture {
@@ -709,6 +714,10 @@ fn write_provider_fixture(
     trust_level: &str,
 ) {
     dir.write_str(
+        "_assets/icon.svg",
+        r#"<svg xmlns="http://www.w3.org/2000/svg"/>"#,
+    );
+    dir.write_str(
         "manifest.yaml",
         &format!(
             r#"manifest_version: 1
@@ -718,7 +727,7 @@ publisher_namespace: taichuy
 vendor: taichuy
 display_name: {provider_code}
 description: provider package
-icon: icon.svg
+icon: _assets/icon.svg
 source_kind: {source_kind}
 trust_level: {trust_level}
 consumption_kind: runtime_extension

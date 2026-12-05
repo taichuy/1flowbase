@@ -21,7 +21,10 @@ impl WorkflowExtensionTarget {
             path: "/api/ex/{slug}".into(),
         }
     }
-    pub fn registration(owner: ConsoleOperationOwner, order: i32) -> ConsoleOperationRegistration {
+    pub(super) fn registration(
+        owner: ConsoleOperationOwner,
+        order: i32,
+    ) -> ConsoleOperationRegistration {
         ConsoleOperationRegistration {
             root_workspace_only: false,
             operation_id: Self::ID.into(),

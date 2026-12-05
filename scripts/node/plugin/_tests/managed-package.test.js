@@ -80,8 +80,36 @@ test('CLI packages a static declarative extension as a checksummed noarch archiv
   assert.equal(fs.readFileSync(path.join(out, `${archive}.sha256`), 'utf8'), `${digest}  ${archive}\n`);
   const entries = spawnSync('tar', ['-tzf', path.join(out, archive)], { encoding: 'utf8' });
   assert.equal(entries.status, 0);
+  const memberLines = entries.stdout.split(/\r?\n/);
   for (const name of ['manifest.yaml', 'ui/overlay.tsx', 'i18n/en.json', 'README.zh.md', 'LICENSE.txt']) {
-    assert.ok(entries.stdout.split('\n').includes(`./${name}`));
+    assert.ok(memberLines.includes(`./${name}`) || memberLines.includes(name));
   }
   assert.doesNotMatch(entries.stdout, /\.\/bin\//);
+});
+
+test('packager enforces canonical _assets/icon.svg path when manifest declares icon', (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'icon-contract-package-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const plugin = path.join(root, 'fixture');
+  const out = path.join(root, 'out');
+  fs.cpSync(path.resolve(__dirname, '../../../../api/plugins/fixtures/acme.shell-surface'), plugin, { recursive: true });
+  const manifestPath = path.join(plugin, 'manifest.yaml');
+  const baseManifest = fs.readFileSync(manifestPath, 'utf8');
+
+  // Non-canonical icon path is rejected
+  fs.writeFileSync(manifestPath, `${baseManifest}\nicon: icon.svg\n`);
+  assert.throws(() => createPluginPackage(plugin, out), /_assets\/icon\.svg/);
+
+  // Canonical icon path without physical _assets/icon.svg is rejected
+  fs.writeFileSync(manifestPath, `${baseManifest}\nicon: _assets/icon.svg\n`);
+  assert.throws(() => createPluginPackage(plugin, out), /缺少 _assets\/icon\.svg/);
+
+  // Canonical icon path with physical _assets/icon.svg succeeds and packs _assets/icon.svg
+  fs.mkdirSync(path.join(plugin, '_assets'), { recursive: true });
+  fs.writeFileSync(path.join(plugin, '_assets/icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"/>\n');
+  const artifact = createPluginPackage(plugin, out);
+  const entries = spawnSync('tar', ['-tzf', artifact.packageFile], { encoding: 'utf8' });
+  assert.equal(entries.status, 0);
+  const iconMembers = entries.stdout.split(/\r?\n/);
+  assert.ok(iconMembers.includes('./_assets/icon.svg') || iconMembers.includes('_assets/icon.svg'));
 });

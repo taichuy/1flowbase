@@ -7,17 +7,29 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { useTranslation } from 'react-i18next';
 import * as i18nModule from '../../shared/i18n/app-i18n';
 import { AppI18nProvider } from '../AppI18nProvider';
+import { ApplicationBootBoundary } from '../ApplicationBootBoundary';
 import { writeLocalePreferenceToStorage } from '../../shared/user-preferences/locale-preference';
 
+const auth = vi.hoisted(() => ({ me: null as { preferred_locale: string } | null }));
 vi.mock('../../state/auth-store', () => ({
-  useAuthStore: (selector: (state: { me: null }) => unknown) =>
-    selector({ me: null })
+  useAuthStore: (selector: (state: typeof auth) => unknown) => selector(auth)
 }));
 
 afterEach(() => {
+  auth.me = null;
   vi.restoreAllMocks();
   localStorage.clear();
   dayjs.locale('en');
+});
+
+test('a profile locale applies to the protected shell when browser storage is denied', async () => {
+  auth.me = { preferred_locale: 'zh_Hans' };
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Storage disabled', 'SecurityError');
+  });
+  render(<AppI18nProvider><DatePicker.RangePicker open defaultPickerValue={[dayjs('2026-11-04'), dayjs('2026-12-04')]} /></AppI18nProvider>);
+  expect(await screen.findByText('11月')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('zh-Hans');
 });
 
 test('date range calendar follows the app language, including months and weekdays', async () => {
@@ -32,11 +44,13 @@ test('date range calendar follows the app language, including months and weekday
   );
 
   expect(await screen.findByText('11月')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('zh-Hans');
   expect(screen.getAllByText('一').length).toBeGreaterThan(0);
   expect(screen.queryByText('Nov')).not.toBeInTheDocument();
 
   await act(async () => writeLocalePreferenceToStorage('en_US'));
   expect(await screen.findByText('Nov')).toBeInTheDocument();
+  expect(document.documentElement.lang).toBe('en-US');
   expect(screen.getAllByText('Mo').length).toBeGreaterThan(0);
   expect(screen.queryByText('11月')).not.toBeInTheDocument();
 
@@ -119,4 +133,21 @@ test('keeps an already displayed page and draft mounted while the next locale is
   expect(await screen.findByText(chinese)).toBeInTheDocument();
   expect(screen.getByText('unsaved draft')).toBe(draft);
   expect(mounts).toBe(1);
+});
+
+test('the boot boundary receives an initial namespace failure rather than stranding the skeleton', async () => {
+  const failure = new Error('namespace unavailable');
+  const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  vi.spyOn(i18nModule, 'isShellTopbarI18nReady').mockReturnValue(false);
+  vi.spyOn(i18nModule, 'prepareShellTopbarI18n').mockRejectedValue(failure);
+  render(
+    <ApplicationBootBoundary>
+      <AppI18nProvider>ready</AppI18nProvider>
+    </ApplicationBootBoundary>
+  );
+  expect(await screen.findByRole('alert')).toBeVisible();
+  expect(log).toHaveBeenCalledWith(
+    '[1flowbase-runtime] application failed',
+    expect.objectContaining({ error: failure })
+  );
 });

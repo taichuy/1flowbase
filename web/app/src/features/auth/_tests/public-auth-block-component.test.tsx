@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import {
   act,
   fireEvent,
@@ -43,6 +45,48 @@ describe('PublicAuthBlock Native Host composition', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  test('native compilation localizes only the shipped password snapshot', async () => {
+    writeLocalePreferenceToStorage('zh_Hans');
+    const dir = '../../api/crates/control-plane/src/auth';
+    const source = readFileSync(
+      `${dir}/public_ui_blocks/password_local.tsx`,
+      'utf8'
+    );
+    const previous = readFileSync(
+      `${dir}/public_ui_blocks/password_local_selector_snapshot.tsx`,
+      'utf8'
+    );
+    // Pin the exact pre-localization migration target, not a lookalike fixture.
+    expect(createHash('sha256').update(previous).digest('hex')).toBe(
+      'bfc1335dbab6c5fd094b4d7fdc74c30ab8db4cee139b9d2361a999fd0a05ee37'
+    );
+    const onAuthenticated = vi.fn();
+    const { rerender } = render(
+      <PublicAuthBlock
+        instance={instance(previous)}
+        nativeCompiler={compiler(previous)}
+        onAuthenticated={onAuthenticated}
+      />
+    );
+    expect(
+      within(await publicAuthShadow()).getByLabelText('Account or email')
+    ).toBeVisible();
+    rerender(
+      <PublicAuthBlock
+        instance={instance(source)}
+        nativeCompiler={compiler(source)}
+        onAuthenticated={onAuthenticated}
+      />
+    );
+    const form = within(await publicAuthShadow('账号或邮箱'));
+    expect(form.getByLabelText('密码')).toBeVisible();
+    fireEvent.change(form.getByLabelText('账号或邮箱'), {
+      target: { value: 'alice' }
+    });
+    act(() => writeLocalePreferenceToStorage('en_US'));
+    expect(form.getByLabelText('Account or email')).toHaveValue('alice');
   });
 
   test('keeps the panel animation until the configured form commits, not just until the next frame', async () => {
@@ -342,6 +386,22 @@ describe('PublicAuthBlock Native Host composition', () => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     }
   );
+
+  test('does not retry a pending compilation that fails after unmount', async () => {
+    const preparation = deferred<{ ok: false; diagnostics: [] }>();
+    const nativeCompiler = vi.fn().mockReturnValue(preparation.promise);
+    const view = render(
+      <PublicAuthBlock
+        instance={instance('export default function Pending() { return null; }')}
+        onAuthenticated={vi.fn()}
+        nativeCompiler={nativeCompiler}
+      />
+    );
+    await waitFor(() => expect(nativeCompiler).toHaveBeenCalledOnce());
+    view.unmount();
+    await act(async () => preparation.resolve({ ok: false, diagnostics: [] }));
+    expect(nativeCompiler).toHaveBeenCalledOnce();
+  });
 
   test('AC-003 switches to the bundled form after the preparation deadline and ignores a late compiler result', async () => {
     vi.useFakeTimers();

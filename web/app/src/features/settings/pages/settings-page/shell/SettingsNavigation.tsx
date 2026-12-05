@@ -1,8 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 
 import type { SectionNavItem } from '../../../../../shared/ui/section-page-layout/SectionPageLayout';
 import { SectionPageLayout } from '../../../../../shared/ui/section-page-layout/SectionPageLayout';
-import { SETTINGS_PAGE_DESCRIPTION } from './settings-page-copy';
+import { settingsDescriptionKey } from './settings-page-copy';
 
 export function SettingsNavigation({
   activeKey,
@@ -15,9 +16,10 @@ export function SettingsNavigation({
   children: ReactNode;
   heightMode?: 'natural' | 'viewport';
 }) {
+  const { t } = useTranslation('settings');
   return (
     <SectionPageLayout
-      pageDescription={SETTINGS_PAGE_DESCRIPTION}
+      pageDescription={t(settingsDescriptionKey)}
       navItems={navItems}
       activeKey={activeKey}
       contentWidth="wide"

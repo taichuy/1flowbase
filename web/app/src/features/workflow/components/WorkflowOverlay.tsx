@@ -51,6 +51,7 @@ export function WorkflowOverlay({
   onPublish,
   onRevertToDraft
 }: WorkflowOverlayProps) {
+  const issuesLabel = i18nText('agentFlow', 'auto.issues');
   const statusTag = {
     idle: { color: 'default', label: i18nText('agentFlow', 'auto.free') },
     saving: { color: 'blue', label: i18nText('agentFlow', 'auto.saving') },
@@ -73,11 +74,11 @@ export function WorkflowOverlay({
         {testRunAction}
         <Badge count={issueErrorCount} size="small">
           <Button
-            aria-label="Issues"
+            aria-label={issuesLabel}
             icon={<IssuesCloseOutlined />}
             disabled={interactionLocked}
             onClick={onOpenIssues}
-            title="Issues"
+            title={issuesLabel}
           />
         </Badge>
         <Button

@@ -99,7 +99,7 @@ where
             .replace_login_entry_public_ui_block_if_matches(
                 domain::BUILTIN_PASSWORD_LOGIN_ENTRY_ID,
                 crate::auth::public_ui::PREVIOUS_PASSWORD_LOCAL_PUBLIC_UI_BLOCK,
-                crate::auth::public_ui::PASSWORD_LOCAL_PUBLIC_UI_BLOCK,
+                crate::auth::public_ui::SELECTOR_PASSWORD_LOCAL_PUBLIC_UI_BLOCK,
             )
             .await?;
         self.repository

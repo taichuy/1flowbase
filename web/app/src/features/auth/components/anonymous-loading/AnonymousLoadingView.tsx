@@ -36,6 +36,7 @@ export function AnonymousLoadingState({
       role="status"
       aria-live="polite"
       aria-label="thinking"
+      lang="en"
     >
       <div
         className={`anonymous-loading__spin${showSpinner ? ' anonymous-loading__spin--active' : ''}`}
@@ -43,7 +44,14 @@ export function AnonymousLoadingState({
         {showSpinner && (
           <div className="anonymous-loading__indicator" aria-hidden="true">
             <svg viewBox="0 0 1024 1024" focusable="false" fill="currentColor">
-              <path d={AUTH_LOADING_ICON_PATH} />
+              {/* Round-ended quarter circle in the same 1024-unit viewport. */}
+              <path
+                d="M512 36a476 476 0 0 1 476 476"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="72"
+                strokeLinecap="round"
+              />
             </svg>
             <span>thinking</span>
           </div>
@@ -53,7 +61,7 @@ export function AnonymousLoadingState({
             {showSkeleton && (
               <div className="anonymous-loading__skeleton">
                 <div className="anonymous-loading__section">
-                  <h3 style={{ width: compact ? '38%' : '28%' }} />
+                  <div className="anonymous-loading__title" style={{ width: compact ? '38%' : '28%' }} />
                   <ul>
                     {['92%', '84%', '76%', '68%', '52%']
                       .slice(0, compact ? 3 : 5)

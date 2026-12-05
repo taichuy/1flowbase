@@ -3,6 +3,7 @@ use super::*;
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/contribution-authorizations",
+    description = "Grant contribution authorizations to the selected extension installation.",
     operation_id = "extension_center.contribution_authorizations.grant",
     summary = "Grant installed contribution authorizations",
     request_body = GrantContributionPermissionRequest,
@@ -31,6 +32,7 @@ pub(super) async fn grant_contribution_authorizations(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/contribution-authorizations/revoke",
+    description = "Revoke contribution authorizations from the selected extension installation.",
     operation_id = "extension_center.contribution_authorizations.revoke",
     summary = "Revoke installed contribution authorizations",
     request_body = RevokeContributionPermissionRequest,
@@ -59,6 +61,7 @@ pub(super) async fn revoke_contribution_authorizations(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/installed/{installation_id}/contribution-authorizations",
+    description = "Read the contribution authorizations for one installed extension.",
     operation_id = "extension_center.contribution_authorizations.view",
     summary = "View installed contribution authorizations",
     responses((status = 200, body = ContributionAuthorizationResponse), (status = 403, body = crate::error_response::ErrorBody))

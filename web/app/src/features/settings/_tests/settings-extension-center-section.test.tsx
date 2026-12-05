@@ -1,8 +1,8 @@
 import {
   setupExtensionCenterFixture,
   extensionsApi,
-  applicationsApi,
   routerApi,
+  installedEntry,
   catalogEntry,
   installableCatalogEntry,
   renderSection,
@@ -11,12 +11,17 @@ import {
   change,
   keyDown
 } from './settings-extension-center/fixture';
-import { screen, waitFor, within } from '@testing-library/react';
-import { describe, expect, test } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import { settingsConsoleNavigationQueryKey } from '../api/console-navigation';
 import { SettingsExtensionCenterSection } from '../pages/settings-page/SettingsExtensionCenterSection';
 
 describe('SettingsExtensionCenterSection', () => {
   setupExtensionCenterFixture();
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
 
   test('AC-001 keeps the local category inventory visible when the remote catalog is unavailable', async () => {
     extensionsApi.fetchSettingsExtensionCatalog.mockRejectedValueOnce(
@@ -31,10 +36,13 @@ describe('SettingsExtensionCenterSection', () => {
     expect(
       await screen.findByText('在线扩展目录暂时无法加载')
     ).toBeInTheDocument();
-    expect(await screen.findByText('openai')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('article', { name: /openai/ })
+    ).toBeInTheDocument();
     expect(extensionsApi.fetchSettingsInstalledExtensions).toHaveBeenCalledWith(
       undefined,
-      'runtime-extensions'
+      'runtime-extensions',
+      expect.objectContaining({ locale: 'zh_Hans' })
     );
     await waitFor(() => {
       expect(
@@ -57,31 +65,47 @@ describe('SettingsExtensionCenterSection', () => {
     });
     await click(screen.getByRole('button', { name: '重新加载目录' }));
 
-    expect(await screen.findByText('OpenAI Provider')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('article', { name: /OpenAI Provider/ })
+    ).toBeInTheDocument();
     expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledTimes(
       2
     );
   });
 
-  test('AC-005 loads installed inventory without a remote update check and checks only after the explicit action', async () => {
+  test('AC-005 loads installed plugin store without a remote update check and switches cleanly to Discover', async () => {
     await renderSection();
 
-    expect(await screen.findByText('openai')).toBeInTheDocument();
-    expect(screen.getAllByRole('tab')).toHaveLength(10);
-    expect(screen.getByRole('tab', { name: '应用模板' })).toBeInTheDocument();
-    expect(screen.getByRole('tab', { name: 'UI 组件' })).toBeInTheDocument();
+    const card = await screen.findByRole('article', { name: /openai/ });
     expect(
-      screen.getByRole('columnheader', { name: '来源' })
+      screen.getByRole('button', { name: '已安装', pressed: true })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('columnheader', { name: '可信度' })
+      screen.getByRole('button', { name: '发现', pressed: false })
     ).toBeInTheDocument();
-    expect(screen.getByText('可配置')).toBeInTheDocument();
     expect(
-      screen.getByRole('button', { name: '配置供应商' })
+      screen.getByRole('button', { name: '全部插件', pressed: true })
     ).toBeInTheDocument();
+    const topToolbar = document.querySelector('.ext-center__topbar-right');
+    expect(topToolbar).not.toBeNull();
+    expect(
+      within(topToolbar as HTMLElement).getByRole('button', {
+        name: '上传插件'
+      })
+    ).toBeEnabled();
+    expect(document.querySelector('.ext-quick-bar')).toBeNull();
+    expect(within(card).getByText('可配置')).toBeInTheDocument();
+    expect(
+      within(card).getByRole('button', { name: '配置供应商' })
+    ).toBeInTheDocument();
+    expect(extensionsApi.fetchSettingsInstalledExtensions).toHaveBeenCalledWith(
+      undefined,
+      'plugins',
+      expect.objectContaining({ locale: 'zh_Hans' })
+    );
     expect(extensionsApi.fetchSettingsExtensionCatalog).not.toHaveBeenCalled();
     expect(extensionsApi.checkSettingsExtensionUpdates).not.toHaveBeenCalled();
+
     await click(screen.getByRole('button', { name: '检查更新' }));
     await waitFor(() => {
       expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledWith(
@@ -104,15 +128,15 @@ describe('SettingsExtensionCenterSection', () => {
         .closest('[data-update-state]')
     ).toHaveAttribute('data-update-state', 'update_available');
 
-    await click(screen.getByRole('tab', { name: 'runtime-extensions' }));
+    await click(screen.getByRole('button', { name: '发现' }));
     expect(routerApi.navigate).toHaveBeenCalledWith({
       to: '/settings/extension-center/$category',
-      params: { category: 'runtime-extensions' },
+      params: { category: 'discover' },
       search: { q: undefined, cursor: undefined }
     });
   });
 
-  test('catalog tabs label remote versions as latest and automatically check only installed rows', async () => {
+  test('catalog tabs automatically check only installed rows and open details with latest version label', async () => {
     const pendingCheck = deferred<{
       category: 'runtime-extensions';
       items: Array<{
@@ -144,31 +168,28 @@ describe('SettingsExtensionCenterSection', () => {
     extensionsApi.checkSettingsExtensionUpdates.mockReturnValue(
       pendingCheck.promise
     );
-    await renderSection('runtime-extensions');
+    await renderSection('plugins');
 
-    const row = await screen.findByRole(
-      'row',
+    const card = await screen.findByRole(
+      'article',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
+    const chips = document.querySelector('.ext-center__chips');
+    expect(chips).not.toBeNull();
+    expect(within(chips as HTMLElement).getAllByRole('button')).toHaveLength(8);
     expect(
-      screen.getByRole('columnheader', { name: '最新版本' })
+      within(chips as HTMLElement).getByRole('button', {
+        name: '插件',
+        pressed: true
+      })
     ).toBeInTheDocument();
+    expect(within(card).getByText('v1.1.0')).toBeInTheDocument();
     expect(
-      screen.queryByRole('columnheader', { name: '当前版本' })
-    ).not.toBeInTheDocument();
-    expect(within(row).getByText('1.1.0')).toBeInTheDocument();
-    expect(
-      within(row)
+      within(card)
         .getByRole('button', { name: '更新' })
         .closest('[data-update-state]')
     ).toHaveAttribute('data-update-state', 'checking');
-    expect(
-      within(row)
-        .getByRole('button', { name: '更新' })
-        .closest('[data-update-state]')
-        ?.querySelector('.ant-badge-dot')
-    ).toHaveStyle('background: transparent');
     expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledWith(
       {
         category: 'runtime-extensions',
@@ -196,11 +217,15 @@ describe('SettingsExtensionCenterSection', () => {
     });
     await waitFor(() => {
       expect(
-        within(row)
+        within(card)
           .getByRole('button', { name: '更新' })
           .closest('[data-update-state]')
       ).toHaveAttribute('data-update-state', 'update_available');
     });
+
+    await click(within(card).getByRole('button', { name: '查看' }));
+    const drawer = await screen.findByRole('dialog');
+    expect(within(drawer).getByText('最新版本')).toBeInTheDocument();
   });
 
   test('catalog tabs show a failed automatic update check as unknown_error', async () => {
@@ -209,43 +234,215 @@ describe('SettingsExtensionCenterSection', () => {
     );
 
     await renderSection('runtime-extensions');
-    const row = await screen.findByRole(
-      'row',
+    const card = await screen.findByRole(
+      'article',
       { name: /OpenAI Provider/ },
       { timeout: 5000 }
     );
 
     await waitFor(() => {
       expect(
-        within(row)
+        within(card)
           .getByRole('button', { name: '更新' })
           .closest('[data-update-state]')
       ).toHaveAttribute('data-update-state', 'unknown_error');
     });
   });
 
-  test('catalog tabs do not recheck the local inventory when the online page changes', async () => {
-    const view = await renderSection('runtime-extensions');
-    await waitFor(() => {
-      expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledTimes(
-        1
-      );
-    });
+  test('auto-dropdown infinite scroll appends next page entries without resetting loaded cards or navigating URL cursor', async () => {
+    let intersectCallback:
+      | ((entries: Array<{ isIntersecting: boolean }>) => void)
+      | null = null;
+    class MockIntersectionObserver {
+      constructor(
+        callback: (entries: Array<{ isIntersecting: boolean }>) => void
+      ) {
+        intersectCallback = callback;
+      }
+      observe() {}
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
 
-    view.rerender(
-      <SettingsExtensionCenterSection
-        category="runtime-extensions"
-        cursor="cursor-2"
-      />
+    extensionsApi.fetchSettingsExtensionCatalog
+      .mockResolvedValueOnce({
+        category: 'runtime-extensions',
+        catalog_page: 'page-1',
+        catalog_page_number: 1,
+        catalog_page_checksum: 'sha256:page-1',
+        catalog_page_locator: 'runtime-extensions/catalog/v1/pages/1.json',
+        limit: 1,
+        next_cursor: 'cursor-page-2',
+        total_entries: 2,
+        entries: [catalogEntry]
+      })
+      .mockResolvedValueOnce({
+        category: 'runtime-extensions',
+        catalog_page: 'page-2',
+        catalog_page_number: 2,
+        catalog_page_checksum: 'sha256:page-2',
+        catalog_page_locator: 'runtime-extensions/catalog/v1/pages/2.json',
+        limit: 1,
+        next_cursor: null,
+        total_entries: 2,
+        entries: [
+          {
+            ...installableCatalogEntry,
+            id: 'runtime-extensions:taichuy/anthropic',
+            name: 'Anthropic Provider',
+            artifact: 'anthropic'
+          }
+        ]
+      });
+
+    await renderSection('plugins');
+    expect(
+      await screen.findByRole('article', { name: /OpenAI Provider/ })
+    ).toBeInTheDocument();
+    expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledTimes(
+      1
     );
 
+    await act(async () => {
+      intersectCallback?.([{ isIntersecting: true }]);
+    });
+
+    expect(
+      await screen.findByRole('article', { name: /Anthropic Provider/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('article', { name: /OpenAI Provider/ })
+    ).toBeInTheDocument();
+    expect(
+      extensionsApi.fetchSettingsExtensionCatalog
+    ).toHaveBeenLastCalledWith('runtime-extensions', {
+      q: undefined,
+      slot_code: undefined,
+      cursor: 'cursor-page-2'
+    });
+    expect(routerApi.navigate).not.toHaveBeenCalled();
+    expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledTimes(
+      1
+    );
+  });
+
+  test('filters installed plugins by protocol chip, resource scope, and opens authorized plugin settings route', async () => {
+    const sshPlugin = {
+      ...installedEntry,
+      id: 'ssh-installation-1',
+      catalog_id: 'runtime-extensions:taichuy/ssh',
+      artifact_id: 'ssh',
+      display_name: 'SSH 远程管理',
+      description: '提供远程主机 SSH 连接与命令管理能力',
+      plugin_type: 'managed_service',
+      slot_codes: ['console_route', 'managed_service'],
+      application_action: 'none' as const,
+      application_status: 'not_required' as const,
+      settings_path: '/settings/ssh'
+    };
+    extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValue({
+      limit: 24,
+      total_entries: 1,
+      next_cursor: null,
+      entries: [sshPlugin]
+    });
+
+    const { queryClient } = await renderSection('installed');
+    act(() => {
+      queryClient.setQueryData([...settingsConsoleNavigationQueryKey, 'root'], {
+        route_definitions: [{ route_id: 'plugin.ssh', path: '/settings/ssh' }],
+        navigation_items: []
+      });
+    });
+
+    const card = await screen.findByRole('article', { name: 'SSH 远程管理' });
+    expect(
+      within(card).getByText('提供远程主机 SSH 连接与命令管理能力')
+    ).toBeInTheDocument();
+    await click(within(card).getByRole('button', { name: '打开设置' }));
+    expect(routerApi.navigate).toHaveBeenCalledWith({ to: '/settings/ssh' });
+
+    await click(screen.getByRole('button', { name: '网关与网络' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, 'plugins', {
+        locale: 'zh_Hans',
+        q: undefined,
+        slot_code: 'gateway_network',
+        source_kind: undefined
+      });
+    });
+
+    expect(screen.getByText('来源：')).toBeInTheDocument();
+    await click(screen.getByRole('button', { name: '来源' }));
+    await click(await screen.findByRole('button', { name: '本地上传' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, 'plugins', {
+        locale: 'zh_Hans',
+        q: undefined,
+        slot_code: 'gateway_network',
+        source_kind: 'uploaded'
+      });
+    });
+
+    await click(screen.getByRole('button', { name: '本地资源包' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, 'resources', {
+        locale: 'zh_Hans',
+        q: undefined,
+        slot_code: undefined,
+        source_kind: 'uploaded'
+      });
+    });
+
+    await click(screen.getByRole('button', { name: '其他' }));
+    await waitFor(() => {
+      expect(
+        extensionsApi.fetchSettingsInstalledExtensions
+      ).toHaveBeenLastCalledWith(undefined, undefined, {
+        locale: 'zh_Hans',
+        q: undefined,
+        slot_code: 'other',
+        source_kind: 'uploaded'
+      });
+    });
+  });
+
+  test('Discover All view renders grouped domain shelves and supports forced catalog snapshot refresh', async () => {
+    extensionsApi.fetchSettingsExtensionCatalog.mockImplementation(
+      async (category: string) => ({
+        category,
+        catalog_page: 'page-1',
+        catalog_page_number: 1,
+        catalog_page_checksum: `sha256:${category}`,
+        catalog_page_locator: `${category}/catalog/v1/pages/1.json`,
+        limit: 6,
+        next_cursor: null,
+        total_entries: category === 'runtime-extensions' ? 1 : 0,
+        entries:
+          category === 'runtime-extensions' ? [installableCatalogEntry] : []
+      })
+    );
+
+    await renderSection('discover');
+    expect(
+      await screen.findByRole('region', { name: '插件' })
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByRole('article', { name: /OpenAI Provider/ })
+    ).toBeInTheDocument();
+
+    await click(screen.getByRole('button', { name: '刷新目录' }));
     await waitFor(() => {
       expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
         'runtime-extensions',
-        { q: undefined, slot_code: undefined, cursor: 'cursor-2' }
-      );
-      expect(extensionsApi.checkSettingsExtensionUpdates).toHaveBeenCalledTimes(
-        1
+        { q: undefined, limit: 6, refresh: true }
       );
     });
   });
@@ -304,15 +501,14 @@ describe('SettingsExtensionCenterSection', () => {
       ]
     });
     await renderSection('agent-flow');
-    await screen.findByText('Fusion');
-    const row = screen.getByRole('row', { name: /Fusion/ });
-    expect(within(row).getByRole('button', { name: '安装' })).toBeEnabled();
+    const card = await screen.findByRole('article', { name: /Fusion/ });
+    expect(within(card).getByRole('button', { name: '安装' })).toBeEnabled();
     expect(
       screen.getByRole('link', { name: '前往 Agent Flow 模板管理' })
     ).toHaveAttribute('href', '/templates');
   });
 
-  test('Root-AC-004 keeps generic install for four catalog categories while MCP uses its library', async () => {
+  test('Root-AC-004 keeps generic install across plugin and catalog categories', async () => {
     extensionsApi.fetchSettingsExtensionCatalog.mockImplementation(
       async (category: string) => ({
         category,
@@ -345,13 +541,13 @@ describe('SettingsExtensionCenterSection', () => {
       'runtime-extensions'
     ] as const) {
       view.rerender(<SettingsExtensionCenterSection category={category} />);
-      const row = await screen.findByRole(
-        'row',
+      const card = await screen.findByRole(
+        'article',
         { name: new RegExp(`${category} Extension`) },
         { timeout: 5000 }
       );
       expect(
-        within(row).getByRole('button', { name: '安装' })
+        within(card).getByRole('button', { name: '安装' })
       ).toBeInTheDocument();
     }
 
@@ -359,27 +555,13 @@ describe('SettingsExtensionCenterSection', () => {
     expect(await screen.findByText('mcp Extension')).toBeInTheDocument();
   });
 
-  test('D5-AC-006 restores cursor from route search and writes pagination to navigation', async () => {
-    await renderSection('runtime-extensions', 'cursor-2', 'openai');
-    await waitFor(() => {
-      expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
-        'runtime-extensions',
-        { q: 'openai', slot_code: undefined, cursor: 'cursor-2' }
-      );
-    });
-    await click(screen.getByRole('button', { name: '上一页' }));
-    expect(routerApi.navigate).toHaveBeenCalledWith({
-      to: '/settings/extension-center/$category',
-      params: { category: 'runtime-extensions' },
-      search: { q: 'openai', cursor: undefined }
-    });
-  });
-
   test('AC-003/AC-007 submits remote search, clears its cursor, and isolates the query key without a model-provider slot', async () => {
     await renderSection('runtime-extensions', 'cursor-2', 'postgres');
 
     const search = await screen.findByRole('searchbox');
-    expect(await screen.findByText('OpenAI Provider')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('article', { name: /OpenAI Provider/ })
+    ).toBeInTheDocument();
     await change(search, { target: { value: '  analytics  ' } });
     await keyDown(search, { key: 'Enter', code: 'Enter' });
 
@@ -396,41 +578,5 @@ describe('SettingsExtensionCenterSection', () => {
       'runtime-extensions',
       { q: 'postgres', slot_code: undefined, cursor: 'cursor-2' }
     );
-  });
-
-  test('AC-007 keeps installed inventory local and omits the remote search control', async () => {
-    await renderSection('installed');
-
-    expect(await screen.findByText('openai')).toBeInTheDocument();
-    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument();
-    expect(extensionsApi.fetchSettingsExtensionCatalog).not.toHaveBeenCalled();
-  });
-
-  test('AC-005 exposes Agent Flow management from its generic catalog', async () => {
-    extensionsApi.fetchSettingsExtensionCatalog.mockResolvedValue({
-      category: 'agent-flow',
-      catalog_page: 'page-1',
-      catalog_page_number: 1,
-      catalog_page_checksum: 'sha256:agent-flow',
-      catalog_page_locator: 'agent-flow/catalog/v1/pages/1.json',
-      limit: 20,
-      next_cursor: null,
-      total_entries: 0,
-      entries: []
-    });
-    await renderSection('agent-flow');
-    expect(
-      await screen.findByRole('link', { name: '前往 Agent Flow 模板管理' })
-    ).toHaveAttribute('href', '/templates');
-    await waitFor(() => {
-      expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
-        'agent-flow',
-        { q: undefined, slot_code: undefined, cursor: undefined }
-      );
-    });
-    expect(extensionsApi.installSettingsExtension).not.toHaveBeenCalled();
-    expect(
-      applicationsApi.previewInstalledApplicationExtension
-    ).not.toHaveBeenCalled();
   });
 });

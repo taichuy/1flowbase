@@ -1,0 +1,143 @@
+.auth-hero-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.auth-sign-in-hero {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-sign-in-hero .hero-shape {
+  position: absolute;
+  aspect-ratio: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle closest-side,
+    var(--light-color),
+    transparent
+  );
+  animation: auth-hero-float 25s ease-in-out infinite alternate;
+}
+
+.auth-sign-in-hero .shape-1 {
+  width: 600px;
+  --light-color: var(--color-primary-bright, #00d084);
+  opacity: 0.105;
+  top: -10%;
+  left: -10%;
+}
+
+.auth-sign-in-hero .shape-2 {
+  width: 800px;
+  --light-color: var(--hero-accent, #00a2ff);
+  opacity: 0.09;
+  bottom: -20%;
+  right: -10%;
+  animation-delay: -5s;
+  animation-duration: 35s;
+  animation-direction: alternate-reverse;
+}
+
+.auth-sign-in-hero .shape-3 {
+  width: 400px;
+  --light-color: var(--leaf-mid, #34d399);
+  opacity: 0.0525;
+  top: 40%;
+  left: 60%;
+  animation-delay: -10s;
+  animation-duration: 20s;
+}
+
+.auth-sign-in-hero .hero-text-block {
+  z-index: 1;
+  text-align: center;
+  padding: 0 clamp(12px, 6vw, 80px);
+  width: 100%;
+  margin-top: -15vh;
+  pointer-events: none;
+  animation: auth-hero-fade-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.auth-sign-in-hero .hero-tagline {
+  --hero-slogan-size: clamp(1.2rem, 2.2vw, 2.5rem);
+  --hero-title-size: calc(var(--hero-slogan-size) * 2.2);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.5rem, 1vw, 1.5rem);
+  line-height: 1.2;
+  font-family: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+}
+
+.auth-sign-in-hero .hero-title-line {
+  font-size: var(--hero-title-size);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  background: linear-gradient(
+    135deg,
+    var(--hero-glow, #a3f5d5) 0%,
+    var(--color-primary-text, #008f5f) 55%,
+    #16211d 95%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 0;
+  line-height: 1.15;
+  filter: drop-shadow(0 0 6px rgb(from var(--hero-glow, #a3f5d5) r g b / 0.5))
+    drop-shadow(
+      0 2px 3px rgb(from var(--color-primary-text, #008f5f) r g b / 0.3)
+    );
+}
+
+.auth-sign-in-hero .hero-slogan-line {
+  font-size: var(--hero-slogan-size);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: #55645d;
+  margin: 0;
+  line-height: 1.15;
+}
+
+@keyframes auth-hero-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes auth-hero-float {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(25px, -40px) scale(1.05);
+  }
+  66% {
+    transform: translate(-15px, 15px) scale(0.95);
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-sign-in-hero .hero-text-block,
+  .auth-sign-in-hero .hero-shape {
+    animation: none;
+  }
+}

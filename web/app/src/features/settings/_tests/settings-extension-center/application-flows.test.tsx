@@ -119,7 +119,7 @@ describe('SettingsExtensionCenterSection', () => {
       }
     });
     await renderSection('installed');
-    const row = await screen.findByRole('row', { name: /sample/ });
+    const row = await screen.findByRole('article', { name: /sample/ });
     await click(within(row).getByRole('button', { name: '应用到工作区' }));
     await waitFor(() => {
       expect(
@@ -207,7 +207,7 @@ describe('SettingsExtensionCenterSection', () => {
     });
 
     await renderSection('installed');
-    const row = await screen.findByRole('row', { name: /present/ });
+    const row = await screen.findByRole('article', { name: /present/ });
     await click(within(row).getByRole('button', { name: '应用到工作区' }));
     expect(await screen.findByText('tool.weather')).toBeInTheDocument();
     await click(screen.getByRole('button', { name: '确认导入并覆盖' }));
@@ -278,7 +278,7 @@ describe('SettingsExtensionCenterSection', () => {
     });
 
     await renderSection('installed');
-    const row = await screen.findByRole('row', { name: /conflict/ });
+    const row = await screen.findByRole('article', { name: /conflict/ });
     await click(within(row).getByRole('button', { name: '应用到工作区' }));
 
     expect(
@@ -326,7 +326,7 @@ describe('SettingsExtensionCenterSection', () => {
       revision: 5
     });
     await renderSection('installed');
-    const row = await screen.findByRole('row', { name: /platform/ });
+    const row = await screen.findByRole('article', { name: /platform/ });
     await click(within(row).getByRole('button', { name: '激活' }));
     const activationTitle = await screen.findByText('激活多语言目录');
     const dialog = activationTitle.closest('[role="dialog"]');

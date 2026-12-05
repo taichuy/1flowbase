@@ -2,6 +2,7 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type PropsWithChildren
@@ -69,52 +70,44 @@ function Runtime({
     () => ({ surfaces, trigger: channel.trigger }),
     [surfaces, channel]
   );
-  return (
-    <SurfaceMenuContext.Provider value={menu}>
-      {children}
-      {surfaces.length > 0 && (
-        <MountedSurfaces
-          key={channel.epoch}
-          surfaces={surfaces}
-          subscribeTrigger={channel.subscribe}
-          pathname={pathname}
-          search={search}
-          navigate={navigate}
-        />
-      )}
-    </SurfaceMenuContext.Provider>
-  );
-}
-
-function MountedSurfaces({
-  surfaces,
-  subscribeTrigger,
-  pathname,
-  search,
-  navigate
-}: LocationProps & {
-  surfaces: readonly ConsoleShellSurfaceSummary[];
-  subscribeTrigger: ReturnType<typeof createTriggerChannel>['subscribe'];
-}) {
-  const [spotlightSpec, setSpotlightSpec] = useState<ShellSpotlightSpec | null>(
-    null
-  );
-  const [spotlightState, setSpotlightState] = useState<ShellSpotlightState>(
-    EMPTY_SPOTLIGHT_STATE
-  );
+  const epochRef = useRef(channel.epoch);
+  useLayoutEffect(() => {
+    epochRef.current = channel.epoch;
+  }, [channel.epoch]);
+  const [spotlightRecord, setSpotlightRecord] = useState<{
+    epoch: string;
+    spec: ShellSpotlightSpec | null;
+    state: ShellSpotlightState;
+  }>(() => ({
+    epoch: channel.epoch,
+    spec: null,
+    state: EMPTY_SPOTLIGHT_STATE
+  }));
+  const spotlightSpec =
+    spotlightRecord.epoch === channel.epoch ? spotlightRecord.spec : null;
+  const spotlightState =
+    spotlightRecord.epoch === channel.epoch
+      ? spotlightRecord.state
+      : EMPTY_SPOTLIGHT_STATE;
   const setSpotlight = useCallback((spec: ShellSpotlightSpec | null) => {
-    setSpotlightSpec(spec);
-    if (!spec) {
-      setSpotlightState((prev) =>
-        prev.active ? { ...EMPTY_SPOTLIGHT_STATE, viewport: prev.viewport } : prev
-      );
-    } else {
-      setSpotlightState((prev) => ({
-        ...prev,
-        active: true,
-        backdrop: spec.backdrop === true
-      }));
-    }
+    const activeEpoch = epochRef.current;
+    setSpotlightRecord((prev) => {
+      const baseState =
+        prev.epoch === activeEpoch ? prev.state : EMPTY_SPOTLIGHT_STATE;
+      return {
+        epoch: activeEpoch,
+        spec,
+        state: !spec
+          ? baseState.active
+            ? { ...EMPTY_SPOTLIGHT_STATE, viewport: baseState.viewport }
+            : baseState
+          : {
+              ...baseState,
+              active: true,
+              backdrop: spec.backdrop === true
+            }
+      };
+    });
   }, []);
   const setSpotlightTarget = useCallback(
     (targetId: string | null) => {
@@ -128,51 +121,91 @@ function MountedSurfaces({
       rect: ShellSpotlightRect | null,
       viewport: { width: number; height: number }
     ) => {
-      setSpotlightState((prev) => ({
-        ...prev,
-        active: true,
-        found,
-        rect,
-        viewport
-      }));
+      const activeEpoch = epochRef.current;
+      setSpotlightRecord((prev) => {
+        const baseState =
+          prev.epoch === activeEpoch ? prev.state : EMPTY_SPOTLIGHT_STATE;
+        return {
+          epoch: activeEpoch,
+          spec: prev.epoch === activeEpoch ? prev.spec : null,
+          state: {
+            ...baseState,
+            active: true,
+            found,
+            rect,
+            viewport
+          }
+        };
+      });
     },
     []
   );
   const handleTargetClick = useCallback(() => {
-    setSpotlightState((prev) => ({
-      ...prev,
-      targetClickSeq: prev.targetClickSeq + 1
-    }));
+    const activeEpoch = epochRef.current;
+    setSpotlightRecord((prev) => {
+      const baseState =
+        prev.epoch === activeEpoch ? prev.state : EMPTY_SPOTLIGHT_STATE;
+      return {
+        epoch: activeEpoch,
+        spec: prev.epoch === activeEpoch ? prev.spec : null,
+        state: {
+          ...baseState,
+          targetClickSeq: baseState.targetClickSeq + 1
+        }
+      };
+    });
   }, []);
   const handleBackdropClick = useCallback(() => {
-    setSpotlightState((prev) => ({
-      ...prev,
-      backdropClickSeq: prev.backdropClickSeq + 1
-    }));
+    const activeEpoch = epochRef.current;
+    setSpotlightRecord((prev) => {
+      const baseState =
+        prev.epoch === activeEpoch ? prev.state : EMPTY_SPOTLIGHT_STATE;
+      return {
+        epoch: activeEpoch,
+        spec: prev.epoch === activeEpoch ? prev.spec : null,
+        state: {
+          ...baseState,
+          backdropClickSeq: baseState.backdropClickSeq + 1
+        }
+      };
+    });
   }, []);
   const commands = useMemo(
-    () => ({ navigate, setSpotlightTarget, setSpotlight, clickSpotlightTarget, hoverSpotlightTarget, hasSpotlightTarget }),
+    () => ({
+      navigate,
+      setSpotlightTarget,
+      setSpotlight,
+      clickSpotlightTarget,
+      hoverSpotlightTarget,
+      hasSpotlightTarget
+    }),
     [navigate, setSpotlightTarget, setSpotlight]
   );
   const bridge = useMemo(
     () => ({
       ...commands,
       location: { pathname, search },
-      subscribeTrigger,
+      subscribeTrigger: channel.subscribe,
       spotlightState
     }),
-    [pathname, search, commands, subscribeTrigger, spotlightState]
+    [commands, pathname, search, channel, spotlightState]
   );
-  useLayoutEffect(() => bindShellSurfaceCommands(bridge), [bridge]);
+  useLayoutEffect(() => bindShellSurfaceCommands(commands), [commands]);
+
   return (
     <ShellSurfaceBridgeContext.Provider value={bridge}>
-      <PluginShellSurfacesHost surfaces={surfaces} />
-      <ShellSpotlightOverlay
-        spec={spotlightSpec}
-        onGeometryChange={handleGeometryChange}
-        onTargetClick={handleTargetClick}
-        onBackdropClick={handleBackdropClick}
-      />
+      <SurfaceMenuContext.Provider value={menu}>
+        {children}
+        {surfaces.length > 0 && (
+          <PluginShellSurfacesHost key={channel.epoch} surfaces={surfaces} />
+        )}
+        <ShellSpotlightOverlay
+          spec={spotlightSpec}
+          onGeometryChange={handleGeometryChange}
+          onTargetClick={handleTargetClick}
+          onBackdropClick={handleBackdropClick}
+        />
+      </SurfaceMenuContext.Provider>
     </ShellSurfaceBridgeContext.Provider>
   );
 }

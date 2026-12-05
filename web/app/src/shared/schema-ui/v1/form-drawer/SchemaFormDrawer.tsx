@@ -212,10 +212,17 @@ export function SchemaFormDrawer({
   const resolvedSubmitText = submitText ?? i18nText('schemaUi', 'auto.save');
   const resolvedCancelText = cancelText ?? i18nText('schemaUi', 'auto.cancel');
   const resolvedInitialValues = useMemo(
-    () => ({
-      ...defaultValuesFromSchema(schema),
-      ...(initialValues ?? {})
-    }),
+    () => {
+      // A complete record already owns every field's initial value. Rebuilding
+      // its translated schema must not manufacture a new record/reset the draft.
+      if (
+        initialValues &&
+        schema.fields.every(({ key }) => Object.hasOwn(initialValues, key))
+      ) {
+        return initialValues;
+      }
+      return { ...defaultValuesFromSchema(schema), ...initialValues };
+    },
     [initialValues, schema]
   );
 

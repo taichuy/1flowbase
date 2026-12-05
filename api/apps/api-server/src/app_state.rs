@@ -98,6 +98,7 @@ pub fn compile_core_console_operation_registry(
 
 #[derive(Debug, Serialize)]
 pub struct CoreConsoleOperationInventorySnapshot {
+    pub published_workflow_policy_target: &'static str,
     pub compiled_inventory: access_control::ConsoleOperationCompiledInventory,
     pub route_assembly: Vec<access_control::ConsoleRouteAssemblyBinding>,
     pub locales: BTreeMap<&'static str, BTreeMap<String, String>>,
@@ -149,6 +150,8 @@ pub fn compile_core_console_operation_inventory_snapshot(
         .collect::<anyhow::Result<BTreeMap<_, _>>>()?;
 
     Ok(CoreConsoleOperationInventorySnapshot {
+        published_workflow_policy_target:
+            control_plane::application::ApplicationOperation::InvokeWorkflowExtension.operation_id(),
         compiled_inventory: inventory.clone(),
         route_assembly: contract_bindings,
         locales,

@@ -1,119 +1,64 @@
-# QA Report Template
+# QA Report Templates (Stage-Matched)
 
-## Scope
+根据当前 QA 阶段选择对应模板：**Stage 1 日常任务快验使用轻量紧凑模板**（拒绝大段空填表格）；**Stage 2 合入核验与 Stage 3 专门会话项目体检/代码审计使用完整审计模板**。
 
-- 当前评估模式：
-- 评估范围：
-- 输入来源：
-- 已运行的验证：
-- 未运行的验证：
+---
 
-## Gate Lane
+## Mode A: Compact Template (`Stage 1: Dev Acceptance`)
 
-- 当前 lane：
-- lane 选择理由：
-- 资源预算与停止条件：
-- 是否存在当前失败脚本 / 错误报告输入：
-- 该失败输入的归属：证据来源，不作为完整评估范围
+日常开发完成后的快速独立验收只输出以下 4 节：
 
-## Foundation Contract Evidence
+1. **Verdict & Scope**：`PASS / FAIL / PARTIAL (含未验证)`；候选 SHA/diff、复用的开发收据及本轮补跑的 $L_0/L_1/L_2$ 命令与耗时。
+2. **AC & Blast Radius Settlement**：逐条列出目标/AC 结论（`green / red / 未验证`）、关键证据指针与上下游消费者抽查结果。
+3. **Findings & Warnings**（无则写 `None`）：区分本次引入的 `Blocking/High/Medium` 与存量 `Low warning`，注明位置、证据与修正方向。
+4. **Uncovered / Residual Risks**：因环境或成本边界未跑的项及原因（绝不把未运行项写成通过）。
 
-- 命中的基座 / 组合缝隙：
-- candidate SHA 与触发原因：
-- fast pack 结论：
-- warning / error / blocker：
-- 未覆盖项与 nightly/manual 延后证据：
+---
 
-## Coverage Matrix
+## Mode B: Full Audit & Health Template (`Stage 2 PR Merge` / `Stage 3 Project Health`)
 
-- 适用范围：`Project Health Gate` 必填；其他 lane 可写不适用
-- 维度：
-- 覆盖证据：
-- 当前结论：
-- 未覆盖项：
-- 本轮轮转深挖域：
+### Scope & Gate Lane
 
-## Acceptance Point Settlement
+- 当前评估阶段与触发原因：
+- 评估范围与目标分支 / 候选提交：
+- 资源边界、WSPT 早停点与已剪除的子集门禁：
+- 已采信收据 / 已运行命令（含各自耗时）：
+- 未运行范围与原因：
 
-| 编号 | 结论 | 证据 | 残余风险 |
+### Foundation Contract & Coverage Matrix
+
+- 命中的四基座与 candidate-bound receipt 状态（`passed / failed / warning / unavailable`）：
+- 六大健康主轴覆盖矩阵（`Project Health` 必填：维度、证据、结论、本轮 Top-$K$ 深挖热区）：
+
+### Acceptance Point Settlement
+
+| 编号 | 结论 | 证据（命令 / 收据 / 截图 / 代码位置） | 残余风险 |
 | --- | --- | --- | --- |
-| AC-001 | green / red / 未验证 |  |  |
+| AC-001 | green / red / 未验证 | | |
 
-## Evidence Classification
+### Code Audit Evidence
 
-- 自动化门禁 / CI / artifact：
-- 当前失败脚本 / 日志：
-- 运行态 / 截图：
-- 代码 / 契约 / 状态证据：
-- 记忆 / spec / 历史趋势证据：
-- 归因：硬性失败 / warning / advisory / 未覆盖
+每条审计结论必须完整绑定以下真伪核验要素：
 
-## Code Audit Evidence
+- Candidate identity：commit / branch / dirty diff / receipt candidate
+- Artifact freshness：generated_at / candidate SHA / environment / stale or current
+- Rule：命中的明确架构/契约规则或不变量
+- Evidence：文件、调用链、运行路径、fixture、日志、SQL 计划或 artifact
+- Impact：当前可观察影响与 blast radius
+- Legal negative：已排除的合法反例及不适用原因
+- Severity：`Blocking` / `High` / `Medium` / `Low warning` / `Advisory`
+- Unverified：缺失证据、环境限制与结论降级边界
+- Authorization：只报告 / 已获授权修复 / 需新立 Issue
 
-- Candidate identity：commit / branch / dirty diff / receipt candidate：
-- Artifact freshness：generated_at / candidate SHA / environment / stale or current：
-- Rule：命中的明确规则或不变量：
-- Evidence：文件、调用点、运行路径、fixture、日志、plan 或 artifact：
-- Impact：当前可观察影响与 blast radius：
-- Legal negative：已检查的合法反例，以及为什么不适用：
-- Severity：Blocking / High / Medium / Low warning / Advisory：
-- Unverified：缺失证据、环境限制和结论降级：
-- Authorization：只报告 / 已授权修复 / 需新 Issue：
+### Gate Marginal Utility & Consolidation (Required For Stage 3)
 
-## Conclusion
+| 门禁 / 测试资产 | 实测或收据耗时 $T_{\text{wall}}$ | 独占拦截价值 vs 重叠源 | 效用结论（保留 / 聚批提速 / 吸收合并 / 降级候选） |
+| --- | --- | --- | --- |
+| `<gate_or_suite>` | | | |
 
-- 是否存在 `Blocking` 问题：
-- 是否存在 `High` 问题：
-- 当前是否建议继续推进：
-- 当前最主要的风险：
+### Findings, Warnings & Prevention Layer
 
-## Context Capsule
-
-- Built:
-- Lives in:
-- Decisions / gotchas:
-- Extend from:
-
-## Findings
-
-### [Severity] [Title]
-
-- 位置：
-- Rule：
-- Evidence：
-- Impact：
-- Legal negative：
-- Candidate identity / Artifact freshness：
-- Unverified：
-- 建议修正方向：
-
-### [Severity] [Title]
-
-- 位置：
-- 证据：
-- 为什么是问题：
-- 建议修正方向：
-
-## Warnings
-
-### [Low warning] [Title]
-
-- 位置：
-- 证据：
-- 为什么是风险：
-- 建议修正方向：
-- 修改授权状态：记录本次现有授权与范围；未授权时需用户同意
-
-## Prevention Layer
-
-- 这次反复修改暴露的 AI 前置判断缺口：
-- 应更新的 skill：
-- 应更新的 AGENTS / 本地规则：
-- 应新增或调整的质量脚本 / 门禁：
-- 下次同类任务进入实现前必须先问或先检查的事项：
-
-## Uncovered Areas / Risks
-
-- 因环境、权限、时间或范围限制未验证的项
-- 因上下文缺口导致只能给出受限结论的项
-- 若暂不修复 `Low` 问题，需要写清原因
+- **Findings**（按 `Blocking → High → Medium` 排序，含位置、Rule、Evidence、Impact、Legal negative 与修正方向）
+- **Warnings**（存量治理债、`@field-contract-compat` 到期追踪、动态保留 i18n key 等，注明修改授权状态）
+- **Prevention Layer**（针对高频 churn，指出应沉淀到哪个 `skill`、`AGENTS.md` 或 $L_0$ 静态门禁的前置判断点）
+- **Context Capsule & Uncovered Risks**（`Built / Lives in / Decisions / Extend from` 及未覆盖风险）

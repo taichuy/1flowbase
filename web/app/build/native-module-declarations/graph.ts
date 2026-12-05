@@ -5,7 +5,7 @@ import ts from 'typescript-legacy';
 import type {
   CollectedNativeModuleDeclaration,
   NativeDeclarationGraph
-} from './resources';
+} from './resources.ts';
 
 const UNRESOLVED_DECLARATION_DIAGNOSTIC_CODES = new Set([
   2307, 2688, 6053, 7016

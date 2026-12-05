@@ -47,53 +47,15 @@ type ModuleNamespace = Record<string, unknown>;
 const UI_MODULE_EXPORTS = ['AppShell', 'AppThemeProvider'] as const;
 
 async function loadNativeAntDesignModule(): Promise<ModuleNamespace> {
-  const [
-    antdModule,
-    { NativeBlockAffix },
-    { NativeBlockAnchor },
-    { NativeBlockDropdown },
-    { NativeBlockMessage },
-    { NativeBlockNotification },
-    { NativeBlockMenu },
-    {
-      NativeBlockCascader,
-      NativeBlockDatePicker,
-      NativeBlockSelect,
-      NativeBlockTreeSelect
-    },
-    { NativeBlockPopover, NativeBlockTooltip },
-    { NativeBlockDrawer },
-    { NativeBlockPopconfirm }
-  ] = await Promise.all([
+  const [antdModule, hostEntries] = await Promise.all([
     loadAntDesignRootModule(),
-    import('./affix-anchor/native-affix-runtime'),
-    import('./affix-anchor/native-anchor-runtime'),
-    import('./native-dropdown-runtime'),
-    import('./native-message-runtime'),
-    import('./notification/facade'),
-    import('./menu/native-menu-runtime'),
-    import('./overlay/native-generic-overlay-runtime'),
-    import('./overlay/native-tooltip-popover-runtime'),
-    import('./overlay/native-drawer-runtime'),
-    import('./overlay/native-popconfirm-runtime')
+    Promise.all(
+      Object.entries(ANTD_HOST_EXPORT_LOADERS).map(async ([name, load]) =>
+        [name, await load()] as const
+      )
+    )
   ]);
-  return {
-    ...antdModule,
-    Affix: NativeBlockAffix,
-    Anchor: NativeBlockAnchor,
-    Cascader: NativeBlockCascader,
-    DatePicker: NativeBlockDatePicker,
-    Drawer: NativeBlockDrawer,
-    Dropdown: NativeBlockDropdown,
-    Menu: NativeBlockMenu,
-    Popconfirm: NativeBlockPopconfirm,
-    Popover: NativeBlockPopover,
-    Select: NativeBlockSelect,
-    Tooltip: NativeBlockTooltip,
-    TreeSelect: NativeBlockTreeSelect,
-    message: NativeBlockMessage,
-    notification: NativeBlockNotification
-  };
+  return { ...antdModule, ...Object.fromEntries(hostEntries) };
 }
 
 const ANTD_HOST_EXPORT_LOADERS: Readonly<

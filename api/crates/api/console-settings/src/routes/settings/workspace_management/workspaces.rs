@@ -58,6 +58,7 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
 #[utoipa::path(
     get,
     path = "/api/console/workspaces",
+    description = "List workspaces available to the current user.",
     responses((status = 200, body = [WorkspaceSummaryResponse]), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn list_workspaces(

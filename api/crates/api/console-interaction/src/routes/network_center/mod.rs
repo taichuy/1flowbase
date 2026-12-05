@@ -253,6 +253,7 @@ pub(super) fn route_response(route: domain::NetworkEgressRoute) -> NetworkEgress
 #[utoipa::path(
     get,
     path = "/api/console/settings/network-center/providers",
+    description = "List providers configured for network egress.",
     operation_id = "network_egress_providers_list",
     responses((status = 200, body = [NetworkEgressProviderResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -276,6 +277,7 @@ pub async fn list_network_egress_providers(
 #[utoipa::path(
     get,
     path = "/api/console/settings/network-center/providers/types",
+    description = "List the proxy provider types exposed by network settings.",
     operation_id = "network_egress_provider_types_list",
     responses((status = 200, body = [NetworkEgressProviderTypeResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -299,6 +301,7 @@ pub async fn list_network_egress_provider_types(
 #[utoipa::path(
     post,
     path = "/api/console/settings/network-center/providers",
+    description = "Register a provider for network egress.",
     operation_id = "network_egress_providers_create",
     request_body = CreateNetworkEgressProviderBody,
     responses((status = 201, body = NetworkEgressProviderResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -324,6 +327,7 @@ pub async fn create_network_egress_provider(
 #[utoipa::path(
     patch,
     path = "/api/console/settings/network-center/providers/{id}",
+    description = "Change the lifecycle state of a network egress provider.",
     operation_id = "network_egress_providers_update_lifecycle",
     params(("id" = String, Path, description = "Network egress provider id")),
     request_body = UpdateNetworkEgressProviderLifecycleBody,
@@ -351,6 +355,7 @@ pub async fn update_network_egress_provider_lifecycle(
 #[utoipa::path(
     post,
     path = "/api/console/settings/network-center/providers/{id}/sync",
+    description = "Synchronize the selected provider's network egress data.",
     operation_id = "network_egress_providers_sync",
     params(("id" = String, Path, description = "Network egress provider id")),
     responses((status = 200, body = NetworkEgressProviderResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -376,6 +381,7 @@ pub async fn sync_network_egress_provider(
 #[utoipa::path(
     get,
     path = "/api/console/network-center/routes",
+    description = "List rules used to route network egress.",
     operation_id = "network_egress_routes_list",
     responses((status = 200, body = [NetworkEgressRouteResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -399,6 +405,7 @@ pub async fn list_network_egress_routes(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/routes",
+    description = "Create a rule for routing network egress.",
     operation_id = "network_egress_routes_create",
     request_body = CreateNetworkEgressRouteBody,
     responses((status = 201, body = NetworkEgressRouteResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -424,6 +431,7 @@ pub async fn create_network_egress_route(
 #[utoipa::path(
     patch,
     path = "/api/console/network-center/routes/{route_id}",
+    description = "Update the selected network egress routing rule.",
     operation_id = "network_egress_routes_update",
     params(("route_id" = String, Path, description = "Network egress route id")),
     request_body = UpdateNetworkEgressRouteBody,
@@ -451,6 +459,7 @@ pub async fn update_network_egress_route(
 #[utoipa::path(
     delete,
     path = "/api/console/network-center/routes/{route_id}",
+    description = "Remove the selected egress routing rule.",
     operation_id = "network_egress_routes_delete",
     params(("route_id" = String, Path, description = "Network egress route id")),
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))

@@ -1,23 +1,15 @@
-import { Suspense, lazy } from 'react';
-
 import { AuthBootstrap } from '../features/auth/components/AuthBootstrap';
-import { AnonymousLoadingState } from '../features/auth/components/anonymous-loading/AnonymousLoadingState';
+import { useAuthStore } from '../state/auth-store';
 import { ApplicationBootBoundary } from './ApplicationBootBoundary';
-
-const ApplicationRuntimeBootstrap = lazy(() =>
-  import('./ApplicationRuntimeBootstrap').then((module) => ({
-    default: module.ApplicationRuntimeBootstrap
-  }))
-);
+import { ApplicationRuntimeBootstrap } from './ApplicationRuntimeBootstrap';
 
 export function App() {
+  const isAuth = useAuthStore((s) => s.sessionStatus === 'authenticated');
   return (
-    <ApplicationBootBoundary>
-      <AuthBootstrap>
-        <Suspense fallback={<AnonymousLoadingState fullscreen />}>
-          <ApplicationRuntimeBootstrap />
-        </Suspense>
-      </AuthBootstrap>
-    </ApplicationBootBoundary>
+    <AuthBootstrap>
+      <ApplicationBootBoundary resetKey={isAuth ? '1' : '0'}>
+        <ApplicationRuntimeBootstrap />
+      </ApplicationBootBoundary>
+    </AuthBootstrap>
   );
 }

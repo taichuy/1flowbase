@@ -342,7 +342,8 @@ pub(crate) async fn create(
     )
     .await
 }
-#[utoipa::path(get,operation_id="applications.logs.delete.jobs.latest",path="/api/console/applications/{id}/logs/deletion-jobs/latest",summary="Find the latest log deletion and committed progress",params(("id"=String,Path)),responses((status=200,body=JobOutput)))]
+#[utoipa::path(get,operation_id="applications.logs.delete.jobs.latest",path="/api/console/applications/{id}/logs/deletion-jobs/latest",
+    description = "Return the latest log deletion job for this application.",summary="Find the latest log deletion and committed progress",params(("id"=String,Path)),responses((status=200,body=JobOutput)))]
 pub(crate) async fn latest(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -357,7 +358,8 @@ pub(crate) async fn latest(
     )
     .await
 }
-#[utoipa::path(get,operation_id="applications.logs.delete.jobs.get",path="/api/console/applications/{id}/logs/deletion-jobs/{job_id}",summary="Read committed log deletion progress",params(("id"=String,Path),("job_id"=String,Path)),responses((status=200,body=JobOutput),(status=404,description="Job not found in this application")))]
+#[utoipa::path(get,operation_id="applications.logs.delete.jobs.get",path="/api/console/applications/{id}/logs/deletion-jobs/{job_id}",
+    description = "Read the status of an identified application log deletion job.",summary="Read committed log deletion progress",params(("id"=String,Path),("job_id"=String,Path)),responses((status=200,body=JobOutput),(status=404,description="Job not found in this application")))]
 pub(crate) async fn get(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -375,7 +377,8 @@ pub(crate) async fn get(
     )
     .await
 }
-#[utoipa::path(post,operation_id="applications.logs.delete.jobs.stop",path="/api/console/applications/{id}/logs/deletion-jobs/{job_id}/stop",summary="Stop a log deletion after its current committed batch",params(("id"=String,Path),("job_id"=String,Path)),responses((status=200,body=JobOutput),(status=404,description="Job not found in this application")))]
+#[utoipa::path(post,operation_id="applications.logs.delete.jobs.stop",path="/api/console/applications/{id}/logs/deletion-jobs/{job_id}/stop",
+    description = "Request that the identified application log deletion job stop.",summary="Stop a log deletion after its current committed batch",params(("id"=String,Path),("job_id"=String,Path)),responses((status=200,body=JobOutput),(status=404,description="Job not found in this application")))]
 pub(crate) async fn stop(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

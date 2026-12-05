@@ -372,3 +372,35 @@ async fn deleting_group_removes_child_page_from_tree() {
     assert_eq!(payload["data"], json!([]));
     assert!(!payload.to_string().contains(page_id));
 }
+
+#[tokio::test]
+async fn shell_template_target_resolves_only_visible_pages_in_the_active_workspace() {
+    let (app, db) = test_app_with_database_url().await;
+    let (root, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    create_member(&app, &root, &csrf, "template-reader", "fixture-password").await;
+    let (reader, _) = login_and_capture_cookie(&app, "template-reader", "fixture-password").await;
+    let workspace = current_workspace_id(&app, &root).await;
+    let (status, page) = send_json(&app, "POST", "/api/console/frontstage/pages", &root, &csrf,
+        json!({"title":"Restricted target","rank":"a","placement":"topbar","slug":"restricted-target"})).await;
+    assert_eq!(status, StatusCode::CREATED, "{page}");
+    let pool = sqlx::PgPool::connect(&db).await.unwrap();
+    let source = uuid::Uuid::now_v7();
+    sqlx::query("INSERT INTO application_template_resource_baselines (id,workspace_id,scope_id,template_id,kind,source_id,target_id,applied_fingerprint) VALUES ($1,$2,$2,'test-target','page',$3,$4,'installed')")
+        .bind(uuid::Uuid::now_v7()).bind(workspace.parse::<uuid::Uuid>().unwrap()).bind(source.to_string())
+        .bind(page["data"]["page"]["id"].as_str().unwrap()).execute(&pool).await.unwrap();
+    let path = format!("/api/console/shell-surfaces/template-target?template_id=test-target&source_page_id={source}");
+    let (status, destination) = get_json(&app, &path, &root).await;
+    assert_eq!(status, StatusCode::OK, "{destination}");
+    assert_eq!(
+        destination["data"],
+        json!({"path":"/restricted-target","block_id":null})
+    );
+    assert_eq!(get_json(&app, &path, "").await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        get_json(&app, &path, &reader).await.0,
+        StatusCode::NOT_FOUND
+    );
+    let other = seed_workspace(&db, "No target in this workspace").await;
+    switch_workspace(&app, &root, &csrf, &other.to_string()).await;
+    assert_eq!(get_json(&app, &path, &root).await.0, StatusCode::NOT_FOUND);
+}

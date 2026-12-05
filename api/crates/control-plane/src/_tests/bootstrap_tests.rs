@@ -44,7 +44,7 @@ async fn ac_005_bootstrap_upgrades_only_the_previous_official_password_block() {
             .await
             .unwrap()
             .public_ui_block,
-        crate::auth::public_ui::PASSWORD_LOCAL_PUBLIC_UI_BLOCK
+        crate::auth::public_ui::SELECTOR_PASSWORD_LOCAL_PUBLIC_UI_BLOCK
     );
 
     let custom_repository = MemoryBootstrapRepository::default();

@@ -131,13 +131,6 @@ function passingCompiledChecks() {
     authoritative: true,
     commands: [
       {
-        label: 'migrated-assembly-owners',
-        status: 'passed',
-        exitCode: 0,
-        passedCount: 1,
-        failedCount: 0,
-      },
-      {
         label: 'console-route-assembly',
         status: 'passed',
         exitCode: 0,
@@ -358,52 +351,53 @@ test('main writes stable JSON and Markdown reports and returns a failure exit co
   assert.match(fs.readFileSync(markdownPath, 'utf8'), /Permission Expansion Diff/u);
 });
 
-test('compiled checks run serial cargo targets and fail when a target fails or executes no test', () => {
+const ownerCase = 'routes::console_route_assembly::tests::migrated_assembly_contains_every_console_router_owner_assembly';
+const routeCase = 'routes::_tests::console_route_assembly_tests::migrated_real_core_console_route_assembly_has_compiled_coverage';
+
+function simulateAssembly(rows, status = 0) {
   const calls = [];
+  const stdout = [
+    ...rows.map(([name, verdict]) => `test ${name} ... ${verdict}`),
+    `test result: ok. ${rows.filter(([, v]) => v === 'ok').length} passed; 0 failed; ${rows.filter(([, v]) => v === 'ignored').length} ignored;`,
+  ].join('\n');
   const result = runCompiledAssemblyChecks({
     repoRoot: '/repo-root',
     spawnSyncImpl(command, args, options) {
-      calls.push({ command, args, options });
-      return calls.length === 1
-        ? {
-          status: 0,
-          stdout: 'test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;\n',
-          stderr: '',
-        }
-        : {
-          status: 1,
-          stdout: 'test result: FAILED. 0 passed; 1 failed;\n',
-          stderr: 'compiled route coverage failed\n',
-        };
+      calls.push({ command, args, cwd: options.cwd });
+      return { status, stdout };
     },
   });
+  return { calls, result };
+}
 
-  assert.equal(result.status, 1);
-  assert.equal(result.authoritative, true);
-  assert.equal(calls.length, 2);
-  assert.deepEqual(calls[0].args, [
-    'test',
-    '-p',
-    'api-server',
-    '--test',
-    'console_core_registry_tests',
-    '--features',
-    'test-support',
-    'migrated_assembly_contains_every_console_router_owner_assembly',
-  ]);
-  assert.deepEqual(calls[1].args, [
-    'test',
-    '-p',
-    'api-server',
-    '--test',
-    'console_core_registry_tests',
-    '--features',
-    'test-support',
-    'console_route_assembly',
-  ]);
-  assert.equal(calls[0].options.cwd, path.join('/repo-root', 'api'));
+test('one assembly invocation covers both required assertions', () => {
+  const { calls, result } = simulateAssembly([[ownerCase, 'ok'], [routeCase, 'ok']]);
+  assert.deepEqual(calls, [{ command: 'cargo', cwd: path.join('/repo-root', 'api'), args: [
+    'test', '-p', 'api-server', '--test', 'console_core_registry_tests', '--features',
+    'test-support', 'console_route_assembly', '--', '--format=pretty',
+  ] }]);
+  assert.equal(result.status, 0);
+  assert.equal(result.commands.length, 1);
+  assert.equal(result.commands[0].passedCount, 2);
 });
 
+for (const [required, other] of [[ownerCase, routeCase], [routeCase, ownerCase]]) {
+  for (const verdict of ['missing', 'ignored']) {
+    test(`assembly fails when ${required} is ${verdict} despite other passes`, () => {
+      const rows = [[other, 'ok'], [`${required}_unrelated`, 'ok']];
+      if (verdict !== 'missing') rows.push([required, verdict]);
+      const { result } = simulateAssembly(rows);
+      assert.notEqual(result.status, 0);
+      assert.equal(result.commands[0].status, 'failed');
+      assert.deepEqual(result.commands[0].missingPassedTests, [required]);
+    });
+  }
+}
+
+test('assembly rejects zero tests and propagates process failure', () => {
+  assert.notEqual(simulateAssembly([]).result.status, 0);
+  assert.equal(simulateAssembly([[ownerCase, 'ok'], [routeCase, 'ok']], 101).result.status, 101);
+});
 
 test('source advisories follow private role controllers and startup assembly but exclude test fixtures', (t) => {
   const repoRoot = createFixtureRepo();
@@ -427,4 +421,56 @@ test('source advisories follow private role controllers and startup assembly but
   assert.ok(report.findings.some((finding) => finding.rule === 'frontend-role-permission-legacy-map'));
   assert.ok(report.findings.some((finding) => finding.rule === 'console-route-outside-assembly'));
   assert.equal(report.summary.errors, 0, 'source advisories do not replace compiled authorization evidence');
+});
+
+test('published workflow consumer witness requires one active simple core policy and no console binding', (t) => {
+  const repoRoot = createFixtureRepo();
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const target = { ...JSON.parse(fs.readFileSync(FIXTURE_PATH)).operations[0],
+    operation_id: 'published.invoke', authorization_profile_id: 'published.invoke',
+    policy_group: { settings_feature: 'system.applications' }, authorization: { kind: 'simple' }, routes: [] };
+  function rules(mutate) {
+    const raw = JSON.parse(fs.readFileSync(FIXTURE_PATH));
+    raw.published_workflow_policy_target = target.operation_id;
+    raw.operations.push(structuredClone(target));
+    mutate?.(raw, raw.operations.at(-1));
+    writeJson(repoRoot, 'tmp/current.json', raw);
+    const inventory = collectConsoleOperationRegistryInventory({ repoRoot, compiledInventoryPath: 'tmp/current.json',
+      baselineInventoryPath: 'tmp/baseline.json', localeDir: 'web/locales' });
+    return evaluateConsoleOperationRegistryHygiene({ repoRoot, inventory }).findings.map(f => f.rule);
+  }
+  assert.deepEqual(rules(), ['permission-expansion-detected']);
+  assert.ok(rules(r => delete r.published_workflow_policy_target).includes('compiled-operation-route-missing'));
+  for (const mutate of [r => r.operations.pop(), (_, op) => { op.routes.push({ method: 'GET', path: '/api/console/fake' }); },
+    (_, op) => { op.authorization.kind = 'authenticated'; }, (_, op) => { op.owner.kind = 'host_extension'; },
+    (_, op) => { op.lifecycle = 'inactive'; }, (_, op) => { op.authorization_profile_id = 'other'; },
+    (_, op) => { delete op.authorization_profile_id; }, (_, op) => { op.policy_group = { other: 'other' }; }, (_, op) => { delete op.routes; },
+    r => { r.operations[0].authorization_profile_id = target.operation_id; },
+    r => { r.route_assembly[0].ownership = { kind: 'console_operation', operation_id: target.operation_id }; },
+    r => { r.interfaces[0].authorization_operation_id = target.operation_id; }]) {
+    assert.ok(rules(mutate).includes('compiled-policy-target-invalid'), String(mutate));
+  }
+});
+
+test('approved installation theme snapshot grants five separate methods, not an authenticated route family', () => {
+  const snapshot = require('../compiled-inventory-baseline.json');
+  const base = '/api/console/settings/themes';
+  const expected = new Map([
+    ['list', ['GET', base]], ['create', ['POST', base]],
+    ['update', ['PUT', `${base}/:theme_id`]], ['delete', ['DELETE', `${base}/:theme_id`]],
+    ['activate', ['POST', `${base}/:theme_id/activate`]],
+  ]);
+  const ops = snapshot.compiled_inventory.operations.filter(op => op.policy_group.settings_feature === 'system.theme');
+  assert.equal(ops.length, expected.size);
+  for (const [action, [method, path]] of expected) {
+    const id = `system.theme.${action}`;
+    const op = ops.find(op => op.operation_id === id);
+    assert.equal(op?.authorization_profile_id, id);
+    assert.deepEqual(op.authorization, { kind: 'simple' });
+    assert.deepEqual(op.routes, [{ method, path }]);
+    const atRoute = entry => entry.route.method === method && entry.route.path === path;
+    assert.deepEqual(snapshot.route_assembly.filter(atRoute).map(entry => entry.ownership),
+      [{ kind: 'console_operation', operation_id: id }]);
+    assert.deepEqual(snapshot.compiled_inventory.interfaces.filter(atRoute).map(entry => entry.authorization_operation_id), [id]);
+  }
 });

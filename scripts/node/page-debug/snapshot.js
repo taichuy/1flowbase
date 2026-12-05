@@ -90,8 +90,9 @@ function buildMetaPayload({
   consoleEntries,
   resources,
   warnings,
+  advisoryDiagnostics = null,
 }) {
-  return {
+  const payload = {
     requestedUrl,
     finalUrl,
     capturedAt: new Date().toISOString(),
@@ -107,6 +108,10 @@ function buildMetaPayload({
     resources,
     warnings,
   };
+  if (advisoryDiagnostics) {
+    payload.advisoryDiagnostics = advisoryDiagnostics;
+  }
+  return payload;
 }
 
 function writeSnapshotArtifacts({

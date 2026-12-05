@@ -283,8 +283,15 @@ where
                             )
                             .into());
                         }
+                        let icon_data_uri = super::extract_client_collector_icon_data_uri(
+                            installed_bytes.as_slice(),
+                            &retained,
+                        )?;
                         value["distribution_kind"] = json!("client_collector");
                         value["client_collector"] = serde_json::to_value(retained)?;
+                        if let Some(icon_data_uri) = icon_data_uri {
+                            value["client_collector_icon"] = json!(icon_data_uri);
+                        }
                     }
                     value
                 },

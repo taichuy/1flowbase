@@ -138,8 +138,11 @@ describe('application templates extension tab', () => {
   test('selects the dedicated tab, displays release state and manually installs the exact previewed version reference', async () => {
     setup();
     expect(
-      await screen.findByRole('tab', { name: 'Application templates' })
-    ).toHaveAttribute('aria-selected', 'true');
+      await screen.findByRole('button', {
+        name: 'Application templates',
+        pressed: true
+      })
+    ).toBeInTheDocument();
     expect(await screen.findByText('Gateway demo')).toBeInTheDocument();
     expect(
       screen.getByRole('columnheader', { name: 'Installed version' })

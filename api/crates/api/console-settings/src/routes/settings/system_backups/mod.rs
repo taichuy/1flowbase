@@ -304,7 +304,8 @@ pub struct BackupCatalogResponse {
     pub items: Vec<control_plane_contracts::system_backup::selective::SelectiveBackupCategory>,
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups/catalog", responses((status = 200, body = BackupCatalogResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups/catalog",
+    description = "Read the catalog of system backup resources.", responses((status = 200, body = BackupCatalogResponse)))]
 pub async fn get_catalog(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -323,7 +324,8 @@ pub async fn get_catalog(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups", responses((status = 200, body = BackupSetListResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups",
+    description = "List backup sets known to the system.", responses((status = 200, body = BackupSetListResponse)))]
 pub async fn list_backups(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -342,7 +344,8 @@ pub async fn list_backups(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups", request_body = CreateBackupRequest, responses((status = 202, body = QueuedBackupResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups",
+    description = "Start creation of a new system backup set.", request_body = CreateBackupRequest, responses((status = 202, body = QueuedBackupResponse)))]
 pub async fn create_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -365,7 +368,8 @@ pub async fn create_backup(
     Ok((StatusCode::ACCEPTED, Json(ApiSuccess::new(response))))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups/jobs/status/{backup_job_id}", params(("backup_job_id" = Uuid, Path)), responses((status = 200, body = BackupJobStatusResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups/jobs/status/{backup_job_id}",
+    description = "Read the status of a backup job by job ID.", params(("backup_job_id" = Uuid, Path)), responses((status = 200, body = BackupJobStatusResponse)))]
 pub async fn get_backup_job_status(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -385,7 +389,8 @@ pub async fn get_backup_job_status(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupSetDetailResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}",
+    description = "Inspect a backup set by its set ID.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupSetDetailResponse)))]
 pub async fn get_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -405,7 +410,8 @@ pub async fn get_backup(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(delete, path = "/api/console/settings/system-backups/{backup_set_id}", params(("backup_set_id" = Uuid, Path)), responses((status = 204)))]
+#[utoipa::path(delete, path = "/api/console/settings/system-backups/{backup_set_id}",
+    description = "Remove the identified backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 204)))]
 pub async fn delete_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -425,7 +431,8 @@ pub async fn delete_backup(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/verify", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupVerificationResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/verify",
+    description = "Verify the specified system backup set before use.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = BackupVerificationResponse)))]
 pub async fn verify_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -452,7 +459,8 @@ pub async fn verify_backup(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups/import", request_body(content = String, content_type = "application/octet-stream"), responses((status = 200, body = BackupMutationResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups/import",
+    description = "Import a previously exported system backup.", request_body(content = String, content_type = "application/octet-stream"), responses((status = 200, body = BackupMutationResponse)))]
 pub async fn import_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -509,7 +517,8 @@ pub async fn import_backup(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}/download", params(("backup_set_id" = Uuid, Path)), responses((status = 200, content_type = "application/octet-stream", body = String)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups/{backup_set_id}/download",
+    description = "Download the selected system backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, content_type = "application/octet-stream", body = String)))]
 pub async fn download_backup(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -553,7 +562,8 @@ pub async fn download_backup(
     Ok(response)
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/preflight", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = RecoveryPreflightResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/preflight",
+    description = "Check recovery prerequisites for the selected backup set.", params(("backup_set_id" = Uuid, Path)), responses((status = 200, body = RecoveryPreflightResponse)))]
 pub async fn preflight_recovery(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -580,7 +590,8 @@ pub async fn preflight_recovery(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups/recovery/reauth", request_body = RecoveryReauthRequest, responses((status = 200, body = RecoveryReauthResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups/recovery/reauth",
+    description = "Reauthenticate the caller for a system recovery operation.", request_body = RecoveryReauthRequest, responses((status = 200, body = RecoveryReauthResponse)))]
 pub async fn reauthenticate_recovery(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -600,7 +611,8 @@ pub async fn reauthenticate_recovery(
     Ok(Json(ApiSuccess::new(response)))
 }
 
-#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/intents", params(("backup_set_id" = Uuid, Path)), request_body = CreateRecoveryIntentRequest, responses((status = 202, body = RecoveryIntentResponse)))]
+#[utoipa::path(post, path = "/api/console/settings/system-backups/{backup_set_id}/recovery/intents",
+    description = "Create a recovery intent targeting the selected backup set.", params(("backup_set_id" = Uuid, Path)), request_body = CreateRecoveryIntentRequest, responses((status = 202, body = RecoveryIntentResponse)))]
 pub async fn create_recovery_intent(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -624,7 +636,8 @@ pub async fn create_recovery_intent(
     Ok((StatusCode::ACCEPTED, Json(ApiSuccess::new(response))))
 }
 
-#[utoipa::path(get, path = "/api/console/settings/system-backups/recovery/status", params(RecoveryStatusQuery), responses((status = 200, body = RecoveryStatusResponse)))]
+#[utoipa::path(get, path = "/api/console/settings/system-backups/recovery/status",
+    description = "Read the current state of system recovery.", params(RecoveryStatusQuery), responses((status = 200, body = RecoveryStatusResponse)))]
 pub async fn get_recovery_status(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

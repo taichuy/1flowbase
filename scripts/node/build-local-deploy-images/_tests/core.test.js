@@ -257,3 +257,35 @@ test('AC-WEB-2 legacy Dockerfiles omit CI named build contexts while retaining s
     assert.match(source, /COPY --from=builder/u);
   }
 });
+
+test('AC-TEMPLATE-1 local API image build resolves latest upstream official plugins commit via git ls-remote', (t) => {
+  const { deployDir, repoRoot } = createFixture();
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  fs.writeFileSync(
+    path.join(repoRoot, 'docker', 'api-server.Dockerfile'),
+    fs.readFileSync(path.join(projectRoot, 'docker', 'api-server.Dockerfile'), 'utf8'),
+  );
+  const latestSha = 'b'.repeat(40);
+  const calls = [];
+  const status = runLocalDeployImageBuild({
+    deployDir,
+    repoRoot,
+    env: {},
+    writeStdout: () => {},
+    runCommand: (command, args) => {
+      calls.push([command, ...args]);
+      if (command === 'git' && args[0] === 'ls-remote') {
+        return { status: 0, stdout: `${latestSha}\trefs/heads/main\n`, stderr: '' };
+      }
+      return { status: 0, stdout: '', stderr: '' };
+    },
+  });
+
+  assert.equal(status, 0);
+  const lsRemoteCalls = calls.filter(([cmd, sub]) => cmd === 'git' && sub === 'ls-remote');
+  assert.equal(lsRemoteCalls.length, 1);
+  const apiBuild = calls.find(([cmd, ...args]) => cmd === 'docker' && args.includes('ghcr.io/taichuy/1flowbase-api-server:latest'));
+  assert.ok(apiBuild, 'expected API image build command');
+  assert.ok(apiBuild.includes(`MODEL_PRICING_REF=${latestSha}`));
+  assert.ok(apiBuild.includes(`APPLICATION_TEMPLATE_REF=${latestSha}`));
+});

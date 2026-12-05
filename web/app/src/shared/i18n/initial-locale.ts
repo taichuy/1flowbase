@@ -6,9 +6,10 @@ import {
   readLocalePreferenceFromUrl
 } from '../user-preferences/locale-preference';
 
-export function getInitialAppLocale() {
+export function getInitialAppLocale(fallbackLocales: readonly string[] = []) {
   return resolveAppLocale(
-    readLocalePreferenceFromStorage() ?? readLocalePreferenceFromUrl()
+    readLocalePreferenceFromStorage() ?? readLocalePreferenceFromUrl(),
+    fallbackLocales
   );
 }
 

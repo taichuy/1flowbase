@@ -17,7 +17,8 @@ fn extension_install_risk_outcome_matches_real_error_body_without_internal_enum_
         }],
         compatibility: None,
     };
-    let output = ExtensionCenterOutput::Install(ExtensionInstallOutcome::Challenge(challenge));
+    let output =
+        ExtensionCenterOutput::Install(Box::new(ExtensionInstallOutcome::Challenge(challenge)));
     assert_eq!(
         output.project_document_output(&op).unwrap(),
         json!({"status":409,"code":"extension_risk_confirmation_required","message":"Extension installation requires risk confirmation.","risk_challenge":{"warnings":[{"code":"unsigned","message":"Unverified artifact","overridable":true}],"compatibility":null}})
@@ -81,6 +82,7 @@ fn extension_catalog_filters_keep_only_documented_parameters_and_upload_remains_
             q: Some("connector".into()),
             limit: Some(20),
             cursor: None,
+            refresh: None,
         },
     };
     assert_eq!(

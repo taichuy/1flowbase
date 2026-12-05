@@ -382,10 +382,6 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         })
         .collect::<Vec<_>>();
     let mut registrations = expand_core_interface_registrations(registrations)?;
-    registrations.push(access_control::WorkflowExtensionTarget::registration(
-        core_owner.clone(),
-        CORE_CONSOLE_OPERATION_SPECS.len() as i32,
-    ));
     let applications_resource = ResourceAccessRegistration {
         resource_code: APPLICATIONS_RESOURCE_CODE.to_string(),
         owner: core_owner.clone(),
@@ -476,7 +472,15 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         .collect::<Vec<_>>();
     let registry = ConsoleOperationRegistry::compile_with_locale_catalog(
         settings_features,
-        registrations,
+        registrations
+            .into_iter()
+            .map(access_control::ConsoleOperationInput::Route)
+            .chain([
+                access_control::ConsoleOperationInput::PublishedWorkflowExtension {
+                    owner: core_owner,
+                    order: CORE_CONSOLE_OPERATION_SPECS.len() as i32,
+                },
+            ]),
         resources,
         locale_contributions,
     )?;
@@ -494,7 +498,8 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
         })
         .cloned()
         .collect::<Vec<_>>();
-    let mut interfaces = compile_console_interface_metadata(&metadata_bindings, &registry)?;
+    let mut interfaces =
+        compile_console_interface_metadata(&metadata_bindings, &registry, settings_features)?;
     for metadata in managed_services.iter().flat_map(|s| s.metadata()) {
         interfaces.retain(|existing| existing.interface_id != metadata.interface_id);
         interfaces.push(metadata);

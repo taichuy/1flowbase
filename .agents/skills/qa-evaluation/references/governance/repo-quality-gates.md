@@ -1,93 +1,41 @@
-# Repository Quality Gates
+# Repository Quality Gates: Cost, Utility And Subsumption Map
 
-## Ownership
+## Why Gates Must Be Pruned Before Running
 
-- 开发阶段不自动注入完整仓库质量门禁清单。
-- 当前本地开发分支默认只做当前任务结果验证；仓库级、线上级、重型质量门禁默认在 beta / CI / 专门质量工作区运行和归档。
-- 进入自检、验收、回归或交付阶段后，由 `qa-evaluation` 负责回答“当前范围该跑哪条门禁、是否需要组合、证据能否支撑 QA 结论”。
-- 最近作用域的 `AGENTS.md` 只保留实现规则与少量不可变 QA 边界，不再枚举完整脚本清单。
+仓库门禁随历史演进积累了二十余个入口。直接平铺运行会导致**同包重复拉起进程、子集门禁与超集门禁叠跑、局部改动触发全仓脚本套件**。QA 选择命令前必须先查下表的**耗时阶梯、独特拦截价值与偏序吸收关系（$g_1 \prec g_2$）**。
 
-## Heavy Gate Criteria
+## Subsumption Pruning Laws ($S(g_1) \subseteq S(g_2) \implies \text{Skip } g_1$)
 
-`重型质量门禁` 不按命令名字一刀切，按目的、范围、成本和运行态影响判断。命中任一条时，默认不作为 Dev Acceptance 本地收尾动作，除非已批准计划 / handoff 已前置说明收益、成本和不可延后原因。
+当同一轮已运行或已有右侧超集门禁的有效收据时，**严禁再重复运行左侧被吸收门禁**：
 
-- 目的：回答“仓库是否可合入 / CI 是否可过 / 项目健康度如何”，而不是“当前任务结果是否成立”。
-- 范围：跨 workspace 的构建 / 测试、全 coverage，或为全局健康结论检查大量无关消费者。为验证本次结构规则而快速遍历全仓源码，不单凭扫描范围判重。
-- 成本：会触发大范围编译、build、clippy、full test、coverage、security scan，或超出当前环境可承受的编译时间、内存和并发边界。
-- 运行态影响：需要重启共享服务、启动昂贵外部依赖，或可能干扰已有运行态。复用可用服务做隔离定向取证、写本地 artifact 不自动判重。
+1. `tooling.js check-rust-backend` $\prec$ `test-backend.js`（默认）及 `verify-backend.js all`；传 `--skip-static-gate` 时只复用已有同输入静态收据。任意指定测试目标不能据入口名推断已被 workspace 配置覆盖。
+2. `cli/quality/test-contracts.js` $\prec$ `verify-repo.js frontend-pr` $\prec$ `verify-repo.js level2`（前端命中时已内含共享契约测试，禁止同轮叠跑）。
+3. `repo-hygiene` + `i18n-hygiene` + `pagination-hygiene` + `vite-lazy-deps-gate` + `check-rust-backend` + `verify-backend fmt` $\prec$ `verify-repo.js level1`（`level1` 另含路由与定向脚本测试；跑了 `level1` 就不要再拆开单跑这 6 项；反之只改单文件文案只需单跑 `i18n-hygiene`，不必拉起整条 `level1`）。
+4. 多次 `cargo test -p <same-crate> <filter_i>` $\prec$ **单次编译 target 聚批执行**（同 crate 多过滤词拆成多条进程会重复解析构建图与串行等待锁；例如 `backend-consistency` 属于 CI 保护性聚合检查，日常本地验收优先按单个 `--test <target>` 或单包合并过滤一次跑完）。
+5. `verify-repo.js all` + `verify-coverage.js all` $\equiv$ `verify-repo.js level3`（即 `verify-ci.js`，属 $L_3$ CI 专属总门禁，本地日常与专门体检会话均不默认运行）。
 
-通常成本较高、仍需按实际入口判断的门禁：`cargo test --workspace`、`cargo clippy --workspace --all-targets`、workspace 级 `pnpm build` / full lint / full test、`verify-repo`、`verify-ci`、coverage、container / security scan、服务重启后 `api-debug` 取证。定向 Rust 测试仍可能链接完整服务；新增结构规则的 Node hygiene 扫描可能仅需数秒。测试名、命令名和过滤参数不能替代对实际构建单元与运行成本的判断。
+## Gate Catalog By Cost Tier & Unique Value
 
-## Repo-Level Gate Map
+| 阶梯 | 命令入口 | 典型耗时级 | 独占拦截的真实问题（Unique Value） | 何时选跑 / 何时跳过 |
+| --- | --- | --- | --- | --- |
+| $L_0$ | `node scripts/node/tooling.js gate-router [--staged]` | $\sim 1\text{s}$ | 计算变更文件命中的精确后端分片与四基座集合 | 不确定 diff 影响面时先跑它做剪枝导航；纯建议不代替执行 |
+| $L_0$ | `node scripts/node/tooling.js repo-hygiene` | $\sim 2\text{s}$ | 未授权 `reqwest::Client`、`@field-contract-compat` 追踪、`.only`/弱断言、1500 行/15 文件目录压力 | 改共享契约、新增文件/目录或做项目体检 H1 遥测时单跑 |
+| $L_0$ | `node scripts/node/tooling.js check-rust-backend` | $\sim 2\text{s}$ | 生产 Rust `unwrap/panic/dbg/todo`、敏感字段 `Serialize`、敏感日志、async 阻塞调用及 SHA256 锚点校验 | 仅做零编译 Rust 静态快检或体检遥测时跑；若紧接着要跑 `test-backend.js` 则跳过 |
+| $L_0$ | `node scripts/node/tooling.js pagination-hygiene` | $\sim 1\text{s}$ | `unwrap_or(len)` 伪造分页总数、手写溢出 offset、空 `OFFSET` 页窗口 `COUNT(*) OVER()` 归零、前端无总数表格误开数字分页 | 涉及列表查询、SQL 分页或表格分页组件时必跑 |
+| $L_0$ | `node scripts/node/tooling.js schema-hygiene` | $\sim 2\text{s}$ | PostgreSQL 表主键、owner 外键、`scope_id` 时序索引、部分唯一索引谓词与系统表列篡改 | 触碰 `migrations/*.sql` 或数据建模物理表契约时跑 |
+| $L_0$ | `node scripts/node/tooling.js i18n-hygiene` | $\sim 2\text{s}$ | `zh_Hans/en_US` 缺失、非法 key、重复翻译向量与 `unused-i18n-key` | 触碰多语言 JSON 或前端文案 key 时单跑 |
+| $L_2$ | `node scripts/node/verify.js console-operation-registry-hygiene` | 取决于 Cargo 编译缓存 | `/api/console/*` 单接口权限映射、悬空 owner 与 catalog 静态英文摘要完整性 | 新增/修改后台设置接口或角色权限目录时跑 |
+| $L_0$ | `node scripts/node/verify-repo.js level1` | $\sim 10\text{–}25\text{s}$ | 一次性串联上述核心静态卫生检查 + `vite-lazy-deps-gate` + `rustfmt --check` | 跨前后端混合改动提交前快检；纯局部文案/单文件小改优先跑上表对应单项 |
+| $L_1$ | `node scripts/node/test-frontend.js fast <test-file>` | $\sim 5\text{–}20\text{s}$ | 单个前端页面/组件/纯数学模型的行为回归 | Stage 1 前端局部改动首选（避免无参数跑全套） |
+| $L_1$ | `node scripts/node/test-backend.js --workspace --test <target> [--filter ...]` | $\sim 10\text{–}45\text{s}$（热缓存） | 复用 workspace 预热图执行指定集成 target，并强验执行用例数 $>0$ | Stage 1 后端路由/装配契约验证首选；域内纯单测改用 `--package <domain-crate> --lib --filter ...` |
+| $L_2$ | `node scripts/node/cli/quality/test-contracts.js` | $\sim 15\text{–}30\text{s}$ | 前后端共享 DTO、provider 消费者与样式边界消费者契约 | 改共享 DTO 但未跑 `frontend-pr / level2` 时单补 |
+| $L_2$ | `node scripts/node/tooling.js check-style-boundary component\|page\|file ...` | $\sim 15\text{–}40\text{s}$ | 共享壳层或第三方组件 slot 覆写对声明属性与关联场景的破坏 | 仅当触碰全局/壳层样式或 `.ant-*` 显式 slot 覆写时跑；页面隔离 `.css` 自管局部布局无需跑 |
+| $L_2$ | `node scripts/node/tooling.js page-debug` / `api-debug` | $\sim 5\text{–}20\text{s}$ | 真实认证态页面双视口渲染（含 `advisoryDiagnostics` 溢出/遮挡/小字号）与带 CSRF 的受保护 API 响应 | UI 可见变更或需核实真实运行环境/鉴权链路时按需单点执行 |
+| $L_2$ | `node scripts/node/tooling.js foundation-contracts run-fast --foundation <id> --candidate-sha HEAD` | $\sim 30\text{–}180\text{s}$ | 四大基座（`ai-gateway`、`mcp-gateway`、`application-backend`、`native-react`）核心契约防漂移收据 | 命中对应基座核心路径且需候选收据时单选对应 `<id>` 执行 |
+| $L_2$ | `node scripts/node/verify-repo.js level2 --base-ref <full-sha>` | $\sim 2\text{–}8\text{min}$ | 按 branch diff 自动裁剪前后端 `check` 分片与命中的基座 fast pack | Stage 2 本地模拟 PR 影响切片时使用 |
+| $L_3$ | `verify-repo.js all / level3`、`verify-backend.js all`、`verify-coverage.js` | $15\text{–}60\text{min}$ | 全仓 Clippy、全分片 Nextest、History/Seed 专项与 4 分片覆盖率归并 | **仅限 GitHub Actions / 发版门禁**，或用户明确点名在本地执行 |
 
-| 命令 | 主要覆盖面 | 什么时候优先跑 | 不替代什么 |
-| --- | --- | --- | --- |
-| `node scripts/node/test-scripts.js [filter]` | `scripts/node` 自身脚本与编排逻辑 | 改了 Node 验证脚本、CLI 编排、治理脚本 | 不替代前后端业务回归 |
-| `node scripts/node/cli/quality/test-contracts.js` | 共享 DTO / consumer contract / style-boundary contract consumer | 改共享 console API DTO、settings / agent-flow provider consumer、`style-boundary` registry 或其他跨消费者契约 | 不替代页面质量和后端分层回归 |
-| `node scripts/node/test-frontend.js fast` | 前端快速回归 | 需要仓库级前端快检，但还没到 full gate | 不替代移动端/真实运行态证据 |
-| `node scripts/node/test-frontend.js full` | 前端 lint、test、build、style-boundary full gate | 要给前端结论兜底，或 `verify-repo` 前置确认 | 不替代具体页面走查和截图证据 |
-| `node scripts/node/tooling.js gate-router [--staged]` | 根据 changed files 输出非阻塞质量门禁建议；提交前 hook 使用 `--staged`，线上 `repo-tooling` 使用 branch diff | 需要在开发阶段提示“本次改动应该跑哪些相关门禁”，但不想阻塞提交 | 不替代实际运行被建议的门禁 |
-| `node scripts/node/tooling.js foundation-contracts plan/run-fast/aggregate` | 四基座 changed-file 路由、有限 fast/full pack 与 candidate-bound receipt | 改 AI Gateway、MCP Gateway、Application Backend、Native React 或其治理路由 | 不替代 nightly 的完整 Provider、浏览器、migration、coverage，也不改变合并权限 |
-| `node scripts/node/tooling.js repo-hygiene` | 废弃标记、前后端字段兼容标记、弱断言、重复测试标题、超大文件和目录压力，报告写入 `tmp/test-governance/repo-hygiene.json` | 全量审计、热点预防、判断旧逻辑、字段兼容 alias 和测试重复是否已进入 QA 证据层 | 不替代业务正确性、覆盖率和人工架构审查 |
-| `node scripts/node/tooling.js i18n-hygiene` | 多语言 locale 文件名、key 对齐、JSON 重复 key、同 owner value 重复和未引用前端 key warning，报告写入 `tmp/test-governance/i18n-hygiene.json`；`--include-cross-owner-warnings` 可额外输出跨 owner advisory | 改前端 / 插件 `i18n/`、语言切换、UI 文案抽取、common 文案或仓库级 QA tooling | 不替代人工判断跨 owner 文案是否真的同语义，也不替代动态 key 人工确认 |
-| `node scripts/node/tooling.js check-rust-backend` | Rust 后端静态质量门禁，报告写入 `tmp/test-governance/rust-backend-static-gate.json` | 需要快速检查新增 Rust 后端坏味道，或定位 `test-backend` / `verify-backend` 前置静态门禁失败 | 不替代 cargo 编译、测试、clippy 和业务语义审查 |
-| `node scripts/node/test-backend.js` | Rust 静态门禁 + 后端测试聚合入口 | 改后端实现，需要仓库根统一触发后端最小回归 | 不替代后端分层审查和 route/service blast radius 判断 |
-| `node scripts/node/verify-repo.js` | 仓库级 full gate | 需要判断“当前改动是否达到仓库级可合入基线” | 不替代 coverage 结论与运行态页面证据 |
-| `node scripts/node/verify-coverage.js [frontend|backend|all]` | 覆盖率门禁 | 用户明确要求 coverage、CI 收口或全量质量审计 | 不替代功能正确性 |
-| `node scripts/node/verify-ci.js` | CI 总入口 | 需要模拟 CI 最终门禁，或判断“是否可过 CI” | 不替代局部根因定位 |
-| `node scripts/node/cli/runtime-gate.js <page-debug args>` | 单路由 / 运行态页面 / 跳转链路证据 | 评估受保护页面、跳转、ready signal、console/runtime 行为 | 不替代静态代码检查与仓库级 full gate |
+## Non-Zero Execution & Rule Evolution Invariants
 
-## Quality Gate Watch Routing
-
-- 仓库管理者、有 GitHub Actions 和 issue 权限：按 `quality-gate-watch.md` 的 GitHub 场景走，用远端 workflow run、artifact JSON 和 issue 状态闭环。
-- 无权限贡献者：不要假装能关闭 issue 或确认远端门禁；按 `quality-gate-watch.md` 的本地脚本场景运行 `verify-ci` / `verify-repo` / 定向脚本，并把产物路径、退出码和关键日志作为证据交付。
-- 两种场景都不能只凭 issue 正文、PR 绿色标识或口头推测下 QA 结论；需要可复查的运行证据。
-
-## Selection Defaults
-
-- 默认先按最近作用域选门禁，不要一上来就 `verify-ci`。
-- Dev Acceptance 只选能证明当前任务结果的最小门禁；完整 lint / build / clippy / workspace test / coverage / verify-repo 默认不在本地开发分支自动运行。
-- 只改局部前端页面时，先满足 `web/AGENTS.md` 的局部验证，再决定是否升级到仓库级 `test-frontend` 或 `verify-repo`。
-- 只改后端局部实现时，先满足 `api/AGENTS.md` 的局部验证，再决定是否升级到 `test-backend` 或 `verify-repo`。
-- 命中共享契约、共享 DTO、共享样式场景注册、跨消费者协议时，优先补 `test-contracts`。
-- 命中前后端字段兼容 alias 时，必须补 `repo-hygiene` 并在 QA 报告中列出 `@field-contract-compat` warning、废弃计划和测试证据。
-- 命中多语言资源、语言切换或 UI 文案抽取时，必须补 `i18n-hygiene`；error 必修，warning 说明删除无效 key 或动态保留的理由。跨 owner 复用只有专项复盘时才加 `--include-cross-owner-warnings`。
-- 需要给“仓库级基线是否通过”下结论时，优先 `verify-repo`；需要给“CI 是否可过”下结论时，优先 `verify-ci`。
-- 需要讨论覆盖率缺口时，再补 `verify-coverage`；不要拿 coverage 结果替代功能结论。
-- 需要运行态页面证据时，优先 `runtime-gate` 或直接 `page-debug`，不要只靠静态阅读代码。
-- 证据已经足够支撑当前任务 QA 结论时停止；不要为了显得全面继续叠加无新增覆盖面的门禁。
-- 基座失败先归因；已定位的产品 / fixture 问题且本地入口可承受时，可用 `run-fast --foundation <id>` 缩小反馈面。资源失败遵循共享停止规则，不机械重试；远端 Actions 沿用现有授权和资源边界。
-
-## Executed Test Evidence
-
-所有定向 Cargo 行为门禁（包括后端一致性、Seed、image-llm、organization 与 agent logs 专项）的每条命令需要至少一个已执行通过的测试；编译成功、全部 ignored 或空 filter 选择均失败。保护性 selector 重命名后同步更新 `verify/backend-targets.js`，脚本快照不能锁死已删除的测试名。`test-backend` 与 `verify-backend all/image-llm-vision` 都要拒绝单条空选择，不能用相邻命令的 passing count 代替。测试移到跨层 host 后使用当前 Cargo integration target，报告保留 `testTarget`，不能继续用旧 module 名获得 0 用例绿灯。
-
-覆盖率的每条 libtest 执行命令同样需要独立的非零通过用例证据；coverage JSON 与相邻测试不能填补空选择。`llvm-cov clean` 等清理命令不属于测试。编排 fixture 必须保留清理的真实空输出，同时覆盖“清理成功 + 全部测试通过”的合法反例，不能给非测试命令伪造测试摘要。
-
-门禁路由必须覆盖真实 Git diff 的新增、修改与删除；纯删除生产 owner 或测试不能变成未选基座。正反 fixture 应使用实际 staged / branch diff，并保留产物目录忽略的合法反例。
-
-## Quality Rule Changes
-
-新增、删除或调高/调低质量规则、repo hygiene 规则、AGENTS / skills 门禁时，先把规则本身当成可验收对象：
-
-- 目标：写明要拦截的真实失败模式，不用抽象口号替代。
-- 反方样例：至少列出一个不应被拦的合法场景，避免规则过宽。
-- 确定性证据：使用 fixture、历史失败、脚本输出或可复现 diff 证明规则能稳定命中目标。
-- 资源边界和停止条件：说明本地执行成本、warning / blocker 归属、何时升级到 PR / Project Health lane。
-- 人工确认：规则会改变开发者行为、阻断合并或触碰用户内容时，须有用户确认后再进入 enforce；当前任务已有明确授权时直接沿用，不重复询问。
-
-## Hard Stops
-
-- 没有实际运行证据时，不要声称某条门禁“应该会过”。
-- 不能因为局部测试通过，就跳过共享消费者或 blast radius 检查。
-- 不能因为 `verify-repo` 通过，就省略用户明确要求的页面运行态、截图或 coverage 证据。
-
-## Feature-Gated Maintenance
-
-`verify-backend history-maintenance` 验证 Responses history migration 的 service、
-PostgreSQL adapter / 跨层 fixture、离线 CLI、可执行构建与严格 Clippy。
-完整 `quality-gate scope=ci` 通过 `repo-backend-history-maintenance` 收据汇总；
-默认 workspace target 不包含 required-features binary，不能替代此证据。
-`verify-backend all` 同时保留此专项与 official i18n seed 专项，逐条拒绝零执行测试。
-React Doctor nightly baseline 从完整成功 CI 的根收据读取实际候选；workflow
-来源 SHA、单 scope green 与嵌套历史收据不能充当已验候选。手动运行仍显式指定 baseline。
+- **零用例即失败**：任何行为测试或覆盖率子命令若编译成功但实际运行通过用例数为 `0`（如模块迁移后旧 filter 落空、全被 ignore），一律判定门禁失败；清理命令（如 `llvm-cov clean`）单独归类，不伪造测试计数。
+- **门禁自身必须受审**：新增或保留任何自动化门禁，必须说清**独占拦截的真实故障模式（$\text{UniqueFailures} \neq \emptyset$）、合法反例（防误伤文档/局部改动）、耗时阶梯与所属阶段**；无法证明边际收益高于维护与等待成本的门禁，进入合并或下线候选。

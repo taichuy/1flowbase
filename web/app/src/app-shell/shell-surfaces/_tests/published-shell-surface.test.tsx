@@ -127,7 +127,7 @@ test('published source renders after loader release and stacks above the spotlig
     expect(surface).toHaveAttribute('data-shell-surface-root', 'true');
     expect(layer.querySelector('.shell-surface-spotlight-backdrop--full')).not.toBeNull();
     // The published controls precede the backdrop in the DOM; paint order cannot rely on append order.
-    expect(surface.compareDocumentPosition(layer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(surface.compareDocumentPosition(layer)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(Number(getComputedStyle(layer).zIndex)).toBeGreaterThan(Number(getComputedStyle(pageOverlay).zIndex));
     expect(Number(getComputedStyle(surface).zIndex)).toBeGreaterThan(Number(getComputedStyle(layer).zIndex));
   } finally {

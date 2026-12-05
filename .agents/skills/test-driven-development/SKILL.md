@@ -1,73 +1,54 @@
 ---
 name: test-driven-development
-description: Choose risk-proportionate tests and verification evidence for 1flowbase behavior changes. Define observable expectations before implementation, reuse failure evidence, and control execution cost; use qa-evaluation for final acceptance.
+description: 开发阶段小步数学化单元与边界测试协议。用等价类商集、边界极值、代数/蜕变不变量与朴素真值对拍构造高识错力小单测，控制本地编译运行成本并移交原始证据；正式多阶段验收与项目体检交由 qa-evaluation。
 ---
 
-# Test Strategy and Evidence
+# Mathematical Unit And Boundary Verification (Dev Inner Loop)
 
-## Outcome
+## Outcome and Scope
 
-用足以识别错误行为的证据支持开发，在风险、实际运行成本与上下文消耗之间选择验证方式。保留 `test-driven-development` 名称作为已有调用入口；先红后绿是可选策略，不由 Single Issue / Issue Tree 形态决定。
+本 Skill 专职服务**阶段一：开发内环的小步单元/纯模块/组件边界验证**（实现者视角，拥有业务代码、`_tests` 与 fixture 写权限）。保留 `test-driven-development` 稳定入口名；先红后绿是可选手段，核心目标是**用最少的确定性用例锁住状态空间边界与数学不变量，在秒级～十秒级拿到高识错力反馈**。
 
-## Entry and Scope
+- 复用已确认的目标、授权与 AC，不重复审批；仅当业务语义或契约存在未决歧义时回到 `problem-framing`。
+- 纯文案、静态视觉微调或生成代码可免写单测，以零编译静态检查或 `page-debug` 快照替代并说明原因。
+- 开发内环**严禁默认拉起全仓重型门禁、覆盖率或跨全站回归**；全部独立验收、冲击半径抽查、PR 切片与项目体检统一单向移交 `qa-evaluation`。
 
-- 承接已确认目标、范围与验收预期；用户明确要求直接实现时沿用该授权，不重复建立审批。只有业务语义或范围仍有关键歧义时回到 `problem-framing`。
-- 实现前明确可观察结果及预期来源。已有 AC 编号时映射到测试或证据；简单任务无需另建矩阵。
-- 纯文案、样式 token、机械修改、生成代码或无法自动化的场景，可复用现有检查或人工取证；说明未新增测试的原因与替代证据。
-- 产品设计与实现规则由对应 frontend / backend skill 负责，本 skill 不重新审批方案或规定 agent 编排。
+## Mathematical Test Construction (4 Laws)
 
-## Choose Evidence by Risk
+拒绝“复制粘贴十几个相似 happy-path 样例”的低效单测，统一使用原生语言能力（禁引入未授权第三方测试库）按以下四条数学法则压缩用例并拉满识错密度：
 
-| 场景 | 优先策略 | 证据边界 |
+1. **等价类商集与拓扑边界（$X / \sim + \partial X$）**
+   - 按分支与状态谓词将输入域划分为互不相交等价类 $X = C_1 \sqcup \dots \sqcup C_k$。
+   - 用**单个表驱动（table-driven）单测**覆盖每类的 **1 个内部代表元 + 精确边界点 $\partial C_i$**：`0`、空集、`1`、`page_size ± 1`、`i64::MAX` 有符号溢出、流式跨 chunk 占位符切分点、TTL/代际翻转临界点。用 $O(k)$ 行断言取代海量枚举。
+2. **代数性质与蜕变不变量（Algebraic & Metamorphic Invariants）**
+   - 优先断言普适恒等式，而非脆弱的大段硬编码快照：
+     - **幂等律**：$f(f(x)) = f(x)$（reconcile、带幂等键重试、重复事件消费、筛选归一化）。
+     - **对偶可逆与切分不变性**：$\text{restore}(\text{mask}(x)) = x$、$\text{decode}(\text{encode}(x)) = x$；流式算子满足任意分块切分下 $\text{Stream}(\mathcal{P}(s)) = \text{Unary}(s)$。
+     - **守恒、单调与吸收律**：账务/配额 $\sum \Delta = 0$；单调映射 $x_1 \le x_2 \implies f(x_1) \le f(x_2)$；权限吸收态 $\text{CoreDeny} \otimes v = \text{CoreDeny}$；有向图无环 $\text{CyclicSCC}(G) = 0$。
+     - **序保持与原名投影**：输出严格保持声明/拓扑偏序与后端 DTO 字段原名。
+3. **小规模朴素真值对拍（Reference Oracle Differential Check）**
+   - 实现复杂算法（游标图遍历、区间二分合并、窗口/游标分页、布局碰撞消解、拆包规划）时，在 `_tests` 内写一个 5–15 行零优化的朴素规格函数 $f_{\text{spec}}$，在小规模确定性输入集（如节点数 $|V| \le 6$ 或全部切分下标）上循环断言 $f_{\text{impl}}(x) = f_{\text{spec}}(x)$。
+4. **单点变异敏感度与真实消费链（Mutation Sensitivity & Authenticity）**
+   - 有效单测必须在目标边界算符翻转（如 `<` 改 `<=`、漏 `scope_id` 过滤、漏空 `OFFSET` 页独立 `COUNT(*)`）时立即红灯。
+   - 断言绑定真实领域函数、service/repository 契约或端到端消费者链路（如 MCP 公开 schema → 请求构造 → 业务输出）；严禁用 mock 调用次数、占位符渲染或固定字符串充当业务证据。
+   - 新契约确认后直接更新或删除失效旧测试；**严禁为迁就旧无效测试在生产代码写兼容死分支**。
+
+## Risk-Proportionate Layer Selection
+
+| 改动性质 | 开发内环首选最小测试层 | 识错重点 |
 | --- | --- | --- |
-| 缺陷、回归 | 复用真实复现；缺少时先取得最小失败证据，再修复 | 失败须来自目标行为，编译、认证或环境故障不算业务红灯 |
-| 明确的新功能 | 先固定预期，允许测试与实现同批编写，完成后定向运行 | 关键断言应能拒绝代表性错误实现，避免测试照抄实现 |
-| 权限、状态转换、数据完整性等高风险变化 | 用正反例、领域不变量或适当的属性测试锁定边界 | 需要真实失败证据或受控反例证明关键测试的识错能力 |
-| 重构 | 优先复用既有行为测试，只补受影响边界的缺口 | 无需为了红灯故意破坏已经成立的行为 |
-| 源码归属、禁止构造点等结构规则 | 优先使用已有轻量扫描器及其正反例 | 源码扫描不能代替运行行为测试 |
+| 纯领域算法、状态机、算术/区间/图索引 | 所属 crate / package 纯内存单测（毫秒～秒级） | 非法状态不可构造、$\partial X$ 极值、朴素 Oracle 对拍 |
+| 缺陷修复 | 最小复现单测（先确认死在目标行为，而非编译/环境报错） | 修复前红灯、修复后绿灯 |
+| 跨 DTO / 权限 / 事务 / SQL 迁移边界 | 所属协议域单 target 或隔离 schema PG 定向测试 | 403/veto 拒绝、回滚原子性、唯一/部分唯一约束与分页计数 |
+| 前端组件交互、局部状态与主题联动 | `test-frontend.js fast <test-file>` 定向 Vitest | 真实用户可见状态切换、lazy/auth 上下文完整性 |
 
-已有日志、失败测试或确定性扫描结果可承接相应验收点，不为满足顺序重新制造红灯。测试入口暂不可用时保留缺口并继续不依赖它的开发；关键行为缺少验证时不能宣称验收通过。
+## Inner-Loop Cost Control and Batching
 
-## Development and Acceptance
+- **前置零链接静态快检**：改代码后优先跑秒级静态扫描（如 `check-rust-backend`、`pagination-hygiene`、`i18n-hygiene`），编译前先拦低级违规。
+- **按编译 Target 聚批，禁碎片化串行拉起**：同一行为族的正反例合并进同一测试模块一次运行；后端先选编译 target（`--workspace --test <target>` 复用预热图，或 `--package <crate> --lib --filter <module>`），**严禁对同一 crate 按单个函数名连续启动多次 Cargo**。
+- **单重进程与动态机器预算**：同一 worktree 同时只运行一条 Cargo / 构建命令；统一通过仓库验证包装脚本与本地私有 `.1flowbase.verify.local.json` 动态分配并行度，**不在规则或命令参数中写死 CPU 核数比例或内存 GiB 数值**。
+- **零用例与截断防护**：长输出完整写入 `tmp/test-governance/`（禁把测试进程直接管道给 `head` 掩盖退出码或腰斩进程）；测试编译通过但实际执行 `0` 条用例一律视为未验证/失败。资源受阻且范围未变时不盲目重试，记录缺口交下游处理。
 
-- 同一行为族批量实现与验证，不按每个字段或断言建立微循环。
-- 开发中按当前改动风险选择最小编译、行为测试、必要红绿与相关回归，无需逐项预列 handoff；按实际成本和共享预算执行，不逐包启动 reviewer、QA 或完整验收套件。全部装配冻结后进行独立集中 QA。
-- Issue Tree 的 fixture、assembly 和集中 QA 边界遵循 [long-running-work.md](../problem-framing/references/long-running-work.md)。已有证据可复用，最终由冻结 assembly 的集中 QA 结算 AC，不逐 Packet 启动 QA。
-- 只补当前变更与直接风险需要的回归；既有测试债不自动纳入修复。
+## Evidence Handoff
 
-## Execution Cost and Stop Conditions
-
-以下规则同时供开发验证与 QA 使用：
-
-- 选择入口时看实际编译、链接、服务依赖与缓存；只指定一个测试名不代表构建变小。源码扫描无需链接 Rust 服务；`cargo check --tests` 只证明测试可编译。
-- 优先已有可执行入口。重型验证按 [gate-lanes.md](../qa-evaluation/references/governance/gate-lanes.md) 的资源边界安排，不为局部验收临时重构测试架构，也不按命令数量判断成本。
-- 预计昂贵的命令启动前明确本次要取得的证据、可承受资源与转向条件，复用已知环境记录即可，不为估算成本另开大规模调查。
-- 资源失败或运行成本明显超出预期时，先区分产品、fixture、工具和资源问题。停止当前任务拥有且已无法合理完成的验证进程；只有构建范围、资源条件或入口实质变化才重试。换测试名或 feature 本身不是成本下降的证据。
-- 切换到能回答同一问题的低成本入口；没有等价入口时标明未验证及适合执行的 CI / 专门环境，继续独立开发。不得把计划在 CI 执行写成 CI 已通过。
-- 整批 agent、worktree 与 wrapper 子进程共享用户 CPU / 内存预算，wrapper 不得迁出预算，也不因新 Packet 重置额度；不重试条件未变的相同资源失败。 任务 runner 进入有限预算 scope 后，可声明 `ONEFLOWBASE_TASK_BUDGET_CGROUP`（cgroup-v2 祖先路径）和 `ONEFLOWBASE_TASK_BUDGET_ID`（该目录 inode）；当前仓库生成的包装器核对实际祖先、身份与有限 CPU / 内存后才继承，声明本身不等于已受限。
-- 同一 worktree 同时只运行一条 Cargo 命令；Issue Tree 整批仍遵循单个重型进程上限。沿用仓库资源配置；从仓库根使用现有包装入口，或显式指定 `api/Cargo.toml` 并使用 `scripts/node/testing/verify-runtime.js cargo-jobs` 解析并行度。先确认辅助命令成功，避免路径错误后仍启动昂贵构建。
-
-## Evidence Reuse and Context
-
-```text
-Δ ∩ D(e) = ∅ ⇒ e 可复用
-```
-
-`Δ` 是本次代码、fixture、预期、工具或环境变化；`D(e)` 是证据 e 的相关依赖，前提是原证据有效且依赖已核实。不确定依赖时先定向核对，不能把未识别依赖当作空集。
-
-- 在已有交付记录或 artifact 中保留命令、代码状态（SHA 或 diff 标识）、覆盖范围、结果和日志路径；无需为小任务另建账本。
-- 代码、fixture、预期、依赖、工具或环境的相关变化才使证据失效。收尾、换 agent、上下文压缩或无关文件变化不自动触发重跑；排查不稳定性时可有目的地重复并说明要验证的假设。Issue Tree 的首次及修复后仍由 fresh 独立 QA 验收，复用对象是依赖核实未变的原始 receipt，不能继承旧 PASS 或开发者背书；fixture 语义变化须验证仍能拒绝原缺陷。
-- 长输出完整落到 `tmp/test-governance/`，保留原命令退出码；完成后只回传耗时、结果摘要、新失败与日志路径，诊断时再读取有界错误上下文。不把运行命令直接接到 `head`，避免截断进程或误读管道退出码。
-- 等待使用已有进程句柄和有界状态查询，不反复输出完整编译命令、相同 warning 或大段日志。状态未变时不重新探索或扩大验证范围；进度沟通只说明新信息和待取得证据。
-
-## Test Authenticity
-
-- 预期来自原始用户目标、明确批准的变化、协议、DTO 或领域不变量，不能仅从当前实现反推。受影响的最终实际消费者契约进入原 AC，例如 MCP 公开 schema → 构造请求 → 业务结果；直调 API 通过不能代替该消费链路。测试绑定真实 route / service / component 或领域入口；mock 调用次数、占位元素和固定字符串不能单独结算业务行为。
-- 回归与高风险测试用旧行为失败、受控错误分支或适当的 mutation 验证识错能力；不默认运行全量 mutation，也不要求每个低影响改动制造红灯。
-- 后端 API 变化覆盖受影响的 status、响应字段、错误 shape、权限与状态副作用；未变化的中间件契约可复用既有证据。纯领域规则用单元测试，跨 DTO / 认证 / 错误映射边界时优先 route / service integration。
-- 认证测试复用项目 session / CSRF fixture，不绕过 ACL；运行态认证取证遵循项目 `page-debug` / `api-debug` 规则。字段断言沿用后端 DTO 原名。
-- 不用放宽断言、跳过分支、伪造 fixture 或 coverage ignore 消除失败。相同契约已有集成证据时，仅在真实环境、认证链或配置差异仍待确认时补运行态取证。
-
-## Delivery Evidence
-
-说明覆盖了哪些目标、实际运行或复用了什么证据、关键测试如何识错，以及未验证范围和原因。区分源码门禁、编译检查、行为测试和运行态结果；测试已编写、已编译、零用例、未挂载 target 或进程退出成功但未执行目标用例，都不等于行为测试通过。进入验收时使用 `qa-evaluation`，复用仍有效的证据。
+开发完成移交 `qa-evaluation` 时，只附简明原始收据指针：`{SHA/diff, 执行命令与 target, 通过用例数, 耗时, 日志路径}`、关键测试锁定的数学不变量/反例，以及未在开发内环运行的跨模块/运行态范围（不自封最终验收通过）。

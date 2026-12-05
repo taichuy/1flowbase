@@ -122,7 +122,7 @@ pub async fn invoke_workflow_extension(
 }
 
 #[derive(Clone)]
-struct WorkflowExtensionAdapter {
+pub struct WorkflowExtensionAdapter {
     store: MainDurableStore,
     runtime_activity: Arc<ApplicationRuntimeActivityTracker>,
     provider_runtime: ApiProviderRuntime,
@@ -249,7 +249,7 @@ pub fn workflow_extension_port(
     runtime_event_stream: Arc<dyn RuntimeEventStream>,
     notification_sender: Arc<dyn control_plane::notifications::NotificationSenderPort>,
     runtime_invoker_factory: Arc<dyn NativeRuntimeInvokerFactory>,
-) -> Arc<dyn WorkflowExtensionPort> {
+) -> Arc<WorkflowExtensionAdapter> {
     Arc::new(WorkflowExtensionAdapter {
         store,
         runtime_activity,
@@ -271,7 +271,7 @@ pub fn workflow_extension_port(
 }
 
 pub fn compile_workflow_extension_registry(
-    port: Arc<dyn WorkflowExtensionPort>,
+    port: Arc<WorkflowExtensionAdapter>,
 ) -> Result<
     Arc<interface_runtime::CompiledInterfaceRegistry>,
     interface_runtime::RegistryCompilationError,

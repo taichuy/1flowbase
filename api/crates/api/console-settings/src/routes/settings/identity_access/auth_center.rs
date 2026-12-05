@@ -471,6 +471,7 @@ pub(crate) async fn localize_overview_response_with(
 #[utoipa::path(
     get,
     path = "/api/console/settings/auth-center/overview",
+    description = "Allow users to view authentication center overview",
     responses(
         (status = 200, body = AuthCenterOverviewResponse),
         (status = 401, body = crate::error_response::ErrorBody),
@@ -501,6 +502,7 @@ pub async fn get_auth_center_overview(
 #[utoipa::path(
     post,
     path = "/api/console/settings/auth-center/login-entries",
+    description = "Add a sign-in entry to the authentication center.",
     request_body = CreateAuthCenterLoginEntryBody,
     responses(
         (status = 201, body = AuthCenterLoginEntryResponse),
@@ -536,6 +538,7 @@ pub async fn create_auth_center_authenticator(
 #[utoipa::path(
     post,
     path = "/api/console/settings/auth-center/login-entries/{id}/copy",
+    description = "Create a copy of the specified authentication entry.",
     request_body = CopyAuthCenterLoginEntryBody,
     responses(
         (status = 201, body = AuthCenterLoginEntryResponse),
@@ -573,6 +576,7 @@ pub async fn copy_auth_center_authenticator(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/auth-center/login-entries/{id}",
+    description = "Remove the selected sign-in entry from the authentication center.",
     responses(
         (status = 204),
         (status = 400, body = crate::error_response::ErrorBody),
@@ -606,6 +610,7 @@ pub async fn delete_auth_center_authenticator(
 #[utoipa::path(
     put,
     path = "/api/console/settings/auth-center/login-entries/order",
+    description = "Set the order in which sign-in entries are presented.",
     request_body = ReorderAuthCenterLoginEntriesBody,
     responses(
         (status = 200, body = AuthCenterOverviewResponse),
@@ -639,6 +644,7 @@ pub async fn reorder_auth_center_authenticators(
 #[utoipa::path(
     put,
     path = "/api/console/settings/auth-center/login-entries/{id}/enabled",
+    description = "Enable or disable the selected authentication entry.",
     request_body = UpdateAuthCenterLoginEntryEnabledBody,
     responses(
         (status = 200, body = AuthCenterLoginEntryResponse),
@@ -674,6 +680,7 @@ pub async fn update_auth_center_authenticator_enabled(
 #[utoipa::path(
     put,
     path = "/api/console/settings/auth-center/login-entries/{id}/config",
+    description = "Update authenticator configuration for the selected sign-in entry.",
     request_body = UpdateAuthCenterLoginEntryConfigBody,
     responses(
         (status = 200, body = AuthCenterLoginEntryResponse),
@@ -710,6 +717,7 @@ pub async fn update_auth_center_authenticator_config(
 #[utoipa::path(
     put,
     path = "/api/console/settings/auth-center/login-entries/{id}/public-ui-block",
+    description = "Set the public UI block for a sign-in entry.",
     request_body = UpdateAuthCenterLoginEntryPublicUiBlockBody,
     responses(
         (status = 200, body = AuthCenterLoginEntryResponse),

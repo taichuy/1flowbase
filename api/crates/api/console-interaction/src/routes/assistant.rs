@@ -560,6 +560,7 @@ pub async fn get_legacy_snapshot_messages(
 #[utoipa::path(
     get,
     path = "/api/console/assistant/settings",
+    description = "Read the signed-in user's assistant configuration.",
     operation_id = "assistant_get_settings",
     responses((status = 200, body = AssistantSettingsResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -604,6 +605,7 @@ pub async fn update_settings(
 #[utoipa::path(
     post,
     path = "/api/console/assistant/runs",
+    description = "Start an assistant execution for the current user.",
     operation_id = "assistant_start_run",
     request_body = StartAssistantRunBody,
     responses((status = 200, body = AssistantRunResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))

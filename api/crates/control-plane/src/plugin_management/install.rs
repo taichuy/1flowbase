@@ -251,6 +251,16 @@ fn prepare_installation_commit_blocking(
     package_catalog: Option<UpsertPluginPackageCatalogProjectionInput>,
 ) -> Result<CommitPluginInstallationInput> {
     // Live import resolution reads the verified provider schema from this durable projection.
+    installation.metadata_json["description"] =
+        serde_json::Value::String(manifest.description.clone());
+    installation.metadata_json["slot_codes"] = serde_json::to_value(&manifest.slot_codes)?;
+    installation.metadata_json["minimum_host_version"] =
+        serde_json::Value::String(manifest.minimum_host_version.clone());
+    if let Some(icon) = &manifest.icon {
+        if installation.metadata_json.get("icon").is_none() {
+            installation.metadata_json["icon"] = serde_json::Value::String(icon.clone());
+        }
+    }
     installation.metadata_json["data_models"] = serde_json::to_value(&manifest.data_models)?;
     installation.metadata_json["plugin_dependencies"] =
         serde_json::to_value(&manifest.plugin_dependencies)?;
@@ -558,6 +568,7 @@ where
             metadata_json: json!({
                 "install_kind": "builtin_bootstrap",
                 "plugin_type": "capability_plugin",
+                "icon": manifest.icon,
                 "selection_mode": manifest.selection_mode,
                 "block_contributions": manifest
                     .block_contributions

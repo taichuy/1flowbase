@@ -832,7 +832,8 @@ type WorkflowExtensionAuthorizeFuture<'a> = Pin<
     >,
 >;
 }
-pub trait WorkflowExtensionPort: Send + Sync + 'static {
+test_support_item! { pub(crate), []
+trait WorkflowExtensionPort: Send + Sync + 'static {
     fn authorize<'a>(
         &'a self,
         actor: &'a domain::ActorContext,
@@ -846,6 +847,7 @@ pub trait WorkflowExtensionPort: Send + Sync + 'static {
         input: WorkflowExtensionInput,
         observation: Option<interface_runtime::DocumentOperationSession>,
     ) -> WorkflowExtensionFuture<'a>;
+}
 }
 
 struct WorkflowExtensionHandler {

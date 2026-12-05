@@ -3,12 +3,12 @@ import type {
   NativeTrustedBlockInjectedModule,
   NativeTrustedBlockImportBinding
 } from '../native-trusted-block/source-evaluator-types';
-import { transformNativeReactComponentSource } from './component-transform';
+import { transformNativeReactComponentSource } from './component-transform.ts';
 import {
   canonicalizeNativeReactModuleDefinitions,
   type NativeReactModuleDefinition
-} from './module-registry/contracts';
-import { diagnoseLegacyBlockModuleSource } from './source-contract';
+} from './module-registry/contracts.ts';
+import { diagnoseLegacyBlockModuleSource } from './source-contract.ts';
 import {
   NATIVE_REACT_COMPONENT_ARTIFACT_FORMAT,
   NATIVE_REACT_COMPONENT_ARTIFACT_VERSION,
@@ -19,7 +19,7 @@ import {
   type NativeReactComponentCompileResult,
   type NativeReactComponentArtifact,
   type NativeReactCompileDiagnostic
-} from './artifact-contract';
+} from './artifact-contract.ts';
 
 export function compileNativeReactComponent(
   source: unknown,

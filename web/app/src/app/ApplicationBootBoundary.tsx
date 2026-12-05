@@ -6,13 +6,21 @@ import {
   type ReactNode
 } from 'react';
 
-import { recoverDevModuleGraph } from './bootstrap/dev-module-recovery';
+import { bootFailureCopy } from './bootstrap/boot-failure-copy';
+import {
+  matchesDevModuleGraphError,
+  recoverDevModuleGraph
+} from './bootstrap/dev-module-recovery';
+
+type ApplicationBootBoundaryProps = PropsWithChildren<{
+  resetKey?: string;
+}>;
 
 type ApplicationBootBoundaryState = {
   error: Error | null;
 };
 
-class ApplicationBootBoundary extends Component<
+class BootBoundaryInner extends Component<
   PropsWithChildren,
   ApplicationBootBoundaryState
 > {
@@ -23,33 +31,36 @@ class ApplicationBootBoundary extends Component<
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    console.error('[1flowbase-runtime] application failed', {
+      error,
+      componentStack: errorInfo.componentStack
+    });
     discardDocumentScene();
-    recoverDevModuleGraph(error);
-    if (import.meta.env.DEV) {
-      console.error('[1flowbase-dev-runtime] application boot failed', {
-        error,
-        componentStack: errorInfo.componentStack
-      });
+    if (import.meta.env.DEV && matchesDevModuleGraphError(error)) {
+      recoverDevModuleGraph(error);
     }
   }
 
-  private retry = () => {
-    window.location.reload();
-  };
-
   render(): ReactNode {
-    if (!this.state.error) return this.props.children;
+    const { error } = this.state;
+    if (!error) return this.props.children;
 
+    const { language, title, detail, retry } = bootFailureCopy(error);
     return (
-      <div className="application-bootstrap-failure" role="alert">
-        <strong>应用模块加载失败</strong>
-        <span>开发依赖图已失效，请重新加载当前 generation。</span>
-        <button type="button" onClick={this.retry}>
-          重新加载
+      <div className="application-bootstrap-failure" role="alert" lang={language}>
+        <strong>{title}</strong>
+        <span>{detail}</span>
+        <button type="button" onClick={() => window.location.reload()}>
+          {retry}
         </button>
       </div>
     );
   }
 }
 
-export { ApplicationBootBoundary };
+export function ApplicationBootBoundary({
+  resetKey,
+  children
+}: ApplicationBootBoundaryProps): ReactNode {
+  return <BootBoundaryInner key={resetKey}>{children}</BootBoundaryInner>;
+}

@@ -71,6 +71,10 @@ test('consumes settled metadata with no second fetch', async () => {
   scene.remove();
 });
 test('keeps the document promise after scene handoff/removal and StrictMode effect replay', async () => {
+  vi.mocked(fetchPublicSystemMetadata).mockResolvedValue({
+    ...metadata,
+    system_name: 'Unexpected second request'
+  });
   const { art, scene } = artwork();
   let resolve!: (data: typeof metadata) => void;
   art.metadataFlight = new Promise((done) => {

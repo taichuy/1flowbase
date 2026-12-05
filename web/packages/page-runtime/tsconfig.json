@@ -4,6 +4,7 @@
     "paths": {
       "@1flowbase/page-protocol": ["../page-protocol/dist/index.d.ts"]
     },
+    "allowImportingTsExtensions": true,
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,

@@ -34,6 +34,7 @@ function baseProps() {
 
 describe('WorkflowOverlay publish entry (AC-005)', () => {
   beforeEach(async () => {
+    window.localStorage.setItem('1flowbase.ui.locale_preference', 'zh_Hans');
     await appI18n.changeLanguage('zh_Hans');
   });
 
@@ -41,6 +42,13 @@ describe('WorkflowOverlay publish entry (AC-005)', () => {
     cleanup();
     await act(async () => { await appI18n.changeLanguage('en_US'); });
     vi.clearAllMocks();
+  });
+
+  test.each([['zh_Hans', '问题'], ['en_US', 'Issues']])('labels the Issues control in %s', async (locale, label) => {
+    window.localStorage.setItem('1flowbase.ui.locale_preference', locale);
+    await appI18n.changeLanguage(locale);
+    await renderWithProviders(<WorkflowOverlay {...baseProps()} />);
+    expect(screen.getByRole('button', { name: label })).toHaveAttribute('title', label);
   });
 
   test('exposes a publish action inside the workflow action bar', async () => {

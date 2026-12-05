@@ -24,7 +24,8 @@ pub struct LogConversationsQuery {
 
 /// Query canonical conversations in readable applications.
 /// Returns exact conversation totals and whole-conversation usage with the latest main record locator.
-#[utoipa::path(post, path="/api/console/applications/logs/conversations/query", request_body=LogConversationsQuery, responses((status=200, body=LogConversationsPageSchema)))]
+#[utoipa::path(post, path="/api/console/applications/logs/conversations/query",
+    description = "Find logged application conversations using the supplied query.", request_body=LogConversationsQuery, responses((status=200, body=LogConversationsPageSchema)))]
 pub async fn query_log_conversations(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -105,7 +106,8 @@ impl Default for QueryFields {
 
 /// Query Native and imported log records together.
 /// Applies current-workspace and application visibility before typed field predicates. Returns stable cursor pages without loading trajectory bodies or counting the entire matching set.
-#[utoipa::path(post, path="/api/console/applications/logs/records/query", request_body=LogRecordsQuery, responses((status=200, body=LogRecordsPageSchema)))]
+#[utoipa::path(post, path="/api/console/applications/logs/records/query",
+    description = "Find application log records matching the supplied query.", request_body=LogRecordsQuery, responses((status=200, body=LogRecordsPageSchema)))]
 pub async fn query_log_records(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -126,7 +128,8 @@ pub async fn query_log_records(
 
 /// Discover source-neutral log and trajectory query fields.
 /// Returns typed field names, allowed comparison operators, sortable fields, explicit keyword scope and cursor semantics. Does not register composed trajectory as a table.
-#[utoipa::path(get, path="/api/console/applications/logs/query-fields", responses((status=200, body=QueryFieldsSchema)))]
+#[utoipa::path(get, path="/api/console/applications/logs/query-fields",
+    description = "Return the fields supported by the application log query interface.", responses((status=200, body=QueryFieldsSchema)))]
 pub async fn get_query_fields(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -146,7 +149,8 @@ pub async fn get_query_fields(
 
 /// Filter client trajectory and locate semantic section keyword hits.
 /// Searches only this authorized record. Restores selected semantic sections on demand, returns real step/section locators, and preserves the legacy list and raw section readers.
-#[utoipa::path(post, path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory/query", params(("id"=Uuid,Path),("record_id"=Uuid,Path)), request_body=TrajectoryQuery, responses((status=200, body=TrajectoryQueryPageSchema)))]
+#[utoipa::path(post, path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory/query",
+    description = "Query trajectory data associated with an application log record.", params(("id"=Uuid,Path),("record_id"=Uuid,Path)), request_body=TrajectoryQuery, responses((status=200, body=TrajectoryQueryPageSchema)))]
 pub async fn query_record_trajectory(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

@@ -110,7 +110,7 @@ describe('McpManagementPanel', () => {
     await domEvents.click(screen.getByRole('button', { name: /新增/ }));
 
     const dialog = await screen.findByRole('dialog');
-    const editor = within(dialog).getByLabelText('full_description');
+    const editor = within(dialog).getByLabelText('完整描述');
 
     expect(editor).toHaveClass('oneflow-markdown-editor');
     await waitFor(() => {
@@ -142,7 +142,7 @@ describe('McpManagementPanel', () => {
       ).toHaveBeenCalledWith('search_customer');
     });
     await within(dialog).findByDisplayValue('Search customer');
-    await clickSegmentedOption(dialog, 'input_mapping');
+    await clickSegmentedOption(dialog, '输入映射');
     await domEvents.click(
       within(dialog).getByRole('button', {
         name: i18nText('settings', 'auto.save')
@@ -199,19 +199,19 @@ describe('McpManagementPanel', () => {
 
     const dialog = await screen.findByRole('dialog');
 
-    await clickSegmentedOption(dialog, 'interface');
+    await clickSegmentedOption(dialog, '接口');
     await domEvents.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    await clickSegmentedOption(dialog, 'input_mapping');
+    await clickSegmentedOption(dialog, '输入映射');
     expect(visibleTextEntries(dialog, 'POST /api/console/apps').length).toBe(1);
-    expect(visibleTextEntries(dialog, 'operationId')).toHaveLength(0);
-    expect(visibleTextEntries(dialog, 'risk_level')).toHaveLength(0);
-    expect(visibleTextEntries(dialog, 'permission_code')).toHaveLength(0);
+    expect(visibleTextEntries(dialog, '操作 ID')).toHaveLength(0);
+    expect(visibleTextEntries(dialog, '风险等级')).toHaveLength(0);
+    expect(visibleTextEntries(dialog, '权限代码')).toHaveLength(0);
 
-    await clickSegmentedOption(dialog, 'output_mapping');
+    await clickSegmentedOption(dialog, '输出映射');
     expect(visibleTextEntries(dialog, 'POST /api/console/apps').length).toBe(1);
 
     await domEvents.click(
@@ -226,7 +226,7 @@ describe('McpManagementPanel', () => {
       within(dialog).queryByDisplayValue('properties')
     ).not.toBeInTheDocument();
 
-    await clickSegmentedOption(dialog, 'debug');
+    await clickSegmentedOption(dialog, '调试');
     expect(visibleTextEntries(dialog, 'POST /api/console/apps').length).toBe(1);
   });
 
@@ -265,18 +265,18 @@ describe('McpManagementPanel', () => {
     const dialog = await screen.findByRole('dialog');
 
     expect(
-      within(dialog).getByLabelText('full_description')
+      within(dialog).getByLabelText('完整描述')
     ).toBeInTheDocument();
-    expect(within(dialog).getAllByText('debug').length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText('调试').length).toBeGreaterThan(0);
     expect(within(dialog).queryByText('preview')).not.toBeInTheDocument();
 
-    await clickSegmentedOption(dialog, 'interface');
+    await clickSegmentedOption(dialog, '接口');
     await domEvents.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    await clickSegmentedOption(dialog, 'input_mapping');
+    await clickSegmentedOption(dialog, '输入映射');
     await domEvents.click(
       within(dialog).getByRole('button', { name: '获取接口参数' })
     );
@@ -295,12 +295,12 @@ describe('McpManagementPanel', () => {
     );
     expect(within(dialog).getByLabelText('hidden app_id')).not.toBeChecked();
 
-    await clickSegmentedOption(dialog, 'output_mapping');
+    await clickSegmentedOption(dialog, '输出映射');
     await domEvents.click(
       within(dialog).getByRole('button', { name: '获取返回结构' })
     );
 
-    await clickSegmentedOption(dialog, 'debug');
+    await clickSegmentedOption(dialog, '调试');
     expect(within(dialog).getByLabelText('appId')).toBeInTheDocument();
     expect(
       within(dialog).queryByLabelText('MCP 参数 JSON')
@@ -476,25 +476,25 @@ describe('McpManagementPanel', () => {
     const dialog = await screen.findByRole('dialog');
 
     expect(
-      within(dialog).queryByLabelText('des_id_required')
+      within(dialog).queryByLabelText('需要说明 ID')
     ).not.toBeInTheDocument();
-    await domEvents.change(within(dialog).getByLabelText('name'), {
+    await domEvents.change(within(dialog).getByLabelText('名称'), {
       target: { value: 'Create App' }
     });
-    await domEvents.change(within(dialog).getByLabelText('des_id'), {
+    await domEvents.change(within(dialog).getByLabelText('说明 ID'), {
       target: { value: 'des12345' }
     });
-    await domEvents.change(within(dialog).getByLabelText('short_description'), {
+    await domEvents.change(within(dialog).getByLabelText('简短描述'), {
       target: { value: 'Create app' }
     });
     await setFullDescription('Create app');
-    await clickSegmentedOption(dialog, 'interface');
+    await clickSegmentedOption(dialog, '接口');
     await domEvents.mouseDown(
-      within(dialog).getByRole('combobox', { name: 'operation' })
+      within(dialog).getByRole('combobox', { name: '接口操作' })
     );
     await selectAntdOption('create_app');
 
-    await clickSegmentedOption(dialog, 'input_mapping');
+    await clickSegmentedOption(dialog, '输入映射');
     expect(
       within(dialog).queryByDisplayValue('app_id')
     ).not.toBeInTheDocument();
@@ -549,7 +549,7 @@ describe('McpManagementPanel', () => {
       expect(within(dialog).getByLabelText(`hidden ${name}`)).not.toBeChecked();
     }
 
-    await clickSegmentedOption(dialog, 'debug');
+    await clickSegmentedOption(dialog, '调试');
     expect(
       within(dialog).queryByText('mcp_get(tool_id)')
     ).not.toBeInTheDocument();

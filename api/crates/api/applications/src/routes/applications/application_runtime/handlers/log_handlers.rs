@@ -5,6 +5,7 @@ use trace_projection_payloads::*;
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs",
+    description = "List logged runs belonging to the selected application.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("page" = Option<i64>, Query, description = "1-based page number"),
@@ -46,6 +47,7 @@ pub async fn list_application_runs(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/conversations/{conversation_id}/messages",
+    description = "Read messages associated with the requested application conversation.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("conversation_id" = String, Path, description = "External conversation id"),
@@ -89,6 +91,7 @@ pub async fn list_application_conversation_messages(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/conversation/messages",
+    description = "Read the messages in the conversation associated with the run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -237,6 +240,7 @@ fn to_application_run_overview_response(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/overview",
+    description = "Read the overview of a single application run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -273,6 +277,7 @@ pub async fn get_application_run_overview(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/trace-tree",
+    description = "Read the trace tree for an application run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -308,6 +313,7 @@ pub async fn get_application_run_trace_tree(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/trace-tree/nodes",
+    description = "Retrieve trace nodes for the selected run and parent.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -349,6 +355,7 @@ pub async fn get_application_run_trace_node_children(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/trace-tree/nodes/{trace_node_id}/content",
+    description = "Read the content of a specific node in the run trace.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -392,6 +399,7 @@ pub async fn get_application_run_trace_node_content(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/trace-tree/nodes/{trace_node_id}/details/{detail_ref_id}",
+    description = "Retrieve an individual detail referenced by the trace node.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -437,6 +445,7 @@ pub async fn get_application_run_trace_node_detail(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/trace-tree/nodes/{trace_node_id}/tool-callbacks/{tool_call_id}/content",
+    description = "Read callback content for one tool call in a run trace node.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -479,6 +488,7 @@ pub async fn get_application_run_trace_tool_callback_content(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/resume-timeline",
+    description = "Read events in the selected run's resume timeline.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -515,6 +525,7 @@ pub async fn get_application_run_resume_timeline(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/resume-timeline-summary",
+    description = "Read a summary of the resume timeline rather than its individual events.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id")
@@ -552,6 +563,7 @@ pub async fn get_application_run_resume_timeline_summary(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/nodes/{node_id}",
+    description = "Read the last execution of the requested node within the run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -590,6 +602,7 @@ pub async fn get_application_run_node_last_run(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/logs/runs/{run_id}/debug-stream",
+    description = "Retrieve the debug stream associated with a logged run.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("run_id" = String, Path, description = "Flow run id"),
@@ -637,6 +650,7 @@ fn runtime_debug_stream_page_size(limit: Option<i64>) -> usize {
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration/nodes/{node_id}/last-run",
+    description = "Read the last recorded run for an orchestration node.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("node_id" = String, Path, description = "Node id")

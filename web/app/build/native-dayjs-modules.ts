@@ -7,7 +7,7 @@ import {
   createDemandResolvedModuleDomain,
   generateDemandResolvedLoaderRuntime,
   generateDemandResolvedLoadersModule
-} from './native-demand-resolved-modules';
+} from './native-demand-resolved-modules.ts';
 
 export const NATIVE_DAYJS_MODULES_VIRTUAL_ID =
   'virtual:1flowbase-native-dayjs-modules';
@@ -254,6 +254,14 @@ function generateNativeDayjsModules(
     if (!packageIdentity) {
       throw new Error('[native-dayjs-modules] Module inventory is empty.');
     }
+    const compactSources = moduleSources.map((s) =>
+      s.startsWith('dayjs/') ? `~${s.slice(6)}` : s
+    );
+    const compactDecls = inventory.flatMap(({ hasDeclaration, moduleSource }) =>
+      hasDeclaration
+        ? [moduleSource.startsWith('dayjs/') ? `~${moduleSource.slice(6)}` : moduleSource]
+        : []
+    );
     return `
 let loaderDomainPromise;
 async function loadLoaderDomain() {
@@ -264,18 +272,16 @@ async function loadLoaderDomain() {
   return loaderDomainPromise;
 }
 
+const expandDayjs = (list) => list.map((s) => (s.charCodeAt(0) === 126 ? 'dayjs/' + s.slice(1) : s));
+
 export const DAYJS_MODULE_DEFINITIONS = Object.freeze(
-  ${JSON.stringify(moduleSources)}.map((module_source) => ({
+  expandDayjs(${JSON.stringify(compactSources)}).map((module_source) => ({
     module_source,
     exports: module_source === 'dayjs' ? ['default'] : ['*']
   }))
 );
 
-export const DAYJS_DECLARATION_SOURCES = Object.freeze(${JSON.stringify(
-      inventory.flatMap(({ hasDeclaration, moduleSource }) =>
-        hasDeclaration ? [moduleSource] : []
-      )
-    )});
+export const DAYJS_DECLARATION_SOURCES = Object.freeze(expandDayjs(${JSON.stringify(compactDecls)}));
 
 export const DAYJS_PACKAGE = Object.freeze(${JSON.stringify({
       package_name: packageIdentity.packageName,

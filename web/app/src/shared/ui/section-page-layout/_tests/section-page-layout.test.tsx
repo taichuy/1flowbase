@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type { ReactElement } from 'react';
 
-import { render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import {
   Outlet,
   RouterProvider,
@@ -14,6 +14,8 @@ import { Grid } from 'antd';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { SectionPageLayout, type SectionNavItem } from '../SectionPageLayout';
+
+import { appI18n } from '../../../i18n/app-i18n';
 
 const useBreakpointSpy = vi.spyOn(Grid, 'useBreakpoint');
 
@@ -68,7 +70,13 @@ describe('SectionPageLayout', () => {
       </SectionPageLayout>
     );
 
-    expect(await screen.findByRole('navigation')).toBeInTheDocument();
+    expect(await screen.findByRole('navigation', { name: '分区导航' })).toBeInTheDocument();
+    try {
+      await act(() => appI18n.changeLanguage('en_US').then(() => {}));
+      expect(screen.getByRole('navigation', { name: 'Section navigation' })).toBeInTheDocument();
+    } finally {
+      await act(() => appI18n.changeLanguage('zh_Hans').then(() => {}));
+    }
     expect(screen.getByText('个人资料内容')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: '退出登录' })
@@ -379,6 +387,7 @@ describe('SectionPageLayout', () => {
     );
 
     expect(await screen.findByRole('tablist')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: '分区导航' })).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: '更多分区' })
     ).not.toBeInTheDocument();
@@ -398,9 +407,8 @@ describe('SectionPageLayout', () => {
       </SectionPageLayout>
     );
 
-    expect(
-      await screen.findByRole('button', { name: '更多分区' })
-    ).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: '更多分区' }));
+    expect(await screen.findByRole('navigation', { name: '分区导航' })).toBeInTheDocument();
   });
 
   test('can hide compact navigation when another responsive selector owns it', async () => {

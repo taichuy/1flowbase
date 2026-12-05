@@ -333,7 +333,7 @@ describe('SystemRuntimePanel', () => {
       'settings-section-surface--fill'
     );
     expect(
-      screen.getByRole('img', { name: '运行资源实时曲线' })
+      await screen.findByRole('img', { name: '运行资源实时曲线' })
     ).toBeInTheDocument();
   });
 

@@ -16,7 +16,7 @@ describe('application bootstrap loading state', () => {
 
     expect(status?.getAttribute('role')).toBe('status');
     expect(status?.getAttribute('aria-label')).toBe('thinking');
-    expect(status?.textContent).toContain('thinking');
+    expect(status?.textContent?.trim()).toBe('thinking');
     expect(
       status?.querySelector('.application-bootstrap-shell__spinner')
     ).not.toBeNull();

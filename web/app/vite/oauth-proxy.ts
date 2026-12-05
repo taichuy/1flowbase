@@ -2,7 +2,7 @@ import type { ClientRequest, IncomingMessage } from 'node:http';
 
 import type { ProxyOptions } from 'vite';
 
-import { oauthProxyDiagnostics } from './oauth-proxy-diagnostics';
+import { oauthProxyDiagnostics } from './oauth-proxy-diagnostics.ts';
 
 function isHttpsTarget(target: string): boolean {
   try {

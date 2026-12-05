@@ -283,8 +283,21 @@ function createPluginPackage(pluginPath, outputDir, options = {}) {
     'contract_version',
     '1flowbase.provider/v2'
   );
+  const declaredIcon = readManifestField(resolvedPluginPath, 'icon', '')
+    .trim()
+    .replace(/^['"]|['"]$/g, '');
+  if (declaredIcon && declaredIcon !== '_assets/icon.svg') {
+    throw new Error('manifest icon 必须使用规范路径 _assets/icon.svg');
+  }
   fs.mkdirSync(resolvedOutputDir, { recursive: true });
   const stagedRoot = createPackageArtifactRoot(resolvedPluginPath);
+  if (declaredIcon) {
+    const stagedIconPath = path.join(stagedRoot, '_assets', 'icon.svg');
+    if (!fs.existsSync(stagedIconPath) || !fs.statSync(stagedIconPath).isFile()) {
+      removeDirIfExists(stagedRoot);
+      throw new Error('manifest 声明了 icon: _assets/icon.svg，但包内缺少 _assets/icon.svg');
+    }
+  }
   const pendingFile = path.join(
     resolvedOutputDir,
     `${vendor}@${pluginCode}@${version}@${target.assetSuffix}@pending.1flowbasepkg`

@@ -47,15 +47,18 @@ export const EMPTY_SPOTLIGHT_STATE: ShellSpotlightState = Object.freeze({
   backdropClickSeq: 0
 });
 
-export interface ShellSurfaceBridge {
-  location: { pathname: string; search: string };
+interface ShellSurfaceCommands {
   navigate(to: string): Promise<void>;
-  subscribeTrigger(surfaceId: string, handler: () => void): () => void;
   setSpotlightTarget(targetId: string | null): void;
   setSpotlight(spec: ShellSpotlightSpec | null): void;
   clickSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
   hoverSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
   hasSpotlightTarget(query: ShellSpotlightTargetQuery): boolean;
+}
+
+export interface ShellSurfaceBridge extends ShellSurfaceCommands {
+  location: { pathname: string; search: string };
+  subscribeTrigger(surfaceId: string, handler: () => void): () => void;
   spotlightState: ShellSpotlightState;
 }
 
@@ -63,9 +66,9 @@ export const ShellSurfaceBridgeContext =
   createContext<ShellSurfaceBridge | null>(null);
 
 // Standalone ABI commands cannot call hooks. The mounted shell owns this binding.
-let binding: { bridge: ShellSurfaceBridge } | null = null;
-export function bindShellSurfaceCommands(bridge: ShellSurfaceBridge) {
-  const owner = { bridge };
+let binding: { commands: ShellSurfaceCommands } | null = null;
+export function bindShellSurfaceCommands(commands: ShellSurfaceCommands) {
+  const owner = { commands };
   binding = owner;
   return () => {
     if (binding === owner) binding = null;
@@ -73,6 +76,6 @@ export function bindShellSurfaceCommands(bridge: ShellSurfaceBridge) {
 }
 
 export function getShellSurfaceCommands() {
-  if (!binding) throw new Error('Shell surface provider is not mounted');
-  return binding.bridge;
+  // Extension cleanup and late callbacks can run after the shell unbinds.
+  return binding?.commands;
 }

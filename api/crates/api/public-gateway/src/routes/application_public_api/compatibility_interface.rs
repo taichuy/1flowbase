@@ -41,7 +41,10 @@ use interface_runtime::{
 use tracing::warn;
 
 mod models;
-pub use models::{compatibility_models_port, invoke_models, CompatibilityModelsPort};
+pub use models::invoke_models;
+test_support_item! { pub(crate), []
+use models::{compatibility_models_port, CompatibilityModelsPort};
+}
 
 use crate::{
     app_state::ApiState,
@@ -269,7 +272,8 @@ type CompatibilityBlockingFuture<'a> = Pin<
     >,
 >;
 
-pub trait CompatibilityBlockingPort: Send + Sync + 'static {
+test_support_item! { pub(crate), []
+trait CompatibilityBlockingPort: Send + Sync + 'static {
     fn execute<'a>(
         &'a self,
         principal: &'a ApplicationPrincipal,
@@ -283,6 +287,7 @@ pub trait CompatibilityBlockingPort: Send + Sync + 'static {
         input: CompatibilityBlockingInput,
         consumer: super::compat_sse::CompatibleResumeConsumer,
     ) -> CompatibilityBlockingStreamFuture<'a>;
+}
 }
 
 type CompatibilityBlockingStreamFuture<'a> = Pin<
@@ -309,10 +314,12 @@ pub struct CompatibilityExecutionDependencies {
 
 struct CompatibilityExecutionAdapter(CompatibilityExecutionDependencies);
 
-pub fn compatibility_execution_port(
+test_support_item! { pub(crate), []
+fn compatibility_execution_port(
     dependencies: CompatibilityExecutionDependencies,
 ) -> Arc<dyn CompatibilityBlockingPort> {
     Arc::new(CompatibilityExecutionAdapter(dependencies))
+}
 }
 
 struct CompatibilityBlockingHandler {
@@ -600,7 +607,18 @@ impl InterfaceAuthorizationPort<ApplicationPrincipal> for CompatibilityBlockingA
     }
 }
 
-pub fn compile_registry(
+pub fn compile_registry_from_dependencies(
+    dependencies: CompatibilityExecutionDependencies,
+    store: storage_durable_postgres::MainDurableStore,
+) -> Result<Arc<CompiledInterfaceRegistry>, interface_runtime::RegistryCompilationError> {
+    compile_registry(
+        compatibility_execution_port(dependencies),
+        compatibility_models_port(store),
+    )
+}
+
+test_support_item! { pub(crate), []
+fn compile_registry(
     port: Arc<dyn CompatibilityBlockingPort>,
     models_port: Arc<dyn CompatibilityModelsPort>,
 ) -> Result<Arc<CompiledInterfaceRegistry>, interface_runtime::RegistryCompilationError> {
@@ -643,6 +661,7 @@ pub fn compile_registry(
     }
     models::register_bindings(&mut compiler, &owner, &models_operation, models_port)?;
     compiler.compile()
+}
 }
 
 test_support_item! { pub(crate), [

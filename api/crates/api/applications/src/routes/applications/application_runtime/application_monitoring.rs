@@ -195,6 +195,7 @@ pub struct ApplicationRunMonitoringRunRankResponse {
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/monitoring/runtime-activity",
+    description = "Retrieve runtime activity for the selected application.",
     params(("id" = String, Path, description = "Application id")),
     responses(
         (status = 200, body = ApplicationRuntimeActivitySnapshot),
@@ -228,6 +229,7 @@ pub async fn get_application_runtime_activity(
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/monitoring/run-metrics",
+    description = "Retrieve application run metrics for monitoring.",
     params(
         ("id" = String, Path, description = "Application id"),
         ("from" = Option<String>, Query, description = "Inclusive started_at lower bound in RFC3339"),

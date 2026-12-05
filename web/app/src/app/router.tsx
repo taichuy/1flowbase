@@ -3,7 +3,6 @@ import {
   selectNavigationQueryScope
 } from '../state/navigation-query-scope';
 import {
-  ErrorComponent,
   Navigate,
   Outlet,
   RouterProvider,
@@ -15,7 +14,6 @@ import {
 import { useQuery } from '@tanstack/react-query';
 import {
   Suspense,
-  lazy,
   useLayoutEffect,
   useState,
   type ReactNode
@@ -62,7 +60,13 @@ import {
   loadFrontstageWorkspacePageModule
 } from './bootstrap/authenticated-shell-preload';
 import { SettingsRoutePage } from '../features/settings/pages/settings-page/shell/settings-section-loaders';
+import { bootFailureCopy } from './bootstrap/boot-failure-copy';
 import { recoverDevModuleGraph } from './bootstrap/dev-module-recovery';
+import {
+  installPreloadSkewRecovery,
+  lazyRetry as lazy,
+  recoverStalePreloadOnce
+} from './bootstrap/lazy-retry';
 
 let applicationDetailPageFlight:
   | Promise<
@@ -77,13 +81,20 @@ function loadApplicationDetailPage() {
 }
 
 const ApplicationDetailPage = lazy(() =>
-  loadApplicationDetailPage().then((module) => ({
-    default: module.ApplicationDetailPage
-  }))
+  loadApplicationDetailPage()
+    .catch((error: unknown) => {
+      applicationDetailPageFlight = undefined;
+      throw error;
+    })
+    .then((module) => ({
+      default: module.ApplicationDetailPage
+    }))
 );
 
 if (/^\/applications\/[^/]+(?:\/|$)/u.test(window.location.pathname)) {
-  void loadApplicationDetailPage();
+  void loadApplicationDetailPage().catch(() => {
+    applicationDetailPageFlight = undefined;
+  });
 }
 const AppShellFrame = lazy(() =>
   loadAppShellFrameModule().then((module) => ({
@@ -607,6 +618,8 @@ const settingsExtensionCenterRoute = createRoute({
 const extensionCenterCategories = new Set<SettingsExtensionCenterCategory>([
   'application-templates',
   'installed',
+  'discover',
+  'plugins',
   'agent-flow',
   'capability-plugins',
   'host-extensions',
@@ -1049,15 +1062,29 @@ const routeTree = rootRoute.addChildren([
   mcpAuthorizeRoute
 ]);
 
+function RouteErrorFallback({ error }: { error: unknown }) {
+  const { language, title, detail, retry } = bootFailureCopy(error);
+  return (
+    <div className="application-bootstrap-failure" role="alert" lang={language}>
+      <strong>{title}</strong>
+      <span>{detail}</span>
+      <button type="button" onClick={() => window.location.reload()}>{retry}</button>
+    </div>
+  );
+}
+
 function createAppRouter() {
   return createRouter({
     routeTree,
-    ...(import.meta.env.DEV
-      ? {
-          defaultErrorComponent: ErrorComponent,
-          defaultOnCatch: recoverDevModuleGraph
-        }
-      : {}),
+    defaultErrorComponent: RouteErrorFallback,
+    defaultOnCatch: (error) => {
+      console.error('[1flowbase-router] route error', error);
+      if (import.meta.env.DEV) {
+        recoverDevModuleGraph(error);
+      } else if (/dynamically imported module|importing a module script failed|chunkloaderror|loading (?:css )?chunk .+ failed/iu.test(String(error))) {
+        recoverStalePreloadOnce();
+      }
+    },
     defaultNotFoundComponent: NotFoundPage,
     notFoundMode: 'root'
   });
@@ -1070,6 +1097,7 @@ declare module '@tanstack/react-router' {
 }
 
 export function AppRouterProvider() {
+  installPreloadSkewRecovery();
   const [router] = useState(createAppRouter);
 
   return <RouterProvider router={router} />;

@@ -13,6 +13,8 @@ import {
   type ConsoleExtensionCategory,
   type ConsoleExtensionCompatibilityOverride,
   type ConsoleExtensionRiskOverride,
+  type ConsoleInstalledExtensionCategoryFilter,
+  type ConsoleInstalledExtensionFilter,
   type ConsoleInstalledMcpExtensionApplyOptions,
   type ConsoleInstalledExtension
 } from '@1flowbase/api-client';
@@ -28,10 +30,15 @@ export {
 } from '@1flowbase/api-client';
 
 export type SettingsExtensionCategory = ConsoleExtensionCategory;
+export type SettingsInstalledCategoryFilter =
+  ConsoleInstalledExtensionCategoryFilter;
+export type SettingsInstalledExtensionFilter = ConsoleInstalledExtensionFilter;
 export type SettingsExtensionApplicationAction =
   ConsoleExtensionApplicationAction;
 export type SettingsExtensionCenterCategory =
   | 'installed'
+  | 'discover'
+  | 'plugins'
   | 'model-pricing'
   | 'ui-components'
   | 'application-templates'
@@ -41,14 +48,33 @@ export type SettingsExtensionCatalogEntry = ConsoleExtensionCatalogEntry;
 
 export const settingsInstalledExtensionsQueryKey = (
   cursor: string | undefined,
-  category?: SettingsExtensionCategory
+  category?: SettingsInstalledCategoryFilter,
+  filters?: SettingsInstalledExtensionFilter
 ) =>
   [
     'settings',
     'extension-center',
     'installed',
     category ?? 'all',
-    cursor ?? 'start'
+    filters?.q ?? '',
+    filters?.slot_code ?? 'all-slots',
+    filters?.source_kind ?? 'all-sources',
+    cursor ?? 'start',
+    ...(filters?.locale ? [filters.locale] : [])
+  ] as const;
+
+export const settingsInstalledExtensionsInfiniteQueryKey = (
+  category?: SettingsInstalledCategoryFilter,
+  filters?: SettingsInstalledExtensionFilter
+) =>
+  [
+    'settings',
+    'extension-center',
+    'installed-infinite',
+    category ?? 'all',
+    filters?.q ?? '',
+    filters?.slot_code ?? 'all-slots',
+    filters?.source_kind ?? 'all-sources'
   ] as const;
 
 export const settingsExtensionCatalogQueryKey = (
@@ -73,11 +99,32 @@ export const settingsExtensionCatalogQueryKey = (
     cursor ?? 'start'
   ] as const;
 
+export const settingsExtensionCatalogInfiniteQueryKey = (
+  category: SettingsExtensionCategory,
+  {
+    q,
+    slot_code
+  }: {
+    q?: string;
+    slot_code?: string;
+  }
+) =>
+  [
+    'settings',
+    'extension-center',
+    'catalog-infinite',
+    category,
+    q ?? '',
+    slot_code ?? 'all-slots'
+  ] as const;
+
 export function fetchSettingsInstalledExtensions(
   cursor?: string,
-  category?: SettingsExtensionCategory
+  category?: SettingsInstalledCategoryFilter,
+  filters?: SettingsInstalledExtensionFilter,
+  limit = 24
 ) {
-  return listConsoleInstalledExtensions(cursor, 20, category);
+  return listConsoleInstalledExtensions(cursor, limit, category, filters);
 }
 
 export function fetchSettingsExtensionCatalog(
@@ -86,6 +133,8 @@ export function fetchSettingsExtensionCatalog(
     q?: string;
     slot_code?: string;
     cursor?: string;
+    limit?: number;
+    refresh?: boolean;
   } = {}
 ) {
   return listConsoleExtensionCatalog(category, query);

@@ -361,6 +361,7 @@ pub fn route_assembly_with_interface_operations(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory",
+    description = "Read an overview of host memory contracts.",
     responses((status = 200, body = MemoryOverviewResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn get_host_infrastructure_memory_overview(
@@ -383,6 +384,7 @@ pub async fn get_host_infrastructure_memory_overview(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory/stats",
+    description = "Read memory statistics across host memory contracts.",
     responses((status = 200, body = MemoryStatsOverviewResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn get_host_infrastructure_memory_stats_overview(
@@ -405,6 +407,7 @@ pub async fn get_host_infrastructure_memory_stats_overview(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory/contracts/{contract_code}/entries",
+    description = "List entries associated with one host memory contract.",
     params(("contract_code" = String, Path), MemoryPageQuery),
     responses((status = 200, body = MemoryEntriesResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -433,6 +436,7 @@ pub async fn list_host_infrastructure_memory_entries(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory/contracts/{contract_code}/stats",
+    description = "Read statistics for one host memory contract.",
     params(("contract_code" = String, Path), MemoryPathQuery),
     responses((status = 200, body = MemoryStatsResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -461,6 +465,7 @@ pub async fn get_host_infrastructure_memory_stats(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory/contracts/{contract_code}/tree",
+    description = "Inspect the entry tree for one host memory contract.",
     params(("contract_code" = String, Path), MemoryPageQuery),
     responses((status = 200, body = MemoryTreeResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -489,6 +494,7 @@ pub async fn list_host_infrastructure_memory_tree(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/memory/contracts/{contract_code}/entries/search",
+    description = "Search entries within the specified host memory contract.",
     params(("contract_code" = String, Path), MemorySearchQuery),
     responses((status = 200, body = MemoryEntriesResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
 )]
@@ -517,6 +523,7 @@ pub async fn search_host_infrastructure_memory_entries(
 #[utoipa::path(
     post,
     path = "/api/console/settings/host-infrastructure/memory/contracts/{contract_code}/entries/reveal",
+    description = "Allow users to reveal memory observation",
     request_body = MemoryEntryRevealBody,
     params(("contract_code" = String, Path)),
     responses((status = 200, body = MemoryEntryValueResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -546,6 +553,7 @@ pub async fn reveal_host_infrastructure_memory_entry(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/cache",
+    description = "Read a host-level overview of managed cache domains.",
     responses((status = 200, body = CacheOverviewResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
 pub async fn get_host_infrastructure_cache_overview(
@@ -568,6 +576,7 @@ pub async fn get_host_infrastructure_cache_overview(
 #[utoipa::path(
     get,
     path = "/api/console/settings/host-infrastructure/cache/domains/{domain_code}/entries",
+    description = "List cache entries in the requested host cache domain.",
     params(("domain_code" = String, Path)),
     responses((status = 200, body = CacheEntriesResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -592,6 +601,7 @@ pub async fn list_host_infrastructure_cache_entries(
 #[utoipa::path(
     post,
     path = "/api/console/settings/host-infrastructure/cache/domains/{domain_code}/entries/reveal",
+    description = "Allow users to reveal cache",
     request_body = CacheEntryKeyBody,
     params(("domain_code" = String, Path)),
     responses((status = 200, body = CacheEntryValueResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -618,6 +628,7 @@ pub async fn reveal_host_infrastructure_cache_entry(
 #[utoipa::path(
     post,
     path = "/api/console/settings/host-infrastructure/cache/domains/{domain_code}/entries/clear",
+    description = "Allow users to clear cache entry",
     request_body = CacheEntryKeyBody,
     params(("domain_code" = String, Path)),
     responses((status = 200, body = ClearCacheEntryResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -644,6 +655,7 @@ pub async fn clear_host_infrastructure_cache_entry(
 #[utoipa::path(
     post,
     path = "/api/console/settings/host-infrastructure/cache/domains/{domain_code}/clear",
+    description = "Allow users to clear cache domain",
     params(("domain_code" = String, Path)),
     responses((status = 200, body = ClearCacheDomainResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]

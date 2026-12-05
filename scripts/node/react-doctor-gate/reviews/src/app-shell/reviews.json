@@ -94,9 +94,9 @@
       "evidence": [
         {
           "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
-          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "sha256": "be8f9f42e7f0f7e45952eb4d27694db6b89887d18fa9405e9e1761fe21e97fe7",
           "witnesses": [
-            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+            "d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"
           ]
         }
       ],
@@ -112,9 +112,9 @@
       "evidence": [
         {
           "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
-          "sha256": "50e248b229c2a580bda31ce015d21a64bac2bfe968c8c8266462db04357c4d33",
+          "sha256": "be8f9f42e7f0f7e45952eb4d27694db6b89887d18fa9405e9e1761fe21e97fe7",
           "witnesses": [
-            "bae439dc7fa212ea2d76c9eb7835417824cde93afdbd0f696f8d204517c4564f"
+            "d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"
           ]
         }
       ],

@@ -1,80 +1,27 @@
-# Task Mode Checklist
+# Task Mode Checklist (Stage 1 Fast Acceptance)
 
-## Inputs
+## Fast Entry Gate
 
-- 当前任务目标是否清楚
-- 当前改动范围是否清楚
-- 预期验收场景是否清楚
-- 验收点账本、回归断言和任务形态是否清楚
-- 相关页面 / 模块 / API 边界是否清楚
+1. **锁定原始目标**：核对用户原始需求与已批准变更，确认实现与 AC 没有把跨层消费链路或边界条件悄悄缩水。
+2. **先验开发收据，再补差集**：按 $\text{Cone}(\Delta) \cap D(e) = \emptyset$ 核实开发者提供的单测收据（绑定当前 diff、通过用例数 $>0$、断言锁住真实不变量而非照抄实现）；只对缺失风险按 $L_0 \to L_1 \to L_2$ 补最小门禁。
+3. **诚实结算**：无法在当前环境或成本上限内取证的项，直接标 `未验证，不下确定结论`。
 
-## Evidence Gate
+## Core Acceptance Checks
 
-- 当前验收与直接风险是否已有有效证据；缺失或失效项是否已选择可承受的定向验证
-- 需要看界面时，是否提供了截图或真实交互证据
-- 若评估对象是单一路由或受保护页面，是否优先运行 `node scripts/node/page-debug/cli.js snapshot|open ...` 获取运行态证据
-- 需要走用户路径时，是否按入口到完成走了一遍
-- 有 `AC-001` 这类验收点时，是否逐点收集证据并标记 `green / red / 未验证`
-- 页面存在规范化跳转时，是否记录请求路由、最终 URL，以及 `--wait-for-url` 的真实取值
-- 无法验证时，是否明确写出 `未验证，不下确定结论`
-
-## Checks
-
-| 检查项 | 要回答的问题 | 常见证据 |
+| 检查面 | 独立核验问题（对照唯一真值源） | 最小充分证据 |
 | --- | --- | --- |
-| 功能完成 | 当前任务目标是否真正完成 | 测试结果、运行结果、界面结果 |
-| 验收点结算 | 每个验收点是否有结论，旧验收点是否只作为回归断言，未验证项是否明确写出原因 | issue / handoff AC 点、测试结果、截图、接口响应、日志、QA artifact |
-| Context capsule | 已通过验收点是否留下压缩交接信息，后续 agent 能否从位置、决策和扩展入口继续，而不用重读整段历史 | 交付说明、文件/模块指针、关键决策、后续扩展入口 |
-| UI 风格与质量 | 风格、视觉层级、原生组件完整性是否达到验收标准 | 截图、真实页面、视觉对照、交互结果 |
-| 路由级运行态证据 | 单一路由、受保护页面、登录跳转和 ready signal 是否已被真实验证 | `page-debug` JSON、`outputDir`、`meta.json`、`page.png`、`console.ndjson` |
-| 样式边界 | 是否仍守住 `theme token / first-party wrapper / explicit slot` 边界，是否出现无边界第三方递归覆盖 | CSS 选择器、wrapper class、computed style、blast radius 说明 |
-| 导航真值层 | 导航文案、`route id`、`path`、选中态和权限映射是否仍来自同一事实源 | 路由配置、导航配置、选中态逻辑、spec 对照 |
-| 目录与边界 | 目录是否对齐 spec，文件职责是否仍聚焦，测试目录规则是否仍被遵守 | 目录树、文件职责、`_tests`、行数与目录压力 |
-| Maintainability / Dead Abstraction | 是否存在过度抽象、无用代码、空转封装或无意义 helper / manager / utils；是否有影响证据，以及修正是否已在授权范围内 | 调用点、导出点、运行路径、边界职责、历史废弃标记、`repo-hygiene` |
-| 交互流 | 本次改动是否破坏入口、主路径、详情路径或反馈逻辑 | 手动流程、截图、录屏、页面行为 |
-| 变化传播 | 改共享组件、共享状态、公共协议后，其他消费者是否被带坏 | 受影响页面/模块回归、调用方检查 |
-| 前后端字段契约 | 前端消费字段是否沿用后端 DTO / 领域字段名，是否为了展示另起业务字段别名；旧字段兼容是否标记 `@field-contract-compat` 并带废弃计划和测试 | DTO / OpenAPI、api-client 类型、feature API 消费层、`repo-hygiene` warning、定向 contract 测试 |
-| 状态 / API / 数据映射 | 当前展示、接口、状态和值映射是否仍一致 | 接口结果、UI 状态、日志、数据样例 |
-| 关键回归 | 当前任务需要的关键回归是否存在并已运行 | 测试命令、断言结果、失败/通过记录 |
+| 功能与 AC 闭合 | 目标主路径、异常分支与极值边界是否真正打通 | 定向单测/集成收据、运行响应或截图 |
+| 前后端字段与唯一真值 | 字段是否沿用后端 DTO / 领域原名，前端是否零输出兼容拼装；确需兼容是否带 `@field-contract-compat`、计划与测试 | DTO / API 消费代码、`repo-hygiene` 报告 |
+| 前端视觉与局部隔离 | 若涉及 UI：是否遵守 [DESIGN.md](../../../../../DESIGN.md) 温润圆角、有框/无框分层、全局动态主题 × 同目录独立前缀 `.css` 隔离 | `page-debug` 桌面 + `390×844t` 截图、`meta.json`（含 `advisoryDiagnostics`）、`console.ndjson` |
+| 后端六域与三态边界 | 若涉及后端：路由是否落入所属 `crates/api/<domain>`（无域间边），状态变更是否走唯一 `control-plane` 入口，调用终态/事务/交付是否未混同 | 调用链审查、定向 `test-backend.js` target 收据 |
+| 反过度防御与可维护性 | 是否混入无职责 `Manager/Wrapper`、层层重复判空、`unwrap_or` 吞错、给旧失效测试留兼容死分支或突破 1500 行/15 文件阈值 | diff 审查、`check-rust-backend` / `repo-hygiene` |
+| 真实消费者链路 | 若改动 MCP / OpenAPI / 插件契约 / 动态建模，最终消费者（如 MCP `list → get → call`）是否实际走通 | 端到端契约测试或运行态取证（不以单测内部 helper 替代） |
 
-## Backend Task Supplement
+## Blast Radius Sampling (Before Verdict)
 
-命中以下任一条件时，必须追加后端专项检查：
+不要只盯住被修改的那几个函数，必须在收口前按影响锥抽查一轮传播边界：
 
-- 后端路由、响应结构、OpenAPI 或调用契约发生变化
-- service、repository、mapper、runtime-core、orchestration-runtime、runtime-profile、plugin-framework、storage/durable/postgres、storage-durable、storage-object 发生变化
-- 任务涉及 `HostExtension`、`RuntimeExtension`、`CapabilityPlugin`、动态建模、`Resource Action Kernel`、文件管理 / 对象存储、验证脚本
-
-先核对后端架构与当前改动 owner，再按 `../backend/backend-regression-steps.md` 选择适用项；Dev Acceptance 遵循 `gate-lanes.md` 的资源边界，不把源码核对扩展为全量后端门禁。
-
-| 检查项 | 要回答的问题 | 常见证据 |
-| --- | --- | --- |
-| 入口与责任平面 | 区分public/console/runtime入口分区与Protocol/Canonical Interface/Business/Execution责任；不以路径分区代替生命周期核对 | [专项验收](../backend/interface-lifecycle-gate.md)、路由装配与调用链 |
-| 宿主托管边界 | `Resource Action Kernel` 是否仍由宿主托管，`dynamic modeling` 是否仍是元数据系统而不是 runtime 数据本身 | resource/action registry、descriptor/registry、模型发布流程、runtime engine |
-| 接口包装 | 是否仍遵守 `ApiSuccess`、`204 No Content`、统一错误结构和分页 `meta` | 路由返回、OpenAPI、测试断言 |
-| 状态入口 | 是否仍由命名明确的 service command/action 修改关键状态，route、worker 或 HostExtension route 是否绕过了 `Resource Action Kernel` | route 代码、worker、service 写入口、action dispatch、审计触发点 |
-| 插件消费边界 | 是否区分可信宿主与受管贡献；声明由宿主注册不算越界，自行挂载接口、绕过授权或持有宿主基础设施连接才是越界；新作用域/贡献是否有真实激活证据 | plugin-framework、runtime-core、host contribution、接口注册点 |
-| HostExtension 启动面 | manifest contribution、load plan、pre-state infra provider、route/worker/migration namespace 是否一致 | host-extension.yaml、load plan tests、host infrastructure registry、route/worker/migration registry tests |
-| 分层边界 | 是否出现 repository 混业务逻辑、mapper 混规则、route 混 SQL、service 失焦 | 代码结构、文件职责、写路径 |
-| 存储分层 | `storage/durable/postgres` 内的 `storage-durable-postgres` 是否仍保持 repository / mapper 拆分，`storage-durable` 是否只暴露主存储稳定入口，`storage-object` 是否只承担文件 driver 边界 | storage/durable/postgres、storage-durable、storage-object 目录、repository/mapper tests、driver tests、调用链 |
-| 质量门禁 | 是否执行了后端最小验证命令或验证脚本，是否补了对应 tests，是否继续把大文件和目录压力放大 | 命令输出、脚本输出、测试文件、`wc -l`、目录结构 |
-
-## Blast Radius Review
-
-- 不要只看当前改动入口
-- 共享组件改动必须抽查其他使用方
-- 共享壳层样式或第三方组件覆写必须抽查其他消费者，不能只看当前截图
-- 公共状态改动必须检查其他写入口和读入口
-- 公共 API 改动必须检查调用方是否仍按同一契约工作
-- 前后端字段不一致且无 `@field-contract-compat` 标记时，默认按契约漂移报告；有标记时仍作为 warning 写入 QA 风险和 `tmp/test-governance/repo-hygiene.json`
-- 发现过度抽象、无用代码或空转封装时，只能基于证据输出 finding / warning；未授权的删除、合并或重构需用户确认；已有授权的修正由开发 skill 承接，不重复审批
-- 公共行为变化需核对已确认目标与直接消费者；只对有证据的偏离按影响分级，不把获批变化本身报告为缺陷
-- 后端公共路由改动必须抽查其他调用方、OpenAPI 和相关 `_tests`
-- session、auth、provider 或 callback 改动必须补查 `public` 与 `control` 平面的传播影响
-- `storage/durable/postgres`、`storage-durable`、`storage-object`、`runtime-core`、`orchestration-runtime`、`runtime-profile`、`plugin-framework` 这类基础层改动，默认按高 blast radius 看待
-
-## Output Discipline
-
-- 先给结论，再列 Findings
-- 每条问题都写证据、原因、修正方向
-- 没有阻塞问题时，也要补残余风险和未覆盖项
+- **改共享组件 / 全局主题 / 第三方 slot 覆写**：抽查其他消费页面，且触碰壳层/slot 时补跑 `check-style-boundary`。
+- **改公共 DTO / 认证 session / CSRF / 权限目录**：同时核查 `public` 与 `console` 平面调用方、OpenAPI 合并结果及未授权 403 反例。
+- **改 `storage` / migration / `plugin-framework` / `runtime-core` / `orchestration-runtime`**：按高冲击半径核查 `schema-hygiene`、`pagination-hygiene`、删用户历史可读性与插件代际切换隔离。
+- **改受管插件或 AI Gateway**：核查插件未持平台 DB/中间件连接、外部 HTTP 走 Host Network Egress，且上游供应商原始状态码与错误扩展字段未被内部日志/归档异常覆盖。

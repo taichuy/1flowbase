@@ -42,6 +42,7 @@ pub struct DebugVariableSnapshotRunScopeResponse {
 #[utoipa::path(
     get,
     path = "/api/console/applications/{id}/orchestration/debug-variable-snapshot",
+    description = "Read the application's current snapshot of debug variables.",
     params(("id" = String, Path, description = "Application id")),
     responses(
         (status = 200, body = DebugVariableSnapshotResponse),

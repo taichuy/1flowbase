@@ -1,11 +1,16 @@
 use super::*;
 
-pub(super) fn core_openapi_operation_ids() -> anyhow::Result<BTreeMap<(String, String), String>> {
+struct DocumentedOperation {
+    id: String,
+    description: Option<String>,
+}
+
+fn documented_operations() -> anyhow::Result<BTreeMap<(String, String), DocumentedOperation>> {
     let document = serde_json::to_value(crate::openapi::ApiDoc::openapi())?;
     let paths = document["paths"]
         .as_object()
         .ok_or_else(|| anyhow::anyhow!("OpenAPI paths are missing"))?;
-    let mut operation_ids = BTreeMap::new();
+    let mut documented = BTreeMap::new();
     for (path, item) in paths {
         let Some(methods) = item.as_object() else {
             continue;
@@ -18,8 +23,14 @@ pub(super) fn core_openapi_operation_ids() -> anyhow::Result<BTreeMap<(String, S
                 anyhow::anyhow!("OpenAPI operationId is missing for {method} {path}")
             })?;
             let key = (method.to_ascii_uppercase(), route_identity_shape(path));
-            if operation_ids
-                .insert(key, operation_id.to_string())
+            if documented
+                .insert(
+                    key,
+                    DocumentedOperation {
+                        id: operation_id.to_string(),
+                        description: operation["description"].as_str().map(str::to_owned),
+                    },
+                )
                 .is_some()
             {
                 anyhow::bail!("duplicate OpenAPI interface identity for {method} {path}");
@@ -226,17 +237,20 @@ pub(super) fn core_openapi_operation_ids() -> anyhow::Result<BTreeMap<(String, S
             "replace_role_frontstage_routes",
         ),
     ] {
-        operation_ids
+        documented
             .entry((method.to_string(), path.to_string()))
-            .or_insert_with(|| operation_id.to_string());
+            .or_insert_with(|| DocumentedOperation {
+                id: operation_id.to_string(),
+                description: None,
+            });
     }
-    Ok(operation_ids)
+    Ok(documented)
 }
 
 pub(super) fn expand_core_interface_registrations(
     registrations: Vec<ConsoleOperationRegistration>,
 ) -> anyhow::Result<Vec<ConsoleOperationRegistration>> {
-    let openapi_ids = core_openapi_operation_ids()?;
+    let documented = documented_operations()?;
     let mut expanded = Vec::new();
     let mut missing = Vec::new();
     for registration in registrations {
@@ -249,7 +263,7 @@ pub(super) fn expand_core_interface_registrations(
                 route.method.to_ascii_uppercase(),
                 route_identity_shape(&route.path),
             );
-            let Some(operation_id) = openapi_ids.get(&key) else {
+            let Some(operation_id) = documented.get(&key) else {
                 missing.push(format!("{} {}", route.method, route.path));
                 continue;
             };
@@ -260,7 +274,7 @@ pub(super) fn expand_core_interface_registrations(
             if registration.operation_id != "mcp.instances.view"
                 || route.path != "/api/console/mcp/instances"
             {
-                interface.operation_id = operation_id.clone();
+                interface.operation_id = operation_id.id.clone();
                 interface.order = registration.order * 1000 + route_order as i32;
             }
             interface.routes = vec![route.clone()];
@@ -474,11 +488,56 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
     summary
 }
 
+// Linked host handlers are not paths in the core ApiDoc. Reuse only a declaration
+// that actually binds this route: its resource action or its feature's API route.
+fn linked_description<'a>(
+    operation: &access_control::ConsoleOperationInventoryEntry,
+    route: &ConsoleRouteBinding,
+    registry: &'a ConsoleOperationRegistry,
+    settings: &SettingsFeatureRegistry,
+) -> Option<&'a str> {
+    if operation.owner.kind != SettingsFeatureOwnerKind::HostExtension {
+        return None;
+    }
+    let inventory = registry.inventory();
+    let reference = match &operation.authorization {
+        ConsoleAuthorization::ResourceAction {
+            resource_code,
+            action_code,
+        } => inventory
+            .resources
+            .iter()
+            .find(|resource| &resource.resource_code == resource_code)?
+            .actions
+            .iter()
+            .find(|action| &action.action_code == action_code)?
+            .description_ref
+            .as_deref()?,
+        _ => {
+            &settings
+                .inventory()
+                .features
+                .iter()
+                .find(|feature| {
+                    feature.owner == operation.owner
+                        && feature.api_routes.iter().any(|r| {
+                            r.method.eq_ignore_ascii_case(&route.method)
+                                && route_templates_match(&r.path, &route.path)
+                        })
+                })?
+                .console_surface
+                .description_key
+        }
+    };
+    inventory.locale_catalog.as_ref()?.text("en_US", reference)
+}
+
 pub(super) fn compile_console_interface_metadata(
     bindings: &[ConsoleRouteAssemblyBinding],
     registry: &ConsoleOperationRegistry,
+    settings: &SettingsFeatureRegistry,
 ) -> anyhow::Result<Vec<ConsoleInterfaceRegistration>> {
-    let openapi_ids = core_openapi_operation_ids()?;
+    let documented = documented_operations()?;
     let mut missing = Vec::new();
     let mut interfaces = Vec::with_capacity(bindings.len());
     for binding in bindings {
@@ -497,11 +556,11 @@ pub(super) fn compile_console_interface_metadata(
                     binding.route.method.to_ascii_uppercase(),
                     route_identity_shape(&binding.route.path),
                 );
-                let Some(interface_id) = openapi_ids.get(&key) else {
+                let Some(interface_id) = documented.get(&key) else {
                     missing.push(format!("{} {}", binding.route.method, binding.route.path));
                     continue;
                 };
-                interface_id.clone()
+                interface_id.id.clone()
             }
             (_, None) => {
                 missing.push(format!("{} {}", binding.route.method, binding.route.path));
@@ -611,7 +670,9 @@ pub(super) fn compile_console_interface_metadata(
             "system.theme.update" => "Replace the editable name, description, colors and styles of a custom preset.".to_owned(),
             "system.theme.delete" => "Remove an inactive custom preset from the installation.".to_owned(),
             "system.theme.activate" => "Switch the installation to a custom preset or back to the built-in default.".to_owned(),
-            _ => format!("{summary} in the system backend."),
+            _ => documented.get(&(binding.route.method.to_ascii_uppercase(), route_identity_shape(&binding.route.path))).and_then(|operation| operation.description.as_deref())
+                .or_else(|| linked_description(operation?, &binding.route, registry, settings))
+                .unwrap_or_default().to_owned(),
         };
         let external_auth_metadata = super::super::external_auth::interface::bindings_metadata()
             .iter()

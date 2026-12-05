@@ -4,18 +4,20 @@
     {
       "file": "web/app/package.json",
       "rule": "deslop/unused-dependency",
-      "sourceSha256": "0a34af84815682a0cc1370ebb95578364c77a29cadd364d785b5b63490317a35",
+      "sourceSha256": "a9f9c0afa493934a0b867afcecabb4785ce5d372fce2e901a6fd2998ff97e19f",
       "reason": "is-mobile is a direct input to the Vite development interop cache, not an application TSX import. DRS-001 checks its declaration and the optimized ESM boundary used by verifyCriticalInteropCache. Moving Vitest script selectors does not remove that consumer.",
       "evidence": [
         {
           "file": "web/app/vite/dev-runtime.ts",
-          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf",
-          "witnesses": ["4d7deda8c6966e491d65840b8e74a84ca7cafcee7d25e98ce01b0b090c5d74ca"]
+          "sha256": "0d6947db9f391451f2689e3027d7695c40950e728c4a3d5b29fa8d6af0066b23",
+          "witnesses": ["b2ea7a54959997010ba319720e33f3bac34eabfe7cb3ae7341e10a23193da496"]
         },
         {
           "file": "scripts/node/dev-up/_tests/vite-config-text.test.js",
           "sha256": "7b73c86f4ccf172a27621ecce0c9f166c52c959bbe26088b410eae9b8d007616",
-          "witnesses": ["0e6cf86b103f0087876eac5839baf1a9227a64d949417ea92e93c2fef35677a5","18499a58121c3f669ee97b6adc52df82ac5d022c1762b3ffb6b8414ce685d727","2cbd51acd47ca84821340b9ddbb0c0d448e0cefd7b70287f81d0005f3257fa9c","4cac10d01afa979a939e72bcb3fe1c572d7b5192accf2bdba72902d77ad8ada1","50d0ee701838604b0c3daafdb4f22e1a0a7df4390d4e0dab5d2ad3fab35086a4","5e5f4bce732613a80aa81dc5294efc77a45cfbb5363dceae871092a589a86128","7fdb328f5c1edc63221e5ae92ae996c233aa5290ea4da1ad0be0ad52228ad421","867e73f913aa15817490ec833f48e5fe034032638a69cb5cb6768e167f3e2739","8912fc454d346ace1ae444cb168c9f0812bed5e734f491b1723b1a17de98fa12","d016ee9d335768a8bf1027de9e4871365584e6089cb597573441b68924a3012d","d844403e2d297ef84f55f8d98404c1290a31112ad71972ab7306e3817336ae0c","ec3d55a61e8f787a9b05803ac5b2c926e6c68a108e0caafed80a92f7e376b5cb"]
+          "witnesses": [
+            "4cac10d01afa979a939e72bcb3fe1c572d7b5192accf2bdba72902d77ad8ada1"
+          ]
         }
       ]
     },
@@ -105,8 +107,8 @@
       },
       {
         "file": "web/app/src/features/me/_tests/me-page.test.tsx",
-        "sha256": "554035f416df4401b5d9a24dfaff2b37fc0a0c682b40179921c784eeac852648",
-        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","4a5cdc3f2e6aee91476e237c0384f29fe746aacf92adde303ab509b43621093f","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","e443b5fb6a355d692c6265d71fe45c628296c2dd9c5e9b49279a882b6fd6e6f7","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
+        "sha256": "bdb0a509d6ecdffa189c648395a7303bac831107bc9bb6b9a34e9ff877f2968b",
+        "witnesses": ["1fb0b01c34ab7dc88e1ef8e86605b19c190c8050f64175047c85e3b9cba375c5","4a5cdc3f2e6aee91476e237c0384f29fe746aacf92adde303ab509b43621093f","6c0431600932a1c6745829f2611d634efcc7134e6ed558019967686b5368bb09","9ed368d5f0308d809070abfc97051fe6531dbd9c39aaa3c743f1bfef35817d9b","a998219e83afa86a58c6853164d3a462824828e6332e8d995c0d17da0c294803","cb8c1b0f4a2ebd77746e074630d585867cb53ad1e7f1386206ad776abf6c3d9d","eec71a6ca1074975dda2b4da83e8667fde99496b6f81d4022dc5e2338665f183"]
       }
     ]
   ]

@@ -145,13 +145,13 @@ function normalizeOperation(operation) {
 
   const routes = Array.isArray(operation.routes)
     ? operation.routes.map(normalizeRoute)
-    : [];
+    : [null];
 
   return {
     operation_id: operation.operation_id || operation.operationId || '',
     authorization_profile_id:
       operation.authorization_profile_id || operation.authorizationProfileId
-      || operation.operation_id || operation.operationId || '',
+      || null,
     owner: normalizeOwner(operation.owner),
     lifecycle: normalizeLifecycle(operation.lifecycle),
     policy_group: normalizePolicyGroup(operation.policy_group || operation.policyGroup),
@@ -217,6 +217,7 @@ function normalizeCompiledEvidence(raw) {
     : [];
 
   return {
+    publishedWorkflowTarget: raw?.published_workflow_policy_target,
     schemaVersion: compiled.schema_version || compiled.schemaVersion || null,
     interfaces: Array.isArray(compiled.interfaces)
       ? compiled.interfaces.map(normalizeInterface)

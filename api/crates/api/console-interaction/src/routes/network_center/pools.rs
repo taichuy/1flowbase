@@ -315,6 +315,7 @@ pub(super) fn response(view: NetworkEgressPoolView) -> NetworkEgressPoolResponse
 #[utoipa::path(
     get,
     path = "/api/console/network-center/pools",
+    description = "List pools configured for network egress.",
     operation_id = "network_egress_pools_list",
     responses((status = 200, body = [NetworkEgressPoolResponse]), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
 )]
@@ -338,6 +339,7 @@ pub async fn list_network_egress_pools(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools/proxies",
+    description = "Create a proxy through the network egress pool interface.",
     operation_id = "network_egress_proxies_create",
     request_body = CreateNetworkEgressProxyBody,
     responses((status = 201, body = super::NetworkEgressProviderResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -369,6 +371,7 @@ pub async fn create_network_egress_proxy(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools/{pool_id}/members/{member_id}/test-connection",
+    description = "Probe connectivity for a single egress pool member.",
     operation_id = "network_egress_pool_members_test_connection",
     params(("pool_id" = String, Path, description = "Global network egress pool id"), ("member_id" = String, Path, description = "Network egress pool member id")),
     responses((status = 200, body = NetworkEgressPoolMemberResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -394,6 +397,7 @@ pub async fn test_network_egress_pool_member_connection(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools",
+    description = "Create a pool for grouping network egress members.",
     operation_id = "network_egress_pools_create",
     request_body = CreateNetworkEgressPoolBody,
     responses((status = 201, body = NetworkEgressPoolResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -419,6 +423,7 @@ pub async fn create_network_egress_pool(
 #[utoipa::path(
     patch,
     path = "/api/console/network-center/pools/{pool_id}",
+    description = "Update configuration for the identified egress pool.",
     operation_id = "network_egress_pools_update",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     request_body = UpdateNetworkEgressPoolBody,
@@ -446,6 +451,7 @@ pub async fn update_network_egress_pool(
 #[utoipa::path(
     delete,
     path = "/api/console/network-center/pools/{pool_id}",
+    description = "Remove the selected network egress pool.",
     operation_id = "network_egress_pools_delete",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody))
@@ -471,6 +477,7 @@ pub async fn delete_network_egress_pool(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools/{pool_id}/members",
+    description = "Add a member to the specified egress pool.",
     operation_id = "network_egress_pool_members_create",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     request_body = CreateNetworkEgressPoolMemberBody,
@@ -504,6 +511,7 @@ pub async fn create_network_egress_pool_member(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools/{pool_id}/members/static-http",
+    description = "Add a static HTTP proxy as a member of this pool.",
     operation_id = "network_egress_pool_members_create_static_http",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     request_body = AddStaticHttpProxyToPoolBody,
@@ -537,6 +545,7 @@ pub async fn add_static_http_proxy_to_pool(
 #[utoipa::path(
     post,
     path = "/api/console/network-center/pools/{pool_id}/members/provider",
+    description = "Add egresses supplied by a provider to the selected pool.",
     operation_id = "network_egress_pool_members_add_provider_egresses",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     request_body = AddProviderEgressesToPoolBody,
@@ -570,6 +579,7 @@ pub async fn add_provider_egresses_to_pool(
 #[utoipa::path(
     patch,
     path = "/api/console/network-center/pools/{pool_id}/members/{member_id}",
+    description = "Change the configuration of one member in an egress pool.",
     operation_id = "network_egress_pool_members_update",
     params(("pool_id" = String, Path, description = "Network egress pool id"), ("member_id" = String, Path, description = "Network egress pool member id")),
     request_body = UpdateNetworkEgressPoolMemberBody,
@@ -601,6 +611,7 @@ pub async fn update_network_egress_pool_member(
 #[utoipa::path(
     delete,
     path = "/api/console/network-center/pools/{pool_id}/members/{member_id}",
+    description = "Remove one member from the selected egress pool.",
     operation_id = "network_egress_pool_members_delete",
     params(("pool_id" = String, Path, description = "Network egress pool id"), ("member_id" = String, Path, description = "Network egress pool member id")),
     responses((status = 204), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
@@ -626,6 +637,7 @@ pub async fn delete_network_egress_pool_member(
 #[utoipa::path(
     delete,
     path = "/api/console/network-center/pools/{pool_id}/members/batch",
+    description = "Remove the requested set of members from one egress pool.",
     operation_id = "network_egress_pool_members_batch_delete",
     params(("pool_id" = String, Path, description = "Network egress pool id")),
     request_body = DeleteNetworkEgressPoolMembersBody,

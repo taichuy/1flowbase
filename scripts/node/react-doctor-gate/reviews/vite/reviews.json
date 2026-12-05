@@ -9,26 +9,45 @@
       "evidence": [
         {
           "file": "web/app/vite.config.ts",
-          "sha256": "955cbd436c72623c098d33a7385e5522275fa64b1a8bb3dc575da630c72e6099",
-          "witnesses": ["0668d14a866fbe5d0a34c3fb14c760aad98022837451b5f1265b67545580a8aa"]
+          "sha256": "cfe13ab8bb9ed5c48a8f5442fa68188c5e20799d6a1a0d7cd19da430df00d346",
+          "witnesses": [
+            "07613073472a040f3698dbac21418535524ebcf2ed12cffcae7e2bd0ddc0580c"
+          ]
         },
         {
           "file": "web/app/vite/_tests/dev-generation-cache.test.ts",
           "sha256": "0f767f71fba7f2e4d307dfcc286be90fde4ce1df893d21f9c78255e062e6d0ed",
-          "witnesses": ["04947df6b3a52ba362553a76c009d233579710da1e33bed91507bbd5d0738e19","27bfeb66fe784b2f843657200bf69c03872e72b3fbd823cf2aa3545069233d65","625eb1da2199c7f6c03da453a0256a3c22da62f331c660a09b5ebab0226c79ee","9ce9f9bf1474dea75965c1287a6af088581be22c244902bee8553adcc9580cd8","d2eaa8e33bd72804f7a37f88514f250e954edc1b1d8719b44039b582f9a1d5bf","fcbda5b8af4178e4deb3a5d2ace83f0f296bf10c1a0c0acbafb85c17f2df4d06"]
+          "witnesses": [
+            "04947df6b3a52ba362553a76c009d233579710da1e33bed91507bbd5d0738e19",
+            "27bfeb66fe784b2f843657200bf69c03872e72b3fbd823cf2aa3545069233d65",
+            "625eb1da2199c7f6c03da453a0256a3c22da62f331c660a09b5ebab0226c79ee",
+            "9ce9f9bf1474dea75965c1287a6af088581be22c244902bee8553adcc9580cd8",
+            "d2eaa8e33bd72804f7a37f88514f250e954edc1b1d8719b44039b582f9a1d5bf",
+            "fcbda5b8af4178e4deb3a5d2ace83f0f296bf10c1a0c0acbafb85c17f2df4d06"
+          ]
         },
         {
           "file": "web/app/vite/_tests/dev-runtime.test.ts",
           "sha256": "ee3cc6f4ee80d0741aa881a68d6409f9f9e85d1ff9c6539b5771cf43d646013b",
-          "witnesses": ["1833bd1c66e1245aecbc9b781decddbddb333477db3e0f6958c199b67545a27b","199d9b08658ea38fe378c8963c7bbc5f662ea29edfbed2040cb13098199519b7","52604d0a21a1271409116d4ccfd1e4b5832afe62590bd68fc9846f2e518217b2","8a2d11421d321aace6e8afcdbc0cda779dfd05e5b04764bbc89bbc2e7042f3d2","e4f5cf6da932f3504c931ab6f5ee8ab10fd8b3801bd0cf41db632289b678ec01"]
+          "witnesses": [
+            "1833bd1c66e1245aecbc9b781decddbddb333477db3e0f6958c199b67545a27b",
+            "199d9b08658ea38fe378c8963c7bbc5f662ea29edfbed2040cb13098199519b7",
+            "52604d0a21a1271409116d4ccfd1e4b5832afe62590bd68fc9846f2e518217b2",
+            "8a2d11421d321aace6e8afcdbc0cda779dfd05e5b04764bbc89bbc2e7042f3d2",
+            "e4f5cf6da932f3504c931ab6f5ee8ab10fd8b3801bd0cf41db632289b678ec01"
+          ]
         },
         {
           "file": "web/app/vite/dev-runtime.ts",
-          "sha256": "6bca6f78ad4cc18ad6737c9617f25f05c8913cbb7a235410b769c02f30e916bf",
-          "witnesses": ["4d7deda8c6966e491d65840b8e74a84ca7cafcee7d25e98ce01b0b090c5d74ca"]
+          "sha256": "0d6947db9f391451f2689e3027d7695c40950e728c4a3d5b29fa8d6af0066b23",
+          "witnesses": [
+            "b2ea7a54959997010ba319720e33f3bac34eabfe7cb3ae7341e10a23193da496"
+          ]
         }
       ],
-      "targets": ["19b2303b900fae9c92fe870df515b8c4414f26151bd258b86ea2f799918f3a4a"]
+      "targets": [
+        "19b2303b900fae9c92fe870df515b8c4414f26151bd258b86ea2f799918f3a4a"
+      ]
     }
   ]
 }

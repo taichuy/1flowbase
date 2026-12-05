@@ -521,6 +521,7 @@ fn capability_descriptors() -> (
 #[utoipa::path(
     get,
     path = "/api/console/frontstage/data-capabilities",
+    description = "Read the data capabilities exposed to Frontstage.",
     responses(
         (status = 200, body = FrontstageDataCapabilitiesResponse),
         (status = 400, body = crate::error_response::ErrorBody),

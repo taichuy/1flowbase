@@ -383,7 +383,18 @@ function validateCompiledEvidence(evidence, findings, diff) {
         message: `inactive operation ${operation.operation_id} still owns compiled console routes`,
       }));
     }
-    if (operation.routes.length === 0) {
+    if (operation.operation_id === evidence.publishedWorkflowTarget) {
+      if (operation.routes.length !== 0 || operation.lifecycle !== 'active'
+        || operation.owner?.kind !== 'core' || operation.authorization?.kind !== 'simple'
+        || operation.authorization_profile_id !== operation.operation_id
+        || operation.policy_group?.kind !== 'settings_feature' || operation.policy_group.group_id !== 'system.applications') {
+        findings.push(createFinding({ rule: 'compiled-policy-target-invalid', subject: operation.operation_id,
+          message: 'published workflow consumer requires an active core simple application policy with no console routes' }));
+      }
+    } else if (operation.authorization_profile_id === evidence.publishedWorkflowTarget) {
+      findings.push(createFinding({ rule: 'compiled-policy-target-invalid', subject: operation.operation_id,
+        message: 'a console operation cannot use the published workflow authorization profile' }));
+    } else if (operation.routes.length === 0) {
       findings.push(createFinding({
         rule: 'compiled-operation-route-missing',
         subject: operation.operation_id,
@@ -420,6 +431,10 @@ function validateCompiledEvidence(evidence, findings, diff) {
     }
   }
 
+  if (evidence.publishedWorkflowTarget !== undefined && !operationById.has(evidence.publishedWorkflowTarget)) {
+    findings.push(createFinding({ rule: 'compiled-policy-target-invalid', subject: evidence.publishedWorkflowTarget,
+      message: 'published workflow consumer references a missing policy target' }));
+  }
   for (const item of evidence.interfaces) {
     if (!item?.interface_id || !item.route?.method || !item.route?.path) {
       findings.push(createFinding({
@@ -453,6 +468,10 @@ function validateCompiledEvidence(evidence, findings, diff) {
         subject: item.interface_id,
         message: `compiled interface ${item.interface_id} must provide non-empty static English ASCII summary and description`,
       }));
+    }
+    if (item.authorization_operation_id && item.authorization_operation_id === evidence.publishedWorkflowTarget) {
+      findings.push(createFinding({ rule: 'compiled-policy-target-invalid', subject: item.interface_id,
+        message: 'a console interface cannot bind to the published workflow policy' }));
     }
     if (item.authorization_operation_id && !operationById.has(item.authorization_operation_id)) {
       findings.push(createFinding({
@@ -562,6 +581,10 @@ function validateCompiledEvidence(evidence, findings, diff) {
         message: `assembled route ${routeDisplay(route)} has duplicate ownership bindings`,
       }));
       continue;
+    }
+    if (ownership.kind === 'console_operation' && ownership.operation_id === evidence.publishedWorkflowTarget) {
+      findings.push(createFinding({ rule: 'compiled-policy-target-invalid', subject: routeDisplay(route),
+        message: 'a console route cannot use the published workflow policy' }));
     }
     assembledRoutes.set(key, { route, ownership });
 

@@ -17,6 +17,7 @@ pub struct ProviderTrajectoryQuery {
 /// List recorded Native and historical supplier semantic trajectory summaries.
 /// Returns a bounded page without reading protocol bodies, scoped to the visible application and exact node execution.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/nodes/{node_run_id}/trajectory",
+    description = "List provider trajectory events associated with a node execution.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("node_run_id" = Uuid, Path),
         ("cursor" = Option<i64>, Query), ("limit" = Option<i64>, Query), ("request_id" = Option<Uuid>, Query), ("focus_event_id" = Option<Uuid>, Query), ("view" = Option<String>, Query, description = "semantic (default) or protocol")),
     responses((status = 200, body = serde_json::Value)))]
@@ -48,6 +49,7 @@ pub async fn list_provider_trajectory(
 /// Read Native step details or explicitly selected supplier protocol evidence.
 /// Resolves only the selected durable event within the authorized run and node execution.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/nodes/{node_run_id}/trajectory/{event_id}",
+    description = "Retrieve one provider event body for the specified node execution.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("node_run_id" = Uuid, Path), ("event_id" = Uuid, Path), ("cursor" = Option<i64>, Query), ("limit" = Option<i64>, Query), ("request_id" = Option<Uuid>, Query), ("focus_event_id" = Option<Uuid>, Query), ("view" = Option<String>, Query, description = "semantic (default) or protocol")),
     responses((status = 200, body = serde_json::Value)))]
 pub async fn get_provider_trajectory_body(
@@ -79,6 +81,7 @@ pub async fn get_provider_trajectory_body(
 /// List the run-wide Native and historical supplier trajectory.
 /// Reads bounded step summaries across all nodes in the authorized run without loading event bodies.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/trajectory",
+    description = "List trajectory entries for a logged application run.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("cursor" = Option<i64>, Query), ("limit" = Option<i64>, Query), ("request_id" = Option<Uuid>, Query), ("focus_event_id" = Option<Uuid>, Query)),
     responses((status = 200, body = serde_json::Value)))]
 pub async fn list_run_trajectory(
@@ -108,6 +111,7 @@ pub async fn list_run_trajectory(
 /// Read one selected run input or output payload.
 /// Loads only the requested flow field, preserving original JSON and existing debug artifact references.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/payloads/{section}",
+    description = "Read the requested section of the run payload.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("section" = String, Path, description = "input_payload or output_payload")),
     responses((status = 200, body = serde_json::Value)))]
 pub async fn get_run_payload(
@@ -154,6 +158,7 @@ pub struct ClientTrajectoryQuery {
 /// List original client Responses trajectory summaries.
 /// Reads bounded metadata within the authorized application and run without loading protocol bodies.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/client-trajectory",
+    description = "List client trajectory steps belonging to the selected run.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("node_run_id" = Option<Uuid>, Query), ("cursor" = Option<i64>, Query), ("limit" = Option<i64>, Query), ("request_id" = Option<Uuid>, Query), ("focus_step_id" = Option<Uuid>, Query), ("index_only" = Option<bool>, Query), ("category" = Option<String>, Query), ("keyword" = Option<String>, Query), ("from" = Option<String>, Query), ("to" = Option<String>, Query)),
     responses((status = 200, body = serde_json::Value)))]
 pub async fn list_client_trajectory(
@@ -183,6 +188,7 @@ pub async fn list_client_trajectory(
 /// Read one selected client protocol trajectory section.
 /// Loads only the requested section of a step scoped to the authorized application, run and optional node.
 #[utoipa::path(get, path = "/api/console/applications/{id}/logs/runs/{run_id}/client-trajectory/{step_id}",
+    description = "Read the specified client trajectory step within this run.",
     params(("id" = Uuid, Path), ("run_id" = Uuid, Path), ("step_id" = Uuid, Path), ("node_run_id" = Option<Uuid>, Query), ("section" = Option<String>, Query), ("cursor" = Option<i64>, Query), ("limit" = Option<i64>, Query), ("request_id" = Option<Uuid>, Query), ("focus_step_id" = Option<Uuid>, Query)),
     responses((status = 200, body = serde_json::Value)))]
 pub async fn get_client_trajectory_section(
@@ -255,7 +261,8 @@ pub async fn list_record_conversation_messages(
 /// Returns the current question and persisted final answer for the authorized
 /// application. Native records can also include projected system context and
 /// provisional output state; imported summaries omit system context.
-#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}",params(("id"=Uuid,Path),("record_id"=Uuid,Path)),responses((status=200,body=super::log_query::schemas::RecordOverviewSchema)))]
+#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}",
+    description = "Read one log record belonging to this application.",params(("id"=Uuid,Path),("record_id"=Uuid,Path)),responses((status=200,body=super::log_query::schemas::RecordOverviewSchema)))]
 pub async fn get_log_record(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -284,7 +291,8 @@ pub struct RecordClientTrajectoryQuery {
 
 /// List recorded client trajectory for a source-neutral log record.
 /// Reads bounded client occurrence summaries for Native and imported records without loading source bodies.
-#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("cursor"=Option<String>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::RecordTrajectoryPageSchema)))]
+#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory",
+    description = "List client trajectory steps for the specified log record.",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("cursor"=Option<String>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::RecordTrajectoryPageSchema)))]
 pub async fn list_record_client_trajectory(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
@@ -311,7 +319,8 @@ pub async fn list_record_client_trajectory(
 }
 /// Get one recorded client trajectory section.
 /// Resolves the selected body from the existing client section store within the authorized log record.
-#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory/{step_id}",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("step_id"=Uuid,Path),("section"=Option<String>,Query),("cursor"=Option<i64>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::TrajectorySectionSchema)))]
+#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/client-trajectory/{step_id}",
+    description = "Retrieve one client trajectory step by log record and step ID.",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("step_id"=Uuid,Path),("section"=Option<String>,Query),("cursor"=Option<i64>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::TrajectorySectionSchema)))]
 pub async fn get_record_client_trajectory_section(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

@@ -74,7 +74,9 @@ mod catalog_page;
 }
 pub mod contribution_authority;
 mod dto;
+mod installed_metadata;
 use contribution_authority::*;
+use installed_metadata::populate_installed_entry_metadata;
 pub mod interface;
 pub mod managed_execution;
 test_support_item! { , []
@@ -278,6 +280,14 @@ fn to_local_inventory_family(
         category: entry.identity.category.as_str().to_string(),
         organization: entry.identity.organization,
         artifact_id: entry.identity.artifact_id,
+        display_name: None,
+        description: None,
+        icon: None,
+        protocol: None,
+        plugin_type: None,
+        slot_codes: Vec::new(),
+        host_version_requirement: None,
+        settings_path: None,
         version: entry.identity.version,
         node_id: entry.node_id,
         source_kind: entry.source_kind,
@@ -318,6 +328,98 @@ fn to_local_inventory_family_entry(
     to_local_inventory_family(family.current, family.installed_versions)
 }
 
+pub(super) fn installed_entry_matches_slot(
+    entry: &LocalExtensionInventoryEntryResponse,
+    slot: &str,
+) -> bool {
+    if entry.slot_codes.iter().any(|candidate| candidate == slot)
+        || entry.plugin_type.as_deref() == Some(slot)
+    {
+        return true;
+    }
+    let is_collector = entry.plugin_type.as_deref() == Some("client_collector")
+        || entry.slot_codes.iter().any(|s| s == "client_collector");
+    match slot {
+        "client_collector" => is_collector,
+        "gateway_network" => {
+            entry.slot_codes.iter().any(|s| {
+                matches!(
+                    s.as_str(),
+                    "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
+                )
+            }) || matches!(
+                entry.plugin_type.as_deref(),
+                Some("network_egress_provider" | "provider_distribution_rule")
+            ) || entry.artifact_id.contains("privacy-masking")
+        }
+        "managed_service" => {
+            matches!(
+                entry.category.as_str(),
+                "runtime-extensions" | "capability-plugins" | "host-extensions"
+            ) && !is_collector
+                && !matches!(
+                    entry.plugin_type.as_deref(),
+                    Some("model_provider" | "other")
+                )
+                && !entry.slot_codes.iter().any(|s| {
+                    matches!(
+                        s.as_str(),
+                        "model_provider"
+                            | "network_egress_provider"
+                            | "provider_distribution_rule"
+                            | "other"
+                    )
+                })
+                && !entry.artifact_id.contains("privacy-masking")
+        }
+        "other" => !matches!(
+            entry.category.as_str(),
+            "runtime-extensions"
+                | "capability-plugins"
+                | "host-extensions"
+                | "agent-flow"
+                | "mcp"
+                | "i18n"
+                | "applications-demo"
+        ),
+        _ => false,
+    }
+}
+
+pub(super) fn installed_entry_matches_query(
+    entry: &LocalExtensionInventoryEntryResponse,
+    needle: &str,
+) -> bool {
+    [
+        Some(entry.catalog_id.as_str()),
+        Some(entry.organization.as_str()),
+        Some(entry.artifact_id.as_str()),
+        entry.display_name.as_deref(),
+        entry.description.as_deref(),
+        entry.protocol.as_deref(),
+        entry.plugin_type.as_deref(),
+    ]
+    .into_iter()
+    .flatten()
+    .chain(entry.slot_codes.iter().map(String::as_str))
+    .any(|text| text.to_lowercase().contains(needle))
+}
+
+pub(super) fn installed_entry_matches_source(
+    entry: &LocalExtensionInventoryEntryResponse,
+    source_filter: &str,
+) -> bool {
+    match source_filter {
+        "official" => matches!(
+            entry.source_kind.as_str(),
+            "official" | "official_repository" | "official_registry" | "builtin"
+        ),
+        "mirror" => entry.source_kind == "mirror",
+        "uploaded" => matches!(entry.source_kind.as_str(), "uploaded" | "local"),
+        other => entry.source_kind == other,
+    }
+}
+
 test_support_item! { , []
 fn paginate_installed_families(
     families: Vec<InstalledExtensionFamily>,
@@ -351,6 +453,7 @@ fn paginate_installed_families(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/installed",
+    description = "List extensions installed on this system.",
     params(LocalExtensionInventoryQuery),
     operation_id = "extension_center_list_installed",
     responses((status = 200, body = LocalExtensionInventoryPageResponse), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody))
@@ -360,11 +463,12 @@ pub async fn list_local_extension_inventory(
     headers: HeaderMap,
     Query(query): Query<LocalExtensionInventoryQuery>,
 ) -> Result<Json<ApiSuccess<LocalExtensionInventoryPageResponse>>, ApiError> {
+    let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers);
     let output = invoke_interface(
         state,
         headers,
         "http.console.extension-center.installed.v1",
-        interface::ExtensionCenterInput::ListInstalled(query),
+        interface::ExtensionCenterInput::ListInstalled(query, locale),
         false,
     )
     .await?;
@@ -377,6 +481,7 @@ pub async fn list_local_extension_inventory(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/enable",
+    description = "Enable the identified installed extension.",
     operation_id = "extension_center.installed.enable",
     summary = "Enable an installed executable extension",
     responses((status = 200, body = PluginTaskResponse), (status = 409, body = crate::error_response::ErrorBody))
@@ -403,6 +508,7 @@ pub async fn enable_installed_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/installed/{installation_id}/disable",
+    description = "Disable the identified installed extension.",
     operation_id = "extension_center.installed.disable",
     summary = "Disable an installed executable extension",
     responses((status = 200, body = PluginTaskResponse), (status = 409, body = crate::error_response::ErrorBody))
@@ -520,6 +626,7 @@ impl InstalledCatalogJoinStatus {
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}",
+    description = "List extension catalog entries in the selected category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_list_catalog",
     responses((status = 200, body = ExtensionCatalogGatewayPageResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -547,6 +654,7 @@ pub async fn list_extension_catalog_gateway(
 #[utoipa::path(
     get,
     path = "/api/console/settings/extension-center/catalog/{category}/{catalog_id}",
+    description = "Read one extension catalog entry within its category.",
     params(ExtensionCatalogGatewayQuery),
     operation_id = "extension_center_get_catalog_entry",
     responses((status = 200, body = ExtensionCatalogGatewayEntryResponse), (status = 404, body = crate::error_response::ErrorBody))
@@ -577,6 +685,7 @@ pub async fn get_extension_catalog_entry(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update-check",
+    description = "Check whether an extension update is available without installing it.",
     operation_id = "extension_center_check_updates",
     request_body = ExtensionUpdateCheckBody,
     responses((status = 200, body = ExtensionUpdateCheckResponse), (status = 403, body = crate::error_response::ErrorBody))
@@ -1004,6 +1113,7 @@ async fn inspect_node_plugin(
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/install",
+    description = "Install the selected extension catalog entry.",
     operation_id = "extension_center_install",
     request_body = InstallOfficialExtensionBody,
     responses((status = 201, body = ExtensionInstallResponse), (status = 409, body = ExtensionRiskChallengeErrorResponse))
@@ -1024,12 +1134,13 @@ pub async fn install_official_extension(
     let interface::ExtensionCenterOutput::Install(outcome) = output else {
         unreachable!("extension install binding returned a different output")
     };
-    Ok(project_install_outcome(outcome))
+    Ok(project_install_outcome(*outcome))
 }
 
 #[utoipa::path(
     post,
     path = "/api/console/settings/extension-center/update",
+    description = "Apply an update to the selected extension.",
     operation_id = "extension_center_update",
     request_body = InstallOfficialExtensionBody,
     responses((status = 201, body = ExtensionInstallResponse), (status = 409, body = ExtensionRiskChallengeErrorResponse))
@@ -1050,7 +1161,7 @@ pub async fn update_official_extension(
     let interface::ExtensionCenterOutput::Install(outcome) = output else {
         unreachable!("extension update binding returned a different output")
     };
-    Ok(project_install_outcome(outcome))
+    Ok(project_install_outcome(*outcome))
 }
 
 pub mod upload;
@@ -1101,3 +1212,7 @@ mod test_accessors;
 pub use test_accessors::{
     UploadedExtensionArtifactTestIdentity, UploadedExtensionArtifactTestSignature,
 };
+
+#[cfg(test)]
+#[path = "extension_center/_tests/icon_protocol_tests.rs"]
+mod icon_protocol_tests;

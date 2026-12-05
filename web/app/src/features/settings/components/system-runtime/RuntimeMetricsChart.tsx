@@ -1,10 +1,42 @@
 import { theme } from 'antd';
-import { useMemo } from 'react';
+import { Suspense, lazy, useMemo } from 'react';
 
-import { EChart } from '@1flowbase/charts';
 import type { EChartOption } from '@1flowbase/charts';
 
 import { i18nText } from '../../../../shared/i18n/text';
+
+type ChartSurfaceComponent =
+  (typeof import('./RuntimeMetricsChartSurface'))['default'];
+
+let chartSurfaceFlight:
+  | Promise<typeof import('./RuntimeMetricsChartSurface')>
+  | undefined;
+let resolvedChartSurface: ChartSurfaceComponent | null = null;
+
+function loadChartSurface() {
+  chartSurfaceFlight ??= import('./RuntimeMetricsChartSurface');
+  return chartSurfaceFlight;
+}
+
+void loadChartSurface()
+  .then((module) => {
+    resolvedChartSurface = module.default;
+  })
+  .catch(() => {
+    chartSurfaceFlight = undefined;
+  });
+
+const LazyChartSurface = lazy(() =>
+  loadChartSurface()
+    .catch((error: unknown) => {
+      chartSurfaceFlight = undefined;
+      throw error;
+    })
+    .then((module) => {
+      resolvedChartSurface = module.default;
+      return module;
+    })
+);
 
 export type RuntimeMetricKind =
   | 'network'
@@ -191,13 +223,29 @@ export function RuntimeMetricsChart({
     };
   }, [kind, points, targetLabel, token.colorPrimary]);
 
+  const ariaLabel = i18nText('settings', 'auto.runtime_metrics_chart');
+  const ResolvedSurface = resolvedChartSurface;
+  if (ResolvedSurface) {
+    return (
+      <ResolvedSurface
+        ariaLabel={ariaLabel}
+        className="system-runtime-panel__chart"
+        option={option}
+        tooltipValueUnit={kind === 'process_memory' ? 'MB' : undefined}
+        yAxisValueUnit={kind === 'process_memory' ? 'MB' : undefined}
+      />
+    );
+  }
+
   return (
-    <EChart
-      ariaLabel={i18nText('settings', 'auto.runtime_metrics_chart')}
-      className="system-runtime-panel__chart"
-      option={option}
-      tooltipValueUnit={kind === 'process_memory' ? 'MB' : undefined}
-      yAxisValueUnit={kind === 'process_memory' ? 'MB' : undefined}
-    />
+    <Suspense fallback={<div className="system-runtime-panel__chart" />}>
+      <LazyChartSurface
+        ariaLabel={ariaLabel}
+        className="system-runtime-panel__chart"
+        option={option}
+        tooltipValueUnit={kind === 'process_memory' ? 'MB' : undefined}
+        yAxisValueUnit={kind === 'process_memory' ? 'MB' : undefined}
+      />
+    </Suspense>
   );
 }

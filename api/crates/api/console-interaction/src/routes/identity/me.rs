@@ -120,6 +120,7 @@ pub(crate) fn to_me_response(user: domain::UserRecord, actor: &domain::ActorCont
 #[utoipa::path(
     get,
     path = "/api/console/me",
+    description = "Read the authenticated user's own profile.",
     responses((status = 200, body = MeResponse), (status = 401, body = crate::error_response::ErrorBody))
 )]
 pub async fn get_me(
@@ -199,6 +200,7 @@ pub async fn patch_me_meta(
 #[utoipa::path(
     post,
     path = "/api/console/me/actions/change-password",
+    description = "Change the password of the currently authenticated user.",
     request_body = ChangePasswordBody,
     responses((status = 204), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody))
 )]

@@ -42,6 +42,9 @@ describe('@dnd-kit native module inventory', () => {
       ])
     );
     expect(
+      moduleSources.some((source) => source.endsWith('.development.js'))
+    ).toBe(false);
+    expect(
       inventory.every(
         ({ moduleSource, packageName, packageVersion }) =>
           moduleSource.startsWith(`${packageName}/`) ||

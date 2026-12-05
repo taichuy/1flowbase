@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
 import {
+  matchesDevModuleGraphError,
+  matchesModuleLoadError,
   recoverDevModuleGraph,
   resetDevModuleRecovery
 } from '../dev-module-recovery';
@@ -50,6 +52,20 @@ test.each([
 ])('leaves unrelated errors to their existing boundary: %s', (message) => {
   expect(recoverDevModuleGraph(new Error(message))).toBe(false);
   expect(reload).not.toHaveBeenCalled();
+});
+
+test('identifies an asset failure by the ChunkLoadError name even without a message', () => {
+  const chunkError = new Error();
+  chunkError.name = 'ChunkLoadError';
+  expect(matchesModuleLoadError(chunkError)).toBe(true);
+  expect(recoverDevModuleGraph(chunkError)).toBe(true);
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+test('distinguishes a development graph error from a stale production asset', () => {
+  const missingExport = new SyntaxError('The module does not provide an export');
+  expect(matchesDevModuleGraphError(missingExport)).toBe(true);
+  expect(matchesModuleLoadError(missingExport)).toBe(false);
 });
 
 test('does not automatically reload production', () => {

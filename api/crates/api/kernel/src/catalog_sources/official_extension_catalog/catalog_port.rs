@@ -11,6 +11,68 @@ impl OfficialExtensionCatalogSourcePort for ApiOfficialExtensionCatalogSource {
             bail!("official extension catalog search limit must be between 1 and 100");
         }
         let previous_snapshot = self.cached_search_snapshot(category);
+        if self.snapshot_ttl > Duration::ZERO {
+            if let Some(snapshot) = previous_snapshot
+                .as_ref()
+                .filter(|snapshot| snapshot.fetched_at.elapsed() < self.snapshot_ttl)
+            {
+                let selection = select_search_entries(category, snapshot, &query)?;
+                if let Some(entries) =
+                    self.cached_selected_search_entries(category, &selection.selected)
+                {
+                    return Ok(OfficialExtensionCatalogSearchResult {
+                        source_kind: snapshot.source_kind.clone(),
+                        category: category.to_string(),
+                        freshness: OfficialExtensionCatalogFreshness::Fresh,
+                        snapshot_checksum: snapshot.checksum.clone(),
+                        snapshot_locator: snapshot.locator.clone(),
+                        total_entries: selection.total_entries,
+                        next_cursor: selection.next_cursor,
+                        entries,
+                    });
+                }
+                if let Ok(entries) = self
+                    .fetch_selected_search_entries(
+                        category,
+                        &snapshot.index,
+                        snapshot,
+                        &selection.selected,
+                    )
+                    .await
+                {
+                    return Ok(OfficialExtensionCatalogSearchResult {
+                        source_kind: snapshot.source_kind.clone(),
+                        category: category.to_string(),
+                        freshness: OfficialExtensionCatalogFreshness::Fresh,
+                        snapshot_checksum: snapshot.checksum.clone(),
+                        snapshot_locator: snapshot.locator.clone(),
+                        total_entries: selection.total_entries,
+                        next_cursor: selection.next_cursor,
+                        entries,
+                    });
+                }
+            } else if let Some(snapshot) = previous_snapshot
+                .as_ref()
+                .filter(|_| self.recent_failure_within_backoff(category))
+            {
+                if let Ok(selection) = select_search_entries(category, snapshot, &query) {
+                    if let Some(entries) =
+                        self.cached_selected_search_entries(category, &selection.selected)
+                    {
+                        return Ok(OfficialExtensionCatalogSearchResult {
+                            source_kind: snapshot.source_kind.clone(),
+                            category: category.to_string(),
+                            freshness: OfficialExtensionCatalogFreshness::Stale,
+                            snapshot_checksum: snapshot.checksum.clone(),
+                            snapshot_locator: snapshot.locator.clone(),
+                            total_entries: selection.total_entries,
+                            next_cursor: selection.next_cursor,
+                            entries,
+                        });
+                    }
+                }
+            }
+        }
         let mut failures = Vec::new();
         for endpoint in self.endpoints(category)? {
             let (index, snapshot) = match self.load_search_snapshot(category, &endpoint).await {
@@ -49,6 +111,7 @@ impl OfficialExtensionCatalogSourcePort for ApiOfficialExtensionCatalogSource {
                 entries,
             });
         }
+        self.record_snapshot_failure(category);
         if let Some(snapshot) = previous_snapshot {
             if let Ok(selection) = select_search_entries(category, &snapshot, &query) {
                 if let Some(entries) =
@@ -133,12 +196,9 @@ impl OfficialExtensionCatalogSourcePort for ApiOfficialExtensionCatalogSource {
             .entries
             .iter()
             .filter(|search_entry| {
-                normalized_slot.as_ref().is_none_or(|slot| {
-                    search_entry
-                        .slot_codes
-                        .iter()
-                        .any(|candidate| candidate == slot)
-                })
+                normalized_slot
+                    .as_ref()
+                    .is_none_or(|slot| entry_matches_slot_filter(search_entry, slot))
             })
             .filter_map(|search_entry| {
                 self.cached_verified_page(category, &search_entry.catalog_page)?
@@ -369,5 +429,14 @@ impl OfficialExtensionCatalogSourcePort for ApiOfficialExtensionCatalogSource {
             file_name,
             artifact_bytes,
         })
+    }
+
+    fn invalidate_snapshot(&self, category: &str) {
+        if let Ok(mut snapshots) = self.search_snapshots.lock() {
+            snapshots.remove(category);
+        }
+        if let Ok(mut failures) = self.last_failure_at.lock() {
+            failures.remove(category);
+        }
     }
 }

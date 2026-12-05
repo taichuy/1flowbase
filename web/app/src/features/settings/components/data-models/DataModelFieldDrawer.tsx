@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -27,28 +28,6 @@ import { fetchSettingsDataModels, settingsDataModelsQueryKey } from '../../api/d
 import { DataModelHelpTooltip } from './DataModelHelpTooltip';
 import { i18nText } from '../../../../shared/i18n/text';
 
-const fieldKindOptions = [
-  { label: i18nText('settings', 'auto.short_text'), value: 'string' },
-  { label: i18nText('settings', 'auto.numbers'), value: 'number' },
-  { label: i18nText('settings', 'auto.yes_no'), value: 'boolean' },
-  { label: i18nText('settings', 'auto.date_time'), value: 'datetime' },
-  { label: i18nText('settings', 'auto.enumeration'), value: 'enum' },
-  { label: i18nText('settings', 'auto.long_text'), value: 'text' },
-  { label: 'JSON', value: 'json' },
-  {
-    label: i18nText('settings', 'auto.many_one_relationship'),
-    value: 'many_to_one'
-  },
-  {
-    label: i18nText('settings', 'auto.one_many_relationship'),
-    value: 'one_to_many'
-  },
-  {
-    label: i18nText('settings', 'auto.many_relationship'),
-    value: 'many_to_many'
-  }
-];
-
 const displayInterfaceOptions = [
   { label: 'input', value: 'input' },
   { label: 'textarea', value: 'textarea' },
@@ -62,30 +41,17 @@ const displayInterfaceOptions = [
 ];
 
 const enumDisplayFormatOptions = [
-  { label: i18nText('settings', 'auto.single_choice'), value: 'radio' },
+  { labelKey: 'auto.single_choice', value: 'radio' },
   {
-    label: i18nText('settings', 'auto.multiple_choice'),
+    labelKey: 'auto.multiple_choice',
     value: 'checkbox_group'
   },
-  { label: i18nText('settings', 'auto.drop_down'), value: 'select' },
+  { labelKey: 'auto.drop_down', value: 'select' },
   {
-    label: i18nText('settings', 'auto.multiple_selection_drop_down'),
+    labelKey: 'auto.multiple_selection_drop_down',
     value: 'multi_select'
   }
 ];
-
-const externalFieldKeyHelp = i18nText(
-  'settings',
-  'auto.field_path_external_data_source_such_properties_email'
-);
-const enumOptionValueHelp = i18nText(
-  'settings',
-  'auto.stored_values_written_database_api_payload'
-);
-const enumOptionLabelHelp = i18nText(
-  'settings',
-  'auto.displayed_value_used_interface_display'
-);
 
 interface FieldFormValues {
   code: string;
@@ -300,6 +266,38 @@ export function DataModelFieldDrawer({
   ) => void;
   onDelete: (field: SettingsDataModelField) => void;
 }) {
+  const { t } = useTranslation('settings');
+  const fieldKindOptions = [
+    { label: t('auto.short_text'), value: 'string' },
+    { label: t('auto.numbers'), value: 'number' },
+    { label: t('auto.yes_no'), value: 'boolean' },
+    { label: t('auto.date_time'), value: 'datetime' },
+    { label: t('auto.enumeration'), value: 'enum' },
+    { label: t('auto.long_text'), value: 'text' },
+    { label: 'JSON', value: 'json' },
+    {
+      label: t('auto.many_one_relationship'),
+      value: 'many_to_one'
+    },
+    {
+      label: t('auto.one_many_relationship'),
+      value: 'one_to_many'
+    },
+    {
+      label: t('auto.many_relationship'),
+      value: 'many_to_many'
+    }
+  ];
+
+  const externalFieldKeyHelp = t(
+    'auto.field_path_external_data_source_such_properties_email'
+  );
+  const enumOptionValueHelp = t(
+    'auto.stored_values_written_database_api_payload'
+  );
+  const enumOptionLabelHelp = t(
+    'auto.displayed_value_used_interface_display'
+  );
   const can = useConsoleOperationAccess();
   const [form] = Form.useForm<FieldFormValues>();
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -754,7 +752,7 @@ export function DataModelFieldDrawer({
                 ]}
               >
                 <Select
-                  options={enumDisplayFormatOptions}
+                  options={enumDisplayFormatOptions.map(({ value, labelKey }) => ({ value, label: t(labelKey) }))}
                   disabled={!canUpdatePresentation}
                   onChange={(value) => {
                     const currentDefaultValue = form.getFieldValue(

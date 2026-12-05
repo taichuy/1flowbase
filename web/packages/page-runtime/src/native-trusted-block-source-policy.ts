@@ -2,7 +2,7 @@ import {
   readComputedPropertyAccess,
   failureError,
   readStringLiteral
-} from './native-trusted-block/source-scanner';
+} from './native-trusted-block/source-scanner.ts';
 import {
   type SourceToken,
   type PropertyAccess,
@@ -10,7 +10,7 @@ import {
   skipWhitespace,
   isIdentifierStart,
   isIdentifierPart
-} from './native-trusted-block/source-scanner';
+} from './native-trusted-block/source-scanner.ts';
 import type { BlockProtocolError } from '@1flowbase/page-protocol';
 
 import {
@@ -22,14 +22,14 @@ import {
   deniedEscapeIdentifiers,
   deniedGlobalIdentifiers,
   deniedPortalIdentifiers
-} from './native-trusted-block/source-policy-constants';
-import { parseNativeTrustedBlockJavaScriptPolicy } from './native-trusted-block/javascript-policy-parser';
+} from './native-trusted-block/source-policy-constants.ts';
+import { parseNativeTrustedBlockJavaScriptPolicy } from './native-trusted-block/javascript-policy-parser.ts';
 
 export {
   NATIVE_TRUSTED_BLOCK_ALLOWED_IMPORTS,
   NATIVE_TRUSTED_BLOCK_PERMISSION,
   NATIVE_TRUSTED_BLOCK_RUNTIME
-} from './native-trusted-block/source-policy-constants';
+} from './native-trusted-block/source-policy-constants.ts';
 
 export interface ValidateNativeTrustedBlockSourceSuccess {
   ok: true;
