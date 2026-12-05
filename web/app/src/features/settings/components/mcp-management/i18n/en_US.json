@@ -12,6 +12,7 @@
     "critical": "Critical"
   },
   "auto": {
+    "close": "Close",
     "previous_step": "Previous step",
     "next_step": "Next step",
     "tool_step_interface": "Interface",

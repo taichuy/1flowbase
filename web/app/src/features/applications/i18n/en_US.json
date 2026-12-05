@@ -1,5 +1,6 @@
 {
   "auto": {
+    "save_failed": "Could not save the application",
     "subagents": "Subagents ({{count}})",
     "view_execution_trace": "View execution trace",
     "close": "Close",

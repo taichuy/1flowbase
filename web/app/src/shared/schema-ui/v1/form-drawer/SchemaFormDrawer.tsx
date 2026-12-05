@@ -10,6 +10,7 @@ import {
   Switch,
   Typography
 } from 'antd';
+import { useTranslation } from 'react-i18next';
 import type { Rule } from 'antd/es/form';
 import {
   useCallback,
@@ -189,7 +190,7 @@ export function SchemaFormDrawer({
   onValuesChange,
   open,
   resizable = false,
-  resizeLabel = '调整抽屉宽度',
+  resizeLabel,
   rootClassName,
   schema,
   statusMessages = EMPTY_STATUS_MESSAGES,
@@ -201,6 +202,7 @@ export function SchemaFormDrawer({
   trailingContent,
   width = DEFAULT_SCHEMA_FORM_DRAWER_WIDTH
 }: SchemaFormDrawerProps) {
+  const { t } = useTranslation('schemaUi');
   const [form] = Form.useForm<SchemaFormValues>();
   const [localSubmitting, setLocalSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -500,7 +502,7 @@ export function SchemaFormDrawer({
         maxWidth={maxWidth}
         minWidth={minWidth}
         open={open}
-        resizeLabel={resizeLabel}
+        resizeLabel={resizeLabel ?? t('auto.resize_drawer')}
         rootClassName={['schema-form-drawer', rootClassName]
           .filter(Boolean)
           .join(' ')}

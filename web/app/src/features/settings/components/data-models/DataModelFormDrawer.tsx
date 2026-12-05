@@ -343,7 +343,7 @@ export function DataModelFormDrawer({
       }
       width={560}
       resizable
-      resizeLabel="调整 Data Model 抽屉宽度"
+      resizeLabel={t('auto.resize_data_model_drawer')}
       schema={schema}
       initialValues={initialValues}
       leadingContent={templateSelector}

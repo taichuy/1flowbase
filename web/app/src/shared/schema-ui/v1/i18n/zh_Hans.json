@@ -1,5 +1,6 @@
 {
   "auto": {
+    "resize_drawer": "调整抽屉宽度",
     "cancel": "取消",
     "close": "关闭",
     "close_named_panel": "关闭{{value1}}",

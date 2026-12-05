@@ -1,5 +1,6 @@
 {
   "auto": {
+    "save_failed": "保存应用失败",
     "subagents": "子代理（{{count}}）",
     "view_execution_trace": "查看执行轨迹",
     "close": "关闭",

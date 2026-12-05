@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
 
 import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/ResizableDrawer';
@@ -17,6 +18,7 @@ export function DataModelDetailDrawer({
   title: ReactNode;
   onClose: () => void;
 }) {
+  const { t } = useTranslation('settings');
   return (
     <ResizableDrawer
       defaultWidth={DEFAULT_DETAIL_DRAWER_WIDTH}
@@ -27,7 +29,7 @@ export function DataModelDetailDrawer({
       footer={footer}
       destroyOnClose
       rootClassName="data-model-panel__detail-drawer"
-      resizeLabel="调整 Data Model 详情宽度"
+      resizeLabel={t('auto.resize_data_model_details')}
       onClose={onClose}
     >
       {children}

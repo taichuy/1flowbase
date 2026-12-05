@@ -1,5 +1,6 @@
 {
   "auto": {
+    "resize_drawer": "Resize drawer",
     "cancel": "Cancel",
     "close": "Close",
     "close_named_panel": "Close {{value1}}",

@@ -3,6 +3,8 @@
     "title": "事件中心"
   },
   "auto": {
+    "resize_data_model_details": "调整 Data Model 详情宽度",
+    "resize_data_model_drawer": "调整 Data Model 抽屉宽度",
     "ui_management": "UI 管理",
     "translation_catalog_title": "多语言",
     "translation_catalog_locale": "语言",
