@@ -21,7 +21,7 @@
       "sourceSha256": "d979483f90b744449b491dd65edba0a1ef750afe003fdc1a40d46aedf5bd9b4b",
       "reason": "The external owner/identity changed, so previous draft/error/resource state is explicitly invalidated; the nearest fixture/source demonstrates that lifecycle. SchemaFormDrawer clears submitError when open/resolvedInitialValues changes, after two-step root-store clear then new values to prevent nested merge leaks. The error belongs to the previous submit/record owner and must not remain on the next record; schema-form-drawer tests cover both omitted root/nested values and retained input identity. When the record supplies every field, relabeling the schema keeps the same seed. Switching records still replaces omitted root and nested values without remounting controls.",
       "evidenceSet": 0,
-      "targets": ["540a22381021eab034bb7a8203b80a56a7e90a68ec1e49f8af9a7b7525f94c2a"]
+      "targets": ["a2200fbd930dd46252471fd99146e3144f279c35b5965f54b5bfdd7eef6473a3"]
     },
     {
       "file": "web/app/src/shared/schema-ui/v1/form-drawer/SchemaFormDrawer.tsx",
@@ -29,7 +29,7 @@
       "sourceSha256": "d979483f90b744449b491dd65edba0a1ef750afe003fdc1a40d46aedf5bd9b4b",
       "reason": "Reviewed component responsibilities and existing child boundaries; the flagged declaration length is an investigation signal, not itself a demonstrated defect. SchemaFormDrawer owns Antd form-store initialization, submission status and actions. Its owner-input effect must replace record values while retaining mounted custom controls; schema fields and action/status slots are distinct owners, not a reason to create a reducer or remount the entire drawer. When the record supplies every field, relabeling the schema keeps the same seed. Switching records still replaces omitted root and nested values without remounting controls.",
       "evidenceSet": 0,
-      "targets": ["540a22381021eab034bb7a8203b80a56a7e90a68ec1e49f8af9a7b7525f94c2a"]
+      "targets": ["a2200fbd930dd46252471fd99146e3144f279c35b5965f54b5bfdd7eef6473a3"]
     }
   ]
 }
