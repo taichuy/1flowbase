@@ -3,7 +3,15 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../../..');
-const read = name => fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
+const normalize = text => text.replace(/\r\n/g, '\n');
+const read = name => normalize(fs.readFileSync(path.join(root, '.github/workflows', name), 'utf8'));
+test('workflow input is identical for LF and Windows CRLF checkouts', () => {
+  for (const name of fs.readdirSync(path.join(root, '.github/workflows')).filter(name => name.endsWith('.yml'))) {
+    const lf = read(name);
+    assert.ok(lf.includes('\n'));
+    assert.equal(normalize(lf.replaceAll('\n', '\r\n')), lf, name);
+  }
+});
 function job(text, name) {
   const start = text.indexOf(`\n  ${name}:\n`);
   assert.ok(start >= 0, name);
