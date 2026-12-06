@@ -275,6 +275,9 @@ async fn cross_field_lock_order_survives_concurrent_reversed_writes_and_delete(
 async fn merkle_lock_watermark_allows_only_held_smaller_keys() -> anyhow::Result<()> {
     let (store, _, app, _) = seed().await;
     let mut tx = store.pool().begin().await?;
+    sqlx::query("select set_config('oneflowbase.strict_canonical_lock_order', 'off', true)")
+        .execute(&mut *tx)
+        .await?;
     let lock = "select lock_runtime_canonical_hashes($1, $2::text[])";
     for key in ["z", "a"] {
         sqlx::query(lock)
@@ -392,5 +395,103 @@ async fn merkle_postgres_retained_prefix_growth_and_gc() -> anyhow::Result<()> {
         .fetch_one(pool)
         .await?;
     assert_eq!(restored, json!(history));
+    Ok(())
+}
+
+#[tokio::test]
+async fn repack_single_root_native_message_restores_task_final_answer() -> anyhow::Result<()> {
+    let (store, run, app, scope) = seed().await;
+    let pool = store.pool();
+    sqlx::query("update flow_runs set status='succeeded' where id=$1")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    sqlx::query("insert into application_run_log_summaries(flow_run_id,application_id,run_mode,status,title,input_payload,started_at,created_at,updated_at,scope_id) select id,application_id,run_mode,status,title,input_payload,started_at,created_at,updated_at,scope_id from flow_runs where id=$1").bind(run).execute(pool).await?;
+    sqlx::query("select application_run_log_task_refresh($1)")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    let members: Vec<Uuid> =
+        sqlx::query_scalar("select member_run_ids from application_run_log_tasks where id=$1")
+            .bind(run)
+            .fetch_one(pool)
+            .await?;
+    let read = "select runtime_original_json(native_message,raw_json_payloads,'native_message')::text from application_run_conversation_message_items where id=$1";
+    let answer = "the final answer";
+    let lookup = "select content from application_run_log_task_final_output($1)";
+    let mut cases = Vec::new();
+    for (seq, answer) in [(1_i64, "earlier answer"), (2, answer)] {
+        let mut value = json!({"_log_source_revision":seq, "_source_item":{"type":"message","role":"assistant","phase":"final_answer","content":answer}});
+        // Both wrappers qualify for the old whole-object encoder. Only the
+        // second has a child large enough to retain under the new policy.
+        for i in 0..12 {
+            value[format!("key{i}")] = json!("a".repeat(96));
+        }
+        if seq == 2 {
+            value["_source_item"]["content"] =
+                json!([{"type":"output_text","text":answer,"extra":"c".repeat(256)}]);
+            value["large"] = json!("b".repeat(2048));
+        }
+        let mut tx = pool.begin().await?;
+        let packet =
+            PgControlPlaneStore::merkle_json_parameter_in_tx(&mut tx, scope, app, run, &value, &[])
+                .await?;
+        let root = Uuid::parse_str(packet[1]["tree"]["r"].as_str().unwrap())?;
+        let id = Uuid::now_v7();
+        let projection = json!({"_log_source_revision":seq,"_source_item":{"type":"message","role":"assistant","phase":"final_answer"}});
+        sqlx::query("insert into application_run_conversation_message_items(id,scope_id,application_id,flow_run_id,display_sequence,source_kind,role,is_current,can_open_detail,status,started_at,native_message,source_occurrence_sequence,content,raw_json_payloads) values($1,$2,$3,$4,$5,'current_run','assistant',true,true,'succeeded',now(),$6,$5,$7,jsonb_build_object('native_message',$8::jsonb))").bind(id).bind(scope).bind(app).bind(run).bind(seq).bind(projection).bind(answer).bind(&packet[1]).execute(&mut *tx).await?;
+        tx.commit().await?;
+        let original: String = sqlx::query_scalar(read).bind(id).fetch_one(pool).await?;
+        assert_eq!(serde_json::from_str::<Value>(&original)?, value);
+        cases.push((id, root, original));
+    }
+    let child: Uuid = sqlx::query_scalar("select child_content_id from runtime_canonical_content_edges e join runtime_canonical_contents c on c.id=e.child_content_id where parent_content_id=$1 and c.content=to_jsonb(repeat('b',2048))").bind(cases[1].1).fetch_one(pool).await?;
+    assert_eq!(
+        sqlx::query_scalar::<_, String>(lookup)
+            .bind(&members)
+            .fetch_optional(pool)
+            .await?,
+        None
+    );
+    let first = store.compact_retained_runtime_storage(&[run], 100).await?;
+    assert_eq!(first.merkle_fields, 2);
+    assert!(first.orphan_contents_removed >= 2);
+    for (index, (id, root, original)) in cases.into_iter().enumerate() {
+        let sidecar: Option<Value> = sqlx::query_scalar("select raw_json_payloads->'native_message' from application_run_conversation_message_items where id=$1").bind(id).fetch_one(pool).await?;
+        if index == 0 {
+            assert!(sidecar.as_ref().is_some_and(Value::is_string));
+        } else {
+            let tree = &sidecar.unwrap()["tree"];
+            assert!(tree.get("r").is_none() && tree["o"].is_array());
+        }
+        assert_eq!(
+            sqlx::query_scalar::<_, String>(read)
+                .bind(id)
+                .fetch_one(pool)
+                .await?,
+            original
+        );
+        assert!(
+            !sqlx::query_scalar::<_, bool>(
+                "select exists(select from runtime_canonical_contents where id=$1)"
+            )
+            .bind(root)
+            .fetch_one(pool)
+            .await?
+        );
+    }
+    assert!(sqlx::query_scalar::<_,bool>("select exists(select from flow_run_canonical_content_refs where flow_run_id=$1 and content_id=$2)").bind(run).bind(child).fetch_one(pool).await?);
+    assert_eq!(
+        sqlx::query_scalar::<_, String>(lookup)
+            .bind(&members)
+            .fetch_one(pool)
+            .await?,
+        answer
+    );
+    let again = store.compact_retained_runtime_storage(&[run], 100).await?;
+    assert_eq!(
+        serde_json::to_value(again)?,
+        json!({"requested_runs":1,"merkle_fields":0,"orphan_contents_removed":0,"checkpoints_removed":0,"inbox_payloads_removed":0,"native_snapshot_events":0,"raw_archive_parts":0,"raw_archive_parts_sealed":0,"compact_directory_records":0})
+    );
     Ok(())
 }

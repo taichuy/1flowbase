@@ -128,8 +128,19 @@ impl PgControlPlaneStore {
                 let original =
                     format!("runtime_original_json({column},raw_json_payloads,'{field}')::text");
                 let threshold = Self::run_json_threshold(mode).min(1024);
-                let select=format!("select {id},{original} from {table} where {owner} and ($2::uuid is null or {id}>$2) and (raw_json_payloads->'{field}') is distinct from 'null'::jsonb and (raw_json_payloads->'{field}'->'v') is distinct from '1'::jsonb and octet_length(coalesce(raw_json_payloads->>'{field}',{column}::text))>={threshold} order by {id} limit $3 for update");
-                let update=format!("update {table} set {column}=$3::jsonb->0,raw_json_payloads=jsonb_set(raw_json_payloads,'{{{field}}}',$3::jsonb->1) where {owner} and {id}=$2 returning {original}");
+                let single_root = if mode == "native_message" {
+                    "coalesce((raw_json_payloads#>'{native_message,tree}') ? 'r', false)"
+                } else {
+                    "false"
+                };
+                let select=format!("select {id},{original},{single_root} from {table} where {owner} and ($2::uuid is null or {id}>$2) and (raw_json_payloads->'{field}') is distinct from 'null'::jsonb and ({single_root} or ((raw_json_payloads->'{field}'->'v') is distinct from '1'::jsonb and octet_length(coalesce(raw_json_payloads->>'{field}',{column}::text))>={threshold})) order by {id} limit $3 for update");
+                let slot = format!("jsonb_set(raw_json_payloads,'{{{field}}}',$3::jsonb->1,true)");
+                let slot = if mode == "native_message" {
+                    format!("case when $3::jsonb->1='null'::jsonb then raw_json_payloads-'native_message' else {slot} end")
+                } else {
+                    slot
+                };
+                let update=format!("update {table} set {column}=$3::jsonb->0,raw_json_payloads={slot} where {owner} and {id}=$2 returning {original}");
                 let mut cursor = None::<Uuid>;
                 loop {
                     let mut tx = self.pool().begin().await?;
@@ -137,12 +148,13 @@ impl PgControlPlaneStore {
                         tx.rollback().await?;
                         return Ok(false);
                     }
-                    let rows: Vec<(Uuid, String)> = sqlx::query_as(AssertSqlSafe(select.as_str()))
-                        .bind(run)
-                        .bind(cursor)
-                        .bind(batch)
-                        .fetch_all(&mut *tx)
-                        .await?;
+                    let rows: Vec<(Uuid, String, bool)> =
+                        sqlx::query_as(AssertSqlSafe(select.as_str()))
+                            .bind(run)
+                            .bind(cursor)
+                            .bind(batch)
+                            .fetch_all(&mut *tx)
+                            .await?;
                     let more = rows.len() as i64 == batch;
                     if !rows.is_empty() {
                         sqlx::query("select set_config('oneflowbase.repack_slot',$1,true)")
@@ -152,14 +164,15 @@ impl PgControlPlaneStore {
                     }
                     let mut hashes = std::collections::BTreeSet::new();
                     let mut parsed = Vec::with_capacity(rows.len());
-                    for (key, raw) in rows {
+                    let repairing_roots = rows.iter().any(|row| row.2);
+                    for (key, raw, single_root) in rows {
                         let value = serde_json::from_str(&raw)?;
                         if mode == "native_message" {
                             Self::plan_native_message_hashes(&value, &mut hashes)?;
                         } else {
                             Self::plan_merkle_hashes(&value, &mut hashes)?;
                         }
-                        parsed.push((key, raw, value));
+                        parsed.push((key, raw, value, single_root));
                     }
                     if !parsed.is_empty() {
                         let app =
@@ -167,17 +180,33 @@ impl PgControlPlaneStore {
                                 .bind(run)
                                 .fetch_one(&mut *tx)
                                 .await?;
+                        // Pruning direct refs locks their old DAGs. Plan those keys
+                        // together with replacement keys before taking either lock.
+                        if repairing_roots {
+                            hashes.extend(sqlx::query_scalar::<_, String>("select content_hash from runtime_canonical_contents where id in (select runtime_merkle_closure(array(select content_id from flow_run_canonical_content_refs where flow_run_id=$1)))").bind(run).fetch_all(&mut *tx).await?);
+                        }
                         Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
                     }
-                    for (key, raw, value) in parsed {
+                    for (key, raw, value, single_root) in parsed {
                         cursor = Some(key);
-                        let Some(packet) =
+                        let Some(mut packet) =
                             Self::historical_json_parameter(&mut tx, run, mode, &value).await?
                         else {
                             return Err(anyhow!("missing historical JSON packet"));
                         };
-                        if !packet[1].is_object() {
+                        if !packet[1].is_object() && !single_root {
                             continue;
+                        }
+                        if single_root && packet[1].is_null() {
+                            // JSONB sorts object keys. Keep a lossless string when
+                            // inlining would change the ordered original.
+                            let inline: Value = sqlx::query_scalar("select $1::jsonb")
+                                .bind(&packet[0])
+                                .fetch_one(&mut *tx)
+                                .await?;
+                            if serde_json::to_vec(&inline)? != serde_json::to_vec(&value)? {
+                                packet[1] = Value::String(raw.clone());
+                            }
                         }
                         let restored: String = sqlx::query_scalar(AssertSqlSafe(update.as_str()))
                             .bind(run)
@@ -197,6 +226,21 @@ impl PgControlPlaneStore {
                             "historical {table}.{field} did not round trip for {key}"
                         );
                         receipt.merkle_fields += 1;
+                    }
+                    if repairing_roots {
+                        let detached: Vec<Uuid> = sqlx::query_scalar("delete from flow_run_canonical_content_refs where flow_run_id=$1 and content_id not in (select runtime_run_merkle_roots($1)) returning content_id").bind(run).fetch_all(&mut *tx).await?;
+                        // A shared root is detached, not removed. Count only nodes
+                        // that actually disappear when the deferred collector runs.
+                        let candidates: Vec<Uuid> =
+                            sqlx::query_scalar("select runtime_merkle_closure($1)")
+                                .bind(&detached)
+                                .fetch_all(&mut *tx)
+                                .await?;
+                        sqlx::query("set constraints all immediate")
+                            .execute(&mut *tx)
+                            .await?;
+                        let removed: i64 = sqlx::query_scalar("select count(*) from unnest($1::uuid[]) node where not exists(select from runtime_canonical_contents where id=node)").bind(candidates).fetch_one(&mut *tx).await?;
+                        receipt.orphan_contents_removed += u64::try_from(removed)?;
                     }
                     tx.commit().await?;
                     if !more {
