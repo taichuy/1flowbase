@@ -250,17 +250,24 @@ fn authentication_effective_authority_rejects_missing_revoked_and_wrong_contribu
             })
             .collect(),
     };
+    let effective = policy
+        .effective_permissions(
+            &installation,
+            domain::SYSTEM_SCOPE_ID,
+            contribution,
+            &snapshot,
+        )
+        .unwrap();
     assert_eq!(
-        policy
-            .effective_permissions(
-                &installation,
-                domain::SYSTEM_SCOPE_ID,
-                contribution,
-                &snapshot
-            )
-            .unwrap()
-            .len(),
-        2
+        effective
+            .iter()
+            .map(|p| p.as_str())
+            .collect::<std::collections::BTreeSet<_>>(),
+        std::collections::BTreeSet::from([
+            "authentication.exchange",
+            "ephemeral.manage",
+            "network.http.request",
+        ])
     );
     // Public OAuth has no user actor: only the exact active installed authentication
     // contribution can obtain the Host HTTP service, and both grants remain live.

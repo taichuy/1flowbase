@@ -103,6 +103,7 @@ pub use extension_contracts::{
 };
 pub use managed_event::{serve_communication_command, serve_managed_event};
 
+#[path = "host_services/authentication_exchange.rs"]
 mod authentication_exchange;
 pub use authentication_exchange::{
     AuthenticationExchangeClient, AuthenticationExchangeClientError,
@@ -111,12 +112,14 @@ pub use extension_contracts::{
     AuthenticationExchangeError, AuthenticationExchangeOutcomeKind, AuthenticationExchangeRequest,
     AuthenticationExchangeResponse,
 };
+#[path = "host_services/plugin_ephemeral.rs"]
 mod plugin_ephemeral;
 pub use extension_contracts::{
     PluginEphemeralError, PluginEphemeralRequest, PluginEphemeralResponse,
 };
 pub use plugin_ephemeral::{PluginEphemeralClient, PluginEphemeralClientError};
 
+#[path = "host_services/plugin_credential.rs"]
 mod plugin_credential;
 pub use extension_contracts::{
     PluginCredentialError, PluginCredentialRequest, PluginCredentialResponse,
@@ -173,3 +176,8 @@ pub use extension_contracts::{
     PRIVACY_POLICY_SYNC_PERMISSION, PRIVACY_SUBJECTS_READ_PERMISSION,
 };
 pub use privacy_masking::*;
+
+/// Compute a canonical 32-byte SHA-256 digest using the workspace crypto implementation.
+pub fn sha256_digest(bytes: &[u8]) -> [u8; 32] {
+    <sha2::Sha256 as sha2::Digest>::digest(bytes).into()
+}
