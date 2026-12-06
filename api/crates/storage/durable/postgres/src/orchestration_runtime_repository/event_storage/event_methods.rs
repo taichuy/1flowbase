@@ -256,6 +256,7 @@ impl PgControlPlaneStore {
                 None,
                 std::slice::from_ref(input),
                 hashes,
+                false,
             )
             .await?;
         }
@@ -376,16 +377,24 @@ impl PgControlPlaneStore {
             }
         }
         let ids: Vec<_> = inputs.iter().map(|_| Uuid::now_v7()).collect();
-        Self::prelock_run_and_native_projection_in_tx(
-            &mut tx,
-            inputs[0].flow_run_id,
-            None,
-            None,
-            None,
-            inputs,
-            hashes,
-        )
-        .await?;
+        let projects_output = inputs
+            .iter()
+            .any(|input| input.event_type == "provider_output_item_done");
+        if projects_output {
+            Self::prelock_run_and_native_projection_in_tx(
+                &mut tx,
+                inputs[0].flow_run_id,
+                None,
+                None,
+                None,
+                inputs,
+                hashes,
+                false,
+            )
+            .await?;
+        } else {
+            Self::lock_run_json_hashes(&mut tx, inputs[0].flow_run_id, hashes).await?;
+        }
         let mut ids = ids.chunks(MAX_BATCH_ROWS);
         observation_bodies::lock_native_batch(&mut tx, inputs).await?;
         // PostgreSQL encodes the bind count as u16; each event binds 18 columns.
@@ -500,10 +509,7 @@ impl PgControlPlaneStore {
                     .collect::<Result<Vec<_>>>()?,
             );
         }
-        if inputs
-            .iter()
-            .any(|input| input.event_type == "provider_output_item_done")
-        {
+        if projects_output {
             Self::refresh_completed_output_projection(&mut tx, inputs[0].flow_run_id).await?;
         }
         tx.commit().await?;

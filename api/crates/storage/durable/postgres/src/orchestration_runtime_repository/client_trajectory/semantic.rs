@@ -590,7 +590,7 @@ impl PgControlPlaneStore {
         let request_ids: Vec<Uuid> = requests.iter().map(|(_, id)| *id).collect();
         let groups:Vec<(Uuid,Vec<String>)>=sqlx::query_as("select c.application_id,array_agg(c.content_hash) from client_trajectory_sections s join runtime_canonical_contents c on c.id=s.content_id where s.request_id=any($1) group by c.application_id order by c.application_id").bind(request_ids).fetch_all(&mut *tx).await?;
         for (app, hashes) in groups {
-            sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
+            sqlx::query("select lock_runtime_canonical_hashes_exclusive($1,$2)")
                 .bind(app)
                 .bind(hashes)
                 .execute(&mut *tx)

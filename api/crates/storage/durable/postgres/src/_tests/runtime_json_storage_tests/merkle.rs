@@ -495,3 +495,98 @@ async fn repack_single_root_native_message_restores_task_final_answer() -> anyho
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn canonical_writers_share_but_exclude_collectors() -> anyhow::Result<()> {
+    let (store, _, app, _) = seed().await;
+    let mut first = store.pool().begin().await?;
+    let mut peer = store.pool().begin().await?;
+    let writer = "select lock_runtime_canonical_hashes($1,array['shared','orphan'])";
+    sqlx::query(writer).bind(app).execute(&mut *first).await?;
+    let exclusive: bool = sqlx::query_scalar("select pg_try_advisory_xact_lock(hashtextextended('canonical-runtime:'||$1::uuid::text||':orphan',0))").bind(app).fetch_one(&mut *peer).await?;
+    assert!(!exclusive);
+    tokio::time::timeout(std::time::Duration::from_secs(2), async {
+        sqlx::query(writer).bind(app).execute(&mut *peer).await?;
+        peer.commit().await
+    })
+    .await??;
+    first.rollback().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn concurrent_first_materialization_converges_on_winning_subtree() -> anyhow::Result<()> {
+    let (store, first, app, scope) = seed().await;
+    let pool = store.pool();
+    let second = sibling(pool, first).await?;
+    let shared = json!({"system":"s".repeat(4096)});
+    let mut a = pool.begin().await?;
+    let mut b = pool.begin().await?;
+    let packet =
+        PgControlPlaneStore::merkle_json_parameter_in_tx(&mut a, scope, app, first, &shared, &[])
+            .await?;
+    let pid: i32 = sqlx::query_scalar("select pg_backend_pid()")
+        .fetch_one(&mut *b)
+        .await?;
+    let value = shared.clone();
+    let peer = tokio::spawn(async move {
+        let result = PgControlPlaneStore::merkle_json_parameter_in_tx(
+            &mut b,
+            scope,
+            app,
+            second,
+            &value,
+            &[],
+        )
+        .await?;
+        b.commit().await?;
+        anyhow::Ok(result)
+    });
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        while !sqlx::query_scalar::<_, bool>("select cardinality(pg_blocking_pids($1))>0")
+            .bind(pid)
+            .fetch_one(&mut *a)
+            .await?
+        {
+            tokio::task::yield_now().await;
+        }
+        anyhow::Ok(())
+    })
+    .await??;
+    a.commit().await?;
+    assert_eq!(packet, peer.await??);
+    Ok(())
+}
+
+#[tokio::test]
+async fn recent_dictionary_lookup_uses_partial_index_with_generic_plan() -> anyhow::Result<()> {
+    let (store, _, app, scope) = seed().await;
+    let mut tx = store.pool().begin().await?;
+    sqlx::query("insert into client_trajectory_archive_dictionaries(id,scope_id,application_id,conversation_key,content_hash,bytes,raw_byte_length,raw_checksum) select gen_random_uuid(),$1,$2,i::text,'sha256:'||lpad(to_hex(i),64,'0'),'x',1,decode(repeat('00',32),'hex') from generate_series(1,1024) i").bind(scope).bind(app).execute(&mut *tx).await?;
+    sqlx::raw_sql("analyze client_trajectory_archive_dictionaries; set local plan_cache_mode=force_generic_plan; prepare recent_dictionary(uuid,text) as select id,bytes,raw_checksum,raw_byte_length from client_trajectory_archive_dictionaries where application_id=$1 and conversation_key=$2 and conversation_key is not null order by created_at desc,id desc limit 1 for key share").execute(&mut *tx).await?;
+    sqlx::query("select set_config('fixture.dictionary_app',$1,true)")
+        .bind(app.to_string())
+        .execute(&mut *tx)
+        .await?;
+    for _ in 0..6 {
+        sqlx::raw_sql(
+            "execute recent_dictionary(current_setting('fixture.dictionary_app')::uuid,'1')",
+        )
+        .execute(&mut *tx)
+        .await?;
+    }
+    let plan: Value = sqlx::query_scalar("explain (format json) execute recent_dictionary(current_setting('fixture.dictionary_app')::uuid,'1')")
+        .fetch_one(&mut *tx)
+        .await?;
+    let scan = &plan[0]["Plan"]["Plans"][0]["Plans"][0];
+    assert_eq!(scan["Node Type"], "Index Scan", "{plan}");
+    assert_eq!(
+        scan["Index Name"], "client_archive_dictionary_recent",
+        "{plan}"
+    );
+    sqlx::query("deallocate recent_dictionary")
+        .execute(&mut *tx)
+        .await?;
+    tx.rollback().await?;
+    Ok(())
+}

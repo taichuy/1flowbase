@@ -26,7 +26,7 @@ pub(super) async fn encode(
         .bind(request).fetch_optional(&mut **tx).await?;
     if let Some((app, scope, key)) = owner {
         let anchor = sqlx::query("select id,bytes,raw_checksum,raw_byte_length from client_trajectory_archive_dictionaries
-             where application_id=$1 and conversation_key=$2
+             where application_id=$1 and conversation_key=$2 and conversation_key is not null
              order by created_at desc,id desc limit 1 for key share")
             .bind(app).bind(&key).fetch_optional(&mut **tx).await?;
         if let Some(row) = &anchor {

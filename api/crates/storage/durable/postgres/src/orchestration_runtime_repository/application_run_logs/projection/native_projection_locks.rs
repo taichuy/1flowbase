@@ -8,12 +8,13 @@ impl PgControlPlaneStore {
         pending_output: Option<&Value>,
         deliveries: &[AppendRuntimeEventInput],
         mut hashes: std::collections::BTreeSet<String>,
+        exclusive: bool,
     ) -> Result<()> {
         use futures_util::TryStreamExt;
         let (app, native): (Uuid, bool) = sqlx::query_as(r#"
             select f.application_id,(f.log_context is not null or $2) and a.application_type <> 'agent_logs'
             from flow_runs f join applications a on a.id=f.application_id where f.id=$1"#)
-            .bind(run).bind(pending_context.is_some()).fetch_one(&mut **tx).await?;
+            .bind(run).bind(pending_context.is_some()).fetch_optional(&mut **tx).await?.ok_or(ControlPlaneError::NotFound("flow_run"))?;
         let locked = if native {
             lock_application_run_native_projection(tx, run).await?
         } else {
@@ -44,16 +45,30 @@ impl PgControlPlaneStore {
             let pending_input = Self::pending_projection_source(tx, pending_input).await?;
             let pending_context = Self::pending_projection_source(tx, pending_context).await?;
             let pending_output = Self::pending_projection_source(tx, pending_output).await?;
-            let mut runs = sqlx::query_as::<_, (Uuid, Value, Option<Value>, Value)>(
-                r#"
-                select id, runtime_original_json(input_payload,raw_json_payloads,'input_payload'),
-                    runtime_original_json(log_context,raw_json_payloads,'log_context'),
-                    runtime_original_json(output_payload,raw_json_payloads,'output_payload')
-                from flow_runs where id=any($1)"#,
-            )
-            .bind(&members)
-            .fetch(&mut **tx);
-            while let Some((owner, input, context, output)) = runs.try_next().await? {
+            let mut sources = Vec::new();
+            let mut event_cursors = Vec::new();
+            let mut legacy_sources = Vec::new();
+            let mut rebuild_sources = Vec::new();
+            let mut runs = sqlx::query(include_str!("native_projection_lock_sources.sql"))
+                .bind(&members)
+                .bind(run)
+                .bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION)
+                .bind(pending_context.is_some())
+                .bind(pending_input.is_some())
+                .bind(pending_output.is_some())
+                .fetch(&mut **tx);
+            while let Some(row) = runs.try_next().await? {
+                let owner: Uuid = row.try_get("id")?;
+                sources.push(owner);
+                event_cursors.push(row.try_get::<Option<i64>, _>("event_cursor")?);
+                if !row.try_get::<bool, _>("valid")? {
+                    rebuild_sources.push(owner);
+                } else if !row.try_get::<bool, _>("owned")? {
+                    legacy_sources.push(owner);
+                }
+                let input: Value = row.try_get("input")?;
+                let context: Option<Value> = row.try_get("context")?;
+                let output: Value = row.try_get("output")?;
                 let context = pending_context
                     .as_ref()
                     .filter(|_| owner == run)
@@ -88,10 +103,11 @@ impl PgControlPlaneStore {
             drop(runs);
             let mut items = sqlx::query_as::<_, (String, Value)>(r#"
                 select 'item',runtime_event_original_payload(payload,raw_json_payloads,flow_run_id)
-                from runtime_events where flow_run_id=any($1) and event_type='provider_output_item_done' and payload->'item' is not null
-                union all select '_source_item',runtime_original_json(native_message,raw_json_payloads,'native_message')
-                from application_run_conversation_message_items where flow_run_id=any($1) and source_occurrence_sequence is not null"#)
-                .bind(&members).fetch(&mut **tx);
+                from unnest($1::uuid[],$2::bigint[]) s(owner,cursor) join runtime_events on flow_run_id=owner and (cursor is null or sequence>cursor) where event_type='provider_output_item_done' and payload->'item' is not null
+                union all select '_source_item',case when raw_json_payloads ? 'native_message' then runtime_original_json(native_message,raw_json_payloads,'native_message') else native_message::json end
+                from application_run_conversation_message_items where source_occurrence_sequence is not null and (flow_run_id=any($4) or (flow_run_id=any($3)
+                    and (raw_json_payloads->'native_message'->'v') is distinct from '1'::jsonb and octet_length(native_message::text)>=128))"#)
+                .bind(&sources).bind(&event_cursors).bind(&legacy_sources).bind(&rebuild_sources).fetch(&mut **tx);
             while let Some((field, original)) = items.try_next().await? {
                 if let Some(item) = original.get(field.as_str()) {
                     Self::plan_native_item(item, &mut hashes)?;
@@ -111,7 +127,7 @@ impl PgControlPlaneStore {
                 }
             }
         }
-        Self::lock_merkle_hashes(tx, app, hashes).await
+        Self::lock_merkle_hashes_in_mode(tx, app, hashes, exclusive).await
     }
 
     // Small ordinary originals come back in PostgreSQL JSONB member order;

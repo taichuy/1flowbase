@@ -115,7 +115,7 @@ async fn delete_native_runs(
          union select content_id from client_trajectory_sections where flow_run_id=any($1) and content_id is not null
          union select unnest(packed_content_ids) from client_trajectory_captures where flow_run_id=any($1) and directory_packed",
     ).bind(run_ids).fetch_all(&mut **tx).await?;
-    sqlx::query("select lock_runtime_canonical_hashes($1,array(select content_hash from runtime_canonical_contents where application_id=$1 and id in (select runtime_merkle_closure($2))))")
+    sqlx::query("select lock_runtime_canonical_hashes_exclusive($1,array(select content_hash from runtime_canonical_contents where application_id=$1 and id in (select runtime_merkle_closure($2))))")
         .bind(application_id).bind(&contents).execute(&mut **tx).await?;
     // Release RESTRICT edges before deleting their context parents. Financial
     // rows retain their original run UUIDs under the formal retention migration.

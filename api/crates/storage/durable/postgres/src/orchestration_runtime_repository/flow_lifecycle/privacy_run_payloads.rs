@@ -115,6 +115,7 @@ impl PgControlPlaneStore {
             None,
             &[],
             hashes,
+            true,
         )
         .await?;
         if changed {

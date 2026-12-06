@@ -120,6 +120,7 @@ impl PgControlPlaneStore {
             Some(&input.output_payload),
             &input.tool_delivery_events,
             hashes,
+            false,
         )
         .await?;
         let updated = sqlx::query_scalar::<_, Uuid>(

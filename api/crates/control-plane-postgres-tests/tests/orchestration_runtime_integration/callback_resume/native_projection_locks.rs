@@ -285,53 +285,98 @@ async fn native_llm_node_succeeds_after_published_output() -> anyhow::Result<()>
     let seeded = seed_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
-    for turn in 0..2 {
-        let input = json!({"node-start":{"query":"inspect the record"}});
+    let prompt = json!("s".repeat(2048));
+    sqlx::raw_sql(r#"create function check_start_locks() returns trigger language plpgsql as $$
+        declare locks bigint; begin
+        select count(*) into locks from pg_locks where pid=pg_backend_pid() and locktype='advisory' and granted;
+        if locks<>1 then raise exception 'start expected only its one scalar payload lock, got %',locks; end if;
+        return new; end $$;
+        create trigger check_start_locks before insert on node_runs for each row when (new.node_type='start') execute function check_start_locks();"#).execute(store.pool()).await?;
+    for turn in 0..33 {
+        let input = json!({"node-start":{"query":prompt}});
         let now = OffsetDateTime::now_utc();
-        let run = ApplicationPublishedFlowRunRepository::create_published_flow_run(
-            &store,
-            &CreateFlowRunInput {
-                application_run_log_context: Some(ApplicationRunLogContext {
-                    identity_status: "identified".into(),
-                    protocol: Some("openai_responses".into()),
-                    thread_id: Some(format!("thread-{turn}")),
-                    turn_id: Some(format!("turn-{turn}")),
-                    prompt: Some(json!({"kind":"user","text":"p".repeat(2048)})),
-                    ..Default::default()
-                }),
-                actor_user_id: seeded.actor_user_id,
-                application_id: seeded.application_id,
-                flow_id: seeded.flow_id,
-                flow_draft_id: seeded.draft_id,
-                compiled_plan_id: compiled.id,
-                debug_session_id: format!("multi-{turn}"),
-                flow_schema_version: compiled.schema_version.clone(),
-                document_hash: compiled.document_hash.clone(),
-                run_mode: FlowRunMode::PublishedApiRun,
-                target_node_id: None,
-                title: format!("turn {turn}"),
-                status: FlowRunStatus::Running,
-                input_payload: input.clone(),
-                started_at: now,
-                api_key_id: Some(key),
-                publication_version_id: Some(Uuid::now_v7()),
-                assistant_conversation_id: None,
-                external_user: None,
-                external_conversation_id: None,
-                external_trace_id: None,
-                compatibility_mode: Some("openai-responses".into()),
-                idempotency_key: None,
-            },
-        )
-        .await
-        .unwrap()
-        .flow_run;
+        let mut writer = store.pool().begin().await?;
+        if turn == 32 {
+            sqlx::query("select lock_runtime_canonical_hashes($1,array['sha256:'||encode(sha256(convert_to($2::jsonb::text,'UTF8')),'hex')])").bind(seeded.application_id).bind(&prompt).execute(&mut *writer).await?;
+        }
+        let create_and_start = async {
+            let run = ApplicationPublishedFlowRunRepository::create_published_flow_run(
+                &store,
+                &CreateFlowRunInput {
+                    application_run_log_context: Some(ApplicationRunLogContext {
+                        identity_status: "identified".into(),
+                        protocol: Some("openai_responses".into()),
+                        thread_id: Some("shared-thread".into()),
+                        turn_id: Some(format!("turn-{turn}")),
+                        prompt: Some(json!({"kind":"user","text":"p".repeat(2048)})),
+                        ..Default::default()
+                    }),
+                    actor_user_id: seeded.actor_user_id,
+                    application_id: seeded.application_id,
+                    flow_id: seeded.flow_id,
+                    flow_draft_id: seeded.draft_id,
+                    compiled_plan_id: compiled.id,
+                    debug_session_id: format!("multi-{turn}"),
+                    flow_schema_version: compiled.schema_version.clone(),
+                    document_hash: compiled.document_hash.clone(),
+                    run_mode: FlowRunMode::PublishedApiRun,
+                    target_node_id: None,
+                    title: format!("turn {turn}"),
+                    status: FlowRunStatus::Running,
+                    input_payload: input.clone(),
+                    started_at: now,
+                    api_key_id: Some(key),
+                    publication_version_id: Some(Uuid::now_v7()),
+                    assistant_conversation_id: None,
+                    external_user: None,
+                    external_conversation_id: None,
+                    external_trace_id: None,
+                    compatibility_mode: Some("openai-responses".into()),
+                    idempotency_key: None,
+                },
+            )
+            .await
+            .unwrap()
+            .flow_run;
+            if turn == 32 {
+                use super::super::runtime_events::runtime_event_input;
+                store
+                    .append_runtime_events(&[
+                        runtime_event_input(run.id, "runtime_stream_opened"),
+                        runtime_event_input(run.id, "flow_started"),
+                    ])
+                    .await?;
+                for kind in ["start", "if_else"] {
+                    let node =
+                        seed_node_run_for(&store, &run, kind, kind, kind, prompt.clone(), now)
+                            .await;
+                    store
+                        .update_node_run(&UpdateNodeRunInput {
+                            node_run_id: node.id,
+                            status: NodeRunStatus::Succeeded,
+                            output_payload: json!({}),
+                            error_payload: None,
+                            metrics_payload: json!({}),
+                            debug_payload: json!({}),
+                            finished_at: Some(now),
+                        })
+                        .await?;
+                }
+            }
+            anyhow::Ok(run)
+        };
+        let run = if turn == 32 {
+            tokio::time::timeout(std::time::Duration::from_secs(2), create_and_start).await??
+        } else {
+            create_and_start.await?
+        };
+        writer.rollback().await?;
         let node = seed_node_run(&store, &run, now).await;
         let mut value = callback_wait_input(&seeded, &run, &node, 1, None, None, 1);
         let args = json!({"query": "x".repeat(3072), "record":turn});
-        value.tool_delivery_events[0].payload = json!({"committed_delivery":true,"output_index":0,"item":{"id":"out-1","type":"function_call","name":"lookup","call_id":"call-1-0","arguments":args.to_string()}});
+        value.tool_delivery_events[0].payload = json!({"committed_delivery":true,"output_index":0,"item":{"id":format!("out-{turn}"),"type":"function_call","name":"lookup","call_id":format!("call-{turn}"),"arguments":args.to_string()}});
         store
-            .append_runtime_event(&value.tool_delivery_events[0])
+            .append_runtime_events(&value.tool_delivery_events[..1])
             .await?;
         let facts:(i64,i64,bool)=sqlx::query_as("select message_projection_revision,(select count(*) from application_run_conversation_message_items where flow_run_id=$1 and source_occurrence_sequence is not null),raw_json_payloads ? 'log_context' from flow_runs where id=$1").bind(run.id).fetch_one(store.pool()).await?;
         let res = store
@@ -353,6 +398,15 @@ async fn native_llm_node_succeeds_after_published_output() -> anyhow::Result<()>
         assert_eq!(res?.status, NodeRunStatus::Succeeded);
         let after: (String, i64) = sqlx::query_as("select n.status,f.message_projection_revision from node_runs n join flow_runs f on f.id=n.flow_run_id where n.id=$1")
             .bind(node.id).fetch_one(store.pool()).await?;
+        store
+            .update_flow_run(&UpdateFlowRunInput {
+                flow_run_id: run.id,
+                status: FlowRunStatus::Succeeded,
+                output_payload: json!({"text":format!("turn {turn}: {}","w".repeat(2048))}),
+                error_payload: None,
+                finished_at: Some(now),
+            })
+            .await?;
         assert_eq!(after.0, "succeeded");
         assert!(
             after.1 > facts.0,

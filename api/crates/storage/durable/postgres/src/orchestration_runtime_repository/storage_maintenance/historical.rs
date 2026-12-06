@@ -185,7 +185,8 @@ impl PgControlPlaneStore {
                         if repairing_roots {
                             hashes.extend(sqlx::query_scalar::<_, String>("select content_hash from runtime_canonical_contents where id in (select runtime_merkle_closure(array(select content_id from flow_run_canonical_content_refs where flow_run_id=$1)))").bind(run).fetch_all(&mut *tx).await?);
                         }
-                        Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
+                        Self::lock_merkle_hashes_in_mode(&mut tx, app, hashes, repairing_roots)
+                            .await?;
                     }
                     for (key, raw, value, single_root) in parsed {
                         cursor = Some(key);
@@ -279,7 +280,7 @@ impl PgControlPlaneStore {
             }
             for (app, ids) in groups {
                 let mut tx = self.pool().begin().await?;
-                sqlx::query("select lock_runtime_canonical_hashes($1,array(select c.content_hash from runtime_canonical_contents c where c.id in (select runtime_merkle_closure($2))))")
+                sqlx::query("select lock_runtime_canonical_hashes_exclusive($1,array(select c.content_hash from runtime_canonical_contents c where c.id in (select runtime_merkle_closure($2))))")
                     .bind(app)
                     .bind(&ids)
                     .execute(&mut *tx)

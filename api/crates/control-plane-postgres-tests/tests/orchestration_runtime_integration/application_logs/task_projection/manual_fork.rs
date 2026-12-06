@@ -27,18 +27,48 @@ async fn create_task(
     tokens: i64,
 ) -> Uuid {
     let thread = context.thread_id.clone().unwrap();
-    let mut input = task_fixture_input(seeded, compiled, key, &thread);
-    input.idempotency_key = Some(thread.clone());
-    input.application_run_log_context = Some(context);
-    let id = ApplicationPublishedFlowRunRepository::create_published_flow_run(store, &input)
-        .await
-        .unwrap()
-        .flow_run
-        .id;
+    let id = create_task_shell(store, seeded, compiled, key, context).await;
     append_output_item(store, id, json!({"type":"message","id":format!("answer-{thread}"),"role":"assistant","phase":"final_answer","content":[{"type":"output_text","text":format!("answer {thread}")}]})).await;
     sqlx::query("insert into runtime_cost_ledger(id,flow_run_id,workspace_id,normalized_cost,cost_source,cost_status) select gen_random_uuid(),id,scope_id,$2::bigint,'local_token_pricing','rated' from flow_runs where id=$1")
         .bind(id).bind(tokens).execute(store.pool()).await.unwrap();
     finish(store, id, tokens).await;
+    id
+}
+
+async fn create_task_shell(
+    store: &PgControlPlaneStore,
+    seeded: &RuntimeSeedState,
+    compiled: &domain::CompiledPlanRecord,
+    key: Uuid,
+    context: ApplicationRunLogContext,
+) -> Uuid {
+    let thread = context.thread_id.clone().unwrap();
+    let mut input = task_fixture_input(seeded, compiled, key, &thread);
+    input.idempotency_key = Some(thread.clone());
+    input.application_run_log_context = Some(context);
+    ApplicationPublishedFlowRunRepository::create_published_flow_run(store, &input)
+        .await
+        .unwrap()
+        .flow_run
+        .id
+}
+
+// Seed the October schema using its own event/message format. The current
+// Merkle writer requires tables introduced after the migration under test.
+async fn historical_task(
+    store: &PgControlPlaneStore,
+    seeded: &RuntimeSeedState,
+    compiled: &domain::CompiledPlanRecord,
+    key: Uuid,
+    context: ApplicationRunLogContext,
+    tokens: i64,
+) -> Uuid {
+    let id = create_task_shell(store, seeded, compiled, key, context).await;
+    sqlx::query("insert into runtime_events(id,scope_id,flow_run_id,sequence,event_type,layer,source,trust_level,payload,visibility,durability) select gen_random_uuid(),scope_id,id,1,'provider_output_item_done','agent_transition','host','host_fact','{\"item\":{\"type\":\"message\",\"content\":\"done\"}}','workspace','durable' from flow_runs where id=$1").bind(id).execute(store.pool()).await.unwrap();
+    sqlx::query("insert into runtime_usage_ledger(id,flow_run_id,total_tokens,usage_status) values(gen_random_uuid(),$1,$2,'recorded')").bind(id).bind(tokens).execute(store.pool()).await.unwrap();
+    sqlx::query("insert into runtime_cost_ledger(id,flow_run_id,workspace_id,normalized_cost,cost_source,cost_status) select gen_random_uuid(),id,scope_id,$2::bigint,'local_token_pricing','rated' from flow_runs where id=$1").bind(id).bind(tokens).execute(store.pool()).await.unwrap();
+    sqlx::query("update flow_runs set status='succeeded',output_payload='{\"answer\":\"done\"}',finished_at=now() where id=$1").bind(id).execute(store.pool()).await.unwrap();
+    sqlx::query("insert into application_run_conversation_message_items(id,scope_id,application_id,flow_run_id,display_sequence,source_kind,role,content,can_open_detail,is_current,status,started_at,projection_version,native_message) select gen_random_uuid(),scope_id,application_id,id,1,'current_run','assistant','done',false,true,status,started_at,7,'{\"content\":\"done\"}' from flow_runs where id=$1").bind(id).execute(store.pool()).await.unwrap();
     id
 }
 
@@ -50,9 +80,17 @@ async fn fixture(
     seeded: &RuntimeSeedState,
     compiled: &domain::CompiledPlanRecord,
     key: Uuid,
+    historical: bool,
 ) -> Vec<Uuid> {
+    let task = async |ctx, tokens| {
+        if historical {
+            historical_task(store, seeded, compiled, key, ctx, tokens).await
+        } else {
+            create_task(store, seeded, compiled, key, ctx, tokens).await
+        }
+    };
     let mut ids = Vec::new();
-    ids.push(create_task(store, seeded, compiled, key, context("source"), 10).await);
+    ids.push(task(context("source"), 10).await);
     for (thread, parent, subagent, fork) in [
         ("manual-fork-needle", false, false, true),
         ("delegated-fork", true, true, true),
@@ -64,7 +102,7 @@ async fn fixture(
         ctx.parent_thread_id = parent.then(|| "source".into());
         ctx.subagent_kind = subagent.then(|| "review".into());
         ctx.forked_from_thread_id = fork.then(|| "source".into());
-        ids.push(create_task(store, seeded, compiled, key, ctx, 20).await);
+        ids.push(task(ctx, 20).await);
     }
     ids
 }
@@ -120,7 +158,7 @@ async fn manual_fork_is_visible_as_separate_root_with_source_provenance_and_cost
     let seeded = seed_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
-    let ids = fixture(&store, &seeded, &compiled, key).await;
+    let ids = fixture(&store, &seeded, &compiled, key, false).await;
     assert_relations(&store, &ids).await;
     let all = query(domain::ResourceFilterExpr::All(vec![]));
     let page = store
@@ -294,7 +332,7 @@ async fn manual_fork_forward_migration_repairs_populated_projection_without_rewr
     let seeded = seed_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
-    let ids = fixture(&store, &seeded, &compiled, key).await;
+    let ids = fixture(&store, &seeded, &compiled, key, true).await;
     let old: (Option<Uuid>, bool) = sqlx::query_as(
         "select parent_task_run_id,is_root from application_run_log_tasks where id=$1",
     )
@@ -310,8 +348,19 @@ async fn manual_fork_forward_migration_repairs_populated_projection_without_rewr
     let imported = Uuid::now_v7();
     sqlx::query("insert into application_run_log_tasks(id,application_id,scope_id,member_run_ids,parent_task_run_id,source_kind,source_id,source_session_id,source_task_id,run_mode,status,outcome,title,call_kind,started_at,created_at,updated_at) select $1,application_id,scope_id,'{}'::uuid[],id,'imported','fixture','session','child','imported','succeeded','no_final_answer','imported child','generate',started_at,created_at,updated_at from application_run_log_tasks where id=$2")
         .bind(imported).bind(ids[0]).execute(store.pool()).await.unwrap();
+    // Compare before/after this migration, not unrelated later schema changes.
+    let through_target = Migrator {
+        migrations: Cow::Owned(
+            sqlx::migrate!("../storage/durable/postgres/migrations")
+                .iter()
+                .filter(|m| m.version <= MIGRATION_VERSION)
+                .cloned()
+                .collect(),
+        ),
+        ..Migrator::DEFAULT
+    };
     let before = retained_facts(&store, seeded.application_id).await;
-    run_migrations(store.pool()).await.unwrap();
+    through_target.run(store.pool()).await.unwrap();
     assert_relations(&store, &ids).await;
     assert_eq!(retained_facts(&store, seeded.application_id).await, before);
     let imported_parent: Option<Uuid> =
@@ -322,7 +371,7 @@ async fn manual_fork_forward_migration_repairs_populated_projection_without_rewr
             .unwrap();
     assert_eq!(imported_parent, Some(ids[0]));
     for _ in 0..2 {
-        run_migrations(store.pool()).await.unwrap();
+        through_target.run(store.pool()).await.unwrap();
         for id in &ids {
             sqlx::query("select application_run_log_task_refresh($1)")
                 .bind(id)

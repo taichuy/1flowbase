@@ -17,6 +17,7 @@ enum Kind {
     IndirectTree,
 }
 struct Candidate {
+    height: usize,
     tree: Value,
     bytes: i64,
     kind: Kind,
@@ -24,7 +25,7 @@ struct Candidate {
 type Candidates = BTreeMap<String, Candidate>;
 
 fn named_reference(
-    tree: Value,
+    mut tree: Value,
     size: usize,
     kind: Kind,
     candidates: &mut Candidates,
@@ -47,7 +48,22 @@ fn named_reference(
         h.update(serde_json::to_vec(&tree)?);
         format!("sha256:{:x}", base16ct::HexDisplay(&h.finalize()))
     };
+    let mut height = 0;
+    if kind != Kind::Literal {
+        visit_refs(&mut tree, &mut |slot| {
+            let child = slot.as_str().context("invalid planned reference")?;
+            height = height.max(
+                candidates
+                    .get(child)
+                    .context("missing planned child")?
+                    .height
+                    + 1,
+            );
+            Ok(())
+        })?;
+    }
     candidates.entry(hash.clone()).or_insert(Candidate {
+        height,
         tree,
         bytes: i64::try_from(size)?,
         kind,
@@ -185,19 +201,27 @@ fn plan_node(
 }
 
 fn resolve(tree: &mut Value, ids: &BTreeMap<String, Uuid>, refs: &mut Vec<Uuid>) -> Result<()> {
-    if let Some(hash) = tree.get("r").and_then(Value::as_str) {
+    visit_refs(tree, &mut |slot| {
+        let hash = slot.as_str().context("invalid planned reference")?;
         let id = *ids.get(hash).context("missing planned Merkle identity")?;
         refs.push(id);
-        *tree = json!({"r":id});
+        *slot = json!(id);
+        Ok(())
+    })
+}
+
+fn visit_refs(tree: &mut Value, visit: &mut impl FnMut(&mut Value) -> Result<()>) -> Result<()> {
+    if let Some(slot) = tree.get_mut("r") {
+        visit(slot)?;
     } else if tree.get("a").is_some() || tree.get("c").is_some() {
         let tag = if tree.get("a").is_some() { "a" } else { "c" };
         let a = tree[tag].as_array_mut().context("invalid array node")?;
         for item in a {
-            resolve(item, ids, refs)?;
+            visit_refs(item, visit)?;
         }
     } else if let Some(o) = tree.get_mut("o").and_then(Value::as_array_mut) {
         for pair in o {
-            resolve(&mut pair[1], ids, refs)?;
+            visit_refs(&mut pair[1], visit)?;
         }
     }
     Ok(())
@@ -222,74 +246,115 @@ async fn put_canonical_runtime_contents_batch_in_transaction(
     .bind(scope)
     .fetch_one(&mut **tx)
     .await?;
-    let mut ids: BTreeMap<_, _> = candidates
-        .keys()
-        .map(|k| (k.clone(), Uuid::now_v7()))
-        .collect();
-    let hashes: Vec<_> = ids.keys().cloned().collect();
+    let mut ids = BTreeMap::new();
+    let hashes: Vec<_> = candidates.keys().collect();
     sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
         .bind(app)
         .bind(&hashes)
         .execute(&mut **tx)
         .await?;
-    let existing = sqlx::query_as::<_, (String, Uuid, i64)>(
-        "select content_hash,id,byte_size from runtime_canonical_contents
-          where scope_id=$1 and application_id=$2 and content_hash=any($3)",
-    )
-    .bind(scope)
-    .bind(app)
-    .bind(&hashes)
-    .fetch_all(&mut **tx)
-    .await?;
+    const LOOKUP: &str = "select content_hash,id,byte_size from runtime_canonical_contents
+          where scope_id=$1 and application_id=$2 and content_hash=any($3)";
+    let existing = sqlx::query_as::<_, (String, Uuid, i64)>(LOOKUP)
+        .bind(scope)
+        .bind(app)
+        .bind(&hashes)
+        .fetch_all(&mut **tx)
+        .await?;
     let mut present = BTreeMap::new();
     for (hash, id, bytes) in existing {
         ids.insert(hash.clone(), id);
         present.insert(hash, bytes);
     }
-    let mut rows = Vec::new();
+    let mut levels = BTreeMap::<usize, Vec<_>>::new();
+    for (hash, candidate) in candidates {
+        levels
+            .entry(candidate.height)
+            .or_default()
+            .push((hash, candidate));
+    }
     let mut parents = Vec::new();
     let mut children = Vec::new();
-    for (hash, mut candidate) in candidates {
-        if candidate.kind != Kind::Literal {
-            let start = children.len();
-            resolve(&mut candidate.tree, &ids, &mut children)?;
-            if present.contains_key(&hash) {
-                children.truncate(start);
+    for level in levels.into_values() {
+        let mut rows = Vec::new();
+        let mut missing = BTreeMap::new();
+        for (hash, mut candidate) in level {
+            let existing = present.get(&hash);
+            if existing.is_none() || candidate.kind == Kind::DescriptorPage {
+                let start = children.len();
+                if candidate.kind != Kind::Literal {
+                    resolve(&mut candidate.tree, &ids, &mut children)?;
+                }
+                if existing.is_some() {
+                    children.truncate(start);
+                } else {
+                    parents.resize_with(children.len(), || hash.clone());
+                }
             }
-            parents.resize(
-                children.len(),
-                *ids.get(&hash).context("missing parent identity")?,
-            );
-        }
-        let packet = match candidate.kind {
-            Kind::Literal => lossless_json_value(&candidate.tree),
-            Kind::DescriptorPage => {
+            if candidate.kind == Kind::DescriptorPage {
                 candidate.bytes = i64::try_from(serde_json::to_vec(&candidate.tree)?.len())?;
-                json!([candidate.tree, null])
             }
-            Kind::Tree | Kind::IndirectTree => {
-                json!([null, descriptor(candidate.tree, scope, app)])
+            if let Some(bytes) = existing {
+                ensure!(*bytes == candidate.bytes, "canonical hash collision");
+                continue;
             }
-        };
-        if let Some(bytes) = present.get(&hash) {
-            ensure!(*bytes == candidate.bytes, "canonical hash collision");
+            let packet = match candidate.kind {
+                Kind::Literal => lossless_json_value(&candidate.tree),
+                Kind::DescriptorPage => json!([candidate.tree, null]),
+                Kind::Tree | Kind::IndirectTree => {
+                    json!([null, descriptor(candidate.tree, scope, app)])
+                }
+            };
+            rows.push(
+                json!({"id":Uuid::now_v7(), "hash":hash, "bytes":candidate.bytes,
+                "packet":packet,"indirect":candidate.kind==Kind::IndirectTree}),
+            );
+            missing.insert(hash, candidate.bytes);
+        }
+        if rows.is_empty() {
             continue;
         }
-        rows.push(
-            json!({"id":ids.get(&hash).context("missing canonical insert identity")?,"hash":hash,
-            "bytes":candidate.bytes,"packet":packet,"indirect":candidate.kind==Kind::IndirectTree}),
-        );
-    }
-    sqlx::query(r#"with added as (
+        let added=sqlx::query_as::<_,(String,Uuid)>(r#"with added as (
         insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,byte_size,content,raw_json_payloads)
         select id,$1,$2,hash,bytes,packet->0,
             case when packet->1='null' then '{}'::jsonb else jsonb_build_object('content',packet->1) end
             || case when indirect then '{"_merkle_descriptor_page":true}'::jsonb else '{}'::jsonb end
         from jsonb_to_recordset($3) x(id uuid,hash text,bytes bigint,packet jsonb,indirect boolean)
-        returning id
-    ) insert into runtime_observation_body_ownership(content_id) select id from added"#)
-        .bind(scope).bind(app).bind(Value::Array(rows)).execute(&mut **tx).await?;
-    sqlx::query("insert into runtime_canonical_content_edges(parent_content_id,child_content_id) select * from unnest($1::uuid[], $2::uuid[]) on conflict do nothing").bind(parents).bind(children).execute(&mut **tx).await?;
+        order by hash collate "C" on conflict(application_id,content_hash) do nothing returning content_hash,id
+    ), owned as (insert into runtime_observation_body_ownership(content_id) select id from added on conflict do nothing)
+    select content_hash,id from added"#).bind(scope).bind(app).bind(Value::Array(rows)).fetch_all(&mut **tx).await?;
+        for (hash, id) in added {
+            missing.remove(&hash);
+            ids.insert(hash, id);
+        }
+        if !missing.is_empty() {
+            // READ COMMITTED takes a new snapshot after the unique-index wait.
+            let winners = sqlx::query_as::<_, (String, Uuid, i64)>(LOOKUP)
+                .bind(scope)
+                .bind(app)
+                .bind(missing.keys().collect::<Vec<_>>())
+                .fetch_all(&mut **tx)
+                .await?;
+            ensure!(
+                winners.len() == missing.len(),
+                "missing concurrent Merkle winner"
+            );
+            for (hash, id, size) in winners {
+                ensure!(
+                    missing.get(&hash) == Some(&size),
+                    "canonical hash collision"
+                );
+                ids.insert(hash, id);
+            }
+        }
+    }
+    if !parents.is_empty() {
+        let parents = parents
+            .iter()
+            .map(|h| ids.get(h).copied().context("missing parent identity"))
+            .collect::<Result<Vec<_>>>()?;
+        sqlx::query("insert into runtime_canonical_content_edges(parent_content_id,child_content_id) select * from unnest($1::uuid[], $2::uuid[]) on conflict do nothing").bind(parents).bind(children).execute(&mut **tx).await?;
+    }
     Ok(ids)
 }
 
@@ -348,12 +413,25 @@ impl PgControlPlaneStore {
         app: Uuid,
         hashes: std::collections::BTreeSet<String>,
     ) -> Result<()> {
+        Self::lock_merkle_hashes_in_mode(tx, app, hashes, false).await
+    }
+
+    pub(in super::super) async fn lock_merkle_hashes_in_mode(
+        tx: &mut Transaction<'_, Postgres>,
+        app: Uuid,
+        hashes: std::collections::BTreeSet<String>,
+        exclusive: bool,
+    ) -> Result<()> {
         if !hashes.is_empty() {
-            sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
-                .bind(app)
-                .bind(hashes.into_iter().collect::<Vec<_>>())
-                .execute(&mut **tx)
-                .await?;
+            sqlx::query(if exclusive {
+                "select lock_runtime_canonical_hashes_exclusive($1,$2)"
+            } else {
+                "select lock_runtime_canonical_hashes($1,$2)"
+            })
+            .bind(app)
+            .bind(hashes.into_iter().collect::<Vec<_>>())
+            .execute(&mut **tx)
+            .await?;
         }
         Ok(())
     }
@@ -368,8 +446,17 @@ impl PgControlPlaneStore {
         for v in values.iter().filter_map(|v| v.json_value()) {
             Self::plan_merkle_hashes(v, &mut hashes)?;
         }
-        Self::prelock_run_and_native_projection_in_tx(tx, run, None, None, output, &[], hashes)
-            .await?;
+        Self::prelock_run_and_native_projection_in_tx(
+            tx,
+            run,
+            None,
+            None,
+            output,
+            &[],
+            hashes,
+            false,
+        )
+        .await?;
         Ok(())
     }
     pub(crate) async fn prelock_run_json_values(
@@ -381,9 +468,20 @@ impl PgControlPlaneStore {
         for value in values.iter().filter_map(|v| v.json_value()) {
             Self::plan_merkle_hashes(value, &mut hashes)?;
         }
+        Self::lock_run_json_hashes(tx, run, hashes).await
+    }
+
+    pub(in super::super) async fn lock_run_json_hashes(
+        tx: &mut Transaction<'_, Postgres>,
+        run: Uuid,
+        hashes: std::collections::BTreeSet<String>,
+    ) -> Result<()> {
         if !hashes.is_empty() {
-            Self::prelock_run_and_native_projection_in_tx(tx, run, None, None, None, &[], hashes)
+            let app = sqlx::query_scalar("select application_id from flow_runs where id=$1")
+                .bind(run)
+                .fetch_one(&mut **tx)
                 .await?;
+            Self::lock_merkle_hashes(tx, app, hashes).await?;
         }
         Ok(())
     }

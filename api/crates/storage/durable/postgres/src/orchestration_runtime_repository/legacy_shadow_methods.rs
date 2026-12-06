@@ -588,7 +588,7 @@ impl PgControlPlaneStore {
             .collect::<std::collections::HashSet<_>>()
             .into_iter()
             .collect::<Vec<_>>();
-        sqlx::query("select lock_runtime_canonical_hashes($1,array(select content_hash from runtime_canonical_contents where application_id=$1 and id in (select runtime_merkle_closure($2))))").bind(input.application_id).bind(&canonical_content_ids).execute(&mut *tx).await?;
+        sqlx::query("select lock_runtime_canonical_hashes_exclusive($1,array(select content_hash from runtime_canonical_contents where application_id=$1 and id in (select runtime_merkle_closure($2))))").bind(input.application_id).bind(&canonical_content_ids).execute(&mut *tx).await?;
         let deleted_context_versions = if context_version_ids.is_empty() {
             0
         } else {

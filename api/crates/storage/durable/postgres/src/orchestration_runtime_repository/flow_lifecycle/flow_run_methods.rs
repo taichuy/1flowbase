@@ -1012,6 +1012,7 @@ impl PgControlPlaneStore {
             Some(input.result.output_payload()),
             &input.tool_delivery_events,
             hashes,
+            false,
         )
         .await?;
 
