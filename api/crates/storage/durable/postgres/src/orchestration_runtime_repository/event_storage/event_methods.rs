@@ -1,3 +1,11 @@
+struct LifecycleProjectionTransition<'a> {
+    close_nodes: Option<&'static str>,
+    status: domain::FlowRunStatus,
+    output: &'a Value,
+    error: Option<&'a Value>,
+    finished_at: Option<OffsetDateTime>,
+}
+
 impl PgControlPlaneStore {
     async fn append_run_event(
         &self,
@@ -505,6 +513,94 @@ impl PgControlPlaneStore {
     // the already-held conversation/run locks to the same read-only planner used by
     // the publisher. Roll back both preview events and their revision triggers before
     // acquiring any canonical lock. The real inserts reuse the same IDs and ranks.
+    async fn stage_native_delivery(
+        stage: &mut sqlx::Transaction<'_, Postgres>,
+        e: &AppendRuntimeEventInput,
+        id: Uuid,
+        sequence: i64,
+    ) -> Result<()> {
+        let run = e.flow_run_id;
+        // Preserve ordered source JSON (including NUL) without creating
+        // CAS ownership. Only item presence is needed by the fact scan.
+        let item = if e.payload.get("item").is_some() {
+            json!({"item":{}})
+        } else {
+            json!({})
+        };
+        // Small inline events round-trip through JSONB; large events restore
+        // the original member order from the Merkle document.
+        let raw = serde_json::to_string(&e.payload)?;
+        let packet = if raw.len() < 1024 {
+            lossless_json_value(&e.payload)
+        } else {
+            json!([item, raw])
+        };
+        sqlx::query("insert into runtime_events(id,flow_run_id,node_run_id,sequence,event_type,layer,source,trust_level,payload,raw_json_payloads,visibility,durability) values($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb->0,jsonb_strip_nulls(jsonb_build_object('payload',$9::jsonb->1)),$10,$11) on conflict(id) do update set id=runtime_events.id").bind(id).bind(run).bind(e.node_run_id).bind(sequence).bind(&e.event_type).bind(e.layer.as_str()).bind(e.source.as_str()).bind(e.trust_level.as_str()).bind(packet).bind(e.visibility.as_str()).bind(e.durability.as_str()).execute(&mut **stage).await?;
+        Ok(())
+    }
+
+    // Node UPDATE triggers also advance the owning run's message revision.
+    async fn close_projection_nodes(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        runs: &[Uuid],
+        status: &str,
+        finished_at: Option<OffsetDateTime>,
+    ) -> Result<()> {
+        sqlx::query("update node_runs set status=$2, finished_at=coalesce(finished_at,$3) where flow_run_id=any($1) and status not in ('succeeded','failed','cancelled','skipped')")
+            .bind(runs).bind(status).bind(finished_at).execute(&mut **tx).await?;
+        Ok(())
+    }
+
+    async fn prelock_lifecycle_projection(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        run: Uuid,
+        transition: Option<LifecycleProjectionTransition<'_>>,
+        deliveries: &[AppendRuntimeEventInput],
+        ids: &[Uuid],
+        mut hashes: std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        use sqlx::Acquire;
+        anyhow::ensure!(
+            ids.len() == deliveries.len(),
+            "missing committed delivery identity"
+        );
+        for delivery in deliveries {
+            if delivery.flow_run_id != run || delivery.event_type != "provider_output_item_done" {
+                return Err(anyhow!(
+                "terminal/waiting transaction accepts only same-run provider_output_item_done deliveries"
+            ));
+            }
+        }
+        if hashes.is_empty() && deliveries.is_empty() {
+            return Ok(());
+        }
+        let (app,native):(Uuid,bool)=sqlx::query_as("select f.application_id,f.log_context is not null and a.application_type <> 'agent_logs' from flow_runs f join applications a on a.id=f.application_id where f.id=$1 for no key update of f").bind(run).fetch_one(&mut **tx).await?;
+        if native {
+            let mut stage = tx.begin().await?;
+            let full_preview = transition.is_none();
+            if let Some(t) = transition {
+                sqlx::query("update flow_runs set status=$2, output_payload=$3::jsonb->0,
+                    error_payload=$4::jsonb->0, finished_at=$5, updated_at=coalesce($5,now()),
+                    raw_json_payloads=(raw_json_payloads-'output_payload'-'error_payload') ||
+                    jsonb_strip_nulls(jsonb_build_object('output_payload',$3::jsonb->1,'error_payload',$4::jsonb->1)) where id=$1")
+                    .bind(run).bind(t.status.as_str()).bind(lossless_json_parameter(t.output))
+                    .bind(lossless_json_parameter(&t.error)).bind(t.finished_at).execute(&mut *stage).await?;
+                if let Some(status) = t.close_nodes {
+                    Self::close_projection_nodes(&mut stage, &[run], status, t.finished_at).await?;
+                }
+            }
+            for (e, id) in deliveries.iter().zip(ids) {
+                let sequence = next_runtime_event_sequence(&mut stage, run).await?;
+                Self::stage_native_delivery(&mut stage, e, *id, sequence).await?;
+            }
+            let record = Self::fetch_application_run_projection_flow_run(&mut stage, run).await?;
+            Self::native_projection_in_tx(&mut stage, &record, full_preview, Some(&mut hashes))
+                .await?;
+            stage.rollback().await?;
+        }
+        Self::lock_merkle_hashes(tx, app, hashes).await
+    }
+
     async fn prelock_event_projection(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         inputs: &[AppendRuntimeEventInput],
@@ -525,21 +621,14 @@ impl PgControlPlaneStore {
             let mut stage = tx.begin().await?;
             for (e, id) in inputs.iter().zip(ids) {
                 if e.event_type == "provider_output_item_done" {
-                    // Preserve ordered source JSON (including NUL) without creating
-                    // CAS ownership. Only item presence is needed by the fact scan.
-                    let item = if e.payload.get("item").is_some() {
-                        json!({"item":{}})
-                    } else {
-                        json!({})
-                    };
-                    sqlx::query("insert into runtime_events(id,flow_run_id,node_run_id,sequence,event_type,layer,source,trust_level,payload,raw_json_payloads,visibility,durability) values($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('payload',$10::text),$11,$12) on conflict(id) do update set id=runtime_events.id").bind(id).bind(run).bind(e.node_run_id).bind(sequence).bind(&e.event_type).bind(e.layer.as_str()).bind(e.source.as_str()).bind(e.trust_level.as_str()).bind(item).bind(serde_json::to_string(&e.payload)?).bind(e.visibility.as_str()).bind(e.durability.as_str()).execute(&mut *stage).await?;
+                    Self::stage_native_delivery(&mut stage, e, *id, sequence).await?;
                 }
                 sequence = sequence
                     .checked_add(1 + observation_bodies::occurrence_count(e)?)
                     .ok_or_else(|| anyhow!("runtime event sequence overflow"))?;
             }
             let record = Self::fetch_application_run_projection_flow_run(&mut stage, run).await?;
-            Self::native_projection_in_tx(&mut stage, &record, Some(&mut hashes)).await?;
+            Self::native_projection_in_tx(&mut stage, &record, false, Some(&mut hashes)).await?;
             stage.rollback().await?;
         }
         Self::lock_merkle_hashes(tx, app, hashes).await

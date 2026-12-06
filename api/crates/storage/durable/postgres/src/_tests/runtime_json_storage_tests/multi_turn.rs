@@ -78,6 +78,16 @@ async fn size(pool: &PgPool) -> Result<i64> {
 }
 
 async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
+    let sizes = measure(compact, raw_baseline, false, [1, 2, 19, 20]).await?;
+    Ok([sizes[3], sizes[1] - sizes[0], sizes[3] - sizes[2]])
+}
+
+async fn measure(
+    compact: bool,
+    raw_baseline: bool,
+    stateful: bool,
+    heights: [usize; 4],
+) -> Result<[i64; 4]> {
     let (store, first, app, scope) = seed().await;
     let pool = store.pool();
     if raw_baseline {
@@ -117,7 +127,8 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
     let mut previous_edges = 0;
     let mut second = (0, 0);
     let mut sizes = [0; 4];
-    for turn in 1..=20 {
+    let mut previous = None;
+    for turn in 1..=heights[3] {
         let run = if turn == 1 {
             first
         } else {
@@ -134,6 +145,22 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
         history.push(delta.clone());
         let request =
             json!({"model":"agent","instructions":system,"tools":tools,"messages":history});
+        let capture_request = if stateful {
+            let mut input = vec![history[history.len() - 3].clone()];
+            if previous.is_none() {
+                input.push(call.clone());
+            }
+            input.push(json!({"type":"function_call_output","call_id":delta["call_id"],"output":delta["content"]}));
+            let mut packet = json!({"model":"agent","input":input});
+            if let Some(id) = previous {
+                packet["previous_response_id"] = json!(format!("resp_{id}"));
+            }
+            packet
+        } else {
+            request.clone()
+        };
+        previous = Some(run);
+        let native = if stateful { &request } else { &delta };
         let trace = Uuid::now_v7();
         store
             .replace_application_run_trace_projection(&ReplaceApplicationRunTraceProjectionInput {
@@ -162,7 +189,7 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
         sqlx::query("insert into node_runs(id,flow_run_id,scope_id,node_id,node_type,node_alias,status) values($1,$2,$3,'dispatch','tool','dispatch','succeeded')").bind(node).bind(run).bind(scope).execute(pool).await?;
         sqlx::query("insert into node_run_details(node_run_id,section,payload) values($1,'input_payload',$2) on conflict(node_run_id,section) do update set payload=excluded.payload").bind(node).bind(&request).execute(pool).await?;
         sqlx::query("insert into flow_run_callback_tasks(id,flow_run_id,node_run_id,scope_id,callback_kind,status,request_payload,response_payload) values($1,$2,$3,$4,'tool','completed',$5,$6)").bind(task).bind(run).bind(node).bind(scope).bind(json!({"tool_calls":[{"id":format!("call_{turn}"),"name":"lookup"}]})).bind(&delta).execute(pool).await?;
-        sqlx::query("insert into application_run_conversation_message_items(id,scope_id,application_id,flow_run_id,display_sequence,source_kind,role,is_current,can_open_detail,status,started_at,native_message,source_occurrence_sequence) values($1,$2,$3,$4,1,'current_run','assistant',true,true,'succeeded',now(),$5,1)").bind(Uuid::now_v7()).bind(scope).bind(app).bind(run).bind(&delta).execute(pool).await?;
+        sqlx::query("insert into application_run_conversation_message_items(id,scope_id,application_id,flow_run_id,display_sequence,source_kind,role,is_current,can_open_detail,status,started_at,native_message,source_occurrence_sequence) values($1,$2,$3,$4,1,'current_run','assistant',true,true,'succeeded',now(),$5,1)").bind(Uuid::now_v7()).bind(scope).bind(app).bind(run).bind(native).execute(pool).await?;
         sqlx::query("update flow_runs set input_payload=$2,external_conversation_id=$3,status='succeeded' where id=$1").bind(run).bind(&request).bind(if compact{Some("thread")}else{None}).execute(pool).await?;
         // Reproduce the pre-D1 terminal image (rather than letting today's
         // transition trigger erase the control arm's leaked waiting state).
@@ -177,11 +204,14 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
             .bind(checkpoint)
             .execute(pool)
             .await?;
-        sqlx::query("insert into flow_run_tool_callback_inbox(id,scope_id,application_id,flow_run_id,callback_task_id,tool_call_id,tool_ordinal,status,result_payload,result_fingerprint,received_at) values($1,$2,$3,$4,$5,$6,0,'received',$7,$8,now())").bind(Uuid::now_v7()).bind(scope).bind(app).bind(run).bind(task).bind(format!("call_{turn}")).bind(&delta).bind(format!("{:x}",base16ct::HexDisplay(&Sha256::digest(serde_json::to_vec(&delta)?)))).execute(pool).await?;
+        sqlx::query("insert into flow_run_tool_callback_inbox(id,scope_id,application_id,flow_run_id,callback_task_id,tool_call_id,tool_ordinal,status,result_payload,result_fingerprint,received_at) values($1,$2,$3,$4,$5,$6,0,'received',$7,$8,now())").bind(Uuid::now_v7()).bind(scope).bind(app).bind(run).bind(task).bind(format!("call_{turn}")).bind(native).bind(format!("{:x}",base16ct::HexDisplay(&Sha256::digest(serde_json::to_vec(native)?)))).execute(pool).await?;
         let capture = Uuid::now_v7();
         super::super::client_trajectory::begin(&store, run, None, capture).await;
-        let entries = directory::historical(&store, run, capture, &request).await?;
-        let wire = serde_json::to_vec(&request)?;
+        let entries = directory::historical(&store, run, capture, &capture_request).await?;
+        if stateful {
+            assert_eq!(entries.len(), if turn == 1 { 4 } else { 3 });
+        }
+        let wire = serde_json::to_vec(&capture_request)?;
         store
             .append_client_trajectory_archive(&AppendClientTrajectoryArchiveInput {
                 request_id: capture,
@@ -239,12 +269,14 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
         let messages = store
             .read_native_agent_log_messages(scope, app, run)
             .await?;
-        assert_eq!(messages[0]["native_message"], delta);
+        assert_eq!(&messages[0]["native_message"], native);
         let saved = store.get_callback_task(task).await?.unwrap();
         assert_eq!(saved.response_payload.as_ref(), Some(&delta));
-        history.push(json!({"role":"assistant","content":format!("Record {turn} validated.")}));
+        if !stateful {
+            history.push(json!({"role":"assistant","content":format!("Record {turn} validated.")}));
+        }
 
-        if compact {
+        if compact && !stateful {
             let (roots,total):(i64,i64)=sqlx::query_as("select (select count(*) from flow_run_canonical_content_refs where flow_run_id=$1), (select count(*) from flow_run_canonical_content_refs)+(select count(*) from runtime_canonical_content_edges)").bind(run).fetch_one(pool).await?;
             assert_eq!(roots, 3, "direct root count on turn {turn}");
             let delta = total - previous_edges;
@@ -258,11 +290,11 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
             }
             previous_edges = total;
         }
-        if let Some(i) = [1, 2, 19, 20].iter().position(|t| *t == turn) {
+        if let Some(i) = heights.iter().position(|t| *t == turn) {
             sizes[i] = size(pool).await? - empty;
         }
     }
-    Ok([sizes[3], sizes[1] - sizes[0], sizes[3] - sizes[2]])
+    Ok(sizes)
 }
 
 #[tokio::test]
@@ -285,6 +317,30 @@ async fn twenty_turn_physical_growth() -> Result<()> {
     ensure!(
         shared[1] > 0 && shared[2] >= 0 && shared[2] <= 2 * shared[1],
         "per-turn growth exceeded 2x: {shared:?}"
+    );
+    Ok(())
+}
+
+#[tokio::test]
+async fn stateful_previous_response_multi_height_physical_growth() -> Result<()> {
+    let heights = [16, 32, 64, 128];
+    let inline = measure(false, false, true, heights).await?;
+    let shared = measure(true, false, true, heights).await?;
+    for ((n, bytes), baseline) in heights.into_iter().zip(shared).zip(inline) {
+        eprintln!(
+            "stateful turns={n} total_bytes={bytes} bytes/turn={} inline_bytes={baseline}",
+            bytes / n as i64
+        );
+    }
+    for (n, bytes) in heights.into_iter().zip(shared) {
+        ensure!(
+            bytes > 0 && bytes * 16 <= 2 * shared[0] * n as i64,
+            "unbounded physical bytes per turn: {shared:?}"
+        );
+    }
+    ensure!(
+        5 * shared[3] <= inline[3],
+        "128-turn reduction below 80%: {shared:?} vs {inline:?}"
     );
     Ok(())
 }

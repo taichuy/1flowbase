@@ -11,16 +11,25 @@ pub(super) async fn historical(
     capture: Uuid,
     request: &Value,
 ) -> Result<Vec<(Uuid, String, Value)>> {
-    let mut entries = vec![
-        ("request", "request", "overview", json!({"model":"agent"})),
-        (
-            "system",
-            "Instructions",
-            "parameters",
-            request["instructions"].clone(),
-        ),
-    ];
-    for tool in request["tools"].as_array().unwrap() {
+    let mut entries = if request.get("input").is_some() {
+        vec![(
+            "request",
+            "request",
+            "overview",
+            json!({"model":"agent","previous_response_id":request["previous_response_id"]}),
+        )]
+    } else {
+        vec![
+            ("request", "request", "overview", json!({"model":"agent"})),
+            (
+                "system",
+                "Instructions",
+                "parameters",
+                request["instructions"].clone(),
+            ),
+        ]
+    };
+    for tool in request["tools"].as_array().into_iter().flatten() {
         entries.push((
             "tool_definition",
             tool["name"].as_str().unwrap(),
@@ -28,10 +37,18 @@ pub(super) async fn historical(
             tool.clone(),
         ));
     }
-    for message in request["messages"].as_array().unwrap() {
+    for message in request
+        .get("input")
+        .unwrap_or(&request["messages"])
+        .as_array()
+        .unwrap()
+    {
         entries.push((
             "message",
-            message["role"].as_str().unwrap_or("function_call"),
+            message["role"]
+                .as_str()
+                .or_else(|| message["type"].as_str())
+                .unwrap_or("function_call"),
             "parameters",
             message.clone(),
         ));
@@ -49,7 +66,12 @@ pub(super) async fn historical(
         record.preview = name.into();
         record.parameters_preview = None;
         record.result_preview = None;
-        record.protocol = "chat_completions".into();
+        record.protocol = if request.get("input").is_some() {
+            "openai_responses"
+        } else {
+            "chat_completions"
+        }
+        .into();
         record.available_sections = vec![slot.into(), "timing".into(), "raw".into()];
         append(
             store,

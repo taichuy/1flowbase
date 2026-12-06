@@ -321,6 +321,21 @@ impl PgControlPlaneStore {
         Ok(())
     }
 
+    pub(in super::super) async fn prelock_projecting_run_values(
+        tx: &mut Transaction<'_, Postgres>,
+        run: Uuid,
+        transition: Option<super::super::LifecycleProjectionTransition<'_>>,
+        values: &[&(dyn super::JsonParameter + Sync)],
+    ) -> Result<()> {
+        let mut hashes = std::collections::BTreeSet::new();
+        for v in values.iter().filter_map(|v| v.json_value()) {
+            Self::plan_merkle_hashes(v, &mut hashes)?;
+        }
+        if !hashes.is_empty() {
+            Self::prelock_lifecycle_projection(tx, run, transition, &[], &[], hashes).await?;
+        }
+        Ok(())
+    }
     pub(crate) async fn prelock_run_json_values(
         tx: &mut Transaction<'_, Postgres>,
         run: Uuid,

@@ -2,16 +2,11 @@ async fn persist_committed_tool_deliveries(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     scope_id: Uuid,
     flow_run_id: Uuid,
+    ids: &[Uuid],
     deliveries: &[control_plane_contracts::ports::AppendRuntimeEventInput],
 ) -> Result<Vec<domain::RuntimeEventRecord>> {
     let mut tool_delivery_events = Vec::with_capacity(deliveries.len());
-    for delivery in deliveries {
-        if delivery.flow_run_id != flow_run_id || delivery.event_type != "provider_output_item_done"
-        {
-            return Err(anyhow!(
-                "terminal/waiting transaction accepts only same-run provider_output_item_done deliveries"
-            ));
-        }
+    for (id, delivery) in ids.iter().zip(deliveries) {
         let delivery_sequence = next_runtime_event_sequence(tx, flow_run_id).await?;
         let row = sqlx::query(
             r#"
@@ -25,7 +20,7 @@ async fn persist_committed_tool_deliveries(
                       visibility, durability, created_at
             "#,
         )
-        .bind(Uuid::now_v7())
+        .bind(id)
         .bind(scope_id)
         .bind(flow_run_id)
         .bind(delivery.node_run_id)
@@ -104,7 +99,26 @@ impl PgControlPlaneStore {
         for event in &input.tool_delivery_events {
             Self::plan_merkle_hashes(&event.payload, &mut hashes)?;
         }
-        Self::lock_merkle_hashes(&mut tx, input.application_id, hashes).await?;
+        let ids: Vec<_> = input
+            .tool_delivery_events
+            .iter()
+            .map(|_| Uuid::now_v7())
+            .collect();
+        Self::prelock_lifecycle_projection(
+            &mut tx,
+            input.flow_run_id,
+            Some(LifecycleProjectionTransition {
+                close_nodes: None,
+                status: target_status,
+                output: &input.output_payload,
+                error: None,
+                finished_at: None,
+            }),
+            &input.tool_delivery_events,
+            &ids,
+            hashes,
+        )
+        .await?;
         let updated = sqlx::query_scalar::<_, Uuid>(
             r#"
             update flow_runs
@@ -277,6 +291,7 @@ impl PgControlPlaneStore {
             &mut tx,
             input.scope_id,
             input.flow_run_id,
+            &ids,
             &input.tool_delivery_events,
         )
         .await?;

@@ -50,12 +50,13 @@ impl PgControlPlaneStore {
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
     ) -> Result<bool> {
-        Self::native_projection_in_tx(tx, run, None).await
+        Self::native_projection_in_tx(tx, run, false, None).await
     }
 
     async fn native_projection_in_tx(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
+        full_preview: bool,
         mut preview: Option<&mut std::collections::BTreeSet<String>>,
     ) -> Result<bool> {
         use futures_util::TryStreamExt;
@@ -82,7 +83,7 @@ impl PgControlPlaneStore {
             .transpose()?
             .unwrap_or(0)
             .try_into()?;
-        if !rebuild {
+        if !rebuild && !full_preview {
             if let Some(progress) = progress.as_ref() {
                 if progress.try_get::<i64, _>("source_revision")?
                     == identity.try_get::<i64, _>("message_projection_revision")?

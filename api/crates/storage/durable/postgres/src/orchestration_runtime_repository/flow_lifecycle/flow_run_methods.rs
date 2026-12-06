@@ -345,18 +345,19 @@ impl PgControlPlaneStore {
                 let workspace_id = row.try_get("scope_id")?;
                 let mut run = map_flow_run_record(row)?;
                 if let Some(context) = &input.application_run_log_context {
-                    Self::bind_application_run_log_context(
+                    let predecessors = Self::bind_application_run_log_context(
                         &mut tx,
                         &run,
                         &input.input_payload,
                         context,
+                        supersede_callback_predecessors,
                     )
                     .await?;
                     if supersede_callback_predecessors {
                         let superseded_ids = Self::supersede_callback_predecessors_in_transaction(
                             &mut tx,
                             &run,
-                            context,
+                            &predecessors,
                             input.started_at,
                         )
                         .await?;
@@ -774,9 +775,16 @@ impl PgControlPlaneStore {
         let previous = self
             .application_lifecycle_previous_status(&mut tx, input.flow_run_id)
             .await?;
-        Self::prelock_run_json_values(
+        Self::prelock_projecting_run_values(
             &mut tx,
             input.flow_run_id,
+            Some(LifecycleProjectionTransition {
+                close_nodes: None,
+                status: input.status,
+                output: &input.output_payload,
+                error: input.error_payload.as_ref(),
+                finished_at: input.finished_at,
+            }),
             &[&input.output_payload, &input.error_payload],
         )
         .await?;
@@ -860,9 +868,16 @@ impl PgControlPlaneStore {
         let previous = self
             .application_lifecycle_previous_status(&mut tx, input.flow_run_id)
             .await?;
-        Self::prelock_run_json_values(
+        Self::prelock_projecting_run_values(
             &mut tx,
             input.flow_run_id,
+            Some(LifecycleProjectionTransition {
+                close_nodes: None,
+                status: input.status,
+                output: &input.output_payload,
+                error: input.error_payload.as_ref(),
+                finished_at: input.finished_at,
+            }),
             &[&input.output_payload, &input.error_payload],
         )
         .await?;
@@ -983,15 +998,31 @@ impl PgControlPlaneStore {
         for d in &input.tool_delivery_events {
             Self::plan_merkle_hashes(&d.payload, &mut hashes)?;
         }
-        if !hashes.is_empty() {
-            let app = sqlx::query_scalar(
-                "select application_id from flow_runs where id=$1 for no key update",
-            )
-            .bind(input.flow_run_id)
-            .fetch_one(&mut *tx)
-            .await?;
-            Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
-        }
+        let ids: Vec<_> = input
+            .tool_delivery_events
+            .iter()
+            .map(|_| Uuid::now_v7())
+            .collect();
+        let unfinished_node_status = match &input.result {
+            CommitFlowRunTerminalResult::Cancelled { .. } => Some("cancelled"),
+            CommitFlowRunTerminalResult::InterruptedExecution { .. } => Some("failed"),
+            _ => None,
+        };
+        Self::prelock_lifecycle_projection(
+            &mut tx,
+            input.flow_run_id,
+            Some(LifecycleProjectionTransition {
+                close_nodes: unfinished_node_status,
+                status: input.result.status(),
+                output: input.result.output_payload(),
+                error: error_payload.as_ref(),
+                finished_at: Some(input.finished_at),
+            }),
+            &input.tool_delivery_events,
+            &ids,
+            hashes,
+        )
+        .await?;
 
         let row = sqlx::query(
             r#"
@@ -1067,27 +1098,15 @@ impl PgControlPlaneStore {
         };
 
         let flow_run = map_flow_run_record(row)?;
-        let unfinished_node_status = match &input.result {
-            CommitFlowRunTerminalResult::Cancelled { .. } => Some("cancelled"),
-            CommitFlowRunTerminalResult::InterruptedExecution { .. } => Some("failed"),
-            _ => None,
-        };
         if let Some(node_status) = unfinished_node_status {
             // Only the terminal CAS winner owns these writes. Preserve all node
             // payloads (including lossless upstream errors) and completed traces.
-            sqlx::query(
-                r#"
-                update node_runs
-                set status = $3,
-                    finished_at = coalesce(finished_at, $2)
-                where flow_run_id = $1
-                  and status not in ('succeeded', 'failed', 'cancelled', 'skipped')
-                "#,
+            Self::close_projection_nodes(
+                &mut tx,
+                &[flow_run.id],
+                node_status,
+                Some(input.finished_at),
             )
-            .bind(flow_run.id)
-            .bind(input.finished_at)
-            .bind(node_status)
-            .execute(&mut *tx)
             .await?;
         }
         Self::upsert_application_run_log_summary_projection_for_flow_run(&mut tx, &flow_run)
@@ -1098,18 +1117,19 @@ impl PgControlPlaneStore {
             .bind(flow_run.id)
             .execute(&mut *tx)
             .await?;
-        Self::replace_application_run_conversation_message_items_projection(&mut tx, &flow_run)
-            .await?;
-        Self::refresh_application_run_log_task_for_flow_run(&mut tx, flow_run.id).await?;
-
         let scope_id = flow_run_scope_id_for_update(&mut tx, flow_run.id).await?;
         persist_committed_tool_deliveries(
             &mut tx,
             scope_id,
             flow_run.id,
+            &ids,
             &input.tool_delivery_events,
         )
         .await?;
+        Self::replace_application_run_conversation_message_items_projection(&mut tx, &flow_run)
+            .await?;
+        Self::refresh_application_run_log_task_for_flow_run(&mut tx, flow_run.id).await?;
+
         let flow_event_sequence = next_event_sequence(&mut tx, flow_run.id).await?;
         let resume_timeline_description =
             resume_timeline_description(&input.flow_run_event_payload);

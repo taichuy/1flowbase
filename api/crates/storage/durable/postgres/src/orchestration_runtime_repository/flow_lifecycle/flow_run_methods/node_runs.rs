@@ -90,9 +90,9 @@ impl PgControlPlaneStore {
         // Lock in a separate statement: a view UPDATE cannot re-evaluate its
         // metadata WHERE clause through the base table's EvalPlanQual after a
         // concurrent terminal transition releases the flow lock.
-        let locked_flow = sqlx::query_scalar::<_, Uuid>(
+        let locked_flow = sqlx::query_as::<_, (Uuid, bool)>(
             r#"
-            select flow_runs.id from flow_runs
+            select flow_runs.id,candidate.node_type='llm' from flow_runs
             join node_runs candidate on candidate.flow_run_id=flow_runs.id
             where candidate.id=$1
                 and flow_runs.status not in ('succeeded','incomplete','failed','cancelled')
@@ -102,20 +102,20 @@ impl PgControlPlaneStore {
         .bind(input.node_run_id)
         .fetch_optional(&mut *tx)
         .await?;
-        let Some(locked_flow) = locked_flow else {
+        let Some((locked_flow, projects)) = locked_flow else {
             tx.rollback().await?;
             return Err(ControlPlaneError::Conflict("flow_run_terminal").into());
         };
-        Self::prelock_run_json_values(
-            &mut tx,
-            locked_flow,
-            &[
-                &input.output_payload,
-                &input.error_payload,
-                &input.debug_payload,
-            ],
-        )
-        .await?;
+        let values: &[&(dyn json_storage::JsonParameter + Sync)] = &[
+            &input.output_payload,
+            &input.error_payload,
+            &input.debug_payload,
+        ];
+        if projects {
+            Self::prelock_projecting_run_values(&mut tx, locked_flow, None, values).await?;
+        } else {
+            Self::prelock_run_json_values(&mut tx, locked_flow, values).await?;
+        }
         let row = sqlx::query(
             r#"
             with locked_flow as (
