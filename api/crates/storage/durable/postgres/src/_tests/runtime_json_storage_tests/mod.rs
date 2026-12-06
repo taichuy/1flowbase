@@ -1,3 +1,4 @@
+mod merkle;
 mod callback_originals;
 mod native_log_exchange;
 mod native_snapshot_concurrency;

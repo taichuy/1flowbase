@@ -756,7 +756,7 @@ fn trace_node_select_sql(predicate: &str) -> String {
             has_children,
             child_count,
             has_content,
-            content_ref, raw_json_payloads ->> 'content_ref' as content_ref_original,
+            content_ref, runtime_original_json(null,raw_json_payloads,'content_ref')::text as content_ref_original,
             source_flow_run_id,
             source_trace_node_id,
             parent_callback_task_id,

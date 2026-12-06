@@ -1119,6 +1119,14 @@
     }
   },
   "ownedTableContracts": {
+    "flow_run_canonical_content_refs": {
+      "primaryKey": ["flow_run_id", "content_id"],
+      "foreignKeys": [
+        { "columns": ["flow_run_id"], "table": "flow_runs", "references": ["id"], "onDelete": "cascade" },
+        { "columns": ["content_id"], "table": "runtime_canonical_contents", "references": ["id"], "onDelete": "no action" }
+      ],
+      "indexes": [["content_id"]]
+    },
     "system_branding": {
       "primaryKey": [
         "singleton"

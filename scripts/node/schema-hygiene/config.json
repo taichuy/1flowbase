@@ -1,6 +1,7 @@
 {
   "version": 1,
   "tableProfiles": {
+    "flow_run_canonical_content_refs": "flow_run_owned_table",
     "application_run_native_projection_progress": "flow_run_owned_table",
     "application_run_trace_refresh_queue": "flow_run_owned_table",
     "native_trajectory_integrity": "flow_run_owned_table",

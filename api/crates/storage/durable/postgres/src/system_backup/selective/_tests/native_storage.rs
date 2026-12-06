@@ -55,6 +55,26 @@ async fn selective_application_backup_restores_exact_native_snapshot_and_owners(
         .execute(&db)
         .await
         .unwrap();
+    let (scope, app): (Uuid, Uuid) =
+        sqlx::query_as("select scope_id,application_id from flow_runs where id=$1")
+            .bind(run)
+            .fetch_one(&db)
+            .await
+            .unwrap();
+    let original = json!({"messages":vec![json!({"text":"shared\0value".repeat(32)});100]});
+    let mut tx = db.begin().await.unwrap();
+    let packet = crate::PgControlPlaneStore::merkle_json_parameter_in_tx(
+        &mut tx,
+        scope,
+        app,
+        run,
+        &original,
+        &[],
+    )
+    .await
+    .unwrap();
+    sqlx::query("update flow_runs set input_payload=$2::jsonb->0, raw_json_payloads=raw_json_payloads || jsonb_build_object('input_payload',$2::jsonb->1) where id=$1").bind(run).bind(packet).execute(&mut *tx).await.unwrap();
+    tx.commit().await.unwrap();
     let bytes = capture(&repo, select("applications", true, true)).await;
     let configuration = capture(&repo, select("applications", true, false)).await;
     let configuration_preview = repo
@@ -108,10 +128,25 @@ async fn selective_application_backup_restores_exact_native_snapshot_and_owners(
         .execute(&db)
         .await
         .unwrap();
+    sqlx::query("delete from flow_run_canonical_content_refs where flow_run_id=$1")
+        .bind(run)
+        .execute(&db)
+        .await
+        .unwrap();
     repo.restore(reader(bytes), "key", "key", true)
         .await
         .unwrap();
     let restored: serde_json::Value = sqlx::query_scalar("select runtime_event_original_payload(payload,raw_json_payloads,flow_run_id) from runtime_events where id=$1").bind(event.id).fetch_one(&db).await.unwrap();
+    let merkle:serde_json::Value=sqlx::query_scalar("select runtime_original_json(input_payload,raw_json_payloads,'input_payload') from flow_runs where id=$1").bind(run).fetch_one(&db).await.unwrap();
+    assert_eq!(merkle, original);
+    let refs: i64 = sqlx::query_scalar(
+        "select count(*) from flow_run_canonical_content_refs where flow_run_id=$1",
+    )
+    .bind(run)
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert!(refs > 1);
     assert_eq!(restored, event.payload);
     assert_eq!(restored["body"], body);
     let owners: (i64, i64, i64) = sqlx::query_as("select (select count(*) from runtime_native_snapshot_manifests),(select count(*) from runtime_native_snapshot_items),(select count(*) from runtime_native_snapshot_references)").fetch_one(&db).await.unwrap();

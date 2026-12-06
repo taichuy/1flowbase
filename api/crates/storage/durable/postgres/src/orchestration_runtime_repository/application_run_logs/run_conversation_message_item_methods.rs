@@ -489,7 +489,7 @@ impl PgControlPlaneStore {
         let rows = sqlx::query(
             r#"
             select m.id, m.flow_run_id, m.role, m.context_source, m.content,
-                m.raw_json_payloads ->> 'content' as content_original, m.display_sequence
+                runtime_original_json(null,m.raw_json_payloads,'content')::text as content_original, m.display_sequence
             from application_run_conversation_message_items m
             join application_run_log_tasks t on t.application_id=m.application_id
                 and m.flow_run_id=any(t.member_run_ids)
@@ -752,10 +752,10 @@ fn run_conversation_message_items_select_sql(
         r#"{}
         select id,scope_id,application_id,flow_run_id,task_sequence as display_sequence,
             source_kind,role,content,query,model,answer,detail_run_id,can_open_detail,
-            raw_json_payloads ->> 'content' as content_original,
-            raw_json_payloads ->> 'query' as query_original,
+            runtime_original_json(null,raw_json_payloads,'content')::text as content_original,
+            runtime_original_json(null,raw_json_payloads,'query')::text as query_original,
             query_raw_source,query_raw_path,query_raw_mode,
-            raw_json_payloads ->> 'answer' as answer_original,
+            runtime_original_json(null,raw_json_payloads,'answer')::text as answer_original,
             is_current,status,started_at,finished_at,projection_version,created_at,updated_at,
             output_source
         from task_message_items where true {}

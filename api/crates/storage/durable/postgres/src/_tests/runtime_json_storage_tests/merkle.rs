@@ -1,0 +1,181 @@
+use super::*;
+
+async fn sibling(pool: &sqlx::PgPool, first: Uuid) -> anyhow::Result<Uuid> {
+    let second = Uuid::now_v7();
+    sqlx::query("insert into flow_runs(id,application_id,flow_id,flow_draft_id,compiled_plan_id,run_mode,status,created_by) select $2,application_id,flow_id,flow_draft_id,compiled_plan_id,run_mode,status,created_by from flow_runs where id=$1").bind(first).bind(second).execute(pool).await?;
+    Ok(second)
+}
+
+#[tokio::test]
+async fn merkle_roundtrip_order_sharing_and_reclamation() -> anyhow::Result<()> {
+    let (store, first, app, scope) = seed().await;
+    let pool = store.pool();
+    let second = sibling(pool, first).await?;
+    let message = json!({"zz": "m".repeat(300), "a": [null,"a\0b"]});
+    let mut survivor = None;
+    let mut counts = Vec::new();
+    for run in [first, second] {
+        let mut tx = pool.begin().await?;
+        for x in [
+            json!(null),
+            json!([]),
+            json!({}),
+            exceptional(),
+            json!({"x\0y":"z".repeat(1200)}),
+            json!({"z": true,"messages":vec![message.clone();100],"tools":vec![json!({"t":"q".repeat(260)});50],"unique":run.to_string().repeat(30)}),
+        ] {
+            let packet = PgControlPlaneStore::merkle_json_parameter_in_tx(
+                &mut tx,
+                scope,
+                app,
+                run,
+                &x,
+                &["z"],
+            )
+            .await?;
+            let actual: Value = sqlx::query_scalar("select runtime_original_json($1::jsonb->0,jsonb_build_object('x',$1::jsonb->1) - case when $1::jsonb->1='null' then 'x' else '' end,'x')").bind(&packet).fetch_one(&mut *tx).await?;
+            assert_eq!(actual.to_string(), x.to_string());
+            if x.get("messages").is_some() {
+                if run == second {
+                    survivor = Some((packet.clone(), x.clone()));
+                }
+                assert_eq!(packet[0]["z"], true);
+                assert_eq!(packet[0]["messages"], json!([]));
+                assert!(packet[1].to_string().len() < 4096);
+            }
+        }
+        tx.commit().await?;
+        counts.push(
+            sqlx::query_scalar::<_, i64>(
+                "select count(*) from runtime_canonical_contents where application_id=$1",
+            )
+            .bind(app)
+            .fetch_one(pool)
+            .await?,
+        );
+    }
+    assert!(counts[1] > counts[0] && counts[1] < 2 * counts[0]);
+    let (packet, original) = survivor.unwrap();
+    let max_sidecar:i32=sqlx::query_scalar("select max(octet_length(raw_json_payloads::text)) from runtime_canonical_contents where application_id=$1").bind(app).fetch_one(pool).await?;
+    assert!(max_sidecar < 4096);
+    let mut foreign = packet[1].clone();
+    foreign["scope_id"] = json!(Uuid::now_v7());
+    let read = "select runtime_original_json(null,jsonb_build_object('body',$1::jsonb),'body')";
+    let error = sqlx::query_scalar::<_, Value>(read)
+        .bind(foreign)
+        .fetch_one(pool)
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("missing Merkle content"));
+    for (run, expected) in [(first, counts[0]), (second, 0)] {
+        sqlx::query("delete from flow_runs where id=$1")
+            .bind(run)
+            .execute(pool)
+            .await?;
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(
+                "select count(*) from runtime_canonical_contents where application_id=$1"
+            )
+            .bind(app)
+            .fetch_one(pool)
+            .await?,
+            expected
+        );
+        if run == first {
+            let restored: Value = sqlx::query_scalar(read)
+                .bind(&packet[1])
+                .fetch_one(pool)
+                .await?;
+            assert_eq!(restored.to_string(), original.to_string());
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn merkle_inline_boundary_needs_no_owner_and_cas_needs_one() -> anyhow::Result<()> {
+    let (store, _, app, scope) = seed().await;
+    let mut tx = store.pool().begin().await?;
+    let absent = Uuid::now_v7();
+    let small = json!("x".repeat(1021));
+    assert_eq!(
+        PgControlPlaneStore::merkle_json_parameter_in_tx(&mut tx, scope, app, absent, &small, &[])
+            .await?,
+        json!([small, null])
+    );
+    let large = json!("x".repeat(1022));
+    assert!(PgControlPlaneStore::merkle_json_parameter_in_tx(
+        &mut tx,
+        scope,
+        app,
+        absent,
+        &large,
+        &[]
+    )
+    .await
+    .is_err());
+    tx.rollback().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn merkle_reverse_order_writer_racing_cascade_preserves_all_500_leaves() -> anyhow::Result<()>
+{
+    let (store, first, app, scope) = seed().await;
+    let pool = store.pool();
+    let second = sibling(pool, first).await?;
+    let mut elements: Vec<_> = (0..500)
+        .map(|n| json!(format!("{n}:{}", "x".repeat(256))))
+        .collect();
+    let mut tx = pool.begin().await?;
+    PgControlPlaneStore::merkle_json_parameter_in_tx(
+        &mut tx,
+        scope,
+        app,
+        first,
+        &json!(elements),
+        &[],
+    )
+    .await?;
+    tx.commit().await?;
+    elements.reverse();
+    let x = json!(elements);
+    let barrier = tokio::sync::Barrier::new(2);
+    let delete = async {
+        let mut tx = pool.begin().await?;
+        sqlx::query("set local lock_timeout='10s'")
+            .execute(&mut *tx)
+            .await?;
+        barrier.wait().await;
+        sqlx::query("delete from flow_runs where id=$1")
+            .bind(first)
+            .execute(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        anyhow::Ok(())
+    };
+    let write = async {
+        let mut tx = pool.begin().await?;
+        sqlx::query("set local lock_timeout='10s'")
+            .execute(&mut *tx)
+            .await?;
+        barrier.wait().await;
+        let packet =
+            PgControlPlaneStore::merkle_json_parameter_in_tx(&mut tx, scope, app, second, &x, &[])
+                .await?;
+        tx.commit().await?;
+        anyhow::Ok(packet)
+    };
+    let (_, packet) = tokio::try_join!(delete, write)?;
+    let restored: Value = sqlx::query_scalar(
+        "select runtime_original_json(null,jsonb_build_object('x',$1::jsonb),'x')",
+    )
+    .bind(&packet[1])
+    .fetch_one(pool)
+    .await?;
+    assert_eq!(restored, x);
+    let (count,sidecar):(i64,i32)=sqlx::query_as("select count(*),max(octet_length(c.raw_json_payloads::text)) from flow_run_canonical_content_refs r join runtime_canonical_contents c on c.id=r.content_id where flow_run_id=$1").bind(second).fetch_one(pool).await?;
+    assert_eq!(count, 502); // 500 leaves, one descriptor page, one interior.
+    assert!(sidecar < 4096);
+    Ok(())
+}

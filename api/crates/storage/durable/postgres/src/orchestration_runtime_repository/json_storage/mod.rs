@@ -3,6 +3,7 @@
 //! The parameter envelope is adapter-owned and is unpacked by each SQL statement;
 //! it is never inspected inside a user value or stored as a business payload.
 use serde_json::Value;
+mod merkle;
 
 pub(super) trait JsonParameter {
     fn json_value(&self) -> Option<&Value>;

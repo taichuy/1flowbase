@@ -621,6 +621,7 @@ impl PgControlPlaneStore {
                 r#"
                 delete from runtime_canonical_contents contents
                  where contents.id = any($1)
+                   and not exists(select 1 from flow_run_canonical_content_refs r where r.content_id=contents.id)
                    and not exists (
                        select 1 from runtime_context_projections projections
                         where projections.actual_content_id = contents.id

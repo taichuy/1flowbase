@@ -65,7 +65,7 @@ async fn stream<T: Send + 'static>(
     // Rust never receives or deserializes a whole body.
     let mut chunks = sqlx::query(r#"
         with original as materialized (
-            select convert_to(f.raw_json_payloads ->> 'output_payload', 'UTF8') as body
+            select convert_to(runtime_original_json(f.output_payload,f.raw_json_payloads,'output_payload')::text, 'UTF8') as body
             from flow_runs f join applications a on a.id = f.application_id
             where f.id = $1 and a.workspace_id = $2 and f.application_id = $3
                 and f.api_key_id = $4 and f.created_by = $5 and f.run_mode = 'published_api_run'

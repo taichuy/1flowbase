@@ -95,3 +95,23 @@ exact packet/column bytes, raw recovery, insertion order, borrowed-input
 immutability and byte-idempotent projection assertions; no benchmark baseline
 is copied into production tests.
 The source does not claim that these tests have been executed.
+
+## Transactional Merkle parameters
+
+`PgControlPlaneStore::merkle_json_parameter_in_tx` accepts an existing flow-run
+owner, a JSON value, and the top-level keys that must remain queryable. It
+returns the same two-slot bind packet as the inline encoder. Below 1024 bytes
+it does not query PostgreSQL. A root with a NUL key uses the existing text
+original. Ordinary write paths are not automatically opted into the codec:
+callers must identify their predicate keys and supply the run owner.
+
+A v1 original carries tenant IDs and a tree of `l`iterals, `r`eferences,
+`a`rrays or `o`rdered key/value pairs. Interior identity includes ordered child
+hashes, not database-assigned UUIDs. Wide tree syntax lives in an immutable
+canonical descriptor page (ordinary NUL-free JSONB). Only the canonical
+interior's row-sidecar marker `_merkle_descriptor_page` requests the extra
+dereference: no user object is interpreted as a storage marker. The owner
+tracks every reachable content ID, including pages. All candidates are locked
+in bytewise hash order before resolving existing IDs and inserting missing
+rows. Use a single planned batch when a transaction writes overlapping sets:
+ordering each batch cannot retroactively reorder locks already held by a caller.

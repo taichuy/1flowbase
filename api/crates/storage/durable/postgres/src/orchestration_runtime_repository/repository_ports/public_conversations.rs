@@ -92,7 +92,7 @@ impl ApplicationPublicConversationRepository for PgControlPlaneStore {
                     messages.flow_run_id,
                     messages.role,
                     messages.content,
-                    messages.raw_json_payloads ->> 'content' as content_original,
+                    runtime_original_json(null,messages.raw_json_payloads,'content')::text as content_original,
                     messages.sequence,
                     messages.created_at,
                     coalesce(messages.started_at, messages.created_at) as occurred_at
