@@ -52,6 +52,7 @@ pub(super) async fn pack(
     .fetch_one(&mut **tx)
     .await?;
     anyhow::ensure!(same, "packed step restoration mismatch");
+    sqlx::query("select lock_runtime_canonical_hashes(f.application_id,array(select c.content_hash from client_trajectory_sections s join runtime_canonical_contents c on c.id=s.content_id where s.request_id=$1 and s.flow_run_id=f.id)) from flow_runs f where f.id=$2").bind(request).bind(run).execute(&mut **tx).await?;
     sqlx::query(include_str!("publish_directory.sql"))
         .bind(request)
         .bind(run)
@@ -76,9 +77,15 @@ pub(super) async fn reopen(
     tx: &mut Transaction<'_, Postgres>,
     run: Uuid,
     request: Uuid,
+    new_section: Option<&Value>,
 ) -> Result<bool> {
     let bytes: Option<Vec<u8>> = sqlx::query_scalar("select packed_directory from client_trajectory_captures where request_id=$1 and flow_run_id=$2 and directory_packed for update").bind(request).bind(run).fetch_optional(&mut **tx).await?;
     if let Some(bytes) = bytes {
+        let new_hash = new_section
+            .map(canonical_runtime_json_identity)
+            .transpose()?
+            .map(|(h, _)| h);
+        sqlx::query("select lock_runtime_canonical_hashes(f.application_id,array(select c.content_hash from runtime_canonical_contents c where c.id=any(cap.packed_content_ids) union all select $3::text where $3 is not null)) from flow_runs f join client_trajectory_captures cap on cap.flow_run_id=f.id where f.id=$1 and cap.request_id=$2").bind(run).bind(request).bind(new_hash).execute(&mut **tx).await?;
         let dir = decode(&bytes)?;
         sqlx::query("insert into client_trajectory_steps select * from jsonb_populate_recordset(null::client_trajectory_steps,$1)").bind(Json(dir.steps)).execute(&mut **tx).await?;
         sqlx::query("insert into client_trajectory_sections select * from jsonb_populate_recordset(null::client_trajectory_sections,$1)").bind(Json(dir.sections)).execute(&mut **tx).await?;

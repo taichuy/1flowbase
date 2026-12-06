@@ -68,21 +68,20 @@ async fn cutoff_retains_old_rows_but_refuses_their_read_format_and_preserves_cur
     )
     .await;
     let original = json!({"key\0":"current body\0", "literal":"\\u0000"});
-    let (scope_id, application_id) =
+    let (scope_id, application_id): (Uuid, Uuid) =
         sqlx::query_as("select scope_id,application_id from flow_runs where id=$1")
             .bind(flow)
             .fetch_one(&pool)
             .await
             .unwrap();
-    let content = store
-        .put_canonical_runtime_content(&PutCanonicalRuntimeContentInput {
-            scope_id,
-            application_id,
-            content: original.clone(),
-        })
-        .await
-        .unwrap();
-    sqlx::query("insert into client_trajectory_sections(id,step_id,request_id,flow_run_id,event_sequence,section,body_kind,content_id,value_hash,value_byte_size,observed_at) values($1,$2,$3,$4,3,'result','content',$5,$6,$7,$8)").bind(Uuid::now_v7()).bind(current_step).bind(request).bind(flow).bind(content.id).bind(content.content_hash).bind(content.byte_size).bind(AT).execute(&pool).await.unwrap();
+    // Populate the pre-cutoff schema using its wire format, not the current writer.
+    let id = Uuid::now_v7();
+    let (hash, bytes) =
+        crate::orchestration_runtime_repository::canonical_runtime_json_identity(&original)
+            .unwrap();
+    let packet = crate::orchestration_runtime_repository::lossless_json_value(&original);
+    sqlx::query("insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,byte_size,content,raw_json_payloads) values ($1,$2,$3,$4,$5,$6::jsonb->0,jsonb_build_object('content',$6::jsonb->1))").bind(id).bind(scope_id).bind(application_id).bind(&hash).bind(bytes).bind(packet).execute(&pool).await.unwrap();
+    sqlx::query("insert into client_trajectory_sections(id,step_id,request_id,flow_run_id,event_sequence,section,body_kind,content_id,value_hash,value_byte_size,observed_at) values($1,$2,$3,$4,3,'result','content',$5,$6,$7,$8)").bind(Uuid::now_v7()).bind(current_step).bind(request).bind(flow).bind(id).bind(hash).bind(bytes).bind(AT).execute(&pool).await.unwrap();
     let old_step = Uuid::now_v7();
     let step_event = Uuid::now_v7();
     let section_event = Uuid::now_v7();

@@ -162,6 +162,7 @@ impl PgControlPlaneStore {
     async fn bind_application_run_log_context(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
+        initial_input: &Value,
         context: &control_plane_contracts::ports::ApplicationRunLogContext,
     ) -> Result<()> {
         let key = run
@@ -221,6 +222,7 @@ impl PgControlPlaneStore {
                 .bind(previous).bind(run.id).bind(run.application_id).bind(key).bind(run.external_user.as_deref()).fetch_optional(&mut **tx).await?;
             value["caused_by_run_id"] = json!(cause);
         }
+        Self::prelock_run_json_values(tx, run.id, &[initial_input, &value]).await?;
         sqlx::query("update flow_runs set log_context=($2::jsonb -> 0), raw_json_payloads=(raw_json_payloads - 'log_context') || jsonb_strip_nulls(jsonb_build_object('log_context', $2::jsonb -> 1)) where id=$1")
             .bind(run.id)
             .bind(Self::run_json_parameter(tx, run.id, "log_context", &value).await?)

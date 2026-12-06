@@ -80,7 +80,16 @@ impl PgControlPlaneStore {
         );
         let unsealing = matches!(&input.fact,ClientTrajectoryFact::Integrity{status,..} if status!="complete" && status!="incomplete");
         let reopened = (writes_directory || unsealing)
-            && directory::reopen(&mut tx, input.flow_run_id, input.request_id).await?;
+            && directory::reopen(
+                &mut tx,
+                input.flow_run_id,
+                input.request_id,
+                match &input.fact {
+                    ClientTrajectoryFact::Section { value, .. } => Some(value),
+                    _ => None,
+                },
+            )
+            .await?;
         let mut ownership_query = QueryBuilder::<Postgres>::new("select ");
         if let Some(node_run_id) = input.node_run_id {
             ownership_query

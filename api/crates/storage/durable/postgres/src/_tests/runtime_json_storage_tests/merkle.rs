@@ -16,14 +16,20 @@ async fn merkle_roundtrip_order_sharing_and_reclamation() -> anyhow::Result<()> 
     let mut counts = Vec::new();
     for run in [first, second] {
         let mut tx = pool.begin().await?;
-        for x in [
+        let values = [
             json!(null),
             json!([]),
             json!({}),
             exceptional(),
             json!({"x\0y":"z".repeat(1200)}),
             json!({"z": true,"messages":vec![message.clone();100],"tools":vec![json!({"t":"q".repeat(260)});50],"unique":run.to_string().repeat(30)}),
-        ] {
+        ];
+        let mut hashes = std::collections::BTreeSet::new();
+        for x in &values {
+            PgControlPlaneStore::plan_merkle_hashes(x, &mut hashes)?;
+        }
+        PgControlPlaneStore::lock_merkle_hashes(&mut tx, app, hashes).await?;
+        for x in values {
             let packet = PgControlPlaneStore::merkle_json_parameter_in_tx(
                 &mut tx,
                 scope,
@@ -175,7 +181,7 @@ async fn merkle_reverse_order_writer_racing_cascade_preserves_all_500_leaves() -
     .await?;
     assert_eq!(restored, x);
     let (count,sidecar):(i64,i32)=sqlx::query_as("select count(*),max(octet_length(c.raw_json_payloads::text)) from flow_run_canonical_content_refs r join runtime_canonical_contents c on c.id=r.content_id where flow_run_id=$1").bind(second).fetch_one(pool).await?;
-    assert_eq!(count, 502); // 500 leaves, one descriptor page, one interior.
+    assert_eq!(count, 1); // Only the root belongs directly to this run.
     assert!(sidecar < 4096);
     Ok(())
 }
@@ -204,11 +210,10 @@ async fn privacy_reconciles_only_unreachable_merkle_leaves() -> anyhow::Result<(
     let reread = store.get_flow_run(app, run).await?.unwrap();
     assert_eq!(reread.input_payload["history"], json!(["masked"]));
     assert_eq!(reread.input_payload["files"], saved.input_payload["files"]);
-    let reachable: Vec<Uuid> =
-        sqlx::query_scalar("select runtime_run_merkle_contents($1) order by 1")
-            .bind(run)
-            .fetch_all(store.pool())
-            .await?;
+    let reachable: Vec<Uuid> = sqlx::query_scalar("select runtime_run_merkle_roots($1) order by 1")
+        .bind(run)
+        .fetch_all(store.pool())
+        .await?;
     let retained: Vec<Uuid> = sqlx::query_scalar(
         "select content_id from flow_run_canonical_content_refs where flow_run_id=$1 order by 1",
     )
@@ -220,5 +225,48 @@ async fn privacy_reconciles_only_unreachable_merkle_leaves() -> anyhow::Result<(
     let leaves:Vec<Value>=sqlx::query_scalar("select content from runtime_canonical_contents where application_id=$1 and jsonb_typeof(content)='string'").bind(app).fetch_all(store.pool()).await?;
     assert!(!leaves.contains(&secret));
     assert!(leaves.contains(&keep));
+    Ok(())
+}
+
+#[tokio::test]
+async fn cross_field_lock_order_survives_concurrent_reversed_writes_and_delete(
+) -> anyhow::Result<()> {
+    let (store, first, app, _) = seed().await;
+    let pool = store.pool();
+    assert!(
+        sqlx::query_scalar::<_, bool>(
+            "select application_type <> 'agent_logs' from applications where id=$1"
+        )
+        .bind(app)
+        .fetch_one(pool)
+        .await?
+    );
+    let second = sibling(pool, first).await?;
+    let [x, y, z] = ["x", "y", "z"].map(|s| json!({"value":s.repeat(2048)}));
+    let write = |run, reverse| UpdateFlowRunPayloadsInput {
+        flow_run_id: run,
+        input_payload: if reverse { z.clone() } else { x.clone() },
+        output_payload: y.clone(),
+        error_payload: Some(if reverse { x.clone() } else { z.clone() }),
+    };
+    for _ in 0..20 {
+        let victim = sibling(pool, first).await?;
+        store
+            .update_flow_run_payloads(&write(victim, false))
+            .await?;
+        let left = write(first, false);
+        let right = write(second, true);
+        tokio::try_join!(
+            store.update_flow_run_payloads(&left),
+            store.update_flow_run_payloads(&right),
+            async {
+                sqlx::query("delete from flow_runs where id=$1")
+                    .bind(victim)
+                    .execute(pool)
+                    .await?;
+                anyhow::Ok(())
+            }
+        )?;
+    }
     Ok(())
 }

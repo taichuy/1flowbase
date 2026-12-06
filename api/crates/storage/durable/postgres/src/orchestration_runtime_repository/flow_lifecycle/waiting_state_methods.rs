@@ -95,6 +95,16 @@ impl PgControlPlaneStore {
         };
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        let mut hashes = std::collections::BTreeSet::new();
+        hashes.insert(canonical_runtime_json_identity(&input.context_content)?.0);
+        Self::plan_merkle_hashes(&input.output_payload, &mut hashes)?;
+        if let PersistWaitingKind::Callback(callback) = &input.kind {
+            Self::plan_merkle_hashes(&callback.request_payload, &mut hashes)?;
+        }
+        for event in &input.tool_delivery_events {
+            Self::plan_merkle_hashes(&event.payload, &mut hashes)?;
+        }
+        Self::lock_merkle_hashes(&mut tx, input.application_id, hashes).await?;
         let updated = sqlx::query_scalar::<_, Uuid>(
             r#"
             update flow_runs

@@ -28,6 +28,35 @@ pub(super) async fn restore_run_archive_entries(
     let mut final_run_updates = Vec::with_capacity(input.entries.len());
     let mut tx = pool.begin().await?;
 
+    let mut hashes = std::collections::BTreeSet::new();
+    for entry in &input.entries {
+        let mut plan =
+            |v: &serde_json::Value| crate::PgControlPlaneStore::plan_merkle_hashes(v, &mut hashes);
+        plan(&entry.flow_run.input_payload)?;
+        for n in &entry.node_runs {
+            plan(&n.input_payload)?;
+            plan(&n.output_payload)?;
+            if let Some(v) = &n.error_payload {
+                plan(v)?;
+            }
+            plan(&n.debug_payload)?;
+        }
+        for t in &entry.callback_tasks {
+            plan(&t.request_payload)?;
+            if let Some(v) = &t.response_payload {
+                plan(v)?;
+            }
+        }
+        for e in &entry.runtime_events {
+            if e["event_type"] == "provider_output_item_done" {
+                plan(&e["payload"])?;
+            }
+        }
+        for c in &entry.resume_claims {
+            plan(&c["request_payload"])?;
+        }
+    }
+    crate::PgControlPlaneStore::lock_merkle_hashes(&mut tx, input.application_id, hashes).await?;
     for entry in &input.entries {
         let source_run_id = Uuid::parse_str(&entry.source_run_id)
             .map_err(|_| ControlPlaneError::InvalidInput("source_run_id"))?;

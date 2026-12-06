@@ -90,6 +90,7 @@ async fn agent_logs_bulk_reclaim_retains_one_application_lock_and_indexes_owners
         ("client_trajectory_steps", "request_id"),
         ("client_trajectory_sections", "request_id"),
         ("client_trajectory_sections", "step_id"),
+        ("runtime_canonical_content_edges", "child_content_id"),
         ("runtime_context_projections", "actual_content_id"),
         ("flow_run_recovery_history", "recovery_content_id"),
         ("runtime_legacy_shadow_rows", "canonical_content_id"),

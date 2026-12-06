@@ -37,6 +37,77 @@ impl PgControlPlaneStore {
         mask(&mut input);
         let title = mask_privacy_run_title(original_title.clone(), &original_input, &input, mask);
         let mut changed = title != original_title || input != original_input;
+        let mut hashes: std::collections::BTreeSet<String> = sqlx::query_scalar::<_,String>("select c.content_hash from runtime_canonical_contents c where c.id in (select runtime_run_merkle_contents($1) union select runtime_merkle_closure(array(select content_id from flow_run_canonical_content_refs where flow_run_id=$1)) union select observation_body_content_id from runtime_events where flow_run_id=$1)").bind(flow_run_id).fetch_all(&mut *tx).await?.into_iter().collect();
+        if changed {
+            Self::plan_merkle_hashes(&input, &mut hashes)?;
+        }
+        // `node_runs` is a directory; its payloads and lossless sidecars live
+        // in node_run_details. Existing completed non-LLM nodes can echo input
+        // into their output/developer snapshots; mask those copies as well.
+        let nodes = sqlx::query_as::<_, (Uuid, String, Value)>(
+            "select d.node_run_id, d.section, runtime_original_json(d.payload, d.raw_json_payloads, d.section)
+             from node_runs n join node_run_details d on d.node_run_id=n.id
+             where n.flow_run_id=$1 and d.section in ('input_payload','debug_payload','output_payload','error_payload') and d.payload is not null
+             order by d.node_run_id,d.section for update of d",
+        )
+        .bind(flow_run_id)
+        .fetch_all(&mut *tx)
+        .await?;
+        let mut node_updates = Vec::new();
+        for (id, section, original) in nodes {
+            let mut payload = original.clone();
+            mask(&mut payload);
+            if payload == original {
+                continue;
+            }
+            Self::plan_merkle_hashes(&payload, &mut hashes)?;
+            node_updates.push((id, section, payload));
+        }
+        // A warm trace can already contain a materialized copy of node I/O.
+        // Its writer takes the same flow row lock. Keep projection references,
+        // counters and locators intact; rewrite only the copied content fields.
+        let traces = sqlx::query_as::<_, (Uuid, Value)>(
+            "select trace_node_id, runtime_original_json(payload,raw_json_payloads,'payload')
+             from application_run_trace_node_contents where flow_run_id=$1 for update",
+        )
+        .bind(flow_run_id)
+        .fetch_all(&mut *tx)
+        .await?;
+        let mut trace_updates = Vec::new();
+        for (id, original) in traces {
+            let Some(payload) = masked_payload_fields(
+                original,
+                mask,
+                &[
+                    "input_payload",
+                    "output_payload",
+                    "error_payload",
+                    "debug_payload",
+                ],
+            ) else {
+                continue;
+            };
+            Self::plan_merkle_hashes(&payload, &mut hashes)?;
+            trace_updates.push((id, payload));
+        }
+        let runtime_events = sqlx::query_as::<_, (Uuid, String, Value, Option<Uuid>)>(
+            "select id, event_type, runtime_event_original_payload(payload,raw_json_payloads,flow_run_id), observation_body_content_id from runtime_events
+             where flow_run_id=$1 and event_type in ('node_started','node_finished','node_preview_started','node_preview_completed','node_preview_failed') order by sequence for update",
+        ).bind(flow_run_id).fetch_all(&mut *tx).await?;
+        let mut event_updates = Vec::new();
+        for (id, event_type, original, old_content) in runtime_events {
+            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS)
+            else {
+                continue;
+            };
+            if matches!(event_type.as_str(), "node_started" | "node_finished") {
+                if let Some(body) = observation_bodies::node_body(&payload) {
+                    hashes.insert(canonical_runtime_json_identity(&body)?.0);
+                }
+            }
+            event_updates.push((id, event_type, payload, old_content));
+        }
+        Self::lock_merkle_hashes(&mut tx, application_id, hashes).await?;
         if changed {
             sqlx::query(
                 "update flow_runs set input_payload=($2::jsonb->0), title=$3,
@@ -50,24 +121,7 @@ impl PgControlPlaneStore {
             .await?;
         }
 
-        // `node_runs` is a directory; its payloads and lossless sidecars live
-        // in node_run_details. Existing completed non-LLM nodes can echo input
-        // into their output/developer snapshots; mask those copies as well.
-        let nodes = sqlx::query_as::<_, (Uuid, String, Value)>(
-            "select d.node_run_id, d.section, runtime_original_json(d.payload, d.raw_json_payloads, d.section)
-             from node_runs n join node_run_details d on d.node_run_id=n.id
-             where n.flow_run_id=$1 and d.section in ('input_payload','debug_payload','output_payload','error_payload') and d.payload is not null
-             order by d.node_run_id,d.section for update of d",
-        )
-        .bind(flow_run_id)
-        .fetch_all(&mut *tx)
-        .await?;
-        for (id, section, original) in nodes {
-            let mut payload = original.clone();
-            mask(&mut payload);
-            if payload == original {
-                continue;
-            }
+        for (id, section, payload) in node_updates {
             sqlx::query(
                 "update node_run_details set payload=($3::jsonb->0),
                    raw_json_payloads=(raw_json_payloads-$2) || jsonb_strip_nulls(jsonb_build_object($2::text,$3::jsonb->1))
@@ -102,16 +156,8 @@ impl PgControlPlaneStore {
                  where flow_run_id=$1 and id=$2",
             ).bind(flow_run_id).bind(id).bind(lossless_json_parameter(&payload)).execute(&mut *tx).await?;
         }
-        let runtime_events = sqlx::query_as::<_, (Uuid, String, Value, Option<Uuid>)>(
-            "select id, event_type, runtime_event_original_payload(payload,raw_json_payloads,flow_run_id), observation_body_content_id from runtime_events
-             where flow_run_id=$1 and event_type in ('node_started','node_finished','node_preview_started','node_preview_completed','node_preview_failed') order by sequence for update",
-        ).bind(flow_run_id).fetch_all(&mut *tx).await?;
         let mut replaced_contents = Vec::new();
-        for (id, event_type, original, old_content) in runtime_events {
-            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS)
-            else {
-                continue;
-            };
+        for (id, event_type, payload, old_content) in event_updates {
             let (payload, content, manifest) =
                 if matches!(event_type.as_str(), "node_started" | "node_finished") {
                     observation_bodies::archive_node_event_payload(&mut tx, flow_run_id, &payload)
@@ -137,13 +183,6 @@ impl PgControlPlaneStore {
                  where c.application_id=$1 and c.id=any($2) order by c.content_hash",
             ).bind(application_id).bind(&replaced_contents).fetch_all(&mut *tx).await?;
             sqlx::query(
-                "select pg_advisory_xact_lock(hashtextextended(
-                   case when a.application_type='agent_logs' then 'canonical-runtime-application:'||c.application_id::text
-                   else 'canonical-runtime:'||c.application_id::text||':'||c.content_hash end,0))
-                 from runtime_canonical_contents c join applications a on a.id=c.application_id
-                 where c.id=any($1) order by c.content_hash",
-            ).bind(&owned).execute(&mut *tx).await?;
-            sqlx::query(
                 crate::orchestration_runtime_repository::storage_maintenance::RECLAIM_CONTENTS,
             )
             .bind(application_id)
@@ -152,29 +191,7 @@ impl PgControlPlaneStore {
             .await?;
         }
 
-        // A warm trace can already contain a materialized copy of node I/O.
-        // Its writer takes the same flow row lock. Keep projection references,
-        // counters and locators intact; rewrite only the copied content fields.
-        let traces = sqlx::query_as::<_, (Uuid, Value)>(
-            "select trace_node_id, runtime_original_json(payload,raw_json_payloads,'payload')
-             from application_run_trace_node_contents where flow_run_id=$1 for update",
-        )
-        .bind(flow_run_id)
-        .fetch_all(&mut *tx)
-        .await?;
-        for (id, original) in traces {
-            let Some(payload) = masked_payload_fields(
-                original,
-                mask,
-                &[
-                    "input_payload",
-                    "output_payload",
-                    "error_payload",
-                    "debug_payload",
-                ],
-            ) else {
-                continue;
-            };
+        for (id, payload) in trace_updates {
             sqlx::query(
                 "update application_run_trace_node_contents set payload=($3::jsonb->0),
                    raw_json_payloads=(raw_json_payloads-'payload') || jsonb_strip_nulls(jsonb_build_object('payload',$3::jsonb->1))
@@ -189,7 +206,7 @@ impl PgControlPlaneStore {
         }
         // The deferred reference collector checks all other runs/consumers.
         // Reconcile after refreshing copies, in the same locked transaction.
-        sqlx::query("delete from flow_run_canonical_content_refs where flow_run_id=$1 and content_id not in (select runtime_run_merkle_contents($1))").bind(flow_run_id).execute(&mut *tx).await?;
+        sqlx::query("delete from flow_run_canonical_content_refs where flow_run_id=$1 and content_id not in (select runtime_run_merkle_roots($1))").bind(flow_run_id).execute(&mut *tx).await?;
         tx.commit().await?;
         Ok(())
     }

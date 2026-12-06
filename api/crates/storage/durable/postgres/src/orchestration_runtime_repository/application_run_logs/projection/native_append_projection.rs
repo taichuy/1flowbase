@@ -8,6 +8,7 @@ impl PgControlPlaneStore {
         run: &domain::FlowRunRecord,
         members: &[Uuid],
         progress: &sqlx::postgres::PgRow,
+        preview: Option<&mut std::collections::BTreeSet<String>>,
     ) -> Result<bool> {
         use futures_util::TryStreamExt;
         let row = sqlx::query(r#"select message_projection_revision,
@@ -188,6 +189,13 @@ impl PgControlPlaneStore {
                 context,
                 facts.into_values().collect(),
             );
+            let mut hashes = std::collections::BTreeSet::new();
+            Self::plan_native_messages(&items, &mut hashes)?;
+            if let Some(preview) = preview {
+                preview.extend(hashes);
+                return Ok(true);
+            }
+            Self::lock_merkle_hashes(tx, run.application_id, hashes).await?;
             for (index, (_, key, body)) in items
                 .into_iter()
                 .filter(|(_, _, body)| body.get("_log_source_sequence").is_some())
@@ -204,6 +212,9 @@ impl PgControlPlaneStore {
                 )
                 .await?;
             }
+        }
+        if preview.is_some() {
+            return Ok(true);
         }
         Self::publish_native_projection_progress(tx, run.id, 1, read_events, &conflicting_keys)
             .await?;

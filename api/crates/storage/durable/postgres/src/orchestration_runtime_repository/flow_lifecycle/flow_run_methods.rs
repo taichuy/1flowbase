@@ -344,10 +344,14 @@ impl PgControlPlaneStore {
             {
                 let workspace_id = row.try_get("scope_id")?;
                 let mut run = map_flow_run_record(row)?;
-                Self::finish_initial_run_input(&mut tx, &mut run, &input.input_payload, deferred)
-                    .await?;
                 if let Some(context) = &input.application_run_log_context {
-                    Self::bind_application_run_log_context(&mut tx, &run, context).await?;
+                    Self::bind_application_run_log_context(
+                        &mut tx,
+                        &run,
+                        &input.input_payload,
+                        context,
+                    )
+                    .await?;
                     if supersede_callback_predecessors {
                         let superseded_ids = Self::supersede_callback_predecessors_in_transaction(
                             &mut tx,
@@ -361,6 +365,8 @@ impl PgControlPlaneStore {
                             .await?;
                     }
                 }
+                Self::finish_initial_run_input(&mut tx, &mut run, &input.input_payload, deferred)
+                    .await?;
                 tx.commit().await?;
                 self.observe_application_lifecycle_fact(self.application_lifecycle_fact(
                     workspace_id,
@@ -370,6 +376,7 @@ impl PgControlPlaneStore {
                 for fact in superseded_facts {
                     self.observe_application_lifecycle_fact(Some(fact));
                 }
+
                 (run, true)
             }
         } else {
@@ -617,6 +624,12 @@ impl PgControlPlaneStore {
         input: &FailQueuedFlowRunShellInput,
     ) -> Result<Option<domain::FlowRunRecord>> {
         let mut tx = self.pool().begin().await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[&input.output_payload, &input.error_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -761,6 +774,12 @@ impl PgControlPlaneStore {
         let previous = self
             .application_lifecycle_previous_status(&mut tx, input.flow_run_id)
             .await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[&input.output_payload, &input.error_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -841,6 +860,12 @@ impl PgControlPlaneStore {
         let previous = self
             .application_lifecycle_previous_status(&mut tx, input.flow_run_id)
             .await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[&input.output_payload, &input.error_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -950,6 +975,24 @@ impl PgControlPlaneStore {
                 .await?;
         }
         let error_payload = input.result.error_payload().cloned();
+        let mut hashes = std::collections::BTreeSet::new();
+        Self::plan_merkle_hashes(input.result.output_payload(), &mut hashes)?;
+        if let Some(v) = &error_payload {
+            Self::plan_merkle_hashes(v, &mut hashes)?;
+        }
+        for d in &input.tool_delivery_events {
+            Self::plan_merkle_hashes(&d.payload, &mut hashes)?;
+        }
+        if !hashes.is_empty() {
+            let app = sqlx::query_scalar(
+                "select application_id from flow_runs where id=$1 for no key update",
+            )
+            .bind(input.flow_run_id)
+            .fetch_one(&mut *tx)
+            .await?;
+            Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
+        }
+
         let row = sqlx::query(
             r#"
             update flow_runs

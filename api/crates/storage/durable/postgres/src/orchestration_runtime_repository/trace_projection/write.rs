@@ -209,6 +209,22 @@ async fn write_contents(
     scope_id: Uuid,
     input: &ReplaceApplicationRunTraceProjectionInput,
 ) -> Result<()> {
+    let mut hashes = std::collections::BTreeSet::new();
+    for c in &input.contents {
+        PgControlPlaneStore::plan_merkle_hashes(
+            c.payload.materialize_for_persistence().as_ref(),
+            &mut hashes,
+        )?;
+    }
+    if !hashes.is_empty() {
+        let app = sqlx::query_scalar(
+            "select application_id from flow_runs where id=$1 for no key update",
+        )
+        .bind(input.flow_run_id)
+        .fetch_one(&mut **tx)
+        .await?;
+        PgControlPlaneStore::lock_merkle_hashes(tx, app, hashes).await?;
+    }
     let mut contents = input.contents.iter().peekable();
     while contents.peek().is_some() {
         let mut batch = Vec::new();

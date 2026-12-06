@@ -155,6 +155,17 @@ impl PgControlPlaneStore {
         Ok(())
     }
 
+    fn plan_native_messages(
+        items: &[(i64, String, Value)],
+        hashes: &mut std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        for (_, _, v) in items {
+            if v.get("_log_source_sequence").is_some_and(|v| !v.is_null()) {
+                Self::plan_merkle_hashes(v, hashes)?;
+            }
+        }
+        Ok(())
+    }
     async fn write_application_run_conversation_projection(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         flow_run: &domain::FlowRunRecord,
@@ -624,7 +635,7 @@ impl PgControlPlaneStore {
                         then nullif(btrim(original.output_payload #>> '{content}'), '') end,
                     case when jsonb_typeof(original.output_payload -> 'message') = 'string'
                         then nullif(btrim(original.output_payload #>> '{message}'), '') end,
-                    nullif(btrim(flow_runs.error_payload #>> '{error,message}'), '')
+                    nullif(btrim(original.error_payload #>> '{error,message}'), '')
                 ) as answer,
                 flow_runs.id as detail_run_id,
                 true as can_open_detail,
@@ -642,13 +653,14 @@ impl PgControlPlaneStore {
                       or jsonb_typeof(original.output_payload -> 'content') = 'string'
                       or jsonb_typeof(original.output_payload -> 'message') = 'string'
                     then 'persisted_answer'
-                    when nullif(btrim(flow_runs.error_payload #>> '{error,message}'), '') is not null
+                    when nullif(btrim(original.error_payload #>> '{error,message}'), '') is not null
                     then 'error'
                     else 'none'
                 end as output_source
             from flow_runs
             cross join lateral (select runtime_search_projection(flow_runs.input_payload,flow_runs.raw_json_payloads,'input_payload') as input_payload,
-                runtime_search_projection(flow_runs.output_payload,flow_runs.raw_json_payloads,'output_payload') as output_payload offset 0) original
+                runtime_search_projection(flow_runs.output_payload,flow_runs.raw_json_payloads,'output_payload') as output_payload,
+                runtime_search_projection(flow_runs.error_payload,flow_runs.raw_json_payloads,'error_payload') as error_payload offset 0) original
             join applications on applications.id = flow_runs.application_id
             left join lateral application_run_log_task_user_input_source(
                 case when flow_runs.log_context is not null
@@ -666,14 +678,8 @@ impl PgControlPlaneStore {
         .fetch_optional(self.pool())
         .await?;
 
-        row.map(|row| {
-            let mut item = map_application_run_conversation_message_item(row)?;
-            if item.output_source.as_deref() == Some(APPLICATION_RUN_OUTPUT_SOURCE_ERROR) {
-                item.answer = None;
-            }
-            Ok(item)
-        })
-        .transpose()
+        row.map(map_application_run_conversation_message_item)
+            .transpose()
     }
 
     async fn application_run_conversation_message_item_sequence_exists(

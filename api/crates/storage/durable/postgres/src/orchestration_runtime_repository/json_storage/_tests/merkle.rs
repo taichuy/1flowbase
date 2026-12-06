@@ -32,12 +32,12 @@ fn merkle_plan_uses_encoded_byte_boundaries_and_deduplicates_occurrences() -> Re
 }
 
 #[test]
-fn a_small_wrapper_around_a_shared_leaf_does_not_cost_another_run_reference() -> Result<()> {
+fn a_large_decoded_wrapper_has_a_shareable_identity() -> Result<()> {
     let mut candidates = Candidates::new();
     let value = json!({"content":"a".repeat(4096),"role":"tool"});
     let (node, bytes) = plan(&value, 256, &mut candidates)?;
     assert_eq!(bytes, serde_json::to_vec(&value)?.len());
-    assert!(node.get("o").is_some());
-    assert_eq!(candidates.len(), 1);
+    assert!(node.get("r").is_some());
+    assert_eq!(candidates.len(), 2);
     Ok(())
 }

@@ -245,6 +245,18 @@ impl PgControlPlaneStore {
         }
         lock_flow_run_event_sequence(&mut tx, input.flow_run_id).await?;
         let next_sequence = next_runtime_event_sequence(&mut tx, input.flow_run_id).await?;
+        if input.event_type == "provider_output_item_done" {
+            let mut hashes = std::collections::BTreeSet::new();
+            Self::plan_merkle_hashes(&input.payload, &mut hashes)?;
+            Self::prelock_event_projection(
+                &mut tx,
+                std::slice::from_ref(input),
+                &[record_id],
+                next_sequence,
+                hashes,
+            )
+            .await?;
+        }
         observation_bodies::lock_native_batch(&mut tx, std::slice::from_ref(input)).await?;
         let (payload, observation_body_content_id, observation_body_manifest_id) =
             observation_bodies::archive_payload(&mut tx, input).await?;
@@ -342,12 +354,34 @@ impl PgControlPlaneStore {
         lock_open_flow_run_for_event_append(&mut tx, inputs[0].flow_run_id).await?;
         lock_flow_run_event_sequence(&mut tx, inputs[0].flow_run_id).await?;
         let first_sequence = next_runtime_event_sequence(&mut tx, inputs[0].flow_run_id).await?;
+        let mut hashes = std::collections::BTreeSet::new();
+        for event in inputs {
+            match event.event_type.as_str() {
+                "provider_output_item_done" => {
+                    Self::plan_merkle_hashes(&event.payload, &mut hashes)?
+                }
+                "node_started" | "node_finished" => {
+                    if let Some(body) = observation_bodies::node_body(&event.payload) {
+                        hashes.insert(canonical_runtime_json_identity(&body)?.0);
+                    }
+                }
+                "provider_semantic_step" | "provider_protocol_observation" => {
+                    if let Some(body) = event.payload.get("body") {
+                        hashes.insert(canonical_runtime_json_identity(body)?.0);
+                    }
+                }
+                _ => (),
+            }
+        }
+        let ids: Vec<_> = inputs.iter().map(|_| Uuid::now_v7()).collect();
+        Self::prelock_event_projection(&mut tx, inputs, &ids, first_sequence, hashes).await?;
+        let mut ids = ids.chunks(MAX_BATCH_ROWS);
         observation_bodies::lock_native_batch(&mut tx, inputs).await?;
         // PostgreSQL encodes the bind count as u16; each event binds 18 columns.
         const MAX_BATCH_ROWS: usize = u16::MAX as usize / 18;
         let mut records = Vec::with_capacity(inputs.len());
         let mut sequence = first_sequence;
-        for chunk in inputs.chunks(MAX_BATCH_ROWS) {
+        for (chunk, ids) in inputs.chunks(MAX_BATCH_ROWS).zip(&mut ids) {
             let mut sequences = Vec::with_capacity(chunk.len());
             for input in chunk {
                 sequences.push(sequence);
@@ -407,7 +441,7 @@ impl PgControlPlaneStore {
             builder.push_values(
                 chunk.iter().zip(archived.iter()).enumerate(),
                 |mut row, (index, (input, ((projection, originals), content_id, manifest_id)))| {
-                    row.push_bind(Uuid::now_v7())
+                    row.push_bind(ids[index])
                         .push_bind(input.flow_run_id)
                         .push_bind(input.node_run_id)
                         .push_bind(input.span_id)
@@ -464,6 +498,51 @@ impl PgControlPlaneStore {
         tx.commit().await?;
         records.sort_by_key(|record| record.sequence);
         Ok(records)
+    }
+
+    // Projection revisions, sticky conflicts and cross-run ownership are database facts,
+    // not predictable decorations on the input. Expose pending observations under
+    // the already-held conversation/run locks to the same read-only planner used by
+    // the publisher. Roll back both preview events and their revision triggers before
+    // acquiring any canonical lock. The real inserts reuse the same IDs and ranks.
+    async fn prelock_event_projection(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        inputs: &[AppendRuntimeEventInput],
+        ids: &[Uuid],
+        mut sequence: i64,
+        mut hashes: std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        use sqlx::Acquire;
+        let run = inputs[0].flow_run_id;
+        let has_output = inputs
+            .iter()
+            .any(|e| e.event_type == "provider_output_item_done");
+        if !has_output && hashes.is_empty() {
+            return Ok(());
+        }
+        let (app, needs_preview):(Uuid,bool)=sqlx::query_as("select f.application_id,f.log_context is not null and a.application_type <> 'agent_logs' from flow_runs f join applications a on a.id=f.application_id where f.id=$1").bind(run).fetch_one(&mut **tx).await?;
+        if has_output && needs_preview {
+            let mut stage = tx.begin().await?;
+            for (e, id) in inputs.iter().zip(ids) {
+                if e.event_type == "provider_output_item_done" {
+                    // Preserve ordered source JSON (including NUL) without creating
+                    // CAS ownership. Only item presence is needed by the fact scan.
+                    let item = if e.payload.get("item").is_some() {
+                        json!({"item":{}})
+                    } else {
+                        json!({})
+                    };
+                    sqlx::query("insert into runtime_events(id,flow_run_id,node_run_id,sequence,event_type,layer,source,trust_level,payload,raw_json_payloads,visibility,durability) values($1,$2,$3,$4,$5,$6,$7,$8,$9,jsonb_build_object('payload',$10::text),$11,$12) on conflict(id) do update set id=runtime_events.id").bind(id).bind(run).bind(e.node_run_id).bind(sequence).bind(&e.event_type).bind(e.layer.as_str()).bind(e.source.as_str()).bind(e.trust_level.as_str()).bind(item).bind(serde_json::to_string(&e.payload)?).bind(e.visibility.as_str()).bind(e.durability.as_str()).execute(&mut *stage).await?;
+                }
+                sequence = sequence
+                    .checked_add(1 + observation_bodies::occurrence_count(e)?)
+                    .ok_or_else(|| anyhow!("runtime event sequence overflow"))?;
+            }
+            let record = Self::fetch_application_run_projection_flow_run(&mut stage, run).await?;
+            Self::native_projection_in_tx(&mut stage, &record, Some(&mut hashes)).await?;
+            stage.rollback().await?;
+        }
+        Self::lock_merkle_hashes(tx, app, hashes).await
     }
 
     async fn append_runtime_item(

@@ -1,3 +1,4 @@
+  and not exists(select 1 from runtime_canonical_content_edges e where e.child_content_id=c.id)
   and not exists(select 1 from flow_run_canonical_content_refs r where r.content_id=c.id)
   and not exists(select 1 from runtime_events e where e.observation_body_content_id=c.id)
   and not exists(select 1 from client_trajectory_captures cap where cardinality(cap.packed_content_ids)>0 and cap.packed_content_ids @> array[c.id])

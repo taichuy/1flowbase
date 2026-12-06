@@ -146,7 +146,7 @@ async fn selective_application_backup_restores_exact_native_snapshot_and_owners(
     .fetch_one(&db)
     .await
     .unwrap();
-    assert!(refs > 1);
+    assert_eq!(refs, 1);
     assert_eq!(restored, event.payload);
     assert_eq!(restored["body"], body);
     let owners: (i64, i64, i64) = sqlx::query_as("select (select count(*) from runtime_native_snapshot_manifests),(select count(*) from runtime_native_snapshot_items),(select count(*) from runtime_native_snapshot_references)").fetch_one(&db).await.unwrap();

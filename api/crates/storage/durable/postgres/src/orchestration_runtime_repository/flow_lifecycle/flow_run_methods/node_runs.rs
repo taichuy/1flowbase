@@ -7,6 +7,12 @@ impl PgControlPlaneStore {
     ) -> Result<domain::NodeRunRecord> {
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[&input.input_payload, &input.debug_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             with locked_flow as (
@@ -100,6 +106,16 @@ impl PgControlPlaneStore {
             tx.rollback().await?;
             return Err(ControlPlaneError::Conflict("flow_run_terminal").into());
         };
+        Self::prelock_run_json_values(
+            &mut tx,
+            locked_flow,
+            &[
+                &input.output_payload,
+                &input.error_payload,
+                &input.debug_payload,
+            ],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             with locked_flow as (

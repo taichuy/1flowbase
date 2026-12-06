@@ -587,6 +587,15 @@ impl PgControlPlaneStore {
         }
         let requests:Vec<(Uuid,Uuid)>=sqlx::query_as("select flow_run_id,request_id from client_trajectory_captures where flow_run_id=any($1) and record_id is null and status in ('complete','incomplete') and not directory_packed order by flow_run_id,request_id limit $2")
             .bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;
+        let request_ids: Vec<Uuid> = requests.iter().map(|(_, id)| *id).collect();
+        let groups:Vec<(Uuid,Vec<String>)>=sqlx::query_as("select c.application_id,array_agg(c.content_hash) from client_trajectory_sections s join runtime_canonical_contents c on c.id=s.content_id where s.request_id=any($1) group by c.application_id order by c.application_id").bind(request_ids).fetch_all(&mut *tx).await?;
+        for (app, hashes) in groups {
+            sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
+                .bind(app)
+                .bind(hashes)
+                .execute(&mut *tx)
+                .await?;
+        }
         for (run, request) in requests {
             count += u64::from(directory::pack(&mut tx, run, request).await?);
         }

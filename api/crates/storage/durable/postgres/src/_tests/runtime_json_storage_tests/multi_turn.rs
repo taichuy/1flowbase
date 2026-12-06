@@ -114,6 +114,8 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
     let system = records(0, 40 * 1024);
     let tools:Vec<Value>=(0..30).map(|i| json!({"type":"function","name":format!("lookup_{i}"),"description":records(1000+20*i,1024),"parameters":{"type":"object","required":["record"],"properties":{"record":{"type":"string"}}}})).collect();
     let mut history = Vec::new();
+    let mut previous_edges = 0;
+    let mut second = (0, 0);
     let mut sizes = [0; 4];
     for turn in 1..=20 {
         let run = if turn == 1 {
@@ -242,6 +244,19 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
         assert_eq!(saved.response_payload.as_ref(), Some(&delta));
         history.push(json!({"role":"assistant","content":format!("Record {turn} validated.")}));
 
+        if compact {
+            let (roots,total):(i64,i64)=sqlx::query_as("select (select count(*) from flow_run_canonical_content_refs where flow_run_id=$1), (select count(*) from flow_run_canonical_content_refs)+(select count(*) from runtime_canonical_content_edges)").bind(run).fetch_one(pool).await?;
+            let delta = total - previous_edges;
+            if turn == 2 {
+                second = (roots, delta);
+            }
+            if turn == 20 {
+                eprintln!("turn 2 roots/delta={second:?}; turn 20 roots/delta=({roots},{delta})");
+                assert_eq!(roots, second.0);
+                assert!(roots <= 10 && delta <= 2 * second.1);
+            }
+            previous_edges = total;
+        }
         if let Some(i) = [1, 2, 19, 20].iter().position(|t| *t == turn) {
             sizes[i] = size(pool).await? - empty;
         }

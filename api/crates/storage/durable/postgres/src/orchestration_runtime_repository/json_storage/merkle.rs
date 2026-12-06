@@ -75,17 +75,48 @@ fn reference(
     }
 }
 
+fn array_size(nodes: &[(Value, usize)]) -> usize {
+    2 + nodes.len().saturating_sub(1) + nodes.iter().map(|(_, bytes)| bytes).sum::<usize>()
+}
+
+fn array_spine(
+    mut nodes: Vec<(Value, usize)>,
+    threshold: usize,
+    candidates: &mut Candidates,
+) -> Result<Value> {
+    let mut tag = "a";
+    while nodes.len() > 16 {
+        let mut segments = Vec::new();
+        for group in nodes.chunks(16) {
+            // Concatenation removes child brackets and adds a comma between segments.
+            let bytes = if tag == "a" {
+                array_size(group)
+            } else {
+                array_size(group) - 2 * group.len()
+            };
+            let tree = json!({(tag):group.iter().map(|(node,_)|node).collect::<Vec<_>>()});
+            let segment = if group.len() == 16 || bytes >= threshold {
+                reference(tree, bytes, false, candidates)?
+            } else {
+                tree
+            };
+            segments.push((segment, bytes));
+        }
+        tag = "c";
+        nodes = segments;
+    }
+    Ok(json!({(tag):nodes.into_iter().map(|(node,_)|node).collect::<Vec<_>>()}))
+}
+
 fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Value, usize)> {
     let (tree, size) = match x {
         Value::Array(items) => {
-            let mut nodes = Vec::with_capacity(items.len());
-            let mut n = 2 + items.len().saturating_sub(1);
-            for item in items {
-                let (node, size) = plan(item, 256, candidates)?;
-                n += size;
-                nodes.push(node);
-            }
-            (json!({"a":nodes}), n)
+            let nodes = items
+                .iter()
+                .map(|item| plan(item, 256, candidates))
+                .collect::<Result<Vec<_>>>()?;
+            let bytes = array_size(&nodes);
+            (array_spine(nodes, threshold, candidates)?, bytes)
         }
         Value::Object(obj) if !obj.keys().any(|k| k.contains('\0')) => {
             let mut pairs = Vec::with_capacity(obj.len());
@@ -115,12 +146,9 @@ fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Val
             ));
         }
     };
-    // Once a child has become a reference, its decoded bytes no longer cost
-    // space in the parent. Charging those bytes again creates a CAS row and
-    // a per-run ownership edge for even a tiny wrapper around a shared leaf.
     let syntax = serde_json::to_vec(&tree)?.len();
     Ok((
-        if (size >= threshold && syntax >= threshold) || syntax > 3800 {
+        if size >= threshold || syntax > 3800 {
             reference(tree, size, false, candidates)?
         } else {
             tree
@@ -129,16 +157,20 @@ fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Val
     ))
 }
 
-fn resolve(tree: &mut Value, ids: &BTreeMap<String, Uuid>) -> Result<()> {
+fn resolve(tree: &mut Value, ids: &BTreeMap<String, Uuid>, refs: &mut Vec<Uuid>) -> Result<()> {
     if let Some(hash) = tree.get("r").and_then(Value::as_str) {
-        *tree = json!({"r":ids.get(hash).context("missing planned Merkle identity")?});
-    } else if let Some(a) = tree.get_mut("a").and_then(Value::as_array_mut) {
+        let id = *ids.get(hash).context("missing planned Merkle identity")?;
+        refs.push(id);
+        *tree = json!({"r":id});
+    } else if tree.get("a").is_some() || tree.get("c").is_some() {
+        let tag = if tree.get("a").is_some() { "a" } else { "c" };
+        let a = tree[tag].as_array_mut().context("invalid array node")?;
         for item in a {
-            resolve(item, ids)?;
+            resolve(item, ids, refs)?;
         }
     } else if let Some(o) = tree.get_mut("o").and_then(Value::as_array_mut) {
         for pair in o {
-            resolve(&mut pair[1], ids)?;
+            resolve(&mut pair[1], ids, refs)?;
         }
     }
     Ok(())
@@ -188,9 +220,19 @@ async fn put_canonical_runtime_contents_batch_in_transaction(
         present.insert(hash, bytes);
     }
     let mut rows = Vec::new();
+    let mut parents = Vec::new();
+    let mut children = Vec::new();
     for (hash, mut candidate) in candidates {
         if candidate.kind != Kind::Literal {
-            resolve(&mut candidate.tree, &ids)?;
+            let start = children.len();
+            resolve(&mut candidate.tree, &ids, &mut children)?;
+            if present.contains_key(&hash) {
+                children.truncate(start);
+            }
+            parents.resize(
+                children.len(),
+                *ids.get(&hash).context("missing parent identity")?,
+            );
         }
         let packet = match candidate.kind {
             Kind::Literal => lossless_json_value(&candidate.tree),
@@ -220,18 +262,68 @@ async fn put_canonical_runtime_contents_batch_in_transaction(
         returning id
     ) insert into runtime_observation_body_ownership(content_id) select id from added"#)
         .bind(scope).bind(app).bind(Value::Array(rows)).execute(&mut **tx).await?;
-    sqlx::query(
-        "insert into flow_run_canonical_content_refs(flow_run_id,content_id)
-        select $1,unnest($2::uuid[]) on conflict do nothing",
-    )
-    .bind(run)
-    .bind(ids.values().copied().collect::<Vec<_>>())
-    .execute(&mut **tx)
-    .await?;
+    sqlx::query("insert into runtime_canonical_content_edges(parent_content_id,child_content_id) select * from unnest($1::uuid[], $2::uuid[]) on conflict do nothing").bind(parents).bind(children).execute(&mut **tx).await?;
     Ok(ids)
 }
 
+fn plan_root(value: &Value) -> Result<(Value, Candidates)> {
+    let mut candidates = Candidates::new();
+    let (mut tree, bytes) = plan(value, 512, &mut candidates)?;
+    // Published sidecars keep one stable root ID. Inline small wrappers
+    // only within that root; the read and reachability contracts stay fixed.
+    if tree.get("r").is_none() {
+        tree = reference(tree, bytes, false, &mut candidates)?;
+    }
+    Ok((tree, candidates))
+}
+
 impl PgControlPlaneStore {
+    pub(crate) fn plan_merkle_hashes(
+        value: &Value,
+        hashes: &mut std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        if serde_json::to_vec(value)?.len() >= 1024 {
+            hashes.extend(plan_root(value)?.1.into_keys());
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn lock_merkle_hashes(
+        tx: &mut Transaction<'_, Postgres>,
+        app: Uuid,
+        hashes: std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        if !hashes.is_empty() {
+            sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
+                .bind(app)
+                .bind(hashes.into_iter().collect::<Vec<_>>())
+                .execute(&mut **tx)
+                .await?;
+        }
+        Ok(())
+    }
+
+    pub(crate) async fn prelock_run_json_values(
+        tx: &mut Transaction<'_, Postgres>,
+        run: Uuid,
+        values: &[&(dyn super::JsonParameter + Sync)],
+    ) -> Result<()> {
+        let mut hashes = std::collections::BTreeSet::new();
+        for value in values.iter().filter_map(|v| v.json_value()) {
+            Self::plan_merkle_hashes(value, &mut hashes)?;
+        }
+        if !hashes.is_empty() {
+            let app = sqlx::query_scalar(
+                "select application_id from flow_runs where id=$1 for no key update",
+            )
+            .bind(run)
+            .fetch_one(&mut **tx)
+            .await?;
+            Self::lock_merkle_hashes(tx, app, hashes).await?;
+        }
+        Ok(())
+    }
+
     /// Adapter packet [query projection, original sidecar]. All references share
     /// the caller's transaction and are retained for the owner's run lifetime.
     pub async fn merkle_json_parameter_in_tx(
@@ -245,17 +337,21 @@ impl PgControlPlaneStore {
         if serde_json::to_vec(value)?.len() < 1024 {
             return Ok(lossless_json_value(value));
         }
-        let mut candidates = Candidates::new();
-        let (mut tree, bytes) = plan(value, 512, &mut candidates)?;
-        // Published sidecars keep one stable root ID. Inline small wrappers
-        // only within that root; the read and reachability contracts stay fixed.
-        if tree.get("r").is_none() {
-            tree = reference(tree, bytes, false, &mut candidates)?;
-        }
+        let (mut tree, candidates) = plan_root(value)?;
         let ids =
             put_canonical_runtime_contents_batch_in_transaction(tx, scope, app, run, candidates)
                 .await?;
-        resolve(&mut tree, &ids)?;
+        let mut roots = Vec::new();
+        resolve(&mut tree, &ids, &mut roots)?;
+        sqlx::query(
+            "insert into flow_run_canonical_content_refs(flow_run_id,content_id)
+        select $1,unnest($2::uuid[]) on conflict do nothing",
+        )
+        .bind(run)
+        .bind(roots)
+        .execute(&mut **tx)
+        .await?;
+
         let mut projection = match value {
             Value::Object(o) => Value::Object(
                 o.iter()

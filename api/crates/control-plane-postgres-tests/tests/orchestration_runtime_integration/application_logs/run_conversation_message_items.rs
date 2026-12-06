@@ -262,6 +262,11 @@ async fn terminal_failed_and_cancelled_runs_write_current_projection_items() {
         )
         .await;
 
+        let message = if index == 0 {
+            "e".repeat(4096)
+        } else {
+            format!("terminal error {index}")
+        };
         <PgControlPlaneStore as OrchestrationRuntimeRepository>::update_flow_run(
             &store,
             &UpdateFlowRunInput {
@@ -270,7 +275,7 @@ async fn terminal_failed_and_cancelled_runs_write_current_projection_items() {
                 output_payload: json!({}),
                 error_payload: Some(json!({
                     "error": {
-                        "message": format!("terminal error {index}")
+                        "message": message
                     }
                 })),
                 finished_at: Some(
@@ -291,10 +296,10 @@ async fn terminal_failed_and_cancelled_runs_write_current_projection_items() {
             .unwrap()
             .expect("terminal run should exist");
         assert_eq!(current_item.status, status.as_str());
-        assert!(
-            current_item.answer.is_none(),
-            "an error is not an assistant business answer"
-        );
+        assert_eq!(current_item.answer.as_deref(), Some(message.as_str()));
+        if index == 0 {
+            assert!(sqlx::query_scalar::<_,bool>("select raw_json_payloads#>>'{error_payload,v}'='1' and error_payload#>>'{error,message}' is null from flow_runs where id=$1").bind(run.id).fetch_one(store.pool()).await.unwrap());
+        }
         assert_eq!(current_item.output_source.as_deref(), Some("error"));
 
         let projected_current = sqlx::query_as::<_, (String, String)>(
@@ -310,7 +315,7 @@ async fn terminal_failed_and_cancelled_runs_write_current_projection_items() {
         .await
         .unwrap();
         assert_eq!(projected_current.0, status.as_str());
-        assert_eq!(projected_current.1, format!("terminal error {index}"));
+        assert_eq!(projected_current.1, message);
     }
 }
 

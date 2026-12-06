@@ -226,7 +226,10 @@ impl PgControlPlaneStore {
         for candidate in &candidates {
             let mut canonical = Vec::new();
             write_canonical_runtime_json(&candidate.payload, &mut canonical)?;
-            let source_hash = format!("sha256:{:x}", base16ct::HexDisplay(&Sha256::digest(&canonical)));
+            let source_hash = format!(
+                "sha256:{:x}",
+                base16ct::HexDisplay(&Sha256::digest(&canonical))
+            );
             let source_bytes = u64::try_from(canonical.len())?;
             let lock_key = format!(
                 "{}:{}:{}",
@@ -621,6 +624,7 @@ impl PgControlPlaneStore {
                 r#"
                 delete from runtime_canonical_contents contents
                  where contents.id = any($1)
+                   and not exists(select 1 from runtime_canonical_content_edges e where e.child_content_id=contents.id)
                    and not exists(select 1 from flow_run_canonical_content_refs r where r.content_id=contents.id)
                    and not exists (
                        select 1 from runtime_context_projections projections

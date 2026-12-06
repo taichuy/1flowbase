@@ -229,6 +229,7 @@ async fn five_turns_share_prompt_schemas_and_callback_without_changing_read_mode
         assert_eq!(offloaded, 4);
     }
     let canonical:Vec<(Uuid,Value)>=sqlx::query_as("select id,runtime_original_json(content,raw_json_payloads,'content') from runtime_canonical_contents where application_id=$1").bind(seeded.application_id).fetch_all(store.pool()).await.unwrap();
+    let mut shared = Vec::new();
     for expected in std::iter::once(&system)
         .chain(schemas.iter())
         .chain(std::iter::once(&callback))
@@ -239,7 +240,39 @@ async fn five_turns_share_prompt_schemas_and_callback_without_changing_read_mode
             .map(|(id, _)| *id)
             .collect();
         assert_eq!(ids.len(), 1);
-        let owners:i64=sqlx::query_scalar("select count(*) from flow_run_canonical_content_refs where flow_run_id=any($1) and content_id=$2").bind(&runs).bind(ids[0]).fetch_one(store.pool()).await.unwrap();
+        shared.push(ids[0]);
+        let owners:i64=sqlx::query_scalar("select count(*) from unnest($1::uuid[]) run where $2=any(array(select runtime_run_merkle_contents(run)))").bind(&runs).bind(ids[0]).fetch_one(store.pool()).await.unwrap();
         assert_eq!(owners, 5);
+    }
+    for run in &runs {
+        let refs: i64 = sqlx::query_scalar(
+            "select count(*) from flow_run_canonical_content_refs where flow_run_id=$1",
+        )
+        .bind(run)
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+        assert!(refs > 0 && refs <= 10);
+    }
+    for (i, run) in runs.iter().enumerate() {
+        sqlx::query("delete from flow_runs where id=$1")
+            .bind(run)
+            .execute(store.pool())
+            .await
+            .unwrap();
+        let remaining: i64 =
+            sqlx::query_scalar("select count(*) from runtime_canonical_contents where id=any($1)")
+                .bind(&shared)
+                .fetch_one(store.pool())
+                .await
+                .unwrap();
+        assert_eq!(
+            remaining,
+            if i + 1 == runs.len() {
+                0
+            } else {
+                shared.len() as i64
+            }
+        );
     }
 }

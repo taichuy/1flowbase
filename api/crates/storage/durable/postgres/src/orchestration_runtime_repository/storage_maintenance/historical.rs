@@ -149,9 +149,23 @@ impl PgControlPlaneStore {
                             .execute(&mut *tx)
                             .await?;
                     }
+                    let mut hashes = std::collections::BTreeSet::new();
+                    let mut parsed = Vec::with_capacity(rows.len());
                     for (key, raw) in rows {
+                        let value = serde_json::from_str(&raw)?;
+                        Self::plan_merkle_hashes(&value, &mut hashes)?;
+                        parsed.push((key, raw, value));
+                    }
+                    if !parsed.is_empty() {
+                        let app =
+                            sqlx::query_scalar("select application_id from flow_runs where id=$1")
+                                .bind(run)
+                                .fetch_one(&mut *tx)
+                                .await?;
+                        Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
+                    }
+                    for (key, raw, value) in parsed {
                         cursor = Some(key);
-                        let value: Value = serde_json::from_str(&raw)?;
                         let Some(packet) =
                             Self::historical_json_parameter(&mut tx, run, mode, &value).await?
                         else {
@@ -203,24 +217,22 @@ impl PgControlPlaneStore {
         let mut cursor = None::<Uuid>;
         let mut total = 0;
         loop {
-            let ids:Vec<(Uuid,Uuid,String)>=sqlx::query_as(concat!("select c.id,c.application_id,c.content_hash from runtime_canonical_contents c join runtime_observation_body_ownership o on o.content_id=c.id where ($1::uuid is null or c.application_id=$1) and ($2::uuid is null or c.id>$2) ",include_str!("without_content_owners.sql")," order by c.id limit $3")).bind(app).bind(cursor).bind(batch).fetch_all(self.pool()).await?;
+            let ids:Vec<(Uuid,Uuid)>=sqlx::query_as(concat!("select c.id,c.application_id from runtime_canonical_contents c join runtime_observation_body_ownership o on o.content_id=c.id where ($1::uuid is null or c.application_id=$1) and ($2::uuid is null or c.id>$2) ",include_str!("without_content_owners.sql")," order by c.id limit $3")).bind(app).bind(cursor).bind(batch).fetch_all(self.pool()).await?;
             if ids.is_empty() {
                 break;
             }
             cursor = ids.last().map(|r| r.0);
             // Take the writers' hash locks before the fresh owner recheck. A
             // concurrent run attaching the same object wins or waits safely.
-            let mut groups = std::collections::BTreeMap::<Uuid, (Vec<Uuid>, Vec<String>)>::new();
-            for (id, app, hash) in ids {
-                let (ids, hashes) = groups.entry(app).or_default();
-                ids.push(id);
-                hashes.push(hash);
+            let mut groups = std::collections::BTreeMap::<Uuid, Vec<Uuid>>::new();
+            for (id, app) in ids {
+                groups.entry(app).or_default().push(id);
             }
-            for (app, (ids, hashes)) in groups {
+            for (app, ids) in groups {
                 let mut tx = self.pool().begin().await?;
-                sqlx::query("select lock_runtime_canonical_hashes($1,$2)")
+                sqlx::query("select lock_runtime_canonical_hashes($1,array(select c.content_hash from runtime_canonical_contents c where c.id in (select runtime_merkle_closure($2))))")
                     .bind(app)
-                    .bind(hashes)
+                    .bind(&ids)
                     .execute(&mut *tx)
                     .await?;
                 total+=sqlx::query(concat!("delete from runtime_canonical_contents c where c.application_id=$1 and c.id=any($2) and exists(select from runtime_observation_body_ownership o where o.content_id=c.id) ",include_str!("without_content_owners.sql"))).bind(app).bind(ids).execute(&mut *tx).await?.rows_affected();

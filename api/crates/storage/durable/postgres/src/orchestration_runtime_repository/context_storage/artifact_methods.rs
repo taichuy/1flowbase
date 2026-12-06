@@ -100,6 +100,16 @@ impl PgControlPlaneStore {
     ) -> Result<domain::FlowRunRecord> {
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[
+                &input.input_payload,
+                &input.output_payload,
+                &input.error_payload,
+            ],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -164,6 +174,17 @@ impl PgControlPlaneStore {
         if let Some(source_run) = source_run {
             lock_application_run_native_projection(&mut tx, source_run).await?;
         }
+        Self::prelock_run_json_values(
+            &mut tx,
+            source_run.ok_or(sqlx::Error::RowNotFound)?,
+            &[
+                &input.input_payload,
+                &input.output_payload,
+                &input.error_payload,
+                &input.debug_payload,
+            ],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update node_run_records
@@ -287,6 +308,12 @@ impl PgControlPlaneStore {
         let run = lock_callback_task_mutation(&mut tx, input.callback_task_id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            run,
+            &[&input.request_payload, &input.response_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_run_callback_tasks
