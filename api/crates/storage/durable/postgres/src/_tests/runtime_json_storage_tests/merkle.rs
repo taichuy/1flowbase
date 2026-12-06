@@ -498,15 +498,30 @@ async fn repack_single_root_native_message_restores_task_final_answer() -> anyho
 
 #[tokio::test]
 async fn canonical_writers_share_but_exclude_collectors() -> anyhow::Result<()> {
-    let (store, _, app, _) = seed().await;
+    let (store, _, app, scope) = seed().await;
+    let warm = store
+        .put_canonical_runtime_content(&PutCanonicalRuntimeContentInput {
+            scope_id: scope,
+            application_id: app,
+            content: json!("shared system prompt"),
+        })
+        .await?;
     let mut first = store.pool().begin().await?;
     let mut peer = store.pool().begin().await?;
-    let writer = "select lock_runtime_canonical_hashes($1,array['shared','orphan'])";
-    sqlx::query(writer).bind(app).execute(&mut *first).await?;
-    let exclusive: bool = sqlx::query_scalar("select pg_try_advisory_xact_lock(hashtextextended('canonical-runtime:'||$1::uuid::text||':orphan',0))").bind(app).fetch_one(&mut *peer).await?;
+    let writer = "select lock_runtime_canonical_hashes($1,array[$2::text])";
+    sqlx::query(writer)
+        .bind(app)
+        .bind(&warm.content_hash)
+        .execute(&mut *first)
+        .await?;
+    let exclusive: bool = sqlx::query_scalar("select pg_try_advisory_xact_lock(hashtextextended('canonical-runtime:'||$1::uuid::text||':'||$2::text,0))").bind(app).bind(&warm.content_hash).fetch_one(&mut *peer).await?;
     assert!(!exclusive);
     tokio::time::timeout(std::time::Duration::from_secs(2), async {
-        sqlx::query(writer).bind(app).execute(&mut *peer).await?;
+        sqlx::query(writer)
+            .bind(app)
+            .bind(&warm.content_hash)
+            .execute(&mut *peer)
+            .await?;
         peer.commit().await
     })
     .await??;

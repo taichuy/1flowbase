@@ -82,6 +82,9 @@ impl PgControlPlaneStore {
                         "log_context",
                         "log_conversation_id"
                         | "log_task_run_id"
+                        | "turn_id"
+                        | "thread_id"
+                        | "protocol"
                         | "identity_status"
                         | "request_kind",
                     ) => true,
@@ -221,3 +224,7 @@ impl PgControlPlaneStore {
         Ok(projection)
     }
 }
+
+#[cfg(test)]
+#[path = "_tests/run_parameter.rs"]
+mod tests;

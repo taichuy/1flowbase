@@ -297,6 +297,20 @@ async fn native_llm_node_succeeds_after_published_output() -> anyhow::Result<()>
         let now = OffsetDateTime::now_utc();
         let mut writer = store.pool().begin().await?;
         if turn == 32 {
+            let conversation:String=sqlx::query_scalar("select log_context->>'log_conversation_id' from flow_runs where application_id=$1 and api_key_id=$2 limit 1").bind(seeded.application_id).bind(key).fetch_one(&mut *writer).await?;
+            let plan: Value = sqlx::query_scalar("explain (analyze, format json) select (log_context->>'log_task_run_id')::uuid from flow_runs where application_id=$1 and api_key_id=$2 and log_context->>'log_conversation_id'=$3 and log_context->>'turn_id'=$4 and log_context->>'log_task_run_id' is not null order by id limit 1")
+                .bind(seeded.application_id).bind(key).bind(conversation).bind("turn-32").fetch_one(&mut *writer).await?;
+            let scan = &plan[0]["Plan"]["Plans"][0];
+            assert_eq!(scan["Node Type"], "Index Scan", "{plan}");
+            assert_eq!(scan["Index Name"], "flow_runs_log_conversation", "{plan}");
+            assert!(
+                scan["Index Cond"]
+                    .as_str()
+                    .is_some_and(|cond| cond.contains("turn_id")),
+                "{plan}"
+            );
+            assert_eq!(scan["Rows Removed by Filter"].as_f64(), Some(0.0), "{plan}");
+            assert_eq!(scan["Actual Rows"].as_f64(), Some(0.0), "{plan}");
             sqlx::query("select lock_runtime_canonical_hashes($1,array['sha256:'||encode(sha256(convert_to($2::jsonb::text,'UTF8')),'hex')])").bind(seeded.application_id).bind(&prompt).execute(&mut *writer).await?;
         }
         let create_and_start = async {
@@ -412,6 +426,74 @@ async fn native_llm_node_succeeds_after_published_output() -> anyhow::Result<()>
             after.1 > facts.0,
             "the revision trigger must actually advance"
         );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn cold_create_node_run_reversed_slots() -> anyhow::Result<()> {
+    let db = isolated_database().await;
+    let store = strict_store(&db).await?;
+    run_migrations(store.pool()).await?;
+    let s = seed_runtime_base(&store).await;
+    let c = seed_compiled_plan(&store, &s).await;
+    let now = OffsetDateTime::now_utc();
+    let mut args = Vec::new();
+    for (x, y) in [("a", "b"), ("b", "a")] {
+        let r = seed_flow_run(&store, &s, &c, now).await;
+        args.push(CreateNodeRunInput {
+            flow_run_id: r.id,
+            node_id: "qa".into(),
+            node_type: "start".into(),
+            node_alias: "qa".into(),
+            status: NodeRunStatus::Running,
+            input_payload: json!(x.repeat(2048)),
+            debug_payload: json!(y.repeat(2048)),
+            started_at: now,
+        });
+    }
+    // Release once both writers reach the insert, or the second writer waits
+    // for the first writer’s cold prelock. The barrier itself never upgrades.
+    let mut gate = store.pool().begin().await?;
+    let coord: i32 =
+        sqlx::query_scalar("select pg_backend_pid() from pg_advisory_xact_lock(3037,44001)")
+            .fetch_one(&mut *gate)
+            .await?;
+    sqlx::raw_sql("create function qa_barrier() returns trigger language plpgsql as $$begin perform pg_advisory_xact_lock_shared(3037,44001);return new;end$$;create trigger qa_barrier after insert on runtime_canonical_contents for each row execute function qa_barrier();").execute(store.pool()).await?;
+    let drive = async {
+        let ready = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+            loop {
+                let ready: bool = sqlx::query_scalar(
+                    r#"with at_gate as materialized (
+                select pid from pg_locks where locktype='advisory' and classid=3037 and objid=44001
+                  and objsubid=2 and not granted and $1=any(pg_blocking_pids(pid)))
+                select (select count(*) from at_gate)=2 or exists (
+                    select 1 from pg_locks l join at_gate g on g.pid=any(pg_blocking_pids(l.pid))
+                    where l.locktype='advisory' and l.objsubid=1 and not l.granted)"#,
+                )
+                .bind(coord)
+                .fetch_one(&mut *gate)
+                .await?;
+                if ready {
+                    return anyhow::Ok(());
+                }
+                tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+            }
+        })
+        .await;
+        gate.rollback().await?;
+        ready??;
+        anyhow::Ok(())
+    };
+    let (gate, a, b) = tokio::join!(
+        drive,
+        store.create_node_run(&args[0]),
+        store.create_node_run(&args[1])
+    );
+    gate?;
+    for (node, input) in [a?, b?].iter().zip(&args) {
+        assert_eq!(node.input_payload, input.input_payload);
+        assert_eq!(node.debug_payload, input.debug_payload);
     }
     Ok(())
 }
