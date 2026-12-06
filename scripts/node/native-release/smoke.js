@@ -30,7 +30,7 @@ async function smoke(stage, evidence, { verifyBootstrapAndTcp = false } = {}) {
   let pgPort = await freePort();
   while (pgPort === httpPort) pgPort = await freePort();
   const env = { ...process.env };
-  writeEnv(stage, { FLOWBASE_DATA_DIR: data, API_SERVER_ADDR: `127.0.0.1:${httpPort}`, API_DATABASE_URL: `postgres://postgres:__GENERATE__@127.0.0.1:${pgPort}/1flowbase`, API_PROVIDER_SECRET_MASTER_KEY: '__GENERATE__', API_AUTH_PUBLIC_ORIGIN: `http://127.0.0.1:${httpPort}`, API_ALLOWED_ORIGINS: `http://127.0.0.1:${httpPort}`, FLOWBASE_OPEN_BROWSER: 'false', API_BUSINESS_FILE_LOCAL_ROOT: path.join(data, 'api/storage'), API_PROVIDER_INSTALL_ROOT: path.join(data, 'api/plugins'), API_HOST_EXTENSION_DROPIN_ROOT: path.join(data, 'api/plugins/host-extension/dropins'), API_MCP_TEMPLATE_LIBRARY_ROOT: path.join(data, 'api/storage/extension-center/mcp'), API_SYSTEM_BACKUP_REPOSITORY_ROOT: path.join(data, 'backups') });
+  writeEnv(stage, { FLOWBASE_DATA_DIR: data, API_SERVER_ADDR: `127.0.0.1:${httpPort}`, API_DATABASE_URL: `postgres://postgres:__GENERATE__@127.0.0.1:${pgPort}/1flowbase`, API_PROVIDER_SECRET_MASTER_KEY: '__GENERATE__', API_ALLOWED_ORIGINS: `http://127.0.0.1:${httpPort}`, FLOWBASE_OPEN_BROWSER: 'false', API_BUSINESS_FILE_LOCAL_ROOT: path.join(data, 'api/storage'), API_PROVIDER_INSTALL_ROOT: path.join(data, 'api/plugins'), API_HOST_EXTENSION_DROPIN_ROOT: path.join(data, 'api/plugins/host-extension/dropins'), API_MCP_TEMPLATE_LIBRARY_ROOT: path.join(data, 'api/storage/extension-center/mcp'), API_SYSTEM_BACKUP_REPOSITORY_ROOT: path.join(data, 'backups') });
   const bootstrap = verifyBootstrapAndTcp ? {
     BOOTSTRAP_ROOT_ACCOUNT: 'native-config-probe',
     BOOTSTRAP_ROOT_EMAIL: 'native-config-probe@example.com',

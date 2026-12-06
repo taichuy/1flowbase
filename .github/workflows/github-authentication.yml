@@ -80,7 +80,6 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: '0'
       DATABASE_URL: postgres://postgres:github-auth-fixture-only@127.0.0.1:5432/1flowbase
       API_DATABASE_URL: postgres://postgres:github-auth-fixture-only@127.0.0.1:5432/1flowbase
-      API_AUTH_PUBLIC_ORIGIN: https://auth-fixture.example
     steps:
       - uses: actions/checkout@v6
         with:

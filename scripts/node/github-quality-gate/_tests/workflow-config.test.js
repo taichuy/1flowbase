@@ -1194,10 +1194,6 @@ test('plugin composition batch supplies the real notification fixture', () => {
   assert.match(runner, /example: 'notification_worker', env: 'NOTIFICATION_WORKER_FIXTURE'/u);
 });
 
-test('full quality and protocol fixtures supply an explicit external authentication callback origin', () => {
-  assert.match(readQualityGateAction(), /export API_AUTH_PUBLIC_ORIGIN="\$\{API_AUTH_PUBLIC_ORIGIN:-https:\/\/auth-fixture\.example\}"/u);
-  assert.match(readAiGatewayConcurrencyWorkflow(), /id: protocol_conformance\s+env:\s+API_AUTH_PUBLIC_ORIGIN: https:\/\/auth-fixture\.example/u);
-});
 
 test('opt-in in-repository PR quality gate dispatch pins the full candidate SHA', () => {
   const dispatcher = fs.readFileSync(

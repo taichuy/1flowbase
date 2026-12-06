@@ -128,7 +128,6 @@ jobs:
       - name: Catalogue lifetime and directly affected host contracts
         if: ${{ inputs.verify_generation_ownership }}
         env:
-          API_AUTH_PUBLIC_ORIGIN: https://auth-fixture.example
           # Keep application test threads at the ordinary 2 MiB without
           # constraining rustc's compilation threads.
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: "env RUST_MIN_STACK=2097152"

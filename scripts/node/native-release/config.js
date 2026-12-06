@@ -9,7 +9,6 @@ function nativeEnvironment(repoRoot, platform) {
     API_LOCAL_TERMINAL_DISABLED: 'false',
     API_SERVER_ADDR: '127.0.0.1:7800',
     API_DATABASE_URL: 'postgres://postgres:__GENERATE__@127.0.0.1:35432/1flowbase',
-    API_AUTH_PUBLIC_ORIGIN: 'http://127.0.0.1:7800',
     API_ALLOWED_ORIGINS: 'http://127.0.0.1:7800,http://localhost:7800',
     API_COOKIE_SECURE: 'false',
     API_PROVIDER_SECRET_MASTER_KEY: '__GENERATE__',
