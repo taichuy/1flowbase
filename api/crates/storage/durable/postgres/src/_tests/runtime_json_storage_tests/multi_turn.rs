@@ -278,7 +278,8 @@ async fn measure(
 
         if compact && !stateful {
             let (roots,total):(i64,i64)=sqlx::query_as("select (select count(*) from flow_run_canonical_content_refs where flow_run_id=$1), (select count(*) from flow_run_canonical_content_refs)+(select count(*) from runtime_canonical_content_edges)").bind(run).fetch_one(pool).await?;
-            assert_eq!(roots, 3, "direct root count on turn {turn}");
+            // Request, trace and callback retain wrapper roots; the native slot owns content directly.
+            assert_eq!(roots, 4, "direct root count on turn {turn}");
             let delta = total - previous_edges;
             if turn == 2 {
                 second = (roots, delta);

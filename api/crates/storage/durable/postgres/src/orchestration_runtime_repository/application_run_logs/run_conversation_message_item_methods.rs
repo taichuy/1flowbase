@@ -150,7 +150,7 @@ impl PgControlPlaneStore {
             .bind(flow_run_id).bind(scope_id).bind(sequence)
             .bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION).bind(source_key)
             .bind(native.get("role").and_then(Value::as_str)).bind(lossless_text_parameter(&(native.get("content").and_then(Value::as_str))))
-            .bind(if native.get("_log_source_sequence").is_some_and(|seq| !seq.is_null()) {Self::run_json_parameter(tx,flow_run_id,"native_message",&native).await?} else {lossless_json_parameter(&native)}).bind(output_source).bind(context_source).bind(revision)
+            .bind(Self::run_json_parameter(tx,flow_run_id,"native_message",&native).await?).bind(output_source).bind(context_source).bind(revision)
             .execute(&mut **tx).await?;
         Ok(())
     }
@@ -160,13 +160,7 @@ impl PgControlPlaneStore {
         hashes: &mut std::collections::BTreeSet<String>,
     ) -> Result<()> {
         for (_, _, v) in items {
-            if v.get("_log_source_sequence").is_some_and(|v| !v.is_null()) {
-                Self::plan_merkle_hashes_above(
-                    v,
-                    hashes,
-                    Self::run_json_threshold("native_message"),
-                )?;
-            }
+            Self::plan_native_message_hashes(v, hashes)?;
         }
         Ok(())
     }

@@ -94,3 +94,16 @@ fn merkle_retained_prefixes_cross_seven_heights() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn native_merkle_keys_only_depend_on_shareable_children() -> Result<()> {
+    let message = |length, revision| json!({"role":"user","content":"x".repeat(length),"_log_source_revision":revision});
+    assert!(plan_native(&message(125, "v15:1"))?.1.is_empty());
+    let (tree, keys) = plan_native(&message(126, "v15:1"))?;
+    assert!(tree.get("o").is_some());
+    assert_eq!(keys.len(), 1);
+    assert!(keys
+        .keys()
+        .eq(plan_native(&message(126, "v15:999"))?.1.keys()));
+    Ok(())
+}

@@ -115,7 +115,7 @@ impl PgControlPlaneStore {
                     "flow_runs"=>("id",field,"id=$1".to_string()),
                     "node_run_details"=>("node_run_id","payload",format!("section='{field}' and node_run_id in (select id from node_runs where flow_run_id=$1)")),
                     "runtime_events"=>("id",field,"flow_run_id=$1 and event_type='provider_output_item_done' and observation_body_content_id is null and observation_body_manifest_id is null and not (payload ?| array['_observation_body_ref','_client_archive_ref','_node_payload_ref','_context_occurrences'])".into()),
-                    "application_run_conversation_message_items"=>("id",field,"flow_run_id=$1 and source_occurrence_sequence is not null".into()),
+                    "application_run_conversation_message_items"=>("id",field,"flow_run_id=$1 and (source_occurrence_sequence is not null or native_message ? '_log_source_revision')".into()),
                     _=>("id",field,"flow_run_id=$1".into())
                 };
                 let mode = match (table, field) {
@@ -127,7 +127,8 @@ impl PgControlPlaneStore {
                 };
                 let original =
                     format!("runtime_original_json({column},raw_json_payloads,'{field}')::text");
-                let select=format!("select {id},{original} from {table} where {owner} and ($2::uuid is null or {id}>$2) and (raw_json_payloads->'{field}') is distinct from 'null'::jsonb and (raw_json_payloads->'{field}'->'v') is distinct from '1'::jsonb and octet_length(coalesce(raw_json_payloads->>'{field}',{column}::text))>=1024 order by {id} limit $3 for update");
+                let threshold = Self::run_json_threshold(mode).min(1024);
+                let select=format!("select {id},{original} from {table} where {owner} and ($2::uuid is null or {id}>$2) and (raw_json_payloads->'{field}') is distinct from 'null'::jsonb and (raw_json_payloads->'{field}'->'v') is distinct from '1'::jsonb and octet_length(coalesce(raw_json_payloads->>'{field}',{column}::text))>={threshold} order by {id} limit $3 for update");
                 let update=format!("update {table} set {column}=$3::jsonb->0,raw_json_payloads=jsonb_set(raw_json_payloads,'{{{field}}}',$3::jsonb->1) where {owner} and {id}=$2 returning {original}");
                 let mut cursor = None::<Uuid>;
                 loop {
@@ -153,7 +154,11 @@ impl PgControlPlaneStore {
                     let mut parsed = Vec::with_capacity(rows.len());
                     for (key, raw) in rows {
                         let value = serde_json::from_str(&raw)?;
-                        Self::plan_merkle_hashes(&value, &mut hashes)?;
+                        if mode == "native_message" {
+                            Self::plan_native_message_hashes(&value, &mut hashes)?;
+                        } else {
+                            Self::plan_merkle_hashes(&value, &mut hashes)?;
+                        }
                         parsed.push((key, raw, value));
                     }
                     if !parsed.is_empty() {

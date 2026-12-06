@@ -360,23 +360,9 @@ impl PgControlPlaneStore {
         let mut conversation_sequence = 0_i64;
         // A full request history does not create another user message. Only an
         // explicit task anchor owns that task's observed prompt.
-        let task = context.get("log_task_run_id").and_then(Value::as_str);
-        if task.is_none() || task == Some(run.id.to_string().as_str()) {
-            let source_prompt = context.get("prompt");
-            let prompt_text = source_prompt
-                .filter(|prompt| prompt.get("content_omitted") != Some(&Value::Bool(true)))
-                .filter(|prompt| prompt.is_string() || prompt.get("content").is_some())
-                .map(native_log_item_text)
-                .filter(|text| !text.trim().is_empty())
-                .or_else(|| native_log_current_user_text(&run.input_payload));
-            if let Some(text) = prompt_text {
-                let mut message = json!({"role":"user","content":text});
-                message["_source_item"] = source_prompt.cloned().unwrap_or_else(|| {
-                    json!({"role":"user", "content":text, "_log_projection":"current_run_input"})
-                });
-                items.push((conversation_sequence, format!("prompt:{}", run.id), message));
-                conversation_sequence += 1;
-            }
+        if let Some(message) = native_prompt_message(run.id, &run.input_payload, &context) {
+            items.push((conversation_sequence, format!("prompt:{}", run.id), message));
+            conversation_sequence += 1;
         }
         // Tool calls are output items but they are not the answer. A call whose
         // only formal items are tool calls still shows the answer it stored,
@@ -445,6 +431,27 @@ impl PgControlPlaneStore {
         }
         items
     }
+}
+
+fn native_prompt_message(owner: Uuid, input: &Value, context: &Value) -> Option<Value> {
+    let task = context.get("log_task_run_id").and_then(Value::as_str);
+    if task.is_none() || task == Some(owner.to_string().as_str()) {
+        let source_prompt = context.get("prompt");
+        let prompt_text = source_prompt
+            .filter(|prompt| prompt.get("content_omitted") != Some(&Value::Bool(true)))
+            .filter(|prompt| prompt.is_string() || prompt.get("content").is_some())
+            .map(native_log_item_text)
+            .filter(|text| !text.trim().is_empty())
+            .or_else(|| native_log_current_user_text(input));
+        if let Some(text) = prompt_text {
+            let mut message = json!({"role":"user","content":text});
+            message["_source_item"] = source_prompt.cloned().unwrap_or_else(
+                || json!({"role":"user", "content":text, "_log_projection":"current_run_input"}),
+            );
+            return Some(message);
+        }
+    }
+    None
 }
 
 /// Native recovery projects retained current input exactly. Generic conversation

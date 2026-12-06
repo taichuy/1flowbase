@@ -107,7 +107,16 @@ impl PgControlPlaneStore {
             }
             event_updates.push((id, event_type, payload, old_content));
         }
-        Self::prelock_lifecycle_projection(&mut tx, flow_run_id, None, &[], &[], hashes).await?;
+        Self::prelock_run_and_native_projection_in_tx(
+            &mut tx,
+            flow_run_id,
+            Some(&input),
+            None,
+            None,
+            &[],
+            hashes,
+        )
+        .await?;
         if changed {
             sqlx::query(
                 "update flow_runs set input_payload=($2::jsonb->0), title=$3,

@@ -123,6 +123,15 @@ fn array_tree(
 }
 
 fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Value, usize)> {
+    plan_node(x, threshold, 512, candidates)
+}
+
+fn plan_node(
+    x: &Value,
+    threshold: usize,
+    child_threshold: usize,
+    candidates: &mut Candidates,
+) -> Result<(Value, usize)> {
     let (tree, size) = match x {
         Value::Array(items) => {
             let nodes = items
@@ -140,7 +149,7 @@ fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Val
             let mut pairs = Vec::with_capacity(obj.len());
             let mut n = 2 + obj.len().saturating_sub(1);
             for (k, v) in obj {
-                let (node, size) = plan(v, 512, candidates)?;
+                let (node, size) = plan(v, child_threshold, candidates)?;
                 n += serde_json::to_vec(k)?.len() + 1 + size;
                 pairs.push(json!([k, node]));
             }
@@ -295,20 +304,40 @@ fn plan_root(value: &Value) -> Result<(Value, Candidates)> {
     Ok((tree, candidates))
 }
 
+fn plan_native(value: &Value) -> Result<(Value, Candidates)> {
+    let mut candidates = Candidates::new();
+    let (tree, _) = plan_node(value, usize::MAX, 128, &mut candidates)?;
+    // A small escaped or null child needs a lossless packet, not a CAS owner.
+    if tree.get("r").is_none() && !candidates.is_empty() {
+        if let Some(fields) = value.as_object() {
+            let mut inline = true;
+            for child in fields.values() {
+                if serde_json::to_vec(child)?.len() >= 128 {
+                    inline = false;
+                    break;
+                }
+            }
+            if inline {
+                candidates.clear();
+            }
+        }
+    }
+    Ok((tree, candidates))
+}
+
 impl PgControlPlaneStore {
+    pub(crate) fn plan_native_message_hashes(
+        value: &Value,
+        hashes: &mut std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        hashes.extend(plan_native(value)?.1.into_keys());
+        Ok(())
+    }
     pub(crate) fn plan_merkle_hashes(
         value: &Value,
         hashes: &mut std::collections::BTreeSet<String>,
     ) -> Result<()> {
-        Self::plan_merkle_hashes_above(value, hashes, 1024)
-    }
-
-    pub(crate) fn plan_merkle_hashes_above(
-        value: &Value,
-        hashes: &mut std::collections::BTreeSet<String>,
-        threshold: usize,
-    ) -> Result<()> {
-        if serde_json::to_vec(value)?.len() >= threshold {
+        if serde_json::to_vec(value)?.len() >= 1024 {
             hashes.extend(plan_root(value)?.1.into_keys());
         }
         Ok(())
@@ -332,16 +361,15 @@ impl PgControlPlaneStore {
     pub(in super::super) async fn prelock_projecting_run_values(
         tx: &mut Transaction<'_, Postgres>,
         run: Uuid,
-        transition: Option<super::super::LifecycleProjectionTransition<'_>>,
+        output: Option<&Value>,
         values: &[&(dyn super::JsonParameter + Sync)],
     ) -> Result<()> {
         let mut hashes = std::collections::BTreeSet::new();
         for v in values.iter().filter_map(|v| v.json_value()) {
             Self::plan_merkle_hashes(v, &mut hashes)?;
         }
-        if !hashes.is_empty() {
-            Self::prelock_lifecycle_projection(tx, run, transition, &[], &[], hashes).await?;
-        }
+        Self::prelock_run_and_native_projection_in_tx(tx, run, None, None, output, &[], hashes)
+            .await?;
         Ok(())
     }
     pub(crate) async fn prelock_run_json_values(
@@ -354,13 +382,8 @@ impl PgControlPlaneStore {
             Self::plan_merkle_hashes(value, &mut hashes)?;
         }
         if !hashes.is_empty() {
-            let app = sqlx::query_scalar(
-                "select application_id from flow_runs where id=$1 for no key update",
-            )
-            .bind(run)
-            .fetch_one(&mut **tx)
-            .await?;
-            Self::lock_merkle_hashes(tx, app, hashes).await?;
+            Self::prelock_run_and_native_projection_in_tx(tx, run, None, None, None, &[], hashes)
+                .await?;
         }
         Ok(())
     }
@@ -379,7 +402,7 @@ impl PgControlPlaneStore {
             return Ok(lossless_json_value(value));
         }
         let projection = Self::merkle_query_projection(value, retained_projection_keys);
-        let original = Self::write_merkle_original(tx, scope, app, run, value).await?;
+        let original = Self::write_merkle_original(tx, scope, app, run, value, false).await?;
         Ok(json!([projection, original]))
     }
 
@@ -389,8 +412,16 @@ impl PgControlPlaneStore {
         app: Uuid,
         run: Uuid,
         value: &Value,
+        native: bool,
     ) -> Result<Value> {
-        let (mut tree, candidates) = plan_root(value)?;
+        let (mut tree, candidates) = if native {
+            plan_native(value)?
+        } else {
+            plan_root(value)?
+        };
+        if candidates.is_empty() {
+            return Ok(Value::Null);
+        }
         let ids =
             put_canonical_runtime_contents_batch_in_transaction(tx, scope, app, run, candidates)
                 .await?;

@@ -22,20 +22,10 @@ impl PgControlPlaneStore {
 
     pub(crate) fn run_json_threshold(field: &str) -> usize {
         match field {
-            "native_message" => 512,
+            "native_message" => 128,
             "callback_request" => 4096,
             _ => 1024,
         }
-    }
-
-    /// Savepoint-only packet: preserve the published projection and use JSON text
-    /// instead of a durable Merkle descriptor to restore the same ordered source.
-    pub(crate) fn stage_run_json_parameter(field: &str, value: &Value) -> Result<Value> {
-        let original = serde_json::to_string(value)?;
-        if original.len() < Self::run_json_threshold(field) {
-            return Ok(lossless_json_value(value));
-        }
-        Ok(json!([Self::run_query_projection(field, value)?, original]))
     }
 
     pub(crate) async fn historical_json_parameter(
@@ -44,7 +34,14 @@ impl PgControlPlaneStore {
         field: &str,
         value: &Value,
     ) -> Result<Option<Value>> {
-        Self::encode_run_json(tx, run, field, value, 1024).await
+        Self::encode_run_json(
+            tx,
+            run,
+            field,
+            value,
+            Self::run_json_threshold(field).min(1024),
+        )
+        .await
     }
 
     async fn encode_run_json(
@@ -66,7 +63,12 @@ impl PgControlPlaneStore {
         .fetch_one(&mut **tx)
         .await?;
         let projection = Self::run_query_projection(field, value)?;
-        let original = Self::write_merkle_original(tx, scope, app, run, value).await?;
+        let original =
+            Self::write_merkle_original(tx, scope, app, run, value, field == "native_message")
+                .await?;
+        if original.is_null() {
+            return Ok(Some(lossless_json_value(value)));
+        }
         Ok(Some(json!([projection, original])))
     }
 
@@ -85,6 +87,9 @@ impl PgControlPlaneStore {
                     ) => true,
                     ("error_payload", "native_inference_binding") => {
                         serde_json::to_vec(child)?.len() < 2048
+                    }
+                    ("native_message", "content" | "_source_item") => {
+                        serde_json::to_vec(child)?.len() < 128
                     }
                     ("event", "item") | ("trace", _) | ("callback_response", _) => false,
                     _ => serde_json::to_vec(child)?.len() < 1024,
@@ -135,6 +140,30 @@ impl PgControlPlaneStore {
                             projection[*parent][key] = lossless_json_value(child)[0].clone();
                         }
                     }
+                }
+            }
+        }
+        // application_run_log_task_final_output tests the presence of nonblank
+        // provider text here; it reads the answer itself from the content column.
+        // Keep a bounded witness for that predicate, not a second copy of the body.
+        if field == "native_message" && !retained.contains(&"_source_item") {
+            let item = &value["_source_item"];
+            if item["type"] == "message" {
+                let nonblank =
+                    |v: &Value| v.as_str().and_then(|s| s.trim_matches(' ').chars().next());
+                let witness = match &item["content"] {
+                    Value::String(_) => nonblank(&item["content"]).map(|c| json!(c)),
+                    Value::Array(blocks) => blocks.iter().find_map(|block| {
+                        matches!(block["type"].as_str(), Some("text" | "output_text"))
+                            .then(|| nonblank(&block["text"]))
+                            .flatten()
+                            .map(|c| json!([{"type":block["type"],"text":c}]))
+                    }),
+                    _ => None,
+                };
+                if let Some(content) = witness {
+                    projection["_source_item"]["content"] =
+                        lossless_json_value(&content)[0].clone();
                 }
             }
         }

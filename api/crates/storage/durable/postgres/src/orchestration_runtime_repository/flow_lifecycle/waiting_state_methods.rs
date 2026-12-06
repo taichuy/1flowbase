@@ -104,18 +104,21 @@ impl PgControlPlaneStore {
             .iter()
             .map(|_| Uuid::now_v7())
             .collect();
-        Self::prelock_lifecycle_projection(
+        anyhow::ensure!(
+            input
+                .tool_delivery_events
+                .iter()
+                .all(|e| e.flow_run_id == input.flow_run_id
+                    && e.event_type == "provider_output_item_done"),
+            "invalid committed delivery"
+        );
+        Self::prelock_run_and_native_projection_in_tx(
             &mut tx,
             input.flow_run_id,
-            Some(LifecycleProjectionTransition {
-                close_nodes: None,
-                status: target_status,
-                output: &input.output_payload,
-                error: None,
-                finished_at: None,
-            }),
+            None,
+            None,
+            Some(&input.output_payload),
             &input.tool_delivery_events,
-            &ids,
             hashes,
         )
         .await?;

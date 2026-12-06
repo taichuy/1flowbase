@@ -50,15 +50,6 @@ impl PgControlPlaneStore {
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
     ) -> Result<bool> {
-        Self::native_projection_in_tx(tx, run, false, None).await
-    }
-
-    async fn native_projection_in_tx(
-        tx: &mut sqlx::Transaction<'_, Postgres>,
-        run: &domain::FlowRunRecord,
-        full_preview: bool,
-        mut preview: Option<&mut std::collections::BTreeSet<String>>,
-    ) -> Result<bool> {
         use futures_util::TryStreamExt;
         let identity = sqlx::query("select log_context is not null as native, message_projection_revision from flow_runs where id=$1")
             .bind(run.id).fetch_one(&mut **tx).await?;
@@ -83,7 +74,7 @@ impl PgControlPlaneStore {
             .transpose()?
             .unwrap_or(0)
             .try_into()?;
-        if !rebuild && !full_preview {
+        if !rebuild {
             if let Some(progress) = progress.as_ref() {
                 if progress.try_get::<i64, _>("source_revision")?
                     == identity.try_get::<i64, _>("message_projection_revision")?
@@ -92,14 +83,7 @@ impl PgControlPlaneStore {
                 {
                     return Ok(true);
                 }
-                if Self::try_append_native_canonical_projection(
-                    tx,
-                    run,
-                    &members,
-                    progress,
-                    preview.as_deref_mut(),
-                )
-                .await?
+                if Self::try_append_native_canonical_projection(tx, run, &members, progress).await?
                 {
                     return Ok(true);
                 }
@@ -296,10 +280,6 @@ impl PgControlPlaneStore {
             }
             writes.push((owner, member, native, conflicting_keys));
         }
-        if let Some(preview) = preview {
-            preview.extend(hashes);
-            return Ok(true);
-        }
         Self::lock_merkle_hashes(tx, run.application_id, hashes).await?;
         sqlx::query(
             "delete from application_run_conversation_message_items where flow_run_id=any($1)",
@@ -327,3 +307,5 @@ impl PgControlPlaneStore {
 }
 
 include!("native_append_projection.rs");
+
+include!("native_projection_locks.rs");

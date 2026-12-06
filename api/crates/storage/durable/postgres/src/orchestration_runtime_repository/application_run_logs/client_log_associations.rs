@@ -47,7 +47,7 @@ impl PgControlPlaneStore {
         let error_payload = Self::supersession_error(successor.id);
         let rows =
             Self::update_superseded_runs(tx, predecessors, completed_at, &error_payload).await?;
-        Self::close_projection_nodes(tx, predecessors, "cancelled", Some(completed_at)).await?;
+        Self::close_unfinished_nodes(tx, predecessors, "cancelled", Some(completed_at)).await?;
         let mut superseded_ids = Vec::with_capacity(rows.len());
         for row in rows {
             let predecessor = map_flow_run_record(row)?;
@@ -134,7 +134,6 @@ impl PgControlPlaneStore {
         context: &control_plane_contracts::ports::ApplicationRunLogContext,
         supersede: bool,
     ) -> Result<Vec<Uuid>> {
-        use sqlx::Acquire;
         let key = run
             .api_key_id
             .ok_or_else(|| anyhow!("client log identity requires authenticated API key"))?;
@@ -196,7 +195,7 @@ impl PgControlPlaneStore {
         Self::plan_merkle_hashes(initial_input, &mut hashes)?;
         Self::plan_merkle_hashes(&value, &mut hashes)?;
         // Conversation upsert above serializes membership; hold candidate row
-        // locks in the parent transaction, through preview and supersession.
+        // locks in the parent transaction, through supersession.
         let predecessors: Vec<Uuid> = if supersede && context.identity_status == "identified" {
             sqlx::query_scalar(
                 r#"select id from flow_runs
@@ -227,35 +226,16 @@ impl PgControlPlaneStore {
         } else {
             Vec::new()
         };
-        if !predecessors.is_empty() {
-            // Both passes see the inserted successor input (possibly deferred);
-            // finish_initial_run_input runs only after all predecessors refresh.
-            let mut stage = tx.begin().await?;
-            sqlx::query("update flow_runs set log_context=($2::jsonb->0),raw_json_payloads=(raw_json_payloads-'log_context')||jsonb_strip_nulls(jsonb_build_object('log_context',$2::jsonb->1)) where id=$1")
-                .bind(run.id).bind(Self::stage_run_json_parameter("log_context", &value)?).execute(&mut *stage).await?;
-            Self::update_superseded_runs(
-                &mut stage,
-                &predecessors,
-                run.started_at,
-                &Self::supersession_error(run.id),
-            )
-            .await?;
-            Self::close_projection_nodes(
-                &mut stage,
-                &predecessors,
-                "cancelled",
-                Some(run.started_at),
-            )
-            .await?;
-            for &id in &predecessors {
-                let record =
-                    Self::fetch_application_run_projection_flow_run(&mut stage, id).await?;
-                Self::native_projection_in_tx(&mut stage, &record, false, Some(&mut hashes))
-                    .await?;
-            }
-            stage.rollback().await?;
-        }
-        Self::lock_merkle_hashes(tx, run.application_id, hashes).await?;
+        Self::prelock_run_and_native_projection_in_tx(
+            tx,
+            run.id,
+            Some(initial_input),
+            Some(&value),
+            None,
+            &[],
+            hashes,
+        )
+        .await?;
         sqlx::query("update flow_runs set log_context=($2::jsonb -> 0), raw_json_payloads=(raw_json_payloads - 'log_context') || jsonb_strip_nulls(jsonb_build_object('log_context', $2::jsonb -> 1)) where id=$1")
             .bind(run.id)
             .bind(Self::run_json_parameter(tx, run.id, "log_context", &value).await?)

@@ -276,6 +276,23 @@ async fn merkle_lock_watermark_allows_only_held_smaller_keys() -> anyhow::Result
     let (store, _, app, _) = seed().await;
     let mut tx = store.pool().begin().await?;
     let lock = "select lock_runtime_canonical_hashes($1, $2::text[])";
+    for key in ["z", "a"] {
+        sqlx::query(lock)
+            .bind(app)
+            .bind(vec![key])
+            .execute(&mut *tx)
+            .await?;
+    }
+    let high: String =
+        sqlx::query_scalar("select current_setting('oneflowbase.max_canonical_lock_key')")
+            .fetch_one(&mut *tx)
+            .await?;
+    assert_eq!(high, format!("{app}:z"));
+    tx.commit().await?;
+    let mut tx = store.pool().begin().await?;
+    sqlx::query("set local oneflowbase.strict_canonical_lock_order = 'on'")
+        .execute(&mut *tx)
+        .await?;
     for keys in [vec!["z", "a"], vec!["a"]] {
         sqlx::query(lock)
             .bind(app)

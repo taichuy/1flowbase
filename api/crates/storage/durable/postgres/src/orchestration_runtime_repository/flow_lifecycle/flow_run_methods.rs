@@ -778,13 +778,7 @@ impl PgControlPlaneStore {
         Self::prelock_projecting_run_values(
             &mut tx,
             input.flow_run_id,
-            Some(LifecycleProjectionTransition {
-                close_nodes: None,
-                status: input.status,
-                output: &input.output_payload,
-                error: input.error_payload.as_ref(),
-                finished_at: input.finished_at,
-            }),
+            Some(&input.output_payload),
             &[&input.output_payload, &input.error_payload],
         )
         .await?;
@@ -871,13 +865,7 @@ impl PgControlPlaneStore {
         Self::prelock_projecting_run_values(
             &mut tx,
             input.flow_run_id,
-            Some(LifecycleProjectionTransition {
-                close_nodes: None,
-                status: input.status,
-                output: &input.output_payload,
-                error: input.error_payload.as_ref(),
-                finished_at: input.finished_at,
-            }),
+            Some(&input.output_payload),
             &[&input.output_payload, &input.error_payload],
         )
         .await?;
@@ -1008,18 +996,21 @@ impl PgControlPlaneStore {
             CommitFlowRunTerminalResult::InterruptedExecution { .. } => Some("failed"),
             _ => None,
         };
-        Self::prelock_lifecycle_projection(
+        anyhow::ensure!(
+            input
+                .tool_delivery_events
+                .iter()
+                .all(|e| e.flow_run_id == input.flow_run_id
+                    && e.event_type == "provider_output_item_done"),
+            "invalid committed delivery"
+        );
+        Self::prelock_run_and_native_projection_in_tx(
             &mut tx,
             input.flow_run_id,
-            Some(LifecycleProjectionTransition {
-                close_nodes: unfinished_node_status,
-                status: input.result.status(),
-                output: input.result.output_payload(),
-                error: error_payload.as_ref(),
-                finished_at: Some(input.finished_at),
-            }),
+            None,
+            None,
+            Some(input.result.output_payload()),
             &input.tool_delivery_events,
-            &ids,
             hashes,
         )
         .await?;
@@ -1101,7 +1092,7 @@ impl PgControlPlaneStore {
         if let Some(node_status) = unfinished_node_status {
             // Only the terminal CAS winner owns these writes. Preserve all node
             // payloads (including lossless upstream errors) and completed traces.
-            Self::close_projection_nodes(
+            Self::close_unfinished_nodes(
                 &mut tx,
                 &[flow_run.id],
                 node_status,
