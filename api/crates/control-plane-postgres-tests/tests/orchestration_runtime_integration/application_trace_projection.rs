@@ -277,7 +277,10 @@ async fn trace_projection_repository_queries_root_children_content_and_status() 
         "application_run_trace_nodes_trace_relation_idx",
         "application_run_trace_node_contents_scope_flow_created_trace_id",
     ] {
-        assert!(!index_names.iter().any(|(_, name)| name == removed), "{removed}");
+        assert!(
+            !index_names.iter().any(|(_, name)| name == removed),
+            "{removed}"
+        );
     }
     assert!(index_names
         .iter()

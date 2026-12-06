@@ -24,7 +24,7 @@ async fn historical_step(pool: &sqlx::PgPool, step: ClientTrajectoryStep) {
     sqlx::query("insert into client_trajectory_steps(id,request_id,flow_run_id,event_sequence,metadata,observed_at,semantic_metadata_restored) values($1,$2,$3,2,$4,$5,true)")
       .bind(step.id).bind(step.request_id).bind(run).bind(json!(step)).bind(AT).execute(pool).await.unwrap();
 }
-async fn append(
+pub(super) async fn append(
     store: &PgControlPlaneStore,
     flow: Uuid,
     node: Option<Uuid>,
@@ -42,7 +42,12 @@ async fn append(
         .await
         .unwrap();
 }
-async fn begin(store: &PgControlPlaneStore, flow: Uuid, node: Option<Uuid>, request: Uuid) {
+pub(super) async fn begin(
+    store: &PgControlPlaneStore,
+    flow: Uuid,
+    node: Option<Uuid>,
+    request: Uuid,
+) {
     append(
         store,
         flow,
@@ -56,7 +61,7 @@ async fn begin(store: &PgControlPlaneStore, flow: Uuid, node: Option<Uuid>, requ
     )
     .await;
 }
-fn step(
+pub(super) fn step(
     flow: Uuid,
     node: Option<Uuid>,
     request: Uuid,
@@ -102,7 +107,7 @@ fn step(
         ],
     }
 }
-async fn section(
+pub(super) async fn section(
     store: &PgControlPlaneStore,
     flow: Uuid,
     node: Option<Uuid>,

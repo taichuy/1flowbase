@@ -101,8 +101,8 @@ The source does not claim that these tests have been executed.
 `PgControlPlaneStore::merkle_json_parameter_in_tx` accepts an existing flow-run
 owner, a JSON value, and the top-level keys that must remain queryable. It
 returns the same two-slot bind packet as the inline encoder. Below 1024 bytes
-it does not query PostgreSQL. A root with a NUL key uses the existing text
-original. Ordinary write paths are not automatically opted into the codec:
+it does not query PostgreSQL. A large root with a NUL key uses one canonical literal with the
+existing lossless text encoding; only the query projection escapes its keys. Ordinary write paths are not automatically opted into the codec:
 callers must identify their predicate keys and supply the run owner.
 
 A v1 original carries tenant IDs and a tree of `l`iterals, `r`eferences,

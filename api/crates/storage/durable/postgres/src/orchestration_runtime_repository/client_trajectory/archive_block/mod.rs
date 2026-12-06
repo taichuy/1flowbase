@@ -24,15 +24,27 @@ impl PgControlPlaneStore {
     /// Physical maintenance after terminal capture, never a receipt dependency.
     /// Lock the durable head in each bounded transaction, sharing the append
     /// serialization owner. Reentry discovers only still-inline source anchors.
+    #[cfg(test)]
     pub(crate) async fn seal_client_trajectory_archive_request(
         &self,
         request_id: Uuid,
+    ) -> Result<u64> {
+        self.seal_client_trajectory_archive_request_guarded(request_id, None)
+            .await
+    }
+
+    pub(crate) async fn seal_client_trajectory_archive_request_guarded(
+        &self,
+        request_id: Uuid,
+        idle_run: Option<Uuid>,
     ) -> Result<u64> {
         let mut sealed = 0;
         let mut committed_first_sequence: Option<i64> = None;
         let mut checked_versions = false;
         loop {
-            let mut tx = self.pool().begin().await?;
+            let Some(mut tx) = self.retained_batch(idle_run).await? else {
+                return Ok(sealed);
+            };
             let head = sqlx::query("select h.flow_run_id,c.flow_run_id as capture_flow,c.status from client_trajectory_archive_heads h left join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 for update of h")
                 .bind(request_id).fetch_optional(&mut *tx).await?;
             let Some(head) = head else {

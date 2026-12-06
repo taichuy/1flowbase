@@ -173,7 +173,7 @@ async fn delete_native_runs(
     // Generic context bodies have no observation ownership marker. Reclaim only
     // this batch's candidates, under the canonical writer's lock, after testing
     // every durable reference owner. Shared bodies remain readable.
-    sqlx::query(include_str!("reclaim_contents.sql"))
+    sqlx::query(crate::orchestration_runtime_repository::storage_maintenance::RECLAIM_CONTENTS)
         .bind(application_id)
         .bind(&contents)
         .execute(&mut **tx)

@@ -169,12 +169,25 @@ pub(super) async fn archive(
 
 impl PgControlPlaneStore {
     /// Explicit maintenance: switch one retained event only after exact restoration.
+    #[cfg(test)]
     pub(crate) async fn migrate_native_snapshot_event(
         &self,
         event_id: Uuid,
         flow: Uuid,
     ) -> Result<bool> {
-        let mut tx = self.pool().begin().await?;
+        self.migrate_native_snapshot_event_guarded(event_id, flow, None)
+            .await
+    }
+
+    pub(crate) async fn migrate_native_snapshot_event_guarded(
+        &self,
+        event_id: Uuid,
+        flow: Uuid,
+        idle_run: Option<Uuid>,
+    ) -> Result<bool> {
+        let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            return Ok(false);
+        };
         let row = sqlx::query("select runtime_event_original_payload(payload,raw_json_payloads,flow_run_id) as original,observation_body_manifest_id from runtime_events where id=$1 and flow_run_id=$2 and event_type='provider_semantic_step' for update")
             .bind(event_id).bind(flow).fetch_optional(&mut *tx).await?;
         let Some(row) = row else {

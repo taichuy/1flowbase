@@ -22,6 +22,25 @@ impl PgControlPlaneStore {
         } else {
             1024
         };
+        Self::encode_run_json(tx, run, field, value, threshold).await
+    }
+
+    pub(crate) async fn historical_json_parameter(
+        tx: &mut Transaction<'_, Postgres>,
+        run: Uuid,
+        field: &str,
+        value: &Value,
+    ) -> Result<Option<Value>> {
+        Self::encode_run_json(tx, run, field, value, 1024).await
+    }
+
+    async fn encode_run_json(
+        tx: &mut Transaction<'_, Postgres>,
+        run: Uuid,
+        field: &str,
+        value: &Value,
+        threshold: usize,
+    ) -> Result<Option<Value>> {
         if serde_json::to_vec(value)?.len() < threshold {
             return Ok(Some(lossless_json_value(value)));
         }

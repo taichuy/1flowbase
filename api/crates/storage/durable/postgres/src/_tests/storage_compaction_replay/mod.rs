@@ -633,3 +633,96 @@ async fn real_62m_storage_compaction_lossless_and_physical_receipt() {
         "storage replay failed; see sanitized storage-compaction-replay.json"
     );
 }
+
+#[tokio::test]
+async fn cursor_preserves_live_runs_and_verifies_historical_merkle_reentry() -> Result<()> {
+    let (pool, run) = super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let original = json!({"history":["hello".repeat(900)],"query":"keep"});
+    sqlx::query("update flow_runs set input_payload=$2 where id=$1")
+        .bind(run)
+        .bind(&original)
+        .execute(&pool)
+        .await?;
+    let store = PgControlPlaneStore::new(pool.clone());
+    assert_eq!(
+        store
+            .compact_terminal_runtime_storage(None, 1)
+            .await?
+            .requested_runs,
+        0
+    );
+    sqlx::query("update flow_runs set status='succeeded' where id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    let app: Uuid = sqlx::query_scalar("select application_id from flow_runs where id=$1")
+        .bind(run)
+        .fetch_one(&pool)
+        .await?;
+    assert_eq!(
+        store
+            .compact_terminal_runtime_storage(Some(Uuid::now_v7()), 1)
+            .await?
+            .requested_runs,
+        0
+    );
+    sqlx::query("with head as (insert into flow_run_checkpoints(id,flow_run_id,scope_id,status,reason,locator_payload,variable_snapshot) select gen_random_uuid(),id,scope_id,'waiting','human','{}','{}' from flow_runs where id=$1 returning id,scope_id) insert into flow_run_resume_claims(id,scope_id,application_id,flow_run_id,checkpoint_id,resume_kind,status,request_payload,claim_token,lease_expires_at) select gen_random_uuid(),scope_id,$2,$1,id,'human','processing','{}',gen_random_uuid(),now()+interval '1 hour' from head").bind(run).bind(app).execute(&pool).await?;
+    assert_eq!(
+        store
+            .compact_terminal_runtime_storage(Some(app), 1)
+            .await?
+            .requested_runs,
+        0
+    );
+    sqlx::query("update flow_run_resume_claims set lease_expires_at=now()-interval '1 hour' where flow_run_id=$1").bind(run).execute(&pool).await?;
+    sqlx::query("delete from application_run_trace_refresh_queue where flow_run_id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    let revision: i64 =
+        sqlx::query_scalar("select message_projection_revision from flow_runs where id=$1")
+            .bind(run)
+            .fetch_one(&pool)
+            .await?;
+    assert_eq!(
+        store
+            .compact_terminal_runtime_storage(None, 1)
+            .await?
+            .merkle_fields,
+        1
+    );
+    assert_eq!(
+        store
+            .reclaim_unreferenced_runtime_contents(Some(app), 1)
+            .await?,
+        0
+    );
+    sqlx::query("with added as (insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,content,byte_size) select gen_random_uuid(),scope_id,application_id,'sha256:'||repeat('a',64),'true',4 from flow_runs where id=$1 returning id) insert into runtime_observation_body_ownership(content_id) select id from added").bind(run).execute(&pool).await?;
+    assert_eq!(
+        store
+            .reclaim_unreferenced_runtime_contents(Some(app), 1)
+            .await?,
+        1
+    );
+    assert_eq!(
+        store
+            .reclaim_unreferenced_runtime_contents(Some(app), 1)
+            .await?,
+        0
+    );
+    let actual:Value=sqlx::query_scalar("select runtime_original_json(input_payload,raw_json_payloads,'input_payload') from flow_runs where id=$1").bind(run).fetch_one(&pool).await?;
+    assert_eq!(actual, original);
+    let after:(i64,bool)=sqlx::query_as("select message_projection_revision,exists(select 1 from application_run_trace_refresh_queue where flow_run_id=$1) from flow_runs where id=$1").bind(run).fetch_one(&pool).await?;
+    assert_eq!(
+        after,
+        (revision, false),
+        "physical rewrite invalidated logical projections"
+    );
+    let again = serde_json::to_value(store.compact_terminal_runtime_storage(None, 1).await?)?;
+    assert!(again
+        .as_object()
+        .unwrap()
+        .iter()
+        .all(|(k, v)| k == "requested_runs" || v == 0));
+    Ok(())
+}

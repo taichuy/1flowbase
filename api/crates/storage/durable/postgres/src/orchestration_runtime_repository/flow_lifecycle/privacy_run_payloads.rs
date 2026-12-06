@@ -143,9 +143,9 @@ impl PgControlPlaneStore {
                  from runtime_canonical_contents c join applications a on a.id=c.application_id
                  where c.id=any($1) order by c.content_hash",
             ).bind(&owned).execute(&mut *tx).await?;
-            sqlx::query(include_str!(
-                "../agent_logs/deletion_jobs/reclaim_contents.sql"
-            ))
+            sqlx::query(
+                crate::orchestration_runtime_repository::storage_maintenance::RECLAIM_CONTENTS,
+            )
             .bind(application_id)
             .bind(&owned)
             .execute(&mut *tx)

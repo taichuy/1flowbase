@@ -389,10 +389,21 @@ pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
 impl PgControlPlaneStore {
     /// Compact one bounded directory batch from an explicit run allowlist.
     /// Verify restored originals before publication; any mismatch rolls back the batch.
+    #[cfg(test)]
     pub(crate) async fn compact_client_trajectory_directories(
         &self,
         run_ids: &[Uuid],
         batch_size: i64,
+    ) -> Result<u64> {
+        self.compact_client_trajectory_directories_guarded(run_ids, batch_size, None)
+            .await
+    }
+
+    pub(crate) async fn compact_client_trajectory_directories_guarded(
+        &self,
+        run_ids: &[Uuid],
+        batch_size: i64,
+        idle_run: Option<Uuid>,
     ) -> Result<u64> {
         anyhow::ensure!(
             batch_size > 0,
@@ -404,7 +415,9 @@ impl PgControlPlaneStore {
         let mut runs = run_ids.to_vec();
         runs.sort_unstable();
         runs.dedup();
-        let mut tx = self.pool().begin().await?;
+        let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            return Ok(0);
+        };
         for run in &runs {
             let exists: Option<Uuid> =
                 sqlx::query_scalar("select id from flow_runs where id=$1 for no key update")
@@ -544,6 +557,33 @@ impl PgControlPlaneStore {
                 restore_section(&restored)? == original,
                 "client compact section original mismatch"
             );
+        }
+        // Only the single, unanchored timing occurrence can use the step's
+        // sequence slot. Leave historical event anchors and differing clocks intact.
+        let timings=sqlx::query(r#"select p.id,p.step_id,p.event_sequence,p.body_kind,p.value_byte_size,
+            coalesce(p.value_hash,'sha256:'||encode(p.value_digest,'hex')) as value_hash,
+            runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at') as observed_at
+            from client_trajectory_sections p join client_trajectory_steps s on s.id=p.step_id
+              and s.request_id=p.request_id and s.flow_run_id=p.flow_run_id
+              and s.node_run_id is not distinct from p.node_run_id
+            where p.flow_run_id=any($1) and p.body_kind='timing' and p.section='timing' and p.event_id is null
+              and s.timing_sequence is null and not exists(select 1 from client_trajectory_sections other
+                where other.request_id=p.request_id and other.step_id=p.step_id and other.section='timing' and other.id<>p.id)
+              and runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at')::text
+                =runtime_original_json(to_jsonb(s.observed_at),s.raw_json_payloads,'observed_at')::text
+            order by p.id limit $2 for update of s,p"#).bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;
+        for row in timings {
+            restore_section(&row)?;
+            sqlx::query("update client_trajectory_steps set timing_sequence=$2 where id=$1")
+                .bind(row.try_get::<Uuid, _>("step_id")?)
+                .bind(row.try_get::<i64, _>("event_sequence")?)
+                .execute(&mut *tx)
+                .await?;
+            sqlx::query("delete from client_trajectory_sections where id=$1")
+                .bind(row.try_get::<Uuid, _>("id")?)
+                .execute(&mut *tx)
+                .await?;
+            count += 1;
         }
         let requests:Vec<(Uuid,Uuid)>=sqlx::query_as("select flow_run_id,request_id from client_trajectory_captures where flow_run_id=any($1) and record_id is null and status in ('complete','incomplete') and not directory_packed order by flow_run_id,request_id limit $2")
             .bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;

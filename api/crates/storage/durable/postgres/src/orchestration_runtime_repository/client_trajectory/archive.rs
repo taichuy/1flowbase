@@ -176,10 +176,21 @@ impl PgControlPlaneStore {
     /// Explicit maintenance scope: a bound request in one allowed run. Each
     /// part commits independently, so interruption and reentry are safe. Legacy
     /// JSON parts and any direct SQL archive reference retain their v0 layout.
+    #[cfg(test)]
     pub(crate) async fn migrate_client_trajectory_archive_parts(
         &self,
         flow_run_id: Uuid,
         request_id: Uuid,
+    ) -> Result<u64> {
+        self.migrate_client_trajectory_archive_parts_guarded(flow_run_id, request_id, None)
+            .await
+    }
+
+    pub(crate) async fn migrate_client_trajectory_archive_parts_guarded(
+        &self,
+        flow_run_id: Uuid,
+        request_id: Uuid,
+        idle_run: Option<Uuid>,
     ) -> Result<u64> {
         let valid: bool = sqlx::query_scalar("select exists(select 1 from client_trajectory_archive_heads h join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 and h.flow_run_id=$2 and c.flow_run_id=$2)")
             .bind(request_id).bind(flow_run_id).fetch_one(self.pool()).await?;
@@ -190,7 +201,9 @@ impl PgControlPlaneStore {
         let mut after_part: Option<i64> = None;
         let mut migrated = 0;
         loop {
-            let mut tx = self.pool().begin().await?;
+            let Some(mut tx) = self.retained_batch(idle_run).await? else {
+                return Ok(migrated);
+            };
             let row = sqlx::query("select p.part_id,p.first_sequence,p.last_sequence,p.frames,p.bytes,p.codec_version,p.frame_directory,p.raw_byte_length,p.raw_checksum from client_trajectory_archive_parts p join client_trajectory_archive_heads h on h.request_id=p.request_id join client_trajectory_captures c on c.request_id=p.request_id where p.request_id=$1 and h.flow_run_id=$2 and c.flow_run_id=$2 and p.codec_version=0 and ((not p.frames @> '[{\"format\":\"legacy_json\"}]'::jsonb and not p.frames @> '[{\"format\":\"legacy_payload_json\"}]'::jsonb) or exists(select 1 from jsonb_array_elements(p.frames) frame where jsonb_typeof(frame->'format')='string' and frame->>'format' not in ('wire','legacy_json','legacy_payload_json'))) and ($3::bigint is null or p.first_sequence>$3) order by p.first_sequence limit 1 for update of p")
                 .bind(request_id).bind(flow_run_id).bind(after_part).fetch_optional(&mut *tx).await?;
             let Some(row) = row else {

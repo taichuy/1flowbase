@@ -115,8 +115,12 @@ fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Val
             ));
         }
     };
+    // Once a child has become a reference, its decoded bytes no longer cost
+    // space in the parent. Charging those bytes again creates a CAS row and
+    // a per-run ownership edge for even a tiny wrapper around a shared leaf.
+    let syntax = serde_json::to_vec(&tree)?.len();
     Ok((
-        if size >= threshold || serde_json::to_vec(&tree)?.len() > 3800 {
+        if (size >= threshold && syntax >= threshold) || syntax > 3800 {
             reference(tree, size, false, candidates)?
         } else {
             tree
@@ -238,20 +242,21 @@ impl PgControlPlaneStore {
         value: &Value,
         retained_projection_keys: &[&str],
     ) -> Result<Value> {
-        if serde_json::to_vec(value)?.len() < 1024
-            || value
-                .as_object()
-                .is_some_and(|o| o.keys().any(|k| k.contains('\0')))
-        {
+        if serde_json::to_vec(value)?.len() < 1024 {
             return Ok(lossless_json_value(value));
         }
         let mut candidates = Candidates::new();
-        let (mut tree, _) = plan(value, 512, &mut candidates)?;
+        let (mut tree, bytes) = plan(value, 512, &mut candidates)?;
+        // Published sidecars keep one stable root ID. Inline small wrappers
+        // only within that root; the read and reachability contracts stay fixed.
+        if tree.get("r").is_none() {
+            tree = reference(tree, bytes, false, &mut candidates)?;
+        }
         let ids =
             put_canonical_runtime_contents_batch_in_transaction(tx, scope, app, run, candidates)
                 .await?;
         resolve(&mut tree, &ids)?;
-        let projection = match value {
+        let mut projection = match value {
             Value::Object(o) => Value::Object(
                 o.iter()
                     .map(|(k, v)| {
@@ -274,6 +279,15 @@ impl PgControlPlaneStore {
             Value::Array(_) => json!([]),
             _ => Value::Null,
         };
+        // SQL JSONB cannot represent NUL in a key. plan() retained this
+        // exceptional object as one lossless canonical literal; project its
+        // query keys with exactly the inline codec's collision-free spelling.
+        if value
+            .as_object()
+            .is_some_and(|o| o.keys().any(|k| k.contains('\0')))
+        {
+            super::project(&mut projection);
+        }
         Ok(json!([projection, descriptor(tree, scope, app)]))
     }
 }
