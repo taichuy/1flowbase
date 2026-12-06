@@ -6,7 +6,17 @@ pub(super) const ROW_VERSION: i16 = 4;
 impl PgControlPlaneStore {
     pub(crate) async fn seal_and_publish_client_archive(&self, request: Uuid) -> Result<u64> {
         self.seal_client_trajectory_archive_request(request).await?;
-        self.publish_client_archive_segments(request).await
+        let retired = self.publish_client_archive_segments(request).await?;
+        let mut tx = self.pool().begin().await?;
+        let run:Option<Uuid>=sqlx::query_scalar("select f.id from flow_runs f join client_trajectory_captures c on c.flow_run_id=f.id where c.request_id=$1 and c.record_id is null for no key update of f").bind(request).fetch_optional(&mut *tx).await?;
+        if let Some(run) = run {
+            crate::orchestration_runtime_repository::client_trajectory::directory::pack(
+                &mut tx, run, request,
+            )
+            .await?;
+        }
+        tx.commit().await?;
+        Ok(retired)
     }
 
     pub(crate) async fn publish_client_archive_segments(&self, request: Uuid) -> Result<u64> {

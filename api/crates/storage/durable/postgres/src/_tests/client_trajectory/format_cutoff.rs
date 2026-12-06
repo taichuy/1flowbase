@@ -61,36 +61,28 @@ async fn cutoff_retains_old_rows_but_refuses_their_read_format_and_preserves_cur
             .await;
     let store = PgControlPlaneStore::new(pool.clone());
     let request = Uuid::now_v7();
-    begin(&store, flow, None, request).await;
     let current_step = Uuid::now_v7();
-    append(
-        &store,
-        flow,
-        None,
-        request,
-        ClientTrajectoryFact::Step {
-            step: Box::new(step(
-                flow,
-                None,
-                request,
-                current_step,
-                "emitted",
-                "assistant",
-            )),
-        },
+    historical_step(
+        &pool,
+        step(flow, None, request, current_step, "emitted", "assistant"),
     )
     .await;
     let original = json!({"key\0":"current body\0", "literal":"\\u0000"});
-    section(
-        &store,
-        flow,
-        None,
-        request,
-        current_step,
-        "result",
-        original.clone(),
-    )
-    .await;
+    let (scope_id, application_id) =
+        sqlx::query_as("select scope_id,application_id from flow_runs where id=$1")
+            .bind(flow)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let content = store
+        .put_canonical_runtime_content(&PutCanonicalRuntimeContentInput {
+            scope_id,
+            application_id,
+            content: original.clone(),
+        })
+        .await
+        .unwrap();
+    sqlx::query("insert into client_trajectory_sections(id,step_id,request_id,flow_run_id,event_sequence,section,body_kind,content_id,value_hash,value_byte_size,observed_at) values($1,$2,$3,$4,3,'result','content',$5,$6,$7,$8)").bind(Uuid::now_v7()).bind(current_step).bind(request).bind(flow).bind(content.id).bind(content.content_hash).bind(content.byte_size).bind(AT).execute(&pool).await.unwrap();
     let old_step = Uuid::now_v7();
     let step_event = Uuid::now_v7();
     let section_event = Uuid::now_v7();

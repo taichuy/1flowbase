@@ -39,6 +39,16 @@ async fn first_snapshot_writes_are_atomic_and_existing_owners_do_not_wait_for_ap
         count, 1,
         "concurrent first writers publish a single immutable owner"
     );
+    let ownership:(Vec<Uuid>,i64)=sqlx::query_as("select item_ids,(select count(*) from runtime_native_snapshot_references) from runtime_native_snapshot_manifests").fetch_one(store.pool()).await.unwrap();
+    assert_eq!(ownership.1, 0);
+    assert_eq!(ownership.0.len(), 1);
+    assert!(
+        sqlx::query("delete from runtime_native_snapshot_items where id=$1")
+            .bind(ownership.0[0])
+            .execute(store.pool())
+            .await
+            .is_err()
+    );
     let mut maintenance = store.pool().begin().await.unwrap();
     sqlx::query("select pg_advisory_xact_lock(hashtextextended($1,0))")
         .bind(format!("native-snapshots:{app}"))

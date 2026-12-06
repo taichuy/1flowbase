@@ -115,7 +115,7 @@ async fn selective_application_backup_restores_exact_native_snapshot_and_owners(
     assert_eq!(restored, event.payload);
     assert_eq!(restored["body"], body);
     let owners: (i64, i64, i64) = sqlx::query_as("select (select count(*) from runtime_native_snapshot_manifests),(select count(*) from runtime_native_snapshot_items),(select count(*) from runtime_native_snapshot_references)").fetch_one(&db).await.unwrap();
-    assert_eq!(owners, (1, 3, 3));
+    assert_eq!(owners, (1, 3, 0));
     let conflicts: Vec<String> = sqlx::query_scalar(
         "select conflicting_source_keys from application_run_native_projection_progress where flow_run_id=$1",
     )

@@ -316,7 +316,11 @@ async fn raw_codec_historical_migration_reentry_exact_wire_and_legacy_sql_refere
     .await;
     let store = PgControlPlaneStore::new(pool.clone());
     let request = Uuid::now_v7();
-    bind_request(&store, flow, request).await;
+    historical_step(
+        &pool,
+        step(flow, None, request, request, "submitted", "request"),
+    )
+    .await;
     // Capture binding does not itself manufacture an archive head.
     sqlx::query("insert into client_trajectory_archive_heads(request_id,transport,flow_run_id) values($1,'http',$2)")
         .bind(request).bind(flow).execute(&pool).await.unwrap();
@@ -455,6 +459,9 @@ async fn raw_codec_historical_migration_reentry_exact_wire_and_legacy_sql_refere
             .unwrap(),
         &expected,
     );
+    storage_durable_postgres::run_migrations(&pool)
+        .await
+        .unwrap();
     let legacy_page = store
         .client_trajectory_section(flow, None, request, "raw", Some(91), 1)
         .await

@@ -151,7 +151,7 @@ pub(in crate::orchestration_runtime_repository) async fn section(
             .await;
     }
     let limit = limit.clamp(1, 32);
-    let mut rows=sqlx::query("select s.request_id,s.event_sequence,s.content_path,runtime_original_json(c.content,c.raw_json_payloads,'content') as body from client_trajectory_sections s join application_run_log_tasks t on t.id=s.record_id join runtime_canonical_contents c on c.id=s.content_id and c.application_id=t.application_id and c.scope_id=t.scope_id where t.application_id=$1 and t.id=$2 and s.step_id=$3 and s.section=$4 and ($5::bigint is null or s.event_sequence>$5) order by s.event_sequence limit $6")
+    let mut rows=sqlx::query("select s.request_id,s.event_sequence,s.content_path,runtime_original_json(c.content,c.raw_json_payloads,'content') as body from client_trajectory_sections s join application_run_log_tasks t on t.id=s.record_id join runtime_canonical_contents c on c.id=s.content_id and c.application_id=t.application_id and c.scope_id=t.scope_id where t.application_id=$1 and t.id=$2 and s.step_id=$3 and s.section=$4 and ($5::bigint is null or s.event_sequence>$5) union all select s.request_id,s.timing_sequence,array[]::text[],json_build_object('observed_at',runtime_original_json(to_jsonb(s.observed_at),s.raw_json_payloads,'observed_at')) from client_trajectory_steps s join application_run_log_tasks t on t.id=s.record_id where t.application_id=$1 and t.id=$2 and s.id=$3 and $4='timing' and s.timing_sequence is not null and ($5::bigint is null or s.timing_sequence>$5) order by event_sequence limit $6")
         .bind(application_id).bind(record_id).bind(step_id).bind(section).bind(cursor).bind(limit+1).fetch_all(store.pool()).await?;
     if rows.is_empty() {
         return Ok(None);

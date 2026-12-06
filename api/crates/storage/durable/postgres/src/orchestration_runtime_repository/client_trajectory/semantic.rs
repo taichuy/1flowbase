@@ -24,6 +24,19 @@ pub(super) async fn write_step(
     step: &ClientTrajectoryStep,
     sequence: i64,
 ) -> Result<()> {
+    let previous:Option<(i64,Value)>=sqlx::query_as("select timing_sequence,runtime_original_json(to_jsonb(observed_at),raw_json_payloads,'observed_at') from client_trajectory_steps where id=$1 and request_id=$2 and timing_sequence is not null")
+        .bind(step.id).bind(input.request_id).fetch_optional(&mut **tx).await?;
+    if let Some((timing, observed)) = previous {
+        if observed != json!(input.observed_at) {
+            let (hash, size) = value_identity(&json!({"observed_at":observed}))?;
+            sqlx::query("insert into client_trajectory_sections(id,step_id,request_id,flow_run_id,node_run_id,event_sequence,section,body_kind,observed_at,raw_json_payloads,value_digest,value_byte_size) select $2,id,request_id,flow_run_id,node_run_id,$3,'timing','timing',observed_at,raw_json_payloads-'metadata',$4,$5 from client_trajectory_steps where id=$1")
+                .bind(step.id).bind(Uuid::now_v7()).bind(timing).bind(digest_bytes(&hash)?).bind(size).execute(&mut **tx).await?;
+            sqlx::query("update client_trajectory_steps set timing_sequence=null where id=$1")
+                .bind(step.id)
+                .execute(&mut **tx)
+                .await?;
+        }
+    }
     let (metadata, layout) = compact_metadata(
         serde_json::to_value(step)?,
         step.id,
@@ -39,7 +52,7 @@ pub(super) async fn write_step(
         .as_object_mut()
         .expect("originals object")
         .extend(at_originals.as_object().expect("originals object").clone());
-    sqlx::query(r#"
+    let changed=sqlx::query(r#"
         insert into client_trajectory_steps(id,request_id,flow_run_id,node_run_id,event_sequence,metadata,
             raw_json_payloads,observed_at,semantic_metadata_restored,metadata_compact,metadata_layout)
         values($1,$2,$3,$4,$5,$6,$7,($8::jsonb->>0),true,true,$9)
@@ -51,7 +64,12 @@ pub(super) async fn write_step(
             and client_trajectory_steps.node_run_id is not distinct from excluded.node_run_id
     "#).bind(step.id).bind(input.request_id).bind(input.flow_run_id).bind(input.node_run_id)
         .bind(sequence).bind(projection).bind(originals)
-        .bind(json!([observed_at])).bind(layout).execute(&mut **tx).await?;
+        .bind(json!([observed_at])).bind(layout).execute(&mut **tx).await?.rows_affected();
+    let packed_owner:bool=sqlx::query_scalar("select exists(select 1 from client_trajectory_captures where directory_packed and packed_step_ids @> array[$1::uuid])").bind(step.id).fetch_one(&mut **tx).await?;
+    anyhow::ensure!(
+        changed == 1 && !packed_owner,
+        "client trajectory step scope mismatch"
+    );
     Ok(())
 }
 
@@ -232,7 +250,7 @@ pub(super) async fn write_section(
     input: &AppendClientTrajectoryInput,
     sequence: i64,
     flow_scope: &FlowContentScope,
-) -> Result<Uuid> {
+) -> Result<()> {
     let ClientTrajectoryFact::Section {
         step_id,
         section,
@@ -242,6 +260,18 @@ pub(super) async fn write_section(
         return Err(anyhow!("client trajectory section fact required"));
     };
     let step_id = *step_id;
+    if section == "timing" {
+        let observed: Option<Value> = sqlx::query_scalar("select runtime_original_json(to_jsonb(s.observed_at),s.raw_json_payloads,'observed_at') from client_trajectory_steps s where s.id=$1 and s.request_id=$2 and s.timing_sequence is null and not exists(select 1 from client_trajectory_sections p where p.step_id=s.id and p.request_id=s.request_id and p.section='timing')")
+            .bind(step_id).bind(input.request_id).fetch_optional(&mut **tx).await?;
+        if observed.is_some_and(|observed| *value == json!({"observed_at":observed})) {
+            sqlx::query("update client_trajectory_steps set timing_sequence=$2 where id=$1")
+                .bind(step_id)
+                .bind(sequence)
+                .execute(&mut **tx)
+                .await?;
+            return Ok(());
+        }
+    }
     let id = Uuid::now_v7();
     let (value_hash, value_byte_size) = value_identity(value)?;
     let value_digest = digest_bytes(&value_hash)?;
@@ -290,7 +320,7 @@ pub(super) async fn write_section(
     "#).bind(id).bind(None::<Uuid>).bind(input.request_id).bind(step_id).bind(input.flow_run_id).bind(input.node_run_id)
         .bind(section).bind(sequence).bind(content_id).bind(&content_path).bind(body_kind).bind(observed_at).bind(originals)
         .bind(value_digest).bind(value_byte_size).execute(&mut **tx).await?;
-    Ok(id)
+    Ok(())
 }
 
 const SECTION_ROWS: &str = r#"
@@ -304,7 +334,9 @@ const SECTION_ROWS: &str = r#"
 "#;
 
 pub(super) async fn section_rows(
-    pool: &sqlx::PgPool,
+    tx: &mut sqlx::Transaction<'_, Postgres>,
+    steps: sqlx::types::Json<directory::Rows>,
+    sections: sqlx::types::Json<directory::Rows>,
     flow_run_id: Uuid,
     request_id: Uuid,
     step_id: Uuid,
@@ -312,14 +344,16 @@ pub(super) async fn section_rows(
     cursor: i64,
     limit: i64,
 ) -> Result<Vec<PgRow>> {
-    Ok(sqlx::query(SECTION_ROWS)
+    Ok(sqlx::query(include_str!("read_sections.sql"))
         .bind(flow_run_id)
         .bind(request_id)
         .bind(step_id)
         .bind(section)
         .bind(cursor)
         .bind(limit)
-        .fetch_all(pool)
+        .bind(sections)
+        .bind(steps)
+        .fetch_all(&mut **tx)
         .await?)
 }
 
@@ -330,6 +364,9 @@ pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
             return Err(anyhow!(
                 "legacy client trajectory section format is unsupported"
             ))
+        }
+        "step_timing" => {
+            return Ok(json!({"observed_at": row.try_get::<Value, _>("observed_at")?}))
         }
         "timing" => json!({"observed_at": row.try_get::<Value, _>("observed_at")?}),
         "content" => {
@@ -507,6 +544,11 @@ impl PgControlPlaneStore {
                 restore_section(&restored)? == original,
                 "client compact section original mismatch"
             );
+        }
+        let requests:Vec<(Uuid,Uuid)>=sqlx::query_as("select flow_run_id,request_id from client_trajectory_captures where flow_run_id=any($1) and record_id is null and status in ('complete','incomplete') and not directory_packed order by flow_run_id,request_id limit $2")
+            .bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;
+        for (run, request) in requests {
+            count += u64::from(directory::pack(&mut tx, run, request).await?);
         }
         tx.commit().await?;
         Ok(count)

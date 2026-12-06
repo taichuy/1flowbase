@@ -42,6 +42,11 @@ async fn native_snapshot_strings_share_items_preserve_occurrences_and_reclaim_la
     let (manifests,items,canonical):(i64,i64,i64)=sqlx::query_as("select (select count(*) from runtime_native_snapshot_manifests),(select count(*) from runtime_native_snapshot_items),(select count(*) from runtime_canonical_contents)")
         .fetch_one(store.pool()).await.unwrap();
     assert_eq!((manifests, items, canonical), (2, 4, 0));
+    let edges: i64 = sqlx::query_scalar("select count(*) from runtime_native_snapshot_references")
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+    assert_eq!(edges, 0);
     let id: Uuid =
         sqlx::query_scalar("select observation_body_manifest_id from runtime_events where id=$1")
             .bind(a.id)
@@ -201,7 +206,7 @@ async fn application_delete_reclaims_native_snapshots_without_touching_other_app
     let retained_manifest = Uuid::now_v7();
     sqlx::query("insert into runtime_native_snapshot_items(id,scope_id,application_id,content_hash,body,byte_size) select gen_random_uuid(),scope_id,$2,content_hash,body,byte_size from runtime_native_snapshot_items where application_id=$1")
         .bind(application).bind(retained.id).execute(store.pool()).await.unwrap();
-    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout) select $2,m.scope_id,$3,m.content_hash,m.byte_size,replace(m.layout::text,original.id::text,retained.id::text)::jsonb from runtime_native_snapshot_manifests m join runtime_native_snapshot_references r on r.manifest_id=m.id join runtime_native_snapshot_items original on original.id=r.item_id join runtime_native_snapshot_items retained on retained.application_id=$3 and retained.content_hash=original.content_hash where m.id=$1")
+    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout) select $2,m.scope_id,$3,m.content_hash,m.byte_size,replace(m.layout::text,original.id::text,retained.id::text)::jsonb from runtime_native_snapshot_manifests m join runtime_native_snapshot_items original on original.id=any(m.item_ids) join runtime_native_snapshot_items retained on retained.application_id=$3 and retained.content_hash=original.content_hash where m.id=$1")
         .bind(manifest).bind(retained_manifest).bind(retained.id).execute(store.pool()).await.unwrap();
     sqlx::query("insert into runtime_native_snapshot_references(manifest_id,item_id) select $1,id from runtime_native_snapshot_items where application_id=$2")
         .bind(retained_manifest).bind(retained.id).execute(store.pool()).await.unwrap();

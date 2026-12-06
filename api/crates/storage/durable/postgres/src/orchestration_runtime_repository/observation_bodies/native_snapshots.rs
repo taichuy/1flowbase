@@ -150,11 +150,11 @@ pub(super) async fn archive(
         "native snapshot span reconstruction mismatch"
     );
     let id = Uuid::now_v7();
-    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout) values($1,$2,$3,$4,$5,$6)")
-        .bind(id).bind(scope).bind(application).bind(hash).bind(i64::try_from(body.len())?).bind(Value::Array(layout)).execute(&mut **tx).await?;
-    let item_ids: Vec<_> = ids.values().copied().collect();
-    sqlx::query("insert into runtime_native_snapshot_references(manifest_id,item_id) select $1,unnest($2::uuid[])")
-        .bind(id).bind(item_ids).execute(&mut **tx).await?;
+    let mut item_ids: Vec<_> = ids.values().copied().collect();
+    item_ids.sort_unstable();
+    item_ids.dedup();
+    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout,item_ids) values($1,$2,$3,$4,$5,$6,$7)")
+        .bind(id).bind(scope).bind(application).bind(hash).bind(i64::try_from(body.len())?).bind(Value::Array(layout)).bind(item_ids).execute(&mut **tx).await?;
     let restored: Value = sqlx::query_scalar("select runtime_native_snapshot_body($1,$2)")
         .bind(id)
         .bind(flow)

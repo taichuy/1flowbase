@@ -93,3 +93,66 @@ async fn native_log_deletion_preserves_compaction_owned_shared_contents() {
         .bind(seeded.application_id).fetch_one(store.pool()).await.unwrap();
     assert_eq!(head, (second_body, Some(third_body)));
 }
+
+#[tokio::test]
+async fn native_log_deletion_reclaims_packed_candidates_but_not_another_packed_owner() {
+    let (store, seeded, compiled, actor) = setup().await;
+    let at = datetime!(2026-10-07 12:00 UTC);
+    let removed = run(&store, &seeded, &compiled, true, at).await;
+    let retained = run(&store, &seeded, &compiled, false, at).await;
+    // Pre-existing unmarked canonical rows: only deletion_jobs' candidate collection
+    // can retire the exclusive body; an observation-only GC test cannot cover this.
+    let mut bodies = Vec::new();
+    for value in ["shared", "exclusive"] {
+        let body = store
+            .put_canonical_runtime_content(&PutCanonicalRuntimeContentInput {
+                scope_id: seeded.workspace_id,
+                application_id: seeded.application_id,
+                content: json!(value),
+            })
+            .await
+            .unwrap();
+        bodies.push(body);
+    }
+    for flow in [removed, retained] {
+        let request = Uuid::now_v7();
+        sqlx::query("insert into client_trajectory_captures(request_id,flow_run_id,event_sequence,status) values($1,$2,1,'complete')").bind(request).bind(flow).execute(store.pool()).await.unwrap();
+        sqlx::query("insert into client_trajectory_steps(id,request_id,flow_run_id,event_sequence,observed_at,semantic_metadata_restored,metadata,metadata_compact) values($1,$1,$2,2,'observed',true,$3,true)").bind(request).bind(flow).bind(json!({"category":"assistant","origin":"emitted","available_sections":["result"]})).execute(store.pool()).await.unwrap();
+        for (sequence, body) in (3_i64..).zip(&bodies) {
+            if flow == retained && body.id != bodies[0].id {
+                continue;
+            }
+            sqlx::query("insert into client_trajectory_sections(id,request_id,step_id,flow_run_id,event_sequence,section,body_kind,content_id,value_hash,value_byte_size,observed_at) values($1,$2,$2,$3,$4,'result','content',$5,$6,$7,'observed')").bind(Uuid::now_v7()).bind(request).bind(flow).bind(sequence).bind(body.id).bind(&body.content_hash).bind(body.byte_size).execute(store.pool()).await.unwrap();
+        }
+        store
+            .compact_retained_runtime_storage(&[flow], 10)
+            .await
+            .unwrap();
+        let packed: bool = sqlx::query_scalar(
+            "select directory_packed from client_trajectory_captures where request_id=$1",
+        )
+        .bind(request)
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+        assert!(packed);
+    }
+    let service = AgentLogsService::new(store.for_actor(actor.clone()));
+    let job = service
+        .start_deletion(&actor, seeded.application_id, input())
+        .await
+        .unwrap();
+    assert_eq!(job.total_records, 1);
+    store
+        .advance_agent_logs_delete_job(job.job_id)
+        .await
+        .unwrap();
+    let surviving: Vec<Uuid> =
+        sqlx::query_scalar("select id from runtime_canonical_contents where id=any($1)")
+            .bind(vec![bodies[0].id, bodies[1].id])
+            .fetch_all(store.pool())
+            .await
+            .unwrap();
+    assert_eq!(surviving, vec![bodies[0].id]);
+    assert!(!exists(&store, removed).await && exists(&store, retained).await);
+}

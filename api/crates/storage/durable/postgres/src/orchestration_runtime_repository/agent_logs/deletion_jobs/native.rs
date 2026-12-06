@@ -111,7 +111,8 @@ async fn delete_native_runs(
          union select recovery_content_id from flow_run_recovery_history where flow_run_id=any($1) and recovery_content_id is not null
          union select canonical_content_id from runtime_legacy_shadow_rows where flow_run_id=any($1) and canonical_content_id is not null
          union select observation_body_content_id from runtime_events where flow_run_id=any($1) and observation_body_content_id is not null
-         union select content_id from client_trajectory_sections where flow_run_id=any($1) and content_id is not null",
+         union select content_id from client_trajectory_sections where flow_run_id=any($1) and content_id is not null
+         union select unnest(packed_content_ids) from client_trajectory_captures where flow_run_id=any($1) and directory_packed",
     ).bind(run_ids).fetch_all(&mut **tx).await?;
     // Release RESTRICT edges before deleting their context parents. Financial
     // rows retain their original run UUIDs under the formal retention migration.
