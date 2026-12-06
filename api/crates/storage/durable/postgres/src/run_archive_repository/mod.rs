@@ -74,7 +74,7 @@ impl RunArchiveRepository for PgControlPlaneStore {
     async fn list_node_run_error_payloads(&self, flow_run_id: Uuid) -> Result<Vec<(Uuid, Value)>> {
         let rows = sqlx::query(
             r#"
-            select id, error_payload
+            select id, runtime_original_json(error_payload,raw_json_payloads,'error_payload') as error_payload
             from node_run_records
             where flow_run_id = $1
               and error_payload is not null
@@ -112,7 +112,10 @@ impl RunArchiveRepository for PgControlPlaneStore {
         let canonical_contents = archive_json_rows(
             pool,
             r#"
-            select to_jsonb(contents) as value
+            select (select json_object_agg(k,v) from (
+                select key as k,value as v from json_each((to_jsonb(contents)-'content'-'raw_json_payloads')::json)
+                union all select 'content',runtime_original_json(contents.content,contents.raw_json_payloads,'content')
+            ) fields) as value
               from runtime_canonical_contents contents
              where exists (
                  select 1 from runtime_context_projections projections
@@ -142,7 +145,11 @@ impl RunArchiveRepository for PgControlPlaneStore {
         .await?;
         let resume_claims = archive_json_rows(
             pool,
-            "select to_jsonb(claims) as value from flow_run_resume_claims claims where flow_run_id = $1 order by created_at, id",
+            "select (select json_object_agg(k,v) from (
+                select key as k,value as v from json_each((to_jsonb(claims)-'raw_json_payloads'-'request_payload'-'error_payload')::json)
+                union all select 'request_payload',runtime_original_json(request_payload,raw_json_payloads,'request_payload')
+                union all select 'error_payload',runtime_original_json(error_payload,raw_json_payloads,'error_payload')
+            ) fields) as value from flow_run_resume_claims claims where flow_run_id = $1 order by created_at, id",
             flow_run_id,
         )
         .await?;

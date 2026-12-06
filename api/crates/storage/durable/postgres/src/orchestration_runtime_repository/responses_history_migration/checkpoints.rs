@@ -37,7 +37,7 @@ pub(super) fn inline_content(change: &ResponsesHistoryCheckpointChange) -> Resul
         .transpose()
 }
 
-fn projected(
+pub(super) fn projected(
     change: &ResponsesHistoryCheckpointChange,
     id: Uuid,
     sequence: i64,
@@ -165,25 +165,6 @@ pub(super) fn has_after_projection(
             .before_context
             .as_ref()
             .is_none_or(|old| old.context_version_id != entry.identity.context_version_id))
-}
-
-/// Inline nodes are the only newly introduced full snapshots. Existing DAG nodes
-/// are copied separately, once per old ID, preserving their actual encoding.
-pub(super) async fn append_inline(
-    tx: &mut sqlx::Transaction<'_, Postgres>,
-    flow: &ResponsesHistoryFlowKey,
-    changes: &[ResponsesHistoryCheckpointChange],
-) -> Result<HashMap<Uuid, ResponsesHistoryContextLineageEntry>> {
-    let mut result = HashMap::new();
-    for change in changes {
-        if let Some(content) = inline_content(change)? {
-            result.insert(
-                change.checkpoint_id,
-                contexts::append(tx, flow, &content, None).await?,
-            );
-        }
-    }
-    Ok(result)
 }
 
 pub(super) async fn apply(

@@ -247,7 +247,7 @@ async fn client_semantic_directories_share_only_complete_original_values_and_pre
     assert_eq!(shared[2].3, vec!["content"]);
     let single_time:i64=sqlx::query_scalar("select count(*) from client_trajectory_sections where flow_run_id=$1 and body_kind='timing' and content_id is null and event_id is null")
         .bind(run).fetch_one(store.pool()).await.unwrap();
-    assert_eq!(single_time, 4);
+    assert_eq!(single_time, 2);
     // Equal query projections are insufficient: original NUL and its literal escape differ.
     let request = Uuid::now_v7();
     begin(&store, run, None, request).await;
@@ -656,4 +656,62 @@ async fn client_semantic_waiting_text_reads_new_results_and_refreshes_settled_pr
         original.items.last().unwrap().value,
         json!("text\0original")
     );
+}
+
+#[tokio::test]
+async fn synthesized_timing_tracks_the_occurrence_not_later_step_updates() {
+    let (store, run) = seed().await;
+    let request = Uuid::now_v7();
+    begin(&store, run, None, request).await;
+    add_step(&store, run, request, request).await;
+    section(
+        &store,
+        run,
+        None,
+        request,
+        request,
+        "timing",
+        json!({"observed_at":AT}),
+    )
+    .await;
+    let first = store
+        .client_trajectory_section(run, None, request, "timing", None, 1)
+        .await
+        .unwrap()
+        .unwrap()
+        .items
+        .remove(0);
+    let changed = "changed\0timestamp";
+    store
+        .append_client_trajectory(&AppendClientTrajectoryInput {
+            flow_run_id: run,
+            node_run_id: None,
+            request_id: request,
+            observed_at: changed.into(),
+            fact: ClientTrajectoryFact::Step {
+                step: Box::new(step(run, None, request, request, "emitted", "tool_call")),
+            },
+        })
+        .await
+        .unwrap();
+    // New observation has the old event timestamp but the updated step has a different original.
+    section(
+        &store,
+        run,
+        None,
+        request,
+        request,
+        "timing",
+        json!({"observed_at":changed}),
+    )
+    .await;
+    let page = store
+        .client_trajectory_section(run, None, request, "timing", None, 2)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(page.items[0].sequence, first.sequence);
+    assert_eq!(page.items[0].value, json!({"observed_at":AT}));
+    assert_eq!(page.items[1].value, json!({"observed_at":changed}));
+    assert!(page.items[1].sequence > first.sequence);
 }

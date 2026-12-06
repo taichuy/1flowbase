@@ -150,11 +150,20 @@ impl PgControlPlaneStore {
             .bind(flow_run_id).bind(scope_id).bind(sequence)
             .bind(APPLICATION_RUN_CONVERSATION_MESSAGE_ITEM_PROJECTION_VERSION).bind(source_key)
             .bind(native.get("role").and_then(Value::as_str)).bind(lossless_text_parameter(&(native.get("content").and_then(Value::as_str))))
-            .bind(lossless_json_parameter(&(&native))).bind(output_source).bind(context_source).bind(revision)
+            .bind(Self::run_json_parameter(tx,flow_run_id,"native_message",&native).await?).bind(output_source).bind(context_source).bind(revision)
             .execute(&mut **tx).await?;
         Ok(())
     }
 
+    fn plan_native_messages(
+        items: &[(i64, String, Value)],
+        hashes: &mut std::collections::BTreeSet<String>,
+    ) -> Result<()> {
+        for (_, _, v) in items {
+            Self::plan_native_message_hashes(v, hashes)?;
+        }
+        Ok(())
+    }
     async fn write_application_run_conversation_projection(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         flow_run: &domain::FlowRunRecord,
@@ -489,7 +498,7 @@ impl PgControlPlaneStore {
         let rows = sqlx::query(
             r#"
             select m.id, m.flow_run_id, m.role, m.context_source, m.content,
-                m.raw_json_payloads ->> 'content' as content_original, m.display_sequence
+                runtime_original_json(null,m.raw_json_payloads,'content')::text as content_original, m.display_sequence
             from application_run_conversation_message_items m
             join application_run_log_tasks t on t.application_id=m.application_id
                 and m.flow_run_id=any(t.member_run_ids)
@@ -589,42 +598,42 @@ impl PgControlPlaneStore {
                 null::text as content,
                 case when flow_runs.log_context is not null then recovered.input_text
                 else coalesce(
-                    nullif(btrim(flow_runs.input_payload #>> '{query}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{input_text}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,query}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,question}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,prompt}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,message}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,input}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,query}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,question}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,prompt}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,message}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,input}'), '')
+                    nullif(btrim(original.input_payload #>> '{query}'), ''),
+                    nullif(btrim(original.input_payload #>> '{input_text}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,query}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,question}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,prompt}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,message}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,input}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,query}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,question}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,prompt}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,message}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,input}'), '')
                 ) end as query,
                 recovered.input_original as query_original,
                 recovered.input_raw_source as query_raw_source,
                 recovered.input_raw_path as query_raw_path,
                 recovered.input_raw_mode as query_raw_mode,
                 coalesce(
-                    nullif(btrim(flow_runs.input_payload #>> '{model}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{node-start,model}'), ''),
-                    nullif(btrim(flow_runs.input_payload #>> '{start,model}'), '')
+                    nullif(btrim(original.input_payload #>> '{model}'), ''),
+                    nullif(btrim(original.input_payload #>> '{node-start,model}'), ''),
+                    nullif(btrim(original.input_payload #>> '{start,model}'), '')
                 ) as model,
                 coalesce(
-                    case when jsonb_typeof(flow_runs.output_payload -> 'answer') = 'string'
-                        then nullif(btrim(flow_runs.output_payload #>> '{answer}'), '') end,
-                    case when jsonb_typeof(flow_runs.output_payload -> 'answer') = 'object'
-                        then nullif(btrim(flow_runs.output_payload #>> '{answer,preview}'), '') end,
-                    case when jsonb_typeof(flow_runs.output_payload -> 'text') = 'string'
-                        then nullif(btrim(flow_runs.output_payload #>> '{text}'), '') end,
-                    case when jsonb_typeof(flow_runs.output_payload -> 'output') = 'string'
-                        then nullif(btrim(flow_runs.output_payload #>> '{output}'), '') end,
-                    case when jsonb_typeof(flow_runs.output_payload -> 'content') = 'string'
-                        then nullif(btrim(flow_runs.output_payload #>> '{content}'), '') end,
-                    case when jsonb_typeof(flow_runs.output_payload -> 'message') = 'string'
-                        then nullif(btrim(flow_runs.output_payload #>> '{message}'), '') end,
-                    nullif(btrim(flow_runs.error_payload #>> '{error,message}'), '')
+                    case when jsonb_typeof(original.output_payload -> 'answer') = 'string'
+                        then nullif(btrim(original.output_payload #>> '{answer}'), '') end,
+                    case when jsonb_typeof(original.output_payload -> 'answer') = 'object'
+                        then nullif(btrim(original.output_payload #>> '{answer,preview}'), '') end,
+                    case when jsonb_typeof(original.output_payload -> 'text') = 'string'
+                        then nullif(btrim(original.output_payload #>> '{text}'), '') end,
+                    case when jsonb_typeof(original.output_payload -> 'output') = 'string'
+                        then nullif(btrim(original.output_payload #>> '{output}'), '') end,
+                    case when jsonb_typeof(original.output_payload -> 'content') = 'string'
+                        then nullif(btrim(original.output_payload #>> '{content}'), '') end,
+                    case when jsonb_typeof(original.output_payload -> 'message') = 'string'
+                        then nullif(btrim(original.output_payload #>> '{message}'), '') end,
+                    nullif(btrim(original.error_payload #>> '{error,message}'), '')
                 ) as answer,
                 flow_runs.id as detail_run_id,
                 true as can_open_detail,
@@ -636,17 +645,20 @@ impl PgControlPlaneStore {
                 flow_runs.created_at,
                 flow_runs.updated_at,
                 case
-                    when jsonb_typeof(flow_runs.output_payload -> 'answer') = 'string'
-                      or jsonb_typeof(flow_runs.output_payload -> 'text') = 'string'
-                      or jsonb_typeof(flow_runs.output_payload -> 'output') = 'string'
-                      or jsonb_typeof(flow_runs.output_payload -> 'content') = 'string'
-                      or jsonb_typeof(flow_runs.output_payload -> 'message') = 'string'
+                    when jsonb_typeof(original.output_payload -> 'answer') = 'string'
+                      or jsonb_typeof(original.output_payload -> 'text') = 'string'
+                      or jsonb_typeof(original.output_payload -> 'output') = 'string'
+                      or jsonb_typeof(original.output_payload -> 'content') = 'string'
+                      or jsonb_typeof(original.output_payload -> 'message') = 'string'
                     then 'persisted_answer'
-                    when nullif(btrim(flow_runs.error_payload #>> '{error,message}'), '') is not null
+                    when nullif(btrim(original.error_payload #>> '{error,message}'), '') is not null
                     then 'error'
                     else 'none'
                 end as output_source
             from flow_runs
+            cross join lateral (select runtime_search_projection(flow_runs.input_payload,flow_runs.raw_json_payloads,'input_payload') as input_payload,
+                runtime_search_projection(flow_runs.output_payload,flow_runs.raw_json_payloads,'output_payload') as output_payload,
+                runtime_search_projection(flow_runs.error_payload,flow_runs.raw_json_payloads,'error_payload') as error_payload offset 0) original
             join applications on applications.id = flow_runs.application_id
             left join lateral application_run_log_task_user_input_source(
                 case when flow_runs.log_context is not null
@@ -752,10 +764,10 @@ fn run_conversation_message_items_select_sql(
         r#"{}
         select id,scope_id,application_id,flow_run_id,task_sequence as display_sequence,
             source_kind,role,content,query,model,answer,detail_run_id,can_open_detail,
-            raw_json_payloads ->> 'content' as content_original,
-            raw_json_payloads ->> 'query' as query_original,
+            runtime_original_json(null,raw_json_payloads,'content')::text as content_original,
+            runtime_original_json(null,raw_json_payloads,'query')::text as query_original,
             query_raw_source,query_raw_path,query_raw_mode,
-            raw_json_payloads ->> 'answer' as answer_original,
+            runtime_original_json(null,raw_json_payloads,'answer')::text as answer_original,
             is_current,status,started_at,finished_at,projection_version,created_at,updated_at,
             output_source
         from task_message_items where true {}

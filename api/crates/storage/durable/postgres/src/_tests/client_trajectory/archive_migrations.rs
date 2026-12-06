@@ -141,15 +141,9 @@ async fn formal_archive_migration_retains_legacy_cursor_and_lossless_nul() {
     .await;
     let store = PgControlPlaneStore::new(pool.clone());
     let request = Uuid::now_v7();
-    begin(&store, flow, None, request).await;
-    append(
-        &store,
-        flow,
-        None,
-        request,
-        ClientTrajectoryFact::Step {
-            step: Box::new(step(flow, None, request, request, "submitted", "request")),
-        },
+    historical_step(
+        &pool,
+        step(flow, None, request, request, "submitted", "request"),
     )
     .await;
     // Build a pre-migration row using the actual legacy projection trigger, then
@@ -203,6 +197,9 @@ async fn formal_archive_migration_retains_legacy_cursor_and_lossless_nul() {
     .execute(&pool)
     .await
     .unwrap();
+    storage_durable_postgres::run_migrations(&pool)
+        .await
+        .unwrap();
     let legacy = store
         .client_trajectory_section(flow, None, request, "raw", None, 1)
         .await
@@ -262,15 +259,9 @@ async fn formal_release_migration_reconstructs_metadata_rejects_foreign_scope_an
     .await;
     let store = PgControlPlaneStore::new(pool.clone());
     let request = Uuid::now_v7();
-    begin(&store, flow, None, request).await;
-    append(
-        &store,
-        flow,
-        None,
-        request,
-        ClientTrajectoryFact::Step {
-            step: Box::new(step(flow, None, request, request, "submitted", "request")),
-        },
+    historical_step(
+        &pool,
+        step(flow, None, request, request, "submitted", "request"),
     )
     .await;
     let mut originals = Vec::new();
@@ -307,6 +298,9 @@ async fn formal_release_migration_reconstructs_metadata_rejects_foreign_scope_an
     .execute(&pool)
     .await
     .unwrap();
+    storage_durable_postgres::run_migrations(&pool)
+        .await
+        .unwrap();
     for (index, (id, original, nul)) in originals.iter().enumerate() {
         let (projection, sidecar): (Value, Value) =
             sqlx::query_as("select payload,raw_json_payloads from runtime_events where id=$1")

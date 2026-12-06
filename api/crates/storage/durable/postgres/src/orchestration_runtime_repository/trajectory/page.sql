@@ -28,6 +28,12 @@ left join lateral (
           and c.flow_run_id=(s.metadata->>'context_flow_run_id')::uuid
           and c.metadata->>'response_id'=s.metadata->>'context_response_id'
           and c.metadata->>'origin'='emitted'
+        union
+        select 'context',c.flow_run_id,c.request_id,s.metadata->>'context_response_id'
+        from client_trajectory_captures c join flow_runs parent on parent.id=c.flow_run_id
+        where parent.application_id=r.application_id
+          and c.flow_run_id=(s.metadata->>'context_flow_run_id')::uuid
+          and c.directory_packed and c.emitted_response_ids @> array[s.metadata->>'context_response_id']
     ) l
 ) links on true
 order by s.event_sequence

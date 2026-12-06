@@ -150,11 +150,11 @@ pub(super) async fn archive(
         "native snapshot span reconstruction mismatch"
     );
     let id = Uuid::now_v7();
-    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout) values($1,$2,$3,$4,$5,$6)")
-        .bind(id).bind(scope).bind(application).bind(hash).bind(i64::try_from(body.len())?).bind(Value::Array(layout)).execute(&mut **tx).await?;
-    let item_ids: Vec<_> = ids.values().copied().collect();
-    sqlx::query("insert into runtime_native_snapshot_references(manifest_id,item_id) select $1,unnest($2::uuid[])")
-        .bind(id).bind(item_ids).execute(&mut **tx).await?;
+    let mut item_ids: Vec<_> = ids.values().copied().collect();
+    item_ids.sort_unstable();
+    item_ids.dedup();
+    sqlx::query("insert into runtime_native_snapshot_manifests(id,scope_id,application_id,content_hash,byte_size,layout,item_ids) values($1,$2,$3,$4,$5,$6,$7)")
+        .bind(id).bind(scope).bind(application).bind(hash).bind(i64::try_from(body.len())?).bind(Value::Array(layout)).bind(item_ids).execute(&mut **tx).await?;
     let restored: Value = sqlx::query_scalar("select runtime_native_snapshot_body($1,$2)")
         .bind(id)
         .bind(flow)
@@ -169,12 +169,25 @@ pub(super) async fn archive(
 
 impl PgControlPlaneStore {
     /// Explicit maintenance: switch one retained event only after exact restoration.
+    #[cfg(test)]
     pub(crate) async fn migrate_native_snapshot_event(
         &self,
         event_id: Uuid,
         flow: Uuid,
     ) -> Result<bool> {
-        let mut tx = self.pool().begin().await?;
+        self.migrate_native_snapshot_event_guarded(event_id, flow, None)
+            .await
+    }
+
+    pub(crate) async fn migrate_native_snapshot_event_guarded(
+        &self,
+        event_id: Uuid,
+        flow: Uuid,
+        idle_run: Option<Uuid>,
+    ) -> Result<bool> {
+        let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            return Ok(false);
+        };
         let row = sqlx::query("select runtime_event_original_payload(payload,raw_json_payloads,flow_run_id) as original,observation_body_manifest_id from runtime_events where id=$1 and flow_run_id=$2 and event_type='provider_semantic_step' for update")
             .bind(event_id).bind(flow).fetch_optional(&mut *tx).await?;
         let Some(row) = row else {

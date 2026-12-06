@@ -229,9 +229,7 @@ function splitSqlStatements(sql) {
   return statements;
 }
 
-function splitTopLevel(input, delimiter = ',') {
-  const parts = [];
-  let current = '';
+function* topLevelDelimiters(input, delimiter) {
   let depth = 0;
   let singleQuoted = false;
   let doubleQuoted = false;
@@ -246,16 +244,13 @@ function splitTopLevel(input, delimiter = ',') {
       const dollarMatch = /^\$[a-zA-Z0-9_]*\$/u.exec(input.slice(index));
       if (dollarMatch) {
         dollarQuote = dollarMatch[0];
-        current += dollarQuote;
         index += dollarQuote.length;
         continue;
       }
     }
 
     if (!doubleQuoted && dollarQuote === null && char === "'") {
-      current += char;
       if (singleQuoted && next === "'") {
-        current += next;
         index += 2;
         continue;
       }
@@ -265,9 +260,7 @@ function splitTopLevel(input, delimiter = ',') {
     }
 
     if (!singleQuoted && dollarQuote === null && char === '"') {
-      current += char;
       if (doubleQuoted && next === '"') {
-        current += next;
         index += 2;
         continue;
       }
@@ -277,7 +270,6 @@ function splitTopLevel(input, delimiter = ',') {
     }
 
     if (!singleQuoted && !doubleQuoted && dollarQuote !== null && input.startsWith(dollarQuote, index)) {
-      current += dollarQuote;
       index += dollarQuote.length;
       dollarQuote = null;
       continue;
@@ -291,18 +283,22 @@ function splitTopLevel(input, delimiter = ',') {
       }
 
       if (depth === 0 && char === delimiter) {
-        parts.push(current.trim());
-        current = '';
-        index += 1;
-        continue;
+        yield index;
       }
     }
 
-    current += char;
     index += 1;
   }
+}
 
-  const tail = current.trim();
+function splitTopLevel(input, delimiter = ',') {
+  const parts = [];
+  let start = 0;
+  for (const index of topLevelDelimiters(input, delimiter)) {
+    parts.push(input.slice(start, index).trim());
+    start = index + 1;
+  }
+  const tail = input.slice(start).trim();
   if (tail.length > 0) {
     parts.push(tail);
   }
@@ -492,19 +488,39 @@ function parseTableConstraint(table, definition) {
   return false;
 }
 
+const storageIdentifier = /(?:[a-zA-Z_][a-zA-Z0-9_$]*|"(?:[^"]|"")+")/.source;
+const storageName = String.raw`${storageIdentifier}(?:\s*\.\s*${storageIdentifier})?`;
+const storageValue = String.raw`(?:${storageIdentifier}|'(?:[^']|'')*'|[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)`;
+const storageAssignment = new RegExp(String.raw`^${storageName}\s*=\s*${storageValue}$`, 'u');
+const storageReset = new RegExp(`^${storageName}$`, 'u');
+const columnStorage = new RegExp(String.raw`^alter\s+(?:column\s+)?(${storageIdentifier})\s+set\s+storage\b([\s\S]*)$`, 'iu');
+
+function validStorageParameters(clause) {
+  const match = /^(set|reset|with)\s*\(([\s\S]*)\)$/iu.exec(clause);
+  if (!match || !match[2].trim() || match[2].trimEnd().endsWith(',')) return false;
+  const entry = /^reset$/iu.test(match[1]) ? storageReset : storageAssignment;
+  return splitTopLevel(match[2]).every(part => entry.test(part));
+}
+
 function parseCreateTable(statement, context) {
   const cleaned = stripSqlComments(statement).trim();
-  const match = /^create\s+table\s+(?:if\s+not\s+exists\s+)?([a-zA-Z0-9_."$]+)\s*\(([\s\S]*)\)$/iu.exec(cleaned);
-  if (!match) {
+  const match = /^create\s+table\s+(?:if\s+not\s+exists\s+)?([a-zA-Z0-9_."$]+)\s*(\([\s\S]*)$/iu.exec(cleaned);
+  const end = match && topLevelDelimiters(match[2], ')').next().value;
+  if (end == null) {
     context.parseErrors.push(createParseError(context, 'unsupported-create-table', statement));
     return;
   }
 
+  const tail = match[2].slice(end + 1).trim();
+  if (tail && (!/^with\b/iu.test(tail) || !validStorageParameters(tail))) {
+    context.parseErrors.push(createParseError(context, 'invalid-storage-parameters', tail));
+    return;
+  }
   const tableName = normalizeIdentifier(match[1]);
   const table = createTable(tableName, context.relativePath);
   context.tables.set(tableName, table);
 
-  for (const definition of splitTopLevel(match[2], ',')) {
+  for (const definition of splitTopLevel(match[2].slice(1, end))) {
     if (/^(constraint|primary\s+key|unique|foreign\s+key|check)\b/iu.test(definition.trim())) {
       if (!parseTableConstraint(table, definition)) {
         context.parseErrors.push(createParseError(context, 'unsupported-table-constraint', definition));
@@ -719,10 +735,22 @@ function parseAlterTable(statement, context) {
   if (context.temporaryTables.has(tableName)) {
     return;
   }
-  const table = getOrCreateTable(context.tables, tableName, context.relativePath);
+  let table = context.tables.get(tableName);
 
   for (const action of splitTopLevel(match[2], ',')) {
     const trimmed = action.trim();
+    const storage = columnStorage.exec(trimmed);
+    if (storage || /^(set|reset)\s*\(/iu.test(trimmed)) {
+      let rule;
+      if (!table) rule = 'unknown-storage-table';
+      else if (storage) {
+        if (!findColumn(table, normalizeIdentifier(storage[1]))) rule = 'unknown-storage-column';
+        else if (!/^(plain|external|extended|main|default)$/iu.test(storage[2].trim())) rule = 'invalid-column-storage-mode';
+      } else if (!validStorageParameters(trimmed)) rule = 'invalid-storage-parameters';
+      if (rule) context.parseErrors.push(createParseError(context, rule, `${tableName}: ${trimmed}`));
+      continue;
+    }
+    table ??= getOrCreateTable(context.tables, tableName, context.relativePath);
     let parsed = false;
     if (/^add\s+column\b/iu.test(trimmed)) {
       parsed = parseAlterTableAddColumn(table, trimmed);

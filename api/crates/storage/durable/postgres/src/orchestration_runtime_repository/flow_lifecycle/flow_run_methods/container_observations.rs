@@ -316,7 +316,7 @@ impl PgControlPlaneStore {
                 debug.extend(refs.clone());
             }
             sqlx::query("update node_run_records set debug_payload=($2::jsonb->0),raw_json_payloads=(raw_json_payloads-'debug_payload') || jsonb_strip_nulls(jsonb_build_object('debug_payload',($2::jsonb->1))) where id=$1")
-                .bind(node_run_id).bind(lossless_json_parameter(&debug)).execute(&mut *tx).await?;
+                .bind(node_run_id).bind(Self::run_json_parameter(&mut tx, flow_run_id, "debug_payload", &debug).await?).execute(&mut *tx).await?;
             sqlx::query("update flow_container_executions set last_observation_sequence=$2 where node_run_id=$1").bind(node_run_id).bind(sequence).execute(&mut *tx).await?;
         }
         sqlx::query("update flow_container_observations set completed_at=now(),trace_payload=null,raw_json_payloads='{}' where id=$1")

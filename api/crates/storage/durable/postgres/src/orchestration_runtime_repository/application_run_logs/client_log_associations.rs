@@ -1,56 +1,28 @@
 impl PgControlPlaneStore {
-    async fn supersede_callback_predecessors_in_transaction(
-        tx: &mut sqlx::Transaction<'_, Postgres>,
-        successor: &domain::FlowRunRecord,
-        context: &control_plane_contracts::ports::ApplicationRunLogContext,
-        completed_at: OffsetDateTime,
-    ) -> Result<Vec<Uuid>> {
-        lock_application_run_native_projection(tx, successor.id).await?;
-        if context.identity_status != "identified" {
-            return Ok(Vec::new());
-        }
-        let (Some(protocol), Some(thread_id), Some(turn_id), Some(api_key_id)) = (
-            context.protocol.as_deref(),
-            context.thread_id.as_deref(),
-            context.turn_id.as_deref(),
-            successor.api_key_id,
-        ) else {
-            return Ok(Vec::new());
-        };
-        let task_run_id: Option<String> =
-            sqlx::query_scalar("select log_context->>'log_task_run_id' from flow_runs where id=$1")
-                .bind(successor.id)
-                .fetch_optional(&mut **tx)
-                .await?
-                .flatten();
-        let Some(task_run_id) = task_run_id else {
-            return Ok(Vec::new());
-        };
-        let error_payload = json!({
+    fn supersession_error(successor: Uuid) -> Value {
+        json!({
             "code": "cancelled",
             "message": "published run superseded by local summary compaction",
             "reason": "local_summary_superseded",
-            "successor_flow_run_id": successor.id,
-        });
-        let rows = sqlx::query(
+            "successor_flow_run_id": successor,
+        })
+    }
+
+    async fn update_superseded_runs(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        predecessors: &[Uuid],
+        completed_at: OffsetDateTime,
+        error_payload: &Value,
+    ) -> Result<Vec<sqlx::postgres::PgRow>> {
+        sqlx::query(
             r#"
             update flow_runs
             set status='cancelled',
-                error_payload = ($9::jsonb -> 0),
-                finished_at=$8,
-                updated_at=$8,
-                raw_json_payloads = (flow_runs.raw_json_payloads - 'error_payload') || jsonb_strip_nulls(jsonb_build_object('error_payload', ($9::jsonb -> 1)))
-            where id<>$1
-              and application_id=$2
-              and api_key_id=$3
-              and created_by=$4
-              and coalesce(external_user,'')=coalesce($5::text,'')
-              and compatibility_mode='openai-responses-v1'
-              and status='waiting_callback'
-              and log_context->>'protocol'=$6
-              and log_context->>'thread_id'=$7
-              and log_context->>'turn_id'=$10
-              and log_context->>'log_task_run_id'=$11
+                error_payload = ($3::jsonb -> 0),
+                finished_at=$2,
+                updated_at=$2,
+                raw_json_payloads = (flow_runs.raw_json_payloads - 'error_payload') || jsonb_strip_nulls(jsonb_build_object('error_payload', ($3::jsonb -> 1)))
+            where id=any($1)
             returning id,application_id,flow_id,flow_draft_id,compiled_plan_id,
               debug_session_id,flow_schema_version,document_hash,run_mode,target_node_id,
               title,status,runtime_original_json(input_payload, flow_runs.raw_json_payloads, 'input_payload') as input_payload,runtime_original_json(output_payload, flow_runs.raw_json_payloads, 'output_payload') as output_payload,runtime_original_json(error_payload, flow_runs.raw_json_payloads, 'error_payload') as error_payload,created_by,
@@ -59,31 +31,27 @@ impl PgControlPlaneStore {
               idempotency_key,started_at,finished_at,created_at,updated_at
             "#,
         )
-        .bind(successor.id)
-        .bind(successor.application_id)
-        .bind(api_key_id)
-        .bind(successor.created_by)
-        .bind(successor.external_user.as_deref())
-        .bind(protocol)
-        .bind(thread_id)
+        .bind(predecessors)
         .bind(completed_at)
-        .bind(lossless_json_parameter(&(&error_payload)))
-        .bind(turn_id)
-        .bind(&task_run_id)
+        .bind(lossless_json_parameter(error_payload))
         .fetch_all(&mut **tx)
-        .await?;
-
+        .await.map_err(Into::into)
+    }
+    async fn supersede_callback_predecessors_in_transaction(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        successor: &domain::FlowRunRecord,
+        predecessors: &[Uuid],
+        completed_at: OffsetDateTime,
+    ) -> Result<Vec<Uuid>> {
+        lock_application_run_native_projection(tx, successor.id).await?;
+        let error_payload = Self::supersession_error(successor.id);
+        let rows =
+            Self::update_superseded_runs(tx, predecessors, completed_at, &error_payload).await?;
+        Self::close_unfinished_nodes(tx, predecessors, "cancelled", Some(completed_at)).await?;
         let mut superseded_ids = Vec::with_capacity(rows.len());
         for row in rows {
             let predecessor = map_flow_run_record(row)?;
             superseded_ids.push(predecessor.id);
-            sqlx::query(
-                "update node_runs set status='cancelled', finished_at=coalesce(finished_at,$2) where flow_run_id=$1 and status not in ('succeeded','failed','cancelled','skipped')",
-            )
-            .bind(predecessor.id)
-            .bind(completed_at)
-            .execute(&mut **tx)
-            .await?;
             let callbacks = sqlx::query(
                 "update flow_run_callback_tasks set status='cancelled', completed_at=$2 where flow_run_id=$1 and status='pending' returning id,node_run_id,callback_kind",
             )
@@ -162,8 +130,10 @@ impl PgControlPlaneStore {
     async fn bind_application_run_log_context(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: &domain::FlowRunRecord,
+        initial_input: &Value,
         context: &control_plane_contracts::ports::ApplicationRunLogContext,
-    ) -> Result<()> {
+        supersede: bool,
+    ) -> Result<Vec<Uuid>> {
         let key = run
             .api_key_id
             .ok_or_else(|| anyhow!("client log identity requires authenticated API key"))?;
@@ -221,12 +191,57 @@ impl PgControlPlaneStore {
                 .bind(previous).bind(run.id).bind(run.application_id).bind(key).bind(run.external_user.as_deref()).fetch_optional(&mut **tx).await?;
             value["caused_by_run_id"] = json!(cause);
         }
+        let mut hashes = std::collections::BTreeSet::new();
+        Self::plan_merkle_hashes(initial_input, &mut hashes)?;
+        Self::plan_merkle_hashes(&value, &mut hashes)?;
+        // Conversation upsert above serializes membership; hold candidate row
+        // locks in the parent transaction, through supersession.
+        let predecessors: Vec<Uuid> = if supersede && context.identity_status == "identified" {
+            sqlx::query_scalar(
+                r#"select id from flow_runs
+            where id<>$1
+              and application_id=$2
+              and api_key_id=$3
+              and created_by=$4
+              and coalesce(external_user,'')=coalesce($5::text,'')
+              and compatibility_mode='openai-responses-v1'
+              and status='waiting_callback'
+              and log_context->>'protocol'=$6
+              and log_context->>'thread_id'=$7
+              and log_context->>'turn_id'=$8
+              and log_context->>'log_task_run_id'=$9
+ order by id for no key update"#,
+            )
+            .bind(run.id)
+            .bind(run.application_id)
+            .bind(key)
+            .bind(run.created_by)
+            .bind(&run.external_user)
+            .bind(&context.protocol)
+            .bind(&context.thread_id)
+            .bind(&context.turn_id)
+            .bind(value["log_task_run_id"].as_str())
+            .fetch_all(&mut **tx)
+            .await?
+        } else {
+            Vec::new()
+        };
+        Self::prelock_run_and_native_projection_in_tx(
+            tx,
+            run.id,
+            Some(initial_input),
+            Some(&value),
+            None,
+            &[],
+            hashes,
+        )
+        .await?;
         sqlx::query("update flow_runs set log_context=($2::jsonb -> 0), raw_json_payloads=(raw_json_payloads - 'log_context') || jsonb_strip_nulls(jsonb_build_object('log_context', $2::jsonb -> 1)) where id=$1")
             .bind(run.id)
-            .bind(lossless_json_parameter(&value))
+            .bind(Self::run_json_parameter(tx, run.id, "log_context", &value).await?)
             .execute(&mut **tx)
             .await?;
-        Ok(())
+        Ok(predecessors)
     }
 }
 

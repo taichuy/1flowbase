@@ -219,6 +219,17 @@
         "managed-table-scope-time-index"
       ]
     },
+    "runtime_canonical_content_edges": {
+      "kind": "immutable_snapshot_child",
+      "reason": "parent and child canonical identities form an immutable DAG edge",
+      "skip": [
+        "managed-table-id",
+        "managed-table-created-at",
+        "managed-table-updated-at-or-append-only",
+        "managed-table-scope-column",
+        "managed-table-scope-time-index"
+      ]
+    },
     "runtime_native_snapshot_references": {
       "kind": "immutable_snapshot_child",
       "reason": "manifest and item foreign keys form immutable composite identity for snapshot references",
@@ -1119,6 +1130,22 @@
     }
   },
   "ownedTableContracts": {
+    "runtime_canonical_content_edges": {
+      "primaryKey": ["parent_content_id", "child_content_id"],
+      "foreignKeys": [
+        { "columns": ["parent_content_id"], "table": "runtime_canonical_contents", "references": ["id"], "onDelete": "cascade" },
+        { "columns": ["child_content_id"], "table": "runtime_canonical_contents", "references": ["id"], "onDelete": "no action" }
+      ],
+      "indexes": [["child_content_id"]]
+    },
+    "flow_run_canonical_content_refs": {
+      "primaryKey": ["flow_run_id", "content_id"],
+      "foreignKeys": [
+        { "columns": ["flow_run_id"], "table": "flow_runs", "references": ["id"], "onDelete": "cascade" },
+        { "columns": ["content_id"], "table": "runtime_canonical_contents", "references": ["id"], "onDelete": "no action" }
+      ],
+      "indexes": [["content_id"]]
+    },
     "system_branding": {
       "primaryKey": [
         "singleton"

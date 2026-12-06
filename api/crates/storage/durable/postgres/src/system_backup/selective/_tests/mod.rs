@@ -280,6 +280,7 @@ async fn selective_catalog_covers_formal_schema_and_execution_facts() {
         "application_run_native_projection_progress",
         "client_trajectory_archive_heads",
         "client_trajectory_archive_blocks",
+        "client_trajectory_archive_dictionaries",
         "client_trajectory_archive_parts",
         "client_trajectory_steps",
         "client_trajectory_sections",

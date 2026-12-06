@@ -52,6 +52,17 @@ async fn client_acquisition_exact_index_request_scope_late_search_and_bidirectio
         },
     )
     .await;
+    // Exercise the same complete index, focus and search contracts with a packed
+    // request beside an unpacked request in the same run.
+    sqlx::query("update client_trajectory_captures set status='complete' where request_id=$1")
+        .bind(request)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store
+        .seal_and_publish_client_archive(request)
+        .await
+        .unwrap();
     let read = |index_only| ClientTrajectoryReadQuery {
         request_id: Some(request),
         limit: 1,

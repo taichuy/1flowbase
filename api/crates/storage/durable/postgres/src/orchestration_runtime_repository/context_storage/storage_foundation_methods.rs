@@ -35,7 +35,7 @@ fn write_canonical_runtime_json<W: std::io::Write>(
     Ok(())
 }
 
-fn canonical_runtime_json_identity(value: &Value) -> Result<(String, i64)> {
+pub(crate) fn canonical_runtime_json_identity(value: &Value) -> Result<(String, i64)> {
     struct HashWriter {
         hash: Sha256,
         length: i64,
@@ -84,7 +84,7 @@ async fn put_canonical_runtime_content_with_creation(
     let (content_hash, byte_size) = canonical_runtime_json_identity(content)?;
     // Agent Logs orders its ingest/delete application gate before canonical content writes.
     // Retain native per-content locks: native reference owners have different lock orders.
-    sqlx::query("select pg_advisory_xact_lock(hashtextextended(case when application_type='agent_logs' then 'canonical-runtime-application:'||id::text else 'canonical-runtime:'||id::text||':'||$2 end,0)) from applications where id=$1")
+    sqlx::query("select lock_runtime_canonical_hashes($1,array[$2::text])")
         .bind(application_id)
         .bind(&content_hash)
         .execute(&mut **tx)

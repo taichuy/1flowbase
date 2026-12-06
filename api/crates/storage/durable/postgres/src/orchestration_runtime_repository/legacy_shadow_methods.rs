@@ -223,11 +223,21 @@ impl PgControlPlaneStore {
 
         let mut statistics = Vec::new();
         let mut differences = Vec::new();
+        let mut groups = std::collections::BTreeMap::<_, std::collections::BTreeSet<_>>::new();
+        let mut identities = Vec::with_capacity(candidates.len());
         for candidate in &candidates {
-            let mut canonical = Vec::new();
-            write_canonical_runtime_json(&candidate.payload, &mut canonical)?;
-            let source_hash = format!("sha256:{:x}", base16ct::HexDisplay(&Sha256::digest(&canonical)));
-            let source_bytes = u64::try_from(canonical.len())?;
+            let identity = canonical_runtime_json_identity(&candidate.payload)?;
+            groups
+                .entry(candidate.application_id)
+                .or_default()
+                .insert(identity.0.clone());
+            identities.push(identity);
+        }
+        for (app, hashes) in groups {
+            Self::lock_merkle_hashes(&mut tx, app, hashes).await?;
+        }
+        for (candidate, (source_hash, size)) in candidates.iter().zip(identities) {
+            let source_bytes = u64::try_from(size)?;
             let lock_key = format!(
                 "{}:{}:{}",
                 candidate.source_table, candidate.source_column, candidate.source_row_id
@@ -435,35 +445,13 @@ impl PgControlPlaneStore {
                 );
             }
 
-            let content_id = sqlx::query_scalar::<_, Uuid>(
-                r#"
-                insert into runtime_canonical_contents (
-                    id, scope_id, application_id, content_hash, content, byte_size
-                , raw_json_payloads) values ( $1, $2, $3, $4, ($5::jsonb -> 0), $6, jsonb_strip_nulls(jsonb_build_object('content', ($5::jsonb -> 1))) )
-                on conflict (application_id, content_hash) do nothing
-                returning id
-                "#,
+            let (content_id, _, _) = put_canonical_runtime_content_in_transaction(
+                &mut tx,
+                candidate.scope_id,
+                candidate.application_id,
+                &candidate.payload,
             )
-            .bind(Uuid::now_v7())
-            .bind(candidate.scope_id)
-            .bind(candidate.application_id)
-            .bind(&source_hash)
-            .bind(lossless_json_parameter(&(&candidate.payload)))
-            .bind(i64::try_from(canonical.len())?)
-            .fetch_optional(&mut *tx)
             .await?;
-            let content_id = match content_id {
-                Some(id) => id,
-                None => sqlx::query_scalar::<_, Uuid>(
-                    "select id from runtime_canonical_contents where application_id = $1 and content_hash = $2 and content = ($3::jsonb -> 0) and (raw_json_payloads -> 'content') is not distinct from nullif($3::jsonb -> 1, 'null'::jsonb)",
-                )
-                .bind(candidate.application_id)
-                .bind(&source_hash)
-                .bind(lossless_json_parameter(&candidate.payload))
-                .fetch_optional(&mut *tx)
-                .await?
-                .ok_or_else(|| anyhow!("canonical runtime content hash collision"))?,
-            };
             let context_version_id = if let Some(sequence) = context_sequence {
                 let context_version_id = Uuid::now_v7();
                 sqlx::query(
@@ -527,7 +515,7 @@ impl PgControlPlaneStore {
                 }
             })
             .bind(&source_hash)
-            .bind(i64::try_from(canonical.len())?)
+            .bind(size)
             .bind(content_id)
             .bind(context_version_id)
             .execute(&mut *tx)
@@ -600,6 +588,7 @@ impl PgControlPlaneStore {
             .collect::<std::collections::HashSet<_>>()
             .into_iter()
             .collect::<Vec<_>>();
+        sqlx::query("select lock_runtime_canonical_hashes($1,array(select content_hash from runtime_canonical_contents where application_id=$1 and id in (select runtime_merkle_closure($2))))").bind(input.application_id).bind(&canonical_content_ids).execute(&mut *tx).await?;
         let deleted_context_versions = if context_version_ids.is_empty() {
             0
         } else {
@@ -621,6 +610,8 @@ impl PgControlPlaneStore {
                 r#"
                 delete from runtime_canonical_contents contents
                  where contents.id = any($1)
+                   and not exists(select 1 from runtime_canonical_content_edges e where e.child_content_id=contents.id)
+                   and not exists(select 1 from flow_run_canonical_content_refs r where r.content_id=contents.id)
                    and not exists (
                        select 1 from runtime_context_projections projections
                         where projections.actual_content_id = contents.id
@@ -629,6 +620,7 @@ impl PgControlPlaneStore {
                        select 1 from runtime_events events
                         where events.observation_body_content_id = contents.id
                    )
+                   and not exists(select 1 from client_trajectory_captures cap where cardinality(cap.packed_content_ids)>0 and cap.packed_content_ids @> array[contents.id])
                    and not exists (
                        select 1 from client_trajectory_sections sections
                         where sections.content_id = contents.id

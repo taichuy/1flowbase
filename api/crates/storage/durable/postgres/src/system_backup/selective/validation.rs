@@ -877,6 +877,8 @@ pub(super) async fn validate(
         if matches!(
             table.name.as_str(),
             "runtime_canonical_contents"
+                | "client_trajectory_archive_dictionaries"
+                | "runtime_canonical_content_edges"
                 | "runtime_native_snapshot_items"
                 | "runtime_native_snapshot_manifests"
                 | "runtime_native_snapshot_references"

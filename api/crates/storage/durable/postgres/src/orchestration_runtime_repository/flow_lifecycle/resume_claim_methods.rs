@@ -33,7 +33,7 @@ async fn lock_resume_claim_mutation(
 async fn lock_callback_attempt_mutation(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     attempt_id: Uuid,
-) -> Result<()> {
+) -> Result<Option<Uuid>> {
     let flow_run_id: Option<Uuid> =
         sqlx::query_scalar("select flow_run_id from flow_run_callback_resume_attempts where id=$1")
             .bind(attempt_id)
@@ -42,14 +42,14 @@ async fn lock_callback_attempt_mutation(
     if let Some(flow_run_id) = flow_run_id {
         lock_callback_run_mutation(tx, flow_run_id).await?;
     }
-    Ok(())
+    Ok(flow_run_id)
 }
 
 // Resolve immutable ownership without locking the child ahead of its parent.
 async fn lock_callback_task_mutation(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     callback_task_id: Uuid,
-) -> Result<()> {
+) -> Result<Option<Uuid>> {
     let flow_run_id: Option<Uuid> =
         sqlx::query_scalar("select flow_run_id from flow_run_callback_tasks where id=$1")
             .bind(callback_task_id)
@@ -58,7 +58,7 @@ async fn lock_callback_task_mutation(
     if let Some(flow_run_id) = flow_run_id {
         lock_callback_run_mutation(tx, flow_run_id).await?;
     }
-    Ok(())
+    Ok(flow_run_id)
 }
 
 async fn validate_callback_resume_admission(
@@ -360,7 +360,7 @@ impl PgControlPlaneStore {
         .bind(input.checkpoint_id)
         .bind(input.callback_task_id)
         .bind(input.kind.as_str())
-        .bind(lossless_json_parameter(&(&input.request_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "callback_response", &input.request_payload).await?)
         .bind(claim_token)
         .bind(match input.kind {
             ResumeClaimKind::Human => "waiting_human",

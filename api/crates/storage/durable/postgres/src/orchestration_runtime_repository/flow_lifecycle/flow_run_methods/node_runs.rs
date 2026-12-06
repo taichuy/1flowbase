@@ -7,6 +7,12 @@ impl PgControlPlaneStore {
     ) -> Result<domain::NodeRunRecord> {
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[&input.input_payload, &input.debug_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             with locked_flow as (
@@ -53,12 +59,16 @@ impl PgControlPlaneStore {
         .bind(&input.node_type)
         .bind(&input.node_alias)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.input_payload)))
-        .bind(lossless_json_parameter(&(&input.debug_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "input_payload", &input.input_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "debug_payload", &input.debug_payload).await?)
         .bind(input.started_at)
         .fetch_optional(&mut *tx)
         .await?;
-        tx.commit().await?;
+        if row.is_some() {
+            tx.commit().await?
+        } else {
+            tx.rollback().await?
+        }
         row.map(map_node_run_record)
             .transpose()?
             .ok_or_else(|| ControlPlaneError::Conflict("flow_run_terminal").into())
@@ -80,9 +90,9 @@ impl PgControlPlaneStore {
         // Lock in a separate statement: a view UPDATE cannot re-evaluate its
         // metadata WHERE clause through the base table's EvalPlanQual after a
         // concurrent terminal transition releases the flow lock.
-        let locked_flow = sqlx::query_scalar::<_, Uuid>(
+        let locked_flow = sqlx::query_as::<_, (Uuid, bool)>(
             r#"
-            select flow_runs.id from flow_runs
+            select flow_runs.id,candidate.node_type='llm' from flow_runs
             join node_runs candidate on candidate.flow_run_id=flow_runs.id
             where candidate.id=$1
                 and flow_runs.status not in ('succeeded','incomplete','failed','cancelled')
@@ -92,9 +102,19 @@ impl PgControlPlaneStore {
         .bind(input.node_run_id)
         .fetch_optional(&mut *tx)
         .await?;
-        if locked_flow.is_none() {
+        let Some((locked_flow, projects)) = locked_flow else {
             tx.rollback().await?;
             return Err(ControlPlaneError::Conflict("flow_run_terminal").into());
+        };
+        let values: &[&(dyn json_storage::JsonParameter + Sync)] = &[
+            &input.output_payload,
+            &input.error_payload,
+            &input.debug_payload,
+        ];
+        if projects {
+            Self::prelock_projecting_run_values(&mut tx, locked_flow, None, values).await?;
+        } else {
+            Self::prelock_run_json_values(&mut tx, locked_flow, values).await?;
         }
         let row = sqlx::query(
             r#"
@@ -149,10 +169,10 @@ impl PgControlPlaneStore {
         )
         .bind(input.node_run_id)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "error_payload", &input.error_payload).await?)
         .bind(lossless_json_parameter(&(&input.metrics_payload)))
-        .bind(lossless_json_parameter(&(&input.debug_payload)))
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "debug_payload", &input.debug_payload).await?)
         .bind(input.finished_at)
         .fetch_optional(&mut *tx)
         .await?;

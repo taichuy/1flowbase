@@ -1226,3 +1226,6 @@ async fn issue_2674_array_prompt_restores_nul_separately_from_literal_escape() {
     assert_lossless_retained_input_without_message_projection(&store, literal_run.id, literal)
         .await;
 }
+
+#[path = "run_conversation_native_projection/_tests/multi_table_dedup.rs"]
+mod multi_table_dedup;

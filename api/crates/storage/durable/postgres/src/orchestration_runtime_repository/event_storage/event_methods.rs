@@ -245,6 +245,20 @@ impl PgControlPlaneStore {
         }
         lock_flow_run_event_sequence(&mut tx, input.flow_run_id).await?;
         let next_sequence = next_runtime_event_sequence(&mut tx, input.flow_run_id).await?;
+        if input.event_type == "provider_output_item_done" {
+            let mut hashes = std::collections::BTreeSet::new();
+            Self::plan_merkle_hashes(&input.payload, &mut hashes)?;
+            Self::prelock_run_and_native_projection_in_tx(
+                &mut tx,
+                input.flow_run_id,
+                None,
+                None,
+                None,
+                std::slice::from_ref(input),
+                hashes,
+            )
+            .await?;
+        }
         observation_bodies::lock_native_batch(&mut tx, std::slice::from_ref(input)).await?;
         let (payload, observation_body_content_id, observation_body_manifest_id) =
             observation_bodies::archive_payload(&mut tx, input).await?;
@@ -299,7 +313,7 @@ impl PgControlPlaneStore {
         .bind(input.trust_level.as_str())
         .bind(input.item_id)
         .bind(input.ledger_ref.as_deref())
-        .bind(lossless_json_parameter(payload.as_ref()))
+        .bind(if input.event_type == "provider_output_item_done" {Self::run_json_parameter(&mut tx,input.flow_run_id,"event",payload.as_ref()).await?} else {lossless_json_parameter(payload.as_ref())})
         .bind(input.visibility.as_str())
         .bind(input.durability.as_str())
         .bind(observation_body_content_id)
@@ -342,12 +356,43 @@ impl PgControlPlaneStore {
         lock_open_flow_run_for_event_append(&mut tx, inputs[0].flow_run_id).await?;
         lock_flow_run_event_sequence(&mut tx, inputs[0].flow_run_id).await?;
         let first_sequence = next_runtime_event_sequence(&mut tx, inputs[0].flow_run_id).await?;
+        let mut hashes = std::collections::BTreeSet::new();
+        for event in inputs {
+            match event.event_type.as_str() {
+                "provider_output_item_done" => {
+                    Self::plan_merkle_hashes(&event.payload, &mut hashes)?
+                }
+                "node_started" | "node_finished" => {
+                    if let Some(body) = observation_bodies::node_body(&event.payload) {
+                        hashes.insert(canonical_runtime_json_identity(&body)?.0);
+                    }
+                }
+                "provider_semantic_step" | "provider_protocol_observation" => {
+                    if let Some(body) = event.payload.get("body") {
+                        hashes.insert(canonical_runtime_json_identity(body)?.0);
+                    }
+                }
+                _ => (),
+            }
+        }
+        let ids: Vec<_> = inputs.iter().map(|_| Uuid::now_v7()).collect();
+        Self::prelock_run_and_native_projection_in_tx(
+            &mut tx,
+            inputs[0].flow_run_id,
+            None,
+            None,
+            None,
+            inputs,
+            hashes,
+        )
+        .await?;
+        let mut ids = ids.chunks(MAX_BATCH_ROWS);
         observation_bodies::lock_native_batch(&mut tx, inputs).await?;
         // PostgreSQL encodes the bind count as u16; each event binds 18 columns.
         const MAX_BATCH_ROWS: usize = u16::MAX as usize / 18;
         let mut records = Vec::with_capacity(inputs.len());
         let mut sequence = first_sequence;
-        for chunk in inputs.chunks(MAX_BATCH_ROWS) {
+        for (chunk, ids) in inputs.chunks(MAX_BATCH_ROWS).zip(&mut ids) {
             let mut sequences = Vec::with_capacity(chunk.len());
             for input in chunk {
                 sequences.push(sequence);
@@ -380,14 +425,34 @@ impl PgControlPlaneStore {
             );
             let mut archived = Vec::with_capacity(chunk.len());
             for input in chunk {
-                archived.push(observation_bodies::archive_payload(&mut tx, input).await?);
+                let (payload, content, manifest) =
+                    observation_bodies::archive_payload(&mut tx, input).await?;
+                let columns = if input.event_type == "provider_output_item_done" {
+                    let packet = Self::run_json_parameter(
+                        &mut tx,
+                        input.flow_run_id,
+                        "event",
+                        payload.as_ref(),
+                    )
+                    .await?
+                    .ok_or_else(|| anyhow!("missing event payload packet"))?;
+                    (
+                        packet[0].clone(),
+                        if packet[1].is_null() {
+                            json!({})
+                        } else {
+                            json!({"payload":packet[1]})
+                        },
+                    )
+                } else {
+                    lossless_json_columns("payload", payload.as_ref())
+                };
+                archived.push((columns, content, manifest));
             }
             builder.push_values(
                 chunk.iter().zip(archived.iter()).enumerate(),
-                |mut row, (index, (input, (payload, content_id, manifest_id)))| {
-                    let (projection, originals) =
-                        lossless_json_columns("payload", payload.as_ref());
-                    row.push_bind(Uuid::now_v7())
+                |mut row, (index, (input, ((projection, originals), content_id, manifest_id)))| {
+                    row.push_bind(ids[index])
                         .push_bind(input.flow_run_id)
                         .push_bind(input.node_run_id)
                         .push_bind(input.span_id)
@@ -444,6 +509,17 @@ impl PgControlPlaneStore {
         tx.commit().await?;
         records.sort_by_key(|record| record.sequence);
         Ok(records)
+    }
+
+    async fn close_unfinished_nodes(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        runs: &[Uuid],
+        status: &str,
+        finished_at: Option<OffsetDateTime>,
+    ) -> Result<()> {
+        sqlx::query("update node_runs set status=$2, finished_at=coalesce(finished_at,$3) where flow_run_id=any($1) and status not in ('succeeded','failed','cancelled','skipped')")
+            .bind(runs).bind(status).bind(finished_at).execute(&mut **tx).await?;
+        Ok(())
     }
 
     async fn append_runtime_item(
