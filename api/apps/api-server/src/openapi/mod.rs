@@ -463,7 +463,7 @@ mod workflow_operation_tests {
                 let path = document
                     .paths
                     .paths
-                    .get(binding.path)
+                    .get(binding.openapi_path())
                     .expect("canonical external authentication path must be documented");
                 let operation = match binding.method {
                     "GET" => path.get.as_ref(),

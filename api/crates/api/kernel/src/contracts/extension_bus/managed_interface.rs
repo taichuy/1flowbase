@@ -313,6 +313,7 @@ impl ManagedInterfaceInvocationFactory for ManagedInterfaceFactory {
             )
             .map_err(|_| "managed-deadline-invalid")?;
             frozen.principal = Some(RuntimeExecutionPrincipal {
+                authentication_exchange: None,
                 record_permissions: None,
                 caller: None,
                 workspace_id: workspace_id.to_string(),

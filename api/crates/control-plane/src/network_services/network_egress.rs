@@ -625,6 +625,8 @@ fn builtin_static_proxy_type(
     protocol: domain::StaticProxyProtocol,
 ) -> NetworkEgressProviderTypeView {
     let required_text = |key: &str, label: &str| PluginFormFieldSchema {
+        read_only: None,
+        value_template: None,
         key: key.to_string(),
         label: label.to_string(),
         field_type: "string".to_string(),

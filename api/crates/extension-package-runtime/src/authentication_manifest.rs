@@ -17,6 +17,16 @@ pub(crate) fn validate_authentication_manifest(manifest: &PluginManifestV1) -> F
     {
         return Err(invalid("authentication providers require managed process_per_call multiplex system-only packages"));
     }
+    if manifest
+        .runtime
+        .capabilities
+        .iter()
+        .any(|c| c != extension_contracts::RUNTIME_HOST_CALL_CAPABILITY_V1)
+    {
+        return Err(invalid(
+            "authentication runtime supports runtime_host_call/v1",
+        ));
+    }
     let managed = manifest
         .managed
         .as_ref()
@@ -52,7 +62,7 @@ pub(crate) fn validate_authentication_manifest(manifest: &PluginManifestV1) -> F
                     auth_type: descriptor.auth_type.clone(),
                 })
         {
-            return Err(invalid("authentication descriptor requires its exact authentication.verify process_per_call multiplex contribution and payload"));
+            return Err(invalid("authentication descriptor requires its exact authentication.exchange process_per_call multiplex contribution and payload"));
         }
     }
     Ok(())

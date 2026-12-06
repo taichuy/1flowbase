@@ -258,6 +258,46 @@ impl ManagedWorkers {
             data_permissions.insert(extension_contracts::PluginDataPermission::Write);
         }
         let host_calls = crate::stdio_runtime::ProviderHostCallContext {
+            authentication_exchange: if permissions
+                .contains(extension_contracts::AUTHENTICATION_PERMISSION)
+            {
+                request
+                    .principal
+                    .authentication_exchange
+                    .clone()
+                    .map(|port| {
+                        (
+                            extension_contracts::AuthenticationExchangeBinding {
+                                installation_id: request
+                                    .handle
+                                    .identity()
+                                    .installation_id()
+                                    .as_str()
+                                    .into(),
+                                contribution_id: request
+                                    .handle
+                                    .identity()
+                                    .contribution_id()
+                                    .as_str()
+                                    .into(),
+                                deadline_unix_ms: binding.limits.timeout_ms.map_or(
+                                    request.principal.deadline_unix_ms,
+                                    |limit| {
+                                        let now = time::OffsetDateTime::now_utc()
+                                            .unix_timestamp_nanos()
+                                            / 1_000_000;
+                                        i128::from(request.principal.deadline_unix_ms)
+                                            .min(now + i128::from(limit))
+                                            as i64
+                                    },
+                                ),
+                            },
+                            port,
+                        )
+                    })
+            } else {
+                None
+            },
             binding: extension_contracts::PluginDataBinding {
                 record_permissions: request.principal.record_permissions.clone(),
                 managed_subject: Some(request.handle.identity().subject().clone()),

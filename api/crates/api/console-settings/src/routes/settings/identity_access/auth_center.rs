@@ -29,6 +29,8 @@ pub struct AuthCenterConfigFieldResponse {
     pub control: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub read_only: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_template: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -228,6 +230,7 @@ fn auth_center_config_schema(
             r#type: config_field_type(value),
             control: None,
             read_only: None,
+            value_template: None,
             required: None,
             pattern: None,
             min: None,
@@ -284,6 +287,7 @@ fn auth_center_config_response_values(
             !AUTH_CENTER_HOST_CONFIG_KEYS.contains(&key.as_str())
                 && config_schema.iter().any(|field| {
                     field.key == key.as_str()
+                        && field.read_only != Some(true)
                         && !matches!(field.r#type.as_str(), "secret" | "password")
                 })
         })
@@ -322,20 +326,12 @@ pub(crate) fn to_auth_center_login_entry_response(
     let extension_config = auth_center_extension_config(&authenticator.options);
     let config_schema =
         auth_center_config_schema_from_options(&authenticator.options, &extension_config);
-    let mut config_values = auth_center_config_response_values(
+    let config_values = auth_center_config_response_values(
         &authenticator,
         description,
         extension_config,
         &config_schema,
     );
-    if config_schema
-        .iter()
-        .any(|field| field.key == "callback_url")
-    {
-        if let Ok(callback) = crate::authentication_runtime::callback_url() {
-            config_values.insert("callback_url".into(), Value::String(callback));
-        }
-    }
     let public_variables = registry.public_variables(&authenticator);
     let default_public_ui_block = registry
         .definition(&authenticator.auth_type)

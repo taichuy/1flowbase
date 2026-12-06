@@ -11,7 +11,7 @@ fn fixture() -> Value {
     }]);
     value["managed"]["module"]["contributions"] = json!([{
         "contribution_id":"managed_fixture.auth", "contributor_module_id":"managed_fixture", "point_id":"1flowbase.authentication.provider",
-        "contract_version":"1", "required_permissions":["authentication.verify", "network.http.request"], "mode":"append"
+        "contract_version":"1", "required_permissions":["authentication.exchange", "network.http.request"], "mode":"append"
     }]);
     value["managed"]["execution_bindings"] = json!([{
         "contribution_id":"managed_fixture.auth", "execution_mode":"process_per_call", "runtime":{"protocol":"stdio_json_multiplex_v1","entry":"bin/fixture"},
@@ -26,6 +26,12 @@ fn parse(value: &Value) -> crate::FrameworkResult<crate::PluginManifestV1> {
 
 #[test]
 fn authentication_is_a_system_managed_contribution_without_managed_service() {
+    for storage in ["none", "host_managed"] {
+        let mut value = fixture();
+        value["permissions"]["storage"] = json!(storage);
+        value["runtime"]["capabilities"] = json!(["runtime_host_call/v1"]);
+        assert!(parse(&value).is_ok());
+    }
     let manifest = parse(&fixture()).unwrap();
     assert!(manifest.managed_service.is_none());
     assert_eq!(manifest.authentication_providers[0].auth_type, "github");
@@ -104,7 +110,7 @@ fn authentication_rejects_descriptor_binding_scope_and_host_authority_forgery() 
     forged_point["managed"]["module"]["extension_points"] = json!([{
         "point_id":"1flowbase.authentication.provider", "owner_module_id":"managed_fixture", "point_kind":"resource_action",
         "contract":{"contract_id":"authentication","contract_version":"1"}, "scope":"system", "cardinality":"many", "ordering":"lexicographic",
-        "failure":"fail_closed", "delivery":"synchronous", "lifecycle":"invocation", "allowed_permissions":["authentication.verify"], "override_policy":"sealed"
+        "failure":"fail_closed", "delivery":"synchronous", "lifecycle":"invocation", "allowed_permissions":["authentication.exchange"], "override_policy":"sealed"
     }]);
     serde_json::from_value::<extension_contracts::ExtensionPointDescriptor>(
         forged_point["managed"]["module"]["extension_points"][0].clone(),

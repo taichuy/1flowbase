@@ -20,6 +20,7 @@ pub fn authentication_extension_point(
         lifecycle: LifecycleSemantics::Invocation,
         allowed_permissions: [
             PermissionCode::new(extension_contracts::AUTHENTICATION_PERMISSION)?,
+            PermissionCode::new("ephemeral.manage")?,
             PermissionCode::new("network.http.request")?,
         ]
         .into_iter()

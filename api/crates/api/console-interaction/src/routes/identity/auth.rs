@@ -103,12 +103,9 @@ pub fn route_assembly() -> crate::external_route_assembly::ExternalRouteAssembly
         .route("/sign-in", crate::external_route_assembly::post(sign_in))
         .route("/sign-up", crate::external_route_assembly::post(sign_up))
         .route(
-            "/external/start",
-            crate::external_route_assembly::get(super::external_auth::start),
-        )
-        .route(
-            "/external/callback",
-            crate::external_route_assembly::get(super::external_auth::callback),
+            "/entries/:login_entry_id/*action",
+            crate::external_route_assembly::get(super::external_auth::entry_get)
+                .post(super::external_auth::entry_post),
         )
 }
 

@@ -9,6 +9,7 @@ fn workspace_governance_caller_requires_matching_authenticated_identity() {
     let tenant = Uuid::now_v7();
     let workspace = Uuid::now_v7();
     let mut principal = RuntimeExecutionPrincipal {
+        authentication_exchange: None,
         record_permissions: None,
         caller: None,
         workspace_id: "system-scope".into(),

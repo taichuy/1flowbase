@@ -637,12 +637,9 @@ fn safe_http_trace_span(request: &axum::http::Request<axum::body::Body>) -> trac
 }
 
 fn safe_http_trace_uri(uri: &axum::http::Uri) -> String {
-    if matches!(
-        uri.path(),
-        "/api/public/files/content"
-            | "/api/public/auth/external/callback"
-            | "/api/public/auth/external/start"
-    ) {
+    if uri.path() == "/api/public/files/content"
+        || uri.path().starts_with("/api/public/auth/entries/")
+    {
         uri.path().to_owned()
     } else {
         uri.to_string()

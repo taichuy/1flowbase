@@ -52,6 +52,7 @@ fn auth_center_response_event_omits_config_values_and_schema_defaults() {
             label: "Secret".into(),
             r#type: "secret".into(),
             control: None,
+            value_template: None,
             read_only: None,
             required: Some(true),
             pattern: None,
@@ -82,4 +83,38 @@ fn auth_center_response_event_omits_config_values_and_schema_defaults() {
     let schema = AuthCenterOutput::document_output_schema(&op).unwrap();
     assert!(!schema.to_string().contains("config_values"));
     assert!(!schema.to_string().contains("default_value"));
+}
+
+#[test]
+fn read_only_template_survives_descriptor_and_response_without_a_writable_value() {
+    let schema: plugin_framework::PluginFormFieldSchema=serde_json::from_value(json!({"key":"endpoint","label":"Endpoint","type":"string","read_only":true,"value_template":"{{origin}}/entries/{{id}}"})).unwrap();
+    let entry = domain::LoginEntryRecord {
+        id: Uuid::new_v4(),
+        connection_id: Uuid::new_v4(),
+        auth_type: "example".into(),
+        title: "Example".into(),
+        enabled: true,
+        is_builtin: false,
+        sort_order: 0,
+        public_ui_block: "form".into(),
+        options: json!({"config_form_schema":[schema],"extension_config":{"endpoint":"stale"}}),
+    };
+    let response = auth_center::to_auth_center_login_entry_response(
+        entry,
+        &control_plane::auth::AuthenticatorRegistry::new(),
+    );
+    let field = response
+        .config_schema
+        .iter()
+        .find(|f| f.key == "endpoint")
+        .unwrap();
+    assert_eq!(field.read_only, Some(true));
+    assert_eq!(
+        field.value_template.as_deref(),
+        Some("{{origin}}/entries/{{id}}")
+    );
+    assert!(!response.config_values.contains_key("endpoint"));
+    assert!(response.config_values["extension_config"]
+        .get("endpoint")
+        .is_none());
 }

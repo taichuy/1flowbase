@@ -280,7 +280,10 @@ fn prepare_installation_commit_blocking(
                     .any(|permission| permission.as_str() == "plugin_data.owned.write")
         })
     });
-    if manifest.managed_service.is_some() || policy_uses_data {
+    if manifest.managed_service.is_some()
+        || policy_uses_data
+        || !manifest.authentication_providers.is_empty()
+    {
         installation.metadata_json["managed_service_permissions"] = serde_json::json!({"secrets": manifest.permissions.secrets, "storage": manifest.permissions.storage});
     }
     installation.metadata_json["communication_commands"] =

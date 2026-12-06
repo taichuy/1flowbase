@@ -183,13 +183,13 @@ async fn event_center_api_directory_matches_complete_shared_catalog_including_mc
         assert_eq!(row["before"]["reason"], reason, "{row}");
         assert_eq!(row["completion"]["reason"], reason, "{row}");
     }
-    for path in [
-        "/api/public/auth/external/start",
-        "/api/public/auth/external/callback",
-    ] {
+    for method in ["GET", "POST"] {
         let row = rows
             .iter()
-            .find(|row| row["method"] == "GET" && row["path"] == path)
+            .find(|row| {
+                row["method"] == method
+                    && row["path"] == "/api/public/auth/entries/{login_entry_id}/{action}"
+            })
             .unwrap();
         assert_eq!(row["before"]["reason"], "no_workspace_principal", "{row}");
         assert_eq!(

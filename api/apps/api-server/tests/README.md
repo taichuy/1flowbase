@@ -192,16 +192,14 @@ Use the configured test database account.
 既有建库、schema 和扩展权限，并能连接维护库 `postgres` 进行 owner 析构清理。
 清理失败会记录错误；使用测试数据库账号。
 
-The `api_identity` OAuth callback test and the full private test suite use the trusted
-origin `API_AUTH_PUBLIC_ORIGIN=https://auth-fixture.example`. The callback uses a
-local verifier fixture and does not contact the provider. Prepare SDK worker
+The `api_identity` external authentication tests use a local worker fixture. Prepare SDK worker
 artifacts before running the private tests that consume them. The
 repository's `scripts/node/plugin-composition-test-batch/runner.js` owns the existing
 plugin-composition worker preparation; the verification report records the four worker
 examples used for the full library run. Let Cargo set `CARGO_MANIFEST_DIR` for each
 package instead of exporting one application path globally.
 
-完整私有测试回归还依赖既有 trusted-origin 与 SDK worker fixture。沿用上述 CI origin，
+完整私有测试回归还依赖SDK worker fixture。
 在相应用例执行前准备 worker 产物；既有插件组合 runner 管理其 worker 准备，完整库
 验收使用的四个 example 见报告。普通 Cargo 命令由 Cargo 为各包设置
 `CARGO_MANIFEST_DIR`，不要把某个应用包目录全局导出给所有依赖。

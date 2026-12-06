@@ -901,24 +901,7 @@ where
         if connection.auth_type == "password-local" {
             return Err(ControlPlaneError::InvalidInput("external_identity_connection").into());
         }
-        let audit = audit_log(
-            Some(actor.current_workspace_id),
-            Some(actor.user_id),
-            "user_auth_identity",
-            Some(actor.user_id),
-            "user.external_identity_bound",
-            serde_json::json!({
-                "connection_id": identity.connection_id(),
-                "authority_namespace": identity.authority_namespace(),
-                "subject_type": identity.subject_type(),
-                "subject_value": identity.subject_value(),
-                "issuer": identity.issuer(),
-                "realm": identity.realm(),
-            }),
-        );
-        self.repository
-            .bind_verified_external_identity(actor.user_id, &identity, &audit)
-            .await
+        methods::persist_binding(&self.repository, actor, &identity).await
     }
 
     pub async fn sign_up(&self, command: SignUpCommand) -> Result<LoginResult>

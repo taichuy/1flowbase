@@ -35,7 +35,7 @@ pub(crate) fn package_with_second_provider(second_provider: bool) -> Vec<u8> {
         "minimum_host_version": "0.1.0",
         "contract_version": "1flowbase.extension-bus/v1",
         "permissions": {"network":"none", "secrets":"none", "storage":"host_managed", "mcp":"none", "subprocess":"deny"},
-        "runtime": {"protocol":"stdio_json_multiplex_v1", "entry":"bin/worker.py", "limits":{"timeout_ms":30000}},
+        "runtime": {"capabilities":["runtime_host_call/v1"],"protocol":"stdio_json_multiplex_v1", "entry":"bin/worker.py", "limits":{"timeout_ms":30000}},
         "data_models": [],
     });
     manifest["authentication_providers"] = json!([{
@@ -45,7 +45,7 @@ pub(crate) fn package_with_second_provider(second_provider: bool) -> Vec<u8> {
     manifest["managed"] = json!({
         "module":{"bus_version":"v1","module_id":"acme.authentication-barrier","module_version":"1.0.0","module_kind":"runtime", "contributions":[{
             "contribution_id":CONTRIBUTION,"contributor_module_id":"acme.authentication-barrier","point_id":"1flowbase.authentication.provider",
-            "contract_version":"1","required_permissions":["authentication.verify"],"mode":"append"
+            "contract_version":"1","required_permissions":["authentication.exchange"],"mode":"append"
         }]},
         "execution_bindings":[{"contribution_id":CONTRIBUTION,"execution_mode":"process_per_call","runtime":{"protocol":"stdio_json_multiplex_v1","entry":"bin/worker.py"},"handler":"authenticate","payload":{"kind":"authentication_provider","auth_type":"external-fixture"}}]
     });

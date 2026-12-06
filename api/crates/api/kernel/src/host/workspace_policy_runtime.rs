@@ -97,6 +97,7 @@ impl WorkspacePolicyPort for WorkspacePolicyRuntime {
                 domain::SYSTEM_SCOPE_ID,
                 &id,
                 RuntimeExecutionPrincipal {
+                    authentication_exchange: None,
                     record_permissions: None,
                     caller: None,
                     workspace_id: domain::SYSTEM_SCOPE_ID.to_string(),

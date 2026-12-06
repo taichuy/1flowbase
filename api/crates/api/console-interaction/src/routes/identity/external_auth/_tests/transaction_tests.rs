@@ -3,30 +3,15 @@ use storage_ephemeral::MokaCacheStore;
 
 fn fixture(browser: &str) -> Transaction {
     Transaction {
-        invitation_token: None,
-        login_entry_id: Uuid::new_v4(),
-        connection_id: Uuid::new_v4(),
-        auth_type: "github".into(),
-        installation_id: Uuid::new_v4(),
-        contribution_id: "github.authentication".into(),
-        provider_fingerprint: "artifact:generation:authority".into(),
-        entry_fingerprint: "entry".into(),
-        connection_fingerprint: "connection".into(),
-        callback_url: "https://app.example/api/public/auth/external/callback".into(),
-        browser_hash: digest(browser),
-        code_verifier: random_token(),
-        expires_at_unix: 1_000,
-        binding: None,
+        snapshot: serde_json::from_value(serde_json::json!({"login_entry_id":Uuid::new_v4(), "connection_id":Uuid::new_v4(),"installation_id":Uuid::new_v4(),"contribution_id":"fixture","provider_fingerprint":"provider","entry_fingerprint":"entry","connection_fingerprint":"connection","authority_namespace":"namespace"})).unwrap(),
+        binding: BindingIntent {actor_id:Uuid::new_v4(),session_hash:digest(browser)},
+        expires_at_unix:1000,
         purpose: Purpose::Bind,
     }
 }
 
 #[test]
-fn rfc7636_s256_vector_and_state_entropy_shape() {
-    assert_eq!(
-        challenge("dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"),
-        "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM"
-    );
+fn ticket_entropy_and_storage_key() {
     let state = random_token();
     assert!(valid_token(&state));
     assert!(!valid_token(&format!("{state}=")));
@@ -35,14 +20,13 @@ fn rfc7636_s256_vector_and_state_entropy_shape() {
 }
 
 #[tokio::test]
-async fn wrong_browser_does_not_burn_state_then_exact_browser_claims_once() {
+async fn intent_ticket_can_only_be_claimed_once() {
     let cache = MokaCacheStore::new("oauth-fixture", 100);
     let state = random_token();
     let browser = random_token();
     store(&cache, &state, &fixture(&browser)).await.unwrap();
-    assert!(claim(&cache, &state, &random_token(), 500).await.is_err());
-    assert!(claim(&cache, &state, &browser, 500).await.is_ok());
-    assert!(claim(&cache, &state, &browser, 500).await.is_err());
+    assert!(claim(&cache, &state, 500).await.is_ok());
+    assert!(claim(&cache, &state, 500).await.is_err());
 }
 
 #[tokio::test]
@@ -50,10 +34,10 @@ async fn absent_expired_and_claim_marker_replays_are_rejected() {
     let cache = MokaCacheStore::new("oauth-fixture", 100);
     let state = random_token();
     let browser = random_token();
-    assert!(claim(&cache, &state, &browser, 500).await.is_err());
+    assert!(claim(&cache, &state, 500).await.is_err());
     let transaction = fixture(&browser);
     store(&cache, &state, &transaction).await.unwrap();
-    assert!(claim(&cache, &state, &browser, 1_000).await.is_err());
+    assert!(claim(&cache, &state, 1_000).await.is_err());
     // Simulate another server having atomically claimed before deleting state.
     cache
         .set_if_absent_json(
@@ -63,7 +47,7 @@ async fn absent_expired_and_claim_marker_replays_are_rejected() {
         )
         .await
         .unwrap();
-    assert!(claim(&cache, &state, &browser, 500).await.is_err());
+    assert!(claim(&cache, &state, 500).await.is_err());
 }
 
 #[tokio::test]
@@ -72,10 +56,7 @@ async fn concurrent_callbacks_have_exactly_one_winner() {
     let state = random_token();
     let browser = random_token();
     store(&cache, &state, &fixture(&browser)).await.unwrap();
-    let (a, b) = tokio::join!(
-        claim(&cache, &state, &browser, 500),
-        claim(&cache, &state, &browser, 500)
-    );
+    let (a, b) = tokio::join!(claim(&cache, &state, 500), claim(&cache, &state, 500));
     assert_ne!(a.is_ok(), b.is_ok());
 }
 
@@ -107,14 +88,8 @@ fn binding_requires_original_unexpired_session_and_same_actor() {
 }
 
 #[test]
-fn invitation_start_parameters_are_bounded_and_not_ambiguous() {
-    let entry = uuid::Uuid::nil();
-    let raw = format!("login_entry_id={entry}&invitation_token=inv_test-123");
-    assert_eq!(
-        super::super::start_parameters(Some(&raw)).unwrap(),
-        (entry, Some("inv_test-123".into()))
-    );
-    for suffix in ["&invitation_token=other", "%0A", "%2F"] {
-        assert!(super::super::start_parameters(Some(&format!("{raw}{suffix}"))).is_err());
-    }
+fn gateway_retains_unique_plugin_query_keys_without_interpreting_protocol() {
+    let query = super::super::unique_query(Some("invitation_token=a%2Fb&state=xyz")).unwrap();
+    assert_eq!(query["invitation_token"], "a/b");
+    assert!(super::super::unique_query(Some("state=1&state=2")).is_err());
 }

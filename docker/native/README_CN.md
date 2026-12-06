@@ -26,7 +26,7 @@ Linux/macOS 使用 `1flowbase`、`start.sh` 和 `upgrade.sh`。包名只含产�
 - 文件为 UTF-8，支持 `KEY=value`、单引号字面量、JSON 风格双引号转义及注释。不执行 shell，不展开变量；重复 key 或格式错误会报错。
 - `__GENERATE__` 数据库密码和加密密钥在首次启动时生成并写回 `.env`，重启不变。必须保留原 `.env` 和数据，不要随意更换已有数据库密码或加密密钥。
 - `API_SERVER_ADDR` 默认 `127.0.0.1:7800`；`API_DATABASE_URL` 指向随包 PG，默认 `127.0.0.1:35432`。私有数据库为 `postgres` 用户和 `1flowbase` 数据库。
-- 改访问地址时同步修改 `API_AUTH_PUBLIC_ORIGIN` / `API_ALLOWED_ORIGINS`；改数据目录 `FLOWBASE_DATA_DIR` 时同步调整相关存储路径。
+- 改访问地址时同步修改 `API_ALLOWED_ORIGINS`；改数据目录 `FLOWBASE_DATA_DIR` 时同步调整相关存储路径。
 - `FLOWBASE_OPEN_BROWSER=false` 可关闭自动打开浏览器。配置修改后重启生效。
 
 ## 一键升级

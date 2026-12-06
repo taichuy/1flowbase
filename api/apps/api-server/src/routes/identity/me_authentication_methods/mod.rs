@@ -3,7 +3,7 @@
 use crate::app_state::ApiState;
 #[cfg_attr(test, api_test_selection::group(routes))]
 #[cfg(test)]
-use crate::routes::external_auth::transaction::{self, Purpose};
+use crate::routes::external_auth::transaction;
 pub use api_console_interaction::routes::identity_group::me_authentication_methods::*;
 #[cfg_attr(test, api_test_selection::group(routes))]
 #[cfg(test)]

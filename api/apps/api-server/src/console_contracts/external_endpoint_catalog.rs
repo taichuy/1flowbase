@@ -546,6 +546,17 @@ fn descriptor_frozen_binding(
     path: &str,
     operation: &serde_json::Value,
 ) -> Option<ExternalEndpointIdentity> {
+    if let Some(binding) = crate::routes::external_auth::interface::bindings_metadata()
+        .iter()
+        .find(|binding| {
+            binding.path != binding.openapi_path()
+                && binding.openapi_path() == path
+                && binding.method.eq_ignore_ascii_case(method)
+                && operation["operationId"].as_str() == Some(binding.operation)
+        })
+    {
+        return Some(ExternalEndpointIdentity::http(method, binding.path));
+    }
     let is_descriptor_operation = operation
         .get("x-data-model-templates")
         .and_then(serde_json::Value::as_array)

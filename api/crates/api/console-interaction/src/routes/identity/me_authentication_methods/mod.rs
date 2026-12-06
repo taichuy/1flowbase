@@ -105,9 +105,9 @@ pub async fn authorize_password(
 ) -> Result<Response, ApiError> {
     let interface::Output::Authorization(cookies, url) = invoke(
         &state,
-        headers,
+        headers.clone(),
         2,
-        interface::Input::AuthorizePassword(body.login_entry_id),
+        interface::Input::AuthorizePassword(body.login_entry_id, state.clone(), headers),
     )
     .await?
     else {

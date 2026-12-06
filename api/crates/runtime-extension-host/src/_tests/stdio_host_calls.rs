@@ -55,6 +55,7 @@ fn now_unix_ms() -> i64 {
 
 fn host_call_context(port: Arc<CapturingPluginDataPort>) -> ProviderHostCallContext {
     ProviderHostCallContext {
+        authentication_exchange: None,
         binding: PluginDataBinding {
             record_permissions: None,
             managed_subject: None,

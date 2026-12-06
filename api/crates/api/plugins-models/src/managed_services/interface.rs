@@ -218,6 +218,7 @@ impl Adapter {
                     domain::SYSTEM_SCOPE_ID,
                     &contribution_id,
                     runtime_core::runtime_backend::RuntimeExecutionPrincipal {
+                        authentication_exchange: None,
                         record_permissions: record_permissions.clone(),
                         caller,
                         workspace_id: domain::SYSTEM_SCOPE_ID.to_string(),

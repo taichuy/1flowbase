@@ -166,7 +166,10 @@ impl Fixture {
         let response = request(
             &self.app,
             "GET",
-            &format!("/api/public/auth/external/callback?{query}"),
+            &format!(
+                "/api/public/auth/entries/{}/callback?{query}",
+                self.entry.id
+            ),
             Some(&cookies),
             None,
             None,
@@ -345,24 +348,28 @@ async fn authentication_methods_unlink_requires_csrf_preserves_last_method_and_r
     let before:(i64,i64) = sqlx::query_as("select (select count(*) from users),(select count(*) from audit_logs where event_code='member.external_registered')")
         .fetch_one(fixture.state.store.pool()).await.unwrap();
     // Signup remains enabled. The real callback must retain the unlinked subject's owner.
-    let (browser, url) = crate::routes::external_auth::begin_for_purpose(
-        &crate::routes::external_auth::ExternalAuthentication::from_state(&fixture.state),
-        fixture.entry.clone(),
+    let start = request(
+        &fixture.app,
+        "GET",
+        &format!("/api/public/auth/entries/{}/start", fixture.entry.id),
         None,
-        Purpose::Bind,
+        None,
+        None,
     )
-    .await
-    .unwrap();
-    let cookies = browser
-        .iter()
-        .map(|cookie| format!("{}={}", cookie.name(), cookie.value()))
-        .collect::<Vec<_>>()
-        .join("; ");
+    .await;
+    let cookies = start.headers()["set-cookie"]
+        .to_str()
+        .unwrap()
+        .split(';')
+        .next()
+        .unwrap();
+    let url = start.headers()["location"].to_str().unwrap();
     let response = request(
         &fixture.app,
         "GET",
         &format!(
-            "/api/public/auth/external/callback?{}",
+            "/api/public/auth/entries/{}/callback?{}",
+            fixture.entry.id,
             callback_query(&url)
         ),
         Some(&cookies),
@@ -533,7 +540,10 @@ async fn authentication_methods_stepup_rechecks_owned_bound_identity_and_does_no
     let response = request(
         &fixture.app,
         "GET",
-        &format!("/api/public/auth/external/callback?{query}"),
+        &format!(
+            "/api/public/auth/entries/{}/callback?{query}",
+            fixture.entry.id
+        ),
         Some(&format!("{}; {browser}", fixture.cookie)),
         None,
         None,

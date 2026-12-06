@@ -254,7 +254,7 @@ pub fn route_identity(method: &str, path: &str) -> (String, String) {
         method.to_ascii_uppercase(),
         path.split('/')
             .map(|part| {
-                if part.starts_with(':') || (part.starts_with('{') && part.ends_with('}')) {
+                if part.starts_with(':') || part.starts_with('*') || (part.starts_with('{') && part.ends_with('}')) {
                     "{}"
                 } else {
                     part

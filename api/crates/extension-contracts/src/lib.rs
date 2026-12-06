@@ -4,6 +4,9 @@
 //! `plugin-framework`; this crate owns only canonical wire and runtime types.
 
 extern crate self as extension_contracts;
+#[path = "host_services/authentication_exchange_contract.rs"]
+pub mod authentication_exchange_contract;
+pub use authentication_exchange_contract::*;
 pub mod authentication_contract;
 pub use authentication_contract::*;
 pub mod application_logs_contract;

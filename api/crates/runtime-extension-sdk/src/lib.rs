@@ -10,8 +10,9 @@ pub use extension_contracts::{
     CAPABILITY_STDIO_FRAME_BYTES,
 };
 pub use extension_contracts::{
-    AuthenticationProviderDescriptor, AuthenticationRequest, AuthenticationResponse,
-    AUTHENTICATION_CONTRACT_V1, AUTHENTICATION_PERMISSION, AUTHENTICATION_POINT,
+    AuthenticationCookie, AuthenticationProviderDescriptor, AuthenticationRequest,
+    AuthenticationResponse, AUTHENTICATION_CONTRACT_V1, AUTHENTICATION_PERMISSION,
+    AUTHENTICATION_PLUGIN_COOKIE_PREFIX, AUTHENTICATION_POINT,
 };
 mod http_egress;
 pub use extension_contracts::{
@@ -102,6 +103,14 @@ pub use extension_contracts::{
 };
 pub use managed_event::{serve_communication_command, serve_managed_event};
 
+mod authentication_exchange;
+pub use authentication_exchange::{
+    AuthenticationExchangeClient, AuthenticationExchangeClientError,
+};
+pub use extension_contracts::{
+    AuthenticationExchangeError, AuthenticationExchangeOutcomeKind, AuthenticationExchangeRequest,
+    AuthenticationExchangeResponse,
+};
 mod plugin_ephemeral;
 pub use extension_contracts::{
     PluginEphemeralError, PluginEphemeralRequest, PluginEphemeralResponse,

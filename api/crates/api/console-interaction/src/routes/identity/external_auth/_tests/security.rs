@@ -17,31 +17,18 @@ fn credential_only_redirect_is_unavailable_and_never_projected_as_empty_business
                 .into(),
     };
     assert!(value.project_document_output(&operation).is_err());
-    let input = AuthorizeInput(Uuid::nil())
-        .project_document_input(&operation)
-        .unwrap();
-    assert_eq!(input, json!({"body":{"login_entry_id":Uuid::nil()}}));
 }
 #[test]
-fn callback_credential_boundary_is_explicit_and_start_keeps_safe_query() {
-    let mut operation = ApiOperationContext {
-        interface_id: OPERATIONS[1].into(),
-        method: "GET".into(),
-        path: "/api/public/auth/external/callback".into(),
-    };
-    assert_eq!(
-        PublicInput::document_input_unavailable(&operation),
-        Some(domain::event_center::ApiEventUnavailableReason::CredentialBoundary)
-    );
-    operation.interface_id = OPERATIONS[0].into();
-    assert_eq!(PublicInput::document_input_unavailable(&operation), None);
-    assert_eq!(
-        PublicInput::Start {
-            invitation_token: None,
-            login_entry_id: Uuid::nil()
-        }
-        .project_document_input(&operation)
-        .unwrap(),
-        json!({"query":{"login_entry_id":Uuid::nil()}})
-    );
+fn both_public_methods_are_credential_boundaries() {
+    for binding in &BINDINGS[..2] {
+        let operation = ApiOperationContext {
+            interface_id: binding.operation.into(),
+            method: binding.method.into(),
+            path: binding.path.into(),
+        };
+        assert_eq!(
+            PublicInput::document_input_unavailable(&operation),
+            Some(domain::event_center::ApiEventUnavailableReason::CredentialBoundary)
+        );
+    }
 }

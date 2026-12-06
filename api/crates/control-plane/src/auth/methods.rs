@@ -114,6 +114,27 @@ impl<R: ExternalIdentityLifecycleRepository> AuthenticationMethodsService<R> {
         })
     }
 
+    pub async fn bind(
+        &self,
+        actor: &ActorContext,
+        entry: &domain::LoginEntryRecord,
+        identity: &domain::VerifiedExternalIdentity,
+        authorities: &[String],
+    ) -> Result<domain::UserAuthIdentity>
+    where
+        R: AuthRepository,
+    {
+        if !entry.enabled
+            || entry.auth_type == "password-local"
+            || identity.connection_id() != entry.connection_id
+            || !authorities
+                .iter()
+                .any(|authority| authority == identity.authority_namespace())
+        {
+            return Err(ControlPlaneError::PermissionDenied("external_identity_connection").into());
+        }
+        persist_binding(&self.repository, actor, identity).await
+    }
     pub async fn unlink(
         &self,
         actor: &ActorContext,
@@ -184,4 +205,29 @@ impl<R: ExternalIdentityLifecycleRepository> AuthenticationMethodsService<R> {
             )
             .await
     }
+}
+
+pub(super) async fn persist_binding<R: AuthRepository>(
+    repository: &R,
+    actor: &ActorContext,
+    identity: &domain::VerifiedExternalIdentity,
+) -> Result<domain::UserAuthIdentity> {
+    let audit = audit_log(
+        Some(actor.current_workspace_id),
+        Some(actor.user_id),
+        "user_auth_identity",
+        Some(actor.user_id),
+        "user.external_identity_bound",
+        serde_json::json!({
+            "connection_id": identity.connection_id(),
+            "authority_namespace": identity.authority_namespace(),
+            "subject_type": identity.subject_type(),
+            "subject_value": identity.subject_value(),
+            "issuer": identity.issuer(),
+            "realm": identity.realm(),
+        }),
+    );
+    repository
+        .bind_verified_external_identity(actor.user_id, identity, &audit)
+        .await
 }

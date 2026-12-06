@@ -58,6 +58,7 @@ impl ManagedNotificationProvider {
                 actor.current_workspace_id,
                 contribution,
                 RuntimeExecutionPrincipal {
+                    authentication_exchange: None,
                     record_permissions: None,
                     caller: None,
                     workspace_id: actor.current_workspace_id.to_string(),
@@ -129,6 +130,7 @@ impl NotificationProviderPort for ManagedNotificationProvider {
                 actor.current_workspace_id,
                 &descriptor.contribution_id,
                 RuntimeExecutionPrincipal {
+                    authentication_exchange: None,
                     record_permissions: None,
                     // Notification sends do not delegate an MCP resource-import scope.
                     caller: None,

@@ -157,12 +157,12 @@ fn authentication_fixture() -> (
     plugin_framework::PluginManifestV1,
 ) {
     let (mut installation, mut manifest) = fixture();
-    installation.metadata_json = json!({"binding_targets":["system"]});
+    installation.metadata_json = json!({"binding_targets":["system"],"managed_service_permissions":{"storage":"host_managed"}});
     manifest.data_models.clear();
     manifest.managed.as_mut().unwrap().module.contributions = vec![serde_json::from_value(json!({
         "contribution_id":"managed_fixture.auth", "contributor_module_id":"managed_fixture",
         "point_id":"1flowbase.authentication.provider", "contract_version":"1", "mode":"append",
-        "required_permissions":["authentication.verify", "network.http.request"]
+        "required_permissions":["authentication.exchange", "network.http.request", "ephemeral.manage"]
     }))
     .unwrap()];
     (installation, manifest)
@@ -175,13 +175,13 @@ fn authentication_activation_grants_exact_system_verification_and_http_permissio
     let grants = policy
         .declared_activation_grants(&installation, &manifest)
         .unwrap();
-    assert_eq!(grants.len(), 2);
+    assert_eq!(grants.len(), 3);
     assert!(grants
         .iter()
         .all(|grant| grant.resource_scope == ContributionResourceScope::System));
     assert!(grants
         .iter()
-        .any(|grant| grant.permission == "authentication.verify"
+        .any(|grant| grant.permission == "authentication.exchange"
             && grant.permission_contract_id == "authentication"));
     assert!(grants
         .iter()

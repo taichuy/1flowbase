@@ -10,7 +10,7 @@ impl ApiInput for Input {
         Ok(match self {
             Self::Read => json!({}),
             Self::Unlink(identity_id) => json!({"path":{"identity_id":identity_id}}),
-            Self::AuthorizePassword(login_entry_id) => {
+            Self::AuthorizePassword(login_entry_id, ..) => {
                 json!({"body":{"login_entry_id":login_entry_id}})
             }
             Self::InitializePassword(_) => json!({"body":{}}),

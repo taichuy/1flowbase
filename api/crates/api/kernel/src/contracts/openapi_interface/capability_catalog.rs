@@ -910,7 +910,9 @@ fn route_identity(method: &str, path: &str) -> (String, String) {
         method.to_ascii_uppercase(),
         path.split('/')
             .map(|segment| {
-                if segment.starts_with(':') || (segment.starts_with('{') && segment.ends_with('}'))
+                if segment.starts_with(':')
+                    || segment.starts_with('*')
+                    || (segment.starts_with('{') && segment.ends_with('}'))
                 {
                     "{}"
                 } else {
@@ -927,6 +929,7 @@ fn canonical_openapi_path(path: &str) -> String {
         .map(|segment| {
             segment
                 .strip_prefix(':')
+                .or_else(|| segment.strip_prefix('*'))
                 .map(|name| format!("{{{name}}}"))
                 .unwrap_or_else(|| segment.to_string())
         })

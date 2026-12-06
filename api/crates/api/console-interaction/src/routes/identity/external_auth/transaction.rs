@@ -1,10 +1,10 @@
-//! Host-only OAuth state. Neither credentials nor state are projected into interface hooks.
+//! Short-lived, session-bound security intents; protocol state belongs to the worker.
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use control_plane::ports::CacheStore;
 use rand::rngs::SysRng;
 use rand_core::{Rng, UnwrapErr};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
+
 use uuid::Uuid;
 
 use crate::error_response::ApiError;
@@ -29,29 +29,13 @@ enum Purpose {
 }
 }
 
-test_support_item! { pub(super), [#[derive(Serialize, Deserialize)]
-]
-struct Transaction {
-    #[serde(default)]
-    pub invitation_token: Option<String>,
-    pub login_entry_id: Uuid,
-    pub connection_id: Uuid,
-    pub auth_type: String,
-    pub installation_id: Uuid,
-    pub contribution_id: String,
-    pub provider_fingerprint: String,
-    pub entry_fingerprint: String,
-    pub connection_fingerprint: String,
-    pub callback_url: String,
-    pub browser_hash: String,
-    pub code_verifier: String,
+#[derive(Serialize, Deserialize)]
+pub(super) struct Transaction {
+    pub snapshot: super::exchange::Snapshot,
     pub expires_at_unix: i64,
-    pub binding: Option<BindingIntent>,
-    #[serde(default)]
+    pub binding: BindingIntent,
     pub purpose: Purpose,
 }
-}
-
 test_support_item! { pub(crate), []
 fn random_token() -> String {
     let mut bytes = [0; 32];
@@ -66,10 +50,6 @@ fn digest(value: &str) -> String {
 }
 }
 
-pub(super) fn challenge(verifier: &str) -> String {
-    URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes()))
-}
-
 pub(super) fn valid_token(value: &str) -> bool {
     value.len() == 43
         && value
@@ -78,11 +58,7 @@ pub(super) fn valid_token(value: &str) -> bool {
 }
 
 pub(super) fn key(state: &str) -> String {
-    format!("external-auth:transaction:{}", digest(state))
-}
-
-pub(super) fn browser_cookie_name(state: &str) -> String {
-    format!("flowbase_oauth_{}", digest(state))
+    format!("external-auth:intent:{}", digest(state))
 }
 
 test_support_item! { pub(super), []
@@ -109,20 +85,19 @@ pub(super) async fn store(
     Ok(())
 }
 
-/// Validate the browser before burning the transaction. Atomic claim has a longer
+/// The atomic claim marker has a longer
 /// TTL than the transaction and is shared by every server instance.
 pub(super) async fn claim(
     cache: &dyn CacheStore,
     state: &str,
-    browser: &str,
     now_unix: i64,
 ) -> Result<Transaction, ApiError> {
-    if !valid_token(state) || !valid_token(browser) {
+    if !valid_token(state) {
         return Err(denied());
     }
     let transaction: Transaction =
         serde_json::from_value(cache.get_json(&key(state)).await?.ok_or_else(denied)?)?;
-    if transaction.browser_hash != digest(browser) || transaction.expires_at_unix <= now_unix {
+    if transaction.expires_at_unix <= now_unix {
         return Err(denied());
     }
     if !cache

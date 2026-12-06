@@ -6,7 +6,7 @@ use serde_json::Value;
 use crate::{ContributionId, PluginFormFieldSchema};
 
 pub const AUTHENTICATION_POINT: &str = "1flowbase.authentication.provider";
-pub const AUTHENTICATION_PERMISSION: &str = "authentication.verify";
+pub const AUTHENTICATION_PERMISSION: &str = "authentication.exchange";
 pub const AUTHENTICATION_CONTRACT_V1: &str = "1";
 
 /// What an explicit click on a public authentication entry does. Missing declarations
@@ -84,44 +84,45 @@ impl AuthenticationProviderDescriptor {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(tag = "operation", rename_all = "snake_case", deny_unknown_fields)]
-pub enum AuthenticationRequest {
-    Begin {
-        callback_url: String,
-        state: String,
-        code_challenge: String,
-    },
-    Complete {
-        callback_url: String,
-        code: String,
-        code_verifier: String,
-    },
-    RegistrationEligibility {
-        profile: Value,
-        now_unix: i64,
-    },
-}
+pub const AUTHENTICATION_PLUGIN_COOKIE_PREFIX: &str = "flowbase_ext_auth_";
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuthenticationCookie {
+    pub name: String,
+    pub value: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_age_seconds: Option<i64>,
+    #[serde(default)]
+    pub secure: bool,
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AuthenticationRequest {
+    pub login_entry_id: String,
+    pub method: String,
+    pub action: String,
+    #[serde(default)]
+    pub query: std::collections::BTreeMap<String, String>,
+    #[serde(default)]
+    pub cookies: std::collections::BTreeMap<String, String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_type: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body_base64: Option<String>,
+}
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AuthenticationResponse {
-    Authorization {
-        authorization_url: String,
+    Redirect {
+        location: String,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        set_cookies: Vec<AuthenticationCookie>,
     },
-    VerifiedIdentity {
-        subject_type: String,
-        subject_value: String,
-        issuer: String,
-        realm: Option<String>,
-        /// Optional normalized first-signup hints: account, nickname, avatar_url;
-        /// email/email_verified carry verified contact information. Provider-specific
-        /// fields may coexist but Host never infers a real/legal name from this data.
-        /// Hints never overwrite an existing user's local profile.
-        profile: Value,
-    },
-    RegistrationEligibility {
-        allowed: bool,
-        reason_code: Option<String>,
+    Json {
+        status: u16,
+        body: Value,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        set_cookies: Vec<AuthenticationCookie>,
     },
 }

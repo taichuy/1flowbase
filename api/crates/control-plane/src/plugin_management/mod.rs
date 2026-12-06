@@ -174,11 +174,6 @@ where
                 || installation.plugin_version != binding.plugin_version
                 || domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
                     != scope_id
-                || installation
-                    .metadata_json
-                    .pointer("/managed_service_permissions/secrets")
-                    .and_then(serde_json::Value::as_str)
-                    != Some("host_managed")
             {
                 return Err(denied());
             }
@@ -191,7 +186,20 @@ where
                 .iter()
                 .find(|c| c.contribution_id.as_str() == binding.contribution_id)
                 .ok_or_else(denied)?;
-            if contribution.point_id.as_str() != plugin_framework::MANAGED_SERVICE_POINT
+            let allowed = match contribution.point_id.as_str() {
+                plugin_framework::MANAGED_SERVICE_POINT => {
+                    installation
+                        .metadata_json
+                        .pointer("/managed_service_permissions/secrets")
+                        .and_then(serde_json::Value::as_str)
+                        == Some("host_managed")
+                }
+                extension_contracts::AUTHENTICATION_POINT => {
+                    binding.permission == "ephemeral.manage"
+                }
+                _ => false,
+            };
+            if !allowed
                 || !contribution
                     .required_permissions
                     .iter()

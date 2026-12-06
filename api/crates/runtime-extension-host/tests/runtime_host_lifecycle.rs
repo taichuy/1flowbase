@@ -405,6 +405,7 @@ async fn root_2007_ac_002_contribution_execution_identity() {
         RuntimeManagedCapabilityRequest {
             handle,
             principal: RuntimeExecutionPrincipal {
+                authentication_exchange: None,
                 record_permissions: None,
                 caller: None,
                 workspace_id: workspace.to_string(),
