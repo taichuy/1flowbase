@@ -452,6 +452,10 @@ async fn raw_codec_historical_migration_reentry_exact_wire_and_legacy_sql_refere
         second,
     ]
     .concat();
+    // Current readers require the current schema; the rows above retain their historical encoding.
+    storage_durable_postgres::run_migrations(&pool)
+        .await
+        .unwrap();
     assert_frames(
         &store
             .read_client_trajectory_archive(request, 0, 128)
@@ -459,9 +463,6 @@ async fn raw_codec_historical_migration_reentry_exact_wire_and_legacy_sql_refere
             .unwrap(),
         &expected,
     );
-    storage_durable_postgres::run_migrations(&pool)
-        .await
-        .unwrap();
     let legacy_page = store
         .client_trajectory_section(flow, None, request, "raw", Some(91), 1)
         .await

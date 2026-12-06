@@ -194,6 +194,7 @@
     }
   },
   "appendOnlyTables": [
+    "client_trajectory_archive_dictionaries",
     "external_agent_telemetry_events",
     "flow_run_callback_tasks",
     "flow_run_checkpoints",

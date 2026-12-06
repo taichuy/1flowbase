@@ -17,9 +17,11 @@ with page as (
        and ($3::bigint is null or s.last_sequence>$3)
      order by s.first_sequence limit 1)
 )
-select p.*,b.codec_version as block_codec_version,
+select p.*,d.id as dictionary_id,case when d.id=$5::uuid then null::bytea else d.bytes end as dict_bytes,
+    d.raw_checksum as dict_checksum,d.raw_byte_length as dict_length,b.codec_version as block_codec_version,
     case when b.block_id=$4::uuid then null::bytea else b.bytes end as block_bytes,
     b.raw_byte_length as block_raw_length,b.raw_checksum as block_checksum
 from page p left join client_trajectory_archive_blocks b
     on b.request_id=p.request_id and b.block_id=p.block_id
+left join client_trajectory_archive_dictionaries d on d.id=b.dictionary_id
 order by p.first_sequence limit 1

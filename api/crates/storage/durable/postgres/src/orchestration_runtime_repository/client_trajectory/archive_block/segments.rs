@@ -33,18 +33,11 @@ impl PgControlPlaneStore {
             let Some(block) = block else {
                 return Ok(retired);
             };
-            let backing = sqlx::query("select codec_version,bytes,raw_byte_length,raw_checksum from client_trajectory_archive_blocks where request_id=$1 and block_id=$2")
+            let backing = sqlx::query("select b.codec_version as block_codec_version,b.bytes as block_bytes,b.raw_byte_length as block_raw_length,b.raw_checksum as block_checksum,d.id as dictionary_id,d.bytes as dict_bytes,d.raw_byte_length as dict_length,d.raw_checksum as dict_checksum from client_trajectory_archive_blocks b left join client_trajectory_archive_dictionaries d on d.id=b.dictionary_id where request_id=$1 and block_id=$2")
                 .bind(request).bind(block).fetch_one(&mut *tx).await?;
-            anyhow::ensure!(
-                backing.get::<i16, _>("codec_version") == codec::PACKED_VERSION,
-                "segment backing codec invalid"
-            );
-            let raw = codec::decode(
-                codec::PACKED_VERSION,
-                &backing.get::<Vec<u8>, _>("bytes"),
-                backing.get("raw_byte_length"),
-                &backing.get::<Vec<u8>, _>("raw_checksum"),
-            )?;
+            let version = backing.try_get("block_codec_version")?;
+            require_packed(version)?;
+            let raw = PageCache::default().block_raw(&backing, version)?;
             let rows = sqlx::query("select part_id,first_sequence,last_sequence,block_offset,raw_byte_length,raw_checksum,frame_directory,codec_version,octet_length(bytes) as inline_length from client_trajectory_archive_parts where request_id=$1 and block_id=$2 order by first_sequence for update")
                 .bind(request).bind(block).fetch_all(&mut *tx).await?;
             let mut entries = Vec::with_capacity(rows.len());
@@ -108,18 +101,15 @@ impl PgControlPlaneStore {
                 owner == Some(flow),
                 "archive directory restoration scope mismatch"
             );
-            let row = sqlx::query("select s.block_id,s.first_sequence,s.last_sequence,s.frame_count,s.codec_version as segment_codec_version,s.part_ids,s.directory as frame_directory,s.directory_raw_length as raw_byte_length,s.directory_checksum as raw_checksum,b.codec_version as block_codec_version,b.bytes as block_bytes,b.raw_byte_length as block_raw_length,b.raw_checksum as block_checksum from client_trajectory_archive_segments s join client_trajectory_archive_blocks b on b.request_id=s.request_id and b.block_id=s.block_id where s.request_id=$1 order by s.first_sequence limit 1 for update of s")
+            let row = sqlx::query("select s.block_id,s.first_sequence,s.last_sequence,s.frame_count,s.codec_version as segment_codec_version,s.part_ids,s.directory as frame_directory,s.directory_raw_length as raw_byte_length,s.directory_checksum as raw_checksum,b.codec_version as block_codec_version,b.bytes as block_bytes,b.raw_byte_length as block_raw_length,b.raw_checksum as block_checksum,d.id as dictionary_id,d.bytes as dict_bytes,d.raw_byte_length as dict_length,d.raw_checksum as dict_checksum from client_trajectory_archive_segments s join client_trajectory_archive_blocks b on b.request_id=s.request_id and b.block_id=s.block_id left join client_trajectory_archive_dictionaries d on d.id=b.dictionary_id where s.request_id=$1 order by s.first_sequence limit 1 for update of s")
                 .bind(request).fetch_optional(&mut *tx).await?;
             let Some(row) = row else {
                 return Ok(restored);
             };
             let entries = entries(&row)?;
-            let raw = codec::decode(
-                row.get("block_codec_version"),
-                &row.get::<Vec<u8>, _>("block_bytes"),
-                row.get("block_raw_length"),
-                &row.get::<Vec<u8>, _>("block_checksum"),
-            )?;
+            let version = row.try_get("block_codec_version")?;
+            require_packed(version)?;
+            let raw = PageCache::default().block_raw(&row, version)?;
             let block: Uuid = row.get("block_id");
             for entry in &entries {
                 manifest::frames(entry, &raw, i64::MAX, 0)?;
@@ -175,16 +165,8 @@ pub(super) fn decode_row(
         let version: i16 = row
             .try_get::<Option<i16>, _>("block_codec_version")?
             .context("segment block missing")?;
-        anyhow::ensure!(
-            version == codec::PACKED_VERSION,
-            "segment backing codec invalid"
-        );
-        let raw = codec::decode(
-            version,
-            &row.get::<Vec<u8>, _>("block_bytes"),
-            row.get("block_raw_length"),
-            &row.get::<Vec<u8>, _>("block_checksum"),
-        )?;
+        require_packed(version)?;
+        let raw = cache.block_raw(row, version)?;
         cache.block = Some((block, raw));
     }
     let raw = &cache
@@ -200,4 +182,12 @@ pub(super) fn decode_row(
         }
     }
     Ok(frames)
+}
+
+fn require_packed(version: i16) -> Result<()> {
+    anyhow::ensure!(
+        matches!(version, codec::PACKED_VERSION | codec::DICTIONARY_VERSION),
+        "segment backing codec invalid"
+    );
+    Ok(())
 }

@@ -9,6 +9,7 @@ mod archive_codec;
 mod block_sealing;
 mod compact_directory;
 mod dense_directory;
+mod dictionary;
 mod format_cutoff;
 mod ownership;
 mod packed_directory;

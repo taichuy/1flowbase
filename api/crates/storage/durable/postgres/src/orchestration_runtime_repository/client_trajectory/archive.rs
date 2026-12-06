@@ -150,6 +150,7 @@ impl PgControlPlaneStore {
                 .bind(cursor)
                 .bind(Some(after_sequence))
                 .bind(cache.cached_block_id())
+                .bind(cache.cached_dictionary_id())
                 .fetch_optional(self.pool())
                 .await?;
             let Some(row) = row else {

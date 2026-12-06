@@ -69,15 +69,9 @@ pub(super) async fn pack_existing(
     for anchor in &anchors {
         locators.push(directory::append(&mut raw, &anchor.directory)?);
     }
-    let bytes = codec::encode(&raw)?;
-    let length: i64 = raw.len().try_into()?;
-    let checksum = codec::checksum(&raw);
-    anyhow::ensure!(
-        codec::decode(codec::PACKED_VERSION, &bytes, length, &checksum)? == raw,
-        "archive packed block original mismatch"
-    );
-    let affected = sqlx::query("update client_trajectory_archive_blocks set codec_version=2,bytes=$3,raw_byte_length=$4,raw_checksum=$5 where request_id=$1 and block_id=$2 and codec_version=1 and bytes=$6 and raw_byte_length=$7 and raw_checksum=$8")
-        .bind(request).bind(id).bind(bytes).bind(length).bind(checksum).bind(old_bytes).bind(old_length).bind(old_checksum).execute(&mut **tx).await?.rows_affected();
+    let encoded = dictionary::encode(tx, request, id, &raw).await?;
+    let affected = sqlx::query("update client_trajectory_archive_blocks set codec_version=$9,bytes=$3,raw_byte_length=$4,raw_checksum=$5,dictionary_id=$10 where request_id=$1 and block_id=$2 and codec_version=1 and bytes=$6 and raw_byte_length=$7 and raw_checksum=$8")
+        .bind(request).bind(id).bind(encoded.bytes).bind(encoded.length).bind(encoded.checksum).bind(old_bytes).bind(old_length).bind(old_checksum).bind(encoded.version).bind(encoded.dictionary).execute(&mut **tx).await?.rows_affected();
     anyhow::ensure!(affected == 1, "archive packed block source changed");
     for (anchor, locator) in anchors.iter().zip(locators) {
         let affected = sqlx::query("update client_trajectory_archive_parts set codec_version=3,frame_directory=$3 where request_id=$1 and part_id=$2 and codec_version=2 and block_id=$4 and block_offset=$5 and frame_directory=$6 and raw_checksum=$7 and raw_byte_length=$8")

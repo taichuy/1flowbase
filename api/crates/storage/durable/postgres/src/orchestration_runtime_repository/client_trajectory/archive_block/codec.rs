@@ -4,6 +4,7 @@ use std::io::Read;
 
 pub(super) const VERSION: i16 = 1;
 pub(super) const PACKED_VERSION: i16 = 2;
+pub(super) const DICTIONARY_VERSION: i16 = 3;
 pub(super) const TARGET_RAW_BYTES: usize = 256 * 1024;
 
 pub(super) fn encode(raw: &[u8]) -> Result<Vec<u8>> {
@@ -19,6 +20,15 @@ pub(super) fn decode(version: i16, bytes: &[u8], length: i64, expected: &[u8]) -
         matches!(version, VERSION | PACKED_VERSION),
         "unknown client archive block codec version {version}"
     );
+    decode_with_dictionary(bytes, length, expected, &[])
+}
+
+pub(super) fn decode_with_dictionary(
+    bytes: &[u8],
+    length: i64,
+    expected: &[u8],
+    dict: &[u8],
+) -> Result<Vec<u8>> {
     let length: usize = length
         .try_into()
         .context("archive block raw length invalid")?;
@@ -28,7 +38,7 @@ pub(super) fn decode(version: i16, bytes: &[u8], length: i64, expected: &[u8]) -
     );
     // BufRead input and single_frame preserve the exact compressed boundary:
     // neither concatenated streams nor ignored trailers are accepted.
-    let mut decoder = zstd::stream::read::Decoder::with_buffer(bytes)?.single_frame();
+    let mut decoder = zstd::stream::read::Decoder::with_dictionary(bytes, dict)?.single_frame();
     let mut raw = Vec::new();
     loop {
         let mut buffer = [0; 8192];
