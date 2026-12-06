@@ -179,3 +179,46 @@ async fn merkle_reverse_order_writer_racing_cascade_preserves_all_500_leaves() -
     assert!(sidecar < 4096);
     Ok(())
 }
+
+#[tokio::test]
+async fn privacy_reconciles_only_unreachable_merkle_leaves() -> anyhow::Result<()> {
+    let (store, run, app, scope) = seed().await;
+    let secret = json!("sensitive input".repeat(4096));
+    let keep = json!("unmodified leaf".repeat(2048));
+    let input = json!({"query":"search", "history":[secret], "files":[keep]});
+    let saved = store
+        .update_flow_run_payloads(&UpdateFlowRunPayloadsInput {
+            flow_run_id: run,
+            input_payload: input,
+            output_payload: json!({}),
+            error_payload: None,
+        })
+        .await?;
+    store
+        .mask_privacy_run_inputs(scope, run, &|v| {
+            if v.get("history").is_some() {
+                v["history"] = json!(["masked"]);
+            }
+        })
+        .await?;
+    let reread = store.get_flow_run(app, run).await?.unwrap();
+    assert_eq!(reread.input_payload["history"], json!(["masked"]));
+    assert_eq!(reread.input_payload["files"], saved.input_payload["files"]);
+    let reachable: Vec<Uuid> =
+        sqlx::query_scalar("select runtime_run_merkle_contents($1) order by 1")
+            .bind(run)
+            .fetch_all(store.pool())
+            .await?;
+    let retained: Vec<Uuid> = sqlx::query_scalar(
+        "select content_id from flow_run_canonical_content_refs where flow_run_id=$1 order by 1",
+    )
+    .bind(run)
+    .fetch_all(store.pool())
+    .await?;
+    assert!(!retained.is_empty());
+    assert_eq!(retained, reachable);
+    let leaves:Vec<Value>=sqlx::query_scalar("select content from runtime_canonical_contents where application_id=$1 and jsonb_typeof(content)='string'").bind(app).fetch_all(store.pool()).await?;
+    assert!(!leaves.contains(&secret));
+    assert!(leaves.contains(&keep));
+    Ok(())
+}

@@ -4,8 +4,9 @@
 //! it is never inspected inside a user value or stored as a business payload.
 use serde_json::Value;
 mod merkle;
+mod run_parameter;
 
-pub(super) trait JsonParameter {
+pub(crate) trait JsonParameter {
     fn json_value(&self) -> Option<&Value>;
 }
 
@@ -29,7 +30,7 @@ pub(super) fn lossless_json_parameter(value: &impl JsonParameter) -> Option<Valu
     value.json_value().map(lossless_json_value)
 }
 
-pub(super) fn lossless_json_value(original: &Value) -> Value {
+pub(crate) fn lossless_json_value(original: &Value) -> Value {
     let mut projection = original.clone();
     let changed = project(&mut projection);
     let raw = changed.then(|| serde_json::to_string(original).expect("JSON Value serializes"));

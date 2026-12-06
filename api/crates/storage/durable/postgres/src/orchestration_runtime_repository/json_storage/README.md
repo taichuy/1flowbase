@@ -115,3 +115,11 @@ tracks every reachable content ID, including pages. All candidates are locked
 in bytewise hash order before resolving existing IDs and inserting missing
 rows. Use a single planned batch when a transaction writes overlapping sets:
 ordering each batch cannot retroactively reorder locks already held by a caller.
+
+Run, node, callback, completed provider-item and trace writers choose their
+SQL projection through `run_json_parameter`. Sequenced native messages use the
+same encoder; unsequenced special rows and inline node metrics do not. Archive
+exports materialize originals, and imports create references under the target
+run. Privacy reconciliation walks stored roots (including descriptor pages)
+after masked copies are refreshed; deleting obsolete run references invokes
+the existing deferred, shared-owner-aware collector.

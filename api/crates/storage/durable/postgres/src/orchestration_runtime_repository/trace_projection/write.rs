@@ -216,7 +216,15 @@ async fn write_contents(
         for content in contents.by_ref() {
             let payload = {
                 let payload = content.payload.materialize_for_persistence();
-                serde_json::to_string(&lossless_json_value(payload.as_ref()))?
+                serde_json::to_string(
+                    &PgControlPlaneStore::run_json_parameter(
+                        tx,
+                        input.flow_run_id,
+                        "trace",
+                        payload.as_ref(),
+                    )
+                    .await?,
+                )?
             };
             let source_refs = serde_json::to_string(&lossless_json_value(&content.source_refs))?;
             bytes = bytes

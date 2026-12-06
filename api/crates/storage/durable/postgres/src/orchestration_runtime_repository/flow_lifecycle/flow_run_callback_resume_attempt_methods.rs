@@ -41,19 +41,19 @@ impl PgControlPlaneStore {
         .bind(input.flow_run_id)
         .bind(input.callback_task_id)
         .bind(&input.source)
-        .bind(lossless_json_parameter(&(&input.response_payload)))
+        .bind(Self::run_json_parameter(&mut tx,input.flow_run_id,"callback_response",&input.response_payload).await?)
         .bind(&input.idempotency_key)
         .fetch_optional(&mut *tx)
         .await?;
-        tx.commit().await?;
-
         if let Some(row) = inserted {
+            tx.commit().await?;
             return Ok(RecordFlowRunCallbackResumeAttemptOutput {
                 attempt: map_flow_run_callback_resume_attempt_record(&row)?,
                 inserted: true,
             });
         }
 
+        tx.rollback().await?;
         let existing = self
             .get_flow_run_callback_resume_attempt_by_callback_task(input.callback_task_id)
             .await?
@@ -152,7 +152,9 @@ impl PgControlPlaneStore {
         response_payload: Option<&Value>,
     ) -> Result<Option<domain::FlowRunCallbackResumeAttemptRecord>> {
         let mut tx = self.pool().begin().await?;
-        lock_callback_attempt_mutation(&mut tx, attempt_id).await?;
+        let Some(run) = lock_callback_attempt_mutation(&mut tx, attempt_id).await? else {
+            return Ok(None);
+        };
         let row = sqlx::query(
             r#"
             update flow_run_callback_resume_attempts
@@ -179,10 +181,14 @@ impl PgControlPlaneStore {
         .bind(attempt_id)
         .bind(from_status)
         .bind(to_status)
-        .bind(lossless_json_parameter(&(response_payload)))
+        .bind(Self::run_json_parameter(&mut tx,run,"callback_response",&response_payload).await?)
         .fetch_optional(&mut *tx)
         .await?;
-        tx.commit().await?;
+        if row.is_some() {
+            tx.commit().await?
+        } else {
+            tx.rollback().await?
+        }
         row.as_ref()
             .map(map_flow_run_callback_resume_attempt_record)
             .transpose()

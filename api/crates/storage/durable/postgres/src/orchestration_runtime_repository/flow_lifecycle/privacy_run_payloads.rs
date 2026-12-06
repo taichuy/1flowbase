@@ -44,7 +44,7 @@ impl PgControlPlaneStore {
                  where id=$1",
             )
             .bind(flow_run_id)
-            .bind(lossless_json_parameter(&input))
+            .bind(Self::run_json_parameter(&mut tx,flow_run_id,"input_payload",&input).await?)
             .bind(title)
             .execute(&mut *tx)
             .await?;
@@ -74,8 +74,8 @@ impl PgControlPlaneStore {
                  where node_run_id=$1 and section=$2",
             )
             .bind(id)
-            .bind(section)
-            .bind(lossless_json_parameter(&payload))
+            .bind(&section)
+            .bind(Self::run_json_parameter(&mut tx,flow_run_id,&section,&payload).await?)
             .execute(&mut *tx)
             .await?;
             changed = true;
@@ -92,7 +92,8 @@ impl PgControlPlaneStore {
         .fetch_all(&mut *tx)
         .await?;
         for (id, original) in legacy_events {
-            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS) else {
+            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS)
+            else {
                 continue;
             };
             sqlx::query(
@@ -107,7 +108,8 @@ impl PgControlPlaneStore {
         ).bind(flow_run_id).fetch_all(&mut *tx).await?;
         let mut replaced_contents = Vec::new();
         for (id, event_type, original, old_content) in runtime_events {
-            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS) else {
+            let Some(payload) = masked_payload_fields(original, mask, PRIVACY_EVENT_CONTENT_FIELDS)
+            else {
                 continue;
             };
             let (payload, content, manifest) =
@@ -177,7 +179,7 @@ impl PgControlPlaneStore {
                 "update application_run_trace_node_contents set payload=($3::jsonb->0),
                    raw_json_payloads=(raw_json_payloads-'payload') || jsonb_strip_nulls(jsonb_build_object('payload',$3::jsonb->1))
                  where flow_run_id=$1 and trace_node_id=$2",
-            ).bind(flow_run_id).bind(id).bind(lossless_json_parameter(&payload)).execute(&mut *tx).await?;
+            ).bind(flow_run_id).bind(id).bind(Self::run_json_parameter(&mut tx,flow_run_id,"trace",&payload).await?).execute(&mut *tx).await?;
         }
 
         if changed {
@@ -185,6 +187,9 @@ impl PgControlPlaneStore {
             // Log summaries, tasks and run-conversation items ARE stored copies.
             Self::refresh_completed_output_projection(&mut tx, flow_run_id).await?;
         }
+        // The deferred reference collector checks all other runs/consumers.
+        // Reconcile after refreshing copies, in the same locked transaction.
+        sqlx::query("delete from flow_run_canonical_content_refs where flow_run_id=$1 and content_id not in (select runtime_run_merkle_contents($1))").bind(flow_run_id).execute(&mut *tx).await?;
         tx.commit().await?;
         Ok(())
     }

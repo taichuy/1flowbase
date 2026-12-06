@@ -197,7 +197,7 @@ impl PgControlPlaneStore {
                         agent_tool_calls.tool_call #>> '{arguments,prompt}' as prompt
                     from flow_run_callback_tasks callback_tasks
                     cross join lateral jsonb_array_elements(
-                        coalesce(callback_tasks.request_payload -> 'tool_calls', '[]'::jsonb)
+                        coalesce(runtime_search_projection(callback_tasks.request_payload,callback_tasks.raw_json_payloads,'request_payload') -> 'tool_calls', '[]'::jsonb)
                     ) as agent_tool_calls(tool_call)
                     where callback_tasks.flow_run_id = $3
                       and callback_tasks.callback_kind = 'llm_tool_calls'
@@ -231,22 +231,22 @@ impl PgControlPlaneStore {
                      ) = agent_calls.prompt
                      and (
                          position('cc_is_subagent=true' in coalesce(
-                             candidate.input_payload #>> '{node-start,system}',
-                             candidate.input_payload #>> '{start,system}',
-                             candidate.input_payload #>> '{system}',
+                             runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                             runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                             runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                              ''
                          )) > 0
                          or (
                              position('Agent threads always have their cwd reset between bash calls' in coalesce(
-                                 candidate.input_payload #>> '{node-start,system}',
-                                 candidate.input_payload #>> '{start,system}',
-                                 candidate.input_payload #>> '{system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                                  ''
                              )) > 0
                              and position('the parent agent reads your text output' in coalesce(
-                                 candidate.input_payload #>> '{node-start,system}',
-                                 candidate.input_payload #>> '{start,system}',
-                                 candidate.input_payload #>> '{system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                                 runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                                  ''
                              )) > 0
                          )
@@ -358,7 +358,8 @@ impl PgControlPlaneStore {
         let mut tx = self.pool().begin().await?;
         let scope_id =
             trace_projection_flow_run_scope_id_for_update(&mut tx, input.flow_run_id).await?;
-        upsert_application_run_trace_projection_status_in_tx(&mut tx, input, scope_id, false).await?;
+        upsert_application_run_trace_projection_status_in_tx(&mut tx, input, scope_id, false)
+            .await?;
         tx.commit().await?;
         Ok(())
     }

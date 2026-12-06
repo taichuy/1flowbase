@@ -72,7 +72,33 @@ impl PgControlPlaneStore {
         row.map(map_compiled_plan_record).transpose()
     }
 
+    // Owner references cannot precede their flow_runs FK. Stage only an empty
+    // row for a large input; never write the original to TOAST just to replace it.
+    fn initial_run_input(value: &Value) -> Result<(Value, bool)> {
+        if serde_json::to_vec(value)?.len() < 1024 {
+            Ok((lossless_json_value(value), false))
+        } else {
+            Ok((json!([{}, null]), true))
+        }
+    }
+
+    async fn finish_initial_run_input(
+        tx: &mut sqlx::Transaction<'_, Postgres>,
+        run: &mut domain::FlowRunRecord,
+        value: &Value,
+        deferred: bool,
+    ) -> Result<()> {
+        if deferred {
+            let packet = Self::run_json_parameter(tx, run.id, "input_payload", value).await?;
+            sqlx::query("update flow_runs set input_payload=$2::jsonb->0,raw_json_payloads=(raw_json_payloads-'input_payload')||jsonb_strip_nulls(jsonb_build_object('input_payload',$2::jsonb->1)) where id=$1").bind(run.id).bind(packet).execute(&mut **tx).await?;
+            run.input_payload = value.clone();
+        }
+        Ok(())
+    }
+
     async fn create_flow_run(&self, input: &CreateFlowRunInput) -> Result<domain::FlowRunRecord> {
+        let (initial_packet, deferred) = Self::initial_run_input(&input.input_payload)?;
+        let mut tx = self.pool().begin().await?;
         let row = sqlx::query(
             r#"
             insert into flow_runs (
@@ -145,7 +171,7 @@ impl PgControlPlaneStore {
         .bind(input.target_node_id.as_deref())
         .bind(&input.title)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.input_payload)))
+        .bind(initial_packet)
         .bind(input.api_key_id)
         .bind(input.publication_version_id)
         .bind(input.assistant_conversation_id)
@@ -157,11 +183,14 @@ impl PgControlPlaneStore {
         .bind(input.actor_user_id)
         .bind(input.started_at)
         .bind(input.started_at)
-        .fetch_one(self.pool())
+        .fetch_one(&mut *tx)
         .await?;
 
         let workspace_id = row.try_get("scope_id")?;
-        let flow_run = map_flow_run_record(row)?;
+        let mut flow_run = map_flow_run_record(row)?;
+        Self::finish_initial_run_input(&mut tx, &mut flow_run, &input.input_payload, deferred)
+            .await?;
+        tx.commit().await?;
         self.observe_application_lifecycle_fact(self.application_lifecycle_fact(
             workspace_id,
             &flow_run,
@@ -207,6 +236,7 @@ impl PgControlPlaneStore {
         input: &CreateFlowRunInput,
         supersede_callback_predecessors: bool,
     ) -> Result<CreatePublishedFlowRunResult> {
+        let (initial_packet, deferred) = Self::initial_run_input(&input.input_payload)?;
         let conflict_target = match input.run_mode {
             domain::FlowRunMode::WorkflowEventRun => {
                 "(application_id, idempotency_key) where run_mode = 'workflow_event_run' and idempotency_key is not null"
@@ -294,7 +324,7 @@ impl PgControlPlaneStore {
             .bind(input.target_node_id.as_deref())
             .bind(&input.title)
             .bind(input.status.as_str())
-            .bind(lossless_json_parameter(&(&input.input_payload)))
+            .bind(initial_packet)
             .bind(input.api_key_id)
             .bind(input.publication_version_id)
             .bind(input.assistant_conversation_id)
@@ -313,7 +343,9 @@ impl PgControlPlaneStore {
         let (flow_run, created) = if let Some(row) = inserted {
             {
                 let workspace_id = row.try_get("scope_id")?;
-                let run = map_flow_run_record(row)?;
+                let mut run = map_flow_run_record(row)?;
+                Self::finish_initial_run_input(&mut tx, &mut run, &input.input_payload, deferred)
+                    .await?;
                 if let Some(context) = &input.application_run_log_context {
                     Self::bind_application_run_log_context(&mut tx, &run, context).await?;
                     if supersede_callback_predecessors {
@@ -399,6 +431,7 @@ impl PgControlPlaneStore {
         &self,
         input: &CreateFlowRunShellInput,
     ) -> Result<domain::FlowRunRecord> {
+        let (initial_packet, deferred) = Self::initial_run_input(&input.input_payload)?;
         let mut tx = self.pool().begin().await?;
         let row = sqlx::query(
             r#"
@@ -470,7 +503,7 @@ impl PgControlPlaneStore {
         .bind(input.target_node_id.as_deref())
         .bind(&input.title)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.input_payload)))
+        .bind(initial_packet)
         .bind(input.api_key_id)
         .bind(input.publication_version_id)
         .bind(input.external_user.as_deref())
@@ -485,7 +518,9 @@ impl PgControlPlaneStore {
         .await?;
 
         let workspace_id = row.try_get("scope_id")?;
-        let flow_run = map_flow_run_record(row)?;
+        let mut flow_run = map_flow_run_record(row)?;
+        Self::finish_initial_run_input(&mut tx, &mut flow_run, &input.input_payload, deferred)
+            .await?;
         // Acceptance and list visibility share one commit, before any node runs.
         Self::upsert_application_run_log_summary_projection_for_flow_run(&mut tx, &flow_run)
             .await?;
@@ -581,6 +616,7 @@ impl PgControlPlaneStore {
         &self,
         input: &FailQueuedFlowRunShellInput,
     ) -> Result<Option<domain::FlowRunRecord>> {
+        let mut tx = self.pool().begin().await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -626,12 +662,17 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.flow_run_id)
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", &input.error_payload).await?)
         .bind(input.finished_at)
-        .fetch_optional(self.pool())
+        .fetch_optional(&mut *tx)
         .await?;
 
+        if row.is_some() {
+            tx.commit().await?;
+        } else {
+            tx.rollback().await?;
+        }
         let flow_run = row
             .map(|row| -> Result<_> {
                 let workspace_id = row.try_get("scope_id")?;
@@ -763,8 +804,8 @@ impl PgControlPlaneStore {
         )
         .bind(input.flow_run_id)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", &input.error_payload).await?)
         .bind(input.finished_at)
         .fetch_one(&mut *tx)
         .await?;
@@ -844,8 +885,8 @@ impl PgControlPlaneStore {
         )
         .bind(input.flow_run_id)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", &input.error_payload).await?)
         .bind(input.finished_at)
         .bind(expected_status.as_str())
         .fetch_optional(&mut *tx)
@@ -958,8 +999,8 @@ impl PgControlPlaneStore {
         )
         .bind(input.flow_run_id)
         .bind(input.result.status().as_str())
-        .bind(lossless_json_parameter(&(input.result.output_payload())))
-        .bind(lossless_json_parameter(&(&error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", input.result.output_payload()).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", &error_payload).await?)
         .bind(input.finished_at)
         .bind(input.expected_status.as_str())
         .bind(input.require_initial_execution)

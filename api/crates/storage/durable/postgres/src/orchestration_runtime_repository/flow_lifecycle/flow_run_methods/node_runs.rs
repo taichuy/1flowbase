@@ -53,12 +53,16 @@ impl PgControlPlaneStore {
         .bind(&input.node_type)
         .bind(&input.node_alias)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.input_payload)))
-        .bind(lossless_json_parameter(&(&input.debug_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "input_payload", &input.input_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "debug_payload", &input.debug_payload).await?)
         .bind(input.started_at)
         .fetch_optional(&mut *tx)
         .await?;
-        tx.commit().await?;
+        if row.is_some() {
+            tx.commit().await?
+        } else {
+            tx.rollback().await?
+        }
         row.map(map_node_run_record)
             .transpose()?
             .ok_or_else(|| ControlPlaneError::Conflict("flow_run_terminal").into())
@@ -92,10 +96,10 @@ impl PgControlPlaneStore {
         .bind(input.node_run_id)
         .fetch_optional(&mut *tx)
         .await?;
-        if locked_flow.is_none() {
+        let Some(locked_flow) = locked_flow else {
             tx.rollback().await?;
             return Err(ControlPlaneError::Conflict("flow_run_terminal").into());
-        }
+        };
         let row = sqlx::query(
             r#"
             with locked_flow as (
@@ -149,10 +153,10 @@ impl PgControlPlaneStore {
         )
         .bind(input.node_run_id)
         .bind(input.status.as_str())
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "error_payload", &input.error_payload).await?)
         .bind(lossless_json_parameter(&(&input.metrics_payload)))
-        .bind(lossless_json_parameter(&(&input.debug_payload)))
+        .bind(Self::run_json_parameter(&mut tx, locked_flow, "debug_payload", &input.debug_payload).await?)
         .bind(input.finished_at)
         .fetch_optional(&mut *tx)
         .await?;

@@ -36,8 +36,8 @@ pub(super) async fn insert_canonical_contents_from_archive(
         let inserted = sqlx::query_scalar::<_, Uuid>(
             r#"
             insert into runtime_canonical_contents (
-                id, scope_id, application_id, content_hash, content, byte_size, created_at
-            ) values ($1, $2, $3, $4, $5, $6, $7)
+                id, scope_id, application_id, content_hash, content, byte_size, created_at,raw_json_payloads
+            ) values ($1,$2,$3,$4,$5::jsonb->0,$6,$7,jsonb_strip_nulls(jsonb_build_object('content',$5::jsonb->1)))
             on conflict (application_id, content_hash) do nothing
             returning id
             "#,
@@ -46,7 +46,7 @@ pub(super) async fn insert_canonical_contents_from_archive(
         .bind(scope_id)
         .bind(application_id)
         .bind(&content_hash)
-        .bind(&payload)
+        .bind(crate::orchestration_runtime_repository::lossless_json_value(&payload))
         .bind(byte_size)
         .bind(parse_archive_time(&archive_required_string(
             content,
@@ -60,7 +60,7 @@ pub(super) async fn insert_canonical_contents_from_archive(
             None => {
                 let (id, stored_payload, stored_byte_size) =
                     sqlx::query_as::<_, (Uuid, Value, i64)>(
-                        "select id, content, byte_size from runtime_canonical_contents where application_id = $1 and content_hash = $2",
+                        "select id,runtime_original_json(content,raw_json_payloads,'content'),byte_size from runtime_canonical_contents where application_id = $1 and content_hash = $2",
                     )
                     .bind(application_id)
                     .bind(&content_hash)

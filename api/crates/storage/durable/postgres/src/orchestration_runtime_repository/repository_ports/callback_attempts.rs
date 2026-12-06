@@ -176,6 +176,7 @@ impl ApplicationPublishedCallbackAttemptRepository for PgControlPlaneStore {
         .await?;
 
         if completed.is_some() {
+            let mut tx = self.pool().begin().await?;
             sqlx::query(
                 r#"
                 update node_run_records
@@ -189,10 +190,11 @@ impl ApplicationPublishedCallbackAttemptRepository for PgControlPlaneStore {
                 "#,
             )
             .bind(flow_run_id)
-            .bind(lossless_json_parameter(&(&output_payload)))
+            .bind(Self::run_json_parameter(&mut tx,flow_run_id,"output_payload",&output_payload).await?)
             .bind(finished_at)
-            .execute(self.pool())
+            .execute(&mut *tx)
             .await?;
+            tx.commit().await?;
         }
 
         Ok(completed)

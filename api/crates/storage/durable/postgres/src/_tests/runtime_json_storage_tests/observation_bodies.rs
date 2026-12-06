@@ -113,3 +113,33 @@ async fn observation_bodies_share_exact_content_and_resolve_with_owner() {
         "pre-existing canonical content retains its original owner lifecycle"
     );
 }
+
+#[tokio::test]
+async fn output_item_projection_preserves_filter_and_shared_original() {
+    let (store, run, _, _) = seed().await;
+    let payload = json!({"item":{"type":"function_call_output","output":"x".repeat(24 * 1024)}});
+    let input = AppendRuntimeEventInput {
+        flow_run_id: run,
+        node_run_id: None,
+        span_id: None,
+        parent_span_id: None,
+        event_type: "provider_output_item_done".into(),
+        layer: domain::RuntimeEventLayer::ProviderRaw,
+        source: domain::RuntimeEventSource::ProviderPlugin,
+        trust_level: domain::RuntimeTrustLevel::ExternalOpaque,
+        item_id: None,
+        ledger_ref: None,
+        payload: payload.clone(),
+        visibility: domain::RuntimeEventVisibility::User,
+        durability: domain::RuntimeEventDurability::Durable,
+    };
+    let one = store.append_runtime_event(&input).await.unwrap();
+    let batch = store.append_runtime_events(&[input]).await.unwrap();
+    assert_eq!(one.payload, payload);
+    assert_eq!(batch[0].payload, payload);
+    let roots: Vec<Value> = sqlx::query_scalar("select raw_json_payloads->'payload'->'tree' from runtime_events where flow_run_id=$1 and payload->'item'='{}' order by sequence")
+        .bind(run).fetch_all(store.pool()).await.unwrap();
+    assert_eq!(roots.len(), 2);
+    assert!(roots[0]["r"].is_string());
+    assert_eq!(roots[0], roots[1]);
+}

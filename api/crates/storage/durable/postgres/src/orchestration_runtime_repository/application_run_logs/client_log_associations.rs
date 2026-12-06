@@ -223,7 +223,7 @@ impl PgControlPlaneStore {
         }
         sqlx::query("update flow_runs set log_context=($2::jsonb -> 0), raw_json_payloads=(raw_json_payloads - 'log_context') || jsonb_strip_nulls(jsonb_build_object('log_context', $2::jsonb -> 1)) where id=$1")
             .bind(run.id)
-            .bind(lossless_json_parameter(&value))
+            .bind(Self::run_json_parameter(tx, run.id, "log_context", &value).await?)
             .execute(&mut **tx)
             .await?;
         Ok(())

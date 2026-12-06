@@ -106,7 +106,7 @@ impl PgControlPlaneStore {
                     // back the whole transaction, including this candidate record.
                     sqlx::query("insert into node_run_records(id,scope_id,flow_run_id,node_id,node_type,node_alias,status,input_payload,debug_payload,started_at,raw_json_payloads) values($1,$2,$3,$4,$5,$6,'running',($7::jsonb->0),$8,now(),jsonb_strip_nulls(jsonb_build_object('input_payload',($7::jsonb->1))))")
                         .bind(node_run_id).bind(scope_id).bind(input.flow_run_id).bind(&identity.node_id)
-                        .bind(node_type).bind(node_alias).bind(lossless_json_parameter(input_payload))
+                        .bind(node_type).bind(node_alias).bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "input_payload", input_payload).await?)
                         .bind(json!({})).execute(&mut *tx).await?;
                     if linked.execute(&mut *tx).await?.rows_affected() != 1 {
                         return Err(
@@ -131,8 +131,8 @@ impl PgControlPlaneStore {
                     }
                     let changed = sqlx::query("update node_run_records n set status=$3,output_payload=($4::jsonb->0),error_payload=($5::jsonb->0),metrics_payload=($6::jsonb->0),debug_payload=($7::jsonb->0),finished_at=case when $8 then now() else null end,raw_json_payloads=(n.raw_json_payloads-'output_payload'-'error_payload'-'metrics_payload'-'debug_payload') || jsonb_strip_nulls(jsonb_build_object('output_payload',($4::jsonb->1),'error_payload',($5::jsonb->1),'metrics_payload',($6::jsonb->1),'debug_payload',($7::jsonb->1))) from flow_container_executions e where e.flow_run_id=$1 and e.execution_id=$2 and n.id=e.node_run_id and n.finished_at is null and n.status not in ('succeeded','failed','cancelled')")
                         .bind(input.flow_run_id).bind(identity.execution_id).bind(status.as_str())
-                        .bind(lossless_json_parameter(output_payload)).bind(lossless_json_parameter(error_payload))
-                        .bind(lossless_json_parameter(metrics_payload)).bind(lossless_json_parameter(&debug)).bind(terminal)
+                        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", output_payload).await?).bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", error_payload).await?)
+                        .bind(lossless_json_parameter(metrics_payload)).bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "debug_payload", &debug).await?).bind(terminal)
                         .execute(&mut *tx).await?;
                     if changed.rows_affected() != 1 {
                         return Err(ControlPlaneError::Conflict(
@@ -264,6 +264,8 @@ impl PgControlPlaneStore {
         }
         sqlx::query("insert into flow_container_rounds(flow_run_id,execution_id,container_execution_id,round_index,deadline_unix_ms,status,error_payload,output_payload,variables,raw_json_payloads,started_at,finished_at) select $2,r.execution_id,r.container_execution_id,r.round_index,r.deadline_unix_ms,case when exists(select 1 from flow_container_executions waiter where waiter.flow_run_id=$1 and waiter.execution_id=$3 and waiter.round_path @> jsonb_build_array(jsonb_build_object('container_execution_id',r.container_execution_id,'round_index',r.round_index))) then 'running' else r.status end,r.error_payload,r.output_payload,r.variables,r.raw_json_payloads,r.started_at,case when exists(select 1 from flow_container_executions waiter where waiter.flow_run_id=$1 and waiter.execution_id=$3 and waiter.round_path @> jsonb_build_array(jsonb_build_object('container_execution_id',r.container_execution_id,'round_index',r.round_index))) then null else r.finished_at end from flow_container_rounds r where r.flow_run_id=$1 and exists(select 1 from flow_container_executions e where e.flow_run_id=$2 and e.execution_id=r.container_execution_id)")
             .bind(source_flow_run_id).bind(target_flow_run_id).bind(execution_id).execute(&mut *tx).await?;
+        // The recovery successor can outlive the source run.
+        sqlx::query("insert into flow_run_canonical_content_refs(flow_run_id,content_id) select $1,id from runtime_run_merkle_contents($1) id on conflict do nothing").bind(target_flow_run_id).execute(&mut *tx).await?;
         tx.commit().await?;
         Ok(())
     }
