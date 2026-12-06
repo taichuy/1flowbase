@@ -678,8 +678,14 @@ impl PgControlPlaneStore {
         .fetch_optional(self.pool())
         .await?;
 
-        row.map(map_application_run_conversation_message_item)
-            .transpose()
+        row.map(|row| {
+            let mut item = map_application_run_conversation_message_item(row)?;
+            if item.output_source.as_deref() == Some(APPLICATION_RUN_OUTPUT_SOURCE_ERROR) {
+                item.answer = None;
+            }
+            Ok(item)
+        })
+        .transpose()
     }
 
     async fn application_run_conversation_message_item_sequence_exists(

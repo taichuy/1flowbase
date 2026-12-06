@@ -11,12 +11,12 @@ use super::restore_context_records::{
     insert_invocation_context_bindings_from_archive, insert_recovery_history_from_archive,
 };
 use super::restore_records::{
-    archive_json_string, insert_capability_invocations_from_archive, insert_import_mapping,
-    insert_model_failover_attempts_from_archive, insert_resume_claims_from_archive,
-    insert_runtime_event_from_archive, insert_runtime_items_from_archive,
-    insert_runtime_spans_from_archive, insert_usage_ledger_from_archive,
-    link_model_failover_attempt_usage_from_archive, parse_archive_time, parse_flow_run_status,
-    parse_optional_archive_time, preassign_archive_ids,
+    archive_json_string, archive_required_string, insert_capability_invocations_from_archive,
+    insert_import_mapping, insert_model_failover_attempts_from_archive,
+    insert_resume_claims_from_archive, insert_runtime_event_from_archive,
+    insert_runtime_items_from_archive, insert_runtime_spans_from_archive,
+    insert_usage_ledger_from_archive, link_model_failover_attempt_usage_from_archive,
+    parse_archive_time, parse_flow_run_status, parse_optional_archive_time, preassign_archive_ids,
 };
 use super::ArchiveRestoreIdMaps;
 
@@ -30,6 +30,13 @@ pub(super) async fn restore_run_archive_entries(
 
     let mut hashes = std::collections::BTreeSet::new();
     for entry in &input.entries {
+        for content in &entry.canonical_contents {
+            hashes.insert(archive_required_string(
+                content,
+                "content_hash",
+                "canonical_content_hash",
+            )?);
+        }
         let mut plan =
             |v: &serde_json::Value| crate::PgControlPlaneStore::plan_merkle_hashes(v, &mut hashes);
         plan(&entry.flow_run.input_payload)?;

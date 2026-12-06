@@ -301,3 +301,79 @@ async fn merkle_lock_watermark_allows_only_held_smaller_keys() -> anyhow::Result
     tx.rollback().await?;
     Ok(())
 }
+
+#[tokio::test]
+async fn merkle_postgres_retained_prefix_growth_and_gc() -> anyhow::Result<()> {
+    let (store, first, app, scope) = seed().await;
+    let pool = store.pool();
+    let mut history = Vec::new();
+    let mut counts = Vec::new();
+    let mut intermediate = Vec::new();
+    let mut final_run = first;
+    let read = "select runtime_original_json(input_payload,raw_json_payloads,'input_payload') from flow_runs where id=$1";
+    for turn in 1usize..=256 {
+        let run = if turn == 1 {
+            first
+        } else {
+            sibling(pool, first).await?
+        };
+        history.extend([
+            json!(format!("q{turn}")),
+            json!(format!("call{turn}")),
+            json!({"tool":format!("{turn}{}", "x".repeat(2048))}),
+        ]);
+        let original = json!(history);
+        let mut tx = pool.begin().await?;
+        let packet = PgControlPlaneStore::merkle_json_parameter_in_tx(
+            &mut tx,
+            scope,
+            app,
+            run,
+            &original,
+            &[],
+        )
+        .await?;
+        sqlx::query("update flow_runs set input_payload=$2::jsonb->0, raw_json_payloads=raw_json_payloads||jsonb_build_object('input_payload',$2::jsonb->1) where id=$1").bind(run).bind(&packet).execute(&mut *tx).await?;
+        tx.commit().await?;
+        if [16, 32, 64, 128, 256].contains(&turn) {
+            let restored: Value = sqlx::query_scalar(read).bind(run).fetch_one(pool).await?;
+            assert_eq!(restored, original);
+            let (edges,roots):(i64,i64)=sqlx::query_as("select (select count(*) from runtime_canonical_content_edges),(select count(*) from flow_run_canonical_content_refs)").fetch_one(pool).await?;
+            assert_eq!(roots, turn as i64);
+            eprintln!(
+                "retained turns={turn} edges={edges} roots={roots} edges_per_turn={:.5}",
+                edges as f64 / turn as f64
+            );
+            counts.push((edges, edges + roots));
+            if turn < 256 {
+                intermediate.push(run);
+            } else {
+                final_run = run;
+            }
+        }
+        if turn < 256 {
+            history.push(json!(format!("answer{turn}")));
+        }
+    }
+    assert!(counts[4].0 <= 16 * counts[0].0 + 512, "{counts:?}");
+    assert!(
+        counts[4].1 - counts[3].1 + 4 <= 8 * (counts[1].1 - counts[0].1 + 4),
+        "{counts:?}"
+    );
+    for run in intermediate {
+        sqlx::query("delete from flow_runs where id=$1")
+            .bind(run)
+            .execute(pool)
+            .await?;
+    }
+    let edges: i64 = sqlx::query_scalar("select count(*) from runtime_canonical_content_edges")
+        .fetch_one(pool)
+        .await?;
+    assert!(edges < counts[4].0);
+    let restored: Value = sqlx::query_scalar(read)
+        .bind(final_run)
+        .fetch_one(pool)
+        .await?;
+    assert_eq!(restored, json!(history));
+    Ok(())
+}

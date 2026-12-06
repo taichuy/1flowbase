@@ -41,3 +41,56 @@ fn a_large_decoded_wrapper_has_a_shareable_identity() -> Result<()> {
     assert_eq!(candidates.len(), 2);
     Ok(())
 }
+
+#[test]
+fn merkle_retained_prefixes_cross_seven_heights() -> Result<()> {
+    fn children(tree: &Value, refs: &mut std::collections::BTreeSet<String>) {
+        if let Some(hash) = tree.get("r").and_then(Value::as_str) {
+            refs.insert(hash.to_owned());
+        } else if let Some(v) = tree.as_object() {
+            for child in v.values() {
+                children(child, refs);
+            }
+        } else if let Some(a) = tree.as_array() {
+            for child in a {
+                children(child, refs);
+            }
+        }
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let mut edges = 0;
+    let mut history = Vec::new();
+    let mut counts = Vec::new();
+    for turn in 1..=256 {
+        history.extend([
+            json!(format!("q{turn}")),
+            json!(format!("call{turn}")),
+            json!({"tool":format!("{turn}{}", "x".repeat(2048))}),
+        ]);
+        let (_, candidates) = plan_root(&json!(history))?;
+        for (hash, candidate) in candidates {
+            if candidate.kind != Kind::Literal && seen.insert(hash) {
+                let mut refs = std::collections::BTreeSet::new();
+                children(&candidate.tree, &mut refs);
+                edges += refs.len();
+            }
+        }
+        assert!(
+            2 * edges <= 13 * turn,
+            "turn {turn}: {edges} retained edges"
+        );
+        if [16, 32, 64, 128, 256].contains(&turn) {
+            counts.push(edges);
+        }
+        history.push(json!(format!("answer{turn}")));
+    }
+    assert!(counts[4] <= 16 * counts[0] + 2 * 256, "{counts:?}");
+    // At interval endpoints 4t-1, the last sealed block index is one
+    // short of a power of two. A bounded endpoint correction is shared by
+    // both intervals (one missing merge and one missing fold, two edges each).
+    assert!(
+        counts[4] - counts[3] + 4 <= 8 * (counts[1] - counts[0] + 4),
+        "{counts:?}"
+    );
+    Ok(())
+}

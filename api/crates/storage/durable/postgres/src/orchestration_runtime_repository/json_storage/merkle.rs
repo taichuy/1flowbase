@@ -79,33 +79,47 @@ fn array_size(nodes: &[(Value, usize)]) -> usize {
     2 + nodes.len().saturating_sub(1) + nodes.iter().map(|(_, bytes)| bytes).sum::<usize>()
 }
 
-fn array_spine(
-    mut nodes: Vec<(Value, usize)>,
+// Sealed blocks and equal-height merges never change. The left fold of all
+// but the last peak already existed at q & (q-1); each prefix adds at most
+// one fold node. Keep the unsealed tail inline, not on a copied right spine.
+fn array_tree(
+    nodes: &[(Value, usize)],
+    bytes: usize,
     threshold: usize,
     candidates: &mut Candidates,
 ) -> Result<Value> {
-    let mut tag = "a";
-    while nodes.len() > 16 {
-        let mut segments = Vec::new();
-        for group in nodes.chunks(16) {
-            // Concatenation removes child brackets and adds a comma between segments.
-            let bytes = if tag == "a" {
-                array_size(group)
-            } else {
-                array_size(group) - 2 * group.len()
-            };
-            let tree = json!({(tag):group.iter().map(|(node,_)|node).collect::<Vec<_>>()});
-            let segment = if group.len() == 16 || bytes >= threshold {
-                reference(tree, bytes, false, candidates)?
-            } else {
-                tree
-            };
-            segments.push((segment, bytes));
-        }
-        tag = "c";
-        nodes = segments;
+    fn array(slice: &[(Value, usize)]) -> Value {
+        json!({"a": slice.iter().map(|(node,_)|node).collect::<Vec<_>>()})
     }
-    Ok(json!({(tag):nodes.into_iter().map(|(node,_)|node).collect::<Vec<_>>()}))
+    if nodes.len() <= 8 || (bytes < threshold && serde_json::to_vec(&array(nodes))?.len() <= 3800) {
+        return Ok(array(nodes));
+    }
+    let mut blocks = nodes.chunks_exact(8);
+    let mut peaks = Vec::new();
+    for block in &mut blocks {
+        let mut size = array_size(block);
+        let mut tree = reference(array(block), size, false, candidates)?;
+        let mut height = 0;
+        while peaks.last().is_some_and(|(h, _, _)| *h == height) {
+            let (_, left, left_size) = peaks.pop().context("missing equal-height peak")?;
+            size += left_size - 1; // [x] concatenated with [y] becomes [x,y]
+            tree = reference(json!({"c":[left, tree]}), size, false, candidates)?;
+            height += 1;
+        }
+        peaks.push((height, tree, size));
+    }
+    let mut peaks = peaks.into_iter();
+    let (_, mut acc, mut size) = peaks.next().context("missing complete array block")?;
+    for (_, right, right_size) in peaks {
+        size += right_size - 1;
+        acc = reference(json!({"c":[acc,right]}), size, false, candidates)?;
+    }
+    let tail = blocks.remainder();
+    Ok(if tail.is_empty() {
+        acc
+    } else {
+        json!({"c":[acc,array(tail)]})
+    })
 }
 
 fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Value, usize)> {
@@ -116,7 +130,11 @@ fn plan(x: &Value, threshold: usize, candidates: &mut Candidates) -> Result<(Val
                 .map(|item| plan(item, 256, candidates))
                 .collect::<Result<Vec<_>>>()?;
             let bytes = array_size(&nodes);
-            (array_spine(nodes, threshold, candidates)?, bytes)
+            let tree = array_tree(&nodes, bytes, threshold, candidates)?;
+            if tree.get("r").is_some() {
+                return Ok((tree, bytes));
+            }
+            (tree, bytes)
         }
         Value::Object(obj) if !obj.keys().any(|k| k.contains('\0')) => {
             let mut pairs = Vec::with_capacity(obj.len());

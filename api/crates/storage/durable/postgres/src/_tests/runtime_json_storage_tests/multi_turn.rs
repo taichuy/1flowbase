@@ -246,6 +246,7 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
 
         if compact {
             let (roots,total):(i64,i64)=sqlx::query_as("select (select count(*) from flow_run_canonical_content_refs where flow_run_id=$1), (select count(*) from flow_run_canonical_content_refs)+(select count(*) from runtime_canonical_content_edges)").bind(run).fetch_one(pool).await?;
+            assert_eq!(roots, 3, "direct root count on turn {turn}");
             let delta = total - previous_edges;
             if turn == 2 {
                 second = (roots, delta);
@@ -253,7 +254,7 @@ async fn arm(compact: bool, raw_baseline: bool) -> Result<[i64; 3]> {
             if turn == 20 {
                 eprintln!("turn 2 roots/delta={second:?}; turn 20 roots/delta=({roots},{delta})");
                 assert_eq!(roots, second.0);
-                assert!(roots <= 10 && delta <= 2 * second.1);
+                assert!(delta <= 2 * second.1);
             }
             previous_edges = total;
         }

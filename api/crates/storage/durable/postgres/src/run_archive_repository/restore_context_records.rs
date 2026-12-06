@@ -33,6 +33,11 @@ pub(super) async fn insert_canonical_contents_from_archive(
         let byte_size = archive_json_i64(content, "byte_size").ok_or(
             ControlPlaneError::InvalidInput("canonical_content_byte_size"),
         )?;
+        sqlx::query("select lock_runtime_canonical_hashes($1,array[$2::text])")
+            .bind(application_id)
+            .bind(&content_hash)
+            .execute(&mut **tx)
+            .await?;
         let inserted = sqlx::query_scalar::<_, Uuid>(
             r#"
             insert into runtime_canonical_contents (

@@ -3,7 +3,7 @@
 use super::*;
 
 pub(super) struct RestorationHead {
-    content: Value,
+    pub(super) content: Value,
     parent: Option<Uuid>,
 }
 
@@ -146,7 +146,8 @@ pub(super) async fn append_head(
     head: Option<RestorationHead>,
 ) -> Result<()> {
     if let Some(head) = head {
-        contexts::append(tx, flow, &head.content, head.parent).await?;
+        let slot = (Uuid::now_v7(), contexts::next_sequence(tx, flow).await?);
+        contexts::append(tx, flow, &head.content, head.parent, slot).await?;
     }
     Ok(())
 }

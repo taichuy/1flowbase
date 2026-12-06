@@ -296,7 +296,9 @@ async fn terminal_failed_and_cancelled_runs_write_current_projection_items() {
             .unwrap()
             .expect("terminal run should exist");
         assert_eq!(current_item.status, status.as_str());
-        assert_eq!(current_item.answer.as_deref(), Some(message.as_str()));
+        assert_eq!(current_item.answer, None);
+        let restored: String = sqlx::query_scalar("select runtime_original_json(error_payload,raw_json_payloads,'error_payload')#>>'{error,message}' from flow_runs where id=$1").bind(run.id).fetch_one(store.pool()).await.unwrap();
+        assert_eq!(restored, message);
         if index == 0 {
             assert!(sqlx::query_scalar::<_,bool>("select raw_json_payloads#>>'{error_payload,v}'='1' and error_payload#>>'{error,message}' is null from flow_runs where id=$1").bind(run.id).fetch_one(store.pool()).await.unwrap());
         }
