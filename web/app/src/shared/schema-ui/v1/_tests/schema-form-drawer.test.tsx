@@ -8,7 +8,10 @@ import {
 import { type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { SchemaFormDrawer } from '../form-drawer/SchemaFormDrawer';
+import {
+  resolveSchemaFieldValueTemplate,
+  SchemaFormDrawer
+} from '../form-drawer/SchemaFormDrawer';
 import type { PluginFormSchema } from '../contracts/plugin-form-schema';
 
 const antdMocks = vi.hoisted(() => ({
@@ -415,6 +418,86 @@ test('shared password and multi-select controls keep scalar and array values', a
   await waitFor(() =>
     expect(onSubmit).toHaveBeenCalledWith(
       { token: 'new-token', members: ['alice', 'bob'] },
+      expect.anything()
+    )
+  );
+});
+
+test('resolves read-only value_template reactively, normalizes trailing slashes, copies and omits computed fields on submit', async () => {
+  expect(
+    resolveSchemaFieldValueTemplate(
+      '{{public_origin}}/api/public/auth/entries/{{id}}/callback',
+      { public_origin: '' },
+      { id: 'entry-1' }
+    )
+  ).toBe('');
+  expect(
+    resolveSchemaFieldValueTemplate(
+      '{{public_origin}}/api/public/auth/entries/{{id}}/callback',
+      { public_origin: 'https://demo.example.com///' },
+      { id: 'entry-1' }
+    )
+  ).toBe('https://demo.example.com/api/public/auth/entries/entry-1/callback');
+
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText }
+  });
+  const onSubmit = vi.fn();
+  render(
+    <SchemaFormDrawer
+      open
+      title="GitHub 配置"
+      templateContext={{ id: 'entry-github-1' }}
+      schema={{
+        schema_version: '1.0.0',
+        fields: [
+          {
+            key: 'public_origin',
+            label: '公网访问地址',
+            type: 'string',
+            required: true
+          },
+          {
+            key: 'callback_url',
+            label: '回调地址',
+            type: 'string',
+            read_only: true,
+            value_template:
+              '{{public_origin}}/api/public/auth/entries/{{id}}/callback'
+          }
+        ]
+      }}
+      initialValues={{ public_origin: 'https://a.example.com/' }}
+      onSubmit={onSubmit}
+    />
+  );
+
+  const callbackInput = screen.getByLabelText('回调地址');
+  expect(callbackInput).toHaveValue(
+    'https://a.example.com/api/public/auth/entries/entry-github-1/callback'
+  );
+  fireEvent.change(screen.getByLabelText('公网访问地址'), {
+    target: { value: 'https://b.example.com' }
+  });
+  await waitFor(() =>
+    expect(callbackInput).toHaveValue(
+      'https://b.example.com/api/public/auth/entries/entry-github-1/callback'
+    )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: '复制 回调地址' }));
+  await waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(
+      'https://b.example.com/api/public/auth/entries/entry-github-1/callback'
+    )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: /^保\s*存$/u }));
+  await waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith(
+      { public_origin: 'https://b.example.com' },
       expect.anything()
     )
   );

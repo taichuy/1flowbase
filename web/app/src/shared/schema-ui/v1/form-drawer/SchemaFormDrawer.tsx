@@ -1,9 +1,12 @@
+import CheckOutlined from '@ant-design/icons/es/icons/CheckOutlined';
+import CopyOutlined from '@ant-design/icons/es/icons/CopyOutlined';
 import {
   Alert,
   Button,
   Drawer,
   Flex,
   Form,
+  type FormInstance,
   Input,
   Modal,
   Space,
@@ -83,6 +86,7 @@ export interface SchemaFormDrawerProps {
   submitting?: boolean;
   submitText?: string;
   cancelText?: string;
+  templateContext?: Record<string, string>;
   trailingContent?: ReactNode;
   width?: number | string;
   onSubmit: (
@@ -116,8 +120,108 @@ const DEFAULT_SCHEMA_FORM_DRAWER_MAX_WIDTH = 960;
 function defaultValuesFromSchema(schema: PluginFormSchema): SchemaFormValues {
   return Object.fromEntries(
     schema.fields
-      .filter((field) => field.default_value !== undefined)
+      .filter(
+        (field) =>
+          !(field.read_only && field.value_template) &&
+          field.default_value !== undefined
+      )
       .map((field) => [field.key, field.default_value])
+  );
+}
+
+export function resolveSchemaFieldValueTemplate(
+  template: string,
+  values: SchemaFormValues | undefined,
+  context?: Record<string, string>
+): string {
+  let missing = false;
+  const rendered = template.replace(
+    /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}(\/?)/gu,
+    (_match, key: string, trailingSlash: string) => {
+      const rawFromForm = values?.[key];
+      const raw =
+        typeof rawFromForm === 'string' ||
+        typeof rawFromForm === 'number' ||
+        typeof rawFromForm === 'boolean'
+          ? String(rawFromForm).trim()
+          : (context?.[key]?.trim() ?? '');
+      if (!raw) {
+        missing = true;
+        return '';
+      }
+      return trailingSlash ? `${raw.replace(/\/+$/u, '')}/` : raw;
+    }
+  );
+  return missing ? '' : rendered;
+}
+
+function SchemaTemplateReadOnlyControl({
+  field,
+  form,
+  initialValues,
+  templateContext
+}: {
+  field: PluginFormFieldSchema;
+  form: FormInstance<SchemaFormValues>;
+  initialValues: SchemaFormValues;
+  templateContext?: Record<string, string>;
+}) {
+  const watchedValues = Form.useWatch([], form);
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (timerRef.current !== null) {
+        clearTimeout(timerRef.current);
+      }
+    },
+    []
+  );
+  const effectiveValues =
+    watchedValues && Object.keys(watchedValues).length > 0
+      ? watchedValues
+      : initialValues;
+  const computedValue = resolveSchemaFieldValueTemplate(
+    field.value_template ?? '',
+    effectiveValues,
+    templateContext
+  );
+  const copyLabel = copied
+    ? i18nText('schemaUi', 'auto.copied_value')
+    : i18nText('schemaUi', 'auto.copy_value');
+  const handleCopy = async () => {
+    if (!computedValue || !navigator.clipboard?.writeText) {
+      return;
+    }
+    await navigator.clipboard.writeText(computedValue);
+    setCopied(true);
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+    }
+    timerRef.current = setTimeout(() => {
+      setCopied(false);
+      timerRef.current = null;
+    }, 1500);
+  };
+
+  return (
+    <Space.Compact className="schema-form-drawer__readonly-group">
+      <Input
+        aria-label={field.label}
+        placeholder={field.placeholder}
+        readOnly
+        value={computedValue}
+      />
+      <Button
+        aria-label={`${copyLabel} ${field.label}`}
+        disabled={!computedValue}
+        icon={copied ? <CheckOutlined /> : <CopyOutlined />}
+        htmlType="button"
+        onClick={() => void handleCopy()}
+      >
+        {copyLabel}
+      </Button>
+    </Space.Compact>
   );
 }
 
@@ -198,6 +302,7 @@ export function SchemaFormDrawer({
   submitText,
   submitting,
   subtitle,
+  templateContext,
   title,
   trailingContent,
   width = DEFAULT_SCHEMA_FORM_DRAWER_WIDTH
@@ -219,7 +324,11 @@ export function SchemaFormDrawer({
       // its translated schema must not manufacture a new record/reset the draft.
       if (
         initialValues &&
-        schema.fields.every(({ key }) => Object.hasOwn(initialValues, key))
+        schema.fields.every(
+          ({ key, read_only, value_template }) =>
+            (Boolean(read_only) && Boolean(value_template)) ||
+            Object.hasOwn(initialValues, key)
+        )
       ) {
         return initialValues;
       }
@@ -469,6 +578,19 @@ export function SchemaFormDrawer({
                   <Switch aria-label={field.label} />
                 </Form.Item>
               </Flex>
+            </Form.Item>
+          ) : field.read_only && field.value_template ? (
+            <Form.Item
+              extra={field.description}
+              key={field.key}
+              label={field.label}
+            >
+              <SchemaTemplateReadOnlyControl
+                field={field}
+                form={form}
+                initialValues={resolvedInitialValues}
+                templateContext={templateContext}
+              />
             </Form.Item>
           ) : (
             <Form.Item

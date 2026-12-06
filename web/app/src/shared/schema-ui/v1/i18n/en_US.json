@@ -4,6 +4,8 @@
     "cancel": "Cancel",
     "close": "Close",
     "close_named_panel": "Close {{value1}}",
+    "copied_value": "Copied",
+    "copy_value": "Copy",
     "discard_changes": "Discard changes",
     "discard_unsaved_changes_content": "This form has unsaved changes. Closing it will discard them.",
     "discard_unsaved_changes_title": "Discard unsaved changes?",

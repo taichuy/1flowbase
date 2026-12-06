@@ -90,8 +90,26 @@ function authCenterConfigFormValues(row: LoginEntryRow): SchemaFormValues {
       row.config_values.self_registration_enabled === true
   };
   for (const field of row.config_schema) {
+    if (field.read_only && field.value_template) continue;
     const value = row.config_values[field.key];
     if (isPluginFormValue(value)) values[field.key] = value;
+  }
+  if (
+    !row.is_builtin &&
+    typeof window !== 'undefined' &&
+    window.location?.origin &&
+    row.config_schema.some(
+      (field) =>
+        field.key === 'public_origin' &&
+        field.type === 'string' &&
+        !field.read_only
+    ) &&
+    (values.public_origin === undefined ||
+      values.public_origin === null ||
+      (typeof values.public_origin === 'string' &&
+        values.public_origin.trim() === ''))
+  ) {
+    values.public_origin = window.location.origin;
   }
   return values;
 }
@@ -123,7 +141,7 @@ function toLoginEntryConfigFormValues(
   ]);
   const extension_config = Object.fromEntries(
     row.config_schema.flatMap<[string, unknown]>((field) => {
-      if (commonKeys.has(field.key)) return [];
+      if (commonKeys.has(field.key) || field.read_only) return [];
       const value = values[field.key];
       return value === undefined ? [] : [[field.key, value]];
     })
@@ -218,6 +236,7 @@ function LoginEntryConfigDrawer({
       schema={schema}
       statusMessages={statusMessages}
       submitting={submitting}
+      templateContext={{ id: authenticator.id }}
       title={i18nText('settings', 'auto.configuration', {
         value1: authenticator.title
       })}
