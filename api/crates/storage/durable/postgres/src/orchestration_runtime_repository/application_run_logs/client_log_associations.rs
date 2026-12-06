@@ -228,9 +228,11 @@ impl PgControlPlaneStore {
             Vec::new()
         };
         if !predecessors.is_empty() {
+            // Both passes see the inserted successor input (possibly deferred);
+            // finish_initial_run_input runs only after all predecessors refresh.
             let mut stage = tx.begin().await?;
             sqlx::query("update flow_runs set log_context=($2::jsonb->0),raw_json_payloads=(raw_json_payloads-'log_context')||jsonb_strip_nulls(jsonb_build_object('log_context',$2::jsonb->1)) where id=$1")
-                .bind(run.id).bind(lossless_json_parameter(&value)).execute(&mut *stage).await?;
+                .bind(run.id).bind(Self::stage_run_json_parameter("log_context", &value)?).execute(&mut *stage).await?;
             Self::update_superseded_runs(
                 &mut stage,
                 &predecessors,

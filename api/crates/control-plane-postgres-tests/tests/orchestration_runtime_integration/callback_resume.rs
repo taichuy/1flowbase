@@ -1371,3 +1371,128 @@ async fn waiting_commit_large_native_delivery() -> anyhow::Result<()> {
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn waiting_commit_large_native_delivery_supersession_order() -> anyhow::Result<()> {
+    let db = isolated_database().await;
+    let store = PgControlPlaneStore::new(db.connect().await?);
+    run_migrations(store.pool()).await?;
+    let seeded = seed_runtime_base(&store).await;
+    let compiled = seed_compiled_plan(&store, &seeded).await;
+    let key = seed_application_api_key(&store, &seeded).await;
+    let mut inversion = false;
+    for status in [FlowRunStatus::Running, FlowRunStatus::Queued] {
+        for reversed in [false, true] {
+            let thread = format!("order-{}-{reversed}", status.as_str());
+            let output = "q".repeat(3072);
+            let fact = if reversed {
+                json!({"output":output,"call_id":"call-0","type":"function_call_output"})
+            } else {
+                json!({"type":"function_call_output","call_id":"call-0","output":output})
+            };
+            let mut predecessors = Vec::new();
+            for turn in 0..3 {
+                let now = OffsetDateTime::now_utc();
+                let create = CreateFlowRunInput {
+                    application_run_log_context: Some(ApplicationRunLogContext {
+                        identity_status: "identified".into(),
+                        protocol: Some("openai_responses".into()),
+                        thread_id: Some(thread.clone()),
+                        turn_id: Some("shared-turn".into()),
+                        tool_results: if turn == 2 {
+                            vec![fact.clone()]
+                        } else {
+                            vec![]
+                        },
+                        ..Default::default()
+                    }),
+                    actor_user_id: seeded.actor_user_id,
+                    application_id: seeded.application_id,
+                    flow_id: seeded.flow_id,
+                    flow_draft_id: seeded.draft_id,
+                    compiled_plan_id: compiled.id,
+                    debug_session_id: format!("multi-{turn}"),
+                    flow_schema_version: compiled.schema_version.clone(),
+                    document_hash: compiled.document_hash.clone(),
+                    run_mode: FlowRunMode::PublishedApiRun,
+                    target_node_id: None,
+                    title: format!("turn {turn}"),
+                    status: if turn == 2 {
+                        status
+                    } else {
+                        FlowRunStatus::Running
+                    },
+                    // The salt hashes to ffcb… so the inversion is independent of run UUIDs.
+                    input_payload: json!({"request":{"node-start":{"query":"inspect the record"}},"salt":format!("322{}","z".repeat(3072))}),
+                    started_at: now,
+                    api_key_id: Some(key),
+                    publication_version_id: Some(Uuid::now_v7()),
+                    assistant_conversation_id: None,
+                    external_user: None,
+                    external_conversation_id: None,
+                    external_trace_id: None,
+                    compatibility_mode: Some("openai-responses-v1".into()),
+                    idempotency_key: None,
+                };
+
+                if turn < 2 {
+                    let run = store.create_published_flow_run(&create).await?.flow_run;
+                    let node = seed_node_run(&store, &run, now).await;
+                    let mut wait = callback_wait_input(&seeded, &run, &node, 1, None, None, 1);
+                    let call_id = format!("call-{turn}");
+                    wait.tool_delivery_events[0].payload = json!({"committed_delivery":true,"output_index":0,"item":{"type":"function_call","name":"lookup","call_id":call_id,"arguments":"{}"}});
+                    if let PersistWaitingKind::Callback(cb) = &mut wait.kind {
+                        cb.request_payload =
+                            json!({"tool_calls":[{"id":call_id,"name":"lookup","arguments":{}}]});
+                    }
+                    let waiting = store
+                        .persist_waiting_state(&wait)
+                        .await?
+                        .expect("winning wait");
+                    assert_eq!(waiting.flow_run.status, FlowRunStatus::WaitingCallback);
+                    predecessors.push(run.id);
+                    continue;
+                }
+                let successor = store
+                    .create_published_flow_run_superseding_callback_predecessors(&create)
+                    .await?
+                    .flow_run;
+                assert_eq!(successor.status, status);
+                for &id in &predecessors {
+                    assert_eq!(
+                        store
+                            .get_flow_run(seeded.application_id, id)
+                            .await?
+                            .expect("predecessor")
+                            .status,
+                        FlowRunStatus::Cancelled
+                    );
+                }
+                let (item, lower): (Value, bool) = sqlx::query_as(r#"
+            with projected as (
+                select runtime_original_json(native_message,raw_json_payloads,'native_message')->'_source_item' item,
+                       raw_json_payloads#>'{native_message,tree}' tree
+                from application_run_conversation_message_items where flow_run_id=$1
+            ), slots(kind,tree) as (
+                select 'projection',tree from projected where item->>'type'='function_call_output'
+                union all select 'source',raw_json_payloads#>array[field,'tree']
+                from flow_runs cross join unnest(array['input_payload','log_context']) field where id=$1
+            ), keys as (
+                select kind,c.content_hash from slots cross join lateral runtime_merkle_closure(array(select (v#>>'{}')::uuid from jsonb_path_query(tree,'$.**.r') v)) r(id) join runtime_canonical_contents c on c.id=r.id
+            ) select item,exists(select 1 from keys p where kind='projection' and content_hash<(select max(content_hash) from keys where kind='source') and not exists(select 1 from keys s where s.kind='source' and s.content_hash=p.content_hash)) from projected where item->>'type'='function_call_output'
+        "#).bind(successor.id).fetch_one(store.pool()).await?;
+                assert_eq!(
+                    item.to_string(),
+                    fact.to_string(),
+                    "JSON equality ignores member order"
+                );
+                inversion |= lower;
+            }
+        }
+    }
+    assert!(
+        inversion,
+        "expected a projection-only hash below the input/context high-water"
+    );
+    Ok(())
+}

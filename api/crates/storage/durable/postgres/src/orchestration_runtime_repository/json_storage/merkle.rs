@@ -300,7 +300,15 @@ impl PgControlPlaneStore {
         value: &Value,
         hashes: &mut std::collections::BTreeSet<String>,
     ) -> Result<()> {
-        if serde_json::to_vec(value)?.len() >= 1024 {
+        Self::plan_merkle_hashes_above(value, hashes, 1024)
+    }
+
+    pub(crate) fn plan_merkle_hashes_above(
+        value: &Value,
+        hashes: &mut std::collections::BTreeSet<String>,
+        threshold: usize,
+    ) -> Result<()> {
+        if serde_json::to_vec(value)?.len() >= threshold {
             hashes.extend(plan_root(value)?.1.into_keys());
         }
         Ok(())
@@ -370,6 +378,18 @@ impl PgControlPlaneStore {
         if serde_json::to_vec(value)?.len() < 1024 {
             return Ok(lossless_json_value(value));
         }
+        let projection = Self::merkle_query_projection(value, retained_projection_keys);
+        let original = Self::write_merkle_original(tx, scope, app, run, value).await?;
+        Ok(json!([projection, original]))
+    }
+
+    pub(super) async fn write_merkle_original(
+        tx: &mut Transaction<'_, Postgres>,
+        scope: Uuid,
+        app: Uuid,
+        run: Uuid,
+        value: &Value,
+    ) -> Result<Value> {
         let (mut tree, candidates) = plan_root(value)?;
         let ids =
             put_canonical_runtime_contents_batch_in_transaction(tx, scope, app, run, candidates)
@@ -385,6 +405,13 @@ impl PgControlPlaneStore {
         .execute(&mut **tx)
         .await?;
 
+        Ok(descriptor(tree, scope, app))
+    }
+
+    pub(super) fn merkle_query_projection(
+        value: &Value,
+        retained_projection_keys: &[&str],
+    ) -> Value {
         let mut projection = match value {
             Value::Object(o) => Value::Object(
                 o.iter()
@@ -417,7 +444,7 @@ impl PgControlPlaneStore {
         {
             super::project(&mut projection);
         }
-        Ok(json!([projection, descriptor(tree, scope, app)]))
+        projection
     }
 }
 

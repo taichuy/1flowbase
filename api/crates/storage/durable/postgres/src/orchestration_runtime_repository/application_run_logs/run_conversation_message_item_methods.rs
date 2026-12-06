@@ -161,7 +161,11 @@ impl PgControlPlaneStore {
     ) -> Result<()> {
         for (_, _, v) in items {
             if v.get("_log_source_sequence").is_some_and(|v| !v.is_null()) {
-                Self::plan_merkle_hashes(v, hashes)?;
+                Self::plan_merkle_hashes_above(
+                    v,
+                    hashes,
+                    Self::run_json_threshold("native_message"),
+                )?;
             }
         }
         Ok(())

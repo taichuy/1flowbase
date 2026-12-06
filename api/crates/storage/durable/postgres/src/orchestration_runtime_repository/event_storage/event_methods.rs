@@ -583,8 +583,8 @@ impl PgControlPlaneStore {
                     error_payload=$4::jsonb->0, finished_at=$5, updated_at=coalesce($5,now()),
                     raw_json_payloads=(raw_json_payloads-'output_payload'-'error_payload') ||
                     jsonb_strip_nulls(jsonb_build_object('output_payload',$3::jsonb->1,'error_payload',$4::jsonb->1)) where id=$1")
-                    .bind(run).bind(t.status.as_str()).bind(lossless_json_parameter(t.output))
-                    .bind(lossless_json_parameter(&t.error)).bind(t.finished_at).execute(&mut *stage).await?;
+                    .bind(run).bind(t.status.as_str()).bind(Self::stage_run_json_parameter("output_payload", t.output)?)
+                    .bind(t.error.map(|v| Self::stage_run_json_parameter("error_payload", v)).transpose()?).bind(t.finished_at).execute(&mut *stage).await?;
                 if let Some(status) = t.close_nodes {
                     Self::close_projection_nodes(&mut stage, &[run], status, t.finished_at).await?;
                 }
