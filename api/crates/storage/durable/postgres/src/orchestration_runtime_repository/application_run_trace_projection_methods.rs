@@ -343,6 +343,7 @@ impl PgControlPlaneStore {
                 diagnostic: None,
             },
             scope_id,
+            true,
         )
         .await?;
 
@@ -357,7 +358,7 @@ impl PgControlPlaneStore {
         let mut tx = self.pool().begin().await?;
         let scope_id =
             trace_projection_flow_run_scope_id_for_update(&mut tx, input.flow_run_id).await?;
-        upsert_application_run_trace_projection_status_in_tx(&mut tx, input, scope_id).await?;
+        upsert_application_run_trace_projection_status_in_tx(&mut tx, input, scope_id, false).await?;
         tx.commit().await?;
         Ok(())
     }
@@ -557,27 +558,30 @@ impl PgControlPlaneStore {
     ) -> Result<Option<domain::ApplicationRunTraceNodeContentRecord>> {
         // Public timestamps describe this complete projection generation. The
         // unchanged body may retain its physical row across several generations.
-        let row = sqlx::query(
+        let sql = format!(
             r#"
             select
                 contents.trace_node_id,
                 contents.content_kind,
                 runtime_original_json(contents.payload, contents.raw_json_payloads, 'payload') as payload,
                 runtime_original_json(contents.source_refs, contents.raw_json_payloads, 'source_refs') as source_refs,
-                nodes.created_at,
-                nodes.updated_at
+                coalesce(s.published_at, n.created_at) as created_at,
+                coalesce(s.published_at, n.updated_at) as updated_at
             from application_run_trace_node_contents contents
-            join application_run_trace_nodes nodes
-              on nodes.trace_node_id = contents.trace_node_id
-            where nodes.flow_run_id = $1
+            join application_run_trace_nodes n
+              on n.trace_node_id = contents.trace_node_id
+            {TRACE_PUBLICATION_JOIN}
+            where n.flow_run_id = $1
               and contents.flow_run_id = $1
               and contents.trace_node_id = $2
             "#,
-        )
-        .bind(flow_run_id)
-        .bind(trace_node_id)
-        .fetch_optional(self.pool())
-        .await?;
+        );
+        // SQL safety: only the static publication join is interpolated.
+        let row = sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
+            .bind(flow_run_id)
+            .bind(trace_node_id)
+            .fetch_optional(self.pool())
+            .await?;
 
         row.map(map_application_run_trace_node_content_record)
             .transpose()
@@ -628,6 +632,7 @@ async fn upsert_application_run_trace_projection_status_in_tx(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     input: &UpsertApplicationRunTraceProjectionStatusInput,
     scope_id: Uuid,
+    published: bool,
 ) -> Result<()> {
     let diagnostic = input.diagnostic.clone();
 
@@ -649,9 +654,10 @@ async fn upsert_application_run_trace_projection_status_in_tx(
             last_error_source_locator,
             last_error_message,
             last_error_ref,
-            retriable
+            retriable, published_watermark, published_at
         ) values (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16
+            $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16,
+            case when $17 then $6 end, case when $17 then clock_timestamp() end
         )
         on conflict (flow_run_id, projection_version) do update
         set status = excluded.status,
@@ -667,6 +673,8 @@ async fn upsert_application_run_trace_projection_status_in_tx(
             last_error_message = excluded.last_error_message,
             last_error_ref = excluded.last_error_ref,
             retriable = excluded.retriable,
+            published_watermark = coalesce(excluded.published_watermark, application_run_trace_projection_statuses.published_watermark),
+            published_at = coalesce(excluded.published_at, application_run_trace_projection_statuses.published_at),
             updated_at = now()
         "#,
     )
@@ -710,11 +718,19 @@ async fn upsert_application_run_trace_projection_status_in_tx(
             .and_then(|value| value.last_error_ref.as_deref()),
     )
     .bind(diagnostic.as_ref().is_some_and(|value| value.retriable))
+    .bind(published)
     .execute(&mut **tx)
     .await?;
 
     Ok(())
 }
+
+// One publication per run, not one joined row for every attempted version.
+const TRACE_PUBLICATION_JOIN: &str = "left join lateral (
+    select projection_version, published_watermark as source_watermark, published_at
+    from application_run_trace_projection_statuses where flow_run_id = n.flow_run_id and published_at is not null
+    order by published_at desc, projection_version desc limit 1
+) s on true";
 
 fn trace_node_select_sql(predicate: &str) -> String {
     format!(
@@ -736,7 +752,7 @@ fn trace_node_select_sql(predicate: &str) -> String {
             started_at,
             finished_at,
             duration_ms,
-            runtime_original_json(metrics_payload, application_run_trace_nodes.raw_json_payloads, 'metrics_payload') as metrics_payload,
+            runtime_original_json(metrics_payload, n.raw_json_payloads, 'metrics_payload') as metrics_payload,
             has_children,
             child_count,
             has_content,
@@ -746,11 +762,12 @@ fn trace_node_select_sql(predicate: &str) -> String {
             parent_callback_task_id,
             parent_tool_call_id,
             trace_relation_kind,
-            projection_version,
-            source_watermark,
-            created_at,
-            updated_at
-        from application_run_trace_nodes
+            coalesce(s.projection_version, n.projection_version) as projection_version,
+            coalesce(s.source_watermark, n.source_watermark) as source_watermark,
+            coalesce(s.published_at, n.created_at) as created_at,
+            coalesce(s.published_at, n.updated_at) as updated_at
+        from application_run_trace_nodes n
+        {TRACE_PUBLICATION_JOIN}
         {predicate}
         "#
     )

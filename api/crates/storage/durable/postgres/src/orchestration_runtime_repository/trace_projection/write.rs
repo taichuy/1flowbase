@@ -44,6 +44,15 @@ pub(super) async fn write_projection(
     );
     drop(node_keys);
 
+    let foreign_node: bool = sqlx::query_scalar(
+        "select exists(select 1 from application_run_trace_nodes where trace_node_id = any($1) and flow_run_id <> $2)",
+    )
+    .bind(&node_ids)
+    .bind(input.flow_run_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    anyhow::ensure!(!foreign_node, "trace node belongs to another flow run");
+
     // ON DELETE CASCADE acts at statement time even though the parent FK is
     // deferred. Detach children before deleting obsolete identities/locators;
     // every surviving parent link is restored by the complete node upsert.
@@ -182,19 +191,9 @@ async fn write_nodes(
         query.push(include_str!("nodes_tail.sql"));
         // Tuple count varies with encoded bytes; do not retain a prepared
         // statement and parameter metadata for every observed batch shape.
-        let written = query
-            .build()
-            .persistent(false)
-            .execute(&mut **tx)
-            .await?
-            .rows_affected();
-        // Nodes deliberately have no DISTINCT predicate: row-local watermark
-        // and public materialization timestamps advance for the entire snapshot.
-        // The conflict WHERE must never silently accept another run's identity.
-        anyhow::ensure!(
-            written == batch.len() as u64,
-            "trace node belongs to another flow run"
-        );
+        // Resolve conflicts by run/locator: a concurrent foreign run that wins
+        // a new global node ID must still raise a primary-key violation.
+        query.build().persistent(false).execute(&mut **tx).await?;
     }
     Ok(())
 }

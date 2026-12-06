@@ -91,6 +91,12 @@ async fn trace_projection_batches_keep_unchanged_contents_and_public_generation_
     .execute(store.pool())
     .await
     .unwrap();
+    let xmins = || {
+        sqlx::query_as::<_, (Uuid, String)>(
+        "select trace_node_id, xmin::text from application_run_trace_nodes where flow_run_id=$1 order by trace_node_id",
+    ).bind(run).fetch_all(store.pool())
+    };
+    let before_xmins = xmins().await.unwrap();
     input.source_watermark = "after".into();
     input.projection_version += 1;
     store
@@ -102,6 +108,7 @@ async fn trace_projection_batches_keep_unchanged_contents_and_public_generation_
         before,
         "unchanged bodies must not be rewritten"
     );
+    assert_eq!(xmins().await.unwrap(), before_xmins);
     for (index, id) in ids.iter().enumerate() {
         let saved = store
             .get_application_run_trace_node(run, *id)
@@ -127,6 +134,30 @@ async fn trace_projection_batches_keep_unchanged_contents_and_public_generation_
         assert_eq!(body.created_at, saved.created_at);
         assert_eq!(body.updated_at, saved.updated_at);
     }
+    // A failed attempt is diagnostic state, not a newly materialized generation.
+    store
+        .upsert_application_run_trace_projection_status(
+            &UpsertApplicationRunTraceProjectionStatusInput {
+                flow_run_id: run,
+                projection_version: input.projection_version,
+                source_watermark: "unpublished".into(),
+                status: domain::ApplicationRunTraceProjectionStatus::Failed,
+                attempt_count: 2,
+                last_attempt_at: None,
+                last_success_at: None,
+                diagnostic: None,
+            },
+        )
+        .await
+        .unwrap();
+    let roots = store.list_application_run_trace_roots(run).await.unwrap();
+    assert_eq!(roots.len(), ids.len());
+    assert!(
+        roots
+            .iter()
+            .all(|n| n.source_watermark == "after"
+                && n.projection_version == input.projection_version)
+    );
     // Same query projection, different original: equality must include the raw
     // sidecar rather than comparing only the JSONB business column.
     input.contents[0].payload = json!("before\0after").into();
@@ -332,10 +363,14 @@ async fn trace_projection_failed_refresh_rolls_back_detach_delete_payload_and_st
         .bind(other).bind(run).execute(store.pool()).await.unwrap();
     let mut collision = original.clone();
     collision.flow_run_id = other;
-    assert!(store
-        .replace_application_run_trace_projection(&collision)
-        .await
-        .is_err());
+    assert_eq!(
+        store
+            .replace_application_run_trace_projection(&collision)
+            .await
+            .unwrap_err()
+            .to_string(),
+        "trace node belongs to another flow run"
+    );
     assert_eq!(physical_contents(&store, run).await, before);
     assert!(physical_contents(&store, other).await.is_empty());
 }

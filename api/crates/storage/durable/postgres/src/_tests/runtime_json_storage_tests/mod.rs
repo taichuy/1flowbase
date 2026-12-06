@@ -5,6 +5,7 @@ mod native_snapshots;
 mod node_details;
 mod node_events;
 mod observation_bodies;
+mod terminal_reclamation;
 mod trace_differential;
 mod trace_shared_payload;
 mod usage_totals;

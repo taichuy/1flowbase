@@ -314,7 +314,16 @@ async fn native_container_successor_maps_receipts_without_changing_logical_paren
     let store = PgControlPlaneStore::new(pool);
     let seeded = seed_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
-    let source = seed_flow_run(&store, &seeded, &compiled, OffsetDateTime::now_utc()).await;
+    // A published failed agent flow must stay forkable independently of debug retention.
+    let source = seed_flow_run_with_mode(
+        &store,
+        &seeded,
+        &compiled,
+        OffsetDateTime::now_utc(),
+        FlowRunMode::PublishedApiRun,
+        None,
+    )
+    .await;
     let frame_id = Uuid::now_v7();
     let mut child = start(source.id, frame_id, 0);
     let mut frame = child.clone();

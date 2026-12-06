@@ -377,13 +377,13 @@
       "uniqueRouteKeys": ["scope_id"],
       "recommendedIndexes": [
         {
-          "columns": ["scope_id", "flow_run_id", "parent_trace_node_id", "order_key", "trace_node_id"],
-          "scenario": "workspace trace tree children listing",
+          "columns": ["flow_run_id", "parent_trace_node_id", "order_key", "trace_node_id"],
+          "scenario": "run trace tree children listing",
           "priority": "must_fix"
         },
         {
-          "columns": ["scope_id", "flow_run_id", "owner_kind", "owner_id"],
-          "scenario": "workspace trace owner drill-down",
+          "columns": ["flow_run_id", "stable_locator"],
+          "scenario": "run trace stable locator lookup",
           "priority": "later"
         }
       ],
@@ -392,7 +392,7 @@
         "batchBoundary": "flow_run_id ranges",
         "failureRecovery": "idempotent update where scope_id is null"
       },
-      "recommendation": "Scope the trace tree indexes before making trace projections capacity-visible."
+      "recommendation": "Keep run-scoped children and locator lookups indexed."
     },
     {
       "name": "application_run_trace_node_contents",
@@ -403,8 +403,8 @@
       "uniqueRouteKeys": ["scope_id"],
       "recommendedIndexes": [
         {
-          "columns": ["scope_id", "flow_run_id", "created_at", "trace_node_id"],
-          "scenario": "workspace trace content cleanup and detail prefetch",
+          "columns": ["flow_run_id", "trace_node_id"],
+          "scenario": "run trace content cleanup and lookup",
           "priority": "must_fix"
         }
       ],
@@ -413,7 +413,7 @@
         "batchBoundary": "trace_node_id ranges",
         "failureRecovery": "idempotent update where scope_id is null"
       },
-      "recommendation": "Needs flow_run_id/scope_id columns before content retention can avoid joins."
+      "recommendation": "Use the run-scoped content index for replacement and cleanup."
     },
     {
       "name": "capability_invocations",
