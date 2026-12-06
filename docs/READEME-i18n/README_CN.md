@@ -9,6 +9,14 @@
 </p>
 
 <p align="center">
+  <a href="https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn"><b>官方网站</b></a> ·
+  <a href="https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn">在线文档</a> ·
+  <a href="https://1flowbase.taichuy.com/zh/blog/?utm_source=github&utm_medium=readme_cn">工程博客</a> ·
+  <a href="https://1flowbase.taichuy.com/zh/features/?utm_source=github&utm_medium=readme_cn">核心功能与规格</a> ·
+  <a href="https://github.com/taichuy/1flowbase/releases/latest">下载发布包</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
   <img src="https://img.shields.io/badge/OpenAI-compatible-111827" alt="OpenAI compatible">
@@ -179,11 +187,14 @@ node scripts/node/dev-up.js restart --backend-only
 
 ---
 
-## 使用教程
+## 使用教程与实战指南
 
-- [让 GLM-5.2 在 Claude Code 里看图](https://github.com/taichuy/1flowbase/wiki/Make-GLM-5.2-See-Images-in-Claude-Code-with-1flowbase-CN)
-- [Fusion 风格工作流：把多模型评审团发布成一个可观测的虚拟模型](https://github.com/taichuy/1flowbase/wiki/Fusion-Style-Workflow-CN)
-- [1flowbase Wiki](https://github.com/taichuy/1flowbase/wiki)
+- [为什么用单体 Rust 构建自托管 AI 网关：比 LiteLLM 更轻、更可控的开源替代方案](https://1flowbase.taichuy.com/zh/blog/rust-litellm-alternative-ai-mcp-gateway/?utm_source=github&utm_medium=readme_cn)
+- [一套开源网关管齐 Claude Code、OpenClaw 与 Codex：三级轨迹、Token 账单与渐进式 MCP](https://1flowbase.taichuy.com/zh/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme_cn)
+- [让 GLM-5.2 在 Claude Code 里看图](https://1flowbase.taichuy.com/zh/docs/glm-vision/?utm_source=github&utm_medium=readme_cn)
+- [Fusion 风格工作流：把多模型评审团发布成一个可观测的虚拟模型](https://1flowbase.taichuy.com/zh/docs/fusion-workflow/?utm_source=github&utm_medium=readme_cn)
+- [单接口多模型：大模型智能路由实战](https://1flowbase.taichuy.com/zh/docs/smart-routing/?utm_source=github&utm_medium=readme_cn)
+- [完整在线文档目录](https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn) · [GitHub Wiki](https://github.com/taichuy/1flowbase/wiki)
 
 ---
 
