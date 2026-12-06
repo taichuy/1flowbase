@@ -9,6 +9,14 @@
 </p>
 
 <p align="center">
+  <a href="https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme"><b>Official Website</b></a> ·
+  <a href="https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme">Documentation</a> ·
+  <a href="https://1flowbase.taichuy.com/blog/?utm_source=github&utm_medium=readme">Engineering Blog</a> ·
+  <a href="https://1flowbase.taichuy.com/features/?utm_source=github&utm_medium=readme">Architecture &amp; Specs</a> ·
+  <a href="https://github.com/taichuy/1flowbase/releases/latest">Releases</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
   <img src="https://img.shields.io/badge/OpenAI-compatible-111827" alt="OpenAI compatible">
@@ -176,11 +184,14 @@ Logs are written to `tmp/logs/`. For more scripts, see [scripts/README.md](scrip
 
 ---
 
-## Tutorials
+## Tutorials & Guides
 
-- [Make GLM-5.2 See Images in Claude Code with 1flowbase](https://github.com/taichuy/1flowbase/wiki/Make-GLM-5.2-See-Images-in-Claude-Code-with-1flowbase-CN)
-- [Fusion-Style Workflow: Publish a Multi-Model Review Panel as an Observable Virtual Model](https://github.com/taichuy/1flowbase/wiki/Fusion-Style-Workflow-CN)
-- [1flowbase Wiki](https://github.com/taichuy/1flowbase/wiki)
+- [Single-Binary Rust AI Gateway: A Self-Hosted Alternative to LiteLLM with Built-In MCP](https://1flowbase.taichuy.com/blog/rust-litellm-alternative-ai-mcp-gateway/?utm_source=github&utm_medium=readme)
+- [One Self-Hosted Gateway for Claude Code, OpenClaw & Codex (3-Tier Traces & Progressive MCP)](https://1flowbase.taichuy.com/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme)
+- [Make GLM-5.2 See Images in Claude Code with 1flowbase](https://1flowbase.taichuy.com/docs/glm-vision/?utm_source=github&utm_medium=readme)
+- [Fusion-Style Workflow: Publish a Multi-Model Review Panel as an Observable Virtual Model](https://1flowbase.taichuy.com/docs/fusion-workflow/?utm_source=github&utm_medium=readme)
+- [Smart LLM Routing Behind One Unified Endpoint](https://1flowbase.taichuy.com/docs/smart-routing/?utm_source=github&utm_medium=readme)
+- [Full Documentation Directory](https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme) · [GitHub Wiki](https://github.com/taichuy/1flowbase/wiki)
 
 ---
 
@@ -208,9 +219,9 @@ node scripts/node/verify.js repo
 
 Development guidelines:
 
-- [AGENTS.md](../../AGENTS.md)
-- [web/AGENTS.md](../../web/AGENTS.md)
-- [api/AGENTS.md](../../api/AGENTS.md)
+- [AGENTS.md](./AGENTS.md)
+- [web/AGENTS.md](./web/AGENTS.md)
+- [api/AGENTS.md](./api/AGENTS.md)
 
 ---
 
