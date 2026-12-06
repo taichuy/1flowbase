@@ -270,3 +270,34 @@ async fn cross_field_lock_order_survives_concurrent_reversed_writes_and_delete(
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn merkle_lock_watermark_allows_only_held_smaller_keys() -> anyhow::Result<()> {
+    let (store, _, app, _) = seed().await;
+    let mut tx = store.pool().begin().await?;
+    let lock = "select lock_runtime_canonical_hashes($1, $2::text[])";
+    for keys in [vec!["z", "a"], vec!["a"]] {
+        sqlx::query(lock)
+            .bind(app)
+            .bind(keys)
+            .execute(&mut *tx)
+            .await?;
+    }
+    let watermark: Option<String> =
+        sqlx::query_scalar("select current_setting('oneflowbase.max_canonical_lock_key', true)")
+            .fetch_one(&mut *tx)
+            .await?;
+    assert_eq!(watermark, Some(format!("{app}:z")));
+    let error = sqlx::query(lock)
+        .bind(app)
+        .bind(vec!["m"])
+        .execute(&mut *tx)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.as_database_error().unwrap().message(),
+        format!("canonical lock order violation: requested {app}:m after {app}:z")
+    );
+    tx.rollback().await?;
+    Ok(())
+}
