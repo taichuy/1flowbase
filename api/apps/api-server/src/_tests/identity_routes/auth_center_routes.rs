@@ -838,3 +838,6 @@ async fn console_auth_center_overview_requires_user_view_permission() {
 }
 #[path = "auth_center_routes/authenticator_updates.rs"]
 mod authenticator_updates;
+
+#[path = "auth_center_routes/config_schema_locale.rs"]
+mod config_schema_locale;
