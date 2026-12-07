@@ -6,7 +6,14 @@ fn authentication_point_is_system_sealed_and_rejects_package_defined_ceiling() {
     assert_eq!(point.scope, ScopeSemantics::System);
     assert_eq!(point.failure, FailureSemantics::FailClosed);
     assert_eq!(point.override_policy, OverridePolicy::Sealed);
-    assert_eq!(point.allowed_permissions.len(), 2);
+    let authentication_grants = [
+        PermissionCode::new("authentication.exchange").unwrap(),
+        PermissionCode::new("ephemeral.manage").unwrap(),
+        PermissionCode::new("network.http.request").unwrap(),
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(point.allowed_permissions, authentication_grants);
     let core = ModuleDescriptor {
         bus_version: ExtensionBusVersion::V1,
         module_id: ModuleId::new("core").unwrap(),
@@ -25,12 +32,7 @@ fn authentication_point_is_system_sealed_and_rejects_package_defined_ceiling() {
         module_kind: ModuleKind::Runtime,
         activation: ModuleActivationDeclaration::Active,
         dependencies: Default::default(),
-        granted_permissions: [
-            PermissionCode::new(crate::AUTHENTICATION_PERMISSION).unwrap(),
-            PermissionCode::new("network.http.request").unwrap(),
-        ]
-        .into_iter()
-        .collect(),
+        granted_permissions: authentication_grants,
         extension_points: vec![],
         contributions: vec![ContributionDescriptor {
             contribution_id: ContributionId::new("fixture.auth").unwrap(),
