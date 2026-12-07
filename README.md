@@ -11,19 +11,20 @@
 <p align="center">
   <a href="https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme"><b>Official Website</b></a> ·
   <a href="https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme">Documentation</a> ·
+  <a href="https://1flowbase.taichuy.com/templates/?utm_source=github&utm_medium=readme">Templates</a> ·
+  <a href="https://1flowbase.taichuy.com/alternatives/?utm_source=github&utm_medium=readme">Comparisons</a> ·
   <a href="https://1flowbase.taichuy.com/blog/?utm_source=github&utm_medium=readme">Engineering Blog</a> ·
-  <a href="https://1flowbase.taichuy.com/features/?utm_source=github&utm_medium=readme">Architecture &amp; Specs</a> ·
-  <a href="https://github.com/taichuy/1flowbase/releases/latest">Releases</a>
+  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>Download Native Binary</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
-  <img src="https://img.shields.io/badge/OpenAI-compatible-111827" alt="OpenAI compatible">
-  <img src="https://img.shields.io/badge/Claude-compatible-111827" alt="Claude compatible">
-  <img src="https://img.shields.io/badge/MCP-gateway-7c3aed" alt="MCP gateway">
-  <img src="https://img.shields.io/badge/Application_Backend-CRUD-0f766e" alt="Application Backend with CRUD APIs">
-  <img src="https://img.shields.io/badge/Native_React-blocks-149eca" alt="Native React blocks">
+  <img src="https://img.shields.io/badge/Rust-Single_Binary-ea580c" alt="Rust Single Binary">
+  <img src="https://img.shields.io/badge/Streaming-PII_Masking-059669" alt="Streaming PII Masking">
+  <img src="https://img.shields.io/badge/OpenAI_%26_Claude-Gateway-111827" alt="OpenAI and Claude Gateway">
+  <img src="https://img.shields.io/badge/Progressive-MCP_Gateway-7c3aed" alt="Progressive MCP Gateway">
+  <img src="https://img.shields.io/badge/PostgreSQL-18_App_Runtime-0f766e" alt="PostgreSQL App Runtime">
   <img src="https://img.shields.io/badge/self--hosted-1flowbase-2563eb" alt="Self-hosted">
 </p>
 
@@ -34,9 +35,18 @@
   <a href="https://x.com/Tacihu2021" target="_blank">Twitter</a>
 </p>
 
-> ## From AI Gateway to a Complete Application System.
+> ## Route AI. Mask PII. Retain Context. Grow Apps — in One Rust Binary.
 
-1flowbase is a low-code native backend foundation built on an AI gateway. Beyond core AI gateway features, it lets you build your own application system on top of the AI chat data stored in the gateway.
+**1flowbase** is an Apache-2.0, self-hosted **Rust + PostgreSQL AI Gateway, streaming privacy-masking proxy, cross-agent memory store, and low-code application runtime**. Start in 30 seconds with a prebuilt native binary (Windows / macOS / Linux) or 1-line Docker deploy.
+
+### What problem does 1flowbase solve out of the box?
+
+| Start from your pain point | What you get immediately in 1flowbase | Live Demo & Docs |
+|---|---|---|
+| **Multi-Model AI Gateway & Workflow-as-MaaS** | Unified entry across **Anthropic Messages**, **OpenAI Responses**, and **OpenAI Chat Completions** with smart routing, 429 retry round-robin, and multi-model workflows published as a single virtual model | [AI Gateway Template](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme) · [vs LiteLLM](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme) |
+| **Streaming Reversible Privacy Masking** | Built-in Rust PII redaction kernel (`@taichuy/privacy-masking`): 12+ built-in rules + custom regex + deterministic HMAC placeholders + **chunk-safe SSE restoration** + zero-plaintext audit logs | [Privacy Masking Guide](https://1flowbase.taichuy.com/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme) · [Interactive Demo](https://1flowbase.taichuy.com/#privacy?utm_source=github&utm_medium=readme) |
+| **Cross-Agent Log Retention & Memory** | Never lose 30-day local transcripts again. Collect logs from **Claude Code, Codex, Google Antigravity, WorkBuddy, DeepSeek Harness & OpenCode** into structured PostgreSQL tables | [Cross-Agent Memory Template](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme) · [vs Mem0](https://1flowbase.taichuy.com/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme) |
+| **4-Tool Progressive MCP & Live App Runtime** | Expose 287+ runtime & business APIs through `mcp_list / mcp_get / mcp_call / mcp_result` (-98.6% prompt bloat), create dynamic PostgreSQL tables with instant OpenAPI 3.1 CRUD, and ship React TSX pages without restarts | [vs NocoBase / Retool](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme) · [MCP Quickstart](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme) |
 
 <p align="center">
   <img src="docs/assets/why-1flowbase_en.png" alt="Why 1flowbase">
@@ -82,7 +92,17 @@ Agent → MCP ─┘
 
 ## Quick Start
 
-### Docker
+### Option 1: Prebuilt Native Binary (Windows / macOS / Linux)
+
+Download the precompiled single-binary package directly from [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest) — **zero Rust/Node toolchain setup required**:
+
+- **Windows (x64)**: `1flowbase-windows-x64.zip`
+- **macOS (Apple Silicon / Intel)**: `1flowbase-macos-arm64.tar.gz` / `1flowbase-macos-x64.tar.gz`
+- **Linux (x64 / arm64)**: `1flowbase-linux-x64.tar.gz` / `1flowbase-linux-arm64.tar.gz`
+
+See the [Quick Install & Deployment Guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) for both native binary startup and production Docker configuration.
+
+### Option 2: 1-Line Docker Deploy
 
 Deployed with Docker — no manual environment setup required.
 
@@ -184,14 +204,15 @@ Logs are written to `tmp/logs/`. For more scripts, see [scripts/README.md](scrip
 
 ---
 
-## Tutorials & Guides
+## Tutorials, Templates & Comparisons
 
-- [Single-Binary Rust AI Gateway: A Self-Hosted Alternative to LiteLLM with Built-In MCP](https://1flowbase.taichuy.com/blog/rust-litellm-alternative-ai-mcp-gateway/?utm_source=github&utm_medium=readme)
+- [1flowbase vs LiteLLM: Zero-PyPI Single-Binary Rust AI Gateway](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme)
+- [1flowbase vs NocoBase / Retool: Single-Binary Rust + PostgreSQL AI App Runtime](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme)
+- [Self-Hosted Enterprise AI Privacy Masking Gateway (Streaming SSE Restoration)](https://1flowbase.taichuy.com/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme)
 - [One Self-Hosted Gateway for Claude Code, OpenClaw & Codex (3-Tier Traces & Progressive MCP)](https://1flowbase.taichuy.com/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme)
+- [Cross-Agent Memory Wiki Template (Structured PostgreSQL Context)](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme)
 - [Make GLM-5.2 See Images in Claude Code with 1flowbase](https://1flowbase.taichuy.com/docs/glm-vision/?utm_source=github&utm_medium=readme)
-- [Fusion-Style Workflow: Publish a Multi-Model Review Panel as an Observable Virtual Model](https://1flowbase.taichuy.com/docs/fusion-workflow/?utm_source=github&utm_medium=readme)
-- [Smart LLM Routing Behind One Unified Endpoint](https://1flowbase.taichuy.com/docs/smart-routing/?utm_source=github&utm_medium=readme)
-- [Full Documentation Directory](https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme) · [GitHub Wiki](https://github.com/taichuy/1flowbase/wiki)
+- [Full Documentation Directory](https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme) · [Interactive Product Tour](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme)
 
 ---
 
