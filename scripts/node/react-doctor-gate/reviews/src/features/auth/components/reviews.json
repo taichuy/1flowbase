@@ -94,7 +94,7 @@
       "file": "web/app/src/features/auth/components/hero/SignInPanel.tsx",
       "rule": "react-doctor/no-danger",
       "sourceSha256": "9d6e4dea065f81b0b5402798e460cb77cf2cbb36dde8dfa86fb609835359e05c",
-      "reason": "This exact sink implements the verbatim filing_html site-publisher contract, not a general safe-HTML primitive. The live caller passes only the public metadata field; the static caller passes no filing prop. The authenticated PUT binds system.branding.save, not the read grant; anonymous and read-only saves are denied. The public GET composes persisted base branding (not visitor input or the commercial overlay) and the round-trip and UI witnesses preserve registration markup and attributes. Changing the publisher boundary, projection, caller, sink, or structure evidence requires review; this does not assert that arbitrary HTML is safe.",
+      "reason": "This exact sink implements the verbatim filing_html site-publisher contract, not a general safe-HTML primitive. The live caller passes only the public metadata field; the static caller passes no filing prop. The authenticated PUT binds system.branding.save, not the read grant; anonymous and read-only saves are denied. The public GET composes persisted base branding (not visitor input or the commercial overlay) and the round-trip and UI witnesses preserve registration markup and attributes. Changing the publisher boundary, projection, caller, sink, or structure evidence requires review; this does not assert that arbitrary HTML is safe. Rechecked 2026-12-08: Branding added optional logos, not new sources for the filing sink; the authorized publication and read-only projection still preserve the publisher HTML. Real sign-in and metadata handoff tests pass.",
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
@@ -108,8 +108,8 @@
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
-          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","8532854c459467a7e538a386e4d07aa968ccb782002ee362a8cae8941b77170f","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
+          "sha256": "107c80e45a22b432b155576faffdb3df3e7d2ab2455298c8d387ed2f61dc1249",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","ab479bf2ba3b612787293f1e38a845bf11dd6a331a1fc5faf2eeed58ddb56ed5","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         },
         {
           "file": "web/app/src/features/auth/components/hero/document-motion.ts",
@@ -136,7 +136,7 @@
         },
         {
           "file": "api/crates/control-plane/src/system_services/system_branding.rs",
-          "sha256": "6618a6c28430001faede7fd5e56c31c1c4664d9965988b509a09d226637b940b"
+          "sha256": "2f201f91bdd20a2c711cd10ca29d5a17c4654511dfd485c74643303e6dcbae14"
         },
         {
           "file": "api/crates/control-plane-contracts/src/ports/resource_ports/system_branding.rs",
@@ -144,7 +144,7 @@
         },
         {
           "file": "api/apps/api-server/src/_tests/system_settings/system_branding_routes.rs",
-          "sha256": "e8fccf7569dbead960b43cbda137f8d274892355907418fda4c08aaa81a0e49d"
+          "sha256": "578e20fcacca33648a64fd17239863dd5ded4d1cd9fae375f452f5fbc6992477"
         },
         {
           "file": "web/app/src/features/auth/_tests/sign-in-page.test.tsx",
@@ -162,18 +162,18 @@
     {
       "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
       "rule": "deslop/unused-file",
-      "sourceSha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
-      "reason": "The login document builder names this file as an explicit Vite IIFE library entry, then embeds the generated script in the served opening HTML. The build witness requires inline requestAnimationFrame and the start metadata endpoint with no dynamic import. The missing React import is deliberate, not evidence that the file is unused. Executing the emitted inline script sets the document language before the metadata response and hands that exact request to the live UI.",
+      "sourceSha256": "107c80e45a22b432b155576faffdb3df3e7d2ab2455298c8d387ed2f61dc1249",
+      "reason": "The login document builder names this file as an explicit Vite IIFE library entry, then embeds the generated script in the served opening HTML. The build witness requires inline requestAnimationFrame and the start metadata endpoint with no dynamic import. The missing React import is deliberate, not evidence that the file is unused. Executing the emitted inline script sets the document language before the metadata response and hands that exact request to the live UI. Rechecked 2026-12-08: Still used as the explicit opening document build entry; additionally sets the favicon. Build and metadata-handoff tests exercise the resulting document.",
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.ts",
-          "sha256": "8d5a83753eda9e7fccfd214b5cb639efa20e71a7beea19dcbe859a3acc2ae009",
-          "witnesses": ["eb5e3f7bdccbe45696badd65050c807ec5ac939f3bec8b6d281987cb3726a59d"]
+          "sha256": "fc6e847a721ea2071f88128ac6a062068418753cb32417457db49fb85e337960",
+          "witnesses": ["dc3aba308c328938c86d6b52413ae0bd018d77f8f717eea238d48b8867bc2231"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-          "sha256": "2e23264a5a3aa50e5c01032fc098d6b03cbc657af4f4ef25249335ddd22bc388",
-          "witnesses": ["2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4","e9c997e4a9218425bd3586dd195807b92ba3098663a9f96b010da77233b88627"]
+          "sha256": "2e889132288cc6ae0b64bd5127ad2ce4d3ff2bf49d76debca7ac8434e5f82165",
+          "witnesses": ["244302cad85dfe685f5b12784a9c1586eb7136e6db07f75cf480de9e09776df1","e9c997e4a9218425bd3586dd195807b92ba3098663a9f96b010da77233b88627"]
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",
@@ -181,7 +181,7 @@
           "witnesses": ["f8a488934339231c35a5c4665afcad885f48c2ffc82c72bce67a2b3a44be3167"]
         }
       ],
-      "targets": ["839ef9efaa883676eb5878da188e8219b492643d3fe630b36413cedc2c5475bd"]
+      "targets": ["c2025682aa121178be22d95f4b7834db03059be4c6d18b8c14e19661b36b6f2c"]
     },
     {
       "file": "web/app/src/features/auth/lib/default-login-artifact.ts",
@@ -271,7 +271,7 @@
       "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "675b82a852039863b08b2ddef82966517a75afcaf0978bd1fcb31c4482184ca2",
-      "reason": "The effect subscribes to one document-owned or deduplicated Promise. Seeding the external metadata store is not a local state update; setData runs only in the Promise fulfillment continuation while this subscription is active. The settled-handoff, in-flight StrictMode replay, and rejection/retry witnesses distinguish the cases from copying props to local state in an effect.",
+      "reason": "The effect subscribes to one document-owned or deduplicated Promise. Seeding the external metadata store is not a local state update; setData runs only in the Promise fulfillment continuation while this subscription is active. The settled-handoff, in-flight StrictMode replay, and rejection/retry witnesses distinguish the cases from copying props to local state in an effect. Rechecked 2026-12-08: The opening script now also sets the icon. Live metadata is still seeded through the shared external owner; the concurrency and handoff tests pass.",
       "evidence": [
         {
           "file": "web/app/src/features/auth/lib/_tests/public-system-metadata.test.tsx",
@@ -280,8 +280,8 @@
         },
         {
           "file": "web/app/src/features/auth/components/hero/start-document-motion.ts",
-          "sha256": "71f013347a135f89a3b9e41809399925648e058cebca360661b58dbbd7bc5551",
-          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","8532854c459467a7e538a386e4d07aa968ccb782002ee362a8cae8941b77170f","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
+          "sha256": "107c80e45a22b432b155576faffdb3df3e7d2ab2455298c8d387ed2f61dc1249",
+          "witnesses": ["06503e92edd0aec13619cfb26a73b487b32409325b26147ebd52f415e7066949","0d383773aa03b879cacf3b5985ca859da1d1793aece15bf28b923b519ce89fb4","20cc4987c726eeaeac3aa04dff1a4f92fe4f1a02c312c7e937832d198b28540c","3a71b2840e52227f7eff4dc391373dfd5f3988f066995cd71aac17b8469285ea","50bf2052bd8a440b50cdefa300aca8237429475ff5340a712fe769df2099ce63","66f917978ec3ee9db7d9e697905387a0e7a5bde2d3b1a3ea32b09d4e48ce8ad8","ab479bf2ba3b612787293f1e38a845bf11dd6a331a1fc5faf2eeed58ddb56ed5","c9e520102a4f5a4dab60d2bf6e71fe1b62faa883823db911ba12470bec79c97c","d63a96bfcfa5c38bafe6538dd377fda4a1df3f4b503d632a884a6ba4abcb9d41"]
         },
         {
           "file": "web/app/build/_tests/document-metadata-handoff.test.ts",

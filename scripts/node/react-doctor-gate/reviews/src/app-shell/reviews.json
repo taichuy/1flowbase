@@ -82,9 +82,9 @@
       "file": "web/app/src/app-shell/Navigation.tsx",
       "rule": "react-doctor/no-event-handler",
       "sourceSha256": "ddccb47893f08b313c27dd914d60d823a8f38de1ba508d11eb37ffa19de883c8",
-      "reason": "The mount timer in the non-Vitest branch defers runtime i18n demand, then enables the catalog for the current workspace even after a direct/restored entry with no menu click. The effect owns timer cleanup when the shell unmounts; a click-only trigger never enables demand in that case. The navigation tests cover label consumption, not the production timer (the Vitest initializer bypasses it).",
+      "reason": "The mount timer in the non-Vitest branch defers runtime i18n demand, then enables the catalog for the current workspace even after a direct/restored entry with no menu click. The effect owns timer cleanup when the shell unmounts; a click-only trigger never enables demand in that case. The navigation tests cover label consumption, not the production timer (the Vitest initializer bypasses it). Rechecked 2026-12-08: The sole source change since the green release conditionally renders a trimmed logo in the mobile drawer. Deferred workspace demand on restored entry and Navigation witnesses still pass.",
       "evidenceSet": 1,
-      "targets": ["ea026e9b4477bcf076d156551dbc6bc4ea650b536da38f8bc93966e662d170dd"]
+      "targets": ["246c949f0bcd17906f56b81ed1d84e63b3a9170ccd4f811ee6496a097a4d84b0"]
     },
     {
       "file": "web/app/src/app-shell/shell-surfaces/ShellSpotlightOverlay.tsx",

@@ -33,11 +33,8 @@
     [
       {
         "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
-        "sha256": "2e23264a5a3aa50e5c01032fc098d6b03cbc657af4f4ef25249335ddd22bc388",
-        "witnesses": [
-          "2308a4132b395e5c73c1e52d787f3fb7b1708c1e318eae6d635f1b40499e98d4",
-          "e9c997e4a9218425bd3586dd195807b92ba3098663a9f96b010da77233b88627"
-        ]
+        "sha256": "2e889132288cc6ae0b64bd5127ad2ce4d3ff2bf49d76debca7ac8434e5f82165",
+        "witnesses": ["244302cad85dfe685f5b12784a9c1586eb7136e6db07f75cf480de9e09776df1","e9c997e4a9218425bd3586dd195807b92ba3098663a9f96b010da77233b88627"]
       }
     ],
     [
@@ -524,11 +521,9 @@
       "file": "web/app/build/sign-in-motion-document.ts",
       "rule": "react-doctor/async-await-in-loop",
       "sourceSha256": "8d5a83753eda9e7fccfd214b5cb639efa20e71a7beea19dcbe859a3acc2ae009",
-      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial.",
+      "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial. Rechecked 2026-12-08: Document CSS now joins the minifier input. Both sequential replacements still operate on accumulated markup and the ordered style fixture passes.",
       "evidenceSet": 3,
-      "targets": [
-        "120135be9f4a4a0e1eaa38773eafc3663c1688d4f71d6802c2cab9dd47fbba87"
-      ]
+      "targets": ["13d4170d72d7e098747b91be7306b4afc20e60f751835594960497f9fd1145f6"]
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",

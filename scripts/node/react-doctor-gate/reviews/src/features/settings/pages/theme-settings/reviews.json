@@ -9,25 +9,25 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
-          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611",
+          "sha256": "540f91c054f71cb8ff932882130b6aa81985367feb08e6bcba147fd8626fc7dc",
           "witnesses": ["0b840aaf761745463c150d7769f0582648b8921984c2dec2a9ddb2fdcc1abaaf","18a00c3615dae10f88a1d99db34d59d48ca8f7f9caba1dd14fc11e6f021f78ff","3946d54e97a7e6f4a9b8f2f45caa34eb81da038a66b029270d1fb80c6ff3a777","665253a74689efa39cdf0b1648359f4a67603b51705a807b03293d7bf4a4206b","7a7fb9aa3cc53e6405f86ca0f3e86856bcf510dd2b6118965c52b57b25d0cb8a"]
         }
       ],
-      "targets": ["34d7fdbf9cb0021d850edba2734894b001e1136bd0d762bbbdfff67c2f29cde0"]
+      "targets": ["f60e3a40d59ae38a0e3c24595d422b8c0d1a06d7da5a9422b576e615882b20b4"]
     },
     {
       "file": "web/app/src/features/settings/pages/theme-settings/ThemeSettingsPanel.tsx",
       "rule": "react-doctor/no-giant-component",
       "sourceSha256": "33a1d4a4bf0f777ae879e51ea5f5c12c9dd3795ced6a70430df1abed24d0456c",
-      "reason": "The theme route coordinates selection, live preview rollback and server activation. The witnesses prove cancellation and unmount restore the committed theme and activation updates the active theme without enabling deletion; splitting solely on source length would not improve those ownership constraints.",
+      "reason": "The theme route coordinates selection, live preview rollback and server activation. The witnesses prove cancellation and unmount restore the committed theme and activation updates the active theme without enabling deletion; splitting solely on source length would not improve those ownership constraints. Rechecked 2026-12-08: Scoped session cache is only a reload snapshot. Preview, cancellation, unmount rollback and activation remain observable; theme-settings tests include the new scoped-cache case.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/pages/theme-settings/_tests/theme-settings.test.tsx",
-          "sha256": "abd6a18dd826d98d0a0268c43bfb543894e6266e4bdbbeb886974648e59cd611",
-          "witnesses": ["18a00c3615dae10f88a1d99db34d59d48ca8f7f9caba1dd14fc11e6f021f78ff","665253a74689efa39cdf0b1648359f4a67603b51705a807b03293d7bf4a4206b"]
+          "sha256": "540f91c054f71cb8ff932882130b6aa81985367feb08e6bcba147fd8626fc7dc",
+          "witnesses": ["2f2f11e16784a81070602c2cbb5f215547618c634a842614e8a6908bd8c510d1","3f31240eb23e2b1f756f50dd003b3bfee7ecdd2511e1f383655c260d1a6063e6","6b3c19b1ee3bb45e9871d6fac8ba6d3a3f3307f75cf961b159ecdae7cfb68fb8","79b1977fc415c7a2f2aa4ab841e778a26f51eabf3105fe34a67f22f453ff3c32","cc410484b54502a1a7fe068b7465b66be6d0768543c96b1fb74e877928db1429","dc240bcd1a8211ef3a747292cced5ed0a8f7c1597791980391da49c94ecefb2c"]
         }
       ],
-      "targets": ["34d7fdbf9cb0021d850edba2734894b001e1136bd0d762bbbdfff67c2f29cde0"]
+      "targets": ["f60e3a40d59ae38a0e3c24595d422b8c0d1a06d7da5a9422b576e615882b20b4"]
     }
   ]
 }
