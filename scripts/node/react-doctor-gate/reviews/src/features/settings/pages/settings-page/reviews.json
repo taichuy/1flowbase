@@ -4,7 +4,7 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
-        "sha256": "a633ea55c6d9a5eead70f2d2d7f6f35aabbe41bb27aa61f89e44177cd545efc3"
+        "sha256": "f195cd5ec853cb1968c800a5d242ed90c0bc1fba42e28b6228ff4d6420cb63bc"
       }
     ],
     [
@@ -112,8 +112,8 @@
     [
       {
         "file": "web/app/src/features/settings/_tests/ui-management/plugin-settings-template-lifecycle.test.tsx",
-        "sha256": "a633ea55c6d9a5eead70f2d2d7f6f35aabbe41bb27aa61f89e44177cd545efc3",
-        "witnesses": ["041faaf2e95d08350dbc97d14537ac43e6459c4e2ccd56e18bb7ba0d838d2319","0a493ea9fb7777bc10764d01c305351ca67f9467a4522155e90e4484a623a069","26d3f5f40df80f4711823210e0aa66540bab341550460c06ab2c055038b5dcc7","272a948a85d295498ecbe89a02bbaaf9bfea425982a9948268da655417465f51","2e83a2b616b52f9538fab348b5e26708ee5764374542c998ab5fdff2b8450232","313786a51895858227c0bdd44ecae2d5663e3d4ada26021b33eaa38594a09065","7f30ba9d8a26a11f0f7869e3f09b0157d8d0f21eee2c32075ea8c425049e46c7","806ccd1ba7769efcb45b9752995fd5523a6c73dcea7ac3dba435a082aee3ec6b","8fc81389def330953dd066f40a7efd760fc6900ecf44886b4ccb9c9e3af94ce5","ad26afc5768130d1ad20176bb7a5cdd9c294681fb4c54cf2e517e8c13e6e04ad","b92822dc88209f19c27966723ad0cd9c2c69aad5a03e7fa21ee253b334edc1b4","c37ae8cf3c8722dd460628ea1e5c7e1a90a6146c37aca23872f0a3852e0bace1","c6466df4671475472b5bc78ce75e2b9624cb9e49d1447bb5a17a8f12a32c06fc","cdaabe0cf2a688ad996d86b0c63013c4062078c098ed792ae24b8b986054b4ea","ddd7590feaeadc9c13647efa9a8fa382eb2591bb6ac0a5e404b482a036e2571a","e3b58edeaeb0b40f2590c8960ff0fe71ab63235a978a45db309a044f3ec95508","e9753c5055b69a3ace9d36cbccd9df9852e885468950042cf807e210f2f32b28","f3b6021602f9493ec3f419bc8e6f24742028fe2444d234b417fce06e6eff44ec"]
+        "sha256": "f195cd5ec853cb1968c800a5d242ed90c0bc1fba42e28b6228ff4d6420cb63bc",
+        "witnesses": ["041faaf2e95d08350dbc97d14537ac43e6459c4e2ccd56e18bb7ba0d838d2319","0a493ea9fb7777bc10764d01c305351ca67f9467a4522155e90e4484a623a069","272a948a85d295498ecbe89a02bbaaf9bfea425982a9948268da655417465f51","2e83a2b616b52f9538fab348b5e26708ee5764374542c998ab5fdff2b8450232","313786a51895858227c0bdd44ecae2d5663e3d4ada26021b33eaa38594a09065","7f30ba9d8a26a11f0f7869e3f09b0157d8d0f21eee2c32075ea8c425049e46c7","806ccd1ba7769efcb45b9752995fd5523a6c73dcea7ac3dba435a082aee3ec6b","82988f3fd311ce799d21c0496f0b3fa36bb8a6971aca0d620b871d0822186687","8fc81389def330953dd066f40a7efd760fc6900ecf44886b4ccb9c9e3af94ce5","ad26afc5768130d1ad20176bb7a5cdd9c294681fb4c54cf2e517e8c13e6e04ad","b92822dc88209f19c27966723ad0cd9c2c69aad5a03e7fa21ee253b334edc1b4","c37ae8cf3c8722dd460628ea1e5c7e1a90a6146c37aca23872f0a3852e0bace1","c6466df4671475472b5bc78ce75e2b9624cb9e49d1447bb5a17a8f12a32c06fc","cdaabe0cf2a688ad996d86b0c63013c4062078c098ed792ae24b8b986054b4ea","ddd7590feaeadc9c13647efa9a8fa382eb2591bb6ac0a5e404b482a036e2571a","e3b58edeaeb0b40f2590c8960ff0fe71ab63235a978a45db309a044f3ec95508","e9753c5055b69a3ace9d36cbccd9df9852e885468950042cf807e210f2f32b28","f3b6021602f9493ec3f419bc8e6f24742028fe2444d234b417fce06e6eff44ec"]
       }
     ]
   ],
@@ -122,7 +122,7 @@
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
       "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
-      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement. Rechecked 2026-12-08: The bilingual history-tab test selects the version by visible row before asserting the active state and switch request (27/27 passed).",
       "evidenceSet": 5,
       "targets": ["b718408528ea540a5c4f477cc960e024b54f6c426b740a5fdbefc8d76fade0a4"]
     },
@@ -130,7 +130,7 @@
       "file": "web/app/src/features/settings/pages/settings-page/PluginSettingsPage.tsx",
       "rule": "react-doctor/no-cascading-set-state",
       "sourceSha256": "f57280c972bd04bba0aa07466d13c86dd5ae6b53d8780ac6d1387065a3288a49",
-      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement.",
+      "reason": "Prepared plugin code is the result of an external asset/registry preparation keyed to the published route, revision and scope, not render-derived data. Registry construction can fail synchronously even for a current route; successful and failed asynchronous completion is guarded by effect ownership. The published-page lifecycle test exercises re-entry into a prepared page and subsequent published replacement. Rechecked 2026-12-08: The bilingual history-tab test selects the version by visible row before asserting the active state and switch request (27/27 passed).",
       "evidenceSet": 5,
       "targets": ["b718408528ea540a5c4f477cc960e024b54f6c426b740a5fdbefc8d76fade0a4"]
     },
