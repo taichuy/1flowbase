@@ -1169,11 +1169,10 @@ async fn deletes_single_inactive_runtime_version_with_scope_version_and_blocks_c
             .unwrap()
             .is_none()
     );
-    let active_artifact =
-        PluginRepository::get_artifact_instance(&store, &api_node_id, active_id)
-            .await
-            .unwrap()
-            .unwrap();
+    let active_artifact = PluginRepository::get_artifact_instance(&store, &api_node_id, active_id)
+        .await
+        .unwrap()
+        .unwrap();
     assert!(active_artifact.is_current);
     assert_eq!(
         active_artifact.artifact_status,
