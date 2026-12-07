@@ -167,6 +167,7 @@ pub(super) async fn archive(
     Ok(Some(id))
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 impl PgControlPlaneStore {
     /// Explicit maintenance: switch one retained event only after exact restoration.
     #[cfg(test)]

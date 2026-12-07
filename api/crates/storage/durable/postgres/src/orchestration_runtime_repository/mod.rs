@@ -66,6 +66,7 @@ use control_plane_contracts::{
 };
 use serde_json::{json, Value};
 use sqlx::{Postgres, QueryBuilder, Row};
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub use storage_maintenance::RuntimeStorageCompactionReceipt;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;

@@ -6,7 +6,12 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
+storage-maintenance = []
 responses-history-migration = ["control-plane-contracts/responses-history-migration"]
+
+[[example]]
+name = "compact_runtime_storage"
+required-features = ["storage-maintenance"]
 
 [dependencies]
 sqlx-core.workspace = true

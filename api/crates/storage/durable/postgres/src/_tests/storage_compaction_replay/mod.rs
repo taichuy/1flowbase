@@ -684,13 +684,14 @@ async fn cursor_preserves_live_runs_and_verifies_historical_merkle_reentry() -> 
             .bind(run)
             .fetch_one(&pool)
             .await?;
-    assert_eq!(
-        store
-            .compact_terminal_runtime_storage(None, 1)
-            .await?
-            .merkle_fields,
-        1
-    );
+    let mut progress = Vec::new();
+    let receipt = store
+        .compact_terminal_runtime_storage_with_progress(None, 1, |receipt| {
+            progress.push((receipt.requested_runs, receipt.merkle_fields));
+        })
+        .await?;
+    assert_eq!(receipt.merkle_fields, 1);
+    assert_eq!(progress, [(1, 1)]);
     assert_eq!(
         store
             .reclaim_unreferenced_runtime_contents(Some(app), 1)

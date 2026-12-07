@@ -21,6 +21,17 @@ struct Anchor {
 }
 
 impl PgControlPlaneStore {
+    async fn begin_archive_batch(
+        &self,
+        _idle_run: Option<Uuid>,
+    ) -> Result<Option<sqlx::Transaction<'static, Postgres>>> {
+        #[cfg(any(test, feature = "storage-maintenance"))]
+        if _idle_run.is_some() {
+            return self.retained_batch(_idle_run).await;
+        }
+        Ok(Some(self.pool().begin().await?))
+    }
+
     /// Physical maintenance after terminal capture, never a receipt dependency.
     /// Lock the durable head in each bounded transaction, sharing the append
     /// serialization owner. Reentry discovers only still-inline source anchors.
@@ -42,7 +53,7 @@ impl PgControlPlaneStore {
         let mut committed_first_sequence: Option<i64> = None;
         let mut checked_versions = false;
         loop {
-            let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            let Some(mut tx) = self.begin_archive_batch(idle_run).await? else {
                 return Ok(sealed);
             };
             let head = sqlx::query("select h.flow_run_id,c.flow_run_id as capture_flow,c.status from client_trajectory_archive_heads h left join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 for update of h")

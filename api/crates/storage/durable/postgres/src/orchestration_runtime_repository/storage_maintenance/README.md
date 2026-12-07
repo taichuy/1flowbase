@@ -1,6 +1,7 @@
 # Retained runtime maintenance
 
-Run `compact_runtime_storage` with an explicit `API_DATABASE_URL`. Select exactly
+From `api/`, run `cargo run -p storage-durable-postgres --features storage-maintenance --example compact_runtime_storage -- <selector>`
+with an explicit `API_DATABASE_URL`. Select exactly
 one of repeated `--flow-run UUID`, `--application-id UUID`, or `--all-terminal`.
 `--migrate` applies formal migrations first; `--batch-size N` must be positive.
 
@@ -12,6 +13,10 @@ survive successful repacks. A failed batch rolls back; rerun the same selector.
 No durable cursor or run list is needed: previously converted rows are skipped.
 `requested_runs` measures inventory, **not work**. All other receipt fields count
 changes. New work arriving during a scan may require another invocation.
+`--progress` prints cumulative counts to stderr every five seconds and at the end
+of the scan, without a separate total-count query. Counts update after a run
+finishes, so they can stay unchanged during a large run. The final JSON receipt
+remains on stdout.
 
 `--reclaim-unreferenced-contents` is a separate, optional application/global
 pass. It checks observation ownership and every durable reference owner, then

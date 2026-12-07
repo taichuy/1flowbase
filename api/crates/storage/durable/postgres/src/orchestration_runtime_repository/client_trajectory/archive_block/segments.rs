@@ -19,7 +19,7 @@ impl PgControlPlaneStore {
         let retired = self
             .publish_client_archive_segments_guarded(request, idle_run)
             .await?;
-        let Some(mut tx) = self.retained_batch(idle_run).await? else {
+        let Some(mut tx) = self.begin_archive_batch(idle_run).await? else {
             return Ok(retired);
         };
         let run:Option<Uuid>=sqlx::query_scalar("select f.id from flow_runs f join client_trajectory_captures c on c.flow_run_id=f.id where c.request_id=$1 and c.record_id is null for no key update of f").bind(request).fetch_optional(&mut *tx).await?;
@@ -46,7 +46,7 @@ impl PgControlPlaneStore {
     ) -> Result<u64> {
         let mut retired = 0;
         loop {
-            let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            let Some(mut tx) = self.begin_archive_batch(idle_run).await? else {
                 return Ok(retired);
             };
             let allowed: Option<bool> = sqlx::query_scalar("select coalesce(h.flow_run_id=c.flow_run_id and c.status in ('complete','incomplete'),false) from client_trajectory_archive_heads h left join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 for update of h")

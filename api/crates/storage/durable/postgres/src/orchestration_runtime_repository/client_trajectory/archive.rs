@@ -186,6 +186,7 @@ impl PgControlPlaneStore {
             .await
     }
 
+    #[cfg(any(test, feature = "storage-maintenance"))]
     pub(crate) async fn migrate_client_trajectory_archive_parts_guarded(
         &self,
         flow_run_id: Uuid,

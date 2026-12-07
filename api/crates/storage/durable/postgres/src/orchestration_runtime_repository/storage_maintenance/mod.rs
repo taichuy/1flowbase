@@ -1,5 +1,7 @@
 //! Explicit retained-data maintenance and reentry repair for physical sealing.
+#[cfg(any(test, feature = "storage-maintenance"))]
 use super::*;
+#[cfg(any(test, feature = "storage-maintenance"))]
 mod historical;
 pub(super) const RECLAIM_CONTENTS: &str = concat!(
     "delete from runtime_canonical_contents c where c.application_id=$1 and c.id=any($2) ",
@@ -7,8 +9,10 @@ pub(super) const RECLAIM_CONTENTS: &str = concat!(
 );
 
 // Shared by the discovery query and the parent-row lock recheck.
+#[cfg(any(test, feature = "storage-maintenance"))]
 const IDLE_TERMINAL: &str = "f.status in ('succeeded','failed','cancelled','incomplete') and not exists (select 1 from flow_run_resume_claims l where l.flow_run_id=f.id and l.status='processing' and l.lease_expires_at>clock_timestamp())";
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 #[derive(Debug, Default, serde::Serialize)]
 pub struct RuntimeStorageCompactionReceipt {
     pub orphan_contents_removed: u64,
@@ -22,6 +26,7 @@ pub struct RuntimeStorageCompactionReceipt {
     pub compact_directory_records: u64,
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 impl PgControlPlaneStore {
     /// Compact only the caller's explicit run allowlist. Each immutable part/value
     /// is verified and committed independently; rerunning resumes retained data.
@@ -31,11 +36,23 @@ impl PgControlPlaneStore {
         flow_run_ids: &[Uuid],
         batch_size: i64,
     ) -> Result<RuntimeStorageCompactionReceipt> {
+        self.compact_retained_runtime_storage_with_progress(flow_run_ids, batch_size, |_| {})
+            .await
+    }
+
+    /// Observe cumulative receipts after each run returns successfully.
+    pub async fn compact_retained_runtime_storage_with_progress(
+        &self,
+        flow_run_ids: &[Uuid],
+        batch_size: i64,
+        mut progress: impl FnMut(&RuntimeStorageCompactionReceipt),
+    ) -> Result<RuntimeStorageCompactionReceipt> {
         anyhow::ensure!(batch_size > 0, "maintenance batch size must be positive");
         let mut receipt = RuntimeStorageCompactionReceipt::default();
         for flow in flow_run_ids {
             self.compact_run(*flow, batch_size, false, &mut receipt)
                 .await?;
+            progress(&receipt);
         }
         Ok(receipt)
     }
@@ -44,6 +61,17 @@ impl PgControlPlaneStore {
         &self,
         application: Option<Uuid>,
         batch_size: i64,
+    ) -> Result<RuntimeStorageCompactionReceipt> {
+        self.compact_terminal_runtime_storage_with_progress(application, batch_size, |_| {})
+            .await
+    }
+
+    /// Observe cumulative receipts after each run returns successfully.
+    pub async fn compact_terminal_runtime_storage_with_progress(
+        &self,
+        application: Option<Uuid>,
+        batch_size: i64,
+        mut progress: impl FnMut(&RuntimeStorageCompactionReceipt),
     ) -> Result<RuntimeStorageCompactionReceipt> {
         anyhow::ensure!(batch_size > 0, "maintenance batch size must be positive");
         let mut receipt = RuntimeStorageCompactionReceipt::default();
@@ -63,6 +91,7 @@ impl PgControlPlaneStore {
                 cursor = Some(run);
                 self.compact_run(run, batch_size, true, &mut receipt)
                     .await?;
+                progress(&receipt);
             }
         }
         Ok(receipt)

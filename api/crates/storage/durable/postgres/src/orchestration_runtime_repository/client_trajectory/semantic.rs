@@ -331,6 +331,7 @@ pub(super) async fn write_section(
     Ok(())
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 const SECTION_ROWS: &str = r#"
     select p.event_sequence,p.body_kind,p.content_path,coalesce(p.value_hash,'sha256:'||encode(p.value_digest,'hex')) as value_hash,p.value_byte_size,
         runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at') as observed_at,
@@ -394,6 +395,7 @@ pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
     Ok(value)
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 impl PgControlPlaneStore {
     /// Compact one bounded directory batch from an explicit run allowlist.
     /// Verify restored originals before publication; any mismatch rolls back the batch.

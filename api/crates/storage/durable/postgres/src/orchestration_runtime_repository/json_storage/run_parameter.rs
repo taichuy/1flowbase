@@ -28,6 +28,7 @@ impl PgControlPlaneStore {
         }
     }
 
+    #[cfg(any(test, feature = "storage-maintenance"))]
     pub(crate) async fn historical_json_parameter(
         tx: &mut Transaction<'_, Postgres>,
         run: Uuid,
