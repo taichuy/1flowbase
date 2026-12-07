@@ -432,8 +432,7 @@ impl ExtensionCenterAdapter {
                             version.deletable = decision.deletable;
                             version.delete_reasons = decision.reasons;
                         }
-                        if version.contract_version.as_deref()
-                            == Some("1flowbase.extension-bus/v1")
+                        if version.contract_version.as_deref() == Some("1flowbase.extension-bus/v1")
                         {
                             let managed_removal_blocked =
                                 match self.0.provider_runtime.managed_composition() {

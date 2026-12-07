@@ -69,9 +69,8 @@ mod tests {
 
     #[tokio::test]
     async fn save_accepts_empty_default_and_supported_data_urls_and_rejects_invalid_logos() {
-        let service = SystemBrandingService::new(MemoryBrandingRepo(Mutex::new(
-            SystemBranding::default(),
-        )));
+        let service =
+            SystemBrandingService::new(MemoryBrandingRepo(Mutex::new(SystemBranding::default())));
         let valid_cases = [
             "",
             "/icon.svg",
