@@ -2,7 +2,8 @@
 mod execution;
 mod status;
 use crate::app_state::ApiState;
-#[cfg(test)]
+#[cfg_attr(test, api_test_selection::group(core, contracts))]
+#[cfg(all(test, feature = "test-support"))]
 use crate::generation_dispatch::GenerationDispatch;
 type Source = Arc<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource>;
 use control_plane::{
@@ -64,7 +65,8 @@ impl Drop for EventWorkflowLoopHandle {
         let _ = self.stop.send(true);
     }
 }
-#[cfg(test)]
+#[cfg_attr(test, api_test_selection::group(core, contracts))]
+#[cfg(all(test, feature = "test-support"))]
 pub(crate) fn spawn_event_workflow_loop(
     state: Arc<ApiState>,
     owner: Arc<GenerationDispatch>,

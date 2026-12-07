@@ -244,18 +244,10 @@ pub(crate) async fn begin_for_purpose(
         body_base64: None,
     };
     let id = entry.id;
-    match exchange::invoke(
-        api_state,
-        headers,
-        &state.runtime,
-        entry,
-        provider,
-        snapshot,
-        request,
-        Some(ticket),
-    )
-    .await?
-    .response
+    match exchange::Exchange::new(api_state, headers, snapshot, Some(ticket))
+        .invoke(&state.runtime, &entry, provider, request)
+        .await?
+        .response
     {
         AuthenticationResponse::Redirect {
             location,

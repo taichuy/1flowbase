@@ -370,9 +370,9 @@ async fn authentication_methods_unlink_requires_csrf_preserves_last_method_and_r
         &format!(
             "/api/public/auth/entries/{}/callback?{}",
             fixture.entry.id,
-            callback_query(&url)
+            callback_query(url)
         ),
-        Some(&cookies),
+        Some(cookies),
         None,
         None,
     )

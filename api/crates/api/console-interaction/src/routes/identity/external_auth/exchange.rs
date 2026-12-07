@@ -53,7 +53,7 @@ pub(super) async fn snapshot(
     };
     Ok((provider, snapshot))
 }
-struct Exchange {
+pub(super) struct Exchange {
     state: Arc<ApiState>,
     headers: HeaderMap,
     snapshot: Snapshot,
@@ -69,38 +69,45 @@ pub(super) async fn forward(
 ) -> Result<PublicOutput, ApiError> {
     let runtime = AuthenticationRuntime::from_state(&state);
     let (provider, snapshot) = snapshot(&runtime, &entry).await?;
-    invoke(
-        state, headers, &runtime, entry, provider, snapshot, request, None,
-    )
-    .await
+    Exchange::new(state, headers, snapshot, None)
+        .invoke(&runtime, &entry, provider, request)
+        .await
 }
-pub(super) async fn invoke(
-    state: Arc<ApiState>,
-    headers: HeaderMap,
-    runtime: &AuthenticationRuntime,
-    entry: LoginEntryRecord,
-    provider: AuthenticationProvider,
-    snapshot: Snapshot,
-    request: AuthenticationRequest,
-    required_intent: Option<String>,
-) -> Result<PublicOutput, ApiError> {
-    let port = Arc::new(Exchange {
-        state,
-        headers,
-        snapshot,
-        required_intent,
-        consumed: AtomicBool::new(false),
-        session: Mutex::new(None),
-    });
-    let response = provider
-        .invoke(runtime, &entry, request, Some(port.clone()))
-        .await?;
-    let session = port
-        .session
-        .lock()
-        .map_err(|_| transaction::denied())?
-        .take();
-    Ok(PublicOutput { response, session })
+impl Exchange {
+    pub(super) fn new(
+        state: Arc<ApiState>,
+        headers: HeaderMap,
+        snapshot: Snapshot,
+        required_intent: Option<String>,
+    ) -> Self {
+        Self {
+            state,
+            headers,
+            snapshot,
+            required_intent,
+            consumed: AtomicBool::new(false),
+            session: Mutex::new(None),
+        }
+    }
+
+    pub(super) async fn invoke(
+        self,
+        runtime: &AuthenticationRuntime,
+        entry: &LoginEntryRecord,
+        provider: AuthenticationProvider,
+        request: AuthenticationRequest,
+    ) -> Result<PublicOutput, ApiError> {
+        let port = Arc::new(self);
+        let response = provider
+            .invoke(runtime, entry, request, Some(port.clone()))
+            .await?;
+        let session = port
+            .session
+            .lock()
+            .map_err(|_| transaction::denied())?
+            .take();
+        Ok(PublicOutput { response, session })
+    }
 }
 impl AuthenticationExchangePort for Exchange {
     fn execute<'a>(

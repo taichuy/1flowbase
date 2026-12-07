@@ -34,6 +34,7 @@ pub(crate) trait SnapshotAssembly {
     where
         Self: Sized;
 
+    #[cfg_attr(test, api_test_selection::group(core, contracts, routes))]
     #[cfg(test)]
     fn publish_complete_catalog(
         &self,
