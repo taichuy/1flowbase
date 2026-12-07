@@ -66,7 +66,7 @@ function inspectExternalRouteAssemblyBoundary(apiServer) {
       || /\.(?:route|route_service|nest|nest_service|merge|fallback|fallback_service)\s*\(/u.test(terminal)) {
     violations.push('production router contains a bare external mount after or outside controlled assembly');
   }
-  for (const name of ['app_with_state', 'app_with_state_and_config_and_console_route_assembly']) {
+  for (const name of ['app_with_state', 'app_with_compiled_generation', 'configured_ingress']) {
     const body = rustFunctionBody(apiServer, name);
     if (/\.(?:route|route_service|nest|nest_service|merge|fallback|fallback_service)\s*\(/u.test(body)) {
       violations.push(`${name} contains a bare external mount outside controlled assembly`);

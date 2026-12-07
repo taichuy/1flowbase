@@ -84,8 +84,16 @@ test('identity CI follows its route owner and retains the Root acceptance target
   const authentication = fs.readFileSync(path.join(repoRoot, '.github/workflows/github-authentication.yml'), 'utf8');
   assert.equal(authentication.split('      - api/crates/api/console-interaction/src/routes/identity/**').length - 1, 2);
   assert.ok(authentication.includes('-p api-console-interaction --lib external_auth'));
-  assert.ok(authentication.includes('-p api-server --lib --test api_private_contracts --test api_private_routes --features tikv-jemallocator/stats external_auth'));
-  assert.ok(authentication.includes('-p api-server --test api_private_routes --features tikv-jemallocator/stats me_authentication_methods'));
+  for (const [pkg, target, filters, log] of [
+    ['api-server', '--lib --test api_private_contracts --test api_private_routes --features tikv-jemallocator/stats', 'external_auth me_authentication_methods', 'api-auth'],
+    ['storage-durable-postgres', '--lib', 'binding_targets authentication_http_authority', 'postgres'],
+  ]) {
+    const commands = authentication.split('\n').filter((line) => line.trimStart().startsWith('cargo test ') && line.includes(` -p ${pkg} `));
+    const evidence = `tmp/test-governance/github-authentication/ci/${log}.log`;
+    assert.equal(commands.length, 1, `one Cargo invocation for ${pkg}`);
+    assert.ok(commands[0].endsWith(`-p ${pkg} ${target} -- ${filters} 2>&1 | tee ${evidence}`));
+    assert.ok(authentication.includes(`node scripts/node/verify/cargo-test-results.js ${evidence} -- ${filters}`));
+  }
   const external = 'api/crates/api/console-interaction/src/routes/identity/external_auth';
   for (const [mount, leaf] of [['event_projection.rs', '_tests/security.rs'], ['transaction.rs', '_tests/transaction_tests.rs']]) {
     assert.ok(fs.readFileSync(path.join(repoRoot, external, mount), 'utf8').includes(`#[path = "${leaf}"]`));
