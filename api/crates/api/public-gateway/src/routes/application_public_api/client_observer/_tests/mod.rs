@@ -155,8 +155,11 @@ async fn client_http_body_tee_preserves_json_and_sse_bytes_and_marks_drop_incomp
         assert_eq!(delivered.as_ref(), output.as_bytes());
         assert_eq!(raw_bytes(&store, flow, recorder.capture_id(), "submitted").await, request);
         assert_eq!(raw_bytes(&store, flow, recorder.capture_id(), "emitted").await, output.as_bytes());
-        let null_nodes: bool = sqlx::query_scalar("select bool_and(node_run_id is null) from client_trajectory_steps where request_id=$1").bind(recorder.capture_id()).fetch_one(store.pool()).await.unwrap();
-        assert!(null_nodes);
+        let page = store.client_trajectory_page(flow, None, None, 100).await.unwrap();
+        assert!(page.next_cursor.is_none());
+        let capture_steps: Vec<_> = page.items.iter().filter(|step| step.request_id == recorder.capture_id()).collect();
+        assert!(!capture_steps.is_empty(), "the capture must remain visible after sealing");
+        assert!(capture_steps.iter().all(|step| step.node_run_id.is_none()));
     }
     let recorder =
         ClientTrajectoryRecorder::new(Arc::new(store.clone()), ClientTrajectoryTransport::Http);
