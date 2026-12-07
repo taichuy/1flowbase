@@ -32,6 +32,7 @@ import type {
   PluginFormValue
 } from '../contracts/plugin-form-schema';
 
+import { resolveSchemaFieldValueTemplate } from './schema-field-value-template';
 import { renderSchemaFormFieldControl } from './schema-form-field-control';
 
 import './schema-form-drawer.css';
@@ -127,32 +128,6 @@ function defaultValuesFromSchema(schema: PluginFormSchema): SchemaFormValues {
       )
       .map((field) => [field.key, field.default_value])
   );
-}
-
-export function resolveSchemaFieldValueTemplate(
-  template: string,
-  values: SchemaFormValues | undefined,
-  context?: Record<string, string>
-): string {
-  let missing = false;
-  const rendered = template.replace(
-    /\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}(\/?)/gu,
-    (_match, key: string, trailingSlash: string) => {
-      const rawFromForm = values?.[key];
-      const raw =
-        typeof rawFromForm === 'string' ||
-        typeof rawFromForm === 'number' ||
-        typeof rawFromForm === 'boolean'
-          ? String(rawFromForm).trim()
-          : (context?.[key]?.trim() ?? '');
-      if (!raw) {
-        missing = true;
-        return '';
-      }
-      return trailingSlash ? `${raw.replace(/\/+$/u, '')}/` : raw;
-    }
-  );
-  return missing ? '' : rendered;
 }
 
 function SchemaTemplateReadOnlyControl({
@@ -310,7 +285,6 @@ export function SchemaFormDrawer({
   const { t } = useTranslation('schemaUi');
   const [form] = Form.useForm<SchemaFormValues>();
   const [localSubmitting, setLocalSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const contextRef = useRef<SchemaFormDrawerContext | null>(null);
   const initialResizableWidth =
     defaultWidth ??
@@ -336,6 +310,16 @@ export function SchemaFormDrawer({
     },
     [initialValues, schema]
   );
+
+  // Reopening the same record starts a new edit, even with the same initialValues.
+  const editSession = useMemo(
+    () => (open ? { initialValues: resolvedInitialValues } : null),
+    [open, resolvedInitialValues]
+  );
+  const [submitError, setSubmitError] = useState<{
+    session: typeof editSession;
+    message: string;
+  } | null>(null);
 
   const getValues = useCallback(
     () => form.getFieldsValue(true) as SchemaFormValues,
@@ -396,13 +380,14 @@ export function SchemaFormDrawer({
       const result = await onSubmit(values, context);
       onSubmitSuccess?.(result, context);
     } catch (error) {
-      setSubmitError(errorMessageFrom(error));
+      setSubmitError({ session: editSession, message: errorMessageFrom(error) });
       onSubmitError?.(error, context);
     } finally {
       setLocalSubmitting(false);
     }
   }, [
     currentContext,
+    editSession,
     form,
     onBeforeSubmit,
     onSubmit,
@@ -428,7 +413,7 @@ export function SchemaFormDrawer({
   contextRef.current = context;
 
   useEffect(() => {
-    if (!open) {
+    if (!editSession) {
       return;
     }
     // setFieldsValue merges: clear omitted values when the owner switches records
@@ -439,9 +424,8 @@ export function SchemaFormDrawer({
     // Clear first: Antd also deep-merges object values, so combining the
     // clearing patch with the new record would retain omitted nested keys.
     form.setFieldsValue(clearedValues);
-    form.setFieldsValue(resolvedInitialValues);
-    setSubmitError(null);
-  }, [form, open, resolvedInitialValues]);
+    form.setFieldsValue(editSession.initialValues);
+  }, [form, editSession]);
 
   const leftActions = extraActions.filter(
     (action) => action.placement === 'left'
@@ -546,7 +530,9 @@ export function SchemaFormDrawer({
           type={statusMessage.type}
         />
       ))}
-      {submitError ? <Alert title={submitError} showIcon type="error" /> : null}
+      {editSession && submitError?.session === editSession ? (
+        <Alert title={submitError.message} showIcon type="error" />
+      ) : null}
       <Form<SchemaFormValues>
         disabled={disabled}
         form={form}

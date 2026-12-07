@@ -8,10 +8,8 @@ import {
 import { type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import {
-  resolveSchemaFieldValueTemplate,
-  SchemaFormDrawer
-} from '../form-drawer/SchemaFormDrawer';
+import { resolveSchemaFieldValueTemplate } from '../form-drawer/schema-field-value-template';
+import { SchemaFormDrawer } from '../form-drawer/SchemaFormDrawer';
 import type { PluginFormSchema } from '../contracts/plugin-form-schema';
 
 const antdMocks = vi.hoisted(() => ({
@@ -304,6 +302,39 @@ describe('SchemaFormDrawer', () => {
     );
     expect(await screen.findByText('保存失败')).toBeInTheDocument();
   });
+
+  test.each(['switch record', 'reopen'] as const)(
+    '%s: a late failure belongs to the previous edit, not the current draft',
+    async (transition) => {
+      let rejectSubmit!: (error: Error) => void;
+      const onSubmit = vi.fn(() => new Promise<void>((_, reject) => {
+        rejectSubmit = reject;
+      }));
+      const onSubmitError = vi.fn();
+      const first = { name: 'first', description: '', enabled: true };
+      const props = {
+        open: true, title: 'Edit', schema, initialValues: first,
+        onSubmit, onSubmitError
+      };
+      const { rerender } = render(<SchemaFormDrawer {...props} />);
+      fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+
+      const initialValues = transition === 'reopen' ? first : { ...first, name: 'second' };
+      if (transition === 'reopen') {
+        rerender(<SchemaFormDrawer {...props} open={false} />);
+      }
+      rerender(<SchemaFormDrawer {...props} initialValues={initialValues} />);
+      const name = screen.getByLabelText('标识');
+      expect(name).toHaveValue(initialValues.name);
+      fireEvent.change(name, { target: { value: 'edited' } });
+      const failure = new Error('Previous edit failed');
+      await act(async () => rejectSubmit(failure));
+      expect(onSubmitError).toHaveBeenCalledWith(failure, expect.anything());
+      expect(screen.queryByText(failure.message)).not.toBeInTheDocument();
+      expect(name).toHaveValue('edited');
+    }
+  );
 
   test('confirms close when the form has unsaved changes', () => {
     const onCancel = vi.fn();
