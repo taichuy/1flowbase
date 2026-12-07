@@ -1260,6 +1260,7 @@
     "filter_label_with_colon": "{{label}}:",
     "protocol_label": "Protocol",
     "badge_mirror": "Mirror",
+    "configured_proxy": "Configured proxy",
     "badge_uploaded": "Uploaded",
     "search_installed_placeholder": "Search installed plugins, protocols, or IDs...",
     "search_discover_placeholder": "Search plugins, templates, MCP, or language packs...",

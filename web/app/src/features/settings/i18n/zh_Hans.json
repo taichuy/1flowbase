@@ -1260,6 +1260,7 @@
     "filter_label_with_colon": "{{label}}：",
     "protocol_label": "协议",
     "badge_mirror": "镜像",
+    "configured_proxy": "已配置的代理",
     "badge_uploaded": "本地上传",
     "search_installed_placeholder": "搜索已安装插件、协议或标识...",
     "search_discover_placeholder": "搜索插件、模板、MCP 或多语言包...",

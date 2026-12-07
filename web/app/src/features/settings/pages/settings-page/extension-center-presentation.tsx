@@ -288,7 +288,10 @@ export function extensionSourceLabel(value: string, t: (key: string) => string) 
       return t('auto.billing_source_official');
     case 'mirror':
     case 'mirror_registry':
+    case 'configured_mirror':
       return t('extension_market.badge_mirror');
+    case 'configured_proxy':
+      return t('extension_market.configured_proxy');
     case 'uploaded':
     case 'local':
     case 'upload':
