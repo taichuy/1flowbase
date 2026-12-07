@@ -124,11 +124,11 @@
       },
       {
         "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory/semantic.rs",
-        "sha256": "aa8531aec3e125d58c65c8b76b6fa2814baf7d2a6ea3a81a726ba9e7ad8a14b6"
+        "sha256": "c08f204466b195a535ccbcd1a990a09d0cc61528e0cd024e8067c98fa4108409"
       },
       {
         "file": "api/crates/storage/durable/postgres/src/orchestration_runtime_repository/client_trajectory.rs",
-        "sha256": "ac234c155e0c558e554f589492d8b8a851c1a1d7a9e0e335a3c696de1bbcc75c"
+        "sha256": "4d26b6c803e19146ae7f67e89f9c1245e3465e7f2262bb9e27f49692e54009f0"
       }
     ]
   ],

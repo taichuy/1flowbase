@@ -230,9 +230,11 @@ impl PgControlPlaneStore {
             Self::prelock_run_and_native_projection_in_tx(
                 tx,
                 run.id,
-                Some(initial_input),
-                Some(&value),
-                None,
+                PendingProjection {
+                    input: Some(initial_input),
+                    context: Some(&value),
+                    ..Default::default()
+                },
                 &[],
                 hashes,
                 false,

@@ -115,9 +115,10 @@ impl PgControlPlaneStore {
         Self::prelock_run_and_native_projection_in_tx(
             &mut tx,
             input.flow_run_id,
-            None,
-            None,
-            Some(&input.output_payload),
+            PendingProjection {
+                output: Some(&input.output_payload),
+                ..Default::default()
+            },
             &input.tool_delivery_events,
             hashes,
             false,

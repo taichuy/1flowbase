@@ -434,11 +434,6 @@ impl PgControlPlaneStore {
             return Ok(None);
         }
         let request_id: Uuid = step.get("request_id");
-        let selected = if section == "raw" {
-            request_id
-        } else {
-            step_id
-        };
         let limit = limit.clamp(1, 32);
         if section == "raw" {
             tx.commit().await?;
@@ -447,18 +442,17 @@ impl PgControlPlaneStore {
                 .await
                 .map(Some);
         }
-        let rows = semantic::section_rows(
-            &mut tx,
-            steps,
-            sqlx::types::Json(packed.sections),
-            flow_run_id,
-            request_id,
-            selected,
-            section,
-            cursor.unwrap_or(0),
-            limit + 1,
-        )
-        .await?;
+        let rows = sqlx::query(include_str!("client_trajectory/read_sections.sql"))
+            .bind(flow_run_id)
+            .bind(request_id)
+            .bind(step_id)
+            .bind(section)
+            .bind(cursor.unwrap_or(0))
+            .bind(limit + 1)
+            .bind(sqlx::types::Json(packed.sections))
+            .bind(steps)
+            .fetch_all(&mut *tx)
+            .await?;
         let more = rows.len() > limit as usize;
         let items: Vec<_> = rows
             .into_iter()

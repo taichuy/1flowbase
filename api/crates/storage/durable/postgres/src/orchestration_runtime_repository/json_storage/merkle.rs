@@ -1,4 +1,4 @@
-use super::super::{canonical_runtime_json_identity, PgControlPlaneStore};
+use super::super::{canonical_runtime_json_identity, PendingProjection, PgControlPlaneStore};
 use super::lossless_json_value;
 use anyhow::{ensure, Context, Result};
 use serde_json::{json, Value};
@@ -110,9 +110,9 @@ fn array_tree(
     if nodes.len() <= 8 || (bytes < threshold && serde_json::to_vec(&array(nodes))?.len() <= 3800) {
         return Ok(array(nodes));
     }
-    let mut blocks = nodes.chunks_exact(8);
+    let (blocks, tail) = nodes.as_chunks::<8>();
     let mut peaks = Vec::new();
-    for block in &mut blocks {
+    for block in blocks {
         let mut size = array_size(block);
         let mut tree = reference(array(block), size, false, candidates)?;
         let mut height = 0;
@@ -130,7 +130,6 @@ fn array_tree(
         size += right_size - 1;
         acc = reference(json!({"c":[acc,right]}), size, false, candidates)?;
     }
-    let tail = blocks.remainder();
     Ok(if tail.is_empty() {
         acc
     } else {
@@ -449,9 +448,10 @@ impl PgControlPlaneStore {
         Self::prelock_run_and_native_projection_in_tx(
             tx,
             run,
-            None,
-            None,
-            output,
+            PendingProjection {
+                output,
+                ..Default::default()
+            },
             &[],
             hashes,
             false,

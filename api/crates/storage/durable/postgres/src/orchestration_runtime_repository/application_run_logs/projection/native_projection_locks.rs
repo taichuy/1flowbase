@@ -1,11 +1,20 @@
+#[derive(Default)]
+struct PendingProjection<'a> {
+    input: Option<&'a Value>,
+    context: Option<&'a Value>,
+    output: Option<&'a Value>,
+}
+
 impl PgControlPlaneStore {
     // Plan from retained facts, never from a simulated mutation or trigger watermark.
     async fn prelock_run_and_native_projection_in_tx(
         tx: &mut sqlx::Transaction<'_, Postgres>,
         run: Uuid,
-        pending_input: Option<&Value>,
-        pending_context: Option<&Value>,
-        pending_output: Option<&Value>,
+        PendingProjection {
+            input: pending_input,
+            context: pending_context,
+            output: pending_output,
+        }: PendingProjection<'_>,
         deliveries: &[AppendRuntimeEventInput],
         mut hashes: std::collections::BTreeSet<String>,
         exclusive: bool,

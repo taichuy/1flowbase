@@ -342,40 +342,16 @@ const SECTION_ROWS: &str = r#"
     order by p.event_sequence limit $6
 "#;
 
-pub(super) async fn section_rows(
-    tx: &mut sqlx::Transaction<'_, Postgres>,
-    steps: sqlx::types::Json<directory::Rows>,
-    sections: sqlx::types::Json<directory::Rows>,
-    flow_run_id: Uuid,
-    request_id: Uuid,
-    step_id: Uuid,
-    section: &str,
-    cursor: i64,
-    limit: i64,
-) -> Result<Vec<PgRow>> {
-    Ok(sqlx::query(include_str!("read_sections.sql"))
-        .bind(flow_run_id)
-        .bind(request_id)
-        .bind(step_id)
-        .bind(section)
-        .bind(cursor)
-        .bind(limit)
-        .bind(sections)
-        .bind(steps)
-        .fetch_all(&mut **tx)
-        .await?)
-}
-
 pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
     let body_kind: String = row.try_get("body_kind")?;
     let value = match body_kind.as_str() {
         "legacy" => {
             return Err(anyhow!(
                 "legacy client trajectory section format is unsupported"
-            ))
+            ));
         }
         "step_timing" => {
-            return Ok(json!({"observed_at": row.try_get::<Value, _>("observed_at")?}))
+            return Ok(json!({"observed_at": row.try_get::<Value, _>("observed_at")?}));
         }
         "timing" => json!({"observed_at": row.try_get::<Value, _>("observed_at")?}),
         "content" => {

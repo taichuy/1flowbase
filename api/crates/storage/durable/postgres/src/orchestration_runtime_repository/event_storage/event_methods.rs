@@ -251,9 +251,7 @@ impl PgControlPlaneStore {
             Self::prelock_run_and_native_projection_in_tx(
                 &mut tx,
                 input.flow_run_id,
-                None,
-                None,
-                None,
+                PendingProjection::default(),
                 std::slice::from_ref(input),
                 hashes,
                 false,
@@ -384,9 +382,7 @@ impl PgControlPlaneStore {
             Self::prelock_run_and_native_projection_in_tx(
                 &mut tx,
                 inputs[0].flow_run_id,
-                None,
-                None,
-                None,
+                PendingProjection::default(),
                 inputs,
                 hashes,
                 false,
