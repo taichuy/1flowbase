@@ -1,6 +1,6 @@
 {
   "manifest": {
-    "catalog_version": "2.0.9",
+    "catalog_version": "2.0.11",
     "files": [
       {
         "keys": [
@@ -22,29 +22,47 @@
       },
       {
         "keys": [
+          "Allow new user registration",
           "API",
           "Authentication event",
           "Authenticator ID",
           "Authenticator selection available",
+          "Callback URL",
+          "Checked only on first registration. Set to 0 for no minimum. For accounts created on February 29, the anniversary falls on February 28 in non-leap years.",
+          "Client ID",
+          "Client secret",
+          "Generated from the public site URL and this authenticator instance. Copy it exactly into the Authorization callback URL field of your GitHub OAuth App.",
           "Local",
-          "Password"
+          "Minimum GitHub account age (years)",
+          "Password",
+          "Public site URL",
+          "The public root URL of the site (for example, https://example.com). Used to generate the callback URL below for this authenticator."
         ],
         "locale": "en_US",
         "path": "i18n/@taichuy/platform/authentication/en_US.json",
-        "sha256": "sha256:2a22a96cf228da76d5936c7504bd8622dacbd47327d6a81f2806b5d7ff1b55b6"
+        "sha256": "sha256:0eba2a4be0a0556c02076c0a345066ca79d88d8dcf3406c1c9f9cf81d2736012"
       },
       {
         "keys": [
+          "Allow new user registration",
           "API",
           "Authentication event",
           "Authenticator ID",
           "Authenticator selection available",
+          "Callback URL",
+          "Checked only on first registration. Set to 0 for no minimum. For accounts created on February 29, the anniversary falls on February 28 in non-leap years.",
+          "Client ID",
+          "Client secret",
+          "Generated from the public site URL and this authenticator instance. Copy it exactly into the Authorization callback URL field of your GitHub OAuth App.",
           "Local",
-          "Password"
+          "Minimum GitHub account age (years)",
+          "Password",
+          "Public site URL",
+          "The public root URL of the site (for example, https://example.com). Used to generate the callback URL below for this authenticator."
         ],
         "locale": "zh_Hans",
         "path": "i18n/@taichuy/platform/authentication/zh_Hans.json",
-        "sha256": "sha256:bd38c784463f5e95e062c0620600aad42d37b1da66909221139a532d2e03426f"
+        "sha256": "sha256:cb16ddbdfba9d313957bf5978271f979e839f8e8dd0da82cdb45a24c4f43f6a0"
       },
       {
         "keys": [
@@ -66,10 +84,23 @@
       },
       {
         "keys": [
+          "Activate installed i18n catalog in the system backend.",
+          "Analyze draft in the system backend.",
           "Applications API set enabled",
           "Applications API set enabled in the system backend.",
+          "Assistant create conversation in the system backend.",
+          "Assistant create websocket ticket in the system backend.",
+          "Assistant get conversation messages in the system backend.",
+          "Assistant get legacy snapshot messages in the system backend.",
+          "Assistant get run activity in the system backend.",
+          "Assistant get settings in the system backend.",
+          "Assistant list conversations in the system backend.",
+          "Assistant runs websocket in the system backend.",
+          "Assistant start run in the system backend.",
+          "Assistant start run stream in the system backend.",
           "Auth center authenticators order",
           "Auth center authenticators order in the system backend.",
+          "Auth center login entries order in the system backend.",
           "Batch delete models",
           "Batch delete models in the system backend.",
           "Billing credit adjust",
@@ -84,6 +115,7 @@
           "Bind file tables storage in the system backend.",
           "Cancel flow run",
           "Cancel flow run in the system backend.",
+          "Change password in the system backend.",
           "Check extension center update",
           "Check extension center update in the system backend.",
           "Check i18n catalog update",
@@ -96,14 +128,19 @@
           "Clear host infrastructure cache entry in the system backend.",
           "Clear model providers request logs",
           "Clear model providers request logs in the system backend.",
+          "Communications files image in the system backend.",
+          "Communications files info in the system backend.",
           "Complete callback task",
           "Complete callback task in the system backend.",
           "Complete run archive upload session",
           "Complete run archive upload session in the system backend.",
+          "Console health in the system backend.",
           "Copy auth center authenticators",
           "Copy auth center authenticators in the system backend.",
+          "Copy auth center login entries in the system backend.",
           "Copy MCP instances",
           "Copy MCP instances in the system backend.",
+          "Count imported logs in a deletion scope in the system backend.",
           "Create application",
           "Create application API key",
           "Create application API key in the system backend.",
@@ -112,6 +149,7 @@
           "Create application tag in the system backend.",
           "Create auth center authenticators",
           "Create auth center authenticators in the system backend.",
+          "Create auth center login entries in the system backend.",
           "Create billing pricing rules",
           "Create billing pricing rules in the system backend.",
           "Create data sources",
@@ -120,6 +158,10 @@
           "Create file storages in the system backend.",
           "Create file tables",
           "Create file tables in the system backend.",
+          "Create frontstage blocks in the system backend.",
+          "Create frontstage groups in the system backend.",
+          "Create frontstage pages in the system backend.",
+          "Create frontstage tabs in the system backend.",
           "Create MCP instances",
           "Create MCP instances in the system backend.",
           "Create MCP tool bindings",
@@ -138,12 +180,19 @@
           "Create model providers instances in the system backend.",
           "Create model scope grants",
           "Create model scope grants in the system backend.",
+          "Create network egress pool members in the system backend.",
+          "Create network egress pools in the system backend.",
+          "Create network egress providers in the system backend.",
+          "Create network egress proxies in the system backend.",
+          "Create network egress routes in the system backend.",
           "Create roles",
           "Create roles in the system backend.",
           "Create run archive upload session",
           "Create run archive upload session in the system backend.",
           "Create system backups",
           "Create system backups in the system backend.",
+          "Create UI management blocks in the system backend.",
+          "Create UI management components in the system backend.",
           "Create UI management templates",
           "Create UI management templates in the system backend.",
           "Create user API key",
@@ -160,6 +209,7 @@
           "Delete applications in the system backend.",
           "Delete auth center authenticators",
           "Delete auth center authenticators in the system backend.",
+          "Delete auth center login entries in the system backend.",
           "Delete billing pricing rules",
           "Delete billing pricing rules in the system backend.",
           "Delete debug variable cache entries",
@@ -168,6 +218,10 @@
           "Delete file storages in the system backend.",
           "Delete file tables",
           "Delete file tables in the system backend.",
+          "Delete frontstage block leaf in the system backend.",
+          "Delete frontstage block subtree in the system backend.",
+          "Delete frontstage pages in the system backend.",
+          "Delete frontstage tabs in the system backend.",
           "Delete i18n catalog custom keys",
           "Delete i18n catalog custom keys in the system backend.",
           "Delete MCP bundle library release",
@@ -198,12 +252,20 @@
           "Delete model providers instances in the system backend.",
           "Delete model providers request logs",
           "Delete model providers request logs in the system backend.",
+          "Delete network egress pool members batch in the system backend.",
+          "Delete network egress pool members in the system backend.",
+          "Delete network egress pools in the system backend.",
+          "Delete network egress routes in the system backend.",
           "Delete plugins families",
           "Delete plugins families in the system backend.",
           "Delete roles",
           "Delete roles in the system backend.",
+          "Delete session in the system backend.",
           "Delete system backups",
           "Delete system backups in the system backend.",
+          "Delete UI management blocks in the system backend.",
+          "Delete UI management components in the system backend.",
+          "Delete UI management templates in the system backend.",
           "Disable an installed executable extension",
           "Disable an installed executable extension in the system backend.",
           "Disable billing credit",
@@ -214,6 +276,7 @@
           "Discover data sources in the system backend.",
           "Discover MCP upstream connections",
           "Discover MCP upstream connections in the system backend.",
+          "Dispatch frontstage callable interface in the system backend.",
           "Enable an installed executable extension",
           "Enable an installed executable extension in the system backend.",
           "Enable auth center authenticators",
@@ -224,6 +287,7 @@
           "Enable members in the system backend.",
           "Enable plugins",
           "Enable plugins in the system backend.",
+          "Evaluate in the system backend.",
           "Execute MCP debug",
           "Execute MCP debug in the system backend.",
           "Export application run archive",
@@ -242,8 +306,13 @@
           "Export MCP catalog in the system backend.",
           "Export MCP instances",
           "Export MCP instances in the system backend.",
+          "Export selected portable definitions in the system backend.",
           "Extension center catalog detail",
           "Extension center catalog detail in the system backend.",
+          "Find the latest log deletion in the system backend.",
+          "Frontstage actions dispatch in the system backend.",
+          "Frontstage blocks open in the system backend.",
+          "Frontstage queries dispatch in the system backend.",
           "Get application",
           "Get application API docs catalog",
           "Get application API docs catalog in the system backend.",
@@ -284,16 +353,29 @@
           "Get application run trace tree in the system backend.",
           "Get application runtime activity",
           "Get application runtime activity in the system backend.",
+          "Get client trajectory section in the system backend.",
           "Get console docs catalog",
           "Get console docs catalog in the system backend.",
           "Get console docs category openapi",
           "Get console docs category openapi in the system backend.",
           "Get console docs operation openapi",
           "Get console docs operation openapi in the system backend.",
+          "Get console navigation in the system backend.",
+          "Get conversation trajectory section in the system backend.",
           "Get debug variable snapshot",
           "Get debug variable snapshot in the system backend.",
           "Get flow debug run snapshot",
           "Get flow debug run snapshot in the system backend.",
+          "Get frontstage block code fragment in the system backend.",
+          "Get frontstage block context contract in the system backend.",
+          "Get frontstage block delete impact in the system backend.",
+          "Get frontstage block node code in the system backend.",
+          "Get frontstage block node in the system backend.",
+          "Get frontstage bootstrap in the system backend.",
+          "Get frontstage component in the system backend.",
+          "Get frontstage component module asset in the system backend.",
+          "Get frontstage interface capability in the system backend.",
+          "Get frontstage page detail in the system backend.",
           "Get host infrastructure cache overview",
           "Get host infrastructure cache overview in the system backend.",
           "Get host infrastructure memory overview",
@@ -304,24 +386,36 @@
           "Get host infrastructure memory stats overview in the system backend.",
           "Get i18n catalog state",
           "Get i18n catalog state in the system backend.",
+          "Get log record in the system backend.",
           "Get MCP bundle export defaults",
           "Get MCP bundle export defaults in the system backend.",
           "Get MCP catalog",
           "Get MCP catalog in the system backend.",
+          "Get MCP interface capability in the system backend.",
           "Get MCP tool",
           "Get MCP tool in the system backend.",
+          "Get me in the system backend.",
           "Get node last run",
           "Get node last run in the system backend.",
           "Get orchestration",
           "Get orchestration in the system backend.",
+          "Get provider trajectory body in the system backend.",
+          "Get query fields in the system backend.",
+          "Get record client trajectory section in the system backend.",
+          "Get record trace tree in the system backend.",
           "Get run archive import job",
           "Get run archive import job in the system backend.",
+          "Get run payload in the system backend.",
           "Get runtime debug artifact",
           "Get runtime debug artifact in the system backend.",
           "Get runtime debug stream",
           "Get runtime debug stream in the system backend.",
+          "Get session in the system backend.",
           "Get workflow schedule trigger",
           "Get workflow schedule trigger in the system backend.",
+          "Get workflow trajectory body in the system backend.",
+          "Get workspace in the system backend.",
+          "Grant exact installed contribution permissions in the current workspace in the system backend.",
           "Host infrastructure providers configure",
           "Host infrastructure providers configure in the system backend.",
           "I18n catalog entries detail",
@@ -334,12 +428,14 @@
           "Import applications orchestration template in the system backend.",
           "Import billing pricing catalog",
           "Import billing pricing catalog in the system backend.",
+          "Import installed application extension in the system backend.",
           "Import MCP bundle library release",
           "Import MCP bundle library release in the system backend.",
           "Import MCP upstream tools",
           "Import MCP upstream tools in the system backend.",
           "Import official MCP bundle",
           "Import official MCP bundle in the system backend.",
+          "Import remote file in the system backend.",
           "Import system backups",
           "Import system backups in the system backend.",
           "Import uploaded MCP bundle",
@@ -352,10 +448,12 @@
           "Install plugins artifact",
           "Install plugins artifact in the system backend.",
           "Install plugins in the system backend.",
+          "Install portable template resources in the system backend.",
           "List agent flow data model options",
           "List agent flow data model options in the system backend.",
           "List agent flow data source options",
           "List agent flow data source options in the system backend.",
+          "List agent flow http node proxy options in the system backend.",
           "List application API keys",
           "List application API keys in the system backend.",
           "List application conversation messages",
@@ -376,6 +474,8 @@
           "List billing credit ledger in the system backend.",
           "List billing pricing rules",
           "List billing pricing rules in the system backend.",
+          "List billing pricing targets in the system backend.",
+          "List client trajectory in the system backend.",
           "List console docs category operations",
           "List console docs category operations in the system backend.",
           "List data sources",
@@ -384,6 +484,13 @@
           "List file storages in the system backend.",
           "List file tables",
           "List file tables in the system backend.",
+          "List frontstage block ancestors in the system backend.",
+          "List frontstage block children in the system backend.",
+          "List frontstage block descendants in the system backend.",
+          "List frontstage block roots in the system backend.",
+          "List frontstage components in the system backend.",
+          "List frontstage interface capabilities in the system backend.",
+          "List frontstage pages in the system backend.",
           "List host infrastructure cache entries",
           "List host infrastructure cache entries in the system backend.",
           "List host infrastructure memory entries",
@@ -396,12 +503,15 @@
           "List MCP bundle library in the system backend.",
           "List MCP bundles official",
           "List MCP bundles official in the system backend.",
+          "List MCP instances page in the system backend.",
           "List MCP interface capabilities",
           "List MCP interface capabilities in the system backend.",
+          "List MCP interface capabilities page in the system backend.",
           "List MCP items",
           "List MCP items in the system backend.",
           "List MCP tools",
           "List MCP tools in the system backend.",
+          "List MCP tools page in the system backend.",
           "List members",
           "List members in the system backend.",
           "List members role options",
@@ -412,14 +522,24 @@
           "List model scope grants in the system backend.",
           "List model templates",
           "List model templates in the system backend.",
+          "List network egress pools in the system backend.",
+          "List network egress providers in the system backend.",
+          "List network egress proxy types in the system backend.",
+          "List network egress routes in the system backend.",
+          "List portable template resources in the system backend.",
+          "List provider trajectory in the system backend.",
+          "List record client trajectory in the system backend.",
+          "List record trace children in the system backend.",
           "List roles",
           "List roles data model options",
           "List roles data model options in the system backend.",
           "List roles in the system backend.",
           "List roles permission options",
           "List roles permission options in the system backend.",
+          "List run trajectory in the system backend.",
           "List system backups",
           "List system backups in the system backend.",
+          "List UI management blocks in the system backend.",
           "List UI management components",
           "List UI management components in the system backend.",
           "List UI management templates",
@@ -428,6 +548,8 @@
           "List user API key role options in the system backend.",
           "List user API keys",
           "List user API keys in the system backend.",
+          "List workflow trajectory in the system backend.",
+          "List workspaces in the system backend.",
           "MCP upstream tools debug",
           "MCP upstream tools debug in the system backend.",
           "Model provider plugins families switch",
@@ -436,16 +558,31 @@
           "Model provider plugins families upgrade in the system backend.",
           "Model provider plugins install official",
           "Model provider plugins install official in the system backend.",
+          "Model providers instances authenticate in the system backend.",
+          "Model providers instances reset credits consume in the system backend.",
           "Model providers instances validate",
           "Model providers instances validate in the system backend.",
+          "Move frontstage blocks in the system backend.",
+          "Move frontstage pages in the system backend.",
           "Move MCP groups",
           "Move MCP groups in the system backend.",
+          "Network egress plugins families switch in the system backend.",
+          "Network egress plugins install official in the system backend.",
+          "Network egress plugins uninstall family in the system backend.",
+          "Network egress plugins uninstall family version in the system backend.",
+          "Network egress pool members add provider egresses in the system backend.",
+          "Network egress pool members create static http in the system backend.",
+          "Network egress pool members test connection in the system backend.",
+          "Network egress providers sync in the system backend.",
           "Patch application",
           "Patch application in the system backend.",
+          "Patch frontstage block node code in the system backend.",
           "Plugin get task",
           "Plugin get task in the system backend.",
           "Plugin list tasks",
           "Plugin list tasks in the system backend.",
+          "Plugin settings module asset in the system backend.",
+          "Plugin settings page in the system backend.",
           "Plugins assign",
           "Plugins assign in the system backend.",
           "Plugins families switch",
@@ -454,18 +591,29 @@
           "Plugins families upgrade in the system backend.",
           "Plugins install official",
           "Plugins install official in the system backend.",
+          "Preview application archive in the system backend.",
           "Preview data sources",
           "Preview data sources in the system backend.",
+          "Preview installed application extension in the system backend.",
+          "Preview installed i18n catalog in the system backend.",
           "Preview MCP bundle library release",
           "Preview MCP bundle library release in the system backend.",
           "Preview official MCP bundle",
           "Preview official MCP bundle in the system backend.",
+          "Preview portable template installation in the system backend.",
           "Preview uploaded MCP bundle",
           "Preview uploaded MCP bundle in the system backend.",
           "Publish application API",
           "Publish application API in the system backend.",
           "Publish UI management templates",
           "Publish UI management templates in the system backend.",
+          "Query conversation trajectory in the system backend.",
+          "Query log conversations in the system backend.",
+          "Query log records in the system backend.",
+          "Query record trajectory in the system backend.",
+          "Read file content in the system backend.",
+          "Read log deletion progress in the system backend.",
+          "Redeem invitation in the system backend.",
           "Refresh MCP tools description",
           "Refresh MCP tools description in the system backend.",
           "Refresh model provider plugins artifact",
@@ -476,6 +624,7 @@
           "Refresh plugins artifact in the system backend.",
           "Refresh plugins catalog projection",
           "Refresh plugins catalog projection in the system backend.",
+          "Remove an installed extension artifact; runtime and capability plugins unload their family while preserving durable data in the system backend.",
           "Repair MCP bundle library release",
           "Repair MCP bundle library release in the system backend.",
           "Replace application API mapping",
@@ -484,6 +633,8 @@
           "Replace application environment variables in the system backend.",
           "Replace application JS dependency selection",
           "Replace application JS dependency selection in the system backend.",
+          "Replace frontstage block code in the system backend.",
+          "Replace MCP directory in the system backend.",
           "Replace members roles",
           "Replace members roles in the system backend.",
           "Replace roles console policy",
@@ -518,34 +669,46 @@
           "Reveal MCP client credential in the system backend.",
           "Reveal model providers instances secrets",
           "Reveal model providers instances secrets in the system backend.",
+          "Revoke all sessions in the system backend.",
           "Revoke application API key",
           "Revoke application API key in the system backend.",
+          "Revoke exact installed contribution permissions in the current workspace in the system backend.",
           "Revoke user API key",
           "Revoke user API key in the system backend.",
           "Save draft",
           "Save draft in the system backend.",
+          "Save frontstage block node code in the system backend.",
+          "Save frontstage tabs document in the system backend.",
           "Save MCP client credential",
           "Save MCP client credential in the system backend.",
+          "Search frontstage block code in the system backend.",
+          "Search frontstage blocks in the system backend.",
           "Search host infrastructure memory entries",
           "Search host infrastructure memory entries in the system backend.",
+          "Search UI management catalog in the system backend.",
           "Select an installed extension version",
           "Select an installed extension version in the system backend.",
           "Settings feature access system applications",
           "Settings feature access system applications in the system backend.",
           "Settings feature access system data models",
           "Settings feature access system data models in the system backend.",
+          "Start a persistent log deletion in the system backend.",
           "Start flow debug run",
           "Start flow debug run in the system backend.",
           "Start flow debug run stream",
           "Start flow debug run stream in the system backend.",
           "Start node debug preview",
           "Start node debug preview in the system backend.",
+          "Stop a log deletion after its current batch in the system backend.",
           "Subscribe flow debug run stream",
           "Subscribe flow debug run stream in the system backend.",
+          "Switch active role in the system backend.",
           "Switch MCP bundle library release",
           "Switch MCP bundle library release in the system backend.",
+          "Switch workspace in the system backend.",
           "Sync MCP bundle library release",
           "Sync MCP bundle library release in the system backend.",
+          "System backups catalog in the system backend.",
           "System backups detail",
           "System backups detail in the system backend.",
           "System backups download",
@@ -558,12 +721,19 @@
           "System backups recovery reauth in the system backend.",
           "System backups recovery status",
           "System backups recovery status in the system backend.",
+          "System backups status in the system backend.",
           "System backups verify",
           "System backups verify in the system backend.",
+          "System runtime process terminate in the system backend.",
           "Test connection",
           "Test connection in the system backend.",
           "Test draft connection",
           "Test draft connection in the system backend.",
+          "UI management catalog download in the system backend.",
+          "UI management catalog index in the system backend.",
+          "UI management catalog page in the system backend.",
+          "UI management catalog sync group in the system backend.",
+          "UI management catalog update status in the system backend.",
           "UI management templates archive",
           "UI management templates archive in the system backend.",
           "UI management templates default set",
@@ -574,6 +744,7 @@
           "Update auth center authenticator config in the system backend.",
           "Update auth center authenticator public UI block",
           "Update auth center authenticator public UI block in the system backend.",
+          "Update auth center login entries enabled in the system backend.",
           "Update billing pricing rules",
           "Update billing pricing rules in the system backend.",
           "Update data sources defaults",
@@ -582,6 +753,10 @@
           "Update extension center in the system backend.",
           "Update file storages",
           "Update file storages in the system backend.",
+          "Update frontstage block descriptors in the system backend.",
+          "Update frontstage block node in the system backend.",
+          "Update frontstage pages in the system backend.",
+          "Update frontstage tabs in the system backend.",
           "Update MCP discovery policy",
           "Update MCP discovery policy in the system backend.",
           "Update MCP instances",
@@ -606,10 +781,16 @@
           "Update model providers main instance in the system backend.",
           "Update model scope grants",
           "Update model scope grants in the system backend.",
+          "Update network egress pool members in the system backend.",
+          "Update network egress pools in the system backend.",
+          "Update network egress providers lifecycle in the system backend.",
+          "Update network egress routes in the system backend.",
           "Update roles",
           "Update roles in the system backend.",
+          "Update UI management blocks in the system backend.",
           "Update UI management components contract",
           "Update UI management components contract in the system backend.",
+          "Update UI management components in the system backend.",
           "Update UI management components state",
           "Update UI management components state in the system backend.",
           "Update UI management templates",
@@ -620,8 +801,10 @@
           "Update workspace in the system backend.",
           "Upload extension center install",
           "Upload extension center install in the system backend.",
+          "Upload file in the system backend.",
           "Upload model provider plugins install",
           "Upload model provider plugins install in the system backend.",
+          "Upload network egress plugins install in the system backend.",
           "Upload plugins install",
           "Upload plugins install in the system backend.",
           "Upload run archive chunk",
@@ -642,16 +825,24 @@
           "View billing pricing catalog in the system backend.",
           "View data sources",
           "View data sources in the system backend.",
+          "View exact installed contribution permissions in the current workspace in the system backend.",
           "View extension center catalog",
           "View extension center catalog in the system backend.",
           "View extension center installed",
           "View extension center installed in the system backend.",
           "View frontend blocks",
           "View frontend blocks in the system backend.",
+          "View frontend blocks type declarations in the system backend.",
+          "View frontstage blocks runtime in the system backend.",
+          "View frontstage data capabilities in the system backend.",
+          "View frontstage tabs in the system backend.",
+          "View frontstage UI templates in the system backend.",
           "View host infrastructure providers",
           "View host infrastructure providers in the system backend.",
+          "View i18n catalog in the system backend.",
           "View JS dependencies",
           "View JS dependencies in the system backend.",
+          "View MCP directory in the system backend.",
           "View MCP discovery policy",
           "View MCP discovery policy in the system backend.",
           "View MCP instances",
@@ -678,6 +869,8 @@
           "View model providers instances in the system backend.",
           "View model providers instances models",
           "View model providers instances models in the system backend.",
+          "View model providers instances reset credits in the system backend.",
+          "View model providers instances usage in the system backend.",
           "View model providers main instance",
           "View model providers main instance in the system backend.",
           "View model providers options",
@@ -688,6 +881,8 @@
           "View model providers request logs in the system backend.",
           "View model providers settings options",
           "View model providers settings options in the system backend.",
+          "View network egress plugins families in the system backend.",
+          "View network egress plugins official catalog in the system backend.",
           "View node contributions",
           "View node contributions in the system backend.",
           "View plugins catalog",
@@ -708,19 +903,34 @@
           "View roles permissions in the system backend.",
           "View system release status",
           "View system release status in the system backend.",
+          "View system runtime processes in the system backend.",
           "View system runtime profile",
-          "View system runtime profile in the system backend."
+          "View system runtime profile in the system backend.",
+          "View UI management components in the system backend."
         ],
         "locale": "en_US",
         "path": "i18n/@taichuy/platform/console/interfaces/en_US.json",
-        "sha256": "sha256:934d6c58bdfaef7f4ce0cc647fa5cb0dc5c397dba8846f061382cdee17b5e8cc"
+        "sha256": "sha256:f1bd9a82f6ea08b0705a480e92d32c34abe87acdc5befd814aa6f73ac5f3516c"
       },
       {
         "keys": [
+          "Activate installed i18n catalog in the system backend.",
+          "Analyze draft in the system backend.",
           "Applications API set enabled",
           "Applications API set enabled in the system backend.",
+          "Assistant create conversation in the system backend.",
+          "Assistant create websocket ticket in the system backend.",
+          "Assistant get conversation messages in the system backend.",
+          "Assistant get legacy snapshot messages in the system backend.",
+          "Assistant get run activity in the system backend.",
+          "Assistant get settings in the system backend.",
+          "Assistant list conversations in the system backend.",
+          "Assistant runs websocket in the system backend.",
+          "Assistant start run in the system backend.",
+          "Assistant start run stream in the system backend.",
           "Auth center authenticators order",
           "Auth center authenticators order in the system backend.",
+          "Auth center login entries order in the system backend.",
           "Batch delete models",
           "Batch delete models in the system backend.",
           "Billing credit adjust",
@@ -735,6 +945,7 @@
           "Bind file tables storage in the system backend.",
           "Cancel flow run",
           "Cancel flow run in the system backend.",
+          "Change password in the system backend.",
           "Check extension center update",
           "Check extension center update in the system backend.",
           "Check i18n catalog update",
@@ -747,14 +958,19 @@
           "Clear host infrastructure cache entry in the system backend.",
           "Clear model providers request logs",
           "Clear model providers request logs in the system backend.",
+          "Communications files image in the system backend.",
+          "Communications files info in the system backend.",
           "Complete callback task",
           "Complete callback task in the system backend.",
           "Complete run archive upload session",
           "Complete run archive upload session in the system backend.",
+          "Console health in the system backend.",
           "Copy auth center authenticators",
           "Copy auth center authenticators in the system backend.",
+          "Copy auth center login entries in the system backend.",
           "Copy MCP instances",
           "Copy MCP instances in the system backend.",
+          "Count imported logs in a deletion scope in the system backend.",
           "Create application",
           "Create application API key",
           "Create application API key in the system backend.",
@@ -763,6 +979,7 @@
           "Create application tag in the system backend.",
           "Create auth center authenticators",
           "Create auth center authenticators in the system backend.",
+          "Create auth center login entries in the system backend.",
           "Create billing pricing rules",
           "Create billing pricing rules in the system backend.",
           "Create data sources",
@@ -771,6 +988,10 @@
           "Create file storages in the system backend.",
           "Create file tables",
           "Create file tables in the system backend.",
+          "Create frontstage blocks in the system backend.",
+          "Create frontstage groups in the system backend.",
+          "Create frontstage pages in the system backend.",
+          "Create frontstage tabs in the system backend.",
           "Create MCP instances",
           "Create MCP instances in the system backend.",
           "Create MCP tool bindings",
@@ -789,12 +1010,19 @@
           "Create model providers instances in the system backend.",
           "Create model scope grants",
           "Create model scope grants in the system backend.",
+          "Create network egress pool members in the system backend.",
+          "Create network egress pools in the system backend.",
+          "Create network egress providers in the system backend.",
+          "Create network egress proxies in the system backend.",
+          "Create network egress routes in the system backend.",
           "Create roles",
           "Create roles in the system backend.",
           "Create run archive upload session",
           "Create run archive upload session in the system backend.",
           "Create system backups",
           "Create system backups in the system backend.",
+          "Create UI management blocks in the system backend.",
+          "Create UI management components in the system backend.",
           "Create UI management templates",
           "Create UI management templates in the system backend.",
           "Create user API key",
@@ -811,6 +1039,7 @@
           "Delete applications in the system backend.",
           "Delete auth center authenticators",
           "Delete auth center authenticators in the system backend.",
+          "Delete auth center login entries in the system backend.",
           "Delete billing pricing rules",
           "Delete billing pricing rules in the system backend.",
           "Delete debug variable cache entries",
@@ -819,6 +1048,10 @@
           "Delete file storages in the system backend.",
           "Delete file tables",
           "Delete file tables in the system backend.",
+          "Delete frontstage block leaf in the system backend.",
+          "Delete frontstage block subtree in the system backend.",
+          "Delete frontstage pages in the system backend.",
+          "Delete frontstage tabs in the system backend.",
           "Delete i18n catalog custom keys",
           "Delete i18n catalog custom keys in the system backend.",
           "Delete MCP bundle library release",
@@ -849,12 +1082,20 @@
           "Delete model providers instances in the system backend.",
           "Delete model providers request logs",
           "Delete model providers request logs in the system backend.",
+          "Delete network egress pool members batch in the system backend.",
+          "Delete network egress pool members in the system backend.",
+          "Delete network egress pools in the system backend.",
+          "Delete network egress routes in the system backend.",
           "Delete plugins families",
           "Delete plugins families in the system backend.",
           "Delete roles",
           "Delete roles in the system backend.",
+          "Delete session in the system backend.",
           "Delete system backups",
           "Delete system backups in the system backend.",
+          "Delete UI management blocks in the system backend.",
+          "Delete UI management components in the system backend.",
+          "Delete UI management templates in the system backend.",
           "Disable an installed executable extension",
           "Disable an installed executable extension in the system backend.",
           "Disable billing credit",
@@ -865,6 +1106,7 @@
           "Discover data sources in the system backend.",
           "Discover MCP upstream connections",
           "Discover MCP upstream connections in the system backend.",
+          "Dispatch frontstage callable interface in the system backend.",
           "Enable an installed executable extension",
           "Enable an installed executable extension in the system backend.",
           "Enable auth center authenticators",
@@ -875,6 +1117,7 @@
           "Enable members in the system backend.",
           "Enable plugins",
           "Enable plugins in the system backend.",
+          "Evaluate in the system backend.",
           "Execute MCP debug",
           "Execute MCP debug in the system backend.",
           "Export application run archive",
@@ -893,8 +1136,13 @@
           "Export MCP catalog in the system backend.",
           "Export MCP instances",
           "Export MCP instances in the system backend.",
+          "Export selected portable definitions in the system backend.",
           "Extension center catalog detail",
           "Extension center catalog detail in the system backend.",
+          "Find the latest log deletion in the system backend.",
+          "Frontstage actions dispatch in the system backend.",
+          "Frontstage blocks open in the system backend.",
+          "Frontstage queries dispatch in the system backend.",
           "Get application",
           "Get application API docs catalog",
           "Get application API docs catalog in the system backend.",
@@ -935,16 +1183,29 @@
           "Get application run trace tree in the system backend.",
           "Get application runtime activity",
           "Get application runtime activity in the system backend.",
+          "Get client trajectory section in the system backend.",
           "Get console docs catalog",
           "Get console docs catalog in the system backend.",
           "Get console docs category openapi",
           "Get console docs category openapi in the system backend.",
           "Get console docs operation openapi",
           "Get console docs operation openapi in the system backend.",
+          "Get console navigation in the system backend.",
+          "Get conversation trajectory section in the system backend.",
           "Get debug variable snapshot",
           "Get debug variable snapshot in the system backend.",
           "Get flow debug run snapshot",
           "Get flow debug run snapshot in the system backend.",
+          "Get frontstage block code fragment in the system backend.",
+          "Get frontstage block context contract in the system backend.",
+          "Get frontstage block delete impact in the system backend.",
+          "Get frontstage block node code in the system backend.",
+          "Get frontstage block node in the system backend.",
+          "Get frontstage bootstrap in the system backend.",
+          "Get frontstage component in the system backend.",
+          "Get frontstage component module asset in the system backend.",
+          "Get frontstage interface capability in the system backend.",
+          "Get frontstage page detail in the system backend.",
           "Get host infrastructure cache overview",
           "Get host infrastructure cache overview in the system backend.",
           "Get host infrastructure memory overview",
@@ -955,24 +1216,36 @@
           "Get host infrastructure memory stats overview in the system backend.",
           "Get i18n catalog state",
           "Get i18n catalog state in the system backend.",
+          "Get log record in the system backend.",
           "Get MCP bundle export defaults",
           "Get MCP bundle export defaults in the system backend.",
           "Get MCP catalog",
           "Get MCP catalog in the system backend.",
+          "Get MCP interface capability in the system backend.",
           "Get MCP tool",
           "Get MCP tool in the system backend.",
+          "Get me in the system backend.",
           "Get node last run",
           "Get node last run in the system backend.",
           "Get orchestration",
           "Get orchestration in the system backend.",
+          "Get provider trajectory body in the system backend.",
+          "Get query fields in the system backend.",
+          "Get record client trajectory section in the system backend.",
+          "Get record trace tree in the system backend.",
           "Get run archive import job",
           "Get run archive import job in the system backend.",
+          "Get run payload in the system backend.",
           "Get runtime debug artifact",
           "Get runtime debug artifact in the system backend.",
           "Get runtime debug stream",
           "Get runtime debug stream in the system backend.",
+          "Get session in the system backend.",
           "Get workflow schedule trigger",
           "Get workflow schedule trigger in the system backend.",
+          "Get workflow trajectory body in the system backend.",
+          "Get workspace in the system backend.",
+          "Grant exact installed contribution permissions in the current workspace in the system backend.",
           "Host infrastructure providers configure",
           "Host infrastructure providers configure in the system backend.",
           "I18n catalog entries detail",
@@ -985,12 +1258,14 @@
           "Import applications orchestration template in the system backend.",
           "Import billing pricing catalog",
           "Import billing pricing catalog in the system backend.",
+          "Import installed application extension in the system backend.",
           "Import MCP bundle library release",
           "Import MCP bundle library release in the system backend.",
           "Import MCP upstream tools",
           "Import MCP upstream tools in the system backend.",
           "Import official MCP bundle",
           "Import official MCP bundle in the system backend.",
+          "Import remote file in the system backend.",
           "Import system backups",
           "Import system backups in the system backend.",
           "Import uploaded MCP bundle",
@@ -1003,10 +1278,12 @@
           "Install plugins artifact",
           "Install plugins artifact in the system backend.",
           "Install plugins in the system backend.",
+          "Install portable template resources in the system backend.",
           "List agent flow data model options",
           "List agent flow data model options in the system backend.",
           "List agent flow data source options",
           "List agent flow data source options in the system backend.",
+          "List agent flow http node proxy options in the system backend.",
           "List application API keys",
           "List application API keys in the system backend.",
           "List application conversation messages",
@@ -1027,6 +1304,8 @@
           "List billing credit ledger in the system backend.",
           "List billing pricing rules",
           "List billing pricing rules in the system backend.",
+          "List billing pricing targets in the system backend.",
+          "List client trajectory in the system backend.",
           "List console docs category operations",
           "List console docs category operations in the system backend.",
           "List data sources",
@@ -1035,6 +1314,13 @@
           "List file storages in the system backend.",
           "List file tables",
           "List file tables in the system backend.",
+          "List frontstage block ancestors in the system backend.",
+          "List frontstage block children in the system backend.",
+          "List frontstage block descendants in the system backend.",
+          "List frontstage block roots in the system backend.",
+          "List frontstage components in the system backend.",
+          "List frontstage interface capabilities in the system backend.",
+          "List frontstage pages in the system backend.",
           "List host infrastructure cache entries",
           "List host infrastructure cache entries in the system backend.",
           "List host infrastructure memory entries",
@@ -1047,12 +1333,15 @@
           "List MCP bundle library in the system backend.",
           "List MCP bundles official",
           "List MCP bundles official in the system backend.",
+          "List MCP instances page in the system backend.",
           "List MCP interface capabilities",
           "List MCP interface capabilities in the system backend.",
+          "List MCP interface capabilities page in the system backend.",
           "List MCP items",
           "List MCP items in the system backend.",
           "List MCP tools",
           "List MCP tools in the system backend.",
+          "List MCP tools page in the system backend.",
           "List members",
           "List members in the system backend.",
           "List members role options",
@@ -1063,14 +1352,24 @@
           "List model scope grants in the system backend.",
           "List model templates",
           "List model templates in the system backend.",
+          "List network egress pools in the system backend.",
+          "List network egress providers in the system backend.",
+          "List network egress proxy types in the system backend.",
+          "List network egress routes in the system backend.",
+          "List portable template resources in the system backend.",
+          "List provider trajectory in the system backend.",
+          "List record client trajectory in the system backend.",
+          "List record trace children in the system backend.",
           "List roles",
           "List roles data model options",
           "List roles data model options in the system backend.",
           "List roles in the system backend.",
           "List roles permission options",
           "List roles permission options in the system backend.",
+          "List run trajectory in the system backend.",
           "List system backups",
           "List system backups in the system backend.",
+          "List UI management blocks in the system backend.",
           "List UI management components",
           "List UI management components in the system backend.",
           "List UI management templates",
@@ -1079,6 +1378,8 @@
           "List user API key role options in the system backend.",
           "List user API keys",
           "List user API keys in the system backend.",
+          "List workflow trajectory in the system backend.",
+          "List workspaces in the system backend.",
           "MCP upstream tools debug",
           "MCP upstream tools debug in the system backend.",
           "Model provider plugins families switch",
@@ -1087,16 +1388,31 @@
           "Model provider plugins families upgrade in the system backend.",
           "Model provider plugins install official",
           "Model provider plugins install official in the system backend.",
+          "Model providers instances authenticate in the system backend.",
+          "Model providers instances reset credits consume in the system backend.",
           "Model providers instances validate",
           "Model providers instances validate in the system backend.",
+          "Move frontstage blocks in the system backend.",
+          "Move frontstage pages in the system backend.",
           "Move MCP groups",
           "Move MCP groups in the system backend.",
+          "Network egress plugins families switch in the system backend.",
+          "Network egress plugins install official in the system backend.",
+          "Network egress plugins uninstall family in the system backend.",
+          "Network egress plugins uninstall family version in the system backend.",
+          "Network egress pool members add provider egresses in the system backend.",
+          "Network egress pool members create static http in the system backend.",
+          "Network egress pool members test connection in the system backend.",
+          "Network egress providers sync in the system backend.",
           "Patch application",
           "Patch application in the system backend.",
+          "Patch frontstage block node code in the system backend.",
           "Plugin get task",
           "Plugin get task in the system backend.",
           "Plugin list tasks",
           "Plugin list tasks in the system backend.",
+          "Plugin settings module asset in the system backend.",
+          "Plugin settings page in the system backend.",
           "Plugins assign",
           "Plugins assign in the system backend.",
           "Plugins families switch",
@@ -1105,18 +1421,29 @@
           "Plugins families upgrade in the system backend.",
           "Plugins install official",
           "Plugins install official in the system backend.",
+          "Preview application archive in the system backend.",
           "Preview data sources",
           "Preview data sources in the system backend.",
+          "Preview installed application extension in the system backend.",
+          "Preview installed i18n catalog in the system backend.",
           "Preview MCP bundle library release",
           "Preview MCP bundle library release in the system backend.",
           "Preview official MCP bundle",
           "Preview official MCP bundle in the system backend.",
+          "Preview portable template installation in the system backend.",
           "Preview uploaded MCP bundle",
           "Preview uploaded MCP bundle in the system backend.",
           "Publish application API",
           "Publish application API in the system backend.",
           "Publish UI management templates",
           "Publish UI management templates in the system backend.",
+          "Query conversation trajectory in the system backend.",
+          "Query log conversations in the system backend.",
+          "Query log records in the system backend.",
+          "Query record trajectory in the system backend.",
+          "Read file content in the system backend.",
+          "Read log deletion progress in the system backend.",
+          "Redeem invitation in the system backend.",
           "Refresh MCP tools description",
           "Refresh MCP tools description in the system backend.",
           "Refresh model provider plugins artifact",
@@ -1127,6 +1454,7 @@
           "Refresh plugins artifact in the system backend.",
           "Refresh plugins catalog projection",
           "Refresh plugins catalog projection in the system backend.",
+          "Remove an installed extension artifact; runtime and capability plugins unload their family while preserving durable data in the system backend.",
           "Repair MCP bundle library release",
           "Repair MCP bundle library release in the system backend.",
           "Replace application API mapping",
@@ -1135,6 +1463,8 @@
           "Replace application environment variables in the system backend.",
           "Replace application JS dependency selection",
           "Replace application JS dependency selection in the system backend.",
+          "Replace frontstage block code in the system backend.",
+          "Replace MCP directory in the system backend.",
           "Replace members roles",
           "Replace members roles in the system backend.",
           "Replace roles console policy",
@@ -1169,34 +1499,46 @@
           "Reveal MCP client credential in the system backend.",
           "Reveal model providers instances secrets",
           "Reveal model providers instances secrets in the system backend.",
+          "Revoke all sessions in the system backend.",
           "Revoke application API key",
           "Revoke application API key in the system backend.",
+          "Revoke exact installed contribution permissions in the current workspace in the system backend.",
           "Revoke user API key",
           "Revoke user API key in the system backend.",
           "Save draft",
           "Save draft in the system backend.",
+          "Save frontstage block node code in the system backend.",
+          "Save frontstage tabs document in the system backend.",
           "Save MCP client credential",
           "Save MCP client credential in the system backend.",
+          "Search frontstage block code in the system backend.",
+          "Search frontstage blocks in the system backend.",
           "Search host infrastructure memory entries",
           "Search host infrastructure memory entries in the system backend.",
+          "Search UI management catalog in the system backend.",
           "Select an installed extension version",
           "Select an installed extension version in the system backend.",
           "Settings feature access system applications",
           "Settings feature access system applications in the system backend.",
           "Settings feature access system data models",
           "Settings feature access system data models in the system backend.",
+          "Start a persistent log deletion in the system backend.",
           "Start flow debug run",
           "Start flow debug run in the system backend.",
           "Start flow debug run stream",
           "Start flow debug run stream in the system backend.",
           "Start node debug preview",
           "Start node debug preview in the system backend.",
+          "Stop a log deletion after its current batch in the system backend.",
           "Subscribe flow debug run stream",
           "Subscribe flow debug run stream in the system backend.",
+          "Switch active role in the system backend.",
           "Switch MCP bundle library release",
           "Switch MCP bundle library release in the system backend.",
+          "Switch workspace in the system backend.",
           "Sync MCP bundle library release",
           "Sync MCP bundle library release in the system backend.",
+          "System backups catalog in the system backend.",
           "System backups detail",
           "System backups detail in the system backend.",
           "System backups download",
@@ -1209,12 +1551,19 @@
           "System backups recovery reauth in the system backend.",
           "System backups recovery status",
           "System backups recovery status in the system backend.",
+          "System backups status in the system backend.",
           "System backups verify",
           "System backups verify in the system backend.",
+          "System runtime process terminate in the system backend.",
           "Test connection",
           "Test connection in the system backend.",
           "Test draft connection",
           "Test draft connection in the system backend.",
+          "UI management catalog download in the system backend.",
+          "UI management catalog index in the system backend.",
+          "UI management catalog page in the system backend.",
+          "UI management catalog sync group in the system backend.",
+          "UI management catalog update status in the system backend.",
           "UI management templates archive",
           "UI management templates archive in the system backend.",
           "UI management templates default set",
@@ -1225,6 +1574,7 @@
           "Update auth center authenticator config in the system backend.",
           "Update auth center authenticator public UI block",
           "Update auth center authenticator public UI block in the system backend.",
+          "Update auth center login entries enabled in the system backend.",
           "Update billing pricing rules",
           "Update billing pricing rules in the system backend.",
           "Update data sources defaults",
@@ -1233,6 +1583,10 @@
           "Update extension center in the system backend.",
           "Update file storages",
           "Update file storages in the system backend.",
+          "Update frontstage block descriptors in the system backend.",
+          "Update frontstage block node in the system backend.",
+          "Update frontstage pages in the system backend.",
+          "Update frontstage tabs in the system backend.",
           "Update MCP discovery policy",
           "Update MCP discovery policy in the system backend.",
           "Update MCP instances",
@@ -1257,10 +1611,16 @@
           "Update model providers main instance in the system backend.",
           "Update model scope grants",
           "Update model scope grants in the system backend.",
+          "Update network egress pool members in the system backend.",
+          "Update network egress pools in the system backend.",
+          "Update network egress providers lifecycle in the system backend.",
+          "Update network egress routes in the system backend.",
           "Update roles",
           "Update roles in the system backend.",
+          "Update UI management blocks in the system backend.",
           "Update UI management components contract",
           "Update UI management components contract in the system backend.",
+          "Update UI management components in the system backend.",
           "Update UI management components state",
           "Update UI management components state in the system backend.",
           "Update UI management templates",
@@ -1271,8 +1631,10 @@
           "Update workspace in the system backend.",
           "Upload extension center install",
           "Upload extension center install in the system backend.",
+          "Upload file in the system backend.",
           "Upload model provider plugins install",
           "Upload model provider plugins install in the system backend.",
+          "Upload network egress plugins install in the system backend.",
           "Upload plugins install",
           "Upload plugins install in the system backend.",
           "Upload run archive chunk",
@@ -1293,16 +1655,24 @@
           "View billing pricing catalog in the system backend.",
           "View data sources",
           "View data sources in the system backend.",
+          "View exact installed contribution permissions in the current workspace in the system backend.",
           "View extension center catalog",
           "View extension center catalog in the system backend.",
           "View extension center installed",
           "View extension center installed in the system backend.",
           "View frontend blocks",
           "View frontend blocks in the system backend.",
+          "View frontend blocks type declarations in the system backend.",
+          "View frontstage blocks runtime in the system backend.",
+          "View frontstage data capabilities in the system backend.",
+          "View frontstage tabs in the system backend.",
+          "View frontstage UI templates in the system backend.",
           "View host infrastructure providers",
           "View host infrastructure providers in the system backend.",
+          "View i18n catalog in the system backend.",
           "View JS dependencies",
           "View JS dependencies in the system backend.",
+          "View MCP directory in the system backend.",
           "View MCP discovery policy",
           "View MCP discovery policy in the system backend.",
           "View MCP instances",
@@ -1329,6 +1699,8 @@
           "View model providers instances in the system backend.",
           "View model providers instances models",
           "View model providers instances models in the system backend.",
+          "View model providers instances reset credits in the system backend.",
+          "View model providers instances usage in the system backend.",
           "View model providers main instance",
           "View model providers main instance in the system backend.",
           "View model providers options",
@@ -1339,6 +1711,8 @@
           "View model providers request logs in the system backend.",
           "View model providers settings options",
           "View model providers settings options in the system backend.",
+          "View network egress plugins families in the system backend.",
+          "View network egress plugins official catalog in the system backend.",
           "View node contributions",
           "View node contributions in the system backend.",
           "View plugins catalog",
@@ -1359,12 +1733,14 @@
           "View roles permissions in the system backend.",
           "View system release status",
           "View system release status in the system backend.",
+          "View system runtime processes in the system backend.",
           "View system runtime profile",
-          "View system runtime profile in the system backend."
+          "View system runtime profile in the system backend.",
+          "View UI management components in the system backend."
         ],
         "locale": "zh_Hans",
         "path": "i18n/@taichuy/platform/console/interfaces/zh_Hans.json",
-        "sha256": "sha256:94f7ff344d128fcdf58f08117dbc96b0b6f658d0a9a30c6d5b7927dd232dfe7c"
+        "sha256": "sha256:69a7065591caacda9a602234d99c863454611ed44dfb804265e9a0a428834554"
       },
       {
         "keys": [
@@ -1697,13 +2073,13 @@
         "sha256": "sha256:0e4a9ef46625f96367b250d16a1fb8941357251c3608c87d34808d57a795ff1b"
       }
     ],
-    "generated_at": "2026-08-19T09:46:07.000Z",
+    "generated_at": "2026-12-04T19:37:43.907Z",
     "locales": [
       "en_US",
       "zh_Hans"
     ],
     "schema_version": "1flowbase.i18n-catalog-seed/v2",
-    "semantic_sha256": "sha256:12a7f55003d06723fead00a9124015b369c692df0317574c8e631966f99b1577",
+    "semantic_sha256": "sha256:a113fdbc265d135b5a02f9a9656ee45cd77fa67ee66c17f2ec384cfd3cb5e49d",
     "source_locale": "en_US"
   },
   "messages": [
@@ -1715,10 +2091,24 @@
       }
     },
     {
+      "key": "Activate installed i18n catalog in the system backend.",
+      "translations": {
+        "en_US": "Activates the exact local extension artifact at the expected catalog revision while preserving custom translations and overrides.",
+        "zh_Hans": "按预期目录修订激活指定本地扩展制品，保留自定义翻译和覆盖值。"
+      }
+    },
+    {
       "key": "Agent Flow",
       "translations": {
         "en_US": "Agent Flow",
         "zh_Hans": "Agent Flow"
+      }
+    },
+    {
+      "key": "Allow new user registration",
+      "translations": {
+        "en_US": "Allow new user registration",
+        "zh_Hans": "允许新用户注册"
       }
     },
     {
@@ -1733,6 +2123,13 @@
       "translations": {
         "en_US": "Allow records in the current workspace",
         "zh_Hans": "允许当前工作区中的记录"
+      }
+    },
+    {
+      "key": "Analyze draft in the system backend.",
+      "translations": {
+        "en_US": "Read variable catalogs and configuration diagnostics for a client draft without saving or executing it.",
+        "zh_Hans": "读取客户端草稿的变量目录和配置诊断，不保存或执行草稿。"
       }
     },
     {
@@ -1813,6 +2210,76 @@
       }
     },
     {
+      "key": "Assistant create conversation in the system backend.",
+      "translations": {
+        "en_US": "Creates a server-owned assistant conversation for the current Cookie session, workspace, and selected Agent Flow application.",
+        "zh_Hans": "为当前 Cookie 会话、工作区和选定的 Agent Flow 应用创建由服务端管理的助手会话。"
+      }
+    },
+    {
+      "key": "Assistant create websocket ticket in the system backend.",
+      "translations": {
+        "en_US": "Creates a short-lived single-use ticket bound to the current Cookie session, workspace, application, CSRF-authorized request, and browser Origin.",
+        "zh_Hans": "创建绑定当前 Cookie 会话、工作区、应用、经 CSRF 授权的请求及浏览器来源的短期一次性票据。"
+      }
+    },
+    {
+      "key": "Assistant get conversation messages in the system backend.",
+      "translations": {
+        "en_US": "Reads visible messages in one server-owned embedded assistant conversation after workspace, user, and application filtering.",
+        "zh_Hans": "按工作区、用户和应用过滤后，读取服务端管理的一次内嵌助手会话中的可见消息。"
+      }
+    },
+    {
+      "key": "Assistant get legacy snapshot messages in the system backend.",
+      "translations": {
+        "en_US": "Reads the visible messages for one pre-conversation embedded assistant run as an immutable legacy snapshot.",
+        "zh_Hans": "以不可变历史快照读取旧版内嵌助手单次运行中的可见消息。"
+      }
+    },
+    {
+      "key": "Assistant get run activity in the system backend.",
+      "translations": {
+        "en_US": "Reads durable runtime events in stream order after verifying that the run belongs to the current Cookie session user and selected Agent Flow application.",
+        "zh_Hans": "确认运行属于当前 Cookie 会话用户及选定的 Agent Flow 应用后，按流顺序读取已持久化的运行时事件。"
+      }
+    },
+    {
+      "key": "Assistant get settings in the system backend.",
+      "translations": {
+        "en_US": "Read the signed-in user's assistant configuration.",
+        "zh_Hans": "读取当前登录用户的助手配置。"
+      }
+    },
+    {
+      "key": "Assistant list conversations in the system backend.",
+      "translations": {
+        "en_US": "Lists the current Cookie session user's embedded assistant conversations and legacy single-run snapshots for one selected Agent Flow application.",
+        "zh_Hans": "列出当前 Cookie 会话用户在选定 Agent Flow 应用中的内嵌助手会话及历史单次运行快照。"
+      }
+    },
+    {
+      "key": "Assistant runs websocket in the system backend.",
+      "translations": {
+        "en_US": "Upgrade a cookie session using a ticket in the offered WebSocket subprotocol. The selected subprotocol is 1flowbase.assistant.v1.",
+        "zh_Hans": "使用 WebSocket 子协议中提交的票据升级 Cookie 会话，选用的子协议为 1flowbase.assistant.v1。"
+      }
+    },
+    {
+      "key": "Assistant start run in the system backend.",
+      "translations": {
+        "en_US": "Start an assistant execution for the current user.",
+        "zh_Hans": "为当前用户启动一次助手执行。"
+      }
+    },
+    {
+      "key": "Assistant start run stream in the system backend.",
+      "translations": {
+        "en_US": "Creates a session-principal published Agent Flow run and returns its Runtime Event Stream for the embedded Preview console.",
+        "zh_Hans": "以会话主体运行已发布的 Agent Flow，并向内嵌预览控制台返回运行时事件流。"
+      }
+    },
+    {
       "key": "Attachments",
       "translations": {
         "en_US": "Attachments",
@@ -1831,6 +2298,13 @@
       "translations": {
         "en_US": "Auth center authenticators order in the system backend.",
         "zh_Hans": "调整认证中心认证器顺序（系统后端）"
+      }
+    },
+    {
+      "key": "Auth center login entries order in the system backend.",
+      "translations": {
+        "en_US": "Set the order in which sign-in entries are presented.",
+        "zh_Hans": "设置登录入口的展示顺序。"
       }
     },
     {
@@ -1988,6 +2462,13 @@
       }
     },
     {
+      "key": "Callback URL",
+      "translations": {
+        "en_US": "Callback URL",
+        "zh_Hans": "回调地址"
+      }
+    },
+    {
       "key": "Cancel",
       "translations": {
         "en_US": "Cancel",
@@ -2006,6 +2487,13 @@
       "translations": {
         "en_US": "Cancel flow run in the system backend.",
         "zh_Hans": "取消流程运行（系统后端）"
+      }
+    },
+    {
+      "key": "Change password in the system backend.",
+      "translations": {
+        "en_US": "Change the password of the currently authenticated user.",
+        "zh_Hans": "修改当前已认证用户的密码。"
       }
     },
     {
@@ -2048,6 +2536,13 @@
       "translations": {
         "en_US": "Check MCP tools description in the system backend.",
         "zh_Hans": "检查 MCP 工具描述（系统后端）"
+      }
+    },
+    {
+      "key": "Checked only on first registration. Set to 0 for no minimum. For accounts created on February 29, the anniversary falls on February 28 in non-leap years.",
+      "translations": {
+        "en_US": "Checked only on first registration. Set to 0 for no minimum. For accounts created on February 29, the anniversary falls on February 28 in non-leap years.",
+        "zh_Hans": "仅首次注册检查，0 表示不限年限；非闰年 2 月 29 日周年按 2 月 28 日计算"
       }
     },
     {
@@ -2100,6 +2595,34 @@
       }
     },
     {
+      "key": "Client ID",
+      "translations": {
+        "en_US": "Client ID",
+        "zh_Hans": "客户端ID"
+      }
+    },
+    {
+      "key": "Client secret",
+      "translations": {
+        "en_US": "Client secret",
+        "zh_Hans": "客户端密钥"
+      }
+    },
+    {
+      "key": "Communications files image in the system backend.",
+      "translations": {
+        "en_US": "Read an authorized image on explicit request with a caller-supplied file size budget; the MCP tool projects native image content.",
+        "zh_Hans": "按显式请求和调用方给出的文件大小预算读取已授权图片；MCP 工具返回原生图片内容。"
+      }
+    },
+    {
+      "key": "Communications files info in the system backend.",
+      "translations": {
+        "en_US": "Return authorized file identifiers, size, MIME and preview URL without file contents or a public grant.",
+        "zh_Hans": "返回已授权文件的标识、大小、MIME 类型和预览地址，不返回文件内容，也不授予公开访问权限。"
+      }
+    },
+    {
       "key": "Complete callback task",
       "translations": {
         "en_US": "Complete callback task",
@@ -2135,6 +2658,13 @@
       }
     },
     {
+      "key": "Console health in the system backend.",
+      "translations": {
+        "en_US": "Report the health of the console API.",
+        "zh_Hans": "报告控制台 API 的健康状态。"
+      }
+    },
+    {
       "key": "Console routes available to every signed-in user",
       "translations": {
         "en_US": "Console routes available to every signed-in user",
@@ -2156,6 +2686,13 @@
       }
     },
     {
+      "key": "Copy auth center login entries in the system backend.",
+      "translations": {
+        "en_US": "Create a copy of the specified authentication entry.",
+        "zh_Hans": "复制指定的认证入口。"
+      }
+    },
+    {
       "key": "Copy MCP instances",
       "translations": {
         "en_US": "Copy MCP instances",
@@ -2167,6 +2704,13 @@
       "translations": {
         "en_US": "Copy MCP instances in the system backend.",
         "zh_Hans": "复制 MCP 实例（系统后端）"
+      }
+    },
+    {
+      "key": "Count imported logs in a deletion scope in the system backend.",
+      "translations": {
+        "en_US": "Preview imported Agent Logs records or complete terminal Agent Flow and Workflow tasks. Active native tasks and assistant history seeds are excluded. Financial ledgers and billing sessions are retained.",
+        "zh_Hans": "预览可删除的导入日志或已终结的 Agent Flow 与工作流任务；排除活动原生任务和助手历史种子，保留财务账本与计费会话。"
       }
     },
     {
@@ -2240,6 +2784,13 @@
       }
     },
     {
+      "key": "Create auth center login entries in the system backend.",
+      "translations": {
+        "en_US": "Add a sign-in entry to the authentication center.",
+        "zh_Hans": "向认证中心添加登录入口。"
+      }
+    },
+    {
       "key": "Create billing pricing rules",
       "translations": {
         "en_US": "Create billing pricing rules",
@@ -2293,6 +2844,34 @@
       "translations": {
         "en_US": "Create file tables in the system backend.",
         "zh_Hans": "创建文件表（系统后端）"
+      }
+    },
+    {
+      "key": "Create frontstage blocks in the system backend.",
+      "translations": {
+        "en_US": "Creates one independently stored Block Node Descriptor v1 in the page ordered-tree partition.",
+        "zh_Hans": "在页面的有序树分区中创建一个独立存储的 v1 区块节点描述符。"
+      }
+    },
+    {
+      "key": "Create frontstage groups in the system backend.",
+      "translations": {
+        "en_US": "Create a group for organizing Frontstage pages.",
+        "zh_Hans": "创建用于组织前台页面的分组。"
+      }
+    },
+    {
+      "key": "Create frontstage pages in the system backend.",
+      "translations": {
+        "en_US": "Add a page to the Frontstage page collection.",
+        "zh_Hans": "向前台页面集合添加页面。"
+      }
+    },
+    {
+      "key": "Create frontstage tabs in the system backend.",
+      "translations": {
+        "en_US": "Add a tab to the identified Frontstage page.",
+        "zh_Hans": "向指定的前台页面添加标签页。"
       }
     },
     {
@@ -2422,6 +3001,41 @@
       }
     },
     {
+      "key": "Create network egress pool members in the system backend.",
+      "translations": {
+        "en_US": "Add a member to the specified egress pool.",
+        "zh_Hans": "向指定出口池添加成员。"
+      }
+    },
+    {
+      "key": "Create network egress pools in the system backend.",
+      "translations": {
+        "en_US": "Create a pool for grouping network egress members.",
+        "zh_Hans": "创建用于组织网络出口成员的出口池。"
+      }
+    },
+    {
+      "key": "Create network egress providers in the system backend.",
+      "translations": {
+        "en_US": "Register a provider for network egress.",
+        "zh_Hans": "注册网络出口提供方。"
+      }
+    },
+    {
+      "key": "Create network egress proxies in the system backend.",
+      "translations": {
+        "en_US": "Create a proxy through the network egress pool interface.",
+        "zh_Hans": "通过网络出口池接口创建代理。"
+      }
+    },
+    {
+      "key": "Create network egress routes in the system backend.",
+      "translations": {
+        "en_US": "Create a rule for routing network egress.",
+        "zh_Hans": "创建网络出口路由规则。"
+      }
+    },
+    {
       "key": "Create roles",
       "translations": {
         "en_US": "Create roles",
@@ -2461,6 +3075,20 @@
       "translations": {
         "en_US": "Create system backups in the system backend.",
         "zh_Hans": "Create system backups in the system backend."
+      }
+    },
+    {
+      "key": "Create UI management blocks in the system backend.",
+      "translations": {
+        "en_US": "Copy an authorized native contribution into an independent workspace-owned block definition.",
+        "zh_Hans": "将已授权的原生贡献项复制为工作区独立拥有的区块定义。"
+      }
+    },
+    {
+      "key": "Create UI management components in the system backend.",
+      "translations": {
+        "en_US": "Register a new managed UI component.",
+        "zh_Hans": "注册新的受管界面组件。"
       }
     },
     {
@@ -2667,6 +3295,13 @@
       }
     },
     {
+      "key": "Delete auth center login entries in the system backend.",
+      "translations": {
+        "en_US": "Remove the selected sign-in entry from the authentication center.",
+        "zh_Hans": "从认证中心移除选定的登录入口。"
+      }
+    },
+    {
       "key": "Delete billing pricing rules",
       "translations": {
         "en_US": "Delete billing pricing rules",
@@ -2720,6 +3355,34 @@
       "translations": {
         "en_US": "Delete file tables in the system backend.",
         "zh_Hans": "删除文件表（系统后端）"
+      }
+    },
+    {
+      "key": "Delete frontstage block leaf in the system backend.",
+      "translations": {
+        "en_US": "Deletes one leaf block; nodes with children require the explicit subtree action.",
+        "zh_Hans": "删除一个叶子区块；有子节点时必须显式删除子树。"
+      }
+    },
+    {
+      "key": "Delete frontstage block subtree in the system backend.",
+      "translations": {
+        "en_US": "Explicitly deletes a block subtree after the caller confirms the backend impact count.",
+        "zh_Hans": "调用方确认后端计算的影响数量后，显式删除区块子树。"
+      }
+    },
+    {
+      "key": "Delete frontstage pages in the system backend.",
+      "translations": {
+        "en_US": "Remove the selected page from the Frontstage page collection.",
+        "zh_Hans": "从前台页面集合中移除选定页面。"
+      }
+    },
+    {
+      "key": "Delete frontstage tabs in the system backend.",
+      "translations": {
+        "en_US": "Remove the tab identified by its reference on this page.",
+        "zh_Hans": "按引用移除本页的指定标签页。"
       }
     },
     {
@@ -2933,6 +3596,34 @@
       }
     },
     {
+      "key": "Delete network egress pool members batch in the system backend.",
+      "translations": {
+        "en_US": "Remove the requested set of members from one egress pool.",
+        "zh_Hans": "从一个出口池中批量移除指定成员。"
+      }
+    },
+    {
+      "key": "Delete network egress pool members in the system backend.",
+      "translations": {
+        "en_US": "Remove one member from the selected egress pool.",
+        "zh_Hans": "从选定出口池中移除一个成员。"
+      }
+    },
+    {
+      "key": "Delete network egress pools in the system backend.",
+      "translations": {
+        "en_US": "Remove the selected network egress pool.",
+        "zh_Hans": "删除选定的网络出口池。"
+      }
+    },
+    {
+      "key": "Delete network egress routes in the system backend.",
+      "translations": {
+        "en_US": "Remove the selected egress routing rule.",
+        "zh_Hans": "删除选定的出口路由规则。"
+      }
+    },
+    {
       "key": "Delete plugins families",
       "translations": {
         "en_US": "Delete plugins families",
@@ -2961,6 +3652,13 @@
       }
     },
     {
+      "key": "Delete session in the system backend.",
+      "translations": {
+        "en_US": "End the current console session.",
+        "zh_Hans": "结束当前控制台会话。"
+      }
+    },
+    {
       "key": "Delete system backups",
       "translations": {
         "en_US": "Delete system backups",
@@ -2972,6 +3670,27 @@
       "translations": {
         "en_US": "Delete system backups in the system backend.",
         "zh_Hans": "Delete system backups in the system backend."
+      }
+    },
+    {
+      "key": "Delete UI management blocks in the system backend.",
+      "translations": {
+        "en_US": "Delete a custom definition from the authenticated workspace without changing existing page instances or native registrations.",
+        "zh_Hans": "删除当前工作区的自定义定义，不改变已有页面实例或原生注册项。"
+      }
+    },
+    {
+      "key": "Delete UI management components in the system backend.",
+      "translations": {
+        "en_US": "Remove a registered UI component by ID.",
+        "zh_Hans": "按 ID 删除已注册的界面组件。"
+      }
+    },
+    {
+      "key": "Delete UI management templates in the system backend.",
+      "translations": {
+        "en_US": "Delete the specified UI template.",
+        "zh_Hans": "删除指定的界面模板。"
       }
     },
     {
@@ -3056,6 +3775,13 @@
       "translations": {
         "en_US": "Discover MCP upstream connections in the system backend.",
         "zh_Hans": "发现 MCP 上游连接（系统后端）"
+      }
+    },
+    {
+      "key": "Dispatch frontstage callable interface in the system backend.",
+      "translations": {
+        "en_US": "Invoke the selected callable interface from Frontstage.",
+        "zh_Hans": "从前台调用选定的可调用接口。"
       }
     },
     {
@@ -3154,6 +3880,13 @@
       "translations": {
         "en_US": "Enable plugins in the system backend.",
         "zh_Hans": "启用插件（系统后端）"
+      }
+    },
+    {
+      "key": "Evaluate in the system backend.",
+      "translations": {
+        "en_US": "Returns access decisions only for the requested capability codes in the current workspace and active role.",
+        "zh_Hans": "仅返回当前工作区及活动角色对请求的能力代码的访问决定。"
       }
     },
     {
@@ -3283,6 +4016,13 @@
       }
     },
     {
+      "key": "Export selected portable definitions in the system backend.",
+      "translations": {
+        "en_US": "Export system configuration as a template.",
+        "zh_Hans": "将系统配置导出为模板。"
+      }
+    },
+    {
       "key": "Extension",
       "translations": {
         "en_US": "Extension",
@@ -3332,6 +4072,13 @@
       }
     },
     {
+      "key": "Find the latest log deletion in the system backend.",
+      "translations": {
+        "en_US": "Return the latest log deletion job for this application.",
+        "zh_Hans": "返回本应用最近的日志删除作业。"
+      }
+    },
+    {
       "key": "Frontend blocks",
       "translations": {
         "en_US": "Frontend blocks",
@@ -3339,10 +4086,38 @@
       }
     },
     {
+      "key": "Frontstage actions dispatch in the system backend.",
+      "translations": {
+        "en_US": "Dispatch an action in the context of the selected page tab.",
+        "zh_Hans": "在选定页面标签页的上下文中分发动作。"
+      }
+    },
+    {
+      "key": "Frontstage blocks open in the system backend.",
+      "translations": {
+        "en_US": "Resolves a visible block to its canonical Frontstage URL. The backend restores page ancestry and presentation; callers only provide the public block id.",
+        "zh_Hans": "将可见区块解析为规范前台地址；调用方只需提供公开区块 ID，后端负责还原页面层级和展示位置。"
+      }
+    },
+    {
+      "key": "Frontstage queries dispatch in the system backend.",
+      "translations": {
+        "en_US": "Execute a query in the context of the selected page tab.",
+        "zh_Hans": "在选定页面标签页的上下文中执行查询。"
+      }
+    },
+    {
       "key": "Full access",
       "translations": {
         "en_US": "Full access",
         "zh_Hans": "完全访问"
+      }
+    },
+    {
+      "key": "Generated from the public site URL and this authenticator instance. Copy it exactly into the Authorization callback URL field of your GitHub OAuth App.",
+      "translations": {
+        "en_US": "Generated from the public site URL and this authenticator instance. Copy it exactly into the Authorization callback URL field of your GitHub OAuth App.",
+        "zh_Hans": "根据公网访问地址与当前认证器实例自动生成，请原样复制到 GitHub OAuth App 的 Authorization callback URL。"
       }
     },
     {
@@ -3626,6 +4401,13 @@
       }
     },
     {
+      "key": "Get client trajectory section in the system backend.",
+      "translations": {
+        "en_US": "Read the specified client trajectory step within this run.",
+        "zh_Hans": "读取本次运行中指定的客户端轨迹步骤。"
+      }
+    },
+    {
       "key": "Get console docs catalog",
       "translations": {
         "en_US": "Get console docs catalog",
@@ -3668,6 +4450,20 @@
       }
     },
     {
+      "key": "Get console navigation in the system backend.",
+      "translations": {
+        "en_US": "Read the console navigation available in the current session.",
+        "zh_Hans": "读取当前会话可用的控制台导航。"
+      }
+    },
+    {
+      "key": "Get conversation trajectory section in the system backend.",
+      "translations": {
+        "en_US": "Read a specific step in the logged conversation's client trajectory.",
+        "zh_Hans": "读取已记录会话中指定的客户端轨迹步骤。"
+      }
+    },
+    {
       "key": "Get debug variable snapshot",
       "translations": {
         "en_US": "Get debug variable snapshot",
@@ -3693,6 +4489,76 @@
       "translations": {
         "en_US": "Get flow debug run snapshot in the system backend.",
         "zh_Hans": "获取流程调试运行快照（系统后端）"
+      }
+    },
+    {
+      "key": "Get frontstage block code fragment in the system backend.",
+      "translations": {
+        "en_US": "Returns a revision-bound source fragment using 1-based Unicode line and column coordinates. line_count bounds the requested line span and max_chars bounds the returned Unicode scalar count.",
+        "zh_Hans": "按从 1 开始的 Unicode 行列坐标读取指定修订的源码片段；line_count 限制行数，max_chars 限制返回的 Unicode 标量数。"
+      }
+    },
+    {
+      "key": "Get frontstage block context contract in the system backend.",
+      "translations": {
+        "en_US": "Returns the versioned Host runtime contract exposed to frontend Blocks as ctx.* capabilities.",
+        "zh_Hans": "返回宿主通过 ctx 向前端区块提供的带版本运行时契约。"
+      }
+    },
+    {
+      "key": "Get frontstage block delete impact in the system backend.",
+      "translations": {
+        "en_US": "Inspect the impact of deleting this block before changing the page.",
+        "zh_Hans": "在修改页面前查看删除此区块的影响。"
+      }
+    },
+    {
+      "key": "Get frontstage block node code in the system backend.",
+      "translations": {
+        "en_US": "Read the source code associated with the selected block.",
+        "zh_Hans": "读取选定区块的源码。"
+      }
+    },
+    {
+      "key": "Get frontstage block node in the system backend.",
+      "translations": {
+        "en_US": "Gets one public Block Node Descriptor v1 without exposing internal ordered-tree identity or model codes.",
+        "zh_Hans": "获取一个公开的 v1 区块节点描述符，不暴露内部有序树标识或模型代码。"
+      }
+    },
+    {
+      "key": "Get frontstage bootstrap in the system backend.",
+      "translations": {
+        "en_US": "Resolves the visible Frontstage page tree, target landing page, localized tabs, active page document, and, when the caller's role permits block/code read operations, the root block tree and live database source code in a single HTTP round-trip.",
+        "zh_Hans": "一次请求返回可见前台页面树、目标落地页、本地化标签页和当前页面文档；若角色有权读取区块及代码，还返回根区块树和数据库中的当前源码。"
+      }
+    },
+    {
+      "key": "Get frontstage component in the system backend.",
+      "translations": {
+        "en_US": "Read the Frontstage component identified by its reference.",
+        "zh_Hans": "按引用读取指定的前台组件。"
+      }
+    },
+    {
+      "key": "Get frontstage component module asset in the system backend.",
+      "translations": {
+        "en_US": "Retrieve the requested asset from a Frontstage component module.",
+        "zh_Hans": "从前台组件模块中读取请求的资源。"
+      }
+    },
+    {
+      "key": "Get frontstage interface capability in the system backend.",
+      "translations": {
+        "en_US": "Read the contract of one Frontstage interface capability.",
+        "zh_Hans": "读取一项前台接口能力的契约。"
+      }
+    },
+    {
+      "key": "Get frontstage page detail in the system backend.",
+      "translations": {
+        "en_US": "Resolve a tab reference and return its page detail.",
+        "zh_Hans": "解析标签页引用并返回页面详情。"
       }
     },
     {
@@ -3766,6 +4632,13 @@
       }
     },
     {
+      "key": "Get log record in the system backend.",
+      "translations": {
+        "en_US": "Read one log record belonging to this application.",
+        "zh_Hans": "读取属于本应用的一条日志记录。"
+      }
+    },
+    {
       "key": "Get MCP bundle export defaults",
       "translations": {
         "en_US": "Get MCP bundle export defaults",
@@ -3794,6 +4667,13 @@
       }
     },
     {
+      "key": "Get MCP interface capability in the system backend.",
+      "translations": {
+        "en_US": "Returns the full contract for a single visible MCP interface capability.",
+        "zh_Hans": "返回单项可见 MCP 接口能力的完整契约。"
+      }
+    },
+    {
       "key": "Get MCP tool",
       "translations": {
         "en_US": "Get MCP tool",
@@ -3805,6 +4685,13 @@
       "translations": {
         "en_US": "Get MCP tool in the system backend.",
         "zh_Hans": "获取 MCP 工具（系统后端）"
+      }
+    },
+    {
+      "key": "Get me in the system backend.",
+      "translations": {
+        "en_US": "Read the authenticated user's own profile.",
+        "zh_Hans": "读取当前登录用户自己的资料。"
       }
     },
     {
@@ -3836,6 +4723,34 @@
       }
     },
     {
+      "key": "Get provider trajectory body in the system backend.",
+      "translations": {
+        "en_US": "Retrieve one provider event body for the specified node execution.",
+        "zh_Hans": "读取指定节点执行中的一个提供方事件正文。"
+      }
+    },
+    {
+      "key": "Get query fields in the system backend.",
+      "translations": {
+        "en_US": "Return the fields supported by the application log query interface.",
+        "zh_Hans": "列出应用日志查询支持的字段。"
+      }
+    },
+    {
+      "key": "Get record client trajectory section in the system backend.",
+      "translations": {
+        "en_US": "Retrieve one client trajectory step by log record and step ID.",
+        "zh_Hans": "按日志记录和步骤 ID 读取一个客户端轨迹步骤。"
+      }
+    },
+    {
+      "key": "Get record trace tree in the system backend.",
+      "translations": {
+        "en_US": "Read the trace tree associated with a single application log record.",
+        "zh_Hans": "读取单条应用日志记录的追踪树。"
+      }
+    },
+    {
       "key": "Get run archive import job",
       "translations": {
         "en_US": "Get run archive import job",
@@ -3847,6 +4762,13 @@
       "translations": {
         "en_US": "Get run archive import job in the system backend.",
         "zh_Hans": "获取运行归档导入任务（系统后端）"
+      }
+    },
+    {
+      "key": "Get run payload in the system backend.",
+      "translations": {
+        "en_US": "Read the requested section of the run payload.",
+        "zh_Hans": "读取运行载荷中请求的部分。"
       }
     },
     {
@@ -3878,6 +4800,13 @@
       }
     },
     {
+      "key": "Get session in the system backend.",
+      "translations": {
+        "en_US": "Read the current console session and its active context.",
+        "zh_Hans": "读取当前控制台会话及其活动上下文。"
+      }
+    },
+    {
       "key": "Get workflow schedule trigger",
       "translations": {
         "en_US": "Get workflow schedule trigger",
@@ -3892,10 +4821,31 @@
       }
     },
     {
+      "key": "Get workflow trajectory body in the system backend.",
+      "translations": {
+        "en_US": "Read the body of a specific workflow trajectory event.",
+        "zh_Hans": "读取指定工作流轨迹事件的正文。"
+      }
+    },
+    {
+      "key": "Get workspace in the system backend.",
+      "translations": {
+        "en_US": "Read the workspace selected in the current session.",
+        "zh_Hans": "读取当前会话选中的工作区。"
+      }
+    },
+    {
       "key": "Grant every operation in this group",
       "translations": {
         "en_US": "Grant every operation in this group",
         "zh_Hans": "授予此分组中的全部操作"
+      }
+    },
+    {
+      "key": "Grant exact installed contribution permissions in the current workspace in the system backend.",
+      "translations": {
+        "en_US": "Grant contribution authorizations to the selected extension installation.",
+        "zh_Hans": "向选定的扩展安装实例授予贡献项权限。"
       }
     },
     {
@@ -3990,6 +4940,13 @@
       }
     },
     {
+      "key": "Import installed application extension in the system backend.",
+      "translations": {
+        "en_US": "Imports the exact local extension artifact into the current workspace and records its application provenance.",
+        "zh_Hans": "将指定本地扩展制品导入当前工作区，并记录应用来源。"
+      }
+    },
+    {
       "key": "Import MCP bundle library release",
       "translations": {
         "en_US": "Import MCP bundle library release",
@@ -4029,6 +4986,13 @@
       "translations": {
         "en_US": "Import official MCP bundle in the system backend.",
         "zh_Hans": "导入官方 MCP 配置包（系统后端）"
+      }
+    },
+    {
+      "key": "Import remote file in the system backend.",
+      "translations": {
+        "en_US": "Import a file from the supplied remote location.",
+        "zh_Hans": "从指定的远程位置导入文件。"
       }
     },
     {
@@ -4123,6 +5087,13 @@
       }
     },
     {
+      "key": "Install portable template resources in the system backend.",
+      "translations": {
+        "en_US": "Apply the supplied system template to this installation.",
+        "zh_Hans": "将指定系统模板应用到本次安装。"
+      }
+    },
+    {
       "key": "Introduction",
       "translations": {
         "en_US": "Introduction",
@@ -4169,6 +5140,13 @@
       "translations": {
         "en_US": "List agent flow data source options in the system backend.",
         "zh_Hans": "List agent flow data source options in the system backend."
+      }
+    },
+    {
+      "key": "List agent flow http node proxy options in the system backend.",
+      "translations": {
+        "en_US": "Returns credential-free proxy references and their current availability for workflow authors.",
+        "zh_Hans": "向工作流作者返回不含凭据的代理引用及其当前可用性。"
       }
     },
     {
@@ -4312,6 +5290,20 @@
       }
     },
     {
+      "key": "List billing pricing targets in the system backend.",
+      "translations": {
+        "en_US": "Progressively list billing pricing organizations and effective model pricing targets.",
+        "zh_Hans": "逐步列出计费定价组织及生效的模型定价目标。"
+      }
+    },
+    {
+      "key": "List client trajectory in the system backend.",
+      "translations": {
+        "en_US": "List client trajectory steps belonging to the selected run.",
+        "zh_Hans": "列出选定运行的客户端轨迹步骤。"
+      }
+    },
+    {
       "key": "List console docs category operations",
       "translations": {
         "en_US": "List console docs category operations",
@@ -4365,6 +5357,55 @@
       "translations": {
         "en_US": "List file tables in the system backend.",
         "zh_Hans": "列出文件表（系统后端）"
+      }
+    },
+    {
+      "key": "List frontstage block ancestors in the system backend.",
+      "translations": {
+        "en_US": "Trace a block's parent chain within the page.",
+        "zh_Hans": "沿父节点追溯区块在本页中的祖先链。"
+      }
+    },
+    {
+      "key": "List frontstage block children in the system backend.",
+      "translations": {
+        "en_US": "List the immediate children of a page block.",
+        "zh_Hans": "列出页面区块的直接子节点。"
+      }
+    },
+    {
+      "key": "List frontstage block descendants in the system backend.",
+      "translations": {
+        "en_US": "Traverse descendants of the specified page block.",
+        "zh_Hans": "遍历指定页面区块的后代节点。"
+      }
+    },
+    {
+      "key": "List frontstage block roots in the system backend.",
+      "translations": {
+        "en_US": "Lists complete Block Node Descriptor v1 roots owned by one page tab.",
+        "zh_Hans": "列出指定页面标签页的完整根区块节点描述符（v1）。"
+      }
+    },
+    {
+      "key": "List frontstage components in the system backend.",
+      "translations": {
+        "en_US": "List UI components exposed to Frontstage.",
+        "zh_Hans": "列出可在前台使用的界面组件。"
+      }
+    },
+    {
+      "key": "List frontstage interface capabilities in the system backend.",
+      "translations": {
+        "en_US": "List interface capabilities available for use on Frontstage.",
+        "zh_Hans": "列出前台可用的接口能力。"
+      }
+    },
+    {
+      "key": "List frontstage pages in the system backend.",
+      "translations": {
+        "en_US": "List pages in the Frontstage page collection.",
+        "zh_Hans": "列出前台页面集合中的页面。"
       }
     },
     {
@@ -4452,6 +5493,13 @@
       }
     },
     {
+      "key": "List MCP instances page in the system backend.",
+      "translations": {
+        "en_US": "Returns a filtered page of MCP instances with group and tool binding counts.",
+        "zh_Hans": "分页返回符合筛选条件的 MCP 实例及其分组和工具绑定数。"
+      }
+    },
+    {
       "key": "List MCP interface capabilities",
       "translations": {
         "en_US": "List MCP interface capabilities",
@@ -4463,6 +5511,13 @@
       "translations": {
         "en_US": "List MCP interface capabilities in the system backend.",
         "zh_Hans": "列出 MCP 接口能力（系统后端）"
+      }
+    },
+    {
+      "key": "List MCP interface capabilities page in the system backend.",
+      "translations": {
+        "en_US": "Returns a filtered page of MCP interface capabilities without their schemas.",
+        "zh_Hans": "分页返回符合筛选条件的 MCP 接口能力，不含模式定义。"
       }
     },
     {
@@ -4491,6 +5546,13 @@
       "translations": {
         "en_US": "List MCP tools in the system backend.",
         "zh_Hans": "列出 MCP 工具（系统后端）"
+      }
+    },
+    {
+      "key": "List MCP tools page in the system backend.",
+      "translations": {
+        "en_US": "Returns a filtered page of MCP tools without schemas, mappings, or full descriptions.",
+        "zh_Hans": "分页返回符合筛选条件的 MCP 工具，不含模式定义、映射或完整描述。"
       }
     },
     {
@@ -4564,6 +5626,62 @@
       }
     },
     {
+      "key": "List network egress pools in the system backend.",
+      "translations": {
+        "en_US": "List pools configured for network egress.",
+        "zh_Hans": "列出已配置的网络出口池。"
+      }
+    },
+    {
+      "key": "List network egress providers in the system backend.",
+      "translations": {
+        "en_US": "List providers configured for network egress.",
+        "zh_Hans": "列出已配置的网络出口提供方。"
+      }
+    },
+    {
+      "key": "List network egress proxy types in the system backend.",
+      "translations": {
+        "en_US": "List the proxy provider types exposed by network settings.",
+        "zh_Hans": "列出网络设置提供的代理类型。"
+      }
+    },
+    {
+      "key": "List network egress routes in the system backend.",
+      "translations": {
+        "en_US": "List rules used to route network egress.",
+        "zh_Hans": "列出网络出口路由规则。"
+      }
+    },
+    {
+      "key": "List portable template resources in the system backend.",
+      "translations": {
+        "en_US": "Read the system templates available from the catalog.",
+        "zh_Hans": "从目录读取可用的系统模板。"
+      }
+    },
+    {
+      "key": "List provider trajectory in the system backend.",
+      "translations": {
+        "en_US": "List provider trajectory events associated with a node execution.",
+        "zh_Hans": "列出某次节点执行关联的提供方轨迹事件。"
+      }
+    },
+    {
+      "key": "List record client trajectory in the system backend.",
+      "translations": {
+        "en_US": "List client trajectory steps for the specified log record.",
+        "zh_Hans": "列出指定日志记录的客户端轨迹步骤。"
+      }
+    },
+    {
+      "key": "List record trace children in the system backend.",
+      "translations": {
+        "en_US": "List children of a specific node in the log record's trace tree.",
+        "zh_Hans": "列出日志追踪树中指定节点的子节点。"
+      }
+    },
+    {
       "key": "List roles",
       "translations": {
         "en_US": "List roles",
@@ -4606,6 +5724,13 @@
       }
     },
     {
+      "key": "List run trajectory in the system backend.",
+      "translations": {
+        "en_US": "List trajectory entries for a logged application run.",
+        "zh_Hans": "列出一次已记录应用运行的轨迹条目。"
+      }
+    },
+    {
       "key": "List system backups",
       "translations": {
         "en_US": "List system backups",
@@ -4617,6 +5742,13 @@
       "translations": {
         "en_US": "List system backups in the system backend.",
         "zh_Hans": "List system backups in the system backend."
+      }
+    },
+    {
+      "key": "List UI management blocks in the system backend.",
+      "translations": {
+        "en_US": "Return the custom block definitions owned by the authenticated workspace.",
+        "zh_Hans": "返回已认证工作区拥有的自定义区块定义。"
       }
     },
     {
@@ -4673,6 +5805,20 @@
       "translations": {
         "en_US": "List user API keys in the system backend.",
         "zh_Hans": "列出用户 API 密钥（系统后端）"
+      }
+    },
+    {
+      "key": "List workflow trajectory in the system backend.",
+      "translations": {
+        "en_US": "List workflow trajectory events for this run.",
+        "zh_Hans": "列出本次运行的工作流轨迹事件。"
+      }
+    },
+    {
+      "key": "List workspaces in the system backend.",
+      "translations": {
+        "en_US": "List workspaces available to the current user.",
+        "zh_Hans": "列出当前用户可访问的工作区。"
       }
     },
     {
@@ -4746,6 +5892,13 @@
       }
     },
     {
+      "key": "Minimum GitHub account age (years)",
+      "translations": {
+        "en_US": "Minimum GitHub account age (years)",
+        "zh_Hans": "GitHub账号最低注册年限"
+      }
+    },
+    {
       "key": "Mirror source",
       "translations": {
         "en_US": "Mirror source",
@@ -4816,6 +5969,20 @@
       }
     },
     {
+      "key": "Model providers instances authenticate in the system backend.",
+      "translations": {
+        "en_US": "Authenticate the selected model provider instance.",
+        "zh_Hans": "对选定的模型提供方实例执行认证。"
+      }
+    },
+    {
+      "key": "Model providers instances reset credits consume in the system backend.",
+      "translations": {
+        "en_US": "Consume a reset credit for the identified provider instance.",
+        "zh_Hans": "为指定的提供方实例使用一次重置额度。"
+      }
+    },
+    {
       "key": "Model providers instances validate",
       "translations": {
         "en_US": "Model providers instances validate",
@@ -4827,6 +5994,20 @@
       "translations": {
         "en_US": "Model providers instances validate in the system backend.",
         "zh_Hans": "验证模型供应商实例（系统后端）"
+      }
+    },
+    {
+      "key": "Move frontstage blocks in the system backend.",
+      "translations": {
+        "en_US": "Moves one block within its page ordered-tree partition using public block positions.",
+        "zh_Hans": "使用公开区块位置在页面的有序树分区内移动一个区块。"
+      }
+    },
+    {
+      "key": "Move frontstage pages in the system backend.",
+      "translations": {
+        "en_US": "Change a Frontstage page's placement in the page hierarchy.",
+        "zh_Hans": "调整前台页面在页面层级中的位置。"
       }
     },
     {
@@ -4848,6 +6029,62 @@
       "translations": {
         "en_US": "Name",
         "zh_Hans": "名称"
+      }
+    },
+    {
+      "key": "Network egress plugins families switch in the system backend.",
+      "translations": {
+        "en_US": "Select the active installation in a proxy plugin family.",
+        "zh_Hans": "选择代理插件系列中的活动安装实例。"
+      }
+    },
+    {
+      "key": "Network egress plugins install official in the system backend.",
+      "translations": {
+        "en_US": "Install a proxy plugin from the official catalog.",
+        "zh_Hans": "从官方目录安装代理插件。"
+      }
+    },
+    {
+      "key": "Network egress plugins uninstall family in the system backend.",
+      "translations": {
+        "en_US": "Uninstall the proxy plugin family identified by its provider code.",
+        "zh_Hans": "按提供方代码卸载代理插件系列。"
+      }
+    },
+    {
+      "key": "Network egress plugins uninstall family version in the system backend.",
+      "translations": {
+        "en_US": "Uninstall one installation of the proxy plugin family.",
+        "zh_Hans": "卸载代理插件系列中的一个安装实例。"
+      }
+    },
+    {
+      "key": "Network egress pool members add provider egresses in the system backend.",
+      "translations": {
+        "en_US": "Add egresses supplied by a provider to the selected pool.",
+        "zh_Hans": "将提供方提供的出口添加到选定出口池。"
+      }
+    },
+    {
+      "key": "Network egress pool members create static http in the system backend.",
+      "translations": {
+        "en_US": "Add a static HTTP proxy as a member of this pool.",
+        "zh_Hans": "将静态 HTTP 代理作为成员添加到此出口池。"
+      }
+    },
+    {
+      "key": "Network egress pool members test connection in the system backend.",
+      "translations": {
+        "en_US": "Probe connectivity for a single egress pool member.",
+        "zh_Hans": "探测单个出口池成员的连通性。"
+      }
+    },
+    {
+      "key": "Network egress providers sync in the system backend.",
+      "translations": {
+        "en_US": "Synchronize the selected provider's network egress data.",
+        "zh_Hans": "同步选定提供方的网络出口数据。"
       }
     },
     {
@@ -4900,6 +6137,13 @@
       }
     },
     {
+      "key": "Patch frontstage block node code in the system backend.",
+      "translations": {
+        "en_US": "Atomically applies non-overlapping edits expressed as 1-based Unicode line and column half-open ranges. The expected source revision is required and stale revisions fail with conflict without changing source. Returns an edit receipt with at most 8000 Unicode scalars of original/replacement text and explicit truncation; no full source is returned.",
+        "zh_Hans": "按从 1 开始的 Unicode 行列半开区间原子应用互不重叠的修改。必须提供预期源码修订；修订过期时返回冲突且不改源码。回执最多返回 8000 个 Unicode 标量的修改前后文本并标明截断，不返回完整源码。"
+      }
+    },
+    {
       "key": "Permission management",
       "translations": {
         "en_US": "Permission management",
@@ -4946,6 +6190,20 @@
       "translations": {
         "en_US": "Plugin list tasks in the system backend.",
         "zh_Hans": "插件列出任务（系统后端）"
+      }
+    },
+    {
+      "key": "Plugin settings module asset in the system backend.",
+      "translations": {
+        "en_US": "Returns retained bytes after registered settings page authorization, applied version and digest membership checks.",
+        "zh_Hans": "验证已注册设置页权限、生效版本及摘要归属后，返回留存的资源字节。"
+      }
+    },
+    {
+      "key": "Plugin settings page in the system backend.",
+      "translations": {
+        "en_US": "Returns the published template for a registered route after page permission and native process version checks.",
+        "zh_Hans": "验证页面权限及原生进程版本后，返回已注册路由的已发布模板。"
       }
     },
     {
@@ -5019,6 +6277,13 @@
       }
     },
     {
+      "key": "Preview application archive in the system backend.",
+      "translations": {
+        "en_US": "Inspect an application archive before importing it.",
+        "zh_Hans": "在导入前检查应用归档。"
+      }
+    },
+    {
       "key": "Preview data sources",
       "translations": {
         "en_US": "Preview data sources",
@@ -5030,6 +6295,20 @@
       "translations": {
         "en_US": "Preview data sources in the system backend.",
         "zh_Hans": "预览数据源（系统后端）"
+      }
+    },
+    {
+      "key": "Preview installed application extension in the system backend.",
+      "translations": {
+        "en_US": "Loads the exact local extension artifact and returns the existing application import preview without creating an application.",
+        "zh_Hans": "读取指定的本地扩展制品并返回应用导入预览，不创建应用。"
+      }
+    },
+    {
+      "key": "Preview installed i18n catalog in the system backend.",
+      "translations": {
+        "en_US": "Inspects the exact local extension artifact and compares it with the active root translation catalog without a remote fetch.",
+        "zh_Hans": "检查指定本地扩展制品，并与当前启用的根翻译目录比较，不发起远程下载。"
       }
     },
     {
@@ -5061,6 +6340,13 @@
       }
     },
     {
+      "key": "Preview portable template installation in the system backend.",
+      "translations": {
+        "en_US": "Preview a system template before installation.",
+        "zh_Hans": "安装前预览系统模板。"
+      }
+    },
+    {
       "key": "Preview uploaded MCP bundle",
       "translations": {
         "en_US": "Preview uploaded MCP bundle",
@@ -5072,6 +6358,13 @@
       "translations": {
         "en_US": "Preview uploaded MCP bundle in the system backend.",
         "zh_Hans": "预览已上传的 MCP 配置包（系统后端）"
+      }
+    },
+    {
+      "key": "Public site URL",
+      "translations": {
+        "en_US": "Public site URL",
+        "zh_Hans": "公网访问地址"
       }
     },
     {
@@ -5100,6 +6393,55 @@
       "translations": {
         "en_US": "Publish UI management templates in the system backend.",
         "zh_Hans": "Publish UI management templates in the system backend."
+      }
+    },
+    {
+      "key": "Query conversation trajectory in the system backend.",
+      "translations": {
+        "en_US": "Query trajectory data for the identified logged conversation.",
+        "zh_Hans": "查询指定已记录会话的轨迹数据。"
+      }
+    },
+    {
+      "key": "Query log conversations in the system backend.",
+      "translations": {
+        "en_US": "Find logged application conversations using the supplied query.",
+        "zh_Hans": "按给定条件查找已记录的应用会话。"
+      }
+    },
+    {
+      "key": "Query log records in the system backend.",
+      "translations": {
+        "en_US": "Find application log records matching the supplied query.",
+        "zh_Hans": "按给定条件查找应用日志记录。"
+      }
+    },
+    {
+      "key": "Query record trajectory in the system backend.",
+      "translations": {
+        "en_US": "Query trajectory data associated with an application log record.",
+        "zh_Hans": "查询某条应用日志记录关联的轨迹数据。"
+      }
+    },
+    {
+      "key": "Read file content in the system backend.",
+      "translations": {
+        "en_US": "Retrieve content from the selected file record.",
+        "zh_Hans": "读取选定文件记录的内容。"
+      }
+    },
+    {
+      "key": "Read log deletion progress in the system backend.",
+      "translations": {
+        "en_US": "Read the status of an identified application log deletion job.",
+        "zh_Hans": "查询指定应用日志删除作业的状态。"
+      }
+    },
+    {
+      "key": "Redeem invitation in the system backend.",
+      "translations": {
+        "en_US": "Join the workspace named by the invitation and switch the current session to it.",
+        "zh_Hans": "加入邀请指定的工作区，并将当前会话切换到该工作区。"
       }
     },
     {
@@ -5229,6 +6571,13 @@
       }
     },
     {
+      "key": "Remove an installed extension artifact; runtime and capability plugins unload their family while preserving durable data in the system backend.",
+      "translations": {
+        "en_US": "Runtime extensions and capability plugins unload their complete plugin family while preserving durable data. Other extension categories retain the legacy version deletion rules.",
+        "zh_Hans": "运行时扩展和能力插件会卸载整个插件系列并保留持久数据；其他扩展类别沿用原有的版本删除规则。"
+      }
+    },
+    {
       "key": "Repair MCP bundle library release",
       "translations": {
         "en_US": "Repair MCP bundle library release",
@@ -5282,6 +6631,20 @@
       "translations": {
         "en_US": "Replace application JS dependency selection in the system backend.",
         "zh_Hans": "替换应用 JavaScript 依赖选择（系统后端）"
+      }
+    },
+    {
+      "key": "Replace frontstage block code in the system backend.",
+      "translations": {
+        "en_US": "Atomically replaces 1 to 100 non-overlapping uniquely matching old_text fragments from one source revision. Empty new_text deletes; preserving an anchor and adding text inserts. Empty old_text, absent or ambiguous matches and stale revisions are rejected. Edits total at most 1000000 UTF-8 bytes. Returns original half-open coordinates and at most 8000 Unicode scalars of before/after text across all changes, with truncation flags; never returns full source by default.",
+        "zh_Hans": "对同一修订中 1 至 100 个互不重叠且唯一匹配的原文片段执行原子替换。替换文本为空表示删除，保留锚点并追加文本表示插入；拒绝空原文、歧义匹配或过期修订。编辑总量不超过 1000000 个 UTF-8 字节；回执给出原始半开坐标和合计最多 8000 个 Unicode 标量的修改前后文本，标明截断且默认不返回完整源码。"
+      }
+    },
+    {
+      "key": "Replace MCP directory in the system backend.",
+      "translations": {
+        "en_US": "Replaces all groups and bindings only when the expected snapshot still matches; conflicts leave the directory unchanged.",
+        "zh_Hans": "仅在预期快照仍匹配时替换全部分组和绑定；冲突时目录保持不变。"
       }
     },
     {
@@ -5523,6 +6886,13 @@
       }
     },
     {
+      "key": "Revoke all sessions in the system backend.",
+      "translations": {
+        "en_US": "Revoke all sessions for the currently authenticated user.",
+        "zh_Hans": "撤销当前已认证用户的全部会话。"
+      }
+    },
+    {
       "key": "Revoke application API key",
       "translations": {
         "en_US": "Revoke application API key",
@@ -5534,6 +6904,13 @@
       "translations": {
         "en_US": "Revoke application API key in the system backend.",
         "zh_Hans": "撤销应用 API 密钥（系统后端）"
+      }
+    },
+    {
+      "key": "Revoke exact installed contribution permissions in the current workspace in the system backend.",
+      "translations": {
+        "en_US": "Revoke contribution authorizations from the selected extension installation.",
+        "zh_Hans": "撤销选定扩展安装实例的贡献项权限。"
       }
     },
     {
@@ -5614,6 +6991,20 @@
       }
     },
     {
+      "key": "Save frontstage block node code in the system backend.",
+      "translations": {
+        "en_US": "Replace the code associated with a specific page block.",
+        "zh_Hans": "替换指定页面区块的源码。"
+      }
+    },
+    {
+      "key": "Save frontstage tabs document in the system backend.",
+      "translations": {
+        "en_US": "Save the document associated with the selected Frontstage tab.",
+        "zh_Hans": "保存选定前台标签页对应的文档。"
+      }
+    },
+    {
       "key": "Save MCP client credential",
       "translations": {
         "en_US": "Save MCP client credential",
@@ -5642,6 +7033,20 @@
       }
     },
     {
+      "key": "Search frontstage block code in the system backend.",
+      "translations": {
+        "en_US": "Finds literal text in one visible block. Returns at most 100 matches (default 20), each with up to 320 Unicode scalars of context and 1-based Unicode scalar coordinates. Query is nonempty and at most 8000 bytes. Continue at next_line/next_column with expected_source_revision to reject changed snapshots.",
+        "zh_Hans": "在一个可见区块中匹配字面文本。查询非空且最多 8000 字节；默认返回 20 处、最多 100 处匹配，每处最多 320 个 Unicode 标量的上下文。坐标从 1 开始；使用下一行列及预期源码修订继续查询，以拒绝已变化的快照。"
+      }
+    },
+    {
+      "key": "Search frontstage blocks in the system backend.",
+      "translations": {
+        "en_US": "Find blocks matching the search criteria on this page.",
+        "zh_Hans": "在本页查找符合搜索条件的区块。"
+      }
+    },
+    {
       "key": "Search host infrastructure memory entries",
       "translations": {
         "en_US": "Search host infrastructure memory entries",
@@ -5653,6 +7058,13 @@
       "translations": {
         "en_US": "Search host infrastructure memory entries in the system backend.",
         "zh_Hans": "搜索宿主基础设施内存条目（系统后端）"
+      }
+    },
+    {
+      "key": "Search UI management catalog in the system backend.",
+      "translations": {
+        "en_US": "Search the UI component catalog for matching entries.",
+        "zh_Hans": "在界面组件目录中搜索匹配条目。"
       }
     },
     {
@@ -5712,6 +7124,13 @@
       }
     },
     {
+      "key": "Start a persistent log deletion in the system backend.",
+      "translations": {
+        "en_US": "Delete imported Agent Logs records or complete terminal Agent Flow and Workflow tasks in durable batches. Freeze tasks and native execution members at creation. Preserve cost, credit and usage ledgers, billing sessions, application credentials and live tasks. A changed native workset fails its batch atomically.",
+        "zh_Hans": "按持久批次删除导入的 Agent Logs 记录或已终结的 Agent Flow 与工作流任务。创建时冻结任务及原生执行成员；保留成本、额度和用量账本、计费会话、应用凭据与活动任务。如果原生任务集合变化，相应批次整体失败。"
+      }
+    },
+    {
       "key": "Start flow debug run",
       "translations": {
         "en_US": "Start flow debug run",
@@ -5761,6 +7180,13 @@
       }
     },
     {
+      "key": "Stop a log deletion after its current batch in the system backend.",
+      "translations": {
+        "en_US": "Request that the identified application log deletion job stop.",
+        "zh_Hans": "请求停止指定的应用日志删除作业。"
+      }
+    },
+    {
       "key": "Storage ID",
       "translations": {
         "en_US": "Storage ID",
@@ -5789,6 +7215,13 @@
       }
     },
     {
+      "key": "Switch active role in the system backend.",
+      "translations": {
+        "en_US": "Select the active role for the console session.",
+        "zh_Hans": "选择控制台会话中的活动角色。"
+      }
+    },
+    {
       "key": "Switch MCP bundle library release",
       "translations": {
         "en_US": "Switch MCP bundle library release",
@@ -5800,6 +7233,13 @@
       "translations": {
         "en_US": "Switch MCP bundle library release in the system backend.",
         "zh_Hans": "切换 MCP 配置包本地版本（系统后端）"
+      }
+    },
+    {
+      "key": "Switch workspace in the system backend.",
+      "translations": {
+        "en_US": "Change the workspace selected by the console session.",
+        "zh_Hans": "切换控制台会话当前选中的工作区。"
       }
     },
     {
@@ -5821,6 +7261,13 @@
       "translations": {
         "en_US": "System backup and controlled recovery operations",
         "zh_Hans": "System backup and controlled recovery operations"
+      }
+    },
+    {
+      "key": "System backups catalog in the system backend.",
+      "translations": {
+        "en_US": "Read the catalog of system backup resources.",
+        "zh_Hans": "读取系统可备份资源的目录。"
       }
     },
     {
@@ -5908,6 +7355,13 @@
       }
     },
     {
+      "key": "System backups status in the system backend.",
+      "translations": {
+        "en_US": "Read the status of a backup job by job ID.",
+        "zh_Hans": "按作业 ID 查询备份作业状态。"
+      }
+    },
+    {
       "key": "System backups verify",
       "translations": {
         "en_US": "System backups verify",
@@ -5943,6 +7397,13 @@
       }
     },
     {
+      "key": "System runtime process terminate in the system backend.",
+      "translations": {
+        "en_US": "Request termination of a runtime process by process ID.",
+        "zh_Hans": "按进程 ID 请求终止运行时进程。"
+      }
+    },
+    {
       "key": "Test connection",
       "translations": {
         "en_US": "Test connection",
@@ -5971,10 +7432,52 @@
       }
     },
     {
+      "key": "The public root URL of the site (for example, https://example.com). Used to generate the callback URL below for this authenticator.",
+      "translations": {
+        "en_US": "The public root URL of the site (for example, https://example.com). Used to generate the callback URL below for this authenticator.",
+        "zh_Hans": "当前认证器对外访问的站点根地址（如 https://example.com），用于生成下方独立回调地址。"
+      }
+    },
+    {
       "key": "Title",
       "translations": {
         "en_US": "Title",
         "zh_Hans": "标题"
+      }
+    },
+    {
+      "key": "UI management catalog download in the system backend.",
+      "translations": {
+        "en_US": "Download the catalog component identified by its component code.",
+        "zh_Hans": "按组件代码下载目录中的组件。"
+      }
+    },
+    {
+      "key": "UI management catalog index in the system backend.",
+      "translations": {
+        "en_US": "Read the index of the UI component catalog.",
+        "zh_Hans": "读取界面组件目录索引。"
+      }
+    },
+    {
+      "key": "UI management catalog page in the system backend.",
+      "translations": {
+        "en_US": "Read one numbered page from the UI component catalog.",
+        "zh_Hans": "按页码读取界面组件目录中的一页。"
+      }
+    },
+    {
+      "key": "UI management catalog sync group in the system backend.",
+      "translations": {
+        "en_US": "Synchronize the identified source group of the UI component catalog.",
+        "zh_Hans": "同步界面组件目录中指定的来源组。"
+      }
+    },
+    {
+      "key": "UI management catalog update status in the system backend.",
+      "translations": {
+        "en_US": "Check the UI component catalog's update status.",
+        "zh_Hans": "检查界面组件目录的更新状态。"
       }
     },
     {
@@ -6062,6 +7565,13 @@
       }
     },
     {
+      "key": "Update auth center login entries enabled in the system backend.",
+      "translations": {
+        "en_US": "Enable or disable the selected authentication entry.",
+        "zh_Hans": "启用或禁用选定的认证入口。"
+      }
+    },
+    {
       "key": "Update billing pricing rules",
       "translations": {
         "en_US": "Update billing pricing rules",
@@ -6115,6 +7625,34 @@
       "translations": {
         "en_US": "Update file storages in the system backend.",
         "zh_Hans": "更新文件存储（系统后端）"
+      }
+    },
+    {
+      "key": "Update frontstage block descriptors in the system backend.",
+      "translations": {
+        "en_US": "Updates the complete Block Node Descriptor v1 values for one tab in a single transaction.",
+        "zh_Hans": "在一个事务中更新一个标签页的完整 v1 区块节点描述符。"
+      }
+    },
+    {
+      "key": "Update frontstage block node in the system backend.",
+      "translations": {
+        "en_US": "Apply changes to a single block within its page.",
+        "zh_Hans": "修改页面中的一个区块。"
+      }
+    },
+    {
+      "key": "Update frontstage pages in the system backend.",
+      "translations": {
+        "en_US": "Change the properties of the specified Frontstage page.",
+        "zh_Hans": "修改指定前台页面的属性。"
+      }
+    },
+    {
+      "key": "Update frontstage tabs in the system backend.",
+      "translations": {
+        "en_US": "Change the selected tab's properties on its Frontstage page.",
+        "zh_Hans": "修改前台页面中选定标签页的属性。"
       }
     },
     {
@@ -6286,6 +7824,34 @@
       }
     },
     {
+      "key": "Update network egress pool members in the system backend.",
+      "translations": {
+        "en_US": "Change the configuration of one member in an egress pool.",
+        "zh_Hans": "修改出口池中一个成员的配置。"
+      }
+    },
+    {
+      "key": "Update network egress pools in the system backend.",
+      "translations": {
+        "en_US": "Update configuration for the identified egress pool.",
+        "zh_Hans": "更新指定出口池的配置。"
+      }
+    },
+    {
+      "key": "Update network egress providers lifecycle in the system backend.",
+      "translations": {
+        "en_US": "Change the lifecycle state of a network egress provider.",
+        "zh_Hans": "修改网络出口提供方的生命周期状态。"
+      }
+    },
+    {
+      "key": "Update network egress routes in the system backend.",
+      "translations": {
+        "en_US": "Update the selected network egress routing rule.",
+        "zh_Hans": "更新选定的网络出口路由规则。"
+      }
+    },
+    {
       "key": "Update roles",
       "translations": {
         "en_US": "Update roles",
@@ -6300,6 +7866,13 @@
       }
     },
     {
+      "key": "Update UI management blocks in the system backend.",
+      "translations": {
+        "en_US": "Update the name and source of a custom definition in the authenticated workspace. Native registrations cannot be modified.",
+        "zh_Hans": "更新当前工作区中自定义定义的名称和源码，不允许修改原生注册项。"
+      }
+    },
+    {
       "key": "Update UI management components contract",
       "translations": {
         "en_US": "Update UI management components contract",
@@ -6311,6 +7884,13 @@
       "translations": {
         "en_US": "Update UI management components contract in the system backend.",
         "zh_Hans": "Update UI management components contract in the system backend."
+      }
+    },
+    {
+      "key": "Update UI management components in the system backend.",
+      "translations": {
+        "en_US": "Change the definition of a registered UI component.",
+        "zh_Hans": "修改已注册界面组件的定义。"
       }
     },
     {
@@ -6398,6 +7978,13 @@
       }
     },
     {
+      "key": "Upload file in the system backend.",
+      "translations": {
+        "en_US": "Upload file data to the selected file table.",
+        "zh_Hans": "将文件数据上传到选定的文件表。"
+      }
+    },
+    {
       "key": "Upload model provider plugins install",
       "translations": {
         "en_US": "Upload model provider plugins install",
@@ -6409,6 +7996,13 @@
       "translations": {
         "en_US": "Upload model provider plugins install in the system backend.",
         "zh_Hans": "上传并安装模型供应商插件（系统后端）"
+      }
+    },
+    {
+      "key": "Upload network egress plugins install in the system backend.",
+      "translations": {
+        "en_US": "Install a proxy plugin supplied by upload.",
+        "zh_Hans": "安装通过上传提供的代理插件。"
       }
     },
     {
@@ -6594,6 +8188,13 @@
       }
     },
     {
+      "key": "View exact installed contribution permissions in the current workspace in the system backend.",
+      "translations": {
+        "en_US": "Read the contribution authorizations for one installed extension.",
+        "zh_Hans": "读取某个已安装扩展的贡献项授权。"
+      }
+    },
+    {
       "key": "View extension center catalog",
       "translations": {
         "en_US": "View extension center catalog",
@@ -6636,6 +8237,41 @@
       }
     },
     {
+      "key": "View frontend blocks type declarations in the system backend.",
+      "translations": {
+        "en_US": "Returns deduplicated TypeScript declaration sources for active, workspace-authorized frontend block modules on demand for code editors.",
+        "zh_Hans": "按编辑器请求返回工作区已授权且已启用的前端区块模块的 TypeScript 声明源文件，并去重。"
+      }
+    },
+    {
+      "key": "View frontstage blocks runtime in the system backend.",
+      "translations": {
+        "en_US": "Returns one visible Block and its canonical ancestor chain as an ordered root-to-target runtime snapshot with independently resolved source code.",
+        "zh_Hans": "按从根到目标的顺序返回可见区块及其规范祖先链的运行时快照，并分别解析源码。"
+      }
+    },
+    {
+      "key": "View frontstage data capabilities in the system backend.",
+      "translations": {
+        "en_US": "Read the data capabilities exposed to Frontstage.",
+        "zh_Hans": "读取向前台开放的数据能力。"
+      }
+    },
+    {
+      "key": "View frontstage tabs in the system backend.",
+      "translations": {
+        "en_US": "List tabs belonging to the specified Frontstage page.",
+        "zh_Hans": "列出指定前台页面的标签页。"
+      }
+    },
+    {
+      "key": "View frontstage UI templates in the system backend.",
+      "translations": {
+        "en_US": "List UI templates exposed for Frontstage use.",
+        "zh_Hans": "列出前台可用的界面模板。"
+      }
+    },
+    {
       "key": "View host infrastructure providers",
       "translations": {
         "en_US": "View host infrastructure providers",
@@ -6650,6 +8286,13 @@
       }
     },
     {
+      "key": "View i18n catalog in the system backend.",
+      "translations": {
+        "en_US": "Returns one content-addressed, globally keyed catalog for the authenticated root workspace and requested locale.",
+        "zh_Hans": "为已认证的根工作区和请求语言返回按内容寻址、使用全局键的翻译目录。"
+      }
+    },
+    {
       "key": "View JS dependencies",
       "translations": {
         "en_US": "View JS dependencies",
@@ -6661,6 +8304,13 @@
       "translations": {
         "en_US": "View JS dependencies in the system backend.",
         "zh_Hans": "查看 JavaScript 依赖（系统后端）"
+      }
+    },
+    {
+      "key": "View MCP directory in the system backend.",
+      "translations": {
+        "en_US": "Returns the groups and tool bindings from one consistent workspace-scoped snapshot.",
+        "zh_Hans": "从同一个工作区快照返回分组和工具绑定。"
       }
     },
     {
@@ -6846,6 +8496,20 @@
       }
     },
     {
+      "key": "View model providers instances reset credits in the system backend.",
+      "translations": {
+        "en_US": "Inspect reset credits for the selected model provider instance.",
+        "zh_Hans": "查看选定模型提供方实例的重置额度。"
+      }
+    },
+    {
+      "key": "View model providers instances usage in the system backend.",
+      "translations": {
+        "en_US": "Retrieve usage for the identified model provider instance.",
+        "zh_Hans": "读取指定模型提供方实例的用量。"
+      }
+    },
+    {
       "key": "View model providers main instance",
       "translations": {
         "en_US": "View model providers main instance",
@@ -6913,6 +8577,20 @@
       "translations": {
         "en_US": "View model providers settings options in the system backend.",
         "zh_Hans": "查看模型供应商设置选项（系统后端）"
+      }
+    },
+    {
+      "key": "View network egress plugins families in the system backend.",
+      "translations": {
+        "en_US": "Read installed proxy plugin families and their versions.",
+        "zh_Hans": "读取已安装的代理插件系列及其版本。"
+      }
+    },
+    {
+      "key": "View network egress plugins official catalog in the system backend.",
+      "translations": {
+        "en_US": "Read the official catalog of network proxy plugins.",
+        "zh_Hans": "读取网络代理插件的官方目录。"
       }
     },
     {
@@ -7056,6 +8734,13 @@
       }
     },
     {
+      "key": "View system runtime processes in the system backend.",
+      "translations": {
+        "en_US": "List backend runtime processes exposed by the system.",
+        "zh_Hans": "列出系统公开的后端运行时进程。"
+      }
+    },
+    {
       "key": "View system runtime profile",
       "translations": {
         "en_US": "View system runtime profile",
@@ -7067,6 +8752,13 @@
       "translations": {
         "en_US": "View system runtime profile in the system backend.",
         "zh_Hans": "查看系统运行时配置（系统后端）"
+      }
+    },
+    {
+      "key": "View UI management components in the system backend.",
+      "translations": {
+        "en_US": "Inspect one managed UI component by ID.",
+        "zh_Hans": "按 ID 查看一个受管界面组件。"
       }
     },
     {

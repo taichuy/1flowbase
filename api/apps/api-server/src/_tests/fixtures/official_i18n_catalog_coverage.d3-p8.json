@@ -1,8 +1,8 @@
 {
   "packet": "D5-P4/P6",
-  "catalog_version": "2.0.9",
-  "semantic_sha256": "sha256:12a7f55003d06723fead00a9124015b369c692df0317574c8e631966f99b1577",
-  "official_commit": "dc101f4f430b70ee15606cfaf2910c4c426e1c25",
+  "catalog_version": "2.0.11",
+  "semantic_sha256": "sha256:a113fdbc265d135b5a02f9a9656ee45cd77fa67ee66c17f2ec384cfd3cb5e49d",
+  "official_commit": "1c7838d836a077600af62bdd874f68e196f53b5e",
   "expected": {
     "p3_identities": 642,
     "p4_identities": 74,
@@ -10,7 +10,7 @@
     "p5_identities": 41,
     "p6_consumers": 19,
     "p6_identities": 11,
-    "catalog_keys": 768
+    "catalog_keys": 956
   },
   "p7_references": [
     {
