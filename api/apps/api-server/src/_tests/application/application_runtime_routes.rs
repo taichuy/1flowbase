@@ -857,6 +857,10 @@ pub async fn seed_node_run_history(
             error_payload = $4,
             metrics_payload = $5,
             debug_payload = $6,
+            -- These fixture values are inline JSONB. Old originals would shadow
+            -- them on detail reads; retain the untouched input's original.
+            raw_json_payloads = raw_json_payloads - 'output_payload' - 'error_payload'
+                - 'metrics_payload' - 'debug_payload',
             finished_at = $7
         where id = $1
         "#,
