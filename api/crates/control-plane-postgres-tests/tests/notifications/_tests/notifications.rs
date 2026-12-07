@@ -194,11 +194,41 @@ async fn instance_query_shares_catalog_lazily_and_send_checks_fresh_availability
         .into_iter()
         .filter(|record| record.display_name.starts_with("Catalog fixture "))
         .collect::<Vec<_>>();
+    // The batch is scoped by BOTH workspace and requested IDs. A returned SQL NULL
+    // is not a missing row. Compare every present value with the single-read oracle.
+    let absent = Uuid::now_v7();
+    let mut ids: Vec<_> = records.iter().map(|record| record.id).collect();
+    ids.push(absent);
+    let batch = store
+        .notification_authorization_views(workspace.id, &ids)
+        .await
+        .unwrap();
+    assert_eq!(batch.len(), records.len());
+    assert!(!batch.contains_key(&absent));
+    for record in &records {
+        let single = store
+            .notification_authorization_view(workspace.id, record.id)
+            .await
+            .unwrap();
+        assert_eq!(
+            serde_json::to_value(&batch[&record.id]).unwrap(),
+            serde_json::to_value(single).unwrap()
+        );
+    }
+    assert!(store
+        .notification_authorization_views(Uuid::now_v7(), &ids)
+        .await
+        .unwrap()
+        .is_empty());
     let instances = service
         .query_instances(&actor, fixture_query())
         .await
         .unwrap();
     assert_eq!(instances.len(), 4);
+    assert!(instances
+        .iter()
+        .map(|i| i.record.id)
+        .eq(records.iter().map(|r| r.id)));
     let instance = |name: &str| {
         instances
             .iter()

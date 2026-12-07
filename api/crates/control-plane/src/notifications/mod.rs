@@ -17,7 +17,10 @@ use domain::{
 use extension_contracts::{ContributionId, NotificationTypeDescriptor};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::{collections::BTreeSet, sync::Arc};
+use std::{
+    collections::{BTreeSet, HashMap},
+    sync::Arc,
+};
 use uuid::Uuid;
 
 mod activity;
@@ -77,6 +80,17 @@ pub struct NotificationTypeCatalogEntry {
     pub installation_id: Option<Uuid>,
     pub available: bool,
     pub unavailable_reason: Option<&'static str>,
+}
+fn list_type_index(
+    entries: &[NotificationTypeCatalogEntry],
+) -> HashMap<(Option<Uuid>, &str), &NotificationTypeCatalogEntry> {
+    let mut index = HashMap::with_capacity(entries.len());
+    for entry in entries {
+        index
+            .entry((entry.installation_id, entry.descriptor.type_code.as_str()))
+            .or_insert(entry);
+    }
+    index
 }
 #[derive(Debug, Clone, Serialize)]
 pub struct NotificationInstance {
@@ -198,24 +212,26 @@ where
         let entry = self
             .lookup(actor, &record.type_code, record.installation_id)
             .await?;
-        self.project_instance_with_entry(actor, record, entry.as_ref())
-            .await
+        let persisted = self
+            .repository
+            .notification_authorization_view(actor.current_workspace_id, record.id)
+            .await?;
+        Ok(Self::project_instance_with_entry(
+            record,
+            entry.as_ref(),
+            persisted,
+        ))
     }
-    async fn project_instance_with_entry(
-        &self,
-        actor: &ActorContext,
+    fn project_instance_with_entry(
         record: NotificationInstanceRecord,
         entry: Option<&NotificationTypeCatalogEntry>,
-    ) -> Result<NotificationInstance> {
+        persisted: Option<extension_contracts::NotificationAuthorizationView>,
+    ) -> NotificationInstance {
         let reason = if record.status == NotificationInstanceStatus::Disabled {
             Some("instance_disabled")
         } else {
             entry.map_or(Some("type_unavailable"), |entry| entry.unavailable_reason)
         };
-        let persisted = self
-            .repository
-            .notification_authorization_view(actor.current_workspace_id, record.id)
-            .await?;
         let authorization = match persisted {
             Some(view) => Some(match entry {
                 Some(entry) => authorization::project_for_descriptor(view, &entry.descriptor),
@@ -225,12 +241,12 @@ where
                 .filter(|entry| entry.descriptor.authorization.is_some())
                 .map(|_| authorization::unauthorized()),
         };
-        Ok(NotificationInstance {
+        NotificationInstance {
             authorization,
             record,
             available: reason.is_none(),
             unavailable_reason: reason,
-        })
+        }
     }
     pub async fn list_instances(&self, actor: &ActorContext) -> Result<Vec<NotificationInstance>> {
         self.query_instances(actor, NotificationInstanceListInput::default())
@@ -248,34 +264,37 @@ where
             .unwrap_or("")
             .trim()
             .to_lowercase();
-        let mut output = Vec::new();
-        let mut types = None;
-        for record in self
+        let mut records = self
             .repository
             .list_notification_instances(actor.current_workspace_id)
-            .await?
-        {
-            if !record.display_name.to_lowercase().contains(&display_name)
-                || input
+            .await?;
+        records.retain(|record| {
+            record.display_name.to_lowercase().contains(&display_name)
+                && !input
                     .type_code
                     .as_ref()
                     .is_some_and(|code| code != &record.type_code)
-                || input.status.is_some_and(|status| status != record.status)
-            {
-                continue;
-            }
-            let types = match &types {
-                Some(types) => types,
-                None => types.insert(self.types(actor).await?),
-            };
-            let entry = types.iter().find(|entry| {
-                entry.installation_id == record.installation_id
-                    && entry.descriptor.type_code == record.type_code
-            });
-            output.push(
-                self.project_instance_with_entry(actor, record, entry)
-                    .await?,
-            );
+                && !input.status.is_some_and(|status| status != record.status)
+        });
+        if records.is_empty() {
+            return Ok(Vec::new());
+        }
+        let types = self.types(actor).await?;
+        let index = list_type_index(&types);
+        let ids: Vec<_> = records.iter().map(|record| record.id).collect();
+        let mut views = self
+            .repository
+            .notification_authorization_views(actor.current_workspace_id, &ids)
+            .await?;
+        let mut output = Vec::with_capacity(records.len());
+        for record in records {
+            let entry = index
+                .get(&(record.installation_id, record.type_code.as_str()))
+                .copied();
+            let view = views
+                .remove(&record.id)
+                .ok_or(Error::NotFound("notification_instance"))?;
+            output.push(Self::project_instance_with_entry(record, entry, view));
         }
         Ok(output)
     }

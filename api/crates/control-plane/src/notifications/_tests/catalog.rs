@@ -152,3 +152,29 @@ async fn keyed_catalog_matches_listing_with_at_most_one_metadata_read() {
         }
     }
 }
+
+#[test]
+fn list_index_agrees_with_first_match_for_duplicates_missing_and_distinct_installations() {
+    let id = Uuid::now_v7();
+    let entries = [None, Some(id), None].map(|installation_id| NotificationTypeCatalogEntry {
+        descriptor: system_notification_descriptor(),
+        installation_id,
+        available: true,
+        unavailable_reason: None,
+    });
+    let index = super::super::list_type_index(&entries);
+    for installation in [None, Some(id), Some(Uuid::now_v7())] {
+        for code in [entries[0].descriptor.type_code.as_str(), "missing"] {
+            let expected = entries
+                .iter()
+                .find(|e| e.installation_id == installation && e.descriptor.type_code == code);
+            assert_eq!(
+                index
+                    .get(&(installation, code))
+                    .copied()
+                    .map(std::ptr::from_ref),
+                expected.map(std::ptr::from_ref)
+            );
+        }
+    }
+}
