@@ -23,6 +23,7 @@ pub(super) async fn write_step(
     input: &AppendClientTrajectoryInput,
     step: &ClientTrajectoryStep,
     sequence: i64,
+    already_owned_by_request: bool,
 ) -> Result<()> {
     let previous:Option<(i64,Value)>=sqlx::query_as("select timing_sequence,runtime_original_json(to_jsonb(observed_at),raw_json_payloads,'observed_at') from client_trajectory_steps where id=$1 and request_id=$2 and timing_sequence is not null")
         .bind(step.id).bind(input.request_id).fetch_optional(&mut **tx).await?;
@@ -65,7 +66,14 @@ pub(super) async fn write_step(
     "#).bind(step.id).bind(input.request_id).bind(input.flow_run_id).bind(input.node_run_id)
         .bind(sequence).bind(projection).bind(originals)
         .bind(json!([observed_at])).bind(layout).execute(&mut **tx).await?.rows_affected();
-    let packed_owner:bool=sqlx::query_scalar("select exists(select 1 from client_trajectory_captures where directory_packed and packed_step_ids @> array[$1::uuid])").bind(step.id).fetch_one(&mut **tx).await?;
+    let packed_owner: bool = if already_owned_by_request {
+        false
+    } else {
+        sqlx::query_scalar("select (select count(*) from client_trajectory_captures where directory_packed and packed_step_ids @> array[$1::uuid]) > 0")
+            .bind(step.id)
+            .fetch_one(&mut **tx)
+            .await?
+    };
     anyhow::ensure!(
         changed == 1 && !packed_owner,
         "client trajectory step scope mismatch"

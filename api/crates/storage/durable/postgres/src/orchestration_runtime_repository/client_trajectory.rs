@@ -198,7 +198,14 @@ impl PgControlPlaneStore {
         let sequence = next_runtime_event_sequence(&mut tx, input.flow_run_id).await?;
         match &input.fact {
             ClientTrajectoryFact::Step { step } => {
-                semantic::write_step(&mut tx, input, step, sequence).await?;
+                semantic::write_step(
+                    &mut tx,
+                    input,
+                    step,
+                    sequence,
+                    ownership.step_request_id == Some(input.request_id),
+                )
+                .await?;
             }
             ClientTrajectoryFact::Section { .. } => {
                 semantic::write_section(&mut tx, input, sequence, &flow_scope).await?;

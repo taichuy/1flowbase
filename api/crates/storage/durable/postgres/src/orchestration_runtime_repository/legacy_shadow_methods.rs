@@ -620,7 +620,7 @@ impl PgControlPlaneStore {
                        select 1 from runtime_events events
                         where events.observation_body_content_id = contents.id
                    )
-                   and not exists(select 1 from client_trajectory_captures cap where cardinality(cap.packed_content_ids)>0 and cap.packed_content_ids @> array[contents.id])
+                   and (select count(*) from client_trajectory_captures cap where cardinality(cap.packed_content_ids)>0 and cap.packed_content_ids @> array[contents.id]) = 0
                    and not exists (
                        select 1 from client_trajectory_sections sections
                         where sections.content_id = contents.id
