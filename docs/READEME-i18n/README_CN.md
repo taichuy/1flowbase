@@ -11,19 +11,20 @@
 <p align="center">
   <a href="https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn"><b>官方网站</b></a> ·
   <a href="https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn">在线文档</a> ·
+  <a href="https://1flowbase.taichuy.com/zh/templates/?utm_source=github&utm_medium=readme_cn">场景模板</a> ·
+  <a href="https://1flowbase.taichuy.com/zh/alternatives/?utm_source=github&utm_medium=readme_cn">选型对比</a> ·
   <a href="https://1flowbase.taichuy.com/zh/blog/?utm_source=github&utm_medium=readme_cn">工程博客</a> ·
-  <a href="https://1flowbase.taichuy.com/zh/features/?utm_source=github&utm_medium=readme_cn">核心功能与规格</a> ·
-  <a href="https://github.com/taichuy/1flowbase/releases/latest">下载发布包</a>
+  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>下载跨平台原生包</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
   <a href="../../LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
-  <img src="https://img.shields.io/badge/OpenAI-compatible-111827" alt="OpenAI compatible">
-  <img src="https://img.shields.io/badge/Claude-compatible-111827" alt="Claude compatible">
-  <img src="https://img.shields.io/badge/MCP-gateway-7c3aed" alt="MCP gateway">
-  <img src="https://img.shields.io/badge/Application_Backend-CRUD-0f766e" alt="Application Backend with CRUD APIs">
-  <img src="https://img.shields.io/badge/Native_React-blocks-149eca" alt="Native React blocks">
+  <img src="https://img.shields.io/badge/Rust-单二进制原生包-ea580c" alt="Rust 单二进制原生包">
+  <img src="https://img.shields.io/badge/流式可逆-隐私脱敏-059669" alt="流式可逆隐私脱敏">
+  <img src="https://img.shields.io/badge/OpenAI_%26_Claude-三协议网关-111827" alt="三协议网关">
+  <img src="https://img.shields.io/badge/4元工具-渐进式_MCP-7c3aed" alt="渐进式 MCP">
+  <img src="https://img.shields.io/badge/PostgreSQL-18_应用底座-0f766e" alt="PostgreSQL 应用底座">
   <img src="https://img.shields.io/badge/self--hosted-1flowbase-2563eb" alt="Self-hosted">
 </p>
 
@@ -34,9 +35,18 @@
   <a href="https://x.com/Tacihu2021" target="_blank">Twitter</a>
 </p>
 
-> ## 从 AI Gateway 到完整应用系统。
+> ## 分发 AI、流式脱敏、沉淀记忆、生长应用 —— 单二进制 Rust 开源 AI 应用底座
 
-1flowbase是在AI gateway的低代码原生后端基座，除了AI网关基础功能之外，我们还支持你利用网关中存储AI聊天记录搭建你们独属于你们应用系统。
+**1flowbase** 是基于 Rust 与 PostgreSQL 的开源自托管 **AI 网关、流式隐私脱敏代理、多端 Agent 记忆库与低代码应用运行时**（Apache-2.0）。提供 Windows / macOS / Linux 跨平台原生预编译安装包与 Docker 一键部署，30 秒即可本地跑通。
+
+### 1flowbase 开箱即解决哪 4 个具体痛点？
+
+| 从你当前最痛的问题切入 | 1flowbase 开箱提供什么 | 在线演示与对比 |
+|---|---|---|
+| **多协议 AI 网关 & 工作流即 MaaS** | 统一兼容 **Anthropic Messages / OpenAI Responses / Chat Completions**，支持多密钥 429 轮询、智能路由、并行核验，并将多模型工作流封装为单一虚拟模型接口 | [AI 网关模板](https://1flowbase.taichuy.com/zh/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme_cn) · [对比 New API / Magpie](https://1flowbase.taichuy.com/zh/alternatives/new-api-sub2api-magpie/?utm_source=github&utm_medium=readme_cn) |
+| **Rust 进程级流式可逆隐私脱敏** | 内置 `@taichuy/privacy-masking` 脱敏内核：12+ 内置密钥/PII 规则 + 自定义正则 + 确定性占位符 + **SSE 跨分片流式无感还原** + 零明文审计日志 | [企业隐私脱敏模板](https://1flowbase.taichuy.com/zh/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme_cn) · [在线交互演示](https://1flowbase.taichuy.com/zh/#privacy?utm_source=github&utm_medium=readme_cn) |
+| **多端 Agent 日志归档 & 结构化记忆** | 告别 Claude Code 30 天清日志与多工具割裂，无侵入采集 **Claude Code、Codex、Google Antigravity、WorkBuddy、DeepSeek Harness、OpenCode** 会话至 PostgreSQL 结构化知识表 | [跨 Agent 记忆库模板](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme_cn) · [对比 claude-mem / Mem0](https://1flowbase.taichuy.com/zh/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme_cn) |
+| **4 元工具渐进式 MCP & 原生应用底座** | 仅暴露 `mcp_list / mcp_get / mcp_call / mcp_result`（减少 98.6% 初始工具定义），动态建表自动出 OpenAPI 3.1 CRUD，不重启热发布工作流与原生 React TSX 业务页 | [对比 NocoBase](https://1flowbase.taichuy.com/zh/alternatives/nocobase/?utm_source=github&utm_medium=readme_cn) · [对比 Dify](https://1flowbase.taichuy.com/zh/alternatives/dify/?utm_source=github&utm_medium=readme_cn) |
 
 <p align="center">
   <img src="../../docs/assets/why-1flowbase_cn.png" alt="1flowbase Logo">
@@ -88,7 +98,17 @@ Agent → MCP ─┘
 
 ## 快速开始
 
-### Docker 部署
+### 方式一：跨平台原生预编译安装包（推荐，Windows / macOS / Linux 开箱即跑）
+
+直接前往 [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest) 下载对应平台单文件压缩包，无需配置 Rust / Node 编译环境：
+
+- **Windows (x64)**：`1flowbase-windows-x64.zip`
+- **macOS (Apple Silicon / Intel)**：`1flowbase-macos-arm64.tar.gz` / `1flowbase-macos-x64.tar.gz`
+- **Linux (x64 / arm64)**：`1flowbase-linux-x64.tar.gz` / `1flowbase-linux-arm64.tar.gz`
+
+完整启动说明与阿里云镜像加速配置见 [快速安装与部署文档](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme_cn)。
+
+### 方式二：Docker 一键部署
 
 基于 Docker 部署，无需手动搭建运行环境。
 
@@ -187,14 +207,15 @@ node scripts/node/dev-up.js restart --backend-only
 
 ---
 
-## 使用教程与实战指南
+## 使用教程、场景模板与选型对比
 
-- [为什么用单体 Rust 构建自托管 AI 网关：比 LiteLLM 更轻、更可控的开源替代方案](https://1flowbase.taichuy.com/zh/blog/rust-litellm-alternative-ai-mcp-gateway/?utm_source=github&utm_medium=readme_cn)
+- [1flowbase 对比 New API、Sub2API 与 Magpie：全量留存、工作流网关与流式隐私脱敏](https://1flowbase.taichuy.com/zh/alternatives/new-api-sub2api-magpie/?utm_source=github&utm_medium=readme_cn)
+- [1flowbase 对比 NocoBase：单二进制 Rust 原生跨平台与 AI 应用底座](https://1flowbase.taichuy.com/zh/alternatives/nocobase/?utm_source=github&utm_medium=readme_cn)
+- [企业大模型隐私脱敏合规网关方案（SSE 跨分片流式还原 + 零明文审计）](https://1flowbase.taichuy.com/zh/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme_cn)
 - [一套开源网关管齐 Claude Code、OpenClaw 与 Codex：三级轨迹、Token 账单与渐进式 MCP](https://1flowbase.taichuy.com/zh/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme_cn)
+- [跨 Agent 日志汇总与结构化 PostgreSQL 记忆库模板](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme_cn)
 - [让 GLM-5.2 在 Claude Code 里看图](https://1flowbase.taichuy.com/zh/docs/glm-vision/?utm_source=github&utm_medium=readme_cn)
-- [Fusion 风格工作流：把多模型评审团发布成一个可观测的虚拟模型](https://1flowbase.taichuy.com/zh/docs/fusion-workflow/?utm_source=github&utm_medium=readme_cn)
-- [单接口多模型：大模型智能路由实战](https://1flowbase.taichuy.com/zh/docs/smart-routing/?utm_source=github&utm_medium=readme_cn)
-- [完整在线文档目录](https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn) · [GitHub Wiki](https://github.com/taichuy/1flowbase/wiki)
+- [完整在线文档目录](https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn) · [官网交互演示](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn)
 
 ---
 
