@@ -815,17 +815,20 @@ describe('AC-012/014 template editor and formal activation entry', () => {
           name: locale === 'en_US' ? 'View' : '查看'
         })
       );
-      const label = locale === 'en_US' ? 'Select this version' : '选择此版本';
-      const currentVersion = document.querySelector(
-        'li[data-installation-id="installation-1"]'
-      )! as HTMLElement;
-      const nextVersion = document.querySelector(
-        'li[data-installation-id="installation-2"]'
-      )! as HTMLElement;
-      expect(
-        within(currentVersion).getByRole('button', { name: label })
-      ).toBeDisabled();
-      await click(within(nextVersion).getByRole('button', { name: label }));
+      await click(await screen.findByRole('tab', {
+        name: locale === 'en_US' ? /Install history/ : /安装历史/
+      }));
+      const history = await screen.findByRole('list', {
+        name: locale === 'en_US' ? 'Installed versions' : '已安装版本'
+      });
+      const versionsInHistory = within(history).getAllByRole('listitem');
+      const actionFor = (version: string) => {
+        const entry = versionsInHistory.find((item) => within(item).queryByText(version));
+        if (!entry) throw new Error(`Missing installed version ${version}`);
+        return within(entry).getByRole('button', { name: locale === 'en_US' ? 'Switch' : '切换' });
+      };
+      expect(actionFor('1.0.0')).toBeDisabled();
+      await click(actionFor('2.0.0'));
       await waitFor(() =>
         expect(api.enableConsoleInstalledExtension).toHaveBeenCalledWith(
           'installation-2',
