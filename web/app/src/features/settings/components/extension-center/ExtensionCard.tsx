@@ -7,6 +7,10 @@ import type {
   SettingsInstalledExtension
 } from '../../api/extensions/extensions';
 import {
+  isPluginQuarantinedState,
+  pluginQuarantineReasonText
+} from '../../lib/plugin-quarantine';
+import {
   extensionApplicationStatusLabel,
   extensionCategoryLabel,
   extensionSourceLabel,
@@ -209,32 +213,77 @@ function ExtensionCardRuntimeStatus({ row }: { row: ExtensionRow }) {
     );
   }
 
+  const quarantineReason = pluginQuarantineReasonText(
+    row.quarantine_reason_code,
+    t,
+    row.host_version_requirement
+  );
+  const quarantined = isPluginQuarantinedState(row);
+
   const statusNodes: ReactNode[] = [];
   if (row.runtime_status) {
+    const isFailedState =
+      row.runtime_status === 'load_failed' ||
+      (quarantined && row.runtime_status !== 'active');
     const dotClass =
       row.runtime_status === 'active'
         ? 'ext-card__dot ext-card__dot--active'
-        : row.runtime_status === 'load_failed'
+        : isFailedState
           ? 'ext-card__dot ext-card__dot--failed'
           : 'ext-card__dot';
     const label =
       row.runtime_status === 'active'
         ? t('auto.running')
-        : row.runtime_status === 'inactive'
-          ? t('auto.plugin_runtime_inactive')
-          : row.runtime_status === 'load_failed'
-            ? t('auto.plugin_runtime_load_failed')
-            : row.runtime_status;
-    statusNodes.push(
+        : row.runtime_status === 'load_failed'
+          ? t('auto.plugin_runtime_load_failed')
+          : isFailedState && row.availability_status === 'install_incomplete'
+            ? t('auto.incomplete_installation')
+            : row.runtime_status === 'inactive'
+              ? t('auto.plugin_runtime_inactive')
+              : row.runtime_status;
+    const statusNode = (
       <span
         key="runtime"
         className="ext-card__status"
         data-testid="plugin-runtime-status"
         data-runtime-status={row.runtime_status}
+        data-quarantine-reason={row.quarantine_reason_code ?? undefined}
       >
         <span className={dotClass} />
         {label}
       </span>
+    );
+    statusNodes.push(
+      quarantineReason && isFailedState ? (
+        <Tooltip key="runtime" title={quarantineReason}>
+          {statusNode}
+        </Tooltip>
+      ) : (
+        statusNode
+      )
+    );
+  } else if (quarantined) {
+    const fallbackStatus = (
+      <span
+        key="quarantine"
+        className="ext-card__status"
+        data-testid="plugin-runtime-status"
+        data-quarantine-reason={row.quarantine_reason_code ?? undefined}
+      >
+        <span className="ext-card__dot ext-card__dot--failed" />
+        {row.availability_status === 'install_incomplete'
+          ? t('auto.incomplete_installation')
+          : t('auto.plugin_runtime_load_failed')}
+      </span>
+    );
+    statusNodes.push(
+      quarantineReason ? (
+        <Tooltip key="quarantine" title={quarantineReason}>
+          {fallbackStatus}
+        </Tooltip>
+      ) : (
+        fallbackStatus
+      )
     );
   }
 

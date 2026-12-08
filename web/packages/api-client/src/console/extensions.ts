@@ -39,7 +39,24 @@ export interface ConsoleExtensionWarning {
   overridable: boolean;
 }
 
+export type ConsolePluginFaultDomain = 'node' | 'contract' | 'graph';
+
+export type ConsolePluginQuarantineReasonCode =
+  | 'artifact_missing'
+  | 'artifact_outdated'
+  | 'artifact_mismatched'
+  | 'artifact_corrupted'
+  | 'manifest_incompatible'
+  | 'host_version_incompatible'
+  | 'authorization_missing'
+  | 'dependency_missing'
+  | 'dependency_cycle'
+  | 'dependency_quarantined'
+  | 'resource_conflict'
+  | 'runtime_activation_failed';
+
 export interface ConsoleInstalledExtensionVersion {
+  contract_version?: string | null;
   id: string;
   version: string;
   source_kind: string;
@@ -53,6 +70,13 @@ export interface ConsoleInstalledExtensionVersion {
   signing_key_id: string | null;
   status: string;
   is_current: boolean;
+  desired_state?: string | null;
+  artifact_status?: string | null;
+  runtime_status?: string | null;
+  availability_status?: string | null;
+  last_error?: string | null;
+  quarantine_reason_code?: ConsolePluginQuarantineReasonCode | string | null;
+  quarantine_fault_domain?: ConsolePluginFaultDomain | string | null;
   deletable: boolean;
   delete_reasons: string[];
   created_by: string;
@@ -100,8 +124,12 @@ export interface ConsoleInstalledExtension {
   status: string;
   is_current: boolean;
   desired_state: string | null;
+  artifact_status?: string | null;
   runtime_status: string | null;
   availability_status: string | null;
+  last_error?: string | null;
+  quarantine_reason_code?: ConsolePluginQuarantineReasonCode | string | null;
+  quarantine_fault_domain?: ConsolePluginFaultDomain | string | null;
   application_action: ConsoleExtensionApplicationAction;
   application_status: ConsoleExtensionApplicationStatus;
   created_by: string;

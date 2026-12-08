@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import {
   Badge,
@@ -15,6 +16,10 @@ import { ScrollableSurface } from '../../../../shared/ui/scrollable-surface/Scro
 import type { SettingsPluginFamilyEntry } from '../../api/extensions/plugins';
 import type { SettingsModelProviderCatalogEntry } from '../../api/model-providers';
 import { ModelProviderOverviewSummary } from '../../pages/settings-page/model-providers/ModelProviderOverviewSummary';
+import {
+  isPluginArtifactOperational,
+  pluginQuarantineReasonText
+} from '../../lib/plugin-quarantine';
 import { i18nText } from '../../../../shared/i18n/text';
 
 function getCatalogDescription(
@@ -78,6 +83,7 @@ export function ModelProviderCatalogPanel({
   onUninstall: (entry: SettingsPluginFamilyEntry) => void;
 }) {
   const can = useConsoleOperationAccess();
+  const { t } = useTranslation('settings');
   return (
     <ScrollableSurface className="model-provider-panel__catalog">
       <div className="model-provider-panel__section-head">
@@ -116,7 +122,7 @@ export function ModelProviderCatalogPanel({
                     const uninstalling =
                       uninstallingProviderCode === entry.provider_code;
                     const currentNodeArtifactAvailable =
-                      entry.current_local_artifact.artifact_status === 'ready';
+                      isPluginArtifactOperational(entry.current_local_artifact);
 
                     return (
                       <Space
@@ -216,12 +222,12 @@ export function ModelProviderCatalogPanel({
               >
                 <Tag
                   color={
-                    entry.current_local_artifact.artifact_status === 'ready'
+                    isPluginArtifactOperational(entry.current_local_artifact)
                       ? 'green'
                       : 'default'
                   }
                 >
-                  {entry.current_local_artifact.artifact_status === 'ready'
+                  {isPluginArtifactOperational(entry.current_local_artifact)
                     ? i18nText('settings', 'auto.available')
                     : i18nText('settings', 'auto.unavailable')}
                 </Tag>
@@ -297,16 +303,40 @@ export function ModelProviderCatalogPanel({
                       })}
                     </Typography.Text>
                   ) : null}
-                  {entry.current_local_artifact.last_error ? (
-                    <Typography.Text
-                      type="danger"
-                      className="model-provider-panel__version-detail"
-                    >
-                      {i18nText('settings', 'auto.current_node_error', {
-                        value1: entry.current_local_artifact.last_error
-                      })}
-                    </Typography.Text>
-                  ) : null}
+                  {(() => {
+                    const quarantineText = pluginQuarantineReasonText(
+                      entry.current_local_artifact.quarantine_reason_code,
+                      t
+                    );
+                    if (quarantineText) {
+                      return (
+                        <Typography.Text
+                          type="danger"
+                          className="model-provider-panel__version-detail"
+                        >
+                          {quarantineText}
+                        </Typography.Text>
+                      );
+                    }
+                    if (
+                      entry.current_local_artifact.last_error &&
+                      !entry.current_local_artifact.last_error.startsWith(
+                        'plugin_fault:'
+                      )
+                    ) {
+                      return (
+                        <Typography.Text
+                          type="danger"
+                          className="model-provider-panel__version-detail"
+                        >
+                          {i18nText('settings', 'auto.current_node_error', {
+                            value1: entry.current_local_artifact.last_error
+                          })}
+                        </Typography.Text>
+                      );
+                    }
+                    return null;
+                  })()}
                 </div>
               );
             }
