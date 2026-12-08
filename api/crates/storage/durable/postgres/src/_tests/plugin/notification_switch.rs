@@ -307,14 +307,19 @@ async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes(
     let target_types = json!([descriptor("fixture/private"), descriptor("fixture/changed")]);
     sqlx::query("update extension_installations set metadata_json=jsonb_set(metadata_json,'{notification_types}',$2) where id=$1")
         .bind(target).bind(&target_types).execute(store.pool()).await.unwrap();
-    let mut old_types = target_types;
-    old_types[1]["contribution_id"] = json!("fixture.legacy");
-    let mut old = managed_input(actor, "7.0.0");
-    old.installation.metadata_json =
-        json!({"binding_targets":["workspace"],"notification_types":old_types});
-    old.settings_templates.clear();
-    let orphan = store.commit_plugin_installation(&old).await.unwrap().id;
-    let add = |code: &'static str| {
+    let historical = |version: &'static str, incompatible_index: usize| {
+        let mut types = target_types.clone();
+        types[incompatible_index]["contribution_id"] = json!("fixture.legacy");
+        let mut old = managed_input(actor, version);
+        old.installation.metadata_json =
+            json!({"binding_targets":["workspace"],"notification_types":types});
+        old.settings_templates.clear();
+        let store = &store;
+        async move { store.commit_plugin_installation(&old).await.unwrap().id }
+    };
+    let a = historical("7.0.0", 1).await;
+    let b = historical("6.0.0", 0).await;
+    let add = |orphan: Uuid, code: &'static str| {
         let db = store.pool();
         async move {
             let id = Uuid::now_v7();
@@ -323,9 +328,12 @@ async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes(
             id
         }
     };
-    let compatible = add("fixture/private").await;
-    let incompatible = add("fixture/changed").await;
-    let retained = state(&store, incompatible).await;
+    let ax = add(a, "fixture/private").await;
+    let ay = add(a, "fixture/changed").await;
+    let bx = add(b, "fixture/private").await;
+    let by = add(b, "fixture/changed").await;
+    let retained_ay = state(&store, ay).await;
+    let retained_bx = state(&store, bx).await;
     assert_eq!(
         store
             .reconcile_family_instances(workspace, target)
@@ -340,10 +348,8 @@ async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes(
         .commit(audit(actor, target))
         .await
         .is_err());
-    assert_eq!(
-        state(&store, compatible).await["installation_id"],
-        json!(orphan)
-    );
+    assert_eq!(state(&store, ax).await["installation_id"], json!(a));
+    assert_eq!(state(&store, by).await["installation_id"], json!(b));
     let count = store
         .lock_managed_installation_switch(&command)
         .await
@@ -356,13 +362,13 @@ async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes(
         )
         .await
         .unwrap();
-    assert_eq!(count, 2);
-    for (id, rev) in [(current_channel, 8), (compatible, 6)] {
+    assert_eq!(count, 3);
+    for (id, rev) in [(current_channel, 8), (ax, 6), (by, 6)] {
         let after = state(&store, id).await;
         assert_eq!(after["installation_id"], json!(target));
         assert_eq!(after["authorization_revision"], rev);
     }
-    let later = add("fixture/private").await;
+    let later = add(a, "fixture/private").await;
     assert_eq!(
         store
             .reconcile_family_instances(workspace, target)
@@ -381,7 +387,8 @@ async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes(
         0
     );
     assert_eq!(state(&store, later).await, once);
-    assert_eq!(state(&store, incompatible).await, retained);
+    assert_eq!(state(&store, ay).await, retained_ay);
+    assert_eq!(state(&store, bx).await, retained_bx);
     let audits: Vec<i64> = sqlx::query_scalar("select (payload->>'migrated_instance_count')::bigint from audit_logs where workspace_id=$1 and target_id=$2 and event_code='plugin.family_instances_reconciled'")
         .bind(workspace).bind(target).fetch_all(store.pool()).await.unwrap();
     assert_eq!(audits, vec![1]);

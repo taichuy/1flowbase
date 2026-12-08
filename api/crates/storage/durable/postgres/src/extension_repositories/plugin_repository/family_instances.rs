@@ -5,6 +5,7 @@ use anyhow::Result;
 use control_plane_contracts::notification_migration::compatible_notification_migration_types;
 use serde_json::Value;
 use sqlx::{PgConnection, Postgres, Transaction};
+use std::collections::BTreeSet;
 use uuid::Uuid;
 
 pub(crate) type Family = (String, String, String);
@@ -54,18 +55,30 @@ pub(crate) async fn adopt_channels(
           and exists(select from notification_instances n where n.workspace_id=$1 and n.installation_id=s.id)
         order by s.id")
         .bind(workspace).bind(target).bind(family).bind(current).fetch_all(&mut *tx).await?;
-    let mut count = 0;
+    let mut pairs = BTreeSet::new();
     for (source, old, new) in sources {
         // A malformed historical declaration proves no compatible types; leave its rows alone.
-        let Ok(types) = compatible_notification_migration_types(&old, &new) else {
-            continue;
-        };
-        if !types.is_empty() {
-            count += sqlx::query("update notification_instances set installation_id=$3, authorization_revision=authorization_revision+1, updated_at=now() where workspace_id=$1 and installation_id=$2 and type_code=any($4)")
-                .bind(workspace).bind(source).bind(target).bind(types).execute(&mut *tx).await?.rows_affected();
+        if let Ok(types) = compatible_notification_migration_types(&old, &new) {
+            pairs.extend(types.into_iter().map(|code| (source, code)));
         }
     }
-    Ok(count)
+    if pairs.is_empty() {
+        return Ok(0);
+    }
+    let (sources, codes): (Vec<_>, Vec<_>) = pairs.into_iter().unzip();
+    Ok(sqlx::query(
+        "update notification_instances n
+         set installation_id=$2, authorization_revision=n.authorization_revision+1, updated_at=now()
+         from unnest($3::uuid[], $4::text[]) as compatible(source_id, type_code)
+         where n.workspace_id=$1 and n.installation_id=compatible.source_id and n.type_code=compatible.type_code",
+    )
+    .bind(workspace)
+    .bind(target)
+    .bind(sources)
+    .bind(codes)
+    .execute(tx)
+    .await?
+    .rows_affected())
 }
 
 pub(super) async fn adopt_sources(
