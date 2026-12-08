@@ -141,9 +141,14 @@ test('lazyRetry exposes a rejected load and retries it after a boundary reset', 
   const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
     // React may replay the render; another loader call does not mean connectivity returned.
+    let rejectImport!: (error: Error) => void;
+    const offline = new Promise<never>((_, reject) => { rejectImport = reject; });
+    let finishImport!: () => void;
+    const recovered = new Promise<void>((resolve) => { finishImport = resolve; });
     let online = false;
     const loader = vi.fn(async () => {
-      if (!online) throw new Error('transient network blip');
+      if (!online) return offline;
+      await recovered;
       return { default: () => <div data-testid="recovered-lazy-view" /> };
     });
     const LazyTarget = lazyRetry(loader);
@@ -155,12 +160,13 @@ test('lazyRetry exposes a rejected load and retries it after a boundary reset', 
       </ResetBoundary>
     );
 
-    const { rerender } = render(null);
-    await act(async () => rerender(tree(1)));
+    const { rerender } = render(tree(1));
+    await act(async () => rejectImport(new Error('transient network blip')));
     expect(screen.getByTestId('lazy-failed')).toBeVisible();
     const offlineAttempts = loader.mock.calls.length;
     online = true;
-    await act(async () => rerender(tree(2)));
+    rerender(tree(2));
+    await act(async () => finishImport());
     expect(screen.getByTestId('recovered-lazy-view')).toBeVisible();
     expect(loader.mock.calls.length).toBeGreaterThan(offlineAttempts);
   } finally {

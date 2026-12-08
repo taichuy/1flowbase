@@ -1,7 +1,9 @@
 import { seedAccessFixture } from '../../../../test/fixtures/console-access';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 import './data-models-page.fixtures';
+import { AppProviders } from '../../../../app/AppProviders';
+import { SettingsDataModelsSection } from '../../pages/settings-page/SettingsDataModelsSection';
 import { useAuthStore } from '../../../../state/auth-store';
 import { dataModelsApi, renderApp, SLOW_SETTINGS_PAGE_TEST_TIMEOUT } from './support';
 
@@ -71,16 +73,24 @@ describe('Data model exact operation controls', () => {
 
   test('readonly retains model and field detail access without model or field updates', async () => {
     grant();
-    renderApp('/settings/data-models?source=source-1');
-    await screen.findAllByText('Contacts', {}, { timeout: SLOW_SETTINGS_PAGE_TEST_TIMEOUT });
-    const modelRow = screen.getAllByRole('row').find((row) => within(row).queryByText('Contacts') && within(row).queryByRole('button', { name: '查看' }))!;
-    fireEvent.click(within(modelRow).getByRole('button', { name: '查看' }));
-    const detail = await screen.findByRole('region', { name: 'Data Model 详情' });
-    expect(screen.getByRole('button', { name: /新增字段/ })).toBeDisabled();
+    window.history.replaceState({}, '', '/settings/data-models?source=source-1');
+    render(
+      <AppProviders>
+        <SettingsDataModelsSection />
+      </AppProviders>
+    );
+    const modelCode = await screen.findByText('contacts', { selector: 'code[title]' });
+    const modelRow = within(modelCode.closest('tr')!);
+    expect(modelRow.getByText('Contacts')).toBeVisible();
+    fireEvent.click(modelRow.getByRole('button', { name: '查看' }));
+    const drawer = within(await screen.findByRole('dialog', { name: '查看 Contacts' }));
+    const detail = drawer.getByRole('region', { name: 'Data Model 详情' });
+    expect(drawer.getByRole('button', { name: /新增字段/ })).toBeDisabled();
     expect(within(detail).getByLabelText(/标题/)).toBeDisabled();
-    const emailRow = within(detail).getByRole('row', { name: /Email/ });
+    const email = within(detail).getByRole('button', { name: 'Email' });
+    const emailRow = email.closest('tr')!;
     expect(within(emailRow).getByRole('button', { name: '删除' })).toBeDisabled();
-    fireEvent.click(within(detail).getByRole('button', { name: 'Email' }));
+    fireEvent.click(email);
     expect(await screen.findByRole('button', { name: '保存字段' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '删除字段' })).toBeDisabled();
     expect(dataModelsApi.updateSettingsDataModelField).not.toHaveBeenCalled();
