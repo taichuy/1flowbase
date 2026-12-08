@@ -14,6 +14,15 @@ pub(super) async fn install_or_update_official_extension(
         &dependencies.api_node_id,
     )?;
     let install_service = extension_installation_service(dependencies);
+    // Re-reporting an installed i18n version needs no catalog admission or activation.
+    if category == ExtensionCatalogCategory::I18n && operation_id == "extension_center.install" {
+        if let Some(installation) = install_service
+            .find_local_installation(&dependencies.api_node_id, &identity)
+            .await?
+        {
+            return existing_installation(dependencies, installation).await;
+        }
+    }
     let located = dependencies
         .official_extension_catalog_source
         .find_entry_for_workspace(
@@ -94,18 +103,7 @@ pub(super) async fn install_or_update_official_extension(
                     )
                 })?;
         }
-        return Ok(ExtensionInstallOutcome::Existing(
-            ExtensionInstallResponse {
-                application_action: installation.application_action.as_str().to_string(),
-                application_status: default_application_status(installation.application_action)
-                    .to_string(),
-                installation: committed_inventory_entry(dependencies, installation.clone()).await?,
-                local_artifact_was_present: true,
-                node_plugin_installation_id: None,
-                managed_schema_preview: None,
-                managed_schema_receipt: None,
-            },
-        ));
+        return existing_installation(dependencies, installation.clone()).await;
     }
     let downloaded = dependencies
         .official_extension_catalog_source
@@ -297,6 +295,24 @@ pub(super) async fn install_or_update_official_extension(
         managed_schema_preview: None,
         managed_schema_receipt: None,
     }))
+}
+
+async fn existing_installation(
+    dependencies: &ExtensionCenterDependencies,
+    installation: domain::ExtensionInstallationRecord,
+) -> Result<ExtensionInstallOutcome, ApiError> {
+    Ok(ExtensionInstallOutcome::Existing(
+        ExtensionInstallResponse {
+            application_action: installation.application_action.as_str().to_string(),
+            application_status: default_application_status(installation.application_action)
+                .to_string(),
+            installation: committed_inventory_entry(dependencies, installation).await?,
+            local_artifact_was_present: true,
+            node_plugin_installation_id: None,
+            managed_schema_preview: None,
+            managed_schema_receipt: None,
+        },
+    ))
 }
 
 fn requires_catalog_archive(
