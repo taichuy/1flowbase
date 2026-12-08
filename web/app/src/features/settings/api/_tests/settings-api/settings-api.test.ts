@@ -126,11 +126,16 @@ const pluginFamilyEntry = {
     installation_id: 'installation-1',
     local_version: '0.3.7',
     local_checksum: null,
-    installed_path: '/tmp/plugins/openai_compatible/0.3.7',
+    local_path: '/tmp/plugins/openai_compatible/0.3.7',
+    package_path: null,
+    manifest_fingerprint: null,
     artifact_status: 'ready',
     runtime_status: 'inactive',
+    availability_status: 'available',
     checked_at: '2026-04-20T10:00:00Z',
-    last_error: null
+    last_error: null,
+    quarantine_reason_code: null,
+    quarantine_fault_domain: null
   },
   latest_version: '0.3.7',
   has_update: false,

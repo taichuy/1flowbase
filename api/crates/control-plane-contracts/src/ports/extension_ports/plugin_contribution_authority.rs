@@ -2,7 +2,11 @@ use anyhow::Result;
 use async_trait::async_trait;
 use domain::{AuditLogRecord, ContributionResourceScope, PluginContributionAuthoritySnapshot};
 use extension_contracts::extension_bus::ManagedContributionSubject;
-use std::{future::Future, pin::Pin};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    future::Future,
+    pin::Pin,
+};
 use uuid::Uuid;
 
 pub struct GrantContributionAuthorizationInput {
@@ -37,15 +41,30 @@ pub struct ManagedArtifactVerification<'a> {
 }
 
 pub struct ManagedInstallationSwitch {
+    /// Frozen out of this node's candidate, but still members of the fenced inventory.
+    /// The source may be quarantined; the target may not.
+    pub quarantined_installations: std::collections::BTreeSet<Uuid>,
     pub validate_manifest: super::plugin::ValidateInstalledPluginManifest,
     pub workspace_id: Uuid,
     pub current_installation_id: Uuid,
     pub target_installation_id: Uuid,
     pub node_id: String,
+    /// Expected candidate inventory. Quarantined IDs, source and target are unioned into it.
     pub installation_ids: Vec<Uuid>,
 }
 
 pub trait ManagedInstallationSwitchLease: Send {
+    /// Stage sibling outcomes; commit_with_catalog selects and activates the admitted target.
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        _node_id: &'a str,
+        _admitted: &'a BTreeSet<Uuid>,
+        _quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        Box::pin(async {
+            anyhow::bail!("runtime partition staging requires a node publication lease")
+        })
+    }
     fn authority(&self) -> &dyn ContributionAuthorityLease;
     fn commit(
         self: Box<Self>,
@@ -72,6 +91,17 @@ pub trait ManagedInstallationSwitchLease: Send {
 /// Reading snapshot().revision and releasing before asynchronous admission is not sufficient.
 /// A lease carries current facts, not an automatic permission decision.
 pub trait ContributionAuthorityLease: Send {
+    /// Stage the complete fenced node partition in this transaction, without publishing it.
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        _node_id: &'a str,
+        _admitted: &'a BTreeSet<Uuid>,
+        _quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        Box::pin(async {
+            anyhow::bail!("runtime partition staging requires a node publication lease")
+        })
+    }
     fn snapshot(&self) -> &PluginContributionAuthoritySnapshot;
     fn snapshots(&self) -> &[PluginContributionAuthoritySnapshot];
     fn installation(&self, installation_id: Uuid) -> Option<&domain::PluginInstallationRecord>;
@@ -157,10 +187,13 @@ pub trait PluginContributionAuthorityRepository: Send + Sync {
     ) -> Result<Box<dyn ManagedInstallationSwitchLease>>;
     /// Lock the union of explicit workspaces and expected scopes, then include all live
     /// active managed members. A global check also fences scopes not known to the caller.
+    /// Quarantine skips executable verification only, never membership, revision, or slot locks.
+    /// Compare *all* returned scope and node facts with preparation before publication.
     async fn lock_contribution_authority_batch(
         &self,
         workspaces: &[Uuid],
         scopes: &[(Uuid, Uuid)],
+        quarantined_installations: &std::collections::BTreeSet<Uuid>,
         verify_all_active_scopes: bool,
         node: Option<ManagedArtifactVerification<'_>>,
     ) -> Result<Box<dyn ContributionAuthorityLease>>;

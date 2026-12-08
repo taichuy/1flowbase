@@ -470,7 +470,7 @@ pub(crate) async fn install_uploaded_artifact(
                 application_action: installation.application_action.as_str().to_string(),
                 application_status: default_application_status(installation.application_action)
                     .to_string(),
-                installation: to_local_inventory_entry(installation)?,
+                installation: committed_inventory_entry(dependencies, installation).await?,
                 local_artifact_was_present: true,
                 node_plugin_installation_id,
                 managed_schema_preview,
@@ -538,7 +538,7 @@ pub(crate) async fn install_uploaded_artifact(
             application_action: installation.application_action.as_str().to_string(),
             application_status: default_application_status(installation.application_action)
                 .to_string(),
-            installation: to_local_inventory_entry(installation.clone())?,
+            installation: committed_inventory_entry(dependencies, installation.clone()).await?,
             local_artifact_was_present: false,
             node_plugin_installation_id: Some(installation.id.to_string()),
             managed_schema_preview,
@@ -586,7 +586,7 @@ pub(crate) async fn install_uploaded_artifact(
     Ok(ExtensionInstallOutcome::Created(ExtensionInstallResponse {
         application_action: installation.application_action.as_str().to_string(),
         application_status: default_application_status(installation.application_action).to_string(),
-        installation: to_local_inventory_entry(installation)?,
+        installation: committed_inventory_entry(dependencies, installation).await?,
         local_artifact_was_present,
         node_plugin_installation_id,
         managed_schema_preview: None,

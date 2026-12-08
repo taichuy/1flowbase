@@ -61,6 +61,7 @@ fn facts(installations: &[domain::PluginInstallationRecord]) -> ManagedDependenc
             .selected_contexts
             .insert(i.id, [("node-a".into(), domain::SYSTEM_SCOPE_ID)].into());
     }
+    facts.healthy_selections = facts.selected_contexts.clone();
     facts
 }
 fn assert_dependency(error: anyhow::Error, code: &str) {

@@ -775,6 +775,28 @@ async fn openapi_plugin_descriptions_drop_compatibility_wording() {
 
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let payload: Value = serde_json::from_slice(&body).unwrap();
+    for schema in [
+        "PluginArtifactInstanceResponse",
+        "LocalExtensionInventoryEntryResponse",
+        "LocalExtensionInstalledVersionResponse",
+    ] {
+        let props = payload["components"]["schemas"][schema]["properties"]
+            .as_object()
+            .unwrap();
+        for field in [
+            "artifact_status",
+            "runtime_status",
+            "availability_status",
+            "last_error",
+            "quarantine_reason_code",
+            "quarantine_fault_domain",
+        ] {
+            assert!(props.contains_key(field), "{schema}.{field}");
+        }
+        if schema != "PluginArtifactInstanceResponse" {
+            assert!(props.contains_key("desired_state"));
+        }
+    }
     let serialized = serde_json::to_string(&payload).unwrap();
 
     assert!(!serialized.contains("compatible with future generic plugin kinds"));

@@ -84,6 +84,7 @@ struct Paths150;
     crate::routes::plugins::InstallPluginResponse,
     crate::routes::plugins::extension_center::ExtensionRiskWarningResponse,
     crate::routes::plugins::extension_center::ExtensionCompatibilityWarningResponse,
+    api_host_kernel::plugin_transport::PluginArtifactInstanceResponse,
     crate::routes::plugins::extension_center::LocalExtensionInventoryEntryResponse,
     crate::routes::plugins::extension_center::LocalExtensionInstalledVersionResponse,
     crate::routes::plugins::extension_center::LocalExtensionInventoryPageResponse,

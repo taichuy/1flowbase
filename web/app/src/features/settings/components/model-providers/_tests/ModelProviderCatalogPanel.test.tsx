@@ -28,11 +28,16 @@ const installedFamily: SettingsPluginFamilyEntry = {
     installation_id: 'installation-1',
     local_version: '0.3.17',
     local_checksum: null,
-    installed_path: '/plugins/openai-compatible',
+    local_path: '/plugins/openai-compatible',
+    package_path: null,
+    manifest_fingerprint: null,
     artifact_status: 'ready',
     runtime_status: 'active',
+    availability_status: 'available',
     checked_at: '2026-08-20T10:00:00Z',
-    last_error: null
+    last_error: null,
+    quarantine_reason_code: null,
+    quarantine_fault_domain: null
   },
   latest_version: '0.3.17',
   has_update: false,
@@ -103,6 +108,48 @@ describe('ModelProviderCatalogPanel', () => {
     expect(screen.getByRole('button', { name: '新增' })).toBeDisabled();
     expect(screen.getByText('不可用')).toBeInTheDocument();
     expect(screen.queryByText('可用')).not.toBeInTheDocument();
+  });
+
+  test('renders localized quarantine reason and blocks create when a ready artifact fails to load', () => {
+    seedAccessFixture([
+      'model_providers.instances.create',
+      'model_provider_plugins.families.delete',
+      'model_provider_plugins.families.switch'
+    ]);
+    const quarantinedFamily: SettingsPluginFamilyEntry = {
+      ...installedFamily,
+      current_local_artifact: {
+        ...installedFamily.current_local_artifact,
+        artifact_status: 'ready',
+        runtime_status: 'load_failed',
+        availability_status: 'load_failed',
+        last_error: 'plugin_fault:node:host_version_incompatible:0.6.13',
+        quarantine_reason_code: 'host_version_incompatible',
+        quarantine_fault_domain: 'node'
+      }
+    };
+
+    render(
+      <ModelProviderCatalogPanel
+        overviewRows={[]}
+        entries={[quarantinedFamily]}
+        currentCatalogEntries={{}}
+        canManage
+        onCreate={vi.fn()}
+        onViewInstances={vi.fn()}
+        onUpgradeLatest={vi.fn()}
+        onSwitchVersion={vi.fn()}
+        onUninstall={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: '新增' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '卸载' })).toBeEnabled();
+    expect(screen.getByText('不可用')).toBeInTheDocument();
+    expect(
+      screen.getByText(/当前宿主版本低于插件要求的最低版本/)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/plugin_fault:/)).not.toBeInTheDocument();
   });
   test.each([
     ['readonly', [], false, false],

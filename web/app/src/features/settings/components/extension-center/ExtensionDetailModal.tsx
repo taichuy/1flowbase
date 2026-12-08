@@ -12,9 +12,15 @@ import {
   Typography
 } from 'antd';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { i18nText } from '../../../../shared/i18n/text';
 import type { SettingsInstalledExtension } from '../../api/extensions/extensions';
+import {
+  isPluginQuarantinedState,
+  pluginFaultDomainLabel,
+  pluginQuarantineReasonText
+} from '../../lib/plugin-quarantine';
 import {
   extensionCategoryLabel,
   extensionDescription,
@@ -135,7 +141,7 @@ function DetailRuntimeStatus({
   t
 }: {
   row: SettingsInstalledExtension;
-  t: (key: string) => string;
+  t: TFunction<'settings'>;
 }) {
   if (row.status === 'uninstalled') {
     return (
@@ -146,26 +152,41 @@ function DetailRuntimeStatus({
     );
   }
 
+  const quarantined = isPluginQuarantinedState(row);
   const nodes: ReactNode[] = [];
   if (row.runtime_status) {
+    const isFailedState =
+      row.runtime_status === 'load_failed' ||
+      (quarantined && row.runtime_status !== 'active');
     const dotClass =
       row.runtime_status === 'active'
         ? 'ext-card__dot ext-card__dot--active'
-        : row.runtime_status === 'load_failed'
+        : isFailedState
           ? 'ext-card__dot ext-card__dot--failed'
           : 'ext-card__dot';
     const label =
       row.runtime_status === 'active'
         ? t('auto.running')
-        : row.runtime_status === 'inactive'
-          ? t('auto.plugin_runtime_inactive')
-          : row.runtime_status === 'load_failed'
-            ? t('auto.plugin_runtime_load_failed')
-            : row.runtime_status;
+        : row.runtime_status === 'load_failed'
+          ? t('auto.plugin_runtime_load_failed')
+          : isFailedState && row.availability_status === 'install_incomplete'
+            ? t('auto.incomplete_installation')
+            : row.runtime_status === 'inactive'
+              ? t('auto.plugin_runtime_inactive')
+              : row.runtime_status;
     nodes.push(
       <span key="runtime" className="ext-card__status">
         <span className={dotClass} />
         {label}
+      </span>
+    );
+  } else if (quarantined) {
+    nodes.push(
+      <span key="quarantine" className="ext-card__status">
+        <span className="ext-card__dot ext-card__dot--failed" />
+        {row.availability_status === 'install_incomplete'
+          ? t('auto.incomplete_installation')
+          : t('auto.plugin_runtime_load_failed')}
       </span>
     );
   }
@@ -278,6 +299,19 @@ function ExtensionDetailOverview({
 }) {
   const { t } = useTranslation('settings');
 
+  const quarantineReason =
+    isInstalledRow(selected) && isPluginQuarantinedState(selected)
+      ? pluginQuarantineReasonText(
+          selected.quarantine_reason_code,
+          t,
+          selected.host_version_requirement
+        )
+      : null;
+  const quarantineDomain =
+    isInstalledRow(selected) && isPluginQuarantinedState(selected)
+      ? pluginFaultDomainLabel(selected.quarantine_fault_domain, t)
+      : null;
+
   return (
     <Flex vertical gap={14}>
       {isInstalledRow(selected) && isPluginFamilyCategory(selected.category) ? (
@@ -287,6 +321,34 @@ function ExtensionDetailOverview({
           activatingInstallationId={activatingInstallationId}
           onToggleActivation={onToggleActivation}
         />
+      ) : null}
+
+      {isInstalledRow(selected) &&
+      isPluginQuarantinedState(selected) &&
+      quarantineReason ? (
+        <div
+          className="ext-detail__quarantine-banner"
+          role="status"
+          data-testid="plugin-quarantine-banner"
+          data-quarantine-reason={selected.quarantine_reason_code ?? undefined}
+          data-quarantine-domain={selected.quarantine_fault_domain ?? undefined}
+        >
+          <div className="ext-detail__quarantine-head">
+            <span className="ext-card__dot ext-card__dot--failed" />
+            <span className="ext-detail__quarantine-title">
+              {t('extension_market.quarantine_banner_title')}
+            </span>
+            {quarantineDomain ? (
+              <span className="ext-detail__quarantine-domain">
+                {quarantineDomain}
+              </span>
+            ) : null}
+          </div>
+          <p className="ext-detail__quarantine-desc">{quarantineReason}</p>
+          <p className="ext-detail__quarantine-hint">
+            {t('extension_market.quarantine_remediation_hint')}
+          </p>
+        </div>
       ) : null}
 
       <Descriptions
@@ -457,6 +519,14 @@ function ExtensionInstallHistoryTab({
           (deletingVersionId !== null &&
             deletingVersionId !== installedVersion.id);
 
+        const versionQuarantined = isPluginQuarantinedState(installedVersion);
+        const versionQuarantineReason = versionQuarantined
+          ? pluginQuarantineReasonText(
+              installedVersion.quarantine_reason_code,
+              t
+            )
+          : null;
+
         return (
           <li
             className="ext-history__row"
@@ -477,6 +547,24 @@ function ExtensionInstallHistoryTab({
                 <span className="ext-detail__current-badge">
                   {t('auto.current')}
                 </span>
+              ) : null}
+              {versionQuarantined ? (
+                <Tooltip
+                  title={
+                    versionQuarantineReason ??
+                    t('auto.plugin_runtime_load_failed')
+                  }
+                >
+                  <span
+                    className="ext-history__status-indicator"
+                    data-quarantine-reason={
+                      installedVersion.quarantine_reason_code ?? undefined
+                    }
+                  >
+                    <span className="ext-card__dot ext-card__dot--failed" />
+                    {t('auto.plugin_runtime_load_failed')}
+                  </span>
+                </Tooltip>
               ) : null}
             </div>
 
@@ -607,6 +695,25 @@ function ExtensionVersionDetailModal({
           <Descriptions.Item label={t('auto.installation')}>
             {installationLabel(version.status, t)}
           </Descriptions.Item>
+          {isPluginQuarantinedState(version) && version.quarantine_reason_code ? (
+            <Descriptions.Item
+              label={t('extension_market.quarantine_reason_label')}
+            >
+              <Space size={6} wrap>
+                {pluginFaultDomainLabel(version.quarantine_fault_domain, t) ? (
+                  <Tag color="red">
+                    {pluginFaultDomainLabel(version.quarantine_fault_domain, t)}
+                  </Tag>
+                ) : null}
+                <span>
+                  {pluginQuarantineReasonText(
+                    version.quarantine_reason_code,
+                    t
+                  )}
+                </span>
+              </Space>
+            </Descriptions.Item>
+          ) : null}
           <Descriptions.Item label={t('auto.source')}>
             {extensionSourceLabel(version.source_kind, t)}
           </Descriptions.Item>

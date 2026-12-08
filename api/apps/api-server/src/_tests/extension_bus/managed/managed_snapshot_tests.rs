@@ -685,3 +685,6 @@ async fn managed_switch_rejects_replaced_ready_node_artifact_after_preparation()
 
 #[path = "boot_refresh_removal_tests.rs"]
 mod boot_refresh_removal_tests;
+
+#[path = "managed_snapshot_tests/fault_tolerance.rs"]
+mod fault_tolerance;

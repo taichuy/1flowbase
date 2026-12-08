@@ -1287,6 +1287,25 @@
     "switch_version_short": "切换",
     "managed_execution_references_or_backlog": "存在托管执行引用或待处理投递",
     "empty_install_history": "暂无安装历史记录",
-    "delete_version_confirm_content": "确认删除历史版本 v{{version}}？不会影响当前激活版本。"
+    "delete_version_confirm_content": "确认删除历史版本 v{{version}}？不会影响当前激活版本。",
+    "quarantine_banner_title": "当前节点已隔离该插件（未影响其他服务）",
+    "quarantine_remediation_hint": "可直接关闭开关停用、卸载，或在「安装历史」中切换到兼容版本。",
+    "quarantine_reason_label": "隔离原因",
+    "quarantine_domain_node": "节点隔离",
+    "quarantine_domain_contract": "契约不兼容",
+    "quarantine_domain_graph": "依赖与冲突隔离",
+    "quarantine_reason_artifact_missing": "当前节点缺少插件文件，请重新安装或停用。",
+    "quarantine_reason_artifact_outdated": "当前节点磁盘中的插件版本与目标版本不一致，请重新安装或切换版本。",
+    "quarantine_reason_artifact_mismatched": "当前节点插件标识与已安装记录不匹配，已被安全隔离。",
+    "quarantine_reason_artifact_corrupted": "插件包校验未通过或清单文件损坏，已被安全隔离。",
+    "quarantine_reason_manifest_incompatible": "插件声明的接口或权限契约已不再兼容当前宿主版本，请停用或升级到兼容版本。",
+    "quarantine_reason_host_version_incompatible": "当前宿主版本低于插件要求的最低版本，未启用覆盖确认，已在本节点隔离。",
+    "quarantine_reason_host_version_with_req": "当前宿主版本低于插件最低要求（{{requirement}}），已在本节点隔离，不影响其他高版本节点。",
+    "quarantine_reason_authorization_missing": "插件必需的贡献权限尚未授予或已被撤销，已被隔离停运。",
+    "quarantine_reason_dependency_missing": "缺少必需的前置插件或导出资源，无法在当前节点激活。",
+    "quarantine_reason_dependency_cycle": "检测到插件间循环依赖，已自动隔离相关插件以保证宿主启动。",
+    "quarantine_reason_dependency_quarantined": "所依赖的前置插件在当前节点已被隔离，本插件随之下线隔离。",
+    "quarantine_reason_resource_conflict": "与宿主或其他插件存在路由、模块、贡献或家族归属冲突，已对称隔离冲突插件。",
+    "quarantine_reason_runtime_activation_failed": "插件进程在当前节点激活失败，已被自动隔离，不影响其余插件运行。"
   }
 }

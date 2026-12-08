@@ -393,3 +393,72 @@ async fn installed_frontstage_copy_respects_request_locale_and_provenance() {
         );
     }
 }
+
+#[test]
+fn inventory_version_and_current_share_diagnosis_but_managed_hook_redacts_details() {
+    use interface_runtime::InterfaceContract;
+    let current = sample_extension_record("sample", None, json!({}));
+    let artifact = domain::PluginArtifactInstanceRecord {
+        node_id: current.node_id.clone(),
+        installation_id: current.id,
+        local_version: None,
+        local_checksum: None,
+        local_path: None,
+        package_path: None,
+        manifest_fingerprint: None,
+        artifact_status: domain::PluginArtifactInstanceStatus::Corrupted,
+        runtime_status: domain::PluginRuntimeStatus::LoadFailed,
+        availability_status: domain::PluginAvailabilityStatus::LoadFailed,
+        checked_at: current.updated_at,
+        last_error: Some("plugin_fault:contract:manifest_incompatible:private diagnostic".into()),
+        is_current: true,
+    };
+    let mut response = to_local_inventory_entry(current).unwrap();
+    super::project_version_state(
+        &mut response.installed_versions[0],
+        domain::PluginDesiredState::ActiveRequested,
+        domain::ExtensionCategory::RuntimeExtensions,
+        true,
+        Some(&artifact),
+    );
+    super::project_current_state(&mut response);
+    let wire = serde_json::to_value(&response).unwrap();
+    for key in [
+        "desired_state",
+        "artifact_status",
+        "last_error",
+        "runtime_status",
+        "availability_status",
+        "quarantine_fault_domain",
+        "quarantine_reason_code",
+    ] {
+        assert!(wire[key].is_string(), "{key}");
+        assert_eq!(wire[key], wire["installed_versions"][0][key], "{key}");
+    }
+    assert_eq!(wire["quarantine_fault_domain"], "contract");
+    assert_eq!(wire["quarantine_reason_code"], "manifest_incompatible");
+    let view = super::interface::ExtensionCenterOutput::Installation(response)
+        .project_for_managed_hook()
+        .unwrap();
+    for record in [&view["0"], &view["0"]["installed_versions"][0]] {
+        assert_eq!(
+            record["last_error"]["byte_count"],
+            wire["last_error"].as_str().unwrap().len()
+        );
+        for key in [
+            "artifact_status",
+            "desired_state",
+            "runtime_status",
+            "availability_status",
+            "quarantine_fault_domain",
+            "quarantine_reason_code",
+        ] {
+            assert_eq!(
+                record[key]["byte_count"],
+                wire[key].as_str().unwrap().len(),
+                "{key}"
+            );
+        }
+    }
+    assert!(!view.to_string().contains("private diagnostic"));
+}

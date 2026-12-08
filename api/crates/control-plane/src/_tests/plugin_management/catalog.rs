@@ -820,7 +820,37 @@ async fn plugin_management_service_uses_persisted_missing_artifact_snapshot_for_
         .await
         .unwrap();
 
-    assert!(families.entries.is_empty());
+    assert_eq!(families.entries.len(), 1);
+    let family = &families.entries[0];
+    assert_eq!(family.current_installation_id, installation_id);
+    assert_eq!(
+        family.current_local_artifact.artifact_status,
+        domain::PluginArtifactInstanceStatus::Missing
+    );
+    service
+        .disable_plugin(crate::plugin_management::DisablePluginCommand {
+            actor_user_id: repository.actor.user_id,
+            installation_id,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        repository
+            .get_installation(installation_id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
+    let uninstall = service
+        .delete_family(crate::plugin_management::DeletePluginFamilyCommand {
+            actor_user_id: repository.actor.user_id,
+            provider_code: family.provider_code.clone(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(uninstall.status, domain::PluginTaskStatus::Succeeded);
 }
 
 #[tokio::test]
@@ -1238,5 +1268,93 @@ async fn boot_preserves_first_install_when_only_disabled_sibling_is_assigned() {
             .installation_id,
         old
     );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn provider_startup_activates_only_the_exact_host_version_acknowledgement() {
+    let workspace_id = Uuid::now_v7();
+    let repo = MemoryPluginManagementRepository::new(actor_with_permissions(workspace_id, &[]));
+    let root = std::env::temp_dir().join(format!("provider-skew-{}", Uuid::now_v7()));
+    let runtime = MemoryProviderRuntime::default();
+    let service = PluginManagementService::new(
+        repo.clone(),
+        runtime.clone(),
+        Arc::new(MemoryOfficialPluginSource::default()),
+        &root,
+    );
+    let current = crate::plugin_management::current_plugin_host_version();
+    let (series, patch) = current.rsplit_once('.').unwrap();
+    let minimum = format!("{series}.{}", patch.parse::<u64>().unwrap() + 1);
+    let mut ids = Vec::new();
+    for (name, acknowledged) in [
+        ("absent_provider", None),
+        ("exact_provider", Some(&current)),
+        ("stale_provider", Some(&minimum)),
+    ] {
+        let ack = acknowledged.map(|host| {
+            serde_json::json!({
+                "reason": "below_minimum_host_version",
+                "acknowledged_current_host_version": host,
+                "acknowledged_minimum_host_version": minimum,
+            })
+        });
+        let id = super::support::seed_provider_with_compatibility(
+            &repo,
+            &root,
+            name,
+            "0.1.0",
+            PluginDesiredState::ActiveRequested,
+            &minimum,
+            ack,
+        )
+        .await;
+        repo.create_assignment(&CreatePluginAssignmentInput {
+            installation_id: id,
+            workspace_id,
+            provider_code: name.into(),
+            actor_user_id: repo.actor.user_id,
+        })
+        .await
+        .unwrap();
+        ids.push(id);
+    }
+    service.reconcile_all_installations().await.unwrap();
+    assert_eq!(runtime.loaded_installations().await, vec![ids[1]]);
+    for &id in &ids {
+        let local = repo
+            .get_local_installation(&format!("local:{}", root.display()), id)
+            .await
+            .unwrap()
+            .unwrap();
+        let a = local.artifact;
+        assert_eq!(
+            local.installation.desired_state,
+            PluginDesiredState::ActiveRequested
+        );
+        if id == ids[1] {
+            assert!(a.artifact_status.is_ready());
+            assert_eq!(a.runtime_status, domain::PluginRuntimeStatus::Active);
+            assert_eq!(
+                a.availability_status,
+                domain::PluginAvailabilityStatus::Available
+            );
+            assert!(a.last_error.is_none());
+        } else {
+            assert_eq!(a.runtime_status, domain::PluginRuntimeStatus::LoadFailed);
+            let diagnosis = domain::PluginFaultDiagnosis::from_artifact_state(
+                local.installation.desired_state,
+                a.artifact_status,
+                a.runtime_status,
+                a.last_error.as_deref(),
+            )
+            .unwrap();
+            assert_eq!(diagnosis.fault_domain, domain::PluginFaultDomain::Node);
+            assert_eq!(
+                diagnosis.reason_code,
+                domain::PluginQuarantineReasonCode::HostVersionIncompatible
+            );
+        }
+    }
     fs::remove_dir_all(root).unwrap();
 }

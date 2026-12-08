@@ -741,6 +741,66 @@
   color: var(--text-secondary);
 }
 
+.ext-detail__quarantine-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--status-failed) 28%, var(--border-subtle));
+  background: color-mix(in srgb, var(--status-failed) 6%, var(--bg-elevated));
+}
+
+.ext-detail__quarantine-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ext-detail__quarantine-title {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--text-primary);
+}
+
+.ext-detail__quarantine-domain {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--status-failed) 30%, transparent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--status-failed);
+}
+
+.ext-detail__quarantine-desc,
+.ext-detail__quarantine-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ext-detail__quarantine-desc {
+  color: var(--text-primary);
+}
+
+.ext-detail__quarantine-hint {
+  color: var(--text-secondary);
+}
+
+.ext-history__status-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--status-failed);
+}
+
 .ext-history__list {
   list-style: none;
   margin: 0;

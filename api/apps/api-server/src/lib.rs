@@ -93,11 +93,7 @@ use std::{net::SocketAddr, path::PathBuf, sync::Arc};
 use anyhow::{anyhow, Result};
 use argon2::{password_hash::PasswordHasher, Argon2};
 use axum::{middleware as axum_middleware, routing::get, Json, Router};
-use control_plane::{
-    bootstrap::{BootstrapConfig, BootstrapService},
-    plugin_management::ready_current_node_plugin_installation,
-    ports::{DataSourceRuntimePort, PluginRepository},
-};
+use control_plane::bootstrap::{BootstrapConfig, BootstrapService};
 use serde::Serialize;
 use time::OffsetDateTime;
 use tower_http::{
@@ -199,47 +195,6 @@ async fn health() -> Json<HealthResponse> {
         status: "ok",
         version: env!("CARGO_PKG_VERSION"),
     })
-}
-
-async fn intake_active_data_source_templates_at_startup(
-    store: &storage_durable_postgres::MainDurableStore,
-    runtime: &ApiProviderRuntime,
-    api_node_id: &str,
-    provider_install_root: &str,
-) -> Result<()> {
-    let installations = store.list_installations().await?;
-    for installation in installations.into_iter().filter(|installation| {
-        installation.contract_version == "1flowbase.data_source/v1"
-            && installation.desired_state == domain::PluginDesiredState::ActiveRequested
-    }) {
-        let local_installation = match ready_current_node_plugin_installation(
-            store,
-            api_node_id,
-            std::path::Path::new(provider_install_root),
-            installation.id,
-        )
-        .await
-        {
-            Ok(installation) => installation,
-            Err(error) => {
-                tracing::warn!(
-                    installation_id = %installation.id,
-                    error = %error,
-                    "active data source template intake skipped"
-                );
-                continue;
-            }
-        };
-        if let Err(error) = DataSourceRuntimePort::ensure_loaded(runtime, &local_installation).await
-        {
-            tracing::warn!(
-                installation_id = %installation.id,
-                error = %error,
-                "active data source template intake failed; dependent models remain unavailable"
-            );
-        }
-    }
-    Ok(())
 }
 
 #[utoipa::path(
@@ -623,6 +578,10 @@ fn configured_ingress(
         openapi_document,
     )
     .expect("external endpoint catalog must publish before router construction");
+    configured_http_router(router, config)
+}
+
+fn configured_http_router(router: Router, config: &ApiConfig) -> Router {
     router
         .layer(axum_middleware::from_fn(
             api_host_kernel::middleware::response_compression::compress_bounded_http_response,

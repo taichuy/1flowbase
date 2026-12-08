@@ -315,6 +315,7 @@ impl control_plane::ports::PluginContributionAuthorityRepository
         &self,
         _workspaces: &[Uuid],
         _: &[(Uuid, Uuid)],
+        _quarantined: &std::collections::BTreeSet<Uuid>,
         _verify_all_active_scopes: bool,
         _node: Option<control_plane_contracts::ports::ManagedArtifactVerification<'_>>,
     ) -> Result<Box<dyn control_plane::ports::ContributionAuthorityLease>> {

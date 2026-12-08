@@ -59,3 +59,19 @@ fn embedded_javascript_release_rejects_pre_budget_and_mixed_ui_hosts() {
             .is_none()
     );
 }
+
+#[test]
+fn boot_compatibility_override_is_specific_to_both_versions() {
+    use crate::plugin_management::{
+        validate_boot_requirement, PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM,
+    };
+    let metadata = serde_json::json!({"compatibility_override": {
+        "reason": PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM,
+        "acknowledged_current_host_version":"0.6.12", "acknowledged_minimum_host_version":"0.6.13"
+    }});
+    assert!(validate_boot_requirement("0.6.13", "0.6.12", &serde_json::Value::Null).is_err());
+    assert!(validate_boot_requirement("0.6.13", "0.6.12", &metadata).is_ok());
+    assert!(validate_boot_requirement("0.6.13", "0.6.11", &metadata).is_err());
+    assert!(validate_boot_requirement("0.6.14", "0.6.12", &metadata).is_err());
+    assert!(validate_boot_requirement("0.6.13", "0.6.13", &serde_json::Value::Null).is_ok());
+}

@@ -1,4 +1,6 @@
 mod dependencies;
+#[path = "../scope_solver/mod.rs"]
+pub mod scope_solver;
 mod shared_resources;
 pub use shared_resources::*;
 mod authentication_egress;
@@ -275,7 +277,7 @@ const PLUGIN_HOST_COMPATIBILITY_COMPATIBLE: &str = "compatible";
 const PLUGIN_HOST_VERSION_BELOW_MINIMUM_CONFLICT: &str = "plugin_host_version_below_minimum";
 const PLUGIN_COMPATIBILITY_OVERRIDE_INVALID: &str = "plugin_compatibility_override";
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Deserialize)]
 pub struct PluginCompatibilityOverride {
     pub reason: String,
     pub acknowledged_current_host_version: String,
@@ -639,6 +641,17 @@ pub(super) fn validate_official_plugin_compatibility_override(
         current_host_version,
         compatibility_override,
     )
+}
+
+pub(crate) fn validate_boot_requirement(
+    minimum: &str,
+    current: &str,
+    metadata: &serde_json::Value,
+) -> Result<()> {
+    let acknowledged = metadata
+        .get("compatibility_override")
+        .and_then(|v| serde_json::from_value::<PluginCompatibilityOverride>(v.clone()).ok());
+    validate_plugin_compatibility_requirement(minimum, current, acknowledged.as_ref()).map(|_| ())
 }
 
 pub(super) fn validate_plugin_compatibility_requirement(

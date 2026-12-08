@@ -711,6 +711,7 @@ mod service_activation_tests {
             &self,
             _workspaces: &[Uuid],
             _scopes: &[(Uuid, Uuid)],
+            _quarantined: &std::collections::BTreeSet<Uuid>,
             _verify_all_active_scopes: bool,
             _node: Option<control_plane_contracts::ports::ManagedArtifactVerification<'_>>,
         ) -> Result<Box<dyn ContributionAuthorityLease>> {

@@ -107,10 +107,9 @@ async fn root_2007_ac_010_lane_budgets_snapshot_capacity() {
         .prepare_snapshot(
             workspace,
             &[],
-            &[],
-            &mut BTreeMap::new(),
-            &mut Vec::new(),
             None,
+            &Default::default(),
+            &Default::default(),
         )
         .await
         .unwrap();
@@ -134,10 +133,9 @@ async fn root_2007_ac_010_lane_budgets_snapshot_capacity() {
         .prepare_snapshot(
             workspace,
             &[],
-            &[],
-            &mut BTreeMap::new(),
-            &mut Vec::new(),
             None,
+            &Default::default(),
+            &Default::default(),
         )
         .await
         .unwrap();
@@ -150,10 +148,9 @@ async fn root_2007_ac_010_lane_budgets_snapshot_capacity() {
             .prepare_snapshot(
                 workspace,
                 &[],
-                &[],
-                &mut BTreeMap::new(),
-                &mut Vec::new(),
-                None
+                None,
+                &Default::default(),
+                &Default::default(),
             )
             .await
             .is_err(),
@@ -168,10 +165,9 @@ async fn root_2007_ac_010_lane_budgets_snapshot_capacity() {
             .prepare_snapshot(
                 workspace,
                 &[],
-                &[],
-                &mut BTreeMap::new(),
-                &mut Vec::new(),
-                None
+                None,
+                &Default::default(),
+                &Default::default(),
             )
             .await
             .is_err(),

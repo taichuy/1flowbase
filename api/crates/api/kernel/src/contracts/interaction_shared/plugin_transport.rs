@@ -88,6 +88,10 @@ pub struct PluginArtifactInstanceResponse {
     pub availability_status: String,
     pub checked_at: String,
     pub last_error: Option<String>,
+    #[serde(default)]
+    pub quarantine_reason_code: Option<String>,
+    #[serde(default)]
+    pub quarantine_fault_domain: Option<String>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -233,7 +237,7 @@ pub fn to_installation_response_with_artifact(
         signature_algorithm: installation.signature_algorithm,
         signing_key_id: installation.signing_key_id,
         local_artifact: local_artifact
-            .map(to_artifact_instance_response)
+            .map(|artifact| to_artifact_response_with_intent(artifact, installation.desired_state))
             .transpose()?,
         metadata_json: installation.metadata_json,
         created_at: format_time(installation.created_at)?,
@@ -244,6 +248,25 @@ pub fn to_installation_response_with_artifact(
 pub fn to_artifact_instance_response(
     artifact: domain::PluginArtifactInstanceRecord,
 ) -> Result<PluginArtifactInstanceResponse, ApiError> {
+    // The standalone artifact row carries disabled intent in its availability projection.
+    let desired = if artifact.availability_status == domain::PluginAvailabilityStatus::Disabled {
+        domain::PluginDesiredState::Disabled
+    } else {
+        domain::PluginDesiredState::ActiveRequested
+    };
+    to_artifact_response_with_intent(artifact, desired)
+}
+
+pub fn to_artifact_response_with_intent(
+    artifact: domain::PluginArtifactInstanceRecord,
+    desired: domain::PluginDesiredState,
+) -> Result<PluginArtifactInstanceResponse, ApiError> {
+    let diagnosis = domain::PluginFaultDiagnosis::from_artifact_state(
+        desired,
+        artifact.artifact_status,
+        artifact.runtime_status,
+        artifact.last_error.as_deref(),
+    );
     Ok(PluginArtifactInstanceResponse {
         node_id: artifact.node_id,
         installation_id: artifact.installation_id.to_string(),
@@ -257,6 +280,8 @@ pub fn to_artifact_instance_response(
         availability_status: artifact.availability_status.as_str().to_string(),
         checked_at: format_time(artifact.checked_at)?,
         last_error: artifact.last_error,
+        quarantine_reason_code: diagnosis.as_ref().map(|d| d.reason_code.as_str().into()),
+        quarantine_fault_domain: diagnosis.map(|d| d.fault_domain.as_str().into()),
     })
 }
 

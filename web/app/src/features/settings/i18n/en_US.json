@@ -1287,6 +1287,25 @@
     "switch_version_short": "Switch",
     "managed_execution_references_or_backlog": "Referenced by managed executions or pending deliveries",
     "empty_install_history": "No install history records",
-    "delete_version_confirm_content": "Delete historical version v{{version}}? The currently active version will not be affected."
+    "delete_version_confirm_content": "Delete historical version v{{version}}? The currently active version will not be affected.",
+    "quarantine_banner_title": "Plugin isolated on this node (other services unaffected)",
+    "quarantine_remediation_hint": "You can disable or uninstall it directly, or switch to a compatible version under Install history.",
+    "quarantine_reason_label": "Isolation reason",
+    "quarantine_domain_node": "Node isolation",
+    "quarantine_domain_contract": "Contract incompatible",
+    "quarantine_domain_graph": "Dependency or conflict isolation",
+    "quarantine_reason_artifact_missing": "Plugin files are missing on this node. Reinstall or disable this plugin.",
+    "quarantine_reason_artifact_outdated": "Local plugin files on this node do not match the selected version. Reinstall or switch versions.",
+    "quarantine_reason_artifact_mismatched": "Local plugin identity does not match the installation record and has been isolated.",
+    "quarantine_reason_artifact_corrupted": "Plugin package integrity or manifest validation failed and has been isolated.",
+    "quarantine_reason_manifest_incompatible": "This plugin declares a contract or permission schema incompatible with the current host version. Disable or upgrade to a compatible version.",
+    "quarantine_reason_host_version_incompatible": "Current host version is below this plugin's minimum requirement without an override, so it is isolated on this node.",
+    "quarantine_reason_host_version_with_req": "Current host version is below the plugin requirement ({{requirement}}), so it is isolated on this node without affecting upgraded nodes.",
+    "quarantine_reason_authorization_missing": "Required contribution permissions are not granted or were revoked, so execution is isolated.",
+    "quarantine_reason_dependency_missing": "A required dependency plugin or exported resource is missing.",
+    "quarantine_reason_dependency_cycle": "A circular plugin dependency was detected and isolated to keep the host healthy.",
+    "quarantine_reason_dependency_quarantined": "An upstream required dependency is isolated on this node, so this plugin is also isolated.",
+    "quarantine_reason_resource_conflict": "This plugin conflicts with the host or another plugin on a route, module, contribution, or family key and has been isolated.",
+    "quarantine_reason_runtime_activation_failed": "Plugin worker activation failed on this node and was isolated without impacting other plugins."
   }
 }
