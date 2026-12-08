@@ -9,13 +9,22 @@ mod archive_codec;
 mod block_sealing;
 mod compact_directory;
 mod dense_directory;
+mod dictionary;
 mod format_cutoff;
 mod ownership;
 mod packed_directory;
 mod persistence;
 mod segments;
 mod semantic;
-async fn append(
+// Historical upgrade fixtures must seed their original schema, not invoke today's writer.
+async fn historical_step(pool: &sqlx::PgPool, step: ClientTrajectoryStep) {
+    let run = step.flow_run_id.unwrap();
+    sqlx::query("insert into runtime_events(id,flow_run_id,sequence,event_type,layer,source,trust_level,payload,visibility,durability) values($1,$2,1,'client_protocol_trajectory','runtime_item','host','host_fact',$3,'internal','durable')")
+      .bind(Uuid::now_v7()).bind(run).bind(json!({"request_id":step.request_id,"fact":{"kind":"integrity","status":"pending","dropped_count":0,"persist_failed_count":0}})).execute(pool).await.unwrap();
+    sqlx::query("insert into client_trajectory_steps(id,request_id,flow_run_id,event_sequence,metadata,observed_at,semantic_metadata_restored) values($1,$2,$3,2,$4,$5,true)")
+      .bind(step.id).bind(step.request_id).bind(run).bind(json!(step)).bind(AT).execute(pool).await.unwrap();
+}
+pub(super) async fn append(
     store: &PgControlPlaneStore,
     flow: Uuid,
     node: Option<Uuid>,
@@ -33,7 +42,12 @@ async fn append(
         .await
         .unwrap();
 }
-async fn begin(store: &PgControlPlaneStore, flow: Uuid, node: Option<Uuid>, request: Uuid) {
+pub(super) async fn begin(
+    store: &PgControlPlaneStore,
+    flow: Uuid,
+    node: Option<Uuid>,
+    request: Uuid,
+) {
     append(
         store,
         flow,
@@ -47,7 +61,7 @@ async fn begin(store: &PgControlPlaneStore, flow: Uuid, node: Option<Uuid>, requ
     )
     .await;
 }
-fn step(
+pub(super) fn step(
     flow: Uuid,
     node: Option<Uuid>,
     request: Uuid,
@@ -93,7 +107,7 @@ fn step(
         ],
     }
 }
-async fn section(
+pub(super) async fn section(
     store: &PgControlPlaneStore,
     flow: Uuid,
     node: Option<Uuid>,

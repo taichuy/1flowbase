@@ -16,12 +16,7 @@ where
         let actor = load_actor_context_for_user(&self.repository, command.actor_user_id).await?;
         self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
             .await?;
-        if let Err(error) = self.reconcile_pending_artifact_removals().await {
-            tracing::warn!(
-                error = %error,
-                "plugin artifact cleanup reconciliation was unavailable before family uninstall"
-            );
-        }
+        self.reconcile_pending_artifact_removals().await?;
 
         let all_installations = self.repository.list_installations().await?;
         let installations = all_installations
@@ -43,13 +38,6 @@ where
                     ControlPlaneError::Conflict("plugin_runtime_uninstall_unsupported").into(),
                 );
             }
-        }
-        for installation in &installations {
-            super::super::dependencies::provider_change_preflight(
-                installation,
-                None,
-                &all_installations,
-            )?;
         }
         let managed_ids = installations
             .iter()
@@ -119,7 +107,6 @@ where
                 {
                     // Disabled commits before runtime publication. An interrupted disable can
                     // therefore leave a current graph; reconcile it on every uninstall retry.
-                    // Unlike disable_plugin, this does not require an available local artifact.
                     // Never-assigned workspace siblings have no graph scope to rebuild.
                     self.runtime.deactivate_plugin(installation).await?;
                 }

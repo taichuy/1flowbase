@@ -14,11 +14,32 @@ import { I18nextProvider } from 'react-i18next';
 import { beforeEach, expect, test, vi } from 'vitest';
 import {
   appI18n,
+  ensureApplicationNamespaces,
   loadApplicationI18nResources
 } from '../../../../shared/i18n/app-i18n';
 import { resetAuthStore, useAuthStore } from '../../../../state/auth-store';
 import { RegisteredBlocksTab } from '../../components/ui-management/RegisteredBlocksTab';
 
+const editorLoad = vi.hoisted(() => ({ loaded: false }));
+vi.mock(
+  '../../components/ui-management/UiCodeTemplateStudio',
+  async (original) => {
+    const studio =
+      await original<
+        typeof import('../../components/ui-management/UiCodeTemplateStudio')
+      >();
+    editorLoad.loaded = true;
+    return studio;
+  }
+);
+vi.mock('../../../../shared/i18n/app-i18n', async (original) => {
+  const actual =
+    await original<typeof import('../../../../shared/i18n/app-i18n')>();
+  return {
+    ...actual,
+    ensureApplicationNamespaces: vi.fn(actual.ensureApplicationNamespaces)
+  };
+});
 const api = vi.hoisted(() => ({
   fetchSettingsUiBlocks: vi.fn(),
   fetchSettingsCustomBlocks: vi.fn(),
@@ -116,6 +137,13 @@ test('late save completion cannot close a newer registered block draft', async (
   });
   const frontstageCatalogKey = ['frontstage', 'block-catalog', 'workspace-1'];
   client.setQueryData(frontstageCatalogKey, []);
+  let finishNamespaces!: () => void;
+  vi.mocked(ensureApplicationNamespaces).mockImplementationOnce(
+    () =>
+      new Promise<void>((resolve) => {
+        finishNamespaces = resolve;
+      })
+  );
   const view = render(
     <I18nextProvider i18n={appI18n}>
       <QueryClientProvider client={client}>
@@ -127,7 +155,17 @@ test('late save completion cannot close a newer registered block draft', async (
   );
   try {
     const firstRow = (await screen.findByText('First block')).closest('tr')!;
+    expect(editorLoad.loaded).toBe(false);
+    expect(ensureApplicationNamespaces).not.toHaveBeenCalled();
     fireEvent.click(within(firstRow).getByRole('button', { name: 'Edit' }));
+    await waitFor(() => expect(editorLoad.loaded).toBe(true), {
+      timeout: 10_000
+    });
+    expect(ensureApplicationNamespaces).toHaveBeenCalledWith(['frontstage']);
+    expect(
+      screen.queryByRole('dialog', { name: 'Block source studio' })
+    ).not.toBeInTheDocument();
+    await act(async () => finishNamespaces());
     const previousStudio = await screen.findByRole(
       'dialog',
       { name: 'Block source studio' },

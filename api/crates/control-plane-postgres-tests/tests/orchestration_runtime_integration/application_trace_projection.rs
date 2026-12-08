@@ -268,6 +268,22 @@ async fn trace_projection_repository_queries_root_children_content_and_status() 
     .unwrap();
     assert!(index_names
         .iter()
+        .any(|(_, name)| name == "application_run_trace_node_contents_flow_trace_idx"));
+    for removed in [
+        "application_run_trace_nodes_owner_idx",
+        "application_run_trace_nodes_projection_idx",
+        "application_run_trace_nodes_scope_flow_parent_order_idx",
+        "application_run_trace_nodes_scope_flow_owner_idx",
+        "application_run_trace_nodes_trace_relation_idx",
+        "application_run_trace_node_contents_scope_flow_created_trace_id",
+    ] {
+        assert!(
+            !index_names.iter().any(|(_, name)| name == removed),
+            "{removed}"
+        );
+    }
+    assert!(index_names
+        .iter()
         .any(|(_, name)| name == "application_run_trace_nodes_children_idx"));
     assert!(index_names
         .iter()

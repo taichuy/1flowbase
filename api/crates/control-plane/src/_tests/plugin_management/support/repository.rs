@@ -64,6 +64,17 @@ impl MemoryPluginManagementRepository {
         }
     }
 
+    pub(crate) async fn seed_catalog_assignment(&self, installation_id: Uuid, provider_code: &str) {
+        self.assignments.write().await.push(PluginAssignmentRecord {
+            id: Uuid::now_v7(),
+            installation_id,
+            workspace_id: self.actor.current_workspace_id,
+            provider_code: provider_code.into(),
+            assigned_by: self.actor.user_id,
+            created_at: OffsetDateTime::now_utc(),
+        });
+    }
+
     pub(crate) async fn set_native_targets(&self, targets: Vec<domain::NativePluginTarget>) {
         *self.native_targets.write().await = targets;
     }
@@ -774,8 +785,8 @@ impl PluginRepository for MemoryPluginManagementRepository {
         };
         if installation.updated_at != input.expected_updated_at
             || installation.desired_state != input.expected_desired_state
-            || installation.category != ExtensionCategory::RuntimeExtensions
-            || installation.contract_version != "1flowbase.extension-bus/v1"
+            || installation.category == ExtensionCategory::HostExtensions
+            || crate::host_extension::is_host_extension_installation(installation)
         {
             return Ok(false);
         }
@@ -941,11 +952,57 @@ impl PluginRepository for MemoryPluginManagementRepository {
         &self,
         input: &CreatePluginAssignmentInput,
     ) -> Result<PluginAssignmentRecord> {
+        let installations = self.installations.read().await;
+        let target = installations
+            .get(&input.installation_id)
+            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
+        let managed = target.contract_version == "1flowbase.extension-bus/v1";
+        let disabled = target.desired_state == PluginDesiredState::Disabled;
+        let active_system_sibling = managed
+            && domain::managed_installation_scope(target, domain::DEFAULT_SCOPE_ID)
+                == domain::SYSTEM_SCOPE_ID
+            && installations.values().any(|v| {
+                v.id != target.id
+                    && v.category == target.category
+                    && v.organization == target.organization
+                    && v.provider_code == target.provider_code
+                    && v.desired_state == PluginDesiredState::ActiveRequested
+            });
+
         let mut assignments = self.assignments.write().await;
-        if let Some(existing) = assignments.iter_mut().find(|assignment| {
+        let existing = assignments.iter_mut().find(|assignment| {
             assignment.workspace_id == input.workspace_id
                 && assignment.provider_code == input.provider_code
-        }) {
+        });
+        let replaced = existing
+            .as_ref()
+            .map(|a| a.installation_id)
+            .filter(|id| *id != target.id);
+        let managed = managed
+            || replaced
+                .and_then(|id| installations.get(&id))
+                .is_some_and(|v| v.contract_version == "1flowbase.extension-bus/v1");
+        if active_system_sibling || (managed && replaced.is_some() && disabled) {
+            return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
+        }
+        if let Some(id) = replaced {
+            if managed
+                || self
+                    .instances
+                    .read()
+                    .await
+                    .values()
+                    .any(|i| i.workspace_id == input.workspace_id && i.installation_id == id)
+            {
+                return Err(
+                    ControlPlaneError::Conflict("plugin_assignment_switch_required").into(),
+                );
+            }
+        }
+        if !managed && disabled {
+            return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
+        }
+        if let Some(existing) = existing {
             existing.installation_id = input.installation_id;
             existing.assigned_by = input.actor_user_id;
             return Ok(existing.clone());
@@ -1013,6 +1070,46 @@ impl PluginRepository for MemoryPluginManagementRepository {
             .await
     }
 
+    async fn reconcile_family_instances(&self, workspace_id: Uuid, target: Uuid) -> Result<u64> {
+        let installations = self.installations.read().await;
+        let selected = installations
+            .get(&target)
+            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
+        if selected.desired_state != PluginDesiredState::ActiveRequested
+            || !self
+                .assignments
+                .read()
+                .await
+                .iter()
+                .any(|a| a.workspace_id == workspace_id && a.installation_id == target)
+        {
+            return Ok(0);
+        }
+        let mut moved = 0;
+        for row in self.instances.write().await.values_mut() {
+            if row.workspace_id == workspace_id
+                && row.installation_id != target
+                && installations.get(&row.installation_id).is_some_and(|s| {
+                    s.category == selected.category
+                        && s.organization == selected.organization
+                        && s.provider_code == selected.provider_code
+                        && s.contract_version == selected.contract_version
+                })
+            {
+                row.installation_id = target;
+                row.protocol.clone_from(&selected.protocol);
+                moved += 1;
+            }
+        }
+        if moved > 0 {
+            self.audit_events
+                .write()
+                .await
+                .push("plugin.family_instances_reconciled".into());
+        }
+        Ok(moved)
+    }
+
     async fn commit_provider_version_switch(
         &self,
         input: &control_plane_contracts::ports::CommitProviderVersionSwitchInput,
@@ -1049,34 +1146,39 @@ impl PluginRepository for MemoryPluginManagementRepository {
         {
             return Err(crate::errors::ControlPlaneError::PluginUnavailable.into());
         }
-        let migrated = {
-            let mut instances = self.instances.write().await;
-            let mut moved = Vec::new();
-            for instance in instances.values_mut() {
-                if instance.workspace_id == input.workspace_id
-                    && instance.provider_code == input.provider_code
-                {
-                    instance.installation_id = input.target_installation_id;
-                    instance.protocol = input.target_protocol.clone();
-                    instance.updated_by = input.actor_user_id;
-                    instance.updated_at = OffsetDateTime::now_utc();
-                    moved.push(instance.clone());
+        let migrated_count = if let Some((mode, source)) = input.provider_catalog {
+            let migrated = {
+                let mut instances = self.instances.write().await;
+                let mut moved = Vec::new();
+                for instance in instances.values_mut() {
+                    if instance.workspace_id == input.workspace_id
+                        && instance.provider_code == input.provider_code
+                    {
+                        instance.installation_id = input.target_installation_id;
+                        instance.protocol = input.target_protocol.clone();
+                        instance.updated_by = input.actor_user_id;
+                        instance.updated_at = OffsetDateTime::now_utc();
+                        moved.push(instance.clone());
+                    }
                 }
+                moved
+            };
+            for instance in &migrated {
+                self.upsert_catalog_cache(&UpsertModelProviderCatalogCacheInput {
+                    provider_instance_id: instance.id,
+                    model_discovery_mode: mode,
+                    refresh_status: domain::ModelProviderCatalogRefreshStatus::Idle,
+                    source,
+                    models_json: serde_json::json!([]),
+                    last_error_message: None,
+                    refreshed_at: None,
+                })
+                .await?;
             }
-            moved
+            migrated.len()
+        } else {
+            0
         };
-        for instance in &migrated {
-            self.upsert_catalog_cache(&UpsertModelProviderCatalogCacheInput {
-                provider_instance_id: instance.id,
-                model_discovery_mode: input.model_discovery_mode,
-                refresh_status: domain::ModelProviderCatalogRefreshStatus::Idle,
-                source: input.catalog_source,
-                models_json: serde_json::json!([]),
-                last_error_message: None,
-                refreshed_at: None,
-            })
-            .await?;
-        }
         self.create_assignment(&CreatePluginAssignmentInput {
             installation_id: input.target_installation_id,
             workspace_id: input.workspace_id,
@@ -1108,7 +1210,7 @@ impl PluginRepository for MemoryPluginManagementRepository {
         }
         Ok(
             control_plane_contracts::ports::ProviderVersionSwitchOutcome {
-                migrated_instance_count: migrated.len(),
+                migrated_instance_count: migrated_count,
                 retired_previous,
             },
         )
@@ -1147,6 +1249,26 @@ impl PluginRepository for MemoryPluginManagementRepository {
                 .filter_map(|record| record.installation_id),
         );
         Ok(ids.into_iter().collect())
+    }
+
+    async fn list_active_workspace_assignments(&self) -> Result<Vec<PluginAssignmentRecord>> {
+        let active: std::collections::HashSet<_> = self
+            .list_installations()
+            .await?
+            .into_iter()
+            .filter(|i| i.desired_state == PluginDesiredState::ActiveRequested)
+            .map(|i| i.id)
+            .collect();
+        let mut assignments: Vec<_> = self
+            .assignments
+            .read()
+            .await
+            .iter()
+            .filter(|a| active.contains(&a.installation_id))
+            .cloned()
+            .collect();
+        assignments.sort_by_key(|a| (a.workspace_id, a.installation_id));
+        Ok(assignments)
     }
 
     async fn list_assigned_installation_ids(&self) -> Result<Vec<Uuid>> {
@@ -1211,185 +1333,9 @@ impl PluginRepository for MemoryPluginManagementRepository {
     }
 }
 
-#[async_trait]
-impl NodeContributionRepository for MemoryPluginManagementRepository {
-    async fn replace_installation_node_contributions(
-        &self,
-        input: &ReplaceInstallationNodeContributionsInput,
-    ) -> Result<()> {
-        let mut rows = self.node_contributions.write().await;
-        rows.retain(|entry| entry.installation_id != input.installation_id);
-        rows.extend(
-            input
-                .entries
-                .iter()
-                .map(|entry| domain::NodeContributionRegistryEntry {
-                    installation_id: input.installation_id,
-                    provider_code: input.provider_code.clone(),
-                    plugin_unique_identifier: entry.plugin_unique_identifier.clone(),
-                    package_id: entry.package_id.clone(),
-                    plugin_id: input.plugin_id.clone(),
-                    plugin_version: input.plugin_version.clone(),
-                    contribution_code: entry.contribution_code.clone(),
-                    node_shell: entry.node_shell.clone(),
-                    category: entry.category.clone(),
-                    title: entry.title.clone(),
-                    description: entry.description.clone(),
-                    icon: entry.icon.clone(),
-                    schema_ui: entry.schema_ui.clone(),
-                    schema_version: entry.schema_version.clone(),
-                    output_schema: entry.output_schema.clone(),
-                    contribution_checksum: entry.contribution_checksum.clone(),
-                    compiled_contribution_hash: entry.compiled_contribution_hash.clone(),
-                    output_schema_snapshot: entry.output_schema_snapshot.clone(),
-                    side_effect_policy: entry.side_effect_policy.clone(),
-                    infra_contracts: entry.infra_contracts.clone(),
-                    required_auth: entry.required_auth.clone(),
-                    visibility: entry.visibility.clone(),
-                    experimental: entry.experimental,
-                    dependency_installation_kind: entry.dependency_installation_kind.clone(),
-                    dependency_plugin_version_range: entry.dependency_plugin_version_range.clone(),
-                    dependency_status: NodeContributionDependencyStatus::MissingPlugin,
-                }),
-        );
-        Ok(())
-    }
-
-    async fn list_node_contributions(
-        &self,
-        workspace_id: Uuid,
-    ) -> Result<Vec<domain::NodeContributionRegistryEntry>> {
-        let rows = self.node_contributions.read().await.clone();
-        let assignments = self.assignments.read().await.clone();
-        let installations = self.installations.read().await.clone();
-
-        Ok(rows
-            .into_iter()
-            .map(|mut entry| {
-                let assigned = assignments.iter().any(|assignment| {
-                    assignment.workspace_id == workspace_id
-                        && assignment.installation_id == entry.installation_id
-                });
-                let pinned_installation = installations.get(&entry.installation_id);
-                entry.dependency_status = match (assigned, pinned_installation) {
-                    (false, _) | (_, None) => NodeContributionDependencyStatus::MissingPlugin,
-                    (true, Some(installation))
-                        if matches!(installation.desired_state, PluginDesiredState::Disabled) =>
-                    {
-                        NodeContributionDependencyStatus::DisabledPlugin
-                    }
-                    (true, Some(_)) => NodeContributionDependencyStatus::Ready,
-                };
-                entry
-            })
-            .collect())
-    }
-}
-
-#[async_trait]
-impl JsDependencyRepository for MemoryPluginManagementRepository {
-    async fn replace_installation_js_dependencies(
-        &self,
-        input: &ReplaceInstallationJsDependenciesInput,
-    ) -> Result<()> {
-        let mut rows = self.js_dependencies.write().await;
-        rows.retain(|entry| entry.installation_id != input.installation_id);
-        rows.extend(
-            input
-                .entries
-                .iter()
-                .map(|entry| domain::JsDependencyRegistryEntry {
-                    installation_id: input.installation_id,
-                    provider_code: input.provider_code.clone(),
-                    plugin_id: input.plugin_id.clone(),
-                    plugin_version: input.plugin_version.clone(),
-                    alias: entry.alias.clone(),
-                    package: entry.package.clone(),
-                    version: entry.version.clone(),
-                    target: entry.target.clone(),
-                    artifact_path: entry.artifact_path.clone(),
-                    integrity: entry.integrity.clone(),
-                    permissions: entry.permissions.clone(),
-                }),
-        );
-        Ok(())
-    }
-
-    async fn list_workspace_js_dependencies(
-        &self,
-        workspace_id: Uuid,
-    ) -> Result<Vec<domain::JsDependencyRegistryEntry>> {
-        let rows = self.js_dependencies.read().await.clone();
-        let assignments = self.assignments.read().await.clone();
-
-        Ok(rows
-            .into_iter()
-            .filter(|entry| {
-                assignments.iter().any(|assignment| {
-                    assignment.workspace_id == workspace_id
-                        && assignment.installation_id == entry.installation_id
-                })
-            })
-            .collect())
-    }
-}
-
-#[async_trait]
-impl FrontendBlockCatalogRepository for MemoryPluginManagementRepository {
-    async fn replace_installation_frontend_blocks(
-        &self,
-        input: &ReplaceInstallationFrontendBlocksInput,
-    ) -> Result<()> {
-        let mut rows = self.frontend_blocks.write().await;
-        rows.retain(|entry| entry.installation_id != input.installation_id);
-        rows.extend(
-            input
-                .entries
-                .iter()
-                .map(|entry| domain::FrontendBlockCatalogEntry {
-                    installation_id: input.installation_id,
-                    provider_code: input.provider_code.clone(),
-                    plugin_id: input.plugin_id.clone(),
-                    plugin_version: input.plugin_version.clone(),
-                    contribution_code: entry.contribution_code.clone(),
-                    title: entry.title.clone(),
-                    runtime: entry.runtime.clone(),
-                    entry: entry.entry.clone(),
-                    ui_registration: entry.ui_registration.clone(),
-                    block_registration: entry.block_registration,
-                    code_template: entry.code_template.clone(),
-                    code_template_version: entry.code_template_version.clone(),
-                    code_template_language: entry.code_template_language.clone(),
-                    code_modules: entry.code_modules.clone(),
-                    context_contract: entry.context_contract.clone(),
-                    permissions: entry.permissions.clone(),
-                    ui_capabilities: entry.ui_capabilities.clone(),
-                }),
-        );
-        Ok(())
-    }
-
-    async fn list_workspace_frontend_blocks(
-        &self,
-        _node_id: &str,
-        workspace_id: Uuid,
-    ) -> Result<Vec<domain::FrontendBlockCatalogEntry>> {
-        let rows = self.frontend_blocks.read().await.clone();
-        let assignments = self.assignments.read().await.clone();
-
-        Ok(rows
-            .into_iter()
-            .filter(|entry| {
-                assignments.iter().any(|assignment| {
-                    assignment.workspace_id == workspace_id
-                        && assignment.installation_id == entry.installation_id
-                })
-            })
-            .collect())
-    }
-}
-
 #[path = "repository/authentication.rs"]
 mod authentication;
+#[path = "repository/contributions.rs"]
+mod contributions;
 #[path = "repository/provider_repository.rs"]
 mod provider_repository;

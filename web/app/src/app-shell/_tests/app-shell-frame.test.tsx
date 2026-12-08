@@ -48,6 +48,7 @@ vi.mock('../../shared/user-preferences/user-preferences', async () => {
 });
 
 import { AppProviders } from '../../app/AppProviders';
+import { resetSeededPublicSystemMetadataForTests } from '../../shared/api/system-metadata-seed';
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
 import {
   resetFrontstageDesignModeStore,
@@ -68,6 +69,7 @@ async function renderShell(pathname: string) {
 describe('AppShellFrame', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    resetSeededPublicSystemMetadataForTests();
     publicMetadataMock.mockReset().mockResolvedValue({
       logo_url: '/custom-logo.svg',
       system_name: 'Configured system',
@@ -456,6 +458,33 @@ describe('AppShellFrame', () => {
       'src',
       '/custom-logo.svg'
     );
+  });
+
+  test('system branding omits topbar logo element when logo_url is cleared', async () => {
+    window.localStorage.setItem('1flowbase.ui.locale_preference', 'en_US');
+    publicMetadataMock.mockResolvedValue({
+      logo_url: '',
+      system_name: 'Configured system',
+      hide_login_tagline: false,
+      system_description: 'Description',
+      filing_html: '',
+      hide_help_menu: false
+    });
+    await renderShell('/');
+    expect(await screen.findByText('Configured system')).toBeVisible();
+    expect(document.querySelector('.app-shell-logo')).not.toBeInTheDocument();
+    expect(document.querySelector('.app-shell-brand')?.children).toHaveLength(1);
+    await domEvents.click(
+      document.querySelector('.app-shell-mobile-navigation-trigger')!
+    );
+    await waitFor(() =>
+      expect(
+        document.querySelector('.app-shell-mobile-navigation-brand')
+      ).toBeInTheDocument()
+    );
+    expect(
+      document.querySelector('.app-shell-mobile-navigation-brand img')
+    ).not.toBeInTheDocument();
   });
 
   test('commercial hide_help_menu removes the topbar help button and github menu', async () => {

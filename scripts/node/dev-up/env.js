@@ -159,18 +159,13 @@ function buildServiceEnv(
 ) {
   const fileEnv = parseEnvFile(service.envFile);
   const envOverrides = service.envOverrides || {};
-  // Bound glibc arena retention before process startup. Explicit deployment
-  // values still win; non-glibc allocators ignore this setting.
-  const allocatorDefaults =
-    service.key === "api-server" && platform === "linux"
-      ? { MALLOC_ARENA_MAX: "8" }
-      : {};
-  return buildLocalLoopbackEnv({
-    ...allocatorDefaults,
-    ...fileEnv,
-    ...sourceEnv,
-    ...envOverrides,
-  });
+  const env = { ...fileEnv, ...sourceEnv, ...envOverrides };
+  if (service.key === "api-server" && platform === "linux") {
+    env.MALLOC_ARENA_MAX ??= "8";
+    env._RJEM_MALLOC_CONF ??=
+      env.API_JEMALLOC_CONF || "thp:never,background_thread:true";
+  }
+  return buildLocalLoopbackEnv(env);
 }
 
 function parseApiEnvironment(value) {

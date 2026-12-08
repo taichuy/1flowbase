@@ -194,45 +194,45 @@ const WORKFLOW_SCHEDULE_IDLE_SLEEP: StdDuration = StdDuration::from_secs(1);
 /// scans due cron schedules every minute, the other consumes enqueued
 /// schedule runs. Loop failures are logged and retried on the next tick so a
 /// transient error never kills the scheduler.
-pub(crate) fn spawn_workflow_schedule_loops(
-    state: Arc<ApiState>,
-    owner: Arc<crate::generation_dispatch::GenerationDispatch>,
-) {
-    let dispatch_state = state.clone();
-    let dispatch_owner = owner.clone();
-    tokio::spawn(async move {
-        let _generation = dispatch_owner;
-        run_workflow_schedule_dispatch_loop(dispatch_state).await;
-    });
-    tokio::spawn(async move {
-        let _generation = owner;
-        run_workflow_schedule_worker_loop(state).await;
-    });
+type Source = Arc<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource>;
+
+pub(crate) fn spawn_workflow_schedule_loops(source: Source) {
+    tokio::spawn(run_workflow_schedule_dispatch_loop(Arc::downgrade(&source)));
+    tokio::spawn(run_workflow_schedule_worker_loop(Arc::downgrade(&source)));
 }
 
-async fn run_workflow_schedule_dispatch_loop(state: Arc<ApiState>) {
+type WeakSource =
+    std::sync::Weak<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource>;
+async fn run_workflow_schedule_dispatch_loop(source: WeakSource) {
     let mut interval = tokio::time::interval(WORKFLOW_SCHEDULE_TICK_INTERVAL);
     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
 
     loop {
         interval.tick().await;
+        let Some(lease) = source.upgrade().and_then(|s| s.current_generation()) else {
+            return;
+        };
+        let state = &lease.state;
+        let maintenance = state.system_maintenance.clone();
         let _write_permit = match state
             .system_maintenance
             .try_enter_write(SystemWriteOwner::WorkflowScheduleDispatch)
         {
             Ok(permit) => permit,
             Err(_) => {
-                state.system_maintenance.wait_until_online().await;
+                drop(lease);
+                maintenance.wait_until_online().await;
                 continue;
             }
         };
         let task_queue = state.infrastructure.registered_task_queue();
         let service = WorkflowScheduleTriggerService::new(state.store.clone())
             .with_published_plan_cache(state.infrastructure.published_plan_cache());
-        match service
+        let outcome = service
             .dispatch_due_schedules(OffsetDateTime::now_utc(), task_queue.as_deref())
-            .await
-        {
+            .await;
+        drop(lease);
+        match outcome {
             Ok(entries) if entries.is_empty() => {}
             Ok(entries) => {
                 for entry in entries {
@@ -253,27 +253,32 @@ async fn run_workflow_schedule_dispatch_loop(state: Arc<ApiState>) {
     }
 }
 
-async fn run_workflow_schedule_worker_loop(state: Arc<ApiState>) {
+async fn run_workflow_schedule_worker_loop(source: WeakSource) {
     loop {
-        match consume_one_workflow_schedule_run(
-            state.clone(),
+        let Some(lease) = source.upgrade().and_then(|s| s.current_generation()) else {
+            return;
+        };
+        let maintenance = lease.system_maintenance.clone();
+        let outcome = consume_one_workflow_schedule_run(
+            lease.state.clone(),
             WORKFLOW_SCHEDULE_WORKER_ID,
             WORKFLOW_SCHEDULE_VISIBILITY_TIMEOUT,
         )
-        .await
-        {
+        .await;
+        drop(lease);
+        match outcome {
             Ok(
                 WorkflowScheduleWorkerOutcome::PausedForMaintenance
                 | WorkflowScheduleWorkerOutcome::NoTask
                 | WorkflowScheduleWorkerOutcome::QueueUnavailable,
             ) => {
                 if matches!(
-                    state.system_maintenance.snapshot().phase,
+                    maintenance.snapshot().phase,
                     control_plane::system_recovery::SystemMaintenancePhase::Online
                 ) {
                     tokio::time::sleep(WORKFLOW_SCHEDULE_IDLE_SLEEP).await;
                 } else {
-                    state.system_maintenance.wait_until_online().await;
+                    maintenance.wait_until_online().await;
                 }
             }
             Ok(_) => {}

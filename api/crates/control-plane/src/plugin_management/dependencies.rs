@@ -243,15 +243,75 @@ pub(super) async fn activation_preflight<R: PluginRepository>(
     validate(&consumer, &installations)
 }
 
+impl<R, H> PluginManagementService<R, H>
+where
+    R: PluginRepository,
+{
+    /// Only preflight selections witnessed on this node. The transaction protects every
+    /// affected node/workspace, including those outside the actor's workspace.
+    pub(super) async fn preflight_family_change(
+        &self,
+        workspace_id: Uuid,
+        provider: &domain::PluginInstallationRecord,
+        replacement: Option<&domain::PluginInstallationRecord>,
+    ) -> Result<()> {
+        if provider.contract_version != "1flowbase.extension-bus/v1"
+            || provider.desired_state != domain::PluginDesiredState::ActiveRequested
+        {
+            return Ok(());
+        }
+        let artifacts: HashMap<_, _> = self
+            .repository
+            .list_artifact_instances(&self.node_id)
+            .await?
+            .into_iter()
+            .map(|a| (a.installation_id, a))
+            .collect();
+        let selected: HashSet<_> = self
+            .repository
+            .list_assignments(workspace_id)
+            .await?
+            .into_iter()
+            .map(|a| a.installation_id)
+            .collect();
+        let provider_scope = domain::managed_installation_scope(provider, workspace_id);
+        let installations: Vec<_> = self
+            .repository
+            .list_installations()
+            .await?
+            .into_iter()
+            .filter(|i| {
+                let scope = domain::managed_installation_scope(i, workspace_id);
+                i.contract_version == provider.contract_version
+                    && i.desired_state == domain::PluginDesiredState::ActiveRequested
+                    && (scope != domain::SYSTEM_SCOPE_ID
+                        || provider_scope == domain::SYSTEM_SCOPE_ID)
+                    && (scope == domain::SYSTEM_SCOPE_ID || selected.contains(&i.id))
+                    && artifacts.get(&i.id).is_some_and(|a| {
+                        a.local_version.as_deref() == Some(i.plugin_version.as_str())
+                            && domain::PluginFaultDiagnosis::from_artifact_state(
+                                i.desired_state,
+                                a.artifact_status,
+                                a.runtime_status,
+                                a.last_error.as_deref(),
+                            )
+                            .is_none()
+                    })
+            })
+            .collect();
+        if installations.iter().any(|i| i.id == provider.id) {
+            provider_change_preflight(provider, replacement, &installations)?;
+        }
+        Ok(())
+    }
+}
+
 /// Early rejection for readable task errors; the storage transaction repeats the guard.
 pub(super) fn provider_change_preflight(
     provider: &domain::PluginInstallationRecord,
     replacement: Option<&domain::PluginInstallationRecord>,
     installations: &[domain::PluginInstallationRecord],
 ) -> Result<()> {
-    if provider.contract_version != "1flowbase.extension-bus/v1" {
-        return Ok(());
-    }
     let mut projected: BTreeMap<_, _> = installations
         .iter()
         .cloned()

@@ -58,8 +58,8 @@ struct Paths84;
     crate::routes::client_collectors::download,
     crate::routes::auth::sign_in,
     crate::routes::auth::sign_up,
-    crate::routes::external_auth::start,
-    crate::routes::external_auth::callback,
+    crate::routes::external_auth::entry_get,
+    crate::routes::external_auth::entry_post,
     crate::routes::external_auth::authorize,
     crate::routes::me_authentication_methods::get_methods,
     crate::routes::me_authentication_methods::unlink,
@@ -316,7 +316,7 @@ impl utoipa::Modify for CanonicalExternalAuthenticationMetadata {
             let path = document
                 .paths
                 .paths
-                .get_mut(binding.path)
+                .get_mut(binding.openapi_path())
                 .expect("external authentication API documentation is mounted");
             let operation = match binding.method {
                 "GET" => path.get.as_mut(),

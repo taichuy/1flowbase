@@ -47,7 +47,7 @@ test_support_item! { pub(crate), []
 enum Input {
     Read,
     Unlink(Uuid),
-    AuthorizePassword(Uuid),
+    AuthorizePassword(Uuid,Arc<ApiState>, axum::http::HeaderMap),
     InitializePassword(String),
 }
 }
@@ -99,7 +99,7 @@ impl ConsoleInterfacePort<Input, Output> for Port {
                     Input::Read => Ok(Output::Methods(
                         read_methods(state, actor, session_id).await?,
                     )),
-                    Input::AuthorizePassword(login_entry_id) => {
+                    Input::AuthorizePassword(login_entry_id, api_state, headers) => {
                         let available = available(state).await?;
                         let view = AuthenticationMethodsService::new(state.runtime.store.clone())
                             .read(actor.user_id, &available.authorities)
@@ -130,12 +130,13 @@ impl ConsoleInterfacePort<Input, Output> for Port {
                         }
                         release(available.leases).await?;
                         let (cookies, url) = crate::routes::external_auth::begin_for_purpose(
-                            state,
+                            api_state,
+                            headers,
                             entry,
-                            Some(BindingIntent {
+                            BindingIntent {
                                 actor_id: actor.user_id,
                                 session_hash: transaction::digest(session_id),
-                            }),
+                            },
                             Purpose::PasswordSetup,
                         )
                         .await?;

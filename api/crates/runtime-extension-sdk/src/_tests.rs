@@ -126,3 +126,6 @@ mod plugin_ephemeral_client_tests;
 
 #[path = "_tests/execution_gate_client_tests.rs"]
 mod execution_gate_client_tests;
+
+#[path = "_tests/host_services/authentication_exchange_client.rs"]
+mod authentication_exchange_client;

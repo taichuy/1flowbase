@@ -251,7 +251,7 @@ async fn append_event(
     .unwrap()
 }
 
-fn runtime_event_input(flow_run_id: Uuid, event_type: &str) -> AppendRuntimeEventInput {
+pub(super) fn runtime_event_input(flow_run_id: Uuid, event_type: &str) -> AppendRuntimeEventInput {
     AppendRuntimeEventInput {
         flow_run_id,
         node_run_id: None,

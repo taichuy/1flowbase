@@ -6,10 +6,11 @@ pub(crate) trait GenerationDispatchAssembly {
         &self,
         state: &Arc<ApiState>,
         registry: &interface_runtime::CompiledInterfaceRegistry,
+        include_docs: bool,
         assembly: Option<
             crate::routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
         >,
-    ) -> Result<(), ApiError>;
+    ) -> Result<crate::CompiledRoutes, ApiError>;
     #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
     fn compile(state: &Arc<ApiState>) -> Result<Arc<GenerationDispatch>, ApiError>;
@@ -19,10 +20,11 @@ impl GenerationDispatchAssembly for GenerationDispatch {
         &self,
         state: &Arc<ApiState>,
         registry: &interface_runtime::CompiledInterfaceRegistry,
+        include_docs: bool,
         assembly: Option<
             crate::routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>>,
         >,
-    ) -> Result<(), ApiError> {
+    ) -> Result<crate::CompiledRoutes, ApiError> {
         if self.is_ready()
             || state
                 .extension_boot_snapshot
@@ -33,15 +35,13 @@ impl GenerationDispatchAssembly for GenerationDispatch {
             return Err(unavailable());
         }
         // Never wrap this internal router with serving_router: that would create O -> R -> O.
-        let router = match assembly {
+        let (router, routes) = match assembly {
             Some(assembly) => {
-                #[cfg(test)]
-                if let Some(boot) = &state.extension_boot_snapshot {
-                    boot.record_dispatch_assembly();
-                }
-                crate::console_router_with_assembly(state.clone(), true, assembly).0
+                let routes =
+                    crate::console_router_with_assembly(state.clone(), include_docs, assembly);
+                (routes.0.clone(), routes)
             }
-            None => crate::console_router_for_registry(state.clone(), true, Some(registry)),
+            None => crate::console_router_for_registry(state.clone(), include_docs, Some(registry)),
         };
         self.publish_ready(
             crate::openapi_interface::console_router_callable_dispatch_port(router.clone()),
@@ -52,7 +52,8 @@ impl GenerationDispatchAssembly for GenerationDispatch {
             ),
             Arc::new(crate::public_gateway_assembly::PublicRuntimeInvokerAdapter),
             Arc::new(crate::applications_assembly::RuntimeDebugMcpAdapter),
-        )
+        )?;
+        Ok(routes)
     }
     #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
@@ -66,7 +67,7 @@ impl GenerationDispatchAssembly for GenerationDispatch {
             .ok_or_else(unavailable)?
             .snapshot();
         let owner = Self::new(boot.generation_id());
-        owner.compile_router(state, &registry, None)?;
+        drop(owner.compile_router(state, &registry, true, None)?);
         Ok(owner)
     }
 }

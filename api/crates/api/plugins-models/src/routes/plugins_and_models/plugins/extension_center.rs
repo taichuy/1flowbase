@@ -14,9 +14,9 @@ use axum::{
     Json,
 };
 use control_plane::plugin_management::{
-    group_installed_extension_families, AssignPluginCommand, ExtensionArtifactInstallOutcome,
+    group_installed_extension_families, ExtensionArtifactInstallOutcome,
     ExtensionInstallationService, ExtensionRiskOverride, InstallExtensionArtifactCommand,
-    InstallExtensionNodePluginCommand, InstalledExtensionFamily, SwitchPluginVersionCommand,
+    InstallExtensionNodePluginCommand, InstalledExtensionFamily,
 };
 use plugin_framework::{intake_package_bytes, PackageIntakePolicy, PluginConsumptionKind};
 use uuid::Uuid;
@@ -90,7 +90,9 @@ use builtin_mcp::builtin_frontstage_catalog_entry;
 pub(crate) use builtin_mcp::BUILTIN_FRONTSTAGE_CATALOG_ID;
 use catalog_page::load_catalog_page;
 pub use dto::*;
-use managed_schema::{prepare_managed_schema, retain_managed_schema, ManagedSchemaDeclaration};
+use managed_schema::retain_managed_schema;
+#[cfg(any(test, feature = "test-support"))]
+use managed_schema::{prepare_managed_schema, ManagedSchemaDeclaration};
 
 pub(super) fn route_assembly(
     plugin_upload_max_bytes: usize,
@@ -247,6 +249,13 @@ fn to_installed_version(
     entry: &domain::ExtensionInstallationRecord,
 ) -> Result<LocalExtensionInstalledVersionResponse, ApiError> {
     Ok(LocalExtensionInstalledVersionResponse {
+        desired_state: None,
+        runtime_status: None,
+        availability_status: None,
+        artifact_status: None,
+        last_error: None,
+        quarantine_reason_code: None,
+        quarantine_fault_domain: None,
         contract_version: entry.contract_version.clone(),
         id: entry.id.to_string(),
         version: entry.identity.version.clone(),
@@ -269,11 +278,81 @@ fn to_installed_version(
     })
 }
 
+fn project_current_state(response: &mut LocalExtensionInventoryEntryResponse) {
+    if let Some(version) = response
+        .installed_versions
+        .iter()
+        .find(|v| v.id == response.id)
+    {
+        response.desired_state.clone_from(&version.desired_state);
+        response.runtime_status.clone_from(&version.runtime_status);
+        response
+            .availability_status
+            .clone_from(&version.availability_status);
+        response
+            .artifact_status
+            .clone_from(&version.artifact_status);
+        response.last_error.clone_from(&version.last_error);
+        response
+            .quarantine_reason_code
+            .clone_from(&version.quarantine_reason_code);
+        response
+            .quarantine_fault_domain
+            .clone_from(&version.quarantine_fault_domain);
+    }
+}
+
+fn project_version_state(
+    version: &mut LocalExtensionInstalledVersionResponse,
+    desired: domain::PluginDesiredState,
+    category: domain::ExtensionCategory,
+    has_target: bool,
+    artifact: Option<&domain::PluginArtifactInstanceRecord>,
+) {
+    version.desired_state = has_target.then(|| desired.as_str().into());
+    let Some(artifact) = artifact else {
+        return;
+    };
+    let fault = domain::PluginFaultDiagnosis::from_artifact_state(
+        desired,
+        artifact.artifact_status,
+        artifact.runtime_status,
+        artifact.last_error.as_deref(),
+    );
+    version.artifact_status = Some(artifact.artifact_status.as_str().into());
+    version.last_error.clone_from(&artifact.last_error);
+    version.quarantine_reason_code = fault.as_ref().map(|f| f.reason_code.as_str().into());
+    version.quarantine_fault_domain = fault.map(|f| f.fault_domain.as_str().into());
+    version.runtime_status = has_target.then(|| artifact.runtime_status.as_str().into());
+    // A native startup failure is not a missing artifact.
+    let availability_status = if has_target
+        && category == domain::ExtensionCategory::HostExtensions
+        && artifact.artifact_status != domain::PluginArtifactInstanceStatus::LoadFailed
+    {
+        control_plane::plugin_lifecycle::derive_availability_status(
+            desired,
+            if artifact.artifact_status.is_ready() {
+                domain::PluginArtifactStatus::Ready
+            } else {
+                domain::PluginArtifactStatus::Missing
+            },
+            artifact.runtime_status,
+        )
+    } else {
+        artifact.availability_status
+    };
+    version.availability_status = Some(availability_status.as_str().into());
+}
+
 fn to_local_inventory_family(
     entry: domain::ExtensionInstallationRecord,
     installed_versions: Vec<domain::ExtensionInstallationRecord>,
 ) -> Result<LocalExtensionInventoryEntryResponse, ApiError> {
     Ok(LocalExtensionInventoryEntryResponse {
+        artifact_status: None,
+        last_error: None,
+        quarantine_reason_code: None,
+        quarantine_fault_domain: None,
         contract_version: entry.contract_version,
         id: entry.id.to_string(),
         catalog_id: entry.identity.catalog_id(),
@@ -320,6 +399,46 @@ fn to_local_inventory_entry(
     entry: domain::ExtensionInstallationRecord,
 ) -> Result<LocalExtensionInventoryEntryResponse, ApiError> {
     to_local_inventory_family(entry.clone(), vec![entry])
+}
+
+/// Mutation responses must project committed node state, not the pre-switch install receipt.
+async fn committed_inventory_entry(
+    deps: &ExtensionCenterDependencies,
+    record: domain::ExtensionInstallationRecord,
+) -> Result<LocalExtensionInventoryEntryResponse, ApiError> {
+    use control_plane::ports::PluginRepository;
+    let id = record.id;
+    let category = record.identity.category;
+    let node_plugin = (is_runtime_uninstall_category(category)
+        || category == domain::ExtensionCategory::HostExtensions)
+        && !domain::is_client_collector_receipt(&record.receipt);
+    let mut response = to_local_inventory_entry(record)?;
+    if node_plugin {
+        if let Some(plugin) = deps.store.get_installation(id).await? {
+            let artifact = deps
+                .store
+                .get_artifact_instance(&deps.api_node_id, id)
+                .await?;
+            let has_target = category != domain::ExtensionCategory::HostExtensions
+                || deps
+                    .store
+                    .list_native_plugin_targets()
+                    .await?
+                    .iter()
+                    .any(|target| target.installation_id == id);
+            for version in &mut response.installed_versions {
+                project_version_state(
+                    version,
+                    plugin.desired_state,
+                    category,
+                    has_target,
+                    artifact.as_ref(),
+                );
+            }
+            project_current_state(&mut response);
+        }
+    }
+    Ok(response)
 }
 
 fn to_local_inventory_family_entry(
@@ -558,21 +677,23 @@ pub async fn select_local_extension_installation(
 #[utoipa::path(
     delete,
     path = "/api/console/settings/extension-center/installed/{installation_id}",
+    params(DeleteInstalledExtensionQuery),
     operation_id = "extension_center_delete_installed_version",
     summary = "Remove a locally installed extension artifact",
-    description = "Runtime extensions and capability plugins unload their complete plugin family while preserving durable data. Other extension categories retain the legacy version deletion rules.",
-    responses((status = 200, body = LocalExtensionInventoryEntryResponse), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
+    description = "Runtime extensions and capability plugins unload their complete plugin family while preserving durable data by default. Pass scope=version to delete only a single inactive historical version. Other extension categories retain the single-version deletion rules.",
+    responses((status = 200, body = LocalExtensionInventoryEntryResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 404, body = crate::error_response::ErrorBody), (status = 409, body = crate::error_response::ErrorBody))
 )]
 pub async fn delete_local_extension_installation(
     State(state): State<Arc<ApiState>>,
     Path(installation_id): Path<Uuid>,
+    Query(query): Query<DeleteInstalledExtensionQuery>,
     headers: HeaderMap,
 ) -> Result<Json<ApiSuccess<LocalExtensionInventoryEntryResponse>>, ApiError> {
     let output = invoke_interface(
         state,
         headers,
         "http.console.extension-center.delete.v1",
-        interface::ExtensionCenterInput::Delete(installation_id),
+        interface::ExtensionCenterInput::Delete(installation_id, query.scope),
         true,
     )
     .await?;
@@ -718,7 +839,6 @@ struct NodePluginInspection {
     signature_algorithm: Option<String>,
     signing_key_id: Option<String>,
     application_action: domain::ExtensionApplicationAction,
-    managed_schema: Option<ManagedSchemaDeclaration>,
 }
 
 test_support_item! { , [#[derive(Debug)]
@@ -734,7 +854,6 @@ struct UploadedExtensionArtifact {
     signature_algorithm: Option<String>,
     signing_key_id: Option<String>,
     application_action: domain::ExtensionApplicationAction,
-    managed_schema: Option<ManagedSchemaDeclaration>,
 }
 }
 
@@ -1072,7 +1191,6 @@ async fn inspect_node_plugin(
     )
     .await?;
     let manifest = intake.manifest.clone();
-    let managed_schema = ManagedSchemaDeclaration::from_manifest(&manifest)?;
     let catalog_plugin_type = control_plane::plugin_management::catalog_plugin_type(&manifest)?;
     let artifact_id = manifest.plugin_code()?.to_string();
     let category = match manifest.consumption_kind {
@@ -1100,7 +1218,6 @@ async fn inspect_node_plugin(
         } else {
             domain::ExtensionApplicationAction::None
         },
-        managed_schema,
     };
     let _ = tokio::fs::remove_dir_all(&intake.extracted_root).await;
     Ok(inspection)

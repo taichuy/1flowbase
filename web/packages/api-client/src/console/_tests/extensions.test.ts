@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest';
 import * as transport from '../../transport';
 import {
   deleteConsoleInstalledExtension,
+  deleteConsoleInstalledExtensionVersion,
   disableConsoleInstalledExtension,
   checkConsoleExtensionUpdates,
   getConsoleExtensionCatalogEntry,
@@ -50,6 +51,14 @@ describe('extension center client contract', () => {
           category: 'runtime-extensions',
           organization: 'taichuy',
           artifact_id: 'anthropic',
+          display_name: 'Anthropic',
+          description: null,
+          icon: null,
+          protocol: null,
+          plugin_type: 'runtime_extension',
+          slot_codes: [],
+          host_version_requirement: null,
+          settings_path: null,
           version: '0.1.23',
           node_id: 'node-a',
           source_kind: 'upload',
@@ -64,8 +73,12 @@ describe('extension center client contract', () => {
           status: 'installed',
           is_current: true,
           desired_state: 'active_requested',
+          artifact_status: 'ready',
           runtime_status: 'inactive',
           availability_status: 'available',
+          last_error: null,
+          quarantine_reason_code: null,
+          quarantine_fault_domain: null,
           application_action: 'none',
           application_status: 'not_required',
           created_by: 'user-1',
@@ -73,6 +86,7 @@ describe('extension center client contract', () => {
           updated_at: '2026-08-01T00:00:00Z',
           installed_versions: [
             {
+              contract_version: null,
               id: 'installation-current',
               version: '0.1.23',
               source_kind: 'upload',
@@ -86,6 +100,13 @@ describe('extension center client contract', () => {
               signing_key_id: null,
               status: 'installed',
               is_current: true,
+              desired_state: 'active_requested',
+              artifact_status: 'ready',
+              runtime_status: 'inactive',
+              availability_status: 'available',
+              last_error: null,
+              quarantine_reason_code: null,
+              quarantine_fault_domain: null,
               deletable: false,
               delete_reasons: ['current_version'],
               created_by: 'user-1',
@@ -113,6 +134,13 @@ describe('extension center client contract', () => {
       deleteConsoleInstalledExtension('installation old', 'csrf')
     ).resolves.toMatchObject({
       path: '/api/console/settings/extension-center/installed/installation%20old',
+      method: 'DELETE',
+      csrfToken: 'csrf'
+    });
+    await expect(
+      deleteConsoleInstalledExtensionVersion('installation old', 'csrf')
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/extension-center/installed/installation%20old?scope=version',
       method: 'DELETE',
       csrfToken: 'csrf'
     });

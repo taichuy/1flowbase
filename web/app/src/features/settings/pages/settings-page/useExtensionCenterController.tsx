@@ -27,6 +27,7 @@ import {
 import {
   checkSettingsExtensionUpdates,
   deleteSettingsInstalledExtension,
+  deleteSettingsInstalledExtensionVersion,
   disableSettingsInstalledExtension,
   enableSettingsInstalledExtension,
   fetchSettingsExtensionCatalog,
@@ -564,6 +565,18 @@ export function useExtensionCenterController({
     onError: (error) => message.error(extensionOperationErrorText(error, t))
   });
 
+  const deleteInstalledVersionMutation = useMutation({
+    mutationFn: async (installationId: string) => {
+      if (!csrfToken) throw new Error('csrf token required');
+      return deleteSettingsInstalledExtensionVersion(installationId, csrfToken);
+    },
+    onSuccess: async () => {
+      message.success(t('auto.extension_operation_completed'));
+      await invalidateExtensionApplicationState();
+    },
+    onError: (error) => message.error(extensionOperationErrorText(error, t))
+  });
+
   const activationMutation = useMutation({
     mutationFn: async ({
       installationId,
@@ -585,12 +598,15 @@ export function useExtensionCenterController({
   });
 
   const deleteInstalledExtension = deleteInstalledExtensionMutation.mutate;
-  const deleteInstalledExtensionAsync =
-    deleteInstalledExtensionMutation.mutateAsync;
+  const deleteInstalledVersionAsync =
+    deleteInstalledVersionMutation.mutateAsync;
   const deletingInstalledExtensionId =
     deleteInstalledExtensionMutation.isPending
       ? deleteInstalledExtensionMutation.variables
       : null;
+  const deletingVersionId = deleteInstalledVersionMutation.isPending
+    ? deleteInstalledVersionMutation.variables
+    : null;
   const toggleInstalledExtensionActivation = activationMutation.mutate;
   const activatingInstallationId = activationMutation.isPending
     ? (activationMutation.variables?.installationId ?? null)
@@ -818,11 +834,25 @@ export function useExtensionCenterController({
     catalogQuery.isError &&
     !catalogQuery.isFetchNextPageError;
 
+  const resolvedSelected = useMemo(() => {
+    if (!selected) return null;
+    const targetKey = extensionKey(selected);
+    const targetInstalled = isInstalledRow(selected);
+    const pool = targetInstalled ? installedEntries : rows;
+    return (
+      pool.find(
+        (row) =>
+          isInstalledRow(row) === targetInstalled &&
+          extensionKey(row) === targetKey
+      ) ?? selected
+    );
+  }, [installedEntries, rows, selected]);
+
   return {
     t,
     navigate,
     csrfToken,
-    selected,
+    selected: resolvedSelected,
     setSelected,
     uploadOpen,
     setUploadOpen,
@@ -851,8 +881,9 @@ export function useExtensionCenterController({
     invalidateExtensionApplicationState,
     closeApplicationFlow,
     deleteInstalledExtension,
-    deleteInstalledExtensionAsync,
+    deleteInstalledVersionAsync,
     deletingInstalledExtensionId,
+    deletingVersionId,
     toggleInstalledExtensionActivation,
     activatingInstallationId,
     submitOperation,

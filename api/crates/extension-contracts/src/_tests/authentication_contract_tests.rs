@@ -2,40 +2,18 @@ use crate::{AuthenticationProviderDescriptor, AuthenticationRequest, Authenticat
 use serde_json::json;
 
 #[test]
-fn authentication_wire_preserves_oauth_fields_and_external_identity_without_host_authority() {
-    let begin = json!({"operation":"begin","callback_url":"https://host.test/callback","state":"nonce","code_challenge":"challenge"});
-    let request: AuthenticationRequest = serde_json::from_value(begin.clone()).unwrap();
-    assert_eq!(serde_json::to_value(request).unwrap(), begin);
-    let complete = json!({"operation":"complete","callback_url":"https://host.test/callback","code":"one-time-code","code_verifier":"verifier"});
-    let request: AuthenticationRequest = serde_json::from_value(complete.clone()).unwrap();
-    assert_eq!(serde_json::to_value(request).unwrap(), complete);
-    let response = json!({"type":"verified_identity","subject_type":"github","subject_value":"42","issuer":"https://github.com","realm":null,"profile":{"email_verified":true}});
-    let verified: AuthenticationResponse = serde_json::from_value(response.clone()).unwrap();
-    assert_eq!(serde_json::to_value(verified).unwrap(), response);
-    for forbidden in ["user_id", "session_id", "connection_id", "config"] {
-        let mut forged = complete.clone();
-        forged[forbidden] = json!("untrusted");
+fn authentication_wire_preserves_instance_request_and_rejects_host_authority() {
+    let wire = json!({"login_entry_id":"entry","method":"POST","action":"complete","query":{},"cookies":{},"body_base64":"AA=="});
+    let req: AuthenticationRequest = serde_json::from_value(wire.clone()).unwrap();
+    assert_eq!(serde_json::to_value(req).unwrap(), wire);
+    let response = json!({"type":"redirect","location":"/"});
+    let out: AuthenticationResponse = serde_json::from_value(response.clone()).unwrap();
+    assert_eq!(serde_json::to_value(out).unwrap(), response);
+    for key in ["connection_id", "session_id", "config"] {
+        let mut forged = wire.clone();
+        forged[key] = json!("forged");
         assert!(serde_json::from_value::<AuthenticationRequest>(forged).is_err());
-        let mut forged = response.clone();
-        forged[forbidden] = json!("untrusted");
-        assert!(serde_json::from_value::<AuthenticationResponse>(forged).is_err());
     }
-    let eligibility = json!({"operation":"registration_eligibility","profile":{"created_at":"2020-01-01"},"now_unix":1792368000});
-    assert!(matches!(
-        serde_json::from_value::<AuthenticationRequest>(eligibility).unwrap(),
-        AuthenticationRequest::RegistrationEligibility {
-            now_unix: 1792368000,
-            ..
-        }
-    ));
-    let decision: AuthenticationResponse = serde_json::from_value(
-        json!({"type":"registration_eligibility","allowed":false,"reason_code":"account_too_new"}),
-    )
-    .unwrap();
-    assert!(matches!(
-        decision,
-        AuthenticationResponse::RegistrationEligibility { allowed: false, .. }
-    ));
 }
 
 #[test]

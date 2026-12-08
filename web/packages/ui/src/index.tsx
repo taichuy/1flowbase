@@ -7,7 +7,7 @@ const { Header, Content } = Layout;
 
 export interface AppShellProps extends PropsWithChildren {
   title: string;
-  logoUrl?: string;
+  logoUrl?: string | null;
   navigation?: ReactNode;
   actions?: ReactNode;
 }
@@ -19,6 +19,8 @@ export function AppShell({
   actions,
   children
 }: AppShellProps) {
+  const resolvedLogoUrl = logoUrl?.trim();
+
   return (
     <Layout className="app-shell">
       <Header
@@ -28,12 +30,14 @@ export function AppShell({
       >
         <div className="app-shell-header-main">
           <div className="app-shell-brand">
-            <img
-              className="app-shell-logo"
-              src={logoUrl}
-              alt=""
-              aria-hidden="true"
-            />
+            {resolvedLogoUrl ? (
+              <img
+                className="app-shell-logo"
+                src={resolvedLogoUrl}
+                alt=""
+                aria-hidden="true"
+              />
+            ) : null}
             <h4 className="ant-typography app-shell-title">{title}</h4>
           </div>
           <div className="app-shell-nav">{navigation}</div>

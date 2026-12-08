@@ -147,7 +147,7 @@ async fn root_2007_ac_008_snapshot_restart() {
     let mut installations = Vec::new();
     for name in ["a", "b", "c"] {
         let installed = management
-            .install_uploaded_plugin(InstallUploadedPluginCommand {
+            .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
                 actor_user_id: actor_id,
                 file_name: format!("acme.composition-{name}.1flowbasepkg"),
                 package_bytes: if name == "a" {
@@ -603,13 +603,26 @@ async fn install_event_candidate(
     declaration["version"] = version.into();
     declaration["managed"]["module"]["module_version"] = version.into();
     let installed = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor.user_id,
             file_name: format!("acme.composition-{name}.1flowbasepkg"),
             package_bytes: package(&declaration),
         })
         .await
         .unwrap();
+    // Staging a sibling must not perform the switch that the test is about to exercise.
+    assert_eq!(
+        installed.installation.desired_state,
+        domain::PluginDesiredState::Disabled
+    );
+    assert_eq!(
+        installed.local_artifact.runtime_status,
+        domain::PluginRuntimeStatus::Inactive
+    );
+    assert_eq!(
+        installed.local_artifact.artifact_status,
+        domain::PluginArtifactInstanceStatus::Ready
+    );
     let id = installed.installation.id;
     // The first installation needs an assignment before granting; a staged sibling
     // may instead receive candidate grants via the already assigned family.
@@ -685,3 +698,6 @@ async fn managed_switch_rejects_replaced_ready_node_artifact_after_preparation()
 
 #[path = "boot_refresh_removal_tests.rs"]
 mod boot_refresh_removal_tests;
+
+#[path = "managed_snapshot_tests/fault_tolerance.rs"]
+mod fault_tolerance;

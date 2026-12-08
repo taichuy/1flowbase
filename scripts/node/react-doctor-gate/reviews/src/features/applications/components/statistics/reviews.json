@@ -9,8 +9,13 @@
       "evidence": [
         {
           "file": "web/app/src/features/applications/pages/ApplicationStatisticsPage.tsx",
-          "sha256": "cc3e68fe4b25a1bc29562649e167e3333cbb759432c05a2f5d3d3831cebb771e",
-          "witnesses": ["c5d5eafd81c50b703c05ecd0251b1588d6a420d20e11ef05ed0c30cb5c3e2601","ca37af84d9f0c3e331e276b7b60f35a51fd9afdddc6732d268635e08aabff4d1"]
+          "sha256": "6b7faf154cb0d96e808432e1636a3a9edca8f3b49b00a3153bdabc1b513184c0",
+          "witnesses": ["9d0046d309e504827e318ae2aa266abc355228453e2acf9d015624c0bebf291e"]
+        },
+        {
+          "file": "web/app/src/features/applications/pages/ApplicationMonitoringPage.tsx",
+          "sha256": "371f80f08a03f89d5554bde0ff7016e1c98bde5a33b2954bf0053dae1fd03c9f",
+          "witnesses": ["7baa276e95009f0d28a04f53d9575118536c25ad0904335df6dae15e8e821472"]
         },
         {
           "file": "web/app/src/features/applications/_tests/application-statistics-page.test.tsx",

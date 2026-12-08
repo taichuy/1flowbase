@@ -11,12 +11,12 @@ use super::restore_context_records::{
     insert_invocation_context_bindings_from_archive, insert_recovery_history_from_archive,
 };
 use super::restore_records::{
-    archive_json_string, insert_capability_invocations_from_archive, insert_import_mapping,
-    insert_model_failover_attempts_from_archive, insert_resume_claims_from_archive,
-    insert_runtime_event_from_archive, insert_runtime_items_from_archive,
-    insert_runtime_spans_from_archive, insert_usage_ledger_from_archive,
-    link_model_failover_attempt_usage_from_archive, parse_archive_time, parse_flow_run_status,
-    parse_optional_archive_time, preassign_archive_ids,
+    archive_json_string, archive_required_string, insert_capability_invocations_from_archive,
+    insert_import_mapping, insert_model_failover_attempts_from_archive,
+    insert_resume_claims_from_archive, insert_runtime_event_from_archive,
+    insert_runtime_items_from_archive, insert_runtime_spans_from_archive,
+    insert_usage_ledger_from_archive, link_model_failover_attempt_usage_from_archive,
+    parse_archive_time, parse_flow_run_status, parse_optional_archive_time, preassign_archive_ids,
 };
 use super::ArchiveRestoreIdMaps;
 
@@ -28,6 +28,42 @@ pub(super) async fn restore_run_archive_entries(
     let mut final_run_updates = Vec::with_capacity(input.entries.len());
     let mut tx = pool.begin().await?;
 
+    let mut hashes = std::collections::BTreeSet::new();
+    for entry in &input.entries {
+        for content in &entry.canonical_contents {
+            hashes.insert(archive_required_string(
+                content,
+                "content_hash",
+                "canonical_content_hash",
+            )?);
+        }
+        let mut plan =
+            |v: &serde_json::Value| crate::PgControlPlaneStore::plan_merkle_hashes(v, &mut hashes);
+        plan(&entry.flow_run.input_payload)?;
+        for n in &entry.node_runs {
+            plan(&n.input_payload)?;
+            plan(&n.output_payload)?;
+            if let Some(v) = &n.error_payload {
+                plan(v)?;
+            }
+            plan(&n.debug_payload)?;
+        }
+        for t in &entry.callback_tasks {
+            plan(&t.request_payload)?;
+            if let Some(v) = &t.response_payload {
+                plan(v)?;
+            }
+        }
+        for e in &entry.runtime_events {
+            if e["event_type"] == "provider_output_item_done" {
+                plan(&e["payload"])?;
+            }
+        }
+        for c in &entry.resume_claims {
+            plan(&c["request_payload"])?;
+        }
+    }
+    crate::PgControlPlaneStore::lock_merkle_hashes(&mut tx, input.application_id, hashes).await?;
     for entry in &input.entries {
         let source_run_id = Uuid::parse_str(&entry.source_run_id)
             .map_err(|_| ControlPlaneError::InvalidInput("source_run_id"))?;
@@ -110,7 +146,7 @@ pub(super) async fn restore_run_archive_entries(
         .bind(source_flow_run.run_mode.as_str())
         .bind(source_flow_run.target_node_id.as_deref())
         .bind(&source_flow_run.title)
-        .bind(&source_flow_run.input_payload)
+        .bind(serde_json::json!({}))
         .bind(input.actor_user_id)
         .bind(archive_json_string(&entry.flow_run_fact, "external_user"))
         .bind(archive_json_string(
@@ -132,6 +168,15 @@ pub(super) async fn restore_run_archive_entries(
         .bind(source_run_id.to_string())
         .execute(&mut *tx)
         .await?;
+
+        let input_packet = crate::PgControlPlaneStore::run_json_parameter(
+            &mut tx,
+            target_run_id,
+            "input_payload",
+            &source_flow_run.input_payload,
+        )
+        .await?;
+        sqlx::query("update flow_runs set input_payload=$2::jsonb->0,raw_json_payloads=jsonb_strip_nulls(jsonb_build_object('input_payload',$2::jsonb->1)) where id=$1").bind(target_run_id).bind(input_packet).execute(&mut *tx).await?;
 
         let mut id_maps = ArchiveRestoreIdMaps {
             runtime_spans: preassign_archive_ids(&entry.runtime_spans, "runtime_span_id")?,
@@ -165,8 +210,9 @@ pub(super) async fn restore_run_archive_entries(
                 insert into node_run_records (
                     id, scope_id, flow_run_id, node_id, node_type, node_alias, status,
                     input_payload, output_payload, error_payload, metrics_payload,
-                    debug_payload, started_at, finished_at
-                ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+                    debug_payload, started_at, finished_at,raw_json_payloads
+                ) values ($1,$2,$3,$4,$5,$6,$7,$8::jsonb->0,$9::jsonb->0,$10::jsonb->0,$11::jsonb->0,$12::jsonb->0,$13,$14,
+                    jsonb_strip_nulls(jsonb_build_object('input_payload',$8::jsonb->1,'output_payload',$9::jsonb->1,'error_payload',$10::jsonb->1,'metrics_payload',$11::jsonb->1,'debug_payload',$12::jsonb->1)))
                 "#,
             )
             .bind(target_node_run_id)
@@ -176,11 +222,11 @@ pub(super) async fn restore_run_archive_entries(
             .bind(&node.node_type)
             .bind(&node.node_alias)
             .bind(&node.status)
-            .bind(&node.input_payload)
-            .bind(&node.output_payload)
-            .bind(&node.error_payload)
-            .bind(&node.metrics_payload)
-            .bind(&node.debug_payload)
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"input_payload",&node.input_payload).await?)
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"output_payload",&node.output_payload).await?)
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"error_payload",&node.error_payload).await?)
+            .bind(crate::orchestration_runtime_repository::lossless_json_value(&node.metrics_payload))
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"debug_payload",&node.debug_payload).await?)
             .bind(parse_archive_time(&node.started_at)?)
             .bind(parse_optional_archive_time(node.finished_at.as_deref())?)
             .execute(&mut *tx)
@@ -314,8 +360,9 @@ pub(super) async fn restore_run_archive_entries(
                 r#"
                 insert into flow_run_callback_tasks (
                     id, scope_id, flow_run_id, node_run_id, callback_kind, status,
-                    request_payload, response_payload, external_ref_payload, created_at, completed_at
-                ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+                    request_payload, response_payload, external_ref_payload, created_at, completed_at,raw_json_payloads
+                ) values ($1,$2,$3,$4,$5,$6,$7::jsonb->0,$8::jsonb->0,$9::jsonb->0,$10,$11,
+                    jsonb_strip_nulls(jsonb_build_object('request_payload',$7::jsonb->1,'response_payload',$8::jsonb->1,'external_ref_payload',$9::jsonb->1)))
                 "#,
             )
             .bind(target_task_id)
@@ -324,9 +371,9 @@ pub(super) async fn restore_run_archive_entries(
             .bind(target_node_run_id)
             .bind(&task.callback_kind)
             .bind(&task.status)
-            .bind(&task.request_payload)
-            .bind(&task.response_payload)
-            .bind(&task.external_ref_payload)
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"callback_request",&task.request_payload).await?)
+            .bind(crate::PgControlPlaneStore::run_json_parameter(&mut tx,target_run_id,"callback_response",&task.response_payload).await?)
+            .bind(task.external_ref_payload.as_ref().map(crate::orchestration_runtime_repository::lossless_json_value))
             .bind(parse_archive_time(&task.created_at)?)
             .bind(parse_optional_archive_time(task.completed_at.as_deref())?)
             .execute(&mut *tx)

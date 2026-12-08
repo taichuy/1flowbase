@@ -10,9 +10,11 @@ import {
   Input,
   Space,
   Switch,
+  Tooltip,
   Typography,
   Upload
 } from 'antd';
+import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
 import UploadOutlined from '@ant-design/icons/es/icons/UploadOutlined';
 import { useTranslation } from 'react-i18next';
 import type {
@@ -21,7 +23,8 @@ import type {
 } from '@1flowbase/api-client/auth';
 import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
+import { applyDocumentBranding, systemMetadataQueryKey } from '../../../../shared/api/system-metadata';
+import { getSeededPublicSystemMetadata, setSeededPublicSystemMetadata } from '../../../../shared/api/system-metadata-seed';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
 import {
@@ -39,31 +42,34 @@ export function SystemSettingsPanel() {
   const can = useConsoleOperationAccess();
   const canSave = can('system.branding.save');
   const [form] = Form.useForm<SystemBranding>();
-  const logo_url = Form.useWatch('logo_url', form);
   const query = useQuery({
     queryKey: systemSettingsQueryKey,
-    queryFn: fetchConsoleSystemSettings
+    queryFn: fetchConsoleSystemSettings,
+    staleTime: 60_000,
+    placeholderData: () => {
+      const seed = queryClient.getQueryData<SystemMetadata>(systemMetadataQueryKey) ?? getSeededPublicSystemMetadata();
+      if (seed?.system_name === undefined || seed.hide_login_tagline === undefined) return undefined;
+      return {
+        system_name: seed.system_name, hide_login_tagline: seed.hide_login_tagline,
+        logo_url: seed.logo_url ?? '', system_description: seed.system_description ?? '', filing_html: seed.filing_html ?? ''
+      };
+    }
   });
   useEffect(() => {
-    if (query.data) form.setFieldsValue(query.data);
+    if (query.data && !form.isFieldsTouched()) form.setFieldsValue(query.data);
   }, [query.data, form]);
   const mutation = useMutation({
     mutationFn: (value: SystemBranding) =>
       saveConsoleSystemSettings(value, csrfToken ?? ''),
     onSuccess(value) {
       queryClient.setQueryData(systemSettingsQueryKey, value);
-      queryClient.setQueryData<SystemMetadata | undefined>(
-        systemMetadataQueryKey,
-        (previous) => ({
-          ...previous,
-          ...value,
-          page_title:
-            previous?.page_title &&
-            previous.page_title !== previous.system_name
-              ? previous.page_title
-              : value.system_name
-        })
-      );
+      const previous = queryClient.getQueryData<SystemMetadata>(systemMetadataQueryKey) ?? getSeededPublicSystemMetadata();
+      const page_title = previous?.page_title && previous.page_title !== previous.system_name
+        ? previous.page_title : value.system_name;
+      const branding = { ...value, page_title };
+      queryClient.setQueryData(systemMetadataQueryKey, { ...previous, ...branding });
+      setSeededPublicSystemMetadata(branding);
+      applyDocumentBranding(branding);
       void queryClient.invalidateQueries({ queryKey: systemMetadataQueryKey });
       form.setFieldsValue(value);
       void message.success(t('system_settings.saved'));
@@ -97,12 +103,18 @@ export function SystemSettingsPanel() {
         <Divider />
         <Form
           form={form}
+          initialValues={query.data}
           layout="horizontal"
           labelCol={{ xs: { span: 24 }, sm: { flex: '180px' } }}
           wrapperCol={{ xs: { span: 24 }, sm: { flex: 1 } }}
           labelWrap
           onFinish={(value) => {
-            if (canSave) mutation.mutate(value);
+            if (canSave) {
+              mutation.mutate({
+                ...value,
+                logo_url: value.logo_url ?? ''
+              });
+            }
           }}
           disabled={!canSave || mutation.isPending}
         >
@@ -113,43 +125,80 @@ export function SystemSettingsPanel() {
             label={t('system_settings.logo')}
             extra={t('system_settings.logo_help')}
           >
-            <Flex align="center" gap={16} wrap>
-              {logo_url ? (
-                <img
-                  className="system-settings__logo"
-                  src={logo_url}
-                  alt={t('system_settings.logo')}
-                />
-              ) : null}
-              <Upload
-                accept="image/png,image/jpeg,image/svg+xml"
-                showUploadList={false}
-                disabled={!canSave || mutation.isPending}
-                beforeUpload={(file) => {
-                  if (!canSave) return Upload.LIST_IGNORE;
-                  if (
-                    !['image/png', 'image/jpeg', 'image/svg+xml'].includes(
-                      file.type
-                    ) ||
-                    file.size > 512 * 1024
-                  ) {
-                    void message.error(t('system_settings.logo_invalid'));
-                    return Upload.LIST_IGNORE;
-                  }
-                  const reader = new FileReader();
-                  reader.onload = () =>
-                    form.setFieldValue('logo_url', reader.result as string);
-                  reader.onerror = () =>
-                    void message.error(t('system_settings.logo_failed'));
-                  reader.readAsDataURL(file);
-                  return false;
-                }}
-              >
-                <Button icon={<UploadOutlined />}>
-                  {t('system_settings.upload')}
-                </Button>
-              </Upload>
-            </Flex>
+            <Form.Item
+              noStyle
+              shouldUpdate={(prev, next) => prev.logo_url !== next.logo_url}
+            >
+              {({ getFieldValue }) => {
+                const currentLogoUrl = (getFieldValue('logo_url') ??
+                  query.data?.logo_url ??
+                  '') as string;
+                return (
+                  <Flex align="center" gap={16} wrap>
+                    {currentLogoUrl.trim() ? (
+                      <div className="system-settings__logo-preview">
+                        <img
+                          className="system-settings__logo"
+                          src={currentLogoUrl}
+                          alt={t('system_settings.logo')}
+                        />
+                        {canSave ? (
+                          <Tooltip title={t('system_settings.remove_logo')}>
+                            <button
+                              type="button"
+                              className="system-settings__logo-remove"
+                              aria-label={t('system_settings.remove_logo')}
+                              disabled={mutation.isPending}
+                              onClick={() =>
+                                form.setFields([
+                                  { name: 'logo_url', value: '', touched: true }
+                                ])
+                              }
+                            >
+                              <DeleteOutlined aria-hidden="true" />
+                            </button>
+                          </Tooltip>
+                        ) : null}
+                      </div>
+                    ) : null}
+                    <Upload
+                      accept="image/png,image/jpeg,image/svg+xml"
+                      showUploadList={false}
+                      disabled={!canSave || mutation.isPending}
+                      beforeUpload={(file) => {
+                        if (!canSave) return Upload.LIST_IGNORE;
+                        if (
+                          !['image/png', 'image/jpeg', 'image/svg+xml'].includes(
+                            file.type
+                          ) ||
+                          file.size > 512 * 1024
+                        ) {
+                          void message.error(t('system_settings.logo_invalid'));
+                          return Upload.LIST_IGNORE;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = () =>
+                          form.setFields([
+                            {
+                              name: 'logo_url',
+                              value: reader.result as string,
+                              touched: true
+                            }
+                          ]);
+                        reader.onerror = () =>
+                          void message.error(t('system_settings.logo_failed'));
+                        reader.readAsDataURL(file);
+                        return false;
+                      }}
+                    >
+                      <Button icon={<UploadOutlined />}>
+                        {t('system_settings.upload')}
+                      </Button>
+                    </Upload>
+                  </Flex>
+                );
+              }}
+            </Form.Item>
           </Form.Item>
           <Form.Item
             name="system_name"

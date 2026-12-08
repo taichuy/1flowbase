@@ -43,6 +43,7 @@ impl ProviderRuntimePort for ApiProviderRuntime {
                     target: RuntimeTargetId::new(plugin_id)?,
                     invocation,
                     principal: runtime_core::runtime_backend::RuntimeExecutionPrincipal {
+                        authentication_exchange: None,
                         record_permissions: None,
                         caller: None,
                         workspace_id: context.workspace_id.to_string(),
@@ -497,6 +498,7 @@ impl ProviderRuntimePort for ApiProviderRuntime {
             })
             .unwrap_or_default();
         let principal = runtime_core::runtime_backend::RuntimeExecutionPrincipal {
+            authentication_exchange: None,
             record_permissions: None,
             caller: None,
             workspace_id: context.workspace_id.to_string(),

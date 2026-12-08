@@ -29,6 +29,10 @@
   width: 100%;
 }
 
+.schema-form-drawer__readonly-group {
+  width: 100%;
+}
+
 .schema-form-drawer__footer--end {
   justify-content: flex-end;
 }

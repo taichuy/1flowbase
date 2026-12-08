@@ -175,7 +175,7 @@ async fn root_2007_ac_007_ack_loss_and_claim_fencing() {
         let declared = plugin_framework::parse_plugin_manifest(source).unwrap();
         let author_document: serde_json::Value = serde_yaml::from_str(source).unwrap();
         let installed = management
-            .install_uploaded_plugin(InstallUploadedPluginCommand {
+            .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
                 actor_user_id: actor_id,
                 file_name: format!("acme.composition-{name}.1flowbasepkg"),
                 package_bytes: package(&author_document),

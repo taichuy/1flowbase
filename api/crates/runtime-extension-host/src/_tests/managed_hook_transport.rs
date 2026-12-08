@@ -106,6 +106,7 @@ fn request(
         handle,
         input: input.into(),
         principal: RuntimeExecutionPrincipal {
+            authentication_exchange: None,
             record_permissions: None,
             caller: None,
             workspace_id: "workspace-1".into(),

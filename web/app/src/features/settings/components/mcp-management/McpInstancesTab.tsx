@@ -39,6 +39,7 @@ import {
   settingsMcpInstancesQueryKey
 } from '../../api/mcp-management';
 
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { i18nText } from '../../../../shared/i18n/text';
 import { FixedHeightModal } from '../../../../shared/ui/fixed-height-modal/FixedHeightModal';
 import {
@@ -57,9 +58,12 @@ import { useMcpDirectoryEditor } from './McpInstancesTab/use-mcp-directory-edito
 import { useMcpInstanceActions } from './McpInstancesTab/use-mcp-instance-actions';
 
 const McpInstanceDiscoveryPolicyModal = lazy(() =>
-  import('./McpInstanceDiscoveryPolicyModal').then(
-    ({ McpInstanceDiscoveryPolicyModal }) => ({ default: McpInstanceDiscoveryPolicyModal })
-  )
+  Promise.all([
+    import('./McpInstanceDiscoveryPolicyModal'),
+    ensureApplicationNamespaces(['agentFlow'])
+  ]).then(([{ McpInstanceDiscoveryPolicyModal }]) => ({
+    default: McpInstanceDiscoveryPolicyModal
+  }))
 );
 
 const EMPTY_INSTANCES: never[] = [];

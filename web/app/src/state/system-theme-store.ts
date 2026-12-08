@@ -3,10 +3,11 @@ import type { SystemThemeSeed } from '@1flowbase/ui/theme-derivation';
 import { create } from 'zustand';
 
 import {
-  applyThemeSnapshot,
   readCachedTheme,
   writeCachedTheme
 } from '../shared/theme/theme-cache';
+
+import { publishThemeSnapshot } from '../shared/theme/publish-theme-snapshot';
 
 interface SystemThemeState {
   activeTheme: ActiveSystemTheme | null;
@@ -26,9 +27,9 @@ export function syncActiveSystemTheme(theme: ActiveSystemTheme): void {
   const { getState } = useSystemThemeStore;
   getState().setActiveTheme(theme);
   writeCachedTheme(theme);
-  void applyThemeSnapshot(
+  publishThemeSnapshot(
     theme,
     () => getState().activeTheme === theme,
     () => !getState().previewTheme
-  ).catch(() => undefined);
+  );
 }

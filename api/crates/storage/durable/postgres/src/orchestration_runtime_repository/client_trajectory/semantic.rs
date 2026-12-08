@@ -23,7 +23,21 @@ pub(super) async fn write_step(
     input: &AppendClientTrajectoryInput,
     step: &ClientTrajectoryStep,
     sequence: i64,
+    already_owned_by_request: bool,
 ) -> Result<()> {
+    let previous:Option<(i64,Value)>=sqlx::query_as("select timing_sequence,runtime_original_json(to_jsonb(observed_at),raw_json_payloads,'observed_at') from client_trajectory_steps where id=$1 and request_id=$2 and timing_sequence is not null")
+        .bind(step.id).bind(input.request_id).fetch_optional(&mut **tx).await?;
+    if let Some((timing, observed)) = previous {
+        if observed != json!(input.observed_at) {
+            let (hash, size) = value_identity(&json!({"observed_at":observed}))?;
+            sqlx::query("insert into client_trajectory_sections(id,step_id,request_id,flow_run_id,node_run_id,event_sequence,section,body_kind,observed_at,raw_json_payloads,value_digest,value_byte_size) select $2,id,request_id,flow_run_id,node_run_id,$3,'timing','timing',observed_at,raw_json_payloads-'metadata',$4,$5 from client_trajectory_steps where id=$1")
+                .bind(step.id).bind(Uuid::now_v7()).bind(timing).bind(digest_bytes(&hash)?).bind(size).execute(&mut **tx).await?;
+            sqlx::query("update client_trajectory_steps set timing_sequence=null where id=$1")
+                .bind(step.id)
+                .execute(&mut **tx)
+                .await?;
+        }
+    }
     let (metadata, layout) = compact_metadata(
         serde_json::to_value(step)?,
         step.id,
@@ -39,7 +53,7 @@ pub(super) async fn write_step(
         .as_object_mut()
         .expect("originals object")
         .extend(at_originals.as_object().expect("originals object").clone());
-    sqlx::query(r#"
+    let changed=sqlx::query(r#"
         insert into client_trajectory_steps(id,request_id,flow_run_id,node_run_id,event_sequence,metadata,
             raw_json_payloads,observed_at,semantic_metadata_restored,metadata_compact,metadata_layout)
         values($1,$2,$3,$4,$5,$6,$7,($8::jsonb->>0),true,true,$9)
@@ -51,7 +65,19 @@ pub(super) async fn write_step(
             and client_trajectory_steps.node_run_id is not distinct from excluded.node_run_id
     "#).bind(step.id).bind(input.request_id).bind(input.flow_run_id).bind(input.node_run_id)
         .bind(sequence).bind(projection).bind(originals)
-        .bind(json!([observed_at])).bind(layout).execute(&mut **tx).await?;
+        .bind(json!([observed_at])).bind(layout).execute(&mut **tx).await?.rows_affected();
+    let packed_owner: bool = if already_owned_by_request {
+        false
+    } else {
+        sqlx::query_scalar("select (select count(*) from client_trajectory_captures where directory_packed and packed_step_ids @> array[$1::uuid]) > 0")
+            .bind(step.id)
+            .fetch_one(&mut **tx)
+            .await?
+    };
+    anyhow::ensure!(
+        changed == 1 && !packed_owner,
+        "client trajectory step scope mismatch"
+    );
     Ok(())
 }
 
@@ -232,7 +258,7 @@ pub(super) async fn write_section(
     input: &AppendClientTrajectoryInput,
     sequence: i64,
     flow_scope: &FlowContentScope,
-) -> Result<Uuid> {
+) -> Result<()> {
     let ClientTrajectoryFact::Section {
         step_id,
         section,
@@ -242,6 +268,18 @@ pub(super) async fn write_section(
         return Err(anyhow!("client trajectory section fact required"));
     };
     let step_id = *step_id;
+    if section == "timing" {
+        let observed: Option<Value> = sqlx::query_scalar("select runtime_original_json(to_jsonb(s.observed_at),s.raw_json_payloads,'observed_at') from client_trajectory_steps s where s.id=$1 and s.request_id=$2 and s.timing_sequence is null and not exists(select 1 from client_trajectory_sections p where p.step_id=s.id and p.request_id=s.request_id and p.section='timing')")
+            .bind(step_id).bind(input.request_id).fetch_optional(&mut **tx).await?;
+        if observed.is_some_and(|observed| *value == json!({"observed_at":observed})) {
+            sqlx::query("update client_trajectory_steps set timing_sequence=$2 where id=$1")
+                .bind(step_id)
+                .bind(sequence)
+                .execute(&mut **tx)
+                .await?;
+            return Ok(());
+        }
+    }
     let id = Uuid::now_v7();
     let (value_hash, value_byte_size) = value_identity(value)?;
     let value_digest = digest_bytes(&value_hash)?;
@@ -290,9 +328,10 @@ pub(super) async fn write_section(
     "#).bind(id).bind(None::<Uuid>).bind(input.request_id).bind(step_id).bind(input.flow_run_id).bind(input.node_run_id)
         .bind(section).bind(sequence).bind(content_id).bind(&content_path).bind(body_kind).bind(observed_at).bind(originals)
         .bind(value_digest).bind(value_byte_size).execute(&mut **tx).await?;
-    Ok(id)
+    Ok(())
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 const SECTION_ROWS: &str = r#"
     select p.event_sequence,p.body_kind,p.content_path,coalesce(p.value_hash,'sha256:'||encode(p.value_digest,'hex')) as value_hash,p.value_byte_size,
         runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at') as observed_at,
@@ -303,33 +342,16 @@ const SECTION_ROWS: &str = r#"
     order by p.event_sequence limit $6
 "#;
 
-pub(super) async fn section_rows(
-    pool: &sqlx::PgPool,
-    flow_run_id: Uuid,
-    request_id: Uuid,
-    step_id: Uuid,
-    section: &str,
-    cursor: i64,
-    limit: i64,
-) -> Result<Vec<PgRow>> {
-    Ok(sqlx::query(SECTION_ROWS)
-        .bind(flow_run_id)
-        .bind(request_id)
-        .bind(step_id)
-        .bind(section)
-        .bind(cursor)
-        .bind(limit)
-        .fetch_all(pool)
-        .await?)
-}
-
 pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
     let body_kind: String = row.try_get("body_kind")?;
     let value = match body_kind.as_str() {
         "legacy" => {
             return Err(anyhow!(
                 "legacy client trajectory section format is unsupported"
-            ))
+            ));
+        }
+        "step_timing" => {
+            return Ok(json!({"observed_at": row.try_get::<Value, _>("observed_at")?}));
         }
         "timing" => json!({"observed_at": row.try_get::<Value, _>("observed_at")?}),
         "content" => {
@@ -349,13 +371,25 @@ pub(super) fn restore_section(row: &PgRow) -> Result<Value> {
     Ok(value)
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 impl PgControlPlaneStore {
     /// Compact one bounded directory batch from an explicit run allowlist.
     /// Verify restored originals before publication; any mismatch rolls back the batch.
+    #[cfg(test)]
     pub(crate) async fn compact_client_trajectory_directories(
         &self,
         run_ids: &[Uuid],
         batch_size: i64,
+    ) -> Result<u64> {
+        self.compact_client_trajectory_directories_guarded(run_ids, batch_size, None)
+            .await
+    }
+
+    pub(crate) async fn compact_client_trajectory_directories_guarded(
+        &self,
+        run_ids: &[Uuid],
+        batch_size: i64,
+        idle_run: Option<Uuid>,
     ) -> Result<u64> {
         anyhow::ensure!(
             batch_size > 0,
@@ -367,7 +401,9 @@ impl PgControlPlaneStore {
         let mut runs = run_ids.to_vec();
         runs.sort_unstable();
         runs.dedup();
-        let mut tx = self.pool().begin().await?;
+        let Some(mut tx) = self.retained_batch(idle_run).await? else {
+            return Ok(0);
+        };
         for run in &runs {
             let exists: Option<Uuid> =
                 sqlx::query_scalar("select id from flow_runs where id=$1 for no key update")
@@ -507,6 +543,47 @@ impl PgControlPlaneStore {
                 restore_section(&restored)? == original,
                 "client compact section original mismatch"
             );
+        }
+        // Only the single, unanchored timing occurrence can use the step's
+        // sequence slot. Leave historical event anchors and differing clocks intact.
+        let timings=sqlx::query(r#"select p.id,p.step_id,p.event_sequence,p.body_kind,p.value_byte_size,
+            coalesce(p.value_hash,'sha256:'||encode(p.value_digest,'hex')) as value_hash,
+            runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at') as observed_at
+            from client_trajectory_sections p join client_trajectory_steps s on s.id=p.step_id
+              and s.request_id=p.request_id and s.flow_run_id=p.flow_run_id
+              and s.node_run_id is not distinct from p.node_run_id
+            where p.flow_run_id=any($1) and p.body_kind='timing' and p.section='timing' and p.event_id is null
+              and s.timing_sequence is null and not exists(select 1 from client_trajectory_sections other
+                where other.request_id=p.request_id and other.step_id=p.step_id and other.section='timing' and other.id<>p.id)
+              and runtime_original_json(to_jsonb(p.observed_at),p.raw_json_payloads,'observed_at')::text
+                =runtime_original_json(to_jsonb(s.observed_at),s.raw_json_payloads,'observed_at')::text
+            order by p.id limit $2 for update of s,p"#).bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;
+        for row in timings {
+            restore_section(&row)?;
+            sqlx::query("update client_trajectory_steps set timing_sequence=$2 where id=$1")
+                .bind(row.try_get::<Uuid, _>("step_id")?)
+                .bind(row.try_get::<i64, _>("event_sequence")?)
+                .execute(&mut *tx)
+                .await?;
+            sqlx::query("delete from client_trajectory_sections where id=$1")
+                .bind(row.try_get::<Uuid, _>("id")?)
+                .execute(&mut *tx)
+                .await?;
+            count += 1;
+        }
+        let requests:Vec<(Uuid,Uuid)>=sqlx::query_as("select flow_run_id,request_id from client_trajectory_captures where flow_run_id=any($1) and record_id is null and status in ('complete','incomplete') and not directory_packed order by flow_run_id,request_id limit $2")
+            .bind(&runs).bind(batch_size-i64::try_from(count)?).fetch_all(&mut *tx).await?;
+        let request_ids: Vec<Uuid> = requests.iter().map(|(_, id)| *id).collect();
+        let groups:Vec<(Uuid,Vec<String>)>=sqlx::query_as("select c.application_id,array_agg(c.content_hash) from client_trajectory_sections s join runtime_canonical_contents c on c.id=s.content_id where s.request_id=any($1) group by c.application_id order by c.application_id").bind(request_ids).fetch_all(&mut *tx).await?;
+        for (app, hashes) in groups {
+            sqlx::query("select lock_runtime_canonical_hashes_exclusive($1,$2)")
+                .bind(app)
+                .bind(hashes)
+                .execute(&mut *tx)
+                .await?;
+        }
+        for (run, request) in requests {
+            count += u64::from(directory::pack(&mut tx, run, request).await?);
         }
         tx.commit().await?;
         Ok(count)

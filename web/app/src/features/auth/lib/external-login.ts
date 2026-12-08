@@ -5,8 +5,10 @@ export function redirectToExternalLogin(
   redirect: (url: string) => void = (url) => window.location.assign(url),
   invitationToken?: string
 ): void {
-  const url = new URL('/api/public/auth/external/start', getAuthApiBaseUrl());
-  url.searchParams.set('login_entry_id', loginEntryId);
+  const url = new URL(
+    `/api/public/auth/entries/${encodeURIComponent(loginEntryId)}/start`,
+    getAuthApiBaseUrl()
+  );
   if (invitationToken?.trim()) {
     url.searchParams.set('invitation_token', invitationToken.trim());
   }

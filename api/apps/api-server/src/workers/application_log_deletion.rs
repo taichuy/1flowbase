@@ -1,31 +1,39 @@
 //! Persistent log-deletion execution, independent from HTTP response delivery.
-use crate::app_state::ApiState;
 use control_plane::{agent_logs::AgentLogsService, system_recovery::SystemWriteOwner};
 use std::{sync::Arc, time::Duration};
+use storage_durable_postgres::MainDurableStore;
 
-pub fn spawn(state: Arc<ApiState>) {
+pub fn spawn(
+    store: MainDurableStore,
+    maintenance: Arc<control_plane::system_recovery::SystemMaintenance>,
+) {
     tokio::spawn(async move {
         let shutdown = crate::shutdown_signal();
         tokio::pin!(shutdown);
+        let mut backoff = control_plane::lifecycle_outbox_dispatcher::IdleBackoff::new(
+            Duration::from_millis(250),
+        );
+        let mut worked = true;
         loop {
             tokio::select! {
-                _=&mut shutdown => return,
-                _=tokio::time::sleep(Duration::from_millis(250)) => {}
+                biased;
+                _ = &mut shutdown => return,
+                _ = backoff.after_poll(worked) => {},
             }
-            let Ok(_permit) = state
-                .system_maintenance
-                .try_enter_write(SystemWriteOwner::ApplicationLogDeletion)
-            else {
-                continue;
-            };
-            if let Err(error) = AgentLogsService::new(state.store.clone())
-                .advance_next_deletion()
-                .await
+            worked = false;
+            if let Ok(_permit) =
+                maintenance.try_enter_write(SystemWriteOwner::ApplicationLogDeletion)
             {
-                tracing::warn!(
-                    ?error,
-                    "application log deletion batch failed; durable status retained"
-                );
+                match AgentLogsService::new(store.clone())
+                    .advance_next_deletion()
+                    .await
+                {
+                    Ok(advanced) => worked = advanced,
+                    Err(error) => tracing::warn!(
+                        ?error,
+                        "application log deletion batch failed; durable status retained"
+                    ),
+                }
             }
         }
     });

@@ -1,35 +1,16 @@
-import {
-  Alert,
-  Button,
-  Drawer,
-  Flex,
-  Form,
-  Input,
-  Modal,
-  Space,
-  Switch,
-  Typography
-} from 'antd';
+import { Alert, Button, Drawer, Flex, Form, Space } from 'antd';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Rule } from 'antd/es/form';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode
-} from 'react';
 
 import { i18nText } from '../../../i18n/text';
 import { ResizableDrawer } from '../../../ui/resizable-drawer/ResizableDrawer';
 import type {
-  PluginFormFieldSchema,
   PluginFormSchema,
   PluginFormValue
 } from '../contracts/plugin-form-schema';
 
-import { renderSchemaFormFieldControl } from './schema-form-field-control';
+import { SchemaFormFields } from './SchemaFormFields';
+import { useSchemaFormSession } from './use-schema-form-session';
 
 import './schema-form-drawer.css';
 
@@ -83,6 +64,7 @@ export interface SchemaFormDrawerProps {
   submitting?: boolean;
   submitText?: string;
   cancelText?: string;
+  templateContext?: Record<string, string>;
   trailingContent?: ReactNode;
   width?: number | string;
   onSubmit: (
@@ -113,35 +95,6 @@ const DEFAULT_SCHEMA_FORM_DRAWER_WIDTH = 560;
 const DEFAULT_SCHEMA_FORM_DRAWER_MIN_WIDTH = 360;
 const DEFAULT_SCHEMA_FORM_DRAWER_MAX_WIDTH = 960;
 
-function defaultValuesFromSchema(schema: PluginFormSchema): SchemaFormValues {
-  return Object.fromEntries(
-    schema.fields
-      .filter((field) => field.default_value !== undefined)
-      .map((field) => [field.key, field.default_value])
-  );
-}
-
-function fieldRules(field: PluginFormFieldSchema): Rule[] {
-  const rules: Rule[] = [];
-  if (field.required) {
-    rules.push({
-      required: true,
-      message: i18nText('schemaUi', 'auto.field_required', {
-        value1: field.label
-      })
-    });
-  }
-  if (field.pattern) {
-    rules.push({
-      pattern: new RegExp(field.pattern),
-      message: i18nText('schemaUi', 'auto.field_pattern_invalid', {
-        value1: field.label
-      })
-    });
-  }
-  return rules;
-}
-
 function drawerTitle(title: string, subtitle?: string) {
   if (!subtitle) {
     return title;
@@ -157,16 +110,6 @@ function drawerTitle(title: string, subtitle?: string) {
       <span className="schema-form-drawer__subtitle">{subtitle}</span>
     </Space>
   );
-}
-
-function errorMessageFrom(error: unknown) {
-  if (error instanceof Error && error.message.trim().length > 0) {
-    return error.message;
-  }
-  if (typeof error === 'string' && error.trim().length > 0) {
-    return error;
-  }
-  return i18nText('schemaUi', 'auto.submit_failed');
 }
 
 export function SchemaFormDrawer({
@@ -198,142 +141,29 @@ export function SchemaFormDrawer({
   submitText,
   submitting,
   subtitle,
+  templateContext,
   title,
   trailingContent,
   width = DEFAULT_SCHEMA_FORM_DRAWER_WIDTH
 }: SchemaFormDrawerProps) {
   const { t } = useTranslation('schemaUi');
-  const [form] = Form.useForm<SchemaFormValues>();
-  const [localSubmitting, setLocalSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const contextRef = useRef<SchemaFormDrawerContext | null>(null);
+  const { form, context, resolvedInitialValues, isSubmitting, errorMessage } =
+    useSchemaFormSession({
+      initialValues,
+      onBeforeSubmit,
+      onCancel,
+      onSubmit,
+      onSubmitError,
+      onSubmitSuccess,
+      open,
+      schema,
+      submitting
+    });
   const initialResizableWidth =
     defaultWidth ??
     (typeof width === 'number' ? width : DEFAULT_SCHEMA_FORM_DRAWER_WIDTH);
-  const isSubmitting = submitting ?? localSubmitting;
   const resolvedSubmitText = submitText ?? i18nText('schemaUi', 'auto.save');
   const resolvedCancelText = cancelText ?? i18nText('schemaUi', 'auto.cancel');
-  const resolvedInitialValues = useMemo(
-    () => {
-      // A complete record already owns every field's initial value. Rebuilding
-      // its translated schema must not manufacture a new record/reset the draft.
-      if (
-        initialValues &&
-        schema.fields.every(({ key }) => Object.hasOwn(initialValues, key))
-      ) {
-        return initialValues;
-      }
-      return { ...defaultValuesFromSchema(schema), ...initialValues };
-    },
-    [initialValues, schema]
-  );
-
-  const getValues = useCallback(
-    () => form.getFieldsValue(true) as SchemaFormValues,
-    [form]
-  );
-
-  const validate = useCallback(async () => {
-    try {
-      await form.validateFields();
-      return true;
-    } catch {
-      return false;
-    }
-  }, [form]);
-
-  const currentContext = useCallback(() => {
-    if (!contextRef.current) {
-      throw new Error('SchemaFormDrawer context is not ready');
-    }
-    return contextRef.current;
-  }, []);
-
-  const closeWithoutSubmit = useCallback(() => {
-    onCancel?.(currentContext());
-  }, [currentContext, onCancel]);
-
-  const confirmClose = useCallback(() => {
-    if (!form.isFieldsTouched()) {
-      closeWithoutSubmit();
-      return;
-    }
-
-    Modal.confirm({
-      title: i18nText('schemaUi', 'auto.discard_unsaved_changes_title'),
-      content: i18nText('schemaUi', 'auto.discard_unsaved_changes_content'),
-      okText: i18nText('schemaUi', 'auto.discard_changes'),
-      cancelText: i18nText('schemaUi', 'auto.keep_editing'),
-      onOk: closeWithoutSubmit
-    });
-  }, [closeWithoutSubmit, form]);
-
-  const submitForm = useCallback(async () => {
-    setSubmitError(null);
-    let values: SchemaFormValues;
-    try {
-      values = (await form.validateFields()) as SchemaFormValues;
-    } catch {
-      return;
-    }
-    const context = currentContext();
-    const shouldContinue = await onBeforeSubmit?.(values, context);
-    if (shouldContinue === false) {
-      return;
-    }
-
-    setLocalSubmitting(true);
-    try {
-      const result = await onSubmit(values, context);
-      onSubmitSuccess?.(result, context);
-    } catch (error) {
-      setSubmitError(errorMessageFrom(error));
-      onSubmitError?.(error, context);
-    } finally {
-      setLocalSubmitting(false);
-    }
-  }, [
-    currentContext,
-    form,
-    onBeforeSubmit,
-    onSubmit,
-    onSubmitError,
-    onSubmitSuccess
-  ]);
-
-  const context = useMemo<SchemaFormDrawerContext>(
-    () => ({
-      close: confirmClose,
-      getValues,
-      reset: () => {
-        form.resetFields();
-        setSubmitError(null);
-      },
-      setFieldValue: (name, value) => form.setFieldValue(name, value),
-      setValues: (values) => form.setFieldsValue(values),
-      submit: submitForm,
-      validate
-    }),
-    [confirmClose, form, getValues, submitForm, validate]
-  );
-  contextRef.current = context;
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    // setFieldsValue merges: clear omitted values when the owner switches records
-    // without resetFields, which would remount custom field controls.
-    const clearedValues = Object.fromEntries(
-      Object.keys(form.getFieldsValue(true)).map((key) => [key, undefined])
-    );
-    // Clear first: Antd also deep-merges object values, so combining the
-    // clearing patch with the new record would retain omitted nested keys.
-    form.setFieldsValue(clearedValues);
-    form.setFieldsValue(resolvedInitialValues);
-    setSubmitError(null);
-  }, [form, open, resolvedInitialValues]);
-
   const leftActions = extraActions.filter(
     (action) => action.placement === 'left'
   );
@@ -380,7 +210,7 @@ export function SchemaFormDrawer({
             className="schema-form-drawer__cancel"
             aria-label={resolvedCancelText}
             disabled={isSubmitting}
-            onClick={confirmClose}
+            onClick={context.close}
           >
             {resolvedCancelText}
           </Button>
@@ -391,7 +221,7 @@ export function SchemaFormDrawer({
           disabled={disabled || submitDisabled}
           loading={isSubmitting}
           type="primary"
-          onClick={() => void submitForm()}
+          onClick={() => void context.submit()}
         >
           {resolvedSubmitText}
         </Button>
@@ -400,7 +230,7 @@ export function SchemaFormDrawer({
             className="schema-form-drawer__cancel"
             aria-label={resolvedCancelText}
             disabled={isSubmitting}
-            onClick={confirmClose}
+            onClick={context.close}
           >
             {resolvedCancelText}
           </Button>
@@ -437,7 +267,9 @@ export function SchemaFormDrawer({
           type={statusMessage.type}
         />
       ))}
-      {submitError ? <Alert title={submitError} showIcon type="error" /> : null}
+      {errorMessage !== null ? (
+        <Alert title={errorMessage} showIcon type="error" />
+      ) : null}
       <Form<SchemaFormValues>
         disabled={disabled}
         form={form}
@@ -451,42 +283,12 @@ export function SchemaFormDrawer({
           )
         }
       >
-        {schema.fields.map((field) =>
-          field.type === 'boolean' && field.control === 'inline-switch' ? (
-            <Form.Item extra={field.description} key={field.key}>
-              <Flex
-                align="center"
-                className="schema-form-drawer__inline-switch"
-                gap="small"
-              >
-                <Typography.Text>{field.label}</Typography.Text>
-                <Form.Item
-                  noStyle
-                  name={field.key}
-                  rules={fieldRules(field)}
-                  valuePropName="checked"
-                >
-                  <Switch aria-label={field.label} />
-                </Form.Item>
-              </Flex>
-            </Form.Item>
-          ) : (
-            <Form.Item
-              extra={field.description}
-              key={field.key}
-              label={field.label}
-              name={field.key}
-              rules={fieldRules(field)}
-              valuePropName={field.type === 'boolean' ? 'checked' : 'value'}
-            >
-              {field.read_only ? (
-                <Input disabled placeholder={field.placeholder} />
-              ) : (
-                renderSchemaFormFieldControl(field)
-              )}
-            </Form.Item>
-          )
-        )}
+        <SchemaFormFields
+          form={form}
+          schema={schema}
+          initialValues={resolvedInitialValues}
+          templateContext={templateContext}
+        />
       </Form>
       {trailingContent}
     </div>
@@ -507,7 +309,7 @@ export function SchemaFormDrawer({
           .filter(Boolean)
           .join(' ')}
         title={drawerTitle(title, subtitle)}
-        onClose={confirmClose}
+        onClose={context.close}
       >
         {body}
       </ResizableDrawer>
@@ -525,7 +327,7 @@ export function SchemaFormDrawer({
       rootClassName={rootClassName}
       title={drawerTitle(title, subtitle)}
       size={width}
-      onClose={confirmClose}
+      onClose={context.close}
     >
       {body}
     </Drawer>

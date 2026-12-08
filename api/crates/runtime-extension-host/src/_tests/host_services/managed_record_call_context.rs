@@ -4,6 +4,7 @@ use runtime_core::runtime_backend::RuntimeExecutionPrincipal;
 #[test]
 fn resource_replay_retains_worker_scope_without_restoring_recursive_callback_delegation() {
     let principal = RuntimeExecutionPrincipal {
+        authentication_exchange: None,
         caller: None,
         actor_id: Some("real-actor".into()),
         workspace_id: "system-data-scope".into(),

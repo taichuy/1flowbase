@@ -742,14 +742,39 @@ test('buildServiceEnv applies service env overrides after shell env', () => {
   assert.equal(env.PATH, '/bin');
 });
 
-test('buildServiceEnv bounds arenas only for the Linux API launch', () => {
-  assert.equal(
-    buildServiceEnv({ key: 'api-server' }, {}, { platform: 'linux' }).MALLOC_ARENA_MAX,
-    '8'
-  );
+test('buildServiceEnv supplies allocator defaults only for the Linux API launch', () => {
+  const env = buildServiceEnv({ key: 'api-server' }, {}, { platform: 'linux' });
+  assert.equal(env.MALLOC_ARENA_MAX, '8');
+  assert.equal(env._RJEM_MALLOC_CONF, 'thp:never,background_thread:true');
   for (const [key, platform] of [['web', 'linux'], ['api-server', 'darwin'], ['api-server', 'win32']]) {
-    assert.equal(buildServiceEnv({ key }, {}, { platform }).MALLOC_ARENA_MAX, undefined);
+    const other = buildServiceEnv({ key }, { API_JEMALLOC_CONF: 'thp:always' }, { platform });
+    assert.equal(other.MALLOC_ARENA_MAX, undefined);
+    assert.equal(other._RJEM_MALLOC_CONF, undefined);
     assert.equal(buildServiceEnv({ key }, { MALLOC_ARENA_MAX: '16' }, { platform }).MALLOC_ARENA_MAX, '16');
+  }
+});
+
+test('buildServiceEnv prefers explicit jemalloc config over API config at every layer', () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'oneflowbase-jemalloc-env-'));
+  try {
+    const envFile = path.join(tempDir, '.env');
+    const resolve = (sourceEnv = {}, envOverrides = {}) => buildServiceEnv(
+      { key: 'api-server', envFile, envOverrides }, sourceEnv, { platform: 'linux' }
+    )._RJEM_MALLOC_CONF;
+    fs.writeFileSync(envFile, 'API_JEMALLOC_CONF=thp:always\n');
+    const shell = { API_JEMALLOC_CONF: 'thp:default' };
+    const overrides = { API_JEMALLOC_CONF: 'thp:never' };
+    assert.equal(resolve(), 'thp:always');
+    assert.equal(resolve(shell), 'thp:default');
+    assert.equal(resolve(shell, overrides), 'thp:never');
+
+    fs.appendFileSync(envFile, '_RJEM_MALLOC_CONF=background_thread:false\n');
+    assert.equal(resolve(shell, overrides), 'background_thread:false');
+    shell._RJEM_MALLOC_CONF = 'background_thread:true';
+    assert.equal(resolve(shell, overrides), 'background_thread:true');
+    assert.equal(resolve(shell, { ...overrides, _RJEM_MALLOC_CONF: '' }), '');
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
   }
 });
 

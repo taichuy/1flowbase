@@ -27,6 +27,36 @@ use std::{
     sync::Arc,
 };
 
+// Upserts are generated from the archive table inventory, not from the CAS
+// repository. Stage only keys on the server so the restore can still stream
+// its payloads and retry FK dependencies in any order.
+async fn prelock_archive_contents(
+    tx: &mut Transaction<'_, Postgres>,
+    scratch: &archive::Scratch,
+) -> Result<()> {
+    sqlx::query("create temporary table selective_canonical_keys(app uuid not null, hash text collate \"C\" not null, primary key(app,hash)) on commit drop").execute(&mut **tx).await?;
+    let mut reader = scratch.reader().await?;
+    archive::header(&mut reader).await?;
+    while let Some(bytes) = archive::line(&mut reader).await? {
+        let record: Record = serde_json::from_slice(&bytes)?;
+        if record.table == "runtime_canonical_contents" {
+            let app: uuid::Uuid = serde_json::from_value(record.row["application_id"].clone())?;
+            let hash = record.row["content_hash"]
+                .as_str()
+                .context("missing canonical content hash")?;
+            sqlx::query(
+                "insert into pg_temp.selective_canonical_keys values($1,$2) on conflict do nothing",
+            )
+            .bind(app)
+            .bind(hash)
+            .execute(&mut **tx)
+            .await?;
+        }
+    }
+    sqlx::query("do $$ declare k record; begin for k in select app, hash from pg_temp.selective_canonical_keys order by app, hash loop perform lock_runtime_canonical_hashes(k.app,array[k.hash]); end loop; end $$").execute(&mut **tx).await?;
+    Ok(())
+}
+
 #[derive(Clone)]
 pub struct PgSelectiveBackupRepository {
     pool: PgPool,
@@ -337,6 +367,13 @@ impl SelectiveBackupRepository for PgSelectiveBackupRepository {
         sqlx::query("set constraints all deferred")
             .execute(&mut *tx)
             .await?;
+        if header
+            .tables
+            .iter()
+            .any(|t| t.name == "runtime_canonical_contents")
+        {
+            prelock_archive_contents(&mut tx, &scratch).await?;
+        }
         let identities = identity::prepare(&mut tx, &header.tables).await?;
         let tables: BTreeMap<_, _> = header.tables.iter().map(|t| (t.name.as_str(), t)).collect();
         let statements = tables

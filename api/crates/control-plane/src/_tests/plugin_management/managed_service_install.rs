@@ -24,7 +24,12 @@ impl crate::plugin_management::ManagedPluginActivationPort for PreparedManagedFi
 
 #[tokio::test]
 async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivating_target() {
-    for upload in [true, false] {
+    for source in [
+        Some("uploaded"),
+        Some("official_registry"),
+        Some("mirror_registry"),
+        None,
+    ] {
         let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
             Uuid::now_v7(),
             &["plugin_config.configure.all"],
@@ -39,42 +44,33 @@ async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivati
             &install_root,
         )
         .with_managed_activation_preparation(Arc::new(PreparedManagedFixture));
-        let command = |version: &str| InstallExtensionNodePluginCommand {
+        let command = |version: &str, source: &str| InstallExtensionNodePluginCommand {
             actor_user_id: repository.actor.user_id,
             category: ExtensionCatalogCategory::RuntimeExtensions,
             file_name: "managed.1flowbasepkg".into(),
             package_bytes: package(version),
-            source_kind: "uploaded".into(),
+            source_kind: source.into(),
         };
-        let previous = service
-            .install_extension_node_plugin(command("0.1.0"))
-            .await
-            .unwrap();
         let target = service
-            .install_extension_node_plugin(command("0.2.0"))
-            .await
-            .unwrap();
-        repository
-            .update_desired_state(&UpdatePluginDesiredStateInput {
-                installation_id: previous.installation.id,
-                actor_user_id: repository.actor.user_id,
-                desired_state: PluginDesiredState::ActiveRequested,
-            })
-            .await
-            .unwrap();
-
-        // An older upload must not silently downgrade an active family.
-        let older = service
-            .install_extension_node_plugin(command("0.0.9"))
+            .install_extension_node_plugin(command("0.1.0", "official_registry"))
             .await
             .unwrap();
         assert_eq!(
-            older.installation.desired_state,
+            target.installation.desired_state,
             PluginDesiredState::Disabled
         );
-        let error = if upload {
+        assert!(runtime.loaded_installations().await.is_empty());
+        let previous = service
+            .install_extension_node_plugin(command("0.2.0", "uploaded"))
+            .await
+            .unwrap();
+        assert_eq!(
+            previous.installation.desired_state,
+            PluginDesiredState::ActiveRequested
+        );
+        let error = if let Some(source) = source {
             service
-                .install_extension_node_plugin(command("0.2.0"))
+                .install_extension_node_plugin(command("0.1.0", source))
                 .await
                 .unwrap_err()
         } else {
@@ -91,7 +87,10 @@ async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivati
         assert!(error
             .to_string()
             .contains("managed installation switching is not configured"));
-        assert!(runtime.loaded_installations().await.is_empty());
+        assert_eq!(
+            runtime.loaded_installations().await,
+            vec![previous.installation.id]
+        );
         let installations = repository.list_installations().await.unwrap();
         let active = installations
             .iter()
@@ -99,6 +98,14 @@ async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivati
             .map(|i| i.id)
             .collect::<Vec<_>>();
         assert_eq!(active, vec![previous.installation.id]);
+        assert_eq!(
+            installations
+                .iter()
+                .find(|i| i.id == target.installation.id)
+                .unwrap()
+                .desired_state,
+            PluginDesiredState::Disabled
+        );
         let task = repository
             .list_tasks()
             .await
@@ -106,6 +113,11 @@ async fn managed_upgrade_and_enable_replace_the_active_owner_without_preactivati
             .into_iter()
             .find(|task| task.task_kind == domain::PluginTaskKind::SwitchVersion)
             .unwrap();
+        assert_eq!(task.status, domain::PluginTaskStatus::Failed);
+        assert_eq!(
+            task.status_message.as_deref(),
+            Some(error.to_string().as_str())
+        );
         assert_eq!(task.workspace_id, None);
         assert_eq!(
             task.detail_json["previous_installation_id"],
@@ -309,7 +321,7 @@ async fn generic_official_system_managed_install_preserves_explicit_activation()
 }
 
 #[tokio::test]
-async fn managed_service_install_and_reupload_preserve_explicit_activation_boundary() {
+async fn failed_upload_and_retry_report_activation_failure_and_leave_target_disabled() {
     let repository =
         MemoryPluginManagementRepository::new(actor_with_permissions(Uuid::now_v7(), &[]));
     repository
@@ -334,34 +346,27 @@ async fn managed_service_install_and_reupload_preserve_explicit_activation_bound
         package_bytes: package(version),
         source_kind: "uploaded".into(),
     };
-    let first = service
-        .install_extension_node_plugin(command("0.1.0"))
-        .await
-        .unwrap();
-    assert_eq!(
-        first.installation.desired_state,
-        PluginDesiredState::Disabled
-    );
-    // Re-upload of both an intentionally disabled and a previously active installation is state-neutral.
-    for state in [
-        PluginDesiredState::Disabled,
-        PluginDesiredState::ActiveRequested,
-    ] {
-        repository
-            .update_desired_state(&UpdatePluginDesiredStateInput {
-                installation_id: first.installation.id,
-                actor_user_id: repository.actor.user_id,
-                desired_state: state,
-            })
-            .await
-            .unwrap();
-        let retry = service
+    for _ in 0..2 {
+        let error = service
             .install_extension_node_plugin(command("0.1.0"))
             .await
-            .unwrap();
-        assert_eq!(retry.installation.id, first.installation.id);
-        assert_eq!(retry.installation.desired_state, state);
+            .unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("managed_activation_not_configured"));
     }
+    let records = repository.list_installations().await.unwrap();
+    assert_eq!(records.len(), 1);
+    let first = &records[0];
+    assert_eq!(first.desired_state, PluginDesiredState::Disabled);
+    repository
+        .update_desired_state(&UpdatePluginDesiredStateInput {
+            installation_id: first.id,
+            actor_user_id: repository.actor.user_id,
+            desired_state: PluginDesiredState::ActiveRequested,
+        })
+        .await
+        .unwrap();
     let upgrade = service
         .install_extension_node_plugin(command("0.2.0"))
         .await
@@ -379,7 +384,7 @@ async fn managed_service_install_and_reupload_preserve_explicit_activation_bound
     assert_eq!(upgrade.desired_state, PluginDesiredState::Disabled);
     assert_eq!(
         repository
-            .get_installation(first.installation.id)
+            .get_installation(first.id)
             .await
             .unwrap()
             .unwrap()
@@ -426,7 +431,7 @@ async fn managed_service_install_and_reupload_preserve_explicit_activation_bound
 }
 
 #[tokio::test]
-async fn boot_reconciles_enabled_system_service_without_workspace_assignment_only() {
+async fn boot_scans_system_service_without_individual_runtime_activation() {
     let repository =
         MemoryPluginManagementRepository::new(actor_with_permissions(Uuid::now_v7(), &[]));
     repository
@@ -452,7 +457,7 @@ async fn boot_reconciles_enabled_system_service_without_workspace_assignment_onl
                 category: ExtensionCatalogCategory::RuntimeExtensions,
                 file_name: "managed.1flowbasepkg".into(),
                 package_bytes: package(version),
-                source_kind: "uploaded".into(),
+                source_kind: "official_registry".into(),
             })
             .await
             .unwrap();
@@ -488,7 +493,10 @@ async fn boot_reconciles_enabled_system_service_without_workspace_assignment_onl
         .is_empty());
     assert!(runtime.loaded_installations().await.is_empty());
     service.reconcile_all_installations().await.unwrap();
-    assert_eq!(runtime.loaded_installations().await, vec![managed_ids[0]]);
+    assert!(
+        runtime.loaded_installations().await.is_empty(),
+        "managed packages must be activated by the scope composition, not individually"
+    );
     assert_eq!(
         repository
             .get_installation(managed_ids[1])
@@ -542,7 +550,7 @@ async fn system_family_switch_selects_enabled_version_without_workspace_assignme
                     category: ExtensionCatalogCategory::RuntimeExtensions,
                     file_name: "managed.1flowbasepkg".into(),
                     package_bytes: package(version),
-                    source_kind: "uploaded".into(),
+                    source_kind: "official_registry".into(),
                 })
                 .await
                 .unwrap()
@@ -562,16 +570,33 @@ async fn system_family_switch_selects_enabled_version_without_workspace_assignme
         provider_code: "managed_fixture".into(),
         target_installation_id: ids[1],
     };
-    let missing = service.switch_version(switch()).await.unwrap_err();
-    assert!(missing.to_string().contains("managed_active_installation"));
-    repository
-        .update_desired_state(&UpdatePluginDesiredStateInput {
-            installation_id: ids[0],
+    // No system owner and no workspace selection: the first switch activates
+    // its target without manufacturing a workspace assignment.
+    let initial = service
+        .switch_version(SwitchPluginVersionCommand {
             actor_user_id: repository.actor.user_id,
-            desired_state: PluginDesiredState::ActiveRequested,
+            provider_code: "managed_fixture".into(),
+            target_installation_id: ids[0],
         })
         .await
         .unwrap();
+    assert_eq!(initial.task_kind, domain::PluginTaskKind::SwitchVersion);
+    assert_eq!(initial.status, domain::PluginTaskStatus::Succeeded);
+    assert_eq!(initial.workspace_id, None);
+    assert_eq!(
+        repository
+            .get_installation(ids[0])
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::ActiveRequested
+    );
+    assert!(repository
+        .list_assigned_installation_ids()
+        .await
+        .unwrap()
+        .is_empty());
     // The inert fixture runtime intentionally cannot publish: reaching this error proves
     // selection succeeded; the durable task identifies the exact source and system scope.
     let unavailable = service.switch_version(switch()).await.unwrap_err();
@@ -583,8 +608,16 @@ async fn system_family_switch_selects_enabled_version_without_workspace_assignme
         .await
         .unwrap()
         .into_iter()
-        .find(|task| task.task_kind == domain::PluginTaskKind::SwitchVersion)
+        .find(|task| {
+            task.task_kind == domain::PluginTaskKind::SwitchVersion
+                && task.installation_id == Some(ids[1])
+        })
         .unwrap();
+    assert_eq!(task.status, domain::PluginTaskStatus::Failed);
+    assert_eq!(
+        task.status_message.as_deref(),
+        Some(unavailable.to_string().as_str())
+    );
     assert_eq!(task.workspace_id, None);
     assert_eq!(
         task.detail_json["previous_installation_id"],
@@ -656,7 +689,7 @@ async fn rejected_managed_enable_restores_only_its_own_selection() {
                 category: ExtensionCatalogCategory::RuntimeExtensions,
                 file_name: "managed.1flowbasepkg".into(),
                 package_bytes: package("0.1.0"),
-                source_kind: "uploaded".into(),
+                source_kind: "official_registry".into(),
             })
             .await
             .unwrap()
@@ -758,7 +791,7 @@ async fn provider_archive_install_persists_verified_schema_for_live_resource_res
             category: ExtensionCatalogCategory::RuntimeExtensions,
             file_name: "provider.1flowbasepkg".into(),
             package_bytes: package_variant("0.1.25", true),
-            source_kind: "uploaded".into(),
+            source_kind: "official_registry".into(),
         })
         .await
         .unwrap();
@@ -829,7 +862,10 @@ async fn binaryless_shell_surface_installs_and_toggles_as_a_managed_system_modul
         .unwrap()
         .installation;
     let installation_id = installation.id;
-    assert_eq!(installation.desired_state, PluginDesiredState::Disabled);
+    assert_eq!(
+        installation.desired_state,
+        PluginDesiredState::ActiveRequested
+    );
     assert_eq!(installation.provider_code, "acme.shell-surface");
     assert_eq!(
         installation

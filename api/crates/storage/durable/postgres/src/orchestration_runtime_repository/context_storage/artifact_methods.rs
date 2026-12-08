@@ -100,6 +100,16 @@ impl PgControlPlaneStore {
     ) -> Result<domain::FlowRunRecord> {
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            input.flow_run_id,
+            &[
+                &input.input_payload,
+                &input.output_payload,
+                &input.error_payload,
+            ],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_runs
@@ -141,9 +151,9 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.flow_run_id)
-        .bind(lossless_json_parameter(&(&input.input_payload)))
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "input_payload", &input.input_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "error_payload", &input.error_payload).await?)
         .fetch_one(&mut *tx)
         .await?;
 
@@ -164,6 +174,17 @@ impl PgControlPlaneStore {
         if let Some(source_run) = source_run {
             lock_application_run_native_projection(&mut tx, source_run).await?;
         }
+        Self::prelock_run_json_values(
+            &mut tx,
+            source_run.ok_or(sqlx::Error::RowNotFound)?,
+            &[
+                &input.input_payload,
+                &input.output_payload,
+                &input.error_payload,
+                &input.debug_payload,
+            ],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update node_run_records
@@ -202,11 +223,11 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.node_run_id)
-        .bind(lossless_json_parameter(&(&input.input_payload)))
-        .bind(lossless_json_parameter(&(&input.output_payload)))
-        .bind(lossless_json_parameter(&(&input.error_payload)))
+        .bind(Self::run_json_parameter(&mut tx, source_run.ok_or(sqlx::Error::RowNotFound)?, "input_payload", &input.input_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, source_run.ok_or(sqlx::Error::RowNotFound)?, "output_payload", &input.output_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx, source_run.ok_or(sqlx::Error::RowNotFound)?, "error_payload", &input.error_payload).await?)
         .bind(lossless_json_parameter(&(&input.metrics_payload)))
-        .bind(lossless_json_parameter(&(&input.debug_payload)))
+        .bind(Self::run_json_parameter(&mut tx, source_run.ok_or(sqlx::Error::RowNotFound)?, "debug_payload", &input.debug_payload).await?)
         .fetch_one(&mut *tx)
         .await?;
 
@@ -284,7 +305,15 @@ impl PgControlPlaneStore {
         input: &UpdateCallbackTaskPayloadsInput,
     ) -> Result<domain::CallbackTaskRecord> {
         let mut tx = self.pool().begin().await?;
-        lock_callback_task_mutation(&mut tx, input.callback_task_id).await?;
+        let run = lock_callback_task_mutation(&mut tx, input.callback_task_id)
+            .await?
+            .ok_or(sqlx::Error::RowNotFound)?;
+        Self::prelock_run_json_values(
+            &mut tx,
+            run,
+            &[&input.request_payload, &input.response_payload],
+        )
+        .await?;
         let row = sqlx::query(
             r#"
             update flow_run_callback_tasks
@@ -307,8 +336,8 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.callback_task_id)
-        .bind(lossless_json_parameter(&(&input.request_payload)))
-        .bind(lossless_json_parameter(&(&input.response_payload)))
+        .bind(Self::run_json_parameter(&mut tx,run,"callback_request",&input.request_payload).await?)
+        .bind(Self::run_json_parameter(&mut tx,run,"callback_response",&input.response_payload).await?)
         .bind(lossless_json_parameter(&(&input.external_ref_payload)))
         .fetch_one(&mut *tx)
         .await?;

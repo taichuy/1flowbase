@@ -222,7 +222,7 @@ impl HostContributionGrantPolicy {
                     == extension_contracts::AUTHENTICATION_CONTRACT_V1
                 && request.permission_contract_version == "1"
                 && request.resource_scope == ContributionResourceScope::System
-                && matches!(
+                && (matches!(
                     (
                         request.permission.as_str(),
                         request.permission_contract_id.as_str()
@@ -231,7 +231,13 @@ impl HostContributionGrantPolicy {
                         extension_contracts::AUTHENTICATION_PERMISSION,
                         "authentication"
                     ) | ("network.http.request", "http-egress")
-                );
+                ) || (request.permission == "ephemeral.manage"
+                    && request.permission_contract_id == "plugin-ephemeral"
+                    && installation
+                        .metadata_json
+                        .pointer("/managed_service_permissions/storage")
+                        .and_then(serde_json::Value::as_str)
+                        == Some("host_managed")));
         }
         let is_policy =
             contribution.point_id.as_str() == extension_contracts::WORKSPACE_POLICY_POINT;

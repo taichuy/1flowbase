@@ -338,11 +338,16 @@ export const styleBoundaryPluginFamiliesCatalog = {
       installation_id: entry.installation_id,
       local_version: entry.plugin_version,
       local_checksum: null,
-      installed_path: `/tmp/1flowbase/plugins/${entry.provider_code}/${entry.plugin_version}`,
+      local_path: `/tmp/1flowbase/plugins/${entry.provider_code}/${entry.plugin_version}`,
+      package_path: null,
+      manifest_fingerprint: null,
       artifact_status: 'ready',
       runtime_status: 'inactive',
+      availability_status: 'available',
       checked_at: '2026-04-20T10:00:00Z',
-      last_error: null
+      last_error: null,
+      quarantine_reason_code: null,
+      quarantine_fault_domain: null
     },
     latest_version: entry.plugin_version,
     has_update: false,
@@ -359,11 +364,16 @@ export const styleBoundaryPluginFamiliesCatalog = {
           installation_id: entry.installation_id,
           local_version: entry.plugin_version,
           local_checksum: null,
-          installed_path: `/tmp/1flowbase/plugins/${entry.provider_code}/${entry.plugin_version}`,
+          local_path: `/tmp/1flowbase/plugins/${entry.provider_code}/${entry.plugin_version}`,
+          package_path: null,
+          manifest_fingerprint: null,
           artifact_status: 'ready',
           runtime_status: 'inactive',
+          availability_status: 'available',
           checked_at: '2026-04-20T10:00:00Z',
-          last_error: null
+          last_error: null,
+          quarantine_reason_code: null,
+          quarantine_fault_domain: null
         },
         created_at: '2026-04-20T10:00:00Z',
         is_current: true

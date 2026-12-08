@@ -2,13 +2,13 @@ use super::*;
 
 #[tokio::test]
 async fn application_runtime_routes_logs_archive_import_restores_visible_target_runs() {
-    let (state, _) = test_api_state_with_database_url().await;
+    let (state, database_url) = test_api_state_with_database_url().await;
     let app = crate::app_with_state_and_config(state.clone(), &test_config());
     let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
     let provider_instance_id = create_ready_provider_instance(&app, &cookie, &csrf).await;
     let application_id =
         seed_agent_flow_application(&app, &cookie, &csrf, &provider_instance_id).await;
-    let query = "archive import round trip";
+    let query = &"archive import round trip".repeat(128);
     let source_run_id = start_full_debug_run(&app, &cookie, &csrf, &application_id, query).await;
     wait_for_run_detail(
         &app,
@@ -19,6 +19,16 @@ async fn application_runtime_routes_logs_archive_import_restores_visible_target_
     )
     .await;
 
+    // The exporter orders CAS rows by creation time. Attach two actual
+    // contexts in descending hash order to the run carrying large payloads.
+    let pool = sqlx::PgPool::connect(&database_url).await.unwrap();
+    let source = Uuid::parse_str(&source_run_id).unwrap();
+    let fixtures: Vec<(String,String)> = sqlx::query_as("select v,'sha256:'||encode(sha256(convert_to(to_json(v)::text,'UTF8')),'hex') from (values ('archive-lock-one'),('archive-lock-two')) t(v) order by 2 desc").fetch_all(&pool).await.unwrap();
+    for (value, hash) in &fixtures {
+        let cid = Uuid::now_v7();
+        sqlx::query("insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,content,byte_size) select $2,scope_id,application_id,$3,to_jsonb($4::text),octet_length(to_json($4::text)::text) from flow_runs where id=$1").bind(source).bind(cid).bind(hash).bind(value).execute(&pool).await.unwrap();
+        sqlx::query("insert into runtime_context_projections(id,flow_run_id,projection_kind,source_item_refs,model_input_ref,model_input_hash,provider_continuation_metadata,scope_id,application_id,context_sequence,transition_kind,transition_actor,actual_content_id) select $2,id,'context_version','[]'::jsonb,'runtime_canonical_content:'||($3::uuid)::text,$4,'{}'::jsonb,scope_id,application_id,(select coalesce(max(context_sequence),-1)+1 from runtime_context_projections where flow_run_id=$1),'append','host',$3 from flow_runs where id=$1").bind(source).bind(Uuid::now_v7()).bind(cid).bind(hash).execute(&pool).await.unwrap();
+    }
     let (export_status, archive_bytes) =
         get_run_archive(&app, &cookie, &application_id, &source_run_id, 1).await;
     assert_eq!(
@@ -28,6 +38,22 @@ async fn application_runtime_routes_logs_archive_import_restores_visible_target_
         String::from_utf8_lossy(&archive_bytes)
     );
 
+    let archive: Value = serde_json::from_slice(&archive_bytes).unwrap();
+    let entry = &archive["entries"][0];
+    let hashes: Vec<_> = entry["canonical_contents"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|c| c["content_hash"].as_str())
+        .filter(|h| fixtures.iter().any(|(_, f)| f == h))
+        .collect();
+    assert_eq!(hashes, [fixtures[0].1.as_str(), fixtures[1].1.as_str()]);
+    assert!(hashes[0] > hashes[1]);
+    assert!(entry["node_runs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n["input_payload"].to_string().len() >= 2048));
     let first_job =
         import_archive_bytes(&app, &cookie, &csrf, &application_id, &archive_bytes).await;
     assert_eq!(

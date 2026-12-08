@@ -200,3 +200,148 @@ async fn packed_directories_upgrade_prior_blocks_atomically_with_gaps_and_origin
         serde_json::to_value(expected).unwrap()
     );
 }
+
+#[tokio::test]
+async fn packed_gin_indexes_do_not_defer_insertions() {
+    let (pool, _) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    for name in [
+        "client_trajectory_captures_step_ids_gin",
+        "client_trajectory_captures_packed_contents_gin",
+        "client_trajectory_captures_response_ids_gin",
+        "client_archive_segment_part_identity",
+        "runtime_native_snapshot_manifests_item_ids_gin",
+    ] {
+        let disabled: bool = sqlx::query_scalar("select coalesce('fastupdate=off' = any(reloptions), false) from pg_class where oid=$1::regclass")
+            .bind(name).fetch_one(&pool).await.unwrap();
+        assert!(disabled, "{name} still defers insertions");
+    }
+}
+
+fn assert_gin_plan(explain: &Value, index: &str) {
+    fn visit(node: &Value, index: &str) -> bool {
+        assert_ne!(node["Node Type"], "Seq Scan", "{node}");
+        let mut hit = node["Node Type"] == "Bitmap Index Scan"
+            && node["Index Name"] == index
+            && node["Actual Loops"].as_u64().unwrap() > 0;
+        for child in node["Plans"].as_array().into_iter().flatten() {
+            hit |= visit(child, index);
+        }
+        hit
+    }
+    eprintln!("{index}: {explain}");
+    let root = &explain[0]["Plan"];
+    assert!(visit(root, index), "{explain}");
+    assert!(
+        root["Shared Hit Blocks"].as_u64().unwrap() + root["Shared Read Blocks"].as_u64().unwrap()
+            <= 10,
+        "{explain}"
+    );
+}
+
+#[tokio::test]
+async fn packed_gin_probes_at_history_scale_and_step_owner_truth_table() {
+    let (pool, run) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    // The fixture owns this database. Flush stats on the writer backend after each commit:
+    // PostgreSQL exposes transaction-local table counters, but not index scan counters.
+    let writer = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with((*pool.connect_options()).clone())
+        .await
+        .unwrap();
+    let store = PgControlPlaneStore::new(writer.clone());
+    let scans = || async {
+        sqlx::query("select pg_stat_force_next_flush()")
+            .execute(&writer)
+            .await
+            .unwrap();
+        sqlx::query_scalar::<_, i64>("select idx_scan from pg_stat_user_indexes where indexrelid='client_trajectory_captures_step_ids_gin'::regclass").fetch_one(&writer).await.unwrap()
+    };
+    let enabled: String = sqlx::query_scalar("show enable_seqscan")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(enabled, "on");
+    // 130,000 / 148,232 = 87.7% sealed; distinct UUIDs model a missing array element.
+    sqlx::query("insert into client_trajectory_captures(request_id,flow_run_id,event_sequence,status,directory_packed,packed_directory,packed_step_ids,packed_content_ids) select gen_random_uuid(),$1,n,'complete',n<=130000,case when n<=130000 then $2::bytea end,case when n<=130000 then array[gen_random_uuid()] else '{}'::uuid[] end,case when n<=130000 then array[gen_random_uuid()] else '{}'::uuid[] end from generate_series(1,148232) n")
+        .bind(run).bind(zstd::stream::encode_all(br#"{"steps":[],"sections":[]}"#.as_slice(),3).unwrap()).execute(&pool).await.unwrap();
+    sqlx::query("analyze client_trajectory_captures")
+        .execute(&pool)
+        .await
+        .unwrap();
+    // Probe an existing canonical PK so the correlated owner check actually executes.
+    let content = Uuid::now_v7();
+    sqlx::query("insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,content,byte_size) select case when n=1 then $1 else gen_random_uuid() end,scope_id,application_id,'sha256:'||lpad(to_hex(n),64,'0'),to_jsonb(n),length(n::text) from flow_runs cross join generate_series(1,2048) n where id=$2")
+        .bind(content).bind(run).execute(&pool).await.unwrap();
+    sqlx::query("analyze runtime_canonical_contents")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let plan: Value = sqlx::query_scalar("explain (analyze,buffers,format json) select c.id from runtime_canonical_contents c where c.id=any($1) and (select count(*) from client_trajectory_captures cap where cardinality(cap.packed_content_ids)>0 and cap.packed_content_ids @> array[c.id]) = 0")
+        .bind(vec![content]).fetch_one(&pool).await.unwrap();
+    assert_gin_plan(&plan, "client_trajectory_captures_packed_contents_gin");
+    let missing = Uuid::now_v7();
+    let first = Uuid::now_v7();
+    for round in 0..20 {
+        let request = if round == 0 { first } else { Uuid::now_v7() };
+        begin(&store, run, None, request).await;
+        let mut s = step(run, None, request, request, "submitted", "request");
+        let before = scans().await;
+        append(
+            &store,
+            run,
+            None,
+            request,
+            ClientTrajectoryFact::Step {
+                step: Box::new(s.clone()),
+            },
+        )
+        .await;
+        assert_eq!(scans().await - before, 1);
+        s.preview = "updated".into();
+        append(
+            &store,
+            run,
+            None,
+            request,
+            ClientTrajectoryFact::Step { step: Box::new(s) },
+        )
+        .await;
+        assert_eq!(scans().await - before, 1);
+        sqlx::query("update client_trajectory_captures set status='complete' where request_id=$1")
+            .bind(request)
+            .execute(&pool)
+            .await
+            .unwrap();
+        store
+            .seal_and_publish_client_archive(request)
+            .await
+            .unwrap();
+        let sealed: bool = sqlx::query_scalar("select directory_packed and packed_step_ids @> array[$1::uuid] and not exists(select 1 from client_trajectory_steps where id=$1) from client_trajectory_captures where request_id=$1").bind(request).fetch_one(&pool).await.unwrap();
+        assert!(sealed);
+        let plan: Value = sqlx::query_scalar("explain (analyze,buffers,format json) select (select count(*) from client_trajectory_captures where directory_packed and packed_step_ids @> array[$1::uuid]) > 0").bind(missing).fetch_one(&pool).await.unwrap();
+        assert_gin_plan(&plan, "client_trajectory_captures_step_ids_gin");
+    }
+    let second = Uuid::now_v7();
+    begin(&store, run, None, second).await;
+    let error = store
+        .append_client_trajectory(&AppendClientTrajectoryInput {
+            flow_run_id: run,
+            node_run_id: None,
+            request_id: second,
+            observed_at: AT.into(),
+            fact: ClientTrajectoryFact::Step {
+                step: Box::new(step(run, None, second, first, "submitted", "request")),
+            },
+        })
+        .await
+        .unwrap_err();
+    assert!(format!("{error:#}").contains("client trajectory step scope mismatch"));
+    let physical: bool =
+        sqlx::query_scalar("select exists(select 1 from client_trajectory_steps where id=$1)")
+            .bind(first)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert!(!physical);
+    writer.close().await;
+}

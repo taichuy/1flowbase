@@ -1,17 +1,10 @@
+use super::plugin_lifecycle_runtime::Runtime;
+pub(super) use super::plugin_lifecycle_runtime::NODE;
 use super::*;
 use anyhow::{bail, Result};
-use control_plane::ports::{ProviderRuntimeInvocationOutput, ProviderRuntimePort};
-use domain::{LocalPluginInstallationRecord, PluginInstallationRecord};
-use plugin_framework::provider_contract::{ProviderInvocationInput, ProviderModelDescriptor};
-use serde_json::Value;
-use std::{
-    fs,
-    path::PathBuf,
-    sync::{Arc, Mutex},
-};
+use std::{fs, path::PathBuf, sync::Arc};
 use storage_durable_postgres::PgControlPlaneStore;
 
-pub(super) const NODE: &str = "version-reconciliation";
 pub(super) type State = (
     PluginDesiredState,
     PluginRuntimeStatus,
@@ -27,77 +20,6 @@ pub(super) const DISABLED: State = (
     PluginRuntimeStatus::Inactive,
     PluginAvailabilityStatus::Disabled,
 );
-
-pub(super) type LoadHook =
-    Box<dyn FnOnce(Uuid) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send>> + Send>;
-
-#[derive(Clone, Default)]
-pub(super) struct Runtime {
-    pub(super) activated: Arc<Mutex<Vec<Uuid>>>,
-    pub(super) retired: Arc<Mutex<Vec<Uuid>>>,
-    pub(super) on_ensure_loaded: Arc<Mutex<Option<(Uuid, LoadHook)>>>,
-}
-
-#[async_trait::async_trait]
-impl ProviderRuntimePort for Runtime {
-    async fn reconcile_provider_worker_demand(
-        &self,
-        _: &PluginInstallationRecord,
-        _: u64,
-        _: Option<bool>,
-    ) -> Result<()> {
-        Ok(())
-    }
-    async fn ensure_loaded(
-        &self,
-        local: &LocalPluginInstallationRecord,
-    ) -> Result<Option<domain::LoadedRuntimeArtifactIdentity>> {
-        plugin_framework::provider_package::ProviderPackage::load_from_dir(
-            local.local_path().expect("ready local package"),
-        )?;
-        self.activated.lock().unwrap().push(local.id);
-        let hook = {
-            let mut guard = self.on_ensure_loaded.lock().unwrap();
-            if guard
-                .as_ref()
-                .is_some_and(|(target_id, _)| *target_id == local.id)
-            {
-                guard.take().map(|(_, hook)| hook)
-            } else {
-                None
-            }
-        };
-        if let Some(hook) = hook {
-            hook(local.id).await;
-        }
-        Ok(None)
-    }
-    async fn deactivate_plugin(&self, installation: &PluginInstallationRecord) -> Result<()> {
-        self.retired.lock().unwrap().push(installation.id);
-        Ok(())
-    }
-    async fn validate_provider(
-        &self,
-        _: &LocalPluginInstallationRecord,
-        _: Value,
-    ) -> Result<Value> {
-        bail!("unexpected validation")
-    }
-    async fn list_models(
-        &self,
-        _: &LocalPluginInstallationRecord,
-        _: Value,
-    ) -> Result<Vec<ProviderModelDescriptor>> {
-        bail!("unexpected discovery")
-    }
-    async fn invoke_stream(
-        &self,
-        _: &LocalPluginInstallationRecord,
-        _: ProviderInvocationInput,
-    ) -> Result<ProviderRuntimeInvocationOutput> {
-        bail!("unexpected invocation")
-    }
-}
 
 pub(super) struct NoDownload;
 #[async_trait::async_trait]
@@ -126,9 +48,19 @@ pub(super) struct Fixture {
 }
 impl Fixture {
     pub(super) async fn new() -> Self {
+        Self::with_managed_runtime(false).await
+    }
+    pub(super) async fn managed() -> Self {
+        Self::with_managed_runtime(true).await
+    }
+    async fn with_managed_runtime(managed: bool) -> Self {
         let (store, workspace, actor) = super::support::seed_store().await;
         let root = std::env::temp_dir().join(format!("plugin-version-pg-{}", Uuid::now_v7()));
-        let runtime = Runtime::default();
+        let runtime = if managed {
+            Runtime::managed(store.clone())
+        } else {
+            Runtime::default()
+        };
         let service = PluginManagementService::new(
             store.clone(),
             runtime.clone(),
@@ -136,6 +68,11 @@ impl Fixture {
             root.join("artifacts"),
         )
         .with_node_id(NODE);
+        let service = if managed {
+            service.with_managed_activation()
+        } else {
+            service
+        };
         Self {
             store,
             workspace,

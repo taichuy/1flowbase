@@ -8,7 +8,7 @@
     projection_version, source_watermark
 )
 where true
-on conflict (trace_node_id) do update set
+on conflict (flow_run_id, stable_locator) do update set
     scope_id = excluded.scope_id,
     parent_trace_node_id = excluded.parent_trace_node_id,
     stable_locator = excluded.stable_locator,
@@ -40,3 +40,21 @@ on conflict (trace_node_id) do update set
     created_at = excluded.created_at,
     updated_at = excluded.updated_at
 where stored.flow_run_id = excluded.flow_run_id
+  and (stored.scope_id, stored.parent_trace_node_id, stored.stable_locator,
+      stored.node_kind, stored.owner_kind, stored.owner_id,
+      stored.order_key, stored.node_id, stored.node_type,
+      stored.node_mode, stored.node_alias, stored.status,
+      stored.started_at, stored.finished_at, stored.duration_ms,
+      stored.metrics_payload, stored.has_children, stored.child_count,
+      stored.has_content, stored.content_ref, stored.source_flow_run_id,
+      stored.source_trace_node_id, stored.parent_callback_task_id, stored.parent_tool_call_id,
+      stored.trace_relation_kind, stored.raw_json_payloads)
+  is distinct from (excluded.scope_id, excluded.parent_trace_node_id, excluded.stable_locator,
+      excluded.node_kind, excluded.owner_kind, excluded.owner_id,
+      excluded.order_key, excluded.node_id, excluded.node_type,
+      excluded.node_mode, excluded.node_alias, excluded.status,
+      excluded.started_at, excluded.finished_at, excluded.duration_ms,
+      excluded.metrics_payload, excluded.has_children, excluded.child_count,
+      excluded.has_content, excluded.content_ref, excluded.source_flow_run_id,
+      excluded.source_trace_node_id, excluded.parent_callback_task_id, excluded.parent_tool_call_id,
+      excluded.trace_relation_kind, excluded.raw_json_payloads)

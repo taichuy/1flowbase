@@ -221,6 +221,13 @@ impl PgControlPlaneStore {
         if let Some(continuation) = &input.responses_continuation {
             response_payload["responses_continuation"] = serde_json::to_value(continuation)?;
         }
+        let response_packet = Self::run_json_parameter(
+            &mut tx,
+            input.flow_run_id,
+            "callback_response",
+            &response_payload,
+        )
+        .await?;
         let callback_row = sqlx::query(
             r#"
             update flow_run_callback_tasks
@@ -234,7 +241,7 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.callback_task_id)
-        .bind(lossless_json_parameter(&(&response_payload)))
+        .bind(&response_packet)
         .fetch_one(&mut *tx)
         .await?;
         let callback_task = map_callback_task_record(callback_row)?;
@@ -249,7 +256,7 @@ impl PgControlPlaneStore {
         .bind(input.flow_run_id)
         .bind(input.checkpoint_id)
         .bind(input.callback_task_id)
-        .bind(lossless_json_parameter(&(&response_payload)))
+        .bind(&response_packet)
         .bind(claim_token)
         .fetch_one(&mut *tx)
         .await?;

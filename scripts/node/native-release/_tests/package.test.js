@@ -26,7 +26,7 @@ test('stages runtime inputs without copying developer secrets or replacing exist
       write('pg/lib/library.so.1', 'linked-library');
       fs.symlinkSync('library.so.1', path.join(root, 'pg/lib/library.so'));
     }
-    write('api/apps/api-server/.env.example', 'API_ENV=development\nAPI_SERVER_ADDR=0.0.0.0:7800\nAPI_AUTH_PUBLIC_ORIGIN=http://127.0.0.1:3100\nVITE_DEV_SERVER_PORT=3100\nBOOTSTRAP_ROOT_ACCOUNT=root\nBOOTSTRAP_ROOT_EMAIL=root@example.com\nBOOTSTRAP_ROOT_PASSWORD=example-default\nBOOTSTRAP_WORKSPACE_NAME=example-workspace\n');
+    write('api/apps/api-server/.env.example', 'API_ENV=development\nAPI_SERVER_ADDR=0.0.0.0:7800\nVITE_DEV_SERVER_PORT=3100\nBOOTSTRAP_ROOT_ACCOUNT=root\nBOOTSTRAP_ROOT_EMAIL=root@example.com\nBOOTSTRAP_ROOT_PASSWORD=example-default\nBOOTSTRAP_WORKSPACE_NAME=example-workspace\n');
     write('web/app/package.json', '{"version":"0.1.0"}');
     const options = { repoRoot: root, apiBinary: path.join(root, 'api-bin'), recoveryBinary: path.join(root, 'recovery-bin'), webDir: path.join(root, 'dist'), postgresDir: path.join(root, 'pg'), outDir: path.join(root, 'out'), platform, arch: 'x64', resourcesDir: path.join(root, 'resources') };
     const stage = stagePackage(options);
@@ -45,7 +45,6 @@ test('stages runtime inputs without copying developer secrets or replacing exist
     assert.match(env, /^API_LOCAL_TERMINAL_DISABLED=false$/m);
     assert.match(env, /^BOOTSTRAP_ROOT_PASSWORD=example-default$/m);
     assert.match(env, /^API_SERVER_ADDR=127\.0\.0\.1:7800$/m);
-    assert.match(env, /^API_AUTH_PUBLIC_ORIGIN=http:\/\/127\.0\.0\.1:7800$/m);
     assert.ok(!env.includes('VITE_DEV_SERVER_PORT'));
     assert.equal(env, fs.readFileSync(path.join(stage, '.env.example'), 'utf8'));
     assert.ok(fs.existsSync(path.join(stage, platform === 'windows' ? 'upgrade.cmd' : 'upgrade.sh')));
@@ -77,7 +76,7 @@ test('verifies and unpacks archives whose entry listing exceeds Node default 1 M
     };
     for (const name of ['api-bin', 'recovery-bin', 'dist/index.html', 'LICENSE', 'docker/native/README.md', 'docker/native/README_CN.md', 'api/plugins/host-extensions/host.yaml', 'api/plugins/sets/default.yaml', 'api/plugins/capability-plugins/index.js']) write(name);
     for (const tool of ['postgres', 'pg_ctl', 'initdb', 'psql', 'createdb', 'pg_dump', 'pg_restore']) write(`pg/bin/${tool}${suffix}`);
-    write('api/apps/api-server/.env.example', 'API_ENV=development\nAPI_SERVER_ADDR=0.0.0.0:7800\nAPI_AUTH_PUBLIC_ORIGIN=http://127.0.0.1:3100\nBOOTSTRAP_ROOT_ACCOUNT=root\nBOOTSTRAP_ROOT_EMAIL=root@example.com\nBOOTSTRAP_ROOT_PASSWORD=example-default\nBOOTSTRAP_WORKSPACE_NAME=example-workspace\n');
+    write('api/apps/api-server/.env.example', 'API_ENV=development\nAPI_SERVER_ADDR=0.0.0.0:7800\nBOOTSTRAP_ROOT_ACCOUNT=root\nBOOTSTRAP_ROOT_EMAIL=root@example.com\nBOOTSTRAP_ROOT_PASSWORD=example-default\nBOOTSTRAP_WORKSPACE_NAME=example-workspace\n');
     write('web/app/package.json', '{"version":"0.6.10"}');
     // 32 provider dirs * 200 pricing files * ~182 bytes/line ≈ 1.16 MiB > 1,048,576 bytes (1 MiB), keeping full paths < 245 chars on Windows.
     for (let group = 0; group < 32; group++) {

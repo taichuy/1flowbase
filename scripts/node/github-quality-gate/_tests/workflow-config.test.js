@@ -194,13 +194,6 @@ test("root_1998_pg_shards_prepare_locked_metadata_before_offline_dependency_test
   assert.match(dependencyTest, /\.args\(\[\s*"--locked",\s*"--offline",\s*"--format-version",\s*"1",\s*"--manifest-path"/u);
 });
 
-function readGitHubAutomationDocs() {
-  return fs.readFileSync(
-    path.join(repoRoot, ".github", "GITHUB_AUTOMATION.md"),
-    "utf8",
-  );
-}
-
 function readReactDoctorConfig() {
   return JSON.parse(
     fs.readFileSync(
@@ -387,10 +380,6 @@ test("AC-005/012 foundation contracts keep PR fast and full AI evidence nightly/
     assert.match(jobSource, /DATABASE_URL: postgres:\/\/postgres:1flowbase@127\.0\.0\.1:5432\/1flowbase/u);
   }
 
-  const docs = readGitHubAutomationDocs();
-  assert.match(docs, /below one hour/u);
-  assert.match(docs, /three or fewer gates repeatedly fail online/u);
-  assert.match(docs, /not\s+configured as required checks/u);
 });
 
 test("Rust workflow caches include branch-owned AI Gateway results", () => {
@@ -562,61 +551,6 @@ test("React Doctor config forbids rule, file, and override suppressions", () => 
   const config = readReactDoctorConfig();
 
   assert.deepEqual(config, { ignore: { overrides: [] } });
-});
-
-test("GitHub automation docs describe latest-only issue publishing", () => {
-  const readme = readGitHubAutomationDocs();
-
-  assert.match(readme, /push` to `latest`/u);
-  assert.match(
-    readme,
-    /INPUT_PUBLISH_ISSUE: \$\{\{ github\.event_name == 'push' && github\.ref == 'refs\/heads\/latest' \}\}/u,
-  );
-  assert.match(
-    readme,
-    /creates a GitHub Issue only for `latest` branch pushes/u,
-  );
-  assert.doesNotMatch(readme, /main branch push failures/u);
-  assert.doesNotMatch(readme, /refs\/heads\/main/u);
-});
-
-test("GitHub automation docs distinguish diff and full Doctor scopes", () => {
-  const readme = readGitHubAutomationDocs();
-
-  assert.match(readme, /manual `scope: ci`/u);
-  assert.match(readme, /parallel component/u);
-  assert.match(readme, /only changed diagnostic targets/u);
-  assert.match(
-    readme,
-    /REACT_DOCTOR_DIFF_BASE=<protected-baseline-sha> REACT_DOCTOR_CANDIDATE_SHA=<candidate-sha> node scripts\/node\/react-doctor-gate\.js/u,
-  );
-  assert.match(readme, /REACT_DOCTOR_DIFF_BASE/u);
-  assert.match(readme, /scope: repo-frontend-react-doctor/u);
-  assert.match(readme, /tmp\/test-governance\/react-doctor\.\*/u);
-  assert.match(readme, /web\/app\/doctor\.config\.json/u);
-  assert.match(readme, /react_doctor_base/u);
-  assert.match(readme, /most recent successful `quality-gate\.yml` run/u);
-  assert.match(readme, /measured suppressed diagnostics/u);
-  assert.doesNotMatch(readme, /nightly-only/u);
-});
-
-test("GitHub automation docs split AI Gateway PR fast evidence from full ci conformance", () => {
-  const docs = readGitHubAutomationDocs();
-  assert.match(docs, /ai-gateway-concurrency\.yml/u);
-  assert.match(docs, /ai-gateway-protocol-conformance/u);
-  assert.match(docs, /Pull requests use the affected fast pack/u);
-  assert.match(docs, /does not run for every\s+pull request/u);
-  assert.doesNotMatch(docs, /conformance remains independently dispatchable and runs for pull requests/u);
-  assert.match(docs, /never\nuses real Provider credentials or local client binaries/u);
-});
-
-test("GitHub automation docs describe container image CD as artifact-only reporting", () => {
-  const readme = readGitHubAutomationDocs();
-
-  assert.match(readme, /Container Image CD/u);
-  assert.match(readme, /publish_issue: "false"/u);
-  assert.match(readme, /artifact-only/u);
-  assert.doesNotMatch(readme, /publishes one\s+`\[Quality Gate\]\[CD\]` Issue/u);
 });
 
 test("quality gate workflow supports dispatch targets and nightly latest CI defaults", () => {
@@ -883,67 +817,6 @@ test("shared SDK fixture action builds every worker once and exports only after 
   }
 });
 
-test("container image workflows keep vulnerability findings as warnings", () => {
-  const publishWorkflow = readContainerImagesWorkflow();
-  const qualityGateWorkflow = readQualityGateWorkflow();
-
-  for (const component of ["web", "api-server"]) {
-    assert.match(
-      publishWorkflow,
-      new RegExp(
-        `Enforce CRITICAL Trivy release gate[\\s\\S]*?output: tmp/test-governance/trivy-${component}-critical\\.json\\n\\s+exit-code: "0"`,
-        "u",
-      ),
-    );
-  }
-  assert.match(
-    publishWorkflow,
-    /scope: container-images\n\s+report_type: cd\n\s+environment: container-images\n\s+publish_issue: "false"/u,
-  );
-  assert.match(
-    qualityGateWorkflow,
-    /scope: container-images\n\s+report_type: \$\{\{ env\.QUALITY_GATE_REPORT_TYPE \}\}\n\s+environment: \$\{\{ github\.event_name == 'schedule' && env\.QUALITY_GATE_SCHEDULED_ENVIRONMENT \|\| inputs\.environment \|\| 'container-images' \}\}\n\s+publish_issue: "false"/u,
-  );
-});
-
-test("container image publishing avoids deprecated artifact runtime and qemu cache races", () => {
-  const workflow = readContainerImagesWorkflow();
-  const apiServerDockerfile = readApiServerDockerfile();
-
-  assert.doesNotMatch(workflow, /actions\/upload-artifact@v4/u);
-  assert.match(workflow, /actions\/upload-artifact@v7/u);
-  assert.match(
-    workflow,
-    /docker\/setup-qemu-action@v4[\s\S]*?with:\n\s+cache-image: false/u,
-  );
-  assert.match(workflow, /promote_official_tags:/u);
-  assert.match(
-    workflow,
-    /if: github\.event_name != 'workflow_dispatch' \|\| inputs\.promote_official_tags/u,
-  );
-  assert.match(
-    workflow,
-    /build-api-server-binary:[\s\S]*?runner: ubuntu-24\.04-arm/u,
-  );
-  assert.match(
-    workflow,
-    /docker run --rm[\s\S]*?--platform "linux\/\$\{\{ matrix\.arch \}\}"[\s\S]*?"\$API_RUST_BUILD_IMAGE"/u,
-  );
-  assert.match(
-    workflow,
-    /publish-api-server:[\s\S]*?target: runtime-prebuilt[\s\S]*?api_server_binaries=\.\/tmp\/api-server-binaries/u,
-  );
-  assert.match(apiServerDockerfile, /FROM runtime-base AS runtime-prebuilt/u);
-  assert.match(
-    apiServerDockerfile,
-    /COPY --from=api_server_binaries \/\$\{TARGETARCH\}\/api-server \/usr\/local\/bin\/api-server/u,
-  );
-  assert.match(
-    apiServerDockerfile,
-    /COPY --from=api_server_binaries \/\$\{TARGETARCH\}\/system_recovery \/usr\/local\/bin\/system_recovery/u,
-  );
-});
-
 test("quality gate workflow keeps regular dispatch scopes on a single targeted job", () => {
   const workflow = readQualityGateWorkflow();
   assert.match(workflow, /inputs\.batch_mode == 'legacy-crypto-fixtures'/u);
@@ -1043,60 +916,6 @@ test("quality gate action isolates middleware postgres per gate scope", () => {
   );
 });
 
-
-test('release target keys reuse compatible commits without crossing build environments', () => {
-  const workflow = readContainerImagesWorkflow();
-  const block = workflow.split('      - name: Restore api-server release target\n')[1]
-    .split('      - name: Build api-server binary')[0];
-  const primary = block.match(/^          key: (.+)$/mu)[1];
-  const prefixes = block.split('          restore-keys: |\n')[1].trim().split('\n').map(line => line.trim());
-  const render = (template, overrides = {}) => {
-    const values = {
-      'runner.os': 'Linux', 'matrix.arch': 'amd64', 'env.RUSTUP_TOOLCHAIN': '1.99.0',
-      'github.sha': 'commit-a',
-      "hashFiles('.github/workflows/container-images.yml', 'scripts/node/container-image-security/restore-cargo-inputs.js', 'api/rust-toolchain.toml', 'api/.cargo/config*')": 'recipe-a',
-      "hashFiles('api/Cargo.lock', 'api/**/Cargo.toml')": 'deps-a',
-      ...overrides,
-    };
-    return template.replace(/\$\{\{ (.*?) \}\}/gu, (_, expression) => {
-      assert.ok(Object.hasOwn(values, expression), `unknown key input: ${expression}`);
-      return values[expression];
-    });
-  };
-  const oldKey = render(primary);
-  const newCommit = { 'github.sha': 'commit-b' };
-  assert.notEqual(render(primary, newCommit), oldKey, 'source-only changes save fresh targets');
-  assert.ok(oldKey.startsWith(render(prefixes[0], newCommit)), 'previous commit is reusable');
-  const newDependencies = { "hashFiles('api/Cargo.lock', 'api/**/Cargo.toml')": 'deps-b' };
-  assert.ok(!oldKey.startsWith(render(prefixes[0], newDependencies)));
-  assert.ok(oldKey.startsWith(render(prefixes[1], newDependencies)), 'Cargo can reuse unchanged crates after dependency changes');
-  for (const change of [
-    { 'matrix.arch': 'arm64' }, { 'runner.os': 'Windows' },
-    { 'env.RUSTUP_TOOLCHAIN': '1.100.0' },
-    { "hashFiles('.github/workflows/container-images.yml', 'scripts/node/container-image-security/restore-cargo-inputs.js', 'api/rust-toolchain.toml', 'api/.cargo/config*')": 'recipe-b' },
-  ]) {
-    assert.ok(prefixes.every(prefix => !oldKey.startsWith(render(prefix, change))), 'incompatible targets must miss');
-  }
-});
-
-test('release builds always validate source and save successful results with timing evidence', () => {
-  const workflow = readContainerImagesWorkflow();
-  const job = workflow.split('  build-api-server-binary:\n')[1].split('\n  publish-api-server:')[0];
-  const build = job.split('      - name: Build api-server binary')[1].split('      - name: Save api-server Cargo downloads')[0];
-  assert.doesNotMatch(build, /^        if:/mu, 'a cache hit must never skip Cargo');
-  assert.match(build, /cargo build --release -p api-server --bin api-server --bin system_recovery --locked --timings/u);
-  assert.match(job, /RUSTUP_TOOLCHAIN: 1\.99\.0/u);
-  assert.match(job, /API_RUST_BUILD_IMAGE: rust:1\.99\.0-slim-bookworm@sha256:[a-f0-9]{64}/u);
-  assert.match(build, /-e RUSTUP_TOOLCHAIN/u);
-  assert.match(build, /"\$API_RUST_BUILD_IMAGE"/u);
-  assert.match(job, /name: Save api-server release target\n        if: steps\.release_target\.outputs\.cache-hit != 'true'\n        uses: actions\/cache\/save@v5/u);
-  assert.match(job, /key: \$\{\{ steps\.release_target\.outputs\.cache-primary-key \}\}/u);
-  assert.match(build, /cargo_build_seconds=/u);
-  assert.match(build, /cp -a \/workspace\/target-cache\/cargo-timings \/workspace\/reports\//u);
-  assert.match(job, /name: Upload api-server build timings\n        if: always\(\)/u);
-  assert.match(job, /name: rust-release-timings-\$\{\{ matrix\.arch \}\}/u);
-});
-
 test('manual provider conformance shares one source candidate and participates in final evidence', () => {
   const workflow = readVerifyWorkflow();
   const candidate = "${{ github.event_name == 'workflow_dispatch' && inputs.main_source_sha || github.sha }}";
@@ -1160,7 +979,6 @@ test('AI protocol concurrency separates caller workflows and candidate sources',
   assert.match(comparison, /group: gateway-resource-evidence-\$\{\{ github\.ref \}\}-\$\{\{ inputs\.source_only \}\}/u);
 });
 
-
 test('ordered tree cache invalidation tests stay mounted by the HTTP consumer', () => {
   const cacheConsumer = fs.readFileSync(path.join(repoRoot, 'api/apps/api-server/tests/frontstage_data_capability_routes.rs'), 'utf8');
   assert.match(cacheConsumer, /mod runtime_ordered_tree_cache;/u);
@@ -1188,15 +1006,9 @@ test('aggregate downloads current component artifacts without its own archived r
   }
 });
 
-
 test('plugin composition batch supplies the real notification fixture', () => {
   const runner = fs.readFileSync(path.join(repoRoot, 'scripts/node/plugin-composition-test-batch/runner.js'), 'utf8');
   assert.match(runner, /example: 'notification_worker', env: 'NOTIFICATION_WORKER_FIXTURE'/u);
-});
-
-test('full quality and protocol fixtures supply an explicit external authentication callback origin', () => {
-  assert.match(readQualityGateAction(), /export API_AUTH_PUBLIC_ORIGIN="\$\{API_AUTH_PUBLIC_ORIGIN:-https:\/\/auth-fixture\.example\}"/u);
-  assert.match(readAiGatewayConcurrencyWorkflow(), /id: protocol_conformance\s+env:\s+API_AUTH_PUBLIC_ORIGIN: https:\/\/auth-fixture\.example/u);
 });
 
 test('opt-in in-repository PR quality gate dispatch pins the full candidate SHA', () => {

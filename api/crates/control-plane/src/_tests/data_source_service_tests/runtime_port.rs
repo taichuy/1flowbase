@@ -111,6 +111,8 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
                 primary_key: Some("id".to_string()),
                 fields: vec![
                     PluginFormFieldSchema {
+                        read_only: None,
+                        value_template: None,
                         key: "id".to_string(),
                         label: format!("Record {secret} ID"),
                         field_type: "string".to_string(),
@@ -134,6 +136,8 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
                         disabled_when: vec![],
                     },
                     PluginFormFieldSchema {
+                        read_only: None,
+                        value_template: None,
                         key: format!("properties.email.{secret}"),
                         label: format!("Email {secret}"),
                         field_type: "email".to_string(),
@@ -180,6 +184,8 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
             primary_key: Some("id".to_string()),
             fields: vec![
                 PluginFormFieldSchema {
+                    read_only: None,
+                    value_template: None,
                     key: "id".to_string(),
                     label: "Record ID".to_string(),
                     field_type: "string".to_string(),
@@ -203,6 +209,8 @@ impl DataSourceRuntimePort for StubDataSourceRuntime {
                     disabled_when: vec![],
                 },
                 PluginFormFieldSchema {
+                    read_only: None,
+                    value_template: None,
                     key: "properties.email".to_string(),
                     label: "Email".to_string(),
                     field_type: "email".to_string(),

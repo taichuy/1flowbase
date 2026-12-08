@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::{collections::HashMap, sync::Arc};
 
 use axum::{
     extract::{Path, State},
@@ -29,6 +29,8 @@ pub struct AuthCenterConfigFieldResponse {
     pub control: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub read_only: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_template: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub required: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -228,6 +230,7 @@ fn auth_center_config_schema(
             r#type: config_field_type(value),
             control: None,
             read_only: None,
+            value_template: None,
             required: None,
             pattern: None,
             min: None,
@@ -284,6 +287,7 @@ fn auth_center_config_response_values(
             !AUTH_CENTER_HOST_CONFIG_KEYS.contains(&key.as_str())
                 && config_schema.iter().any(|field| {
                     field.key == key.as_str()
+                        && field.read_only != Some(true)
                         && !matches!(field.r#type.as_str(), "secret" | "password")
                 })
         })
@@ -322,20 +326,12 @@ pub(crate) fn to_auth_center_login_entry_response(
     let extension_config = auth_center_extension_config(&authenticator.options);
     let config_schema =
         auth_center_config_schema_from_options(&authenticator.options, &extension_config);
-    let mut config_values = auth_center_config_response_values(
+    let config_values = auth_center_config_response_values(
         &authenticator,
         description,
         extension_config,
         &config_schema,
     );
-    if config_schema
-        .iter()
-        .any(|field| field.key == "callback_url")
-    {
-        if let Ok(callback) = crate::authentication_runtime::callback_url() {
-            config_values.insert("callback_url".into(), Value::String(callback));
-        }
-    }
     let public_variables = registry.public_variables(&authenticator);
     let default_public_ui_block = registry
         .definition(&authenticator.auth_type)
@@ -412,58 +408,106 @@ pub(crate) fn auth_center_overview_response(
     }
 }
 
-pub(crate) async fn localize_login_entry_response_with(
+fn config_fields_by_key(schema: &Value) -> HashMap<&str, &Value> {
+    schema
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|field| Some((field.get("key")?.as_str()?, field)))
+        .collect()
+}
+
+pub(crate) async fn localize_login_entries_with(
     store: &storage_durable_postgres::MainDurableStore,
     bootstrap_workspace_id: Uuid,
     locale: &domain::CatalogLocale,
-    response: &mut AuthCenterLoginEntryResponse,
+    registry: &control_plane::auth::AuthenticatorRegistry,
+    entries: &mut [AuthCenterLoginEntryResponse],
 ) -> Result<(), ApiError> {
-    if response.id == domain::BUILTIN_PASSWORD_LOGIN_ENTRY_ID {
-        response.title = crate::app_state::project_canonical_display_with(
-            store,
-            bootstrap_workspace_id,
-            locale,
-            "Password",
-            &response.title,
-        )
-        .await?;
-        response
-            .config_values
-            .insert("title".to_owned(), Value::String(response.title.clone()));
-        if let Some(public_variables) = &mut response.public_variables {
-            public_variables.insert("title".to_owned(), Value::String(response.title.clone()));
-        }
-    }
-    for variable in &mut response.context_variables {
-        let key = match variable.member_path.as_str() {
-            "inputs.login_entry_id" => Some("Login entry ID"),
-            "inputs.authenticator_selection_available" => Some("Login entry selection available"),
-            "inputs.auth_event" => Some("Authentication event"),
-            "api" => Some("API"),
-            _ => None,
-        };
-        if let Some(key) = key {
-            variable.label = crate::app_state::resolve_request_text_with(
+    let common_schema = control_plane::auth::public_ui::auth_common_config_form_schema();
+    let common = config_fields_by_key(&common_schema);
+    let mut providers = HashMap::new();
+    let mut destinations: HashMap<&str, Vec<&mut String>> = HashMap::new();
+    for response in entries {
+        if response.id == domain::BUILTIN_PASSWORD_LOGIN_ENTRY_ID {
+            response.title = crate::app_state::project_canonical_display_with(
                 store,
                 bootstrap_workspace_id,
                 locale,
-                key,
+                "Password",
+                &response.title,
             )
             .await?;
+            response
+                .config_values
+                .insert("title".to_owned(), Value::String(response.title.clone()));
+            if let Some(public_variables) = &mut response.public_variables {
+                public_variables.insert("title".to_owned(), Value::String(response.title.clone()));
+            }
+        }
+        // Membership and constraints belong to the instance snapshot; only display
+        // text comes from the current Host/provider declaration, if still present.
+        let provider = providers
+            .entry(response.auth_type.as_str())
+            .or_insert_with(|| {
+                registry
+                    .definition(&response.auth_type)
+                    .map(|d| config_fields_by_key(&d.config_schema))
+            });
+        for field in &mut response.config_schema {
+            let Some(source) = common
+                .get(field.key.as_str())
+                .or_else(|| provider.as_ref()?.get(field.key.as_str()))
+            else {
+                continue;
+            };
+            if let Some(label) = source.get("label").and_then(Value::as_str) {
+                destinations
+                    .entry(label)
+                    .or_default()
+                    .push(&mut field.label);
+            }
+            if let Some(description) = source.get("description").and_then(Value::as_str) {
+                destinations
+                    .entry(description)
+                    .or_default()
+                    .push(field.description.get_or_insert_with(String::new));
+            }
+        }
+        for variable in &mut response.context_variables {
+            let key = match variable.member_path.as_str() {
+                "inputs.login_entry_id" => Some("Login entry ID"),
+                "inputs.authenticator_selection_available" => {
+                    Some("Login entry selection available")
+                }
+                "inputs.auth_event" => Some("Authentication event"),
+                "api" => Some("API"),
+                _ => None,
+            };
+            if let Some(key) = key {
+                destinations
+                    .entry(key)
+                    .or_default()
+                    .push(&mut variable.label);
+            }
         }
     }
-    Ok(())
-}
-
-pub(crate) async fn localize_overview_response_with(
-    store: &storage_durable_postgres::MainDurableStore,
-    bootstrap_workspace_id: Uuid,
-    locale: &domain::CatalogLocale,
-    response: &mut AuthCenterOverviewResponse,
-) -> Result<(), ApiError> {
-    for authenticator in &mut response.login_entries {
-        localize_login_entry_response_with(store, bootstrap_workspace_id, locale, authenticator)
-            .await?;
+    let resolver =
+        control_plane::i18n_catalog::CatalogResolver::new(store.clone(), bootstrap_workspace_id);
+    for (source, fields) in destinations {
+        // Legacy provider declarations can contain literal non-catalog text.
+        let text = match domain::CatalogMessageIdentity::new(source) {
+            Ok(key) => {
+                resolver
+                    .resolve(bootstrap_workspace_id, &key, locale)
+                    .await?
+                    .value
+            }
+            Err(_) => source.to_owned(),
+        };
+        for field in fields {
+            field.clone_from(&text);
+        }
     }
     Ok(())
 }

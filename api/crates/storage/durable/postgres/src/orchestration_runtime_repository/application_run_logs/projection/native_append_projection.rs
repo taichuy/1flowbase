@@ -143,18 +143,21 @@ impl PgControlPlaneStore {
         if special_count != specials.len() as i64 {
             return Ok(false);
         }
-        for (sequence, key, body) in specials {
-            let packet = lossless_json_value(&body);
-            if !packet[1].is_null() {
+        for (sequence, key, mut body) in specials {
+            let stored: Option<Value> = sqlx::query_scalar(r#"select runtime_original_json(m.native_message,m.raw_json_payloads,'native_message')
+                from application_run_conversation_message_items m join flow_runs f on f.id=m.flow_run_id
+                where m.flow_run_id=$1 and m.id=md5(coalesce(f.log_context->>'log_conversation_id',f.id::text)||':'||$2)::uuid and m.display_sequence=$3"#)
+                .bind(run.id).bind(key).bind(sequence).fetch_optional(&mut **tx).await?;
+            // Compare restored JSON, not jsonb: escaped NULs are valid retained originals.
+            let Some(Value::Object(mut stored)) = stored else {
                 return Ok(false);
-            }
-            let unchanged: bool = sqlx::query_scalar(r#"select exists(select 1 from application_run_conversation_message_items m
-                join flow_runs f on f.id=m.flow_run_id
-                where m.flow_run_id=$1 and m.id=md5(coalesce(f.log_context->>'log_conversation_id',f.id::text)||':'||$2)::uuid
-                    and m.display_sequence=$3 and not(m.raw_json_payloads ? 'native_message')
-                    and m.native_message-'_log_source_revision'=($4::jsonb->0)-'_log_source_revision')"#)
-                .bind(run.id).bind(key).bind(sequence).bind(packet).fetch_one(&mut **tx).await?;
-            if !unchanged {
+            };
+            let Some(body) = body.as_object_mut() else {
+                return Ok(false);
+            };
+            stored.remove("_log_source_revision");
+            body.remove("_log_source_revision");
+            if &stored != body {
                 return Ok(false);
             }
         }
@@ -188,6 +191,9 @@ impl PgControlPlaneStore {
                 context,
                 facts.into_values().collect(),
             );
+            let mut hashes = std::collections::BTreeSet::new();
+            Self::plan_native_messages(&items, &mut hashes)?;
+            Self::lock_merkle_hashes(tx, run.application_id, hashes).await?;
             for (index, (_, key, body)) in items
                 .into_iter()
                 .filter(|(_, _, body)| body.get("_log_source_sequence").is_some())

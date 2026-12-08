@@ -73,7 +73,7 @@ function requireCargoTestTargets(result, targets) {
   for (const target of targets) {
     const binary = target.testTarget || target.packageName.replaceAll('-', '_');
     if (!executions.some((suite) => suite.binary === binary
-      && suite.passed.some((name) => name.includes(target.filter || '')))) {
+      && (target.exact ? suite.passed.includes(target.filter) : suite.passed.some((name) => name.includes(target.filter || ''))))) {
       throw new Error(`${target.label}: no executed passing tests in ${binary}; refusing protected target reuse`);
     }
   }

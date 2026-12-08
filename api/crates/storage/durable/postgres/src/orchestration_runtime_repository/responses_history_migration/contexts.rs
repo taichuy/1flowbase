@@ -72,11 +72,19 @@ pub(super) async fn load_dag(
     Ok(result)
 }
 
+pub(super) async fn next_sequence(
+    tx: &mut sqlx::Transaction<'_, Postgres>,
+    flow: &ResponsesHistoryFlowKey,
+) -> Result<i64> {
+    Ok(sqlx::query_scalar::<_,i64>("select coalesce(max(context_sequence),-1)+1 from runtime_context_projections where flow_run_id=$1").bind(flow.flow_run_id).fetch_one(&mut **tx).await?)
+}
+
 pub(super) async fn append(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     flow: &ResponsesHistoryFlowKey,
     content: &Value,
     parent: Option<Uuid>,
+    (id, sequence): (Uuid, i64),
 ) -> Result<ResponsesHistoryContextLineageEntry> {
     let (actual_content_id, content_hash, _) = put_canonical_runtime_content_in_transaction(
         tx,
@@ -85,8 +93,6 @@ pub(super) async fn append(
         content,
     )
     .await?;
-    let sequence=sqlx::query_scalar::<_,i64>("select coalesce(max(context_sequence),-1)+1 from runtime_context_projections where flow_run_id=$1").bind(flow.flow_run_id).fetch_one(&mut **tx).await?;
-    let id = Uuid::now_v7();
     sqlx::query("insert into runtime_context_projections(id,flow_run_id,projection_kind,source_item_refs,model_input_ref,model_input_hash,provider_continuation_metadata,previous_projection_id,scope_id,application_id,context_sequence,transition_kind,transition_actor,actual_content_id) values($1,$2,'context_version','[]'::jsonb,'runtime_canonical_content:'||$3::text,$4,'{}'::jsonb,$5,$6,$7,$8,'append','host',$3)")
         .bind(id).bind(flow.flow_run_id).bind(actual_content_id).bind(&content_hash).bind(parent).bind(flow.scope_id).bind(flow.application_id).bind(sequence).execute(&mut **tx).await?;
     Ok(ResponsesHistoryContextLineageEntry {
@@ -105,6 +111,7 @@ pub(super) async fn copy_one(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     flow: &ResponsesHistoryFlowKey,
     change: &ResponsesHistoryContextChange,
+    slot: (Uuid, i64),
     mapping: &mut HashMap<Uuid, ResponsesHistoryContextLineageEntry>,
 ) -> Result<ResponsesHistoryContextReceipt> {
     let old = &change.before;
@@ -117,7 +124,7 @@ pub(super) async fn copy_one(
             .get(&parent)
             .map_or(parent, |entry| entry.identity.context_version_id)
     });
-    let after = append(tx, flow, &change.after_content, parent).await?;
+    let after = append(tx, flow, &change.after_content, parent, slot).await?;
     let receipt = ResponsesHistoryContextReceipt {
         before: old.identity.clone(),
         before_previous_projection_id: old.previous_projection_id,

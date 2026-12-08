@@ -23,7 +23,14 @@ export function notifySystemMetadataChanged(): void {
   }
 }
 
+const brandingKey = '1flowbase.ui.branding';
+
 let seededPublicSystemMetadata: PublicSystemMetadataSeed | undefined;
+try {
+  const stored = localStorage.getItem(brandingKey);
+  if (stored) seededPublicSystemMetadata = JSON.parse(stored);
+} catch { /* Leave the seed empty. */ }
+
 let seededAtTimestamp = 0;
 
 export function setSeededPublicSystemMetadata(
@@ -35,23 +42,24 @@ export function setSeededPublicSystemMetadata(
     ...metadata
   };
   seededAtTimestamp = Date.now();
+  try {
+    localStorage.setItem(brandingKey, JSON.stringify(seededPublicSystemMetadata, (key, value) =>
+      key === 'active_theme' ? undefined : value?.trim?.() ?? value
+    ));
+  } catch { /* Storage is optional. */ }
   const { active_theme } = metadata;
   if (active_theme) {
-    void import('../../state/system-theme-store')
-      .then(({ syncActiveSystemTheme }) => {
-        if (seededPublicSystemMetadata?.active_theme === active_theme)
-          syncActiveSystemTheme(active_theme);
-      })
-      .catch(() => undefined);
+    const apply = (store: typeof import('../../state/system-theme-store')) => {
+      if (seededPublicSystemMetadata?.active_theme === active_theme)
+        store.syncActiveSystemTheme(active_theme);
+    };
+    void import('../../state/system-theme-store').then(apply, () => undefined);
   }
 }
 
-export function getSeededPublicSystemMetadata():
-  | PublicSystemMetadataSeed
-  | undefined {
-  return seededPublicSystemMetadata;
-}
-
-export function getSeededPublicSystemMetadataUpdatedAt(): number {
-  return seededAtTimestamp;
+export const getSeededPublicSystemMetadata = () => seededPublicSystemMetadata;
+export const getSeededPublicSystemMetadataUpdatedAt = () => seededAtTimestamp;
+export function resetSeededPublicSystemMetadataForTests(): void {
+  seededPublicSystemMetadata = undefined;
+  seededAtTimestamp = 0;
 }

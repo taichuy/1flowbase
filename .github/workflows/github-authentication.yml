@@ -80,7 +80,6 @@ jobs:
       CARGO_PROFILE_TEST_DEBUG: '0'
       DATABASE_URL: postgres://postgres:github-auth-fixture-only@127.0.0.1:5432/1flowbase
       API_DATABASE_URL: postgres://postgres:github-auth-fixture-only@127.0.0.1:5432/1flowbase
-      API_AUTH_PUBLIC_ORIGIN: https://auth-fixture.example
     steps:
       - uses: actions/checkout@v6
         with:
@@ -108,16 +107,11 @@ jobs:
           set -euo pipefail
           cargo test --locked --manifest-path api/Cargo.toml -p extension-contracts --lib authentication_ 2>&1 | tee tmp/test-governance/github-authentication/ci/contracts.log
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/contracts.log
-      - name: Verify system contribution authority with real migrations
+      - name: Verify system binding targets and concurrent HTTP authority with real migrations
         run: |
           set -euo pipefail
-          cargo test --locked --manifest-path api/Cargo.toml -p storage-durable-postgres --lib binding_targets 2>&1 | tee tmp/test-governance/github-authentication/ci/postgres.log
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/postgres.log
-      - name: Verify concurrent authentication HTTP authority guards
-        run: |
-          set -euo pipefail
-          cargo test --locked --manifest-path api/Cargo.toml -p storage-durable-postgres --lib authentication_http_authority 2>&1 | tee tmp/test-governance/github-authentication/ci/http-authority.log
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/http-authority.log
+          cargo test --locked --manifest-path api/Cargo.toml -p storage-durable-postgres --lib -- binding_targets authentication_http_authority 2>&1 | tee tmp/test-governance/github-authentication/ci/postgres.log
+          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/postgres.log -- binding_targets authentication_http_authority
       - name: Verify external onboarding and binding against PostgreSQL
         run: |
           set -euo pipefail
@@ -127,18 +121,13 @@ jobs:
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/onboarding-policy.log
           cargo test --locked --manifest-path api/Cargo.toml -p control-plane-postgres-tests --test external_identity_binding 2>&1 | tee tmp/test-governance/github-authentication/ci/onboarding.log
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/onboarding.log
-      - name: Verify callback factory, browser transactions, revocation and safe projections
+      - name: Verify external auth, personal methods and session-bound password verification
         run: |
           set -euo pipefail
           cargo test --locked --manifest-path api/Cargo.toml -p api-console-interaction --lib external_auth 2>&1 | tee tmp/test-governance/github-authentication/ci/interaction-auth.log
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/interaction-auth.log
-          cargo test --locked --manifest-path api/Cargo.toml -p api-server --lib --test api_private_contracts --test api_private_routes --features tikv-jemallocator/stats external_auth 2>&1 | tee tmp/test-governance/github-authentication/ci/api-auth.log
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/api-auth.log
-      - name: Verify personal methods and password verification boundaries
-        run: |
-          set -euo pipefail
-          cargo test --locked --manifest-path api/Cargo.toml -p api-server --test api_private_routes --features tikv-jemallocator/stats me_authentication_methods 2>&1 | tee tmp/test-governance/github-authentication/ci/api-methods.log
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/api-methods.log
+          cargo test --locked --manifest-path api/Cargo.toml -p api-server --lib --test api_private_contracts --test api_private_routes --features tikv-jemallocator/stats -- external_auth me_authentication_methods 2>&1 | tee tmp/test-governance/github-authentication/ci/api-auth.log
+          node scripts/node/verify/cargo-test-results.js tmp/test-governance/github-authentication/ci/api-auth.log -- external_auth me_authentication_methods
       - name: Preserve candidate-bound evidence
         if: always()
         uses: actions/upload-artifact@v7

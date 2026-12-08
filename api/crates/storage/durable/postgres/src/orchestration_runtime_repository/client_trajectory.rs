@@ -1,6 +1,8 @@
 use super::*;
 #[path = "client_trajectory/archive.rs"]
 mod archive;
+#[path = "client_trajectory/directory.rs"]
+mod directory;
 #[path = "client_trajectory/query.rs"]
 mod query;
 #[path = "client_trajectory/semantic.rs"]
@@ -72,6 +74,22 @@ impl PgControlPlaneStore {
         // waited for may have committed the capture/step since our lock began.
         // Specialize only by node presence and fact kind, keeping UUID values
         // in typed binds. Inapplicable checks need no nullable planner branches.
+        let writes_directory = matches!(
+            input.fact,
+            ClientTrajectoryFact::Step { .. } | ClientTrajectoryFact::Section { .. }
+        );
+        let unsealing = matches!(&input.fact,ClientTrajectoryFact::Integrity{status,..} if status!="complete" && status!="incomplete");
+        let reopened = (writes_directory || unsealing)
+            && directory::reopen(
+                &mut tx,
+                input.flow_run_id,
+                input.request_id,
+                match &input.fact {
+                    ClientTrajectoryFact::Section { value, .. } => Some(value),
+                    _ => None,
+                },
+            )
+            .await?;
         let mut ownership_query = QueryBuilder::<Postgres>::new("select ");
         if let Some(node_run_id) = input.node_run_id {
             ownership_query
@@ -180,7 +198,14 @@ impl PgControlPlaneStore {
         let sequence = next_runtime_event_sequence(&mut tx, input.flow_run_id).await?;
         match &input.fact {
             ClientTrajectoryFact::Step { step } => {
-                semantic::write_step(&mut tx, input, step, sequence).await?;
+                semantic::write_step(
+                    &mut tx,
+                    input,
+                    step,
+                    sequence,
+                    ownership.step_request_id == Some(input.request_id),
+                )
+                .await?;
             }
             ClientTrajectoryFact::Section { .. } => {
                 semantic::write_section(&mut tx, input, sequence, &flow_scope).await?;
@@ -200,6 +225,12 @@ impl PgControlPlaneStore {
         {
             sqlx::query("update application_run_log_tasks set projection_output=projection_output where id=(select coalesce(log_task_run_id,flow_run_id) from application_run_log_summaries where flow_run_id=$1) and projection_settled_at is not null")
                 .bind(input.flow_run_id).execute(&mut *tx).await?;
+        }
+        if reopened && writes_directory {
+            anyhow::ensure!(
+                directory::pack(&mut tx, input.flow_run_id, input.request_id).await?,
+                "client directory no longer sealed"
+            );
         }
         tx.commit().await?;
         if matches!(&input.fact, ClientTrajectoryFact::Integrity { status, .. } if status != "pending")
@@ -269,10 +300,12 @@ impl PgControlPlaneStore {
             ids,
             previous,
         } = window;
+        let (mut tx, packed) = directory::snapshot(self.pool(), flow_run_id, None, None).await?;
+        let steps = sqlx::types::Json(packed.steps);
         let cursor = if cursor.is_none() {
             if let Some(target) = selection.target_id {
-                let sequence: Option<i64> = sqlx::query_scalar("select event_sequence from client_trajectory_steps s where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=s.request_id and l.node_run_id=$2)) and id=$3 and ($4::uuid is null or request_id=$4)")
-                    .bind(flow_run_id).bind(node_run_id).bind(target).bind(selection.request_id).fetch_optional(self.pool()).await?;
+                let sequence: Option<i64> = sqlx::query_scalar("select event_sequence from client_directory_steps($1,$5) s where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=s.request_id and l.node_run_id=$2)) and id=$3 and ($4::uuid is null or request_id=$4)")
+                    .bind(flow_run_id).bind(node_run_id).bind(target).bind(selection.request_id).bind(&steps).fetch_optional(&mut *tx).await?;
                 Some(sequence.ok_or(control_plane_contracts::ports::TrajectoryTargetNotFound)? - 1)
             } else {
                 None
@@ -282,17 +315,17 @@ impl PgControlPlaneStore {
         };
         let limit = limit.clamp(1, 100);
         let integrity: String = sqlx::query_scalar("select case when count(*)=0 then 'not_recorded' when bool_or(status not in ('pending','complete') or dropped_count>0 or persist_failed_count>0) then 'incomplete' when bool_or(status='pending') then 'pending' else 'complete' end from client_trajectory_captures c where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=c.request_id and l.node_run_id=$2)) and ($3::uuid is null or c.request_id=$3)")
-            .bind(flow_run_id).bind(node_run_id).bind(selection.request_id).fetch_one(self.pool()).await?;
+            .bind(flow_run_id).bind(node_run_id).bind(selection.request_id).fetch_one(&mut *tx).await?;
         let comparison = if previous { "<" } else { ">" };
         let direction = if previous { "desc" } else { "asc" };
         let sql = format!(
             r#"
-            select client_trajectory_step_storage_body(s.id,s.flow_run_id) as metadata,s.semantic_metadata_restored,s.event_sequence,
+            select client_directory_body(s) as metadata,s.semantic_metadata_restored,s.event_sequence,
                 related.candidates as related_candidates,related.restored as related_restored
-            from client_trajectory_steps s
+            from client_directory_steps($1,$7) s
             left join lateral (
-                select array_agg(client_trajectory_step_storage_body(p.id,p.flow_run_id) order by p.event_sequence desc) as candidates,
-                    array_agg(p.semantic_metadata_restored order by p.event_sequence desc) as restored from client_trajectory_steps p
+                select array_agg(client_directory_body(p) order by p.event_sequence desc) as candidates,
+                    array_agg(p.semantic_metadata_restored order by p.event_sequence desc) as restored from client_directory_steps($1,$7) p
                 where p.flow_run_id=s.flow_run_id and p.node_run_id is not distinct from s.node_run_id and p.metadata->>'call_id'=s.metadata->>'call_id'
                     and (s.metadata->>'namespace' is null or p.metadata->>'namespace'=s.metadata->>'namespace')
                     and p.id<>s.id and p.event_sequence<s.event_sequence
@@ -311,8 +344,10 @@ impl PgControlPlaneStore {
             .bind(limit + 1)
             .bind(selection.request_id)
             .bind(ids)
-            .fetch_all(self.pool())
+            .bind(&steps)
+            .fetch_all(&mut *tx)
             .await?;
+        tx.commit().await?;
         let more = rows.len() > limit as usize;
         let mut items = Vec::new();
         for row in rows.into_iter().take(limit as usize) {
@@ -384,8 +419,11 @@ impl PgControlPlaneStore {
         {
             return Ok(None);
         }
-        let step = sqlx::query("select request_id,client_trajectory_step_storage_body(s.id,s.flow_run_id) as metadata,semantic_metadata_restored from client_trajectory_steps s where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=s.request_id and l.node_run_id=$2)) and id=$3")
-            .bind(flow_run_id).bind(node_run_id).bind(step_id).fetch_optional(self.pool()).await?;
+        let (mut tx, packed) =
+            directory::snapshot(self.pool(), flow_run_id, None, Some(step_id)).await?;
+        let steps = sqlx::types::Json(packed.steps);
+        let step = sqlx::query("select request_id,client_directory_body(s) as metadata,semantic_metadata_restored from client_directory_steps($1,$4) s where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=s.request_id and l.node_run_id=$2)) and id=$3")
+            .bind(flow_run_id).bind(node_run_id).bind(step_id).bind(&steps).fetch_optional(&mut *tx).await?;
         let Some(step) = step else { return Ok(None) };
         let metadata =
             semantic::step_metadata(step.get("metadata"), step.get("semantic_metadata_restored"))?;
@@ -396,28 +434,25 @@ impl PgControlPlaneStore {
             return Ok(None);
         }
         let request_id: Uuid = step.get("request_id");
-        let selected = if section == "raw" {
-            request_id
-        } else {
-            step_id
-        };
         let limit = limit.clamp(1, 32);
         if section == "raw" {
+            tx.commit().await?;
             return self
                 .read_archived_client_raw(flow_run_id, request_id, step_id, cursor, limit)
                 .await
                 .map(Some);
         }
-        let rows = semantic::section_rows(
-            self.pool(),
-            flow_run_id,
-            request_id,
-            selected,
-            section,
-            cursor.unwrap_or(0),
-            limit + 1,
-        )
-        .await?;
+        let rows = sqlx::query(include_str!("client_trajectory/read_sections.sql"))
+            .bind(flow_run_id)
+            .bind(request_id)
+            .bind(step_id)
+            .bind(section)
+            .bind(cursor.unwrap_or(0))
+            .bind(limit + 1)
+            .bind(sqlx::types::Json(packed.sections))
+            .bind(steps)
+            .fetch_all(&mut *tx)
+            .await?;
         let more = rows.len() > limit as usize;
         let items: Vec<_> = rows
             .into_iter()

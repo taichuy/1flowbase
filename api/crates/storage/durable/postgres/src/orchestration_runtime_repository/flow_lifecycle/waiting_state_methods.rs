@@ -2,16 +2,11 @@ async fn persist_committed_tool_deliveries(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     scope_id: Uuid,
     flow_run_id: Uuid,
+    ids: &[Uuid],
     deliveries: &[control_plane_contracts::ports::AppendRuntimeEventInput],
 ) -> Result<Vec<domain::RuntimeEventRecord>> {
     let mut tool_delivery_events = Vec::with_capacity(deliveries.len());
-    for delivery in deliveries {
-        if delivery.flow_run_id != flow_run_id || delivery.event_type != "provider_output_item_done"
-        {
-            return Err(anyhow!(
-                "terminal/waiting transaction accepts only same-run provider_output_item_done deliveries"
-            ));
-        }
+    for (id, delivery) in ids.iter().zip(deliveries) {
         let delivery_sequence = next_runtime_event_sequence(tx, flow_run_id).await?;
         let row = sqlx::query(
             r#"
@@ -25,7 +20,7 @@ async fn persist_committed_tool_deliveries(
                       visibility, durability, created_at
             "#,
         )
-        .bind(Uuid::now_v7())
+        .bind(id)
         .bind(scope_id)
         .bind(flow_run_id)
         .bind(delivery.node_run_id)
@@ -38,7 +33,7 @@ async fn persist_committed_tool_deliveries(
         .bind(delivery.trust_level.as_str())
         .bind(delivery.item_id)
         .bind(delivery.ledger_ref.as_deref())
-        .bind(lossless_json_parameter(&(&delivery.payload)))
+        .bind(PgControlPlaneStore::run_json_parameter(tx, flow_run_id, "event", &delivery.payload).await?)
         .bind(delivery.visibility.as_str())
         .bind(delivery.durability.as_str())
         .fetch_one(&mut **tx)
@@ -95,6 +90,40 @@ impl PgControlPlaneStore {
         };
         let mut tx = self.pool().begin().await?;
         lock_application_run_native_projection(&mut tx, input.flow_run_id).await?;
+        let mut hashes = std::collections::BTreeSet::new();
+        hashes.insert(canonical_runtime_json_identity(&input.context_content)?.0);
+        Self::plan_merkle_hashes(&input.output_payload, &mut hashes)?;
+        if let PersistWaitingKind::Callback(callback) = &input.kind {
+            Self::plan_merkle_hashes(&callback.request_payload, &mut hashes)?;
+        }
+        for event in &input.tool_delivery_events {
+            Self::plan_merkle_hashes(&event.payload, &mut hashes)?;
+        }
+        let ids: Vec<_> = input
+            .tool_delivery_events
+            .iter()
+            .map(|_| Uuid::now_v7())
+            .collect();
+        anyhow::ensure!(
+            input
+                .tool_delivery_events
+                .iter()
+                .all(|e| e.flow_run_id == input.flow_run_id
+                    && e.event_type == "provider_output_item_done"),
+            "invalid committed delivery"
+        );
+        Self::prelock_run_and_native_projection_in_tx(
+            &mut tx,
+            input.flow_run_id,
+            PendingProjection {
+                output: Some(&input.output_payload),
+                ..Default::default()
+            },
+            &input.tool_delivery_events,
+            hashes,
+            false,
+        )
+        .await?;
         let updated = sqlx::query_scalar::<_, Uuid>(
             r#"
             update flow_runs
@@ -110,7 +139,7 @@ impl PgControlPlaneStore {
         )
         .bind(input.flow_run_id)
         .bind(target_status.as_str())
-        .bind(lossless_json_parameter(&(&input.output_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "output_payload", &input.output_payload).await?)
         .bind(input.application_id)
         .bind(input.scope_id)
         .bind(input.expected_status.as_str())
@@ -212,7 +241,7 @@ impl PgControlPlaneStore {
                 .bind(input.flow_run_id)
                 .bind(input.node_run_id)
                 .bind(&callback.callback_kind)
-                .bind(lossless_json_parameter(&(&callback.request_payload)))
+                .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "callback_request", &callback.request_payload).await?)
                 .bind(lossless_json_parameter(&(&callback.external_ref_payload)))
                 .fetch_one(&mut *tx)
                 .await?;
@@ -267,6 +296,7 @@ impl PgControlPlaneStore {
             &mut tx,
             input.scope_id,
             input.flow_run_id,
+            &ids,
             &input.tool_delivery_events,
         )
         .await?;

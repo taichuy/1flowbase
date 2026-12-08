@@ -17,6 +17,7 @@ import {
   type DataTableRowAction
 } from '../../../../shared/ui/data-table/DataTableRowActions';
 import { useAuthStore } from '../../../../state/auth-store';
+import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import {
   syncActiveSystemTheme,
@@ -35,6 +36,21 @@ import { ThemePresetDrawer } from './ThemePresetDrawer';
 import { themePresetInput } from './theme-preset-input';
 
 import './theme-settings.css';
+
+const prefix = '1fb:st:';
+function readCachedSystemThemes(scope: string): SystemThemePreset[] | undefined {
+  try { return JSON.parse(sessionStorage.getItem(prefix + scope) ?? 'null') ?? undefined; }
+  catch { return undefined; }
+}
+
+function writeCachedSystemThemes(scope: string, themes: SystemThemePreset[]) {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith(prefix) && key !== prefix + scope) sessionStorage.removeItem(key);
+    }
+    sessionStorage.setItem(prefix + scope, JSON.stringify(themes));
+  } catch { /* Optional reload snapshot. */ }
+}
 
 type Editor = { themeId?: string; initialValues: SystemThemePresetInput };
 
@@ -92,14 +108,22 @@ export function ThemeSettingsPanel() {
   const canUpdate = can('system.theme.update');
   const canDelete = can('system.theme.delete');
   const canActivate = can('system.theme.activate');
+  const scope = useAuthStore(selectNavigationQueryScope);
+  const activeTheme = useSystemThemeStore((state) => state.activeTheme);
   const previewing = useSystemThemeStore(
     (state) => state.previewTheme !== null
   );
   const [editor, setEditor] = useState<Editor | null>(null);
   const [livePreview, setLivePreview] = useState(true);
   const query = useQuery({
-    queryKey: systemThemesQueryKey,
-    queryFn: listConsoleSystemThemes
+    queryKey: [...systemThemesQueryKey, scope],
+    staleTime: 60_000,
+    placeholderData: () => readCachedSystemThemes(scope),
+    queryFn: async () => {
+      const themes = await listConsoleSystemThemes();
+      if (scope === selectNavigationQueryScope(useAuthStore.getState())) writeCachedSystemThemes(scope, themes);
+      return themes;
+    }
   });
 
   function openEditor(next: Editor) {
@@ -241,7 +265,7 @@ export function ThemeSettingsPanel() {
               type="primary"
               icon={<PlusOutlined aria-hidden="true" />}
               disabled={busy}
-              onClick={() => openEditor({ initialValues: themePresetInput() })}
+              onClick={() => openEditor({ initialValues: themePresetInput(activeTheme ?? undefined) })}
             >
               {t('theme_settings.create')}
             </Button>

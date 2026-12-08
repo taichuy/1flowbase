@@ -7,6 +7,9 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tokio::sync::{mpsc, oneshot, OwnedSemaphorePermit, Semaphore};
 
+#[path = "authentication_exchange.rs"]
+mod authentication_exchange;
+
 #[path = "multiplex_framing.rs"]
 mod framing;
 use framing::read_frame;
@@ -1119,6 +1122,9 @@ async fn execute_callback(
                 Ok(value) => serde_json::json!({"result":value}),
                 Err(error) => serde_json::json!({"error":error}),
             }
+        }
+        MultiplexHostService::AuthenticationExchangeV1 => {
+            authentication_exchange::dispatch(context, request).await
         }
         MultiplexHostService::PluginEphemeralV1 => {
             use extension_contracts::{PluginEphemeralError, PluginEphemeralRequest};

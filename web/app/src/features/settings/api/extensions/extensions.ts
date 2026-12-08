@@ -23,6 +23,7 @@ export {
   getConsoleExtensionCatalogEntry as fetchSettingsExtensionCatalogEntry,
   checkConsoleExtensionUpdates as checkSettingsExtensionUpdates,
   deleteConsoleInstalledExtension as deleteSettingsInstalledExtension,
+  deleteConsoleInstalledExtensionVersion as deleteSettingsInstalledExtensionVersion,
   enableConsoleInstalledExtension as enableSettingsInstalledExtension,
   disableConsoleInstalledExtension as disableSettingsInstalledExtension,
   previewConsoleBuiltinMcpTemplate as previewSettingsBuiltinMcpTemplate,

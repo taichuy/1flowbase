@@ -86,14 +86,7 @@ impl AuthenticatorRegistry {
             if registry.definitions.contains_key(&provider.auth_type) {
                 return Err(ControlPlaneError::Conflict("auth_provider").into());
             }
-            let mut config_schema = serde_json::to_value(&provider.config_schema)?;
-            if let Some(fields) = config_schema.as_array_mut() {
-                for field in fields {
-                    if field["key"] == "callback_url" {
-                        field["read_only"] = Value::Bool(true);
-                    }
-                }
-            }
+            let config_schema = serde_json::to_value(&provider.config_schema)?;
             registry.definitions.insert(
                 provider.auth_type.clone(),
                 super::AuthenticatorProviderDefinition {
@@ -216,17 +209,12 @@ where
             Some(sort_order) => sort_order,
             None => self.next_sort_order().await?,
         };
-        let authenticator = domain::LoginEntryRecord {
-            id: Uuid::now_v7(),
-            connection_id: source.connection_id,
-            auth_type: source.auth_type,
-            title: command.title,
-            enabled: false,
-            is_builtin: false,
+        let authenticator = secrets::copy_entry(
+            source,
+            command.title,
             sort_order,
-            public_ui_block: source.public_ui_block,
-            options: source.options,
-        };
+            self.secret_codec.as_deref(),
+        )?;
         self.repository.create_login_entry(&authenticator).await?;
         Ok(authenticator)
     }

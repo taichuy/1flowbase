@@ -83,7 +83,7 @@ pub fn decode_catalog_seed(
         serde_json::from_slice(seed_bytes).context("invalid official Seed JSON")?;
     let source: CatalogSeedSource =
         serde_json::from_slice(source_bytes).context("invalid official Seed source metadata")?;
-    if source.official_commit != "dc101f4f430b70ee15606cfaf2910c4c426e1c25" {
+    if source.official_commit != "1c7838d836a077600af62bdd874f68e196f53b5e" {
         bail!("official Seed source commit is not pinned");
     }
     decode_validated_catalog_seed(

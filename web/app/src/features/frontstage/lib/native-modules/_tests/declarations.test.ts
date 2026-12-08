@@ -67,7 +67,8 @@ void ready; void value; void nav; void save;`
     expect(
       typeCheckSource({
         extraLibs: FRONTSTAGE_NATIVE_REACT_MODULE_EXTRA_LIBS,
-        source: `import { RecordPermissionEditor, getRecordCapabilities } from '@1flowbase/plugin-settings';
+        source: `import { request, peekCachedResponse, RecordPermissionEditor, getRecordCapabilities } from '@1flowbase/plugin-settings';
+const read: string | undefined = request.peek<string>({path: '/config'}) ?? peekCachedResponse<string>({path: '/config'});
 const editor = <RecordPermissionEditor pluginCode="ssh" resourceCode="hosts" recordId="h1" open locale="zh_Hans" onCancel={() => {}} onSaved={() => {}} />;
 const result = getRecordCapabilities('ssh', 'hosts', ['h1']);
 // @ts-expect-error role identity comes from host authorization, never plugin input.

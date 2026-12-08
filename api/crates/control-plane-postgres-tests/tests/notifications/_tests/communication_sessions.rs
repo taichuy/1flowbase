@@ -317,10 +317,8 @@ async fn communication_turn_append_checkpoint_and_seal_preserve_every_original_o
         .record_turn_progress(claim, CommunicationTurnProgress::SendSucceeded)
         .await
         .unwrap());
-    assert!(!service
-        .record_turn_progress(claim, CommunicationTurnProgress::SendSucceeded)
-        .await
-        .unwrap());
+    // Claim after the predecessor commits, before replaying its stale ACK. The replay
+    // briefly locks the conversation, which a concurrent SKIP LOCKED poll may skip.
     assert_eq!(
         service
             .claim_pending_turn(scope.workspace_id, scope.instance_id, 60)
@@ -331,6 +329,10 @@ async fn communication_turn_append_checkpoint_and_seal_preserve_every_original_o
             .turn_id,
         next.turn.id
     );
+    assert!(!service
+        .record_turn_progress(claim, CommunicationTurnProgress::SendSucceeded)
+        .await
+        .unwrap());
     let counts: (i64, i64, i64, i64) = sqlx::query_as("SELECT (SELECT count(*) FROM communication_inputs),(SELECT count(*) FROM communication_reply_turns),(SELECT count(*) FROM communication_messages WHERE direction='outbound'),(SELECT count(*) FROM communication_inputs WHERE run_id=$1)").bind(run).fetch_one(store.pool()).await.unwrap();
     assert_eq!(
         counts,

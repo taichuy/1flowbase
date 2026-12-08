@@ -66,6 +66,7 @@ use control_plane_contracts::{
 };
 use serde_json::{json, Value};
 use sqlx::{Postgres, QueryBuilder, Row};
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub use storage_maintenance::RuntimeStorageCompactionReceipt;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -83,8 +84,9 @@ mod task_trace_sources;
 #[path = "trace_projection/write.rs"]
 mod trace_projection_write;
 mod trajectory;
+pub(crate) use json_storage::lossless_json_value;
 use json_storage::{
-    lossless_json_columns, lossless_json_parameter, lossless_json_value, lossless_text_parameter,
+    lossless_json_columns, lossless_json_parameter, lossless_text_parameter,
     original_optional_text, original_required_text,
 };
 mod record_mappers;

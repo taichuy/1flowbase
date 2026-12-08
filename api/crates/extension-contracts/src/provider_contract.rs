@@ -351,6 +351,10 @@ pub struct PluginFormCondition {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct PluginFormFieldSchema {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub read_only: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_template: Option<String>,
     pub key: String,
     pub label: String,
     #[serde(rename = "type")]

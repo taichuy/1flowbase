@@ -108,7 +108,7 @@ async fn shell_surfaces_hot_visibility_roles_permissions_document_asset_and_deac
     .with_node_id(&state.api_node_id)
     .with_managed_activation();
     let installed = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor,
             file_name: "surface.1flowbasepkg".into(),
             package_bytes: archive(),

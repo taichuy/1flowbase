@@ -411,13 +411,13 @@ pub trait PluginRepository: Send + Sync {
         &self,
         input: &UpdatePluginDesiredStateInput,
     ) -> anyhow::Result<domain::PluginInstallationRecord>;
-    /// Restore a rejected managed runtime activation only while its revision still owns selection.
+    /// Restore a rejected non-host runtime activation only while its revision still owns selection.
     /// False means a newer selection or installation change must remain untouched.
     async fn compare_restore_desired_state(
         &self,
         _input: &CompareRestorePluginDesiredStateInput,
     ) -> anyhow::Result<bool> {
-        anyhow::bail!("conditional managed desired-state restoration is not configured")
+        anyhow::bail!("conditional runtime desired-state restoration is not configured")
     }
     async fn upsert_artifact_instance(
         &self,
@@ -720,6 +720,12 @@ pub trait PluginRepository: Send + Sync {
         &self,
         workspace_id: Uuid,
     ) -> anyhow::Result<Vec<domain::PluginAssignmentRecord>>;
+    /// Active workspace selections across all workspaces, independent of actor visibility.
+    async fn list_active_workspace_assignments(
+        &self,
+    ) -> anyhow::Result<Vec<domain::PluginAssignmentRecord>> {
+        anyhow::bail!("active workspace assignment enumeration is not configured")
+    }
     async fn list_assigned_installation_ids(&self) -> anyhow::Result<Vec<Uuid>>;
     /// Installations with a live consumer in any workspace. Historical import provenance is
     /// excluded, as are expired model-provider previews.
@@ -745,6 +751,16 @@ pub trait PluginRepository: Send + Sync {
         _input: &UpdatePluginDesiredStateInput,
     ) -> anyhow::Result<Option<domain::PluginInstallationRecord>> {
         anyhow::bail!("plugin activation rollback is not supported")
+    }
+    /// Repair compatible sibling references only for the currently active workspace assignment.
+    /// Returns the number of instance rows actually rebound.
+    async fn reconcile_family_instances(
+        &self,
+        workspace_id: Uuid,
+        installation_id: Uuid,
+    ) -> anyhow::Result<u64> {
+        let _ = (workspace_id, installation_id);
+        anyhow::bail!("family instance reconciliation is not supported")
     }
     /// Atomically verify target readiness, migrate workspace provider instances + catalog caches,
     /// update the workspace assignment, and retire the previous version when unreferenced.
@@ -995,8 +1011,11 @@ pub struct CommitProviderVersionSwitchInput {
     pub target_manifest_fingerprint: Option<String>,
     pub validate_manifest: ValidateInstalledPluginManifest,
     pub target_protocol: String,
-    pub model_discovery_mode: domain::ModelProviderDiscoveryMode,
-    pub catalog_source: domain::ModelProviderCatalogSource,
+    /// Only model-provider targets have a package-backed catalog to migrate.
+    pub provider_catalog: Option<(
+        domain::ModelProviderDiscoveryMode,
+        domain::ModelProviderCatalogSource,
+    )>,
     pub actor_user_id: Uuid,
 }
 

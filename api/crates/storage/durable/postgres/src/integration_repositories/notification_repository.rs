@@ -162,6 +162,30 @@ impl NotificationRepository for PgControlPlaneStore {
             .transpose()
             .map_err(|_| Error::Conflict("notification_authorization_state").into())
     }
+    async fn notification_authorization_views(
+        &self,
+        workspace_id: Uuid,
+        ids: &[Uuid],
+    ) -> Result<
+        std::collections::HashMap<Uuid, Option<extension_contracts::NotificationAuthorizationView>>,
+    > {
+        let rows: Vec<(Uuid, Option<Value>)> = sqlx::query_as(
+            "SELECT id, authorization_json FROM notification_instances WHERE workspace_id=$1 AND id=ANY($2)",
+        )
+        .bind(workspace_id)
+        .bind(ids)
+        .fetch_all(self.pool())
+        .await?;
+        rows.into_iter()
+            .map(|(id, value)| {
+                let view = value
+                    .map(serde_json::from_value)
+                    .transpose()
+                    .map_err(|_| Error::Conflict("notification_authorization_state"))?;
+                Ok((id, view))
+            })
+            .collect()
+    }
     async fn resolve_notification_authorization(
         &self,
         workspace_id: Uuid,

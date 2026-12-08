@@ -31,7 +31,7 @@ const instance = {
 describe('public Auth Block host adapter', () => {
   beforeEach(() => apiFetch.mockReset());
 
-  test('external login navigation is bound to the active entry and the Host start route', () => {
+  test('external login navigation is bound to the active entry and the per-entry start route', () => {
     const redirect = vi.fn();
     let current = true;
     const context = createPublicAuthNativeBlockContextCapabilities({
@@ -40,16 +40,17 @@ describe('public Auth Block host adapter', () => {
       isCurrentInstance: () => current,
       outputs: { publish: () => ({ ok: true, stale: false }) },
       loginEntryId: 'entry&return_to=https://untrusted.example',
+      invitationToken: ' inv-token-1 ',
       redirect
     });
     context.auth.redirectToExternalLogin();
     const target = new URL(redirect.mock.calls[0][0]);
     expect(target.origin).toBe(window.location.origin);
-    expect(target.pathname).toBe('/api/public/auth/external/start');
-    expect([...target.searchParams.keys()]).toEqual(['login_entry_id']);
-    expect(target.searchParams.get('login_entry_id')).toBe(
-      'entry&return_to=https://untrusted.example'
+    expect(target.pathname).toBe(
+      `/api/public/auth/entries/${encodeURIComponent('entry&return_to=https://untrusted.example')}/start`
     );
+    expect([...target.searchParams.keys()]).toEqual(['invitation_token']);
+    expect(target.searchParams.get('invitation_token')).toBe('inv-token-1');
     current = false;
     expect(() => context.auth.redirectToExternalLogin()).toThrow(
       'no longer active'

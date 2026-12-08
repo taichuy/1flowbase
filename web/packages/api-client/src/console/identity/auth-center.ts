@@ -14,6 +14,7 @@ export interface ConsoleAuthCenterConfigField {
   precision?: number;
   description?: string;
   default_value?: string | number | boolean | null;
+  value_template?: string;
 }
 
 export interface ConsoleAuthCenterLoginEntryConfigValues {

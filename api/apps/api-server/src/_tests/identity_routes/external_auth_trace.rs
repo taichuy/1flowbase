@@ -1,8 +1,8 @@
 #[test]
 fn external_auth_trace_never_records_callback_credentials_or_state() {
     for path in [
-        "/api/public/auth/external/callback",
-        "/api/public/auth/external/start",
+        "/api/public/auth/entries/fixture/provider/callback",
+        "/api/public/auth/entries/fixture/start",
     ] {
         let uri = format!("{path}?code=fixture-secret-code&state=fixture-secret-state")
             .parse()

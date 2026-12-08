@@ -152,22 +152,20 @@ function buildBackendCargoCommand({
 }
 
 function buildImageLlmVisionGateCommands({ cargoJobs, cargoTestThreads, incremental = false }) {
-  return IMAGE_LLM_VISION_GATE_TARGETS.map((target) => ({
-    label: target.label,
-    command: 'cargo',
-    args: [
-      'test',
-      '-p',
-      target.packageName,
-      '--jobs',
-      String(cargoJobs),
-      target.filter,
-      '--',
-      `--test-threads=${cargoTestThreads}`,
-    ],
-    cwd: 'api',
+  const command = (label, packageName, selection) => ({
+    label, command: 'cargo', cwd: 'api',
+    args: ['test', '-p', packageName, '--jobs', String(cargoJobs), ...selection, `--test-threads=${cargoTestThreads}`],
     env: buildCargoCommandEnv({ cargoParallelism: cargoJobs, incremental, testProfile: true }),
-  }));
+  });
+  const batches = Map.groupBy(IMAGE_LLM_VISION_GATE_TARGETS.filter(target => target.exact), target => target.packageName);
+  return [
+    ...Array.from(batches, ([pkg, targets]) => ({
+      ...command(`cargo-test-image-llm-vision-${pkg}`, pkg, ['--lib', '--', '--exact', ...targets.map(target => target.filter)]),
+      requiredTestTargets: targets,
+    })),
+    ...IMAGE_LLM_VISION_GATE_TARGETS.filter(target => !target.exact)
+      .map(target => command(target.label, target.packageName, [target.filter, '--'])),
+  ];
 }
 
 function buildBackendTestCommands({

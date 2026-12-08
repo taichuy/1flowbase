@@ -259,23 +259,7 @@ function extractRootBlockIds(roots: unknown): string[] {
     .filter((id): id is string => typeof id === 'string' && id.length > 0);
 }
 
-function seedSupportingFrontstageQueries({
-  queryClient,
-  workspaceId,
-  actorId,
-  me,
-  deferSupportingCatalogs = false
-}: {
-  queryClient: QueryClient;
-  workspaceId: string;
-  actorId: string;
-  me: NonNullable<AuthSnapshot['me']>;
-  deferSupportingCatalogs?: boolean;
-}): () => void {
-  const permissionFingerprint =
-    createFrontstageBlockCatalogPermissionFingerprint(me);
-  const locale = resolveAppLocale(resolveAuthenticatedLocale(me));
-
+function ensureStartupSystemMetadataPrefetch(queryClient: QueryClient) {
   const seededMetadata = getSeededPublicSystemMetadata();
   if (
     seededMetadata?.system_name !== undefined &&
@@ -294,6 +278,24 @@ function seedSupportingFrontstageQueries({
       staleTime: 60_000
     });
   }
+}
+
+function seedSupportingFrontstageQueries({
+  queryClient,
+  workspaceId,
+  actorId,
+  me,
+  deferSupportingCatalogs = false
+}: {
+  queryClient: QueryClient;
+  workspaceId: string;
+  actorId: string;
+  me: NonNullable<AuthSnapshot['me']>;
+  deferSupportingCatalogs?: boolean;
+}): () => void {
+  const permissionFingerprint =
+    createFrontstageBlockCatalogPermissionFingerprint(me);
+  const locale = resolveAppLocale(resolveAuthenticatedLocale(me));
 
   let catalogStarted = false;
   const runSupportingCatalogs = () => {
@@ -842,6 +844,7 @@ export async function prepareAuthenticatedStartupMount(
     return { targetPath: '/sign-in' };
   }
 
+  ensureStartupSystemMetadataPrefetch(queryClient);
   const profile =
     options.concurrencyProfile ?? resolveRuntimeConcurrencyProfile();
   const rawPathname =
@@ -967,6 +970,7 @@ export function prewarmAuthenticatedStartup(
     options.concurrencyProfile ?? resolveRuntimeConcurrencyProfile();
   const { slot, scope } = createPrewarmedSlot(snapshot);
   const { queryClient, workspaceId } = slot;
+  ensureStartupSystemMetadataPrefetch(queryClient);
   const pathname =
     options.getPathname?.() ??
     (typeof window !== 'undefined' ? window.location.pathname : '/');
@@ -1110,6 +1114,7 @@ export function startFrontstageStartupPrefetch(
       effectivePathname
     ]);
     if (fingerprint === previousFingerprint) return;
+    ensureStartupSystemMetadataPrefetch(queryClient);
     previousFingerprint = fingerprint;
     const generation = ++activeGeneration;
     const isCurrent = () => {

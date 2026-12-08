@@ -11,8 +11,6 @@ use axum::{extract::Request, Router};
 use futures_util::FutureExt;
 use plugin_framework::HostExtensionContributionManifest;
 use tower::ServiceExt;
-use tower_http::trace::TraceLayer;
-use utoipa::OpenApi;
 use uuid::Uuid;
 
 use crate::{
@@ -54,7 +52,22 @@ pub(crate) struct ManagedGenerationPublisher {
 }
 
 impl ManagedGenerationPublisher {
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn new(
+        state: &Arc<ApiState>,
+        config: ApiConfig,
+        host_contributions: Vec<HostExtensionContributionManifest>,
+        initial_router: Router,
+    ) -> anyhow::Result<Arc<Self>> {
+        let publisher =
+            Self::from_host_template(state, config, host_contributions, initial_router)?;
+        crate::managed_services::stream::publish_generation(
+            crate::managed_services::stream_ticket::generation(state).map_err(|error| error.0)?,
+        );
+        Ok(publisher)
+    }
+
+    pub(crate) fn from_host_template(
         state: &Arc<ApiState>,
         config: ApiConfig,
         host_contributions: Vec<HostExtensionContributionManifest>,
@@ -97,9 +110,6 @@ impl ManagedGenerationPublisher {
             .filter(|definition| !managed_interfaces.contains(definition.interface_id().as_str()))
             .map(|definition| definition.interface_id().as_str().to_owned())
             .collect();
-        crate::managed_services::stream::publish_generation(
-            crate::managed_services::stream_ticket::generation(state).map_err(|error| error.0)?,
-        );
         Ok(Arc::new(Self {
             native_interfaces,
             current: RwLock::new(PublishedGeneration {
@@ -236,6 +246,16 @@ impl ManagedGenerationPublisher {
         let mut state = self.template.clone();
         state.settings_feature_registry = plan.settings_feature_registry;
         state.console_operation_registry = plan.console_operation_registry;
+        state.console_policy_projector =
+            api_host_kernel::middleware::console_policy_projection::ConsolePolicyProjector::new(
+                state.bootstrap_workspace_id,
+                state.console_operation_registry.clone(),
+                state.settings_feature_registry.clone(),
+                state.console_policy_reader.clone(),
+                control_plane::navigation_cache::NavigationCache(
+                    state.infrastructure.cache_store(),
+                ),
+            );
         state.console_surface_registry = Arc::new(
             plan.console_surface_registry
                 .as_ref()
@@ -249,27 +269,22 @@ impl ManagedGenerationPublisher {
                 ),
         );
         state.extension_boot_snapshot = Some(boot.clone());
-        let mut docs_document = serde_json::to_value(crate::openapi::ApiDoc::openapi())?;
-        crate::managed_services::append_openapi(
-            &mut docs_document,
-            state.console_surface_registry.managed_services(),
-        );
-        state.api_docs = Arc::new(
-            crate::openapi_docs::build_api_docs_registry_with_cookie_name(
-                docs_document,
-                &self.config.cookie_name,
-            )?
-            .with_default_cache()?,
-        );
+        let managed_paths =
+            crate::openapi::managed_paths(state.console_surface_registry.managed_services());
+        state.api_docs = Arc::new(crate::openapi_docs::managed_docs_registry(
+            &self.config.cookie_name,
+            managed_paths.clone(),
+        )?);
         let state = Arc::new(state);
-        let owner =
-            boot.publish_complete_catalog_with_route_assembly(&state, plan.route_assembly.clone())?;
-        let document = crate::openapi::dynamic_openapi_document(&state)
+        let include_docs = self.config.env != ApiEnvironment::Production;
+        let (owner, (router, mounted)) = boot.publish_complete_catalog_and_routes(
+            &state,
+            include_docs,
+            Some(plan.route_assembly),
+        )?;
+        let document = crate::openapi::endpoint_catalog_document(&state, managed_paths)
             .await
             .map_err(|error| error.0)?;
-        let include_docs = self.config.env != ApiEnvironment::Production;
-        let (router, mounted) =
-            crate::console_router_with_assembly(state.clone(), include_docs, plan.route_assembly);
         crate::publish_external_endpoint_catalog(&state, &mounted, include_docs, &document)?;
         let permission_catalog =
             control_plane::role::console_policy_migration::compiled_catalog_from_inventory(
@@ -285,9 +300,7 @@ impl ManagedGenerationPublisher {
             stream_generation: crate::managed_services::stream_ticket::generation(&state)
                 .map_err(|error| error.0)?,
             permission_catalog,
-            router: router
-                .layer(crate::cors_layer(&self.config))
-                .layer(TraceLayer::new_for_http()),
+            router: crate::configured_http_router(router, &self.config),
         })
     }
 

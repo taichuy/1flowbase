@@ -153,6 +153,54 @@ async fn system_branding_public_read_and_persistence_keep_html_verbatim() {
     .await;
     assert_eq!(public["data"]["hide_login_tagline"], false);
 
+    let mut cleared_logo = value.clone();
+    cleared_logo["hide_login_tagline"] = json!(false);
+    cleared_logo["logo_url"] = json!("");
+    let (status, saved) = request(
+        &app,
+        "PUT",
+        "/api/console/settings/system",
+        &cookie,
+        &csrf,
+        cleared_logo.clone(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{saved}");
+    assert_eq!(saved["data"]["logo_url"], "");
+    let (_, public) = request(
+        &app,
+        "GET",
+        "/api/public/system-metadata",
+        "",
+        "",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(public["data"]["logo_url"], "");
+    let (_, persisted) = request(
+        &app,
+        "GET",
+        "/api/console/settings/system",
+        &cookie,
+        "",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(persisted["data"]["logo_url"], "");
+
+    let mut whitespace_logo = cleared_logo.clone();
+    whitespace_logo["logo_url"] = json!("   ");
+    let (status, _) = request(
+        &app,
+        "PUT",
+        "/api/console/settings/system",
+        &cookie,
+        &csrf,
+        whitespace_logo,
+    )
+    .await;
+    assert_eq!(status, StatusCode::BAD_REQUEST);
+
     let (status, _) = request(&app, "PUT", "/api/console/settings/system", "", "", value).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }

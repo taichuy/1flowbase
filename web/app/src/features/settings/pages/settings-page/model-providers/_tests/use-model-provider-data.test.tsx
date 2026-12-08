@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+﻿import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -133,7 +133,7 @@ describe('useModelProviderData', () => {
           installation_id: 'installation-1',
           local_version: '0.1.0',
           local_checksum: null,
-          installed_path: '/tmp/openai-compatible',
+          local_path: '/tmp/openai-compatible',
           artifact_status: 'ready',
           runtime_status: 'active',
           checked_at: '2026-08-20T10:00:00Z',
@@ -198,7 +198,7 @@ describe('useModelProviderData', () => {
           installation_id: 'installation-1',
           local_version: '0.1.0',
           local_checksum: null,
-          installed_path: '/plugins/openai-compatible',
+          local_path: '/plugins/openai-compatible',
           artifact_status: 'ready',
           runtime_status: 'active',
           checked_at: '2026-08-20T10:00:00Z',

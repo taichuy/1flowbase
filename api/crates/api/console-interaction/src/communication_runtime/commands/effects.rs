@@ -20,15 +20,36 @@ use extension_contracts::{
 const NEW_SESSION_REPLY: &str =
     "The previous conversation has stopped generating. A new conversation has started.";
 
-pub(super) async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+    wakes: &ChannelWakes,
+) {
+    let mut backoff = IdleBackoff::new(POLL_INTERVAL);
     loop {
         if *stop.borrow() {
             return;
         }
-        if let Err(error) = process_next(&state, key, stop.clone()).await {
-            tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication builtin command deferred");
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
+        match process_next(state, key, stop.clone()).await {
+            Ok(true) => {
+                wakes.delivery.notify_one();
+                wakes.admission.notify_one();
+                backoff.reset();
+                continue;
+            }
+            Ok(false) => {}
+            Err(error) => {
+                backoff.reset();
+                tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication builtin command deferred");
+            }
         }
-        if !wait(&mut stop).await {
+        drop(lease);
+        if !wait(&mut stop, &mut backoff, &wakes.effects).await {
             return;
         }
     }
@@ -39,13 +60,13 @@ async fn process_next(
     state: &ApiState,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
-) -> Result<()> {
+) -> Result<bool> {
     let claim = {
         let _permit = match state.system_maintenance.try_enter_write(
             control_plane::system_recovery::SystemWriteOwner::CommunicationExecution,
         ) {
             Ok(permit) => permit,
-            Err(_) => return Ok(()),
+            Err(_) => return Ok(false),
         };
         state
             .notification_service
@@ -53,7 +74,7 @@ async fn process_next(
             .await?
     };
     let Some(claim) = claim else {
-        return Ok(());
+        return Ok(false);
     };
     let work = execute(state, &claim);
     tokio::pin!(work);
@@ -62,8 +83,8 @@ async fn process_next(
     loop {
         tokio::select! {
             biased;
-            _ = stop.changed() => return Ok(()),
-            result = &mut work => return result,
+            _ = stop.changed() => return Ok(false),
+            result = &mut work => return result.map(|()|true),
             _ = heartbeat.tick() => {
                 let _permit = state.system_maintenance.try_enter_write(control_plane::system_recovery::SystemWriteOwner::CommunicationExecution)?;
                 ensure!(state.notification_service.renew_builtin_command_claim(&claim,LEASE_SECONDS).await?,"command effect claim lost");

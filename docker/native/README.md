@@ -26,7 +26,7 @@ Linux/macOS use `1flowbase`, `start.sh` and `upgrade.sh`. Archive names contain 
 - Use UTF-8 `KEY=value` entries, single-quoted literals, JSON-style double-quoted escapes and comments. No shell execution or variable expansion occurs. Duplicate keys and malformed entries fail explicitly.
 - `__GENERATE__` database passwords and encryption keys are generated and saved to `.env` on first launch, then remain stable. Preserve the original `.env` with your data. Do not arbitrarily change credentials for an existing database or its encryption key.
 - `API_SERVER_ADDR` defaults to `127.0.0.1:7800`. `API_DATABASE_URL` points to bundled PostgreSQL on `127.0.0.1:35432`, using the `postgres` user and `1flowbase` database.
-- If changing the public address, update `API_AUTH_PUBLIC_ORIGIN` / `API_ALLOWED_ORIGINS` as well. If changing `FLOWBASE_DATA_DIR`, adjust the related storage paths.
+- If changing the public address, update `API_ALLOWED_ORIGINS` as well. If changing `FLOWBASE_DATA_DIR`, adjust the related storage paths.
 - Set `FLOWBASE_OPEN_BROWSER=false` to suppress browser opening. Restart after configuration changes.
 
 ## Update this installation

@@ -110,6 +110,14 @@ pub trait NotificationRepository: Send + Sync {
         workspace_id: Uuid,
         id: Uuid,
     ) -> anyhow::Result<Option<extension_contracts::NotificationAuthorizationView>>;
+    /// Only requested IDs in this workspace are returned. A present key with None is SQL NULL.
+    async fn notification_authorization_views(
+        &self,
+        workspace_id: Uuid,
+        ids: &[Uuid],
+    ) -> anyhow::Result<
+        std::collections::HashMap<Uuid, Option<extension_contracts::NotificationAuthorizationView>>,
+    >;
     async fn resolve_notification_authorization(
         &self,
         workspace_id: Uuid,

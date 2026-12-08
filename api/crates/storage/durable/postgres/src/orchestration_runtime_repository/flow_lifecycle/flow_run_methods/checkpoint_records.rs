@@ -130,7 +130,7 @@ impl PgControlPlaneStore {
         .bind(input.flow_run_id)
         .bind(input.node_run_id)
         .bind(&input.callback_kind)
-        .bind(lossless_json_parameter(&(&input.request_payload)))
+        .bind(Self::run_json_parameter(&mut tx, input.flow_run_id, "callback_request", &input.request_payload).await?)
         .bind(lossless_json_parameter(&(&input.external_ref_payload)))
         .fetch_one(&mut *tx)
         .await?;
@@ -172,7 +172,12 @@ impl PgControlPlaneStore {
         input: &CompleteCallbackTaskInput,
     ) -> Result<domain::CallbackTaskRecord> {
         let mut tx = self.pool().begin().await?;
-        lock_callback_task_mutation(&mut tx, input.callback_task_id).await?;
+        let run = lock_callback_task_mutation(&mut tx, input.callback_task_id)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("callback_task"))?;
+        let packet =
+            Self::run_json_parameter(&mut tx, run, "callback_response", &input.response_payload)
+                .await?;
         let row = sqlx::query(
             r#"
             update flow_run_callback_tasks
@@ -198,11 +203,15 @@ impl PgControlPlaneStore {
             "#,
         )
         .bind(input.callback_task_id)
-        .bind(lossless_json_parameter(&(&input.response_payload)))
+        .bind(&packet)
         .bind(input.completed_at)
         .fetch_optional(&mut *tx)
         .await?;
-        tx.commit().await?;
+        if row.is_some() {
+            tx.commit().await?
+        } else {
+            tx.rollback().await?
+        }
 
         let row = match row {
             Some(row) => row,
@@ -216,15 +225,20 @@ impl PgControlPlaneStore {
                                 else runtime_original_json(external_ref_payload, flow_run_callback_tasks.raw_json_payloads, 'external_ref_payload') end as external_ref_payload,
                            created_at, completed_at
                       from flow_run_callback_tasks
-                     where id = $1 and status = 'completed' and response_payload = ($2::jsonb -> 0)
-                       and (raw_json_payloads -> 'response_payload') is not distinct from nullif($2::jsonb -> 1, 'null'::jsonb)
+                     where id = $1 and status = 'completed'
                     "#,
                 )
                 .bind(input.callback_task_id)
-                .bind(lossless_json_parameter(&input.response_payload))
                 .fetch_optional(self.pool())
                 .await?;
                 if let Some(replay) = replay {
+                    if replay
+                        .try_get::<Option<Value>, _>("response_payload")?
+                        .as_ref()
+                        != Some(&input.response_payload)
+                    {
+                        return Err(ControlPlaneError::Conflict("callback_task_not_pending").into());
+                    }
                     replay
                 } else if self
                     .get_callback_task(input.callback_task_id)

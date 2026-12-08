@@ -19,6 +19,7 @@ const SETTINGS_NAMESPACES: Record<string, readonly ApplicationNamespace[]> = {
     'agentFlow'
   ],
   backups: ['settingsSystemBackups', 'settingsSystemTemplates'],
+  communications: ['notifications', 'applications', 'agentFlow'],
   events: ['settingsEvents'],
   roles: ['settingsRecordPermissions'],
   'data-models': ['settingsRecordPermissions'],

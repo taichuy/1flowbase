@@ -277,3 +277,151 @@ async fn client_directory_compaction_rejects_original_identity_and_scoped_sectio
         .await
         .is_err());
 }
+
+#[tokio::test]
+async fn terminal_directory_seal_reads_shared_locators_and_reclaims_only_last_owner() {
+    let (store, run, first) = fixture().await;
+    let second = Uuid::now_v7();
+    begin(&store, run, None, second).await;
+    let mut assistant = step(run, None, second, second, "emitted", "assistant");
+    assistant.response_id = Some("response-42".into());
+    append(
+        &store,
+        run,
+        None,
+        second,
+        ClientTrajectoryFact::Step {
+            step: Box::new(assistant),
+        },
+    )
+    .await;
+    let result = json!([{"type":"output_text","text":"assistant\0answer"}]);
+    section(&store, run, None, second, second, "result", result.clone()).await;
+    section(&store, run, None, first, first, "result", result.clone()).await;
+    section(
+        &store,
+        run,
+        None,
+        second,
+        second,
+        "timing",
+        json!({"observed_at":AT}),
+    )
+    .await;
+    let before = store
+        .client_trajectory_page(run, None, None, 10)
+        .await
+        .unwrap()
+        .items;
+    let shared: Uuid = sqlx::query_scalar(
+        "select content_id from client_trajectory_sections where step_id=$1 and section='result'",
+    )
+    .bind(second)
+    .fetch_one(store.pool())
+    .await
+    .unwrap();
+    sqlx::query("update client_trajectory_captures set status='incomplete' where request_id=$1")
+        .bind(second)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store.seal_and_publish_client_archive(second).await.unwrap();
+    let facts:(bool,Vec<Uuid>,Vec<String>,String,i64,i64)=sqlx::query_as("select directory_packed,packed_content_ids,emitted_response_ids,last_emitted_assistant_text,(select count(*) from client_trajectory_steps where request_id=$1),(select count(*) from client_trajectory_sections where request_id=$1) from client_trajectory_captures where request_id=$1").bind(second).fetch_one(store.pool()).await.unwrap();
+    assert_eq!(
+        facts,
+        (
+            true,
+            vec![shared],
+            vec!["response-42".into()],
+            "assistant\\u0000answer".into(),
+            0,
+            0
+        )
+    );
+    let text: String =
+        sqlx::query_scalar("select application_run_log_task_last_client_text(array[$1])")
+            .bind(run)
+            .fetch_one(store.pool())
+            .await
+            .unwrap();
+    assert_eq!(text, "assistant\\u0000answer");
+    let page = store
+        .client_trajectory_page(run, None, None, 10)
+        .await
+        .unwrap();
+    assert_eq!(page.integrity, "incomplete");
+    assert_eq!(
+        serde_json::to_value(page.items).unwrap(),
+        serde_json::to_value(before).unwrap()
+    );
+    assert_eq!(
+        store
+            .client_trajectory_section(run, None, second, "result", None, 1)
+            .await
+            .unwrap()
+            .unwrap()
+            .items[0]
+            .value,
+        result
+    );
+    assert_eq!(
+        store
+            .client_trajectory_section(run, None, second, "timing", None, 1)
+            .await
+            .unwrap()
+            .unwrap()
+            .items[0]
+            .value,
+        json!({"observed_at":AT})
+    );
+    sqlx::query("update client_trajectory_captures set status='complete' where request_id=$1")
+        .bind(first)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .compact_client_trajectory_directories(&[run], 10)
+            .await
+            .unwrap(),
+        1
+    );
+    sqlx::query("delete from client_trajectory_captures where request_id=$1")
+        .bind(first)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .client_trajectory_section(run, None, second, "result", None, 1)
+            .await
+            .unwrap()
+            .unwrap()
+            .items[0]
+            .value,
+        result
+    );
+    // Late result must reopen the physical directory with its original sequences and locators.
+    section(&store, run, None, second, second, "result", json!("later")).await;
+    let items = store
+        .client_trajectory_section(run, None, second, "result", None, 2)
+        .await
+        .unwrap()
+        .unwrap()
+        .items;
+    assert_eq!(items[0].value, result);
+    assert_eq!(items[1].value, json!("later"));
+    store.seal_and_publish_client_archive(second).await.unwrap();
+    sqlx::query("delete from client_trajectory_captures where request_id=$1")
+        .bind(second)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let retained: bool =
+        sqlx::query_scalar("select exists(select 1 from runtime_canonical_contents where id=$1)")
+            .bind(shared)
+            .fetch_one(store.pool())
+            .await
+            .unwrap();
+    assert!(!retained);
+}

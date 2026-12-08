@@ -101,7 +101,7 @@ async fn ac_1785_reinstalling_a_missing_artifact_reactivates_the_retained_family
 }
 
 #[tokio::test]
-async fn plugin_management_service_switches_to_a_local_version_without_redownloading() {
+async fn switch_from_missing_current_to_local_target_does_not_redownload() {
     let workspace_id = Uuid::now_v7();
     let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
         workspace_id,
@@ -124,14 +124,6 @@ async fn plugin_management_service_switches_to_a_local_version_without_redownloa
         PluginDesiredState::ActiveRequested,
     )
     .await;
-    let target_installation = seed_test_installation(
-        &repository,
-        &install_root,
-        "fixture_provider",
-        "0.2.0",
-        PluginDesiredState::ActiveRequested,
-    )
-    .await;
     repository
         .create_assignment(&CreatePluginAssignmentInput {
             installation_id: current_installation,
@@ -142,6 +134,28 @@ async fn plugin_management_service_switches_to_a_local_version_without_redownloa
         .await
         .unwrap();
 
+    fs::remove_dir_all(install_root.join("installed/fixture_provider/0.1.0")).unwrap();
+    let current = service
+        .refresh_current_node_artifact(
+            crate::plugin_management::RefreshCurrentNodePluginArtifactCommand {
+                actor_user_id: repository.actor.user_id,
+                installation_id: current_installation,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        current.artifact_status,
+        PluginArtifactInstanceStatus::Missing
+    );
+    let target_installation = seed_test_installation(
+        &repository,
+        &install_root,
+        "fixture_provider",
+        "0.2.0",
+        PluginDesiredState::ActiveRequested,
+    )
+    .await;
     let task = service
         .switch_version(SwitchPluginVersionCommand {
             actor_user_id: repository.actor.user_id,
@@ -393,23 +407,23 @@ async fn ac_001_ac_002_upgrade_latest_installs_and_loads_existing_global_target_
         .await
         .unwrap()
         .installation;
-    let current = seed_test_installation(
-        &repository,
-        &current_node_root,
-        "openai_compatible",
-        "0.0.9",
-        PluginDesiredState::ActiveRequested,
-    )
-    .await;
-    repository
-        .create_assignment(&CreatePluginAssignmentInput {
-            installation_id: current,
-            workspace_id,
-            provider_code: "openai_compatible".into(),
+    // Admit both versions from the same publisher. The previous version is
+    // selected globally, while the target artifact is absent on current-node.
+    let current = global_service
+        .install_uploaded_plugin(InstallUploadedPluginCommand {
             actor_user_id: repository.actor.user_id,
+            file_name: "openai_compatible-0.0.9.1flowbasepkg".into(),
+            package_bytes: build_openai_compatible_package_bytes("0.0.9", false),
         })
         .await
-        .unwrap();
+        .unwrap()
+        .installation;
+    assert_eq!(
+        repository
+            .assignment_installation_id("openai_compatible")
+            .await,
+        current.id
+    );
 
     let task = current_node_service
         .upgrade_latest(UpgradeLatestPluginFamilyCommand {
@@ -779,6 +793,81 @@ async fn ac_002_workspace_assignment_rejects_legacy_provider_contract() {
         .is_empty());
 }
 
+fn data_source_version(
+    version: &str,
+    desired_state: PluginDesiredState,
+    actor_user_id: Uuid,
+) -> UpsertPluginInstallationInput {
+    UpsertPluginInstallationInput {
+        installation_id: Uuid::now_v7(),
+        category: ExtensionCategory::RuntimeExtensions,
+        organization: "1flowbase".into(),
+        provider_code: "http_source".into(),
+        plugin_id: format!("http_source@{version}"),
+        plugin_version: version.into(),
+        contract_version: "1flowbase.data_source/v1".into(),
+        protocol: "data_source".into(),
+        display_name: "HTTP Source".into(),
+        source_kind: "uploaded".into(),
+        trust_level: "checksum_only".into(),
+        verification_status: PluginVerificationStatus::Valid,
+        desired_state,
+        expected_checksum: None,
+        signature_status: ExtensionSignatureStatus::Missing,
+        signature_algorithm: None,
+        signing_key_id: None,
+        metadata_json: serde_json::json!({}),
+        is_system_reserved: false,
+        actor_user_id,
+    }
+}
+
+#[tokio::test]
+async fn data_source_switch_needs_no_model_provider_package_or_catalog() {
+    let (service, repository, actor_user_id, target, workspace_id) =
+        seed_data_source_runtime_installation().await;
+    let previous = repository
+        .upsert_installation(&data_source_version(
+            "0.0.9",
+            PluginDesiredState::ActiveRequested,
+            actor_user_id,
+        ))
+        .await
+        .unwrap();
+    repository
+        .create_assignment(&CreatePluginAssignmentInput {
+            workspace_id,
+            installation_id: previous.id,
+            provider_code: "http_source".into(),
+            actor_user_id,
+        })
+        .await
+        .unwrap();
+    let task = service
+        .switch_version(SwitchPluginVersionCommand {
+            actor_user_id,
+            provider_code: "http_source".into(),
+            target_installation_id: target,
+        })
+        .await
+        .unwrap();
+    assert_eq!(task.status, PluginTaskStatus::Succeeded);
+    assert_eq!(
+        repository.list_assignments(workspace_id).await.unwrap()[0].installation_id,
+        target
+    );
+    assert!(repository
+        .get_plugin_package_catalog_projection(target)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(!repository
+        .audit_events()
+        .await
+        .iter()
+        .any(|e| e == "provider.instances_migrated_after_plugin_switch"));
+}
+
 async fn seed_data_source_runtime_installation() -> (
     PluginManagementService<MemoryPluginManagementRepository, MemoryProviderRuntime>,
     MemoryPluginManagementRepository,
@@ -868,28 +957,11 @@ config_schema: []
         &install_root,
     );
     let installation = repository
-        .upsert_installation(&UpsertPluginInstallationInput {
-            installation_id: Uuid::now_v7(),
-            category: ExtensionCategory::RuntimeExtensions,
-            organization: "1flowbase".into(),
-            provider_code: "http_source".into(),
-            plugin_id: "http_source@0.1.0".into(),
-            plugin_version: "0.1.0".into(),
-            contract_version: "1flowbase.data_source/v1".into(),
-            protocol: "data_source".into(),
-            display_name: "HTTP Source".into(),
-            source_kind: "uploaded".into(),
-            trust_level: "checksum_only".into(),
-            verification_status: PluginVerificationStatus::Valid,
-            desired_state: PluginDesiredState::Disabled,
-            expected_checksum: None,
-            signature_status: ExtensionSignatureStatus::Missing,
-            signature_algorithm: None,
-            signing_key_id: None,
-            metadata_json: serde_json::json!({}),
-            is_system_reserved: false,
+        .upsert_installation(&data_source_version(
+            "0.1.0",
+            PluginDesiredState::Disabled,
             actor_user_id,
-        })
+        ))
         .await
         .unwrap();
     repository

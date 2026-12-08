@@ -100,7 +100,7 @@ postgres-test-support = { path = "../postgres-test-support" }
 serde_json.workspace = true
 sqlx = { workspace = true, features = ["macros"] }
 storage-durable = { path = "../storage/durable/core" }
-storage-durable-postgres = { path = "../storage/durable/postgres" }
+storage-durable-postgres = { path = "../storage/durable/postgres", features = ["storage-maintenance"] }
 storage-ephemeral = { path = "../storage/ephemeral" }
 time.workspace = true
 tokio.workspace = true

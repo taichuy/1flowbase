@@ -1,6 +1,6 @@
 {
-  "catalog_version": "2.0.9",
-  "semantic_sha256": "sha256:12a7f55003d06723fead00a9124015b369c692df0317574c8e631966f99b1577",
-  "official_commit": "dc101f4f430b70ee15606cfaf2910c4c426e1c25",
-  "release_id": "c489ef1b-7c86-871e-961b-d687511e1576"
+  "catalog_version": "2.0.11",
+  "semantic_sha256": "sha256:a113fdbc265d135b5a02f9a9656ee45cd77fa67ee66c17f2ec384cfd3cb5e49d",
+  "official_commit": "1c7838d836a077600af62bdd874f68e196f53b5e",
+  "release_id": "08faf7d2-b59f-8d44-b3f7-2ae3b686d618"
 }

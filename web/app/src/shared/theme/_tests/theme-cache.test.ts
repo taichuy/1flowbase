@@ -64,3 +64,26 @@ test('does not publish the palette or first-paint snapshot after its owner chang
   const storage = localStorage.getItem('1flowbase.ui.active_theme_css');
   expect(JSON.parse(storage ?? 'null')?.[0]).toBe(JSON.stringify(replacement));
 });
+
+test('reload seed stays stale and live branding updates the one document icon', async () => {
+  const key = '1flowbase.ui.branding';
+  localStorage.setItem(key, JSON.stringify({system_name: 'Reload'}));
+  vi.resetModules();
+  const seed = await import('../../api/system-metadata-seed');
+  expect(seed.getSeededPublicSystemMetadata()).toEqual({system_name: 'Reload'});
+  expect(seed.getSeededPublicSystemMetadataUpdatedAt()).toBe(0);
+  const { applyDocumentBranding } = await import('../../api/system-metadata');
+  const icon = document.head.appendChild(document.createElement('link'));
+  icon.rel = 'icon';
+  icon.type = 'image/svg+xml';
+  for (const logo_url of ['data:image/jpeg;base64,abc', '/new.PNG?v=1', '']) {
+    seed.setSeededPublicSystemMetadata({logo_url: ` ${logo_url} `, system_name: ' Reload ', page_title: '  '});
+    applyDocumentBranding(seed.getSeededPublicSystemMetadata()!);
+    expect(icon).toHaveAttribute('href', logo_url || '/icon.svg');
+    expect(icon).not.toHaveAttribute('type');
+    expect(JSON.parse(localStorage.getItem(key)!)).toEqual({system_name: 'Reload', logo_url, page_title: ''});
+    expect(document.title).toBe('Reload');
+    expect(seed.getSeededPublicSystemMetadataUpdatedAt()).toBeGreaterThan(0);
+  }
+  icon.remove();
+});

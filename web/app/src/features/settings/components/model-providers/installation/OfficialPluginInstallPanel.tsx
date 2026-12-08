@@ -496,12 +496,9 @@ export function OfficialPluginInstallPanel({
           </Typography.Title>
           {sourceMeta ? (
             <Typography.Text type="secondary">
-              {i18nText('settings', 'auto.currently_from')}
-              {sourceMeta.sourceLabel}
-              {i18nText(
-                'settings',
-                'auto.read_installable_supplier_directory_directly_view_instructions_install_workspace'
-              )}
+              {i18nText('settings', 'auto.provider_catalog_source_description', {
+                source: sourceMeta.sourceLabel
+              })}
             </Typography.Text>
           ) : null}
           <div className="model-provider-panel__official-toolbar">

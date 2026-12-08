@@ -39,7 +39,24 @@ export interface ConsoleExtensionWarning {
   overridable: boolean;
 }
 
+export type ConsolePluginFaultDomain = 'node' | 'contract' | 'graph';
+
+export type ConsolePluginQuarantineReasonCode =
+  | 'artifact_missing'
+  | 'artifact_outdated'
+  | 'artifact_mismatched'
+  | 'artifact_corrupted'
+  | 'manifest_incompatible'
+  | 'host_version_incompatible'
+  | 'authorization_missing'
+  | 'dependency_missing'
+  | 'dependency_cycle'
+  | 'dependency_quarantined'
+  | 'resource_conflict'
+  | 'runtime_activation_failed';
+
 export interface ConsoleInstalledExtensionVersion {
+  contract_version: string | null;
   id: string;
   version: string;
   source_kind: string;
@@ -53,6 +70,13 @@ export interface ConsoleInstalledExtensionVersion {
   signing_key_id: string | null;
   status: string;
   is_current: boolean;
+  desired_state: string | null;
+  artifact_status: string | null;
+  runtime_status: string | null;
+  availability_status: string | null;
+  last_error: string | null;
+  quarantine_reason_code: ConsolePluginQuarantineReasonCode | null;
+  quarantine_fault_domain: ConsolePluginFaultDomain | null;
   deletable: boolean;
   delete_reasons: string[];
   created_by: string;
@@ -78,14 +102,14 @@ export interface ConsoleInstalledExtension {
   catalog_id: string;
   organization: string;
   artifact_id: string;
-  display_name?: string | null;
-  description?: string | null;
-  icon?: string | null;
-  protocol?: string | null;
-  plugin_type?: string | null;
-  slot_codes?: string[];
-  host_version_requirement?: string | null;
-  settings_path?: string | null;
+  display_name: string | null;
+  description: string | null;
+  icon: string | null;
+  protocol: string | null;
+  plugin_type: string | null;
+  slot_codes: string[];
+  host_version_requirement: string | null;
+  settings_path: string | null;
   version: string;
   node_id: string;
   source_kind: string;
@@ -100,8 +124,12 @@ export interface ConsoleInstalledExtension {
   status: string;
   is_current: boolean;
   desired_state: string | null;
+  artifact_status: string | null;
   runtime_status: string | null;
   availability_status: string | null;
+  last_error: string | null;
+  quarantine_reason_code: ConsolePluginQuarantineReasonCode | null;
+  quarantine_fault_domain: ConsolePluginFaultDomain | null;
   application_action: ConsoleExtensionApplicationAction;
   application_status: ConsoleExtensionApplicationStatus;
   created_by: string;
@@ -347,12 +375,25 @@ export function disableConsoleInstalledExtension(
 
 export function deleteConsoleInstalledExtension(
   installationId: string,
-  csrfToken: string
+  csrfToken: string,
+  options?: { scope?: 'version' }
 ) {
+  const query = options?.scope
+    ? `?scope=${encodeURIComponent(options.scope)}`
+    : '';
   return apiFetch<ConsoleInstalledExtension>({
-    path: `${BASE}/installed/${encodeURIComponent(installationId)}`,
+    path: `${BASE}/installed/${encodeURIComponent(installationId)}${query}`,
     method: 'DELETE',
     csrfToken
+  });
+}
+
+export function deleteConsoleInstalledExtensionVersion(
+  installationId: string,
+  csrfToken: string
+) {
+  return deleteConsoleInstalledExtension(installationId, csrfToken, {
+    scope: 'version'
   });
 }
 

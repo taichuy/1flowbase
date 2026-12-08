@@ -6,6 +6,7 @@ rust-version.workspace = true
 license.workspace = true
 
 [features]
+test-support = []
 # Offline proof conversion only. Production hosts must not enable this feature.
 responses-history-migration = ["control-plane-contracts/responses-history-migration"]
 

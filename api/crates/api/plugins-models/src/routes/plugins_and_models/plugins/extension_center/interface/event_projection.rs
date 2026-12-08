@@ -79,8 +79,10 @@ impl ApiInput for ExtensionCenterInput {
             Self::QueryContributionAuthorizations(installation_id)
             | Self::Select(installation_id)
             | Self::Enable(installation_id)
-            | Self::Disable(installation_id)
-            | Self::Delete(installation_id) => json!({"path":{"installation_id":installation_id}}),
+            | Self::Disable(installation_id) => json!({"path":{"installation_id":installation_id}}),
+            Self::Delete(installation_id, scope) => {
+                json!({"path":{"installation_id":installation_id},"query":scope.as_ref().map(|scope|json!({"scope":scope})).unwrap_or_else(||json!({}))})
+            }
             Self::ListInstalled(query, _) => json!({"query":event::to_value(query)?}),
             Self::ListCatalog { category, query } => {
                 json!({"path":{"category":category},"query":event::to_value(query)?})

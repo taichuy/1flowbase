@@ -1,4 +1,4 @@
-import { seedAccessFixture } from '../../../../test/fixtures/console-access';
+﻿import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { modelProviderManagerOperations } from './operation-permission-fixture';
 import {
   fireEvent,
@@ -329,7 +329,7 @@ describe('ModelProvidersPage - catalog and family version', () => {
           installation_id: 'installation-1',
           local_version: '0.1.0',
           local_checksum: null,
-          installed_path: '/tmp/plugins/openai_compatible/0.1.0',
+          local_path: '/tmp/plugins/openai_compatible/0.1.0',
           artifact_status: 'ready',
           runtime_status: 'inactive',
           checked_at: '2026-04-18T10:00:00Z',
@@ -577,7 +577,7 @@ describe('ModelProvidersPage - catalog and family version', () => {
           installation_id: 'installation-1',
           local_version: '0.1.0',
           local_checksum: null,
-          installed_path: '/tmp/plugins/openai_compatible/0.1.0',
+          local_path: '/tmp/plugins/openai_compatible/0.1.0',
           artifact_status: 'ready',
           runtime_status: 'inactive',
           checked_at: '2026-04-18T10:00:00Z',
@@ -714,7 +714,7 @@ describe('ModelProvidersPage - catalog and family version', () => {
           installation_id: 'installation-1',
           local_version: '0.0.9',
           local_checksum: null,
-          installed_path: '/tmp/plugins/openai_compatible/0.0.9',
+          local_path: '/tmp/plugins/openai_compatible/0.0.9',
           artifact_status: 'outdated',
           runtime_status: 'inactive',
           checked_at: '2026-04-18T10:00:00Z',
@@ -785,7 +785,7 @@ describe('ModelProvidersPage - catalog and family version', () => {
           installation_id: 'installation-2',
           local_version: '0.2.0',
           local_checksum: null,
-          installed_path: '/tmp/plugins/openai_compatible/0.2.0',
+          local_path: '/tmp/plugins/openai_compatible/0.2.0',
           artifact_status: 'ready',
           runtime_status: 'inactive',
           checked_at: '2026-04-19T10:00:00Z',

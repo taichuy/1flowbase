@@ -101,22 +101,6 @@ async fn set_artifact_status(
         .unwrap();
 }
 
-async fn assign(
-    repository: &MemoryPluginManagementRepository,
-    provider_code: &str,
-    installation_id: Uuid,
-) {
-    repository
-        .create_assignment(&CreatePluginAssignmentInput {
-            installation_id,
-            workspace_id: repository.actor.current_workspace_id,
-            provider_code: provider_code.into(),
-            actor_user_id: repository.actor.user_id,
-        })
-        .await
-        .unwrap();
-}
-
 #[tokio::test]
 async fn official_catalog_aggregates_versions_and_preserves_category_status_boundaries() {
     use ExtensionCategory::*;
@@ -196,7 +180,9 @@ async fn official_catalog_aggregates_versions_and_preserves_category_status_boun
                 .await;
             set_artifact_status(&repository, &install_root, installation_id, status).await;
             if assigned {
-                assign(&repository, provider_code, installation_id).await;
+                repository
+                    .seed_catalog_assignment(installation_id, provider_code)
+                    .await;
             }
         }
     }
@@ -290,7 +276,9 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
             .await;
         set_artifact_status(&repository, &install_root, installation_id, status).await;
         if assigned {
-            assign(&repository, provider_code, installation_id).await;
+            repository
+                .seed_catalog_assignment(installation_id, provider_code)
+                .await;
         }
         if provider_code == "alpha" {
             alpha_ids.push(installation_id);
@@ -322,7 +310,7 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
             .iter()
             .map(|family| family.provider_code.as_str())
             .collect::<Vec<_>>(),
-        vec!["alpha", "zeta"]
+        vec!["alpha", "missing_current", "zeta"]
     );
     let alpha = &families.entries[0];
     assert_eq!(alpha.current_installation_id, alpha_ids[0]);
@@ -355,7 +343,7 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
     for version in &alpha.installed_versions {
         assert_eq!(version.is_current, version.installation_id == alpha_ids[0]);
         assert_eq!(version.source_kind, "official_registry");
-        assert_eq!(version.desired_state, "disabled");
+        assert_eq!(version.desired_state, domain::PluginDesiredState::Disabled);
         if [alpha_ids[2], alpha_ids[3]].contains(&version.installation_id) {
             assert_eq!(
                 version.local_artifact.artifact_status,
@@ -376,7 +364,11 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
             );
         }
     }
-    assert_eq!(families.entries[1].installed_versions.len(), 1);
+    assert_eq!(
+        families.entries[1].current_local_artifact.artifact_status,
+        PluginArtifactInstanceStatus::Missing
+    );
+    assert_eq!(families.entries[2].installed_versions.len(), 1);
     assert_eq!(
         repository.artifact_snapshot_update_count().await,
         snapshot_updates
@@ -394,7 +386,9 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
         .unwrap();
     assert!(filtered.entries.is_empty());
 
-    assign(&repository, "dangling", Uuid::now_v7()).await;
+    repository
+        .seed_catalog_assignment(Uuid::now_v7(), "dangling")
+        .await;
     let error = service
         .list_families(
             repository.actor.user_id,

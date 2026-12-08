@@ -120,23 +120,19 @@ pub(super) struct ScopePlan {
 }
 
 impl ScopePlan {
-    pub fn compile(canonical: &Value, scoped_operations: &[(String, String)]) -> Result<Self> {
+    pub fn compile(canonical: &Canonical, scoped_operations: &[(String, String)]) -> Result<Self> {
         let canonical_map = canonical
+            .base
             .as_object()
             .context("canonical OpenAPI document must be a JSON object")?;
-        let canonical_paths = canonical_map
-            .get("paths")
-            .and_then(Value::as_object)
-            .context("canonical OpenAPI document must contain paths")?;
-        let scoped_security =
-            collect_scoped_security_requirements(canonical_map, scoped_operations)?;
+        let scoped_security = collect_scoped_security_requirements(canonical, scoped_operations)?;
         let scheme_names = collect_security_scheme_names(&scoped_security);
         let mut paths: Vec<(String, Vec<String>)> = Vec::new();
         let mut operation_tags = BTreeSet::new();
         for (path, method) in scoped_operations {
-            let path_item = canonical_paths
-                .get(path)
-                .and_then(Value::as_object)
+            let path_item = canonical
+                .path(path)
+                .as_object()
                 .with_context(|| format!("path `{path}` not found in canonical document"))?;
             let index = paths
                 .iter()
@@ -159,11 +155,11 @@ impl ScopePlan {
         }
         let mut refs = BTreeSet::new();
         for (path, fields) in &paths {
-            if let Some(reference) = canonical_paths[path].get("$ref").and_then(Value::as_str) {
+            if let Some(reference) = canonical.path(path).get("$ref").and_then(Value::as_str) {
                 refs.insert(reference.to_string());
             }
             for key in fields {
-                collect_refs(&canonical_paths[path][key], &mut refs);
+                collect_refs(&canonical.path(path)[key], &mut refs);
             }
         }
         let mut pending_refs = refs.into_iter().collect::<Vec<_>>();
@@ -177,10 +173,11 @@ impl ScopePlan {
                 .strip_prefix('#')
                 .ok_or_else(|| anyhow!("unsupported external $ref `{reference}`"))?;
             let referenced_value = canonical
+                .base
                 .pointer(pointer)
                 .with_context(|| format!("missing referenced node `{reference}`"))?;
             if let Some(component_pointer) = pointer.strip_prefix("/components") {
-                components.insert(canonical, component_pointer, pointer.to_string())?;
+                components.insert(&canonical.base, component_pointer, pointer.to_string())?;
             } else {
                 bail!("unsupported non-components $ref `{reference}`");
             }
@@ -191,11 +188,12 @@ impl ScopePlan {
         for scheme_name in scheme_names {
             let source = format!("/components/securitySchemes/{}", escape_token(&scheme_name));
             canonical
+                .base
                 .pointer(&source)
                 .with_context(|| format!("missing security scheme `{scheme_name}`"))?;
             // Preserve the original asymmetric lookup/insertion for slash/tilde names.
             components.insert(
-                canonical,
+                &canonical.base,
                 &format!("/securitySchemes/{scheme_name}"),
                 source,
             )?;
@@ -223,11 +221,11 @@ impl ScopePlan {
         })
     }
 
-    pub(super) fn materialize(&self, canonical: &Value) -> Value {
+    pub(super) fn materialize(&self, canonical: &Canonical) -> Value {
         let mut spec = Map::new();
-        spec.insert("openapi".into(), canonical["openapi"].clone());
-        spec.insert("info".into(), canonical["info"].clone());
-        if let Some(servers) = canonical.get("servers") {
+        spec.insert("openapi".into(), canonical.base["openapi"].clone());
+        spec.insert("info".into(), canonical.base["info"].clone());
+        if let Some(servers) = canonical.base.get("servers") {
             spec.insert("servers".into(), servers.clone());
         }
         if let Some(security) = &self.security {
@@ -241,21 +239,24 @@ impl ScopePlan {
                     .map(|(path, fields)| {
                         let item = fields
                             .iter()
-                            .map(|key| (key.clone(), canonical["paths"][path][key].clone()))
+                            .map(|key| (key.clone(), canonical.path(path)[key].clone()))
                             .collect();
                         (path.clone(), Value::Object(item))
                     })
                     .collect(),
             ),
         );
-        spec.insert("components".into(), self.components.materialize(canonical));
+        spec.insert(
+            "components".into(),
+            self.components.materialize(&canonical.base),
+        );
         if !self.tags.is_empty() {
             spec.insert(
                 "tags".into(),
                 Value::Array(
                     self.tags
                         .iter()
-                        .map(|index| canonical["tags"][*index].clone())
+                        .map(|index| canonical.base["tags"][*index].clone())
                         .collect(),
                 ),
             );
@@ -268,13 +269,13 @@ impl ScopePlan {
 /// the validated component projection, including legacy overlapping writes.
 /// It never retains or constructs a complete operation document.
 pub struct OperationSpecView<'a> {
-    pub(super) canonical: &'a Value,
+    pub(super) canonical: &'a Canonical,
     pub(super) plan: &'a ScopePlan,
 }
 
 impl OperationSpecView<'_> {
     pub(crate) fn source(&self) -> &Value {
-        self.canonical
+        self.canonical.path_source(&self.plan.paths[0].0)
     }
     pub(crate) fn security(&self) -> Option<&Value> {
         self.plan.security.as_ref()
@@ -284,6 +285,6 @@ impl OperationSpecView<'_> {
         if !tail.is_empty() && !tail.starts_with('/') {
             return None;
         }
-        self.plan.components.pointer(self.canonical, tail)
+        self.plan.components.pointer(&self.canonical.base, tail)
     }
 }

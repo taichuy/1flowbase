@@ -168,3 +168,19 @@ fn exchange_host_services_preserve_large_results_without_truncation() {
         32 * 1024 * 1024 + 1
     );
 }
+
+#[tokio::test]
+async fn authentication_exchange_requires_active_handle_before_deserializing_claim() {
+    for ctx in [None, Some(context())] {
+        let result = execute_callback(
+            MultiplexHostService::AuthenticationExchangeV1,
+            serde_json::json!({}),
+            ctx,
+        )
+        .await;
+        assert_eq!(
+            result["error"]["code"],
+            "authentication_exchange_not_granted"
+        );
+    }
+}

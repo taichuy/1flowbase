@@ -1002,6 +1002,184 @@ async fn ac_008_deletes_capability_plugin_as_a_preserving_family_uninstall() {
     );
 }
 
+#[tokio::test]
+async fn deletes_single_inactive_runtime_version_with_scope_version_and_blocks_current() {
+    let (state, _database_url) = crate::_tests::support::test_api_state_with_database_url().await;
+    let _schema_guard = Arc::clone(&state);
+    let actor = AuthRepository::find_user_for_password_login(
+        &state.store,
+        domain::BUILTIN_PASSWORD_LOGIN_ENTRY_ID,
+        "root",
+    )
+    .await
+    .unwrap()
+    .unwrap();
+    let active_id = Uuid::now_v7();
+    let old_id = Uuid::now_v7();
+    let active_dir = std::path::PathBuf::from(&state.provider_install_root)
+        .join("installed")
+        .join("runtime-version-delete-fixture")
+        .join("0.2.0");
+    let old_dir = std::path::PathBuf::from(&state.provider_install_root)
+        .join("installed")
+        .join("runtime-version-delete-fixture")
+        .join("0.1.0");
+    let old_package = std::path::PathBuf::from(&state.provider_install_root)
+        .join("packages")
+        .join("runtime-version-delete-fixture-0.1.0.1flowbasepkg");
+    std::fs::create_dir_all(&active_dir).unwrap();
+    std::fs::create_dir_all(&old_dir).unwrap();
+    std::fs::create_dir_all(old_package.parent().unwrap()).unwrap();
+    std::fs::write(&old_package, b"fixture-pkg").unwrap();
+
+    for (id, version, is_current, dir, pkg) in [
+        (active_id, "0.2.0", true, &active_dir, None),
+        (
+            old_id,
+            "0.1.0",
+            false,
+            &old_dir,
+            Some(old_package.display().to_string()),
+        ),
+    ] {
+        PluginRepository::upsert_installation(
+            &state.store,
+            &UpsertPluginInstallationInput {
+                installation_id: id,
+                category: domain::ExtensionCategory::RuntimeExtensions,
+                organization: "taichuy".to_string(),
+                provider_code: "runtime_version_delete_fixture".to_string(),
+                plugin_id: format!("runtime_version_delete_fixture@{version}"),
+                plugin_version: version.to_string(),
+                contract_version: plugin_framework::provider_contract::CURRENT_PROVIDER_CONTRACT
+                    .to_string(),
+                protocol: "stdio_json".to_string(),
+                display_name: "Runtime Version Delete Fixture".to_string(),
+                source_kind: "uploaded".to_string(),
+                trust_level: "checksum_only".to_string(),
+                verification_status: domain::PluginVerificationStatus::Valid,
+                desired_state: domain::PluginDesiredState::ActiveRequested,
+                expected_checksum: None,
+                signature_status: domain::ExtensionSignatureStatus::Missing,
+                signature_algorithm: None,
+                signing_key_id: None,
+                metadata_json: json!({}),
+                is_system_reserved: false,
+                actor_user_id: actor.id,
+            },
+        )
+        .await
+        .unwrap();
+        PluginRepository::upsert_artifact_instance(
+            &state.store,
+            &UpsertPluginArtifactInstanceInput {
+                node_id: state.api_node_id.clone(),
+                installation_id: id,
+                local_version: Some(version.to_string()),
+                local_checksum: None,
+                local_path: Some(dir.display().to_string()),
+                package_path: pkg,
+                manifest_fingerprint: None,
+                artifact_status: domain::PluginArtifactInstanceStatus::Ready,
+                runtime_status: if is_current {
+                    domain::PluginRuntimeStatus::Active
+                } else {
+                    domain::PluginRuntimeStatus::Inactive
+                },
+                availability_status: domain::PluginAvailabilityStatus::Available,
+                checked_at: OffsetDateTime::now_utc(),
+                last_error: None,
+                is_current,
+            },
+        )
+        .await
+        .unwrap();
+    }
+
+    let store = state.store.clone();
+    let api_node_id = state.api_node_id.clone();
+    let app = crate::app_with_state_and_config(state, &crate::_tests::support::test_config());
+    let (cookie, csrf) =
+        crate::_tests::support::login_and_capture_cookie(&app, "root", "change-me").await;
+
+    let invalid_scope = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("DELETE")
+                .uri(format!(
+                    "/api/console/settings/extension-center/installed/{old_id}?scope=unknown"
+                ))
+                .header("cookie", &cookie)
+                .header("x-csrf-token", &csrf)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(invalid_scope.status(), StatusCode::BAD_REQUEST);
+
+    let blocked_current = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("DELETE")
+                .uri(format!(
+                    "/api/console/settings/extension-center/installed/{active_id}?scope=version"
+                ))
+                .header("cookie", &cookie)
+                .header("x-csrf-token", &csrf)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(blocked_current.status(), StatusCode::CONFLICT);
+    let blocked_body: serde_json::Value = serde_json::from_slice(
+        &to_bytes(blocked_current.into_body(), usize::MAX)
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(blocked_body["code"], "extension_current_version");
+    assert!(active_dir.exists());
+
+    let deleted_old = app
+        .clone()
+        .oneshot(
+            Request::builder()
+                .method("DELETE")
+                .uri(format!(
+                    "/api/console/settings/extension-center/installed/{old_id}?scope=version"
+                ))
+                .header("cookie", &cookie)
+                .header("x-csrf-token", &csrf)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(deleted_old.status(), StatusCode::OK);
+    assert!(!old_dir.exists());
+    assert!(!old_package.exists());
+    assert!(active_dir.exists());
+    assert!(
+        PluginRepository::get_artifact_instance(&store, &api_node_id, old_id)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    let active_artifact = PluginRepository::get_artifact_instance(&store, &api_node_id, active_id)
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(active_artifact.is_current);
+    assert_eq!(
+        active_artifact.artifact_status,
+        domain::PluginArtifactInstanceStatus::Ready
+    );
+}
+
 #[test]
 fn root_1545_ac_4_catalog_projection_does_not_fabricate_uninstalled_artifact_kind() {
     let mut entry = runtime_entry();
@@ -1098,7 +1276,6 @@ fn root_1545_ac_5_uploaded_invalid_signature_remains_overridable() {
             signing_key_id: Some("unknown".to_string()),
         },
         domain::ExtensionApplicationAction::ActivateI18n,
-        None,
     ));
     assert_eq!(
         challenge

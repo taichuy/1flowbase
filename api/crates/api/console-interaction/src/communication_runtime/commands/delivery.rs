@@ -9,15 +9,35 @@ use control_plane::{
 use domain::NotificationSource;
 use serde_json::json;
 
-pub(super) async fn run(state: Arc<ApiState>, key: (Uuid, Uuid), mut stop: watch::Receiver<bool>) {
+pub(super) async fn run_current(
+    source: Source,
+    key: (Uuid, Uuid),
+    mut stop: watch::Receiver<bool>,
+    wakes: &ChannelWakes,
+) {
+    let mut backoff = IdleBackoff::new(POLL_INTERVAL);
     loop {
         if *stop.borrow() {
             return;
         }
-        if let Err(error) = deliver_pending(&state, key, stop.clone()).await {
-            tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication command response deferred");
+        let Some(lease) = source.current_generation() else {
+            return;
+        };
+        let state = &lease.state;
+        match deliver_pending(state, key, stop.clone()).await {
+            Ok(true) => {
+                wakes.admission.notify_one();
+                backoff.reset();
+                continue;
+            }
+            Ok(false) => {}
+            Err(error) => {
+                backoff.reset();
+                tracing::warn!(workspace_id=%key.0,instance_id=%key.1,%error,"communication command response deferred");
+            }
         }
-        if !wait(&mut stop).await {
+        drop(lease);
+        if !wait(&mut stop, &mut backoff, &wakes.delivery).await {
             return;
         }
     }
@@ -27,36 +47,40 @@ async fn deliver_pending(
     state: &ApiState,
     key: (Uuid, Uuid),
     mut stop: watch::Receiver<bool>,
-) -> Result<()> {
+) -> Result<bool> {
     let pending = {
         let _permit = match state.system_maintenance.try_enter_write(
             control_plane::system_recovery::SystemWriteOwner::CommunicationExecution,
         ) {
             Ok(permit) => permit,
-            Err(_) => return Ok(()),
+            Err(_) => return Ok(false),
         };
         state
             .notification_service
             .pending_command_responses(key.0, key.1, 100)
             .await?
     };
+    let mut worked = false;
     for record in pending {
         if *stop.borrow() {
-            return Ok(());
+            return Ok(false);
         }
         // One failed target does not suppress replies belonging to other conversations.
-        if let Err(error) = deliver(state, &record, &mut stop).await {
-            tracing::warn!(event_id=%record.event_id,%error,"communication command response not completed");
+        match deliver(state, &record, &mut stop).await {
+            Ok(done) => worked |= done,
+            Err(error) => {
+                tracing::warn!(event_id=%record.event_id,%error,"communication command response not completed");
+            }
         }
     }
-    Ok(())
+    Ok(worked)
 }
 
 async fn deliver(
     state: &ApiState,
     record: &CommunicationCommandRecord,
     stop: &mut watch::Receiver<bool>,
-) -> Result<()> {
+) -> Result<bool> {
     let scope = &record.scope;
     let binding = active_binding(state, (scope.workspace_id, scope.instance_id)).await?;
     let actor = actor_for_binding(&state.store, &binding).await?;
@@ -66,7 +90,7 @@ async fn deliver(
         .await?
         .context("command reply session missing")?;
     if Some(current.id) != record.response_session_id {
-        return Ok(());
+        return Ok(false);
     }
     let activity = state
         .communication_activity
@@ -87,12 +111,12 @@ async fn deliver(
     // The session owner can cancel work before reservation without creating an unknown send.
     let claim = tokio::select! {
         biased;
-        _ = stop.changed() => return Ok(()),
-        _ = activity.cancelled() => return Ok(()),
+        _ = stop.changed() => return Ok(false),
+        _ = activity.cancelled() => return Ok(false),
         result = state.notification_service.reserve_command_response(scope,record.event_id) => result?,
     };
     let Some(claim) = claim else {
-        return Ok(());
+        return Ok(false);
     };
     let reply = claim
         .record
@@ -117,7 +141,7 @@ async fn deliver(
     // already submitted sends remain unknown and are never automatically retried.
     record_outcome(state, &claim, outcome).await?;
     drop(permit);
-    Ok(())
+    Ok(true)
 }
 
 async fn record_outcome(

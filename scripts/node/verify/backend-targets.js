@@ -198,17 +198,20 @@ const IMAGE_LLM_VISION_GATE_TARGETS = [
   {
     label: 'cargo-test-image-llm-vision-control-plane-user-media-fallback',
     packageName: 'control-plane',
-    filter: 'orchestration_runtime_textualizes_user_media_when_selected_model_is_not_multimodal',
+    exact: true,
+    filter: 'orchestration_runtime::tests::media_compatibility::orchestration_runtime_textualizes_user_media_when_selected_model_is_not_multimodal',
   },
   {
     label: 'cargo-test-image-llm-vision-control-plane-multimodal-preserves-media',
     packageName: 'control-plane',
-    filter: 'orchestration_runtime_keeps_user_media_when_configured_model_supports_multimodal',
+    exact: true,
+    filter: 'orchestration_runtime::tests::media_compatibility::orchestration_runtime_keeps_user_media_when_configured_model_supports_multimodal',
   },
   {
     label: 'cargo-test-image-llm-vision-control-plane-routed-media-guidance',
     packageName: 'control-plane',
-    filter: 'orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models',
+    exact: true,
+    filter: 'orchestration_runtime::tests::media_compatibility::orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models',
   },
   {
     label: 'cargo-test-image-llm-vision-runtime-visible-media-tool',

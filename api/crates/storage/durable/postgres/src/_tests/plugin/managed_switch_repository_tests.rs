@@ -199,6 +199,7 @@ async fn system_managed_switch_is_atomic_without_workspace_assignment() {
         .await
         .unwrap();
     let mut command = ManagedInstallationSwitch {
+        quarantined_installations: Default::default(),
         validate_manifest: control_plane_test_support::validate_installed_managed_manifest,
         workspace_id: domain::SYSTEM_SCOPE_ID,
         current_installation_id: current.id,
@@ -474,6 +475,7 @@ async fn system_managed_rollback_reapplies_templates_with_monotonic_generations(
         if let Some(current) = previous {
             store
                 .lock_managed_installation_switch(&ManagedInstallationSwitch {
+                    quarantined_installations: Default::default(),
                     validate_manifest:
                         control_plane_test_support::validate_installed_managed_manifest,
                     workspace_id: domain::SYSTEM_SCOPE_ID,
@@ -693,6 +695,7 @@ async fn system_binding_targets_are_included_in_candidate_switch_set() {
         .await
         .unwrap();
     let command = ManagedInstallationSwitch {
+        quarantined_installations: Default::default(),
         validate_manifest: control_plane_test_support::validate_installed_managed_manifest,
         workspace_id: domain::SYSTEM_SCOPE_ID,
         current_installation_id: current,
@@ -713,3 +716,6 @@ mod authentication_http_authority;
 
 #[path = "notification_switch.rs"]
 mod notification_switch;
+
+#[path = "authority_partition.rs"]
+mod authority_partition;

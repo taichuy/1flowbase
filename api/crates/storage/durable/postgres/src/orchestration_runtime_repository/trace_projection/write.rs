@@ -44,6 +44,15 @@ pub(super) async fn write_projection(
     );
     drop(node_keys);
 
+    let foreign_node: bool = sqlx::query_scalar(
+        "select exists(select 1 from application_run_trace_nodes where trace_node_id = any($1) and flow_run_id <> $2)",
+    )
+    .bind(&node_ids)
+    .bind(input.flow_run_id)
+    .fetch_one(&mut **tx)
+    .await?;
+    anyhow::ensure!(!foreign_node, "trace node belongs to another flow run");
+
     // ON DELETE CASCADE acts at statement time even though the parent FK is
     // deferred. Detach children before deleting obsolete identities/locators;
     // every surviving parent link is restored by the complete node upsert.
@@ -182,19 +191,9 @@ async fn write_nodes(
         query.push(include_str!("nodes_tail.sql"));
         // Tuple count varies with encoded bytes; do not retain a prepared
         // statement and parameter metadata for every observed batch shape.
-        let written = query
-            .build()
-            .persistent(false)
-            .execute(&mut **tx)
-            .await?
-            .rows_affected();
-        // Nodes deliberately have no DISTINCT predicate: row-local watermark
-        // and public materialization timestamps advance for the entire snapshot.
-        // The conflict WHERE must never silently accept another run's identity.
-        anyhow::ensure!(
-            written == batch.len() as u64,
-            "trace node belongs to another flow run"
-        );
+        // Resolve conflicts by run/locator: a concurrent foreign run that wins
+        // a new global node ID must still raise a primary-key violation.
+        query.build().persistent(false).execute(&mut **tx).await?;
     }
     Ok(())
 }
@@ -210,6 +209,22 @@ async fn write_contents(
     scope_id: Uuid,
     input: &ReplaceApplicationRunTraceProjectionInput,
 ) -> Result<()> {
+    let mut hashes = std::collections::BTreeSet::new();
+    for c in &input.contents {
+        PgControlPlaneStore::plan_merkle_hashes(
+            c.payload.materialize_for_persistence().as_ref(),
+            &mut hashes,
+        )?;
+    }
+    if !hashes.is_empty() {
+        let app = sqlx::query_scalar(
+            "select application_id from flow_runs where id=$1 for no key update",
+        )
+        .bind(input.flow_run_id)
+        .fetch_one(&mut **tx)
+        .await?;
+        PgControlPlaneStore::lock_merkle_hashes(tx, app, hashes).await?;
+    }
     let mut contents = input.contents.iter().peekable();
     while contents.peek().is_some() {
         let mut batch = Vec::new();
@@ -217,7 +232,15 @@ async fn write_contents(
         for content in contents.by_ref() {
             let payload = {
                 let payload = content.payload.materialize_for_persistence();
-                serde_json::to_string(&lossless_json_value(payload.as_ref()))?
+                serde_json::to_string(
+                    &PgControlPlaneStore::run_json_parameter(
+                        tx,
+                        input.flow_run_id,
+                        "trace",
+                        payload.as_ref(),
+                    )
+                    .await?,
+                )?
             };
             let source_refs = serde_json::to_string(&lossless_json_value(&content.source_refs))?;
             bytes = bytes

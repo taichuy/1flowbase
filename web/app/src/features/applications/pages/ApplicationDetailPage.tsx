@@ -11,6 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { ApiClientError } from '@1flowbase/api-client';
+import { ensureApplicationNamespaces } from '../../../shared/i18n/app-i18n';
 import { LoadingState } from '../../../shared/ui/loading-state/LoadingState';
 import { PermissionDeniedState } from '../../../shared/ui/PermissionDeniedState';
 import { SectionPageLayout } from '../../../shared/ui/section-page-layout/SectionPageLayout';
@@ -62,7 +63,10 @@ const ApplicationMonitoringPage = lazy(() =>
   }))
 );
 const ApplicationStatisticsPage = lazy(() =>
-  import('./ApplicationStatisticsPage').then((module) => ({
+  Promise.all([
+    import('./ApplicationStatisticsPage'),
+    ensureApplicationNamespaces(['settings'])
+  ]).then(([module]) => ({
     default: module.ApplicationStatisticsPage
   }))
 );

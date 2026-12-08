@@ -236,12 +236,6 @@ impl PgControlPlaneStore {
                 );
             }
         }
-        sqlx::query(
-            "delete from application_run_conversation_message_items where flow_run_id=any($1)",
-        )
-        .bind(&changed)
-        .execute(&mut **tx)
-        .await?;
         let orphaned_conflicts = sticky_keys
             .into_iter()
             .filter(|key| !facts.contains_key(key))
@@ -252,7 +246,9 @@ impl PgControlPlaneStore {
             by_owner.entry(fact.owner).or_default().push(fact);
         }
         read_contexts += changed.iter().filter(|id| **id != run.id).count() as i64;
-        for owner in changed {
+        let mut writes = Vec::new();
+        let mut hashes = std::collections::BTreeSet::new();
+        for &owner in &changed {
             let member = Self::fetch_application_run_projection_flow_run(tx, owner).await?;
             let mut context: Option<Value> = if owner == run.id {
                 current_context.take()
@@ -279,6 +275,19 @@ impl PgControlPlaneStore {
             let native = context.map(|context| {
                 Self::application_run_native_message_items(&member, revision, context, owned_facts)
             });
+            if let Some(items) = &native {
+                Self::plan_native_messages(items, &mut hashes)?;
+            }
+            writes.push((owner, member, native, conflicting_keys));
+        }
+        Self::lock_merkle_hashes(tx, run.application_id, hashes).await?;
+        sqlx::query(
+            "delete from application_run_conversation_message_items where flow_run_id=any($1)",
+        )
+        .bind(&changed)
+        .execute(&mut **tx)
+        .await?;
+        for (owner, member, native, conflicting_keys) in writes {
             Self::write_application_run_conversation_projection(tx, &member, native).await?;
             Self::upsert_application_run_log_summary_projection_for_flow_run(tx, &member).await?;
             Self::refresh_application_run_log_task_for_flow_run(tx, owner).await?;
@@ -298,3 +307,5 @@ impl PgControlPlaneStore {
 }
 
 include!("native_append_projection.rs");
+
+include!("native_projection_locks.rs");

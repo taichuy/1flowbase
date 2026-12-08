@@ -1042,6 +1042,7 @@ fn build_host_call_context(
         ));
     }
     Ok(Some(ProviderHostCallContext {
+        authentication_exchange: None,
         binding: PluginDataBinding {
             record_permissions: None,
             managed_subject: None,

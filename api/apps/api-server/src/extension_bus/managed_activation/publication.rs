@@ -19,6 +19,88 @@ impl ManagedExtensionComposition {
         self.snapshots.lock().await.current.clone()
     }
 
+    /// No ingress, generation source or worker can acquire the private host template.
+    /// The authority owner prepares the complete generation from this solve's admitted
+    /// system packages and publishes it only after the partition/catalog lease commits.
+    pub(crate) async fn publish_boot_generation(
+        self: &Arc<Self>,
+        publisher: &Arc<ManagedGenerationPublisher>,
+    ) -> Result<crate::generation_dispatch::GenerationLease> {
+        anyhow::ensure!(
+            self.interface_module.get().is_some(),
+            "boot requires compiled native interfaces"
+        );
+        self.reconcile_boot_inventory(Some(publisher.clone()))
+            .await?;
+        let lease = publisher
+            .current_generation()
+            .context("committed boot generation has no dispatch owner")?;
+        anyhow::ensure!(
+            lease
+                .state
+                .extension_boot_snapshot
+                .as_ref()
+                .is_some_and(|boot| boot.has_pinned_managed_snapshots()),
+            "boot generation was not pinned"
+        );
+        Ok(lease)
+    }
+
+    #[cfg_attr(test, api_test_selection::group(contracts))]
+    #[cfg(test)]
+    pub(crate) async fn reconcile_boot_scopes(self: &Arc<Self>) -> Result<()> {
+        self.reconcile_boot_inventory(None).await
+    }
+
+    async fn reconcile_boot_inventory(
+        self: &Arc<Self>,
+        publisher: Option<Arc<ManagedGenerationPublisher>>,
+    ) -> Result<()> {
+        let permit = self
+            .operations
+            .admit(control_plane_contracts::ports::ManagedOwnedOperation::Candidate)?;
+        let owner = self.clone();
+        tokio::spawn(async move {
+            let _permit = permit;
+            // Keep publication alive even if the startup caller is cancelled while the
+            // authority owner is preparing or committing the candidate.
+            if let Some(publisher) = &publisher {
+                owner.attach_generation_publisher(Arc::downgrade(publisher))?;
+            }
+            let inventory = owner
+                .store
+                .lock_contribution_authority_batch(&[], &[], &Default::default(), true, None)
+                .await?;
+            let workspaces = inventory
+                .snapshots()
+                .iter()
+                .map(|snapshot| snapshot.workspace_id)
+                .chain([domain::SYSTEM_SCOPE_ID])
+                .collect::<std::collections::BTreeSet<_>>();
+            inventory.release().await?;
+            owner
+                .rebuild_workspaces_owned_with_event_catalog_and_pin(
+                    workspaces.clone(),
+                    true,
+                    None,
+                    None,
+                )
+                .await?;
+            *owner.boot_scopes.lock().await = workspaces;
+            Ok(())
+        })
+        .await
+        .context("managed boot reconciliation owner terminated")?
+    }
+
+    #[cfg_attr(test, api_test_selection::group(contracts))]
+    #[cfg(test)]
+    async fn boot_refresh_workspaces(&self) -> std::collections::BTreeSet<Uuid> {
+        let mut scopes = self.boot_scopes.lock().await.clone();
+        scopes.extend(self.current_snapshots().await.into_keys());
+        scopes
+    }
+
     /// Complete startup graphs after the interface catalogue is attached, before ingress is pinned.
     #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
@@ -27,18 +109,7 @@ impl ManagedExtensionComposition {
             self.generation_publisher.get().is_none() && self.interface_module.get().is_some(),
             "managed boot refresh requires an attached interface catalogue and unpublished ingress"
         );
-        let snapshots = self.current_snapshots().await;
-        anyhow::ensure!(
-            snapshots
-                .values()
-                .all(|snapshot| !snapshot.bindings.is_empty()),
-            "managed boot snapshot has no installation binding to refresh"
-        );
-        let workspaces = snapshots
-            .keys()
-            .copied()
-            .collect::<std::collections::BTreeSet<_>>();
-        drop(snapshots);
+        let workspaces = self.boot_refresh_workspaces().await;
         let operation = self
             .operations
             .admit(control_plane_contracts::ports::ManagedOwnedOperation::Candidate)?;
@@ -57,6 +128,8 @@ impl ManagedExtensionComposition {
     /// Complete startup graphs, synchronize the boot event catalog inside the open authority
     /// transaction, publish `visible.current` before releasing database locks, and pin the boot
     /// snapshot only after the transaction commits.
+    #[cfg_attr(test, api_test_selection::group(contracts))]
+    #[cfg(test)]
     pub(crate) async fn refresh_boot_snapshots_with_event_catalog_and_pin<B, P>(
         self: &Arc<Self>,
         build_event_catalog: B,
@@ -79,18 +152,7 @@ impl ManagedExtensionComposition {
             self.generation_publisher.get().is_none() && self.interface_module.get().is_some(),
             "managed boot refresh requires an attached interface catalogue and unpublished ingress"
         );
-        let snapshots = self.current_snapshots().await;
-        anyhow::ensure!(
-            snapshots
-                .values()
-                .all(|snapshot| !snapshot.bindings.is_empty()),
-            "managed boot snapshot has no installation binding to refresh"
-        );
-        let workspaces = snapshots
-            .keys()
-            .copied()
-            .collect::<std::collections::BTreeSet<_>>();
-        drop(snapshots);
+        let workspaces = self.boot_refresh_workspaces().await;
         let operation = self
             .operations
             .admit(control_plane_contracts::ports::ManagedOwnedOperation::Candidate)?;
@@ -110,10 +172,26 @@ impl ManagedExtensionComposition {
         .context("managed boot refresh owner terminated")?
     }
 
-    pub(super) fn publisher(&self) -> Option<Arc<ManagedGenerationPublisher>> {
+    pub(super) fn publisher(&self) -> Result<Option<Arc<ManagedGenerationPublisher>>> {
         self.generation_publisher
             .get()
-            .and_then(std::sync::Weak::upgrade)
+            .map(|weak| {
+                weak.upgrade()
+                    .context("managed generation publisher is no longer available")
+            })
+            .transpose()
+    }
+
+    pub(crate) async fn admitted_system_installations(
+        &self,
+    ) -> Vec<domain::PluginInstallationRecord> {
+        self.snapshots
+            .lock()
+            .await
+            .system_installations
+            .values()
+            .cloned()
+            .collect()
     }
 
     pub(super) async fn candidate_console_contributions(
@@ -121,30 +199,11 @@ impl ManagedExtensionComposition {
         system_packages: Option<&[PreparedPackage]>,
     ) -> Result<ManagedConsoleContributions> {
         let installations = match system_packages {
-            Some(packages) => packages
-                .iter()
-                .map(|p| (p.installation.id, p.installation.clone()))
-                .collect::<BTreeMap<_, _>>(),
-            None => self
-                .snapshot(domain::SYSTEM_SCOPE_ID)
-                .await
-                .map(|snapshot| {
-                    let mut unique = BTreeMap::new();
-                    for binding in snapshot.bindings.values() {
-                        unique
-                            .entry(binding.installation.id)
-                            .or_insert_with(|| (*binding.installation).clone());
-                    }
-                    unique
-                })
-                .unwrap_or_default(),
+            Some(packages) => packages.iter().map(|p| p.installation.clone()).collect(),
+            None => self.admitted_system_installations().await,
         };
-        crate::managed_services::load_installations(
-            &self.store,
-            &self.node_id,
-            &installations.into_values().collect::<Vec<_>>(),
-        )
-        .await
+        crate::managed_services::load_installations(&self.store, &self.node_id, &installations)
+            .await
     }
 
     pub(super) async fn prepare_host_generation(
@@ -152,7 +211,7 @@ impl ManagedExtensionComposition {
         registrations: ManagedConsoleContributions,
         snapshots: BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>,
     ) -> Result<Option<(Arc<ManagedGenerationPublisher>, PreparedGeneration)>> {
-        match self.publisher() {
+        match self.publisher()? {
             Some(publisher) => {
                 let prepared = publisher
                     .prepare_contributions(registrations, snapshots)

@@ -76,28 +76,6 @@ pub struct AuthenticationProvider {
     pub authority_namespace: String,
 }
 
-pub fn callback_url() -> Result<String, ApiError> {
-    let origin = std::env::var("API_AUTH_PUBLIC_ORIGIN")
-        .map_err(|_| Error::InvalidInput("authentication_public_origin"))?;
-    let url = url::Url::parse(&origin)
-        .map_err(|_| Error::InvalidInput("authentication_public_origin"))?;
-    if !matches!(url.scheme(), "https" | "http")
-        || !url.username().is_empty()
-        || url.password().is_some()
-        || url.query().is_some()
-        || url.fragment().is_some()
-        || url.path() != "/"
-        || (url.scheme() == "http"
-            && !matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]")))
-    {
-        return Err(Error::InvalidInput("authentication_public_origin").into());
-    }
-    Ok(format!(
-        "{}/api/public/auth/external/callback",
-        url.origin().ascii_serialization()
-    ))
-}
-
 fn fingerprint(
     snapshot: &ManagedWorkspaceSnapshot,
     contribution: &extension_contracts::ContributionId,
@@ -260,6 +238,7 @@ impl AuthenticationProvider {
         state: &AuthenticationRuntime,
         entry: &domain::LoginEntryRecord,
         request: AuthenticationRequest,
+        authentication_exchange: Option<Arc<dyn extension_contracts::AuthenticationExchangePort>>,
     ) -> Result<AuthenticationResponse, ApiError> {
         // Re-resolve exact bytes and live authority. A callback cannot migrate to another install/generation.
         let current = provider(state, &entry.auth_type).await?;
@@ -296,15 +275,9 @@ impl AuthenticationProvider {
                     .clone(),
             );
         }
-        config.insert(
-            "callback_url".into(),
-            serde_json::Value::String(callback_url()?),
-        );
-        let operation = match &request {
-            AuthenticationRequest::Begin { .. } => "begin",
-            AuthenticationRequest::Complete { .. } => "complete",
-            AuthenticationRequest::RegistrationEligibility { .. } => "registration_eligibility",
-        };
+        config
+            .entry("self_registration_enabled")
+            .or_insert(serde_json::Value::Bool(false));
         let started = std::time::Instant::now();
         let response = composition
             .execute_snapshot(
@@ -312,6 +285,7 @@ impl AuthenticationProvider {
                 domain::SYSTEM_SCOPE_ID,
                 &self.descriptor.contribution_id,
                 RuntimeExecutionPrincipal {
+                    authentication_exchange,
                     record_permissions: None,
                     caller: None,
                     workspace_id: domain::SYSTEM_SCOPE_ID.to_string(),
@@ -330,7 +304,6 @@ impl AuthenticationProvider {
                     .map(|error| error.kind());
                 tracing::warn!(
                     installation_id = %self.installation_id,
-                    operation,
                     error_kind = ?kind,
                     elapsed_ms = started.elapsed().as_millis() as u64,
                     "external authentication provider invocation failed"
@@ -339,7 +312,6 @@ impl AuthenticationProvider {
             })?;
         tracing::info!(
             installation_id = %self.installation_id,
-            operation,
             elapsed_ms = started.elapsed().as_millis() as u64,
             "external authentication provider invocation completed"
         );

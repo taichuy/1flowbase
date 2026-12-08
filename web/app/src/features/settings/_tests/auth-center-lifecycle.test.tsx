@@ -747,4 +747,94 @@ describe('SettingsAuthCenterSection lifecycle', () => {
       await within(dialog).findAllByText('invalid input: extension_config')
     ).toHaveLength(1);
   });
+
+  test('prefills empty external public_origin from window origin, previews per-entry callback_url and excludes read_only fields on save', async () => {
+    const githubEntry = {
+      id: '0193a800-0000-7000-8000-000000000099',
+      auth_type: '1flowbase/github-login',
+      title: 'GitHub',
+      enabled: false,
+      is_builtin: false,
+      sort_order: 10,
+      public_ui_block: 'export default function Block() { return null; }',
+      interface_path_prefixes: ['/api/public/'],
+      public_variables: {},
+      context_variables: [],
+      config_schema: [
+        { key: 'title', label: 'Authenticator title', type: 'string', required: true },
+        { key: 'description', label: 'Description', type: 'string', control: 'textarea' },
+        { key: 'enabled', label: 'Enabled', type: 'boolean', control: 'switch' },
+        { key: 'public_origin', label: '公网访问地址', type: 'string', required: true },
+        {
+          key: 'callback_url',
+          label: '回调地址',
+          type: 'string',
+          read_only: true,
+          value_template: '{{public_origin}}/api/public/auth/entries/{{id}}/callback'
+        },
+        { key: 'client_id', label: '客户端ID', type: 'string', required: true }
+      ],
+      config_values: {
+        title: 'GitHub',
+        enabled: false,
+        description: null,
+        self_registration_enabled: false,
+        extension_config: {}
+      },
+      configured_secret_keys: []
+    };
+    authCenterApi.fetchSettingsAuthCenterOverview.mockResolvedValue({
+      ...baseOverview,
+      supported_auth_types: ['password-local', '1flowbase/github-login'],
+      login_entries: [...baseOverview.login_entries, githubEntry]
+    });
+    authCenterApi.updateSettingsAuthCenterLoginEntryConfig.mockResolvedValue(githubEntry);
+
+    render(
+      <AppProviders>
+        <SettingsAuthCenterSection />
+      </AppProviders>
+    );
+
+    const githubRow = await screen.findByRole('row', { name: /GitHub/ });
+    fireEvent.click(within(githubRow).getByRole('button', { name: '编辑' }));
+    const dialog = await screen.findByRole('dialog', { name: 'GitHub 配置' });
+
+    const originInput = within(dialog).getByLabelText('公网访问地址');
+    const callbackInput = within(dialog).getByLabelText('回调地址');
+    expect(originInput).toHaveValue(window.location.origin);
+    expect(callbackInput).toHaveValue(
+      `${window.location.origin}/api/public/auth/entries/0193a800-0000-7000-8000-000000000099/callback`
+    );
+
+    fireEvent.change(originInput, {
+      target: { value: 'https://1flowbase2demo.taichuy.com/' }
+    });
+    fireEvent.change(within(dialog).getByLabelText('客户端ID'), {
+      target: { value: 'gh-client-123' }
+    });
+    await waitFor(() =>
+      expect(callbackInput).toHaveValue(
+        'https://1flowbase2demo.taichuy.com/api/public/auth/entries/0193a800-0000-7000-8000-000000000099/callback'
+      )
+    );
+
+    fireEvent.click(within(dialog).getByRole('button', { name: /^保\s*存$/ }));
+    await waitFor(() =>
+      expect(authCenterApi.updateSettingsAuthCenterLoginEntryConfig).toHaveBeenCalledWith(
+        '0193a800-0000-7000-8000-000000000099',
+        {
+          title: 'GitHub',
+          enabled: false,
+          description: null,
+          self_registration_enabled: false,
+          extension_config: {
+            public_origin: 'https://1flowbase2demo.taichuy.com/',
+            client_id: 'gh-client-123'
+          }
+        },
+        'csrf-123'
+      )
+    );
+  });
 });

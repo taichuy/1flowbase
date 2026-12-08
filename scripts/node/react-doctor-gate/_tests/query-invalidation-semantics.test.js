@@ -175,17 +175,23 @@ semanticTest('projects the actual five diagnostics with source receipts and unch
   const data = 'web/app/src/features/frontstage/api/data-blocks.ts';
   const ui = 'web/app/src/features/settings/components/ui-management';
   const blocks = `${ui}/RegisteredBlocksTab.tsx`;
-  const studio = `${ui}/UiCodeTemplateStudio.tsx`;
   const f = fixture(t, fs.readFileSync(path.join(repository, data), 'utf8'), data);
-  for (const file of [blocks, studio]) {
+  for (const file of [blocks, `${ui}/registered-blocks/lazy-block-studio.ts`, `${ui}/UiCodeTemplateStudio.tsx`]) {
     f.write(file, fs.readFileSync(path.join(repository, file), 'utf8'));
   }
   const diagnostics = [f.add(), f.add('useMutation({', 1), f.add('useMutation({', 2),
     f.add('useMutation({', 0, blocks), f.add('useMutation({', 1, blocks)];
   const result = f.evaluate();
   assertProof(f, result, diagnostics);
-  assert.equal(result.upstreamCorrections.filter(({ evidence }) =>
-    evidence.some(({ file }) => file === studio)).length, 2, 'both block writes must bind the actual lazy target');
+  // The lazy editor is a separate UI boundary. Receipts for both real writes
+  // must instead cover both cache actions in their shared mutation owner.
+  for (const diagnostic of diagnostics.slice(3)) {
+    const receipt = result.upstreamCorrections.find((item) => item.diagnostic.line === diagnostic.line && item.diagnostic.filePath === diagnostic.filePath);
+    const { spans } = receipt.evidence.find(({ file }) => file === blocks);
+    const actions = spans.map(({ start, end }) => f.sources.get(blocks).slice(start, end));
+    assert.ok(actions.some((action) => /^queryClient\.invalidateQueries\(\{\s*queryKey: settingsUiBlocksQueryKey\s*\}\)$/.test(action)));
+    assert.ok(actions.some((action) => /^queryClient\.invalidateQueries\(\{\s*queryKey: \['frontstage', 'block-catalog'\]\s*\}\)$/.test(action)));
+  }
 });
 
 // Every counterexample still writes server state. A helper name or a cache-like

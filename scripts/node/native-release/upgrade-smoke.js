@@ -50,7 +50,7 @@ async function smoke(stage, evidence) {
     fs.copyFileSync(path.join(root, '.env.example'), path.join(root, '.env'));
   }
   const http = await freePort(); let pg = await freePort(); while (pg === http) pg = await freePort();
-  writeEnv(target, { API_SERVER_ADDR: `127.0.0.1:${http}`, API_DATABASE_URL: `postgres://postgres:__GENERATE__@127.0.0.1:${pg}/1flowbase`, API_AUTH_PUBLIC_ORIGIN: `http://127.0.0.1:${http}`, API_ALLOWED_ORIGINS: `http://127.0.0.1:${http}`, FLOWBASE_OPEN_BROWSER: 'false', BOOTSTRAP_ROOT_ACCOUNT: 'upgrade-owner', BOOTSTRAP_ROOT_PASSWORD: 'Upgrade-fixture123' });
+  writeEnv(target, { API_SERVER_ADDR: `127.0.0.1:${http}`, API_DATABASE_URL: `postgres://postgres:__GENERATE__@127.0.0.1:${pg}/1flowbase`, API_ALLOWED_ORIGINS: `http://127.0.0.1:${http}`, FLOWBASE_OPEN_BROWSER: 'false', BOOTSTRAP_ROOT_ACCOUNT: 'upgrade-owner', BOOTSTRAP_ROOT_PASSWORD: 'Upgrade-fixture123' });
   let number = 0;
   function run(root, args, succeeds = true) {
     const log = path.join(evidence, `command-${++number}.log`);

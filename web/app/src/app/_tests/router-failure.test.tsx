@@ -5,7 +5,7 @@ import {
   type PropsWithChildren
 } from 'react';
 import { createRouter } from '@tanstack/react-router';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { lazyRetry, recoverStalePreloadOnce } from '../bootstrap/lazy-retry';
@@ -137,36 +137,46 @@ test('a failed application detail route import clears its flight cache and succe
   }
 });
 
-test('lazyRetry evicts a rejected React.lazy payload and preload skew recovery is 1-shot bounded', async () => {
+test('lazyRetry exposes a rejected load and retries it after a boundary reset', async () => {
   const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
   try {
-    let attempts = 0;
-    const LazyTarget = lazyRetry(async () => {
-      attempts += 1;
-      if (attempts === 1) {
-        throw new Error('transient network blip');
-      }
+    // React may replay the render; another loader call does not mean connectivity returned.
+    let rejectImport!: (error: Error) => void;
+    const offline = new Promise<never>((_, reject) => { rejectImport = reject; });
+    let finishImport!: () => void;
+    const recovered = new Promise<void>((resolve) => { finishImport = resolve; });
+    let online = false;
+    const loader = vi.fn(async () => {
+      if (!online) return offline;
+      await recovered;
       return { default: () => <div data-testid="recovered-lazy-view" /> };
     });
-
-    const { rerender } = render(
-      <ResetBoundary epoch={1}>
+    const LazyTarget = lazyRetry(loader);
+    const tree = (epoch: number) => (
+      <ResetBoundary epoch={epoch}>
         <Suspense fallback={null}>
           <LazyTarget />
         </Suspense>
       </ResetBoundary>
     );
-    expect(await screen.findByTestId('lazy-failed')).toBeVisible();
 
-    rerender(
-      <ResetBoundary epoch={2}>
-        <Suspense fallback={null}>
-          <LazyTarget />
-        </Suspense>
-      </ResetBoundary>
-    );
-    expect(await screen.findByTestId('recovered-lazy-view')).toBeVisible();
+    const { rerender } = render(tree(1));
+    await act(async () => rejectImport(new Error('transient network blip')));
+    expect(screen.getByTestId('lazy-failed')).toBeVisible();
+    const offlineAttempts = loader.mock.calls.length;
+    online = true;
+    rerender(tree(2));
+    await act(async () => finishImport());
+    expect(screen.getByTestId('recovered-lazy-view')).toBeVisible();
+    expect(loader.mock.calls.length).toBeGreaterThan(offlineAttempts);
+  } finally {
+    errSpy.mockRestore();
+  }
+});
 
+test('preload skew recovery reloads only once per scope within the window', () => {
+  const clock = vi.spyOn(Date, 'now').mockReturnValue(100_000);
+  try {
     vi.stubEnv('DEV', false);
     sessionStorage.clear();
     const reload = vi.fn();
@@ -174,8 +184,11 @@ test('lazyRetry evicts a rejected React.lazy payload and preload skew recovery i
     expect(recoverStalePreloadOnce('/settings')).toBe(true);
     expect(recoverStalePreloadOnce('/settings')).toBe(false);
     expect(reload).toHaveBeenCalledOnce();
+    expect(recoverStalePreloadOnce('/applications')).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(2);
   } finally {
-    errSpy.mockRestore();
+    clock.mockRestore();
+    sessionStorage.clear();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   }

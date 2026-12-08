@@ -1,3 +1,4 @@
+import { appI18n } from '../../../../../shared/i18n/app-i18n';
 import { useAuthStore } from '../../../../../state/auth-store';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
@@ -83,6 +84,24 @@ beforeEach(() => {
 });
 
 describe('OfficialPluginInstallPanel', () => {
+  test('renders the English source label within a complete sentence', async () => {
+    const previous = appI18n.language;
+    try {
+      await appI18n.changeLanguage('en_US');
+      renderPanel(baseEntry, {}, {
+        sourceKind: 'official_repository',
+        sourceLabel: 'Team Mirror',
+        registryUrl: 'https://example.com/registry.json',
+        sourceFreshness: 'stale'
+      });
+      expect(screen.getByText(
+        'Browse providers from Team Mirror, view their documentation, and install them in this workspace.'
+      )).toBeVisible();
+    } finally {
+      await appI18n.changeLanguage(previous);
+    }
+  });
+
   test('uses the official catalog icon url when provided', () => {
     renderPanel({
       ...baseEntry,

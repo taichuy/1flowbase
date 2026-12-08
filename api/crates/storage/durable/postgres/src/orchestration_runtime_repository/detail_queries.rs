@@ -842,22 +842,22 @@ async fn find_subagent_flow_run_candidates(
           ) = $9
           and (
               position('cc_is_subagent=true' in coalesce(
-                  candidate.input_payload #>> '{node-start,system}',
-                  candidate.input_payload #>> '{start,system}',
-                  candidate.input_payload #>> '{system}',
+                  runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                  runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                  runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                   ''
               )) > 0
               or (
                   position('Agent threads always have their cwd reset between bash calls' in coalesce(
-                      candidate.input_payload #>> '{node-start,system}',
-                      candidate.input_payload #>> '{start,system}',
-                      candidate.input_payload #>> '{system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                       ''
                   )) > 0
                   and position('the parent agent reads your text output' in coalesce(
-                      candidate.input_payload #>> '{node-start,system}',
-                      candidate.input_payload #>> '{start,system}',
-                      candidate.input_payload #>> '{system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{node-start,system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{start,system}',
+                      runtime_search_projection(candidate.input_payload,candidate.raw_json_payloads,'input_payload') #>> '{system}',
                       ''
                   )) > 0
               )

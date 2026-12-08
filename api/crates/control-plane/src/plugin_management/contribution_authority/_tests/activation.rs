@@ -157,12 +157,12 @@ fn authentication_fixture() -> (
     plugin_framework::PluginManifestV1,
 ) {
     let (mut installation, mut manifest) = fixture();
-    installation.metadata_json = json!({"binding_targets":["system"]});
+    installation.metadata_json = json!({"binding_targets":["system"],"managed_service_permissions":{"storage":"host_managed"}});
     manifest.data_models.clear();
     manifest.managed.as_mut().unwrap().module.contributions = vec![serde_json::from_value(json!({
         "contribution_id":"managed_fixture.auth", "contributor_module_id":"managed_fixture",
         "point_id":"1flowbase.authentication.provider", "contract_version":"1", "mode":"append",
-        "required_permissions":["authentication.verify", "network.http.request"]
+        "required_permissions":["authentication.exchange", "network.http.request", "ephemeral.manage"]
     }))
     .unwrap()];
     (installation, manifest)
@@ -175,13 +175,13 @@ fn authentication_activation_grants_exact_system_verification_and_http_permissio
     let grants = policy
         .declared_activation_grants(&installation, &manifest)
         .unwrap();
-    assert_eq!(grants.len(), 2);
+    assert_eq!(grants.len(), 3);
     assert!(grants
         .iter()
         .all(|grant| grant.resource_scope == ContributionResourceScope::System));
     assert!(grants
         .iter()
-        .any(|grant| grant.permission == "authentication.verify"
+        .any(|grant| grant.permission == "authentication.exchange"
             && grant.permission_contract_id == "authentication"));
     assert!(grants
         .iter()
@@ -250,17 +250,24 @@ fn authentication_effective_authority_rejects_missing_revoked_and_wrong_contribu
             })
             .collect(),
     };
+    let effective = policy
+        .effective_permissions(
+            &installation,
+            domain::SYSTEM_SCOPE_ID,
+            contribution,
+            &snapshot,
+        )
+        .unwrap();
     assert_eq!(
-        policy
-            .effective_permissions(
-                &installation,
-                domain::SYSTEM_SCOPE_ID,
-                contribution,
-                &snapshot
-            )
-            .unwrap()
-            .len(),
-        2
+        effective
+            .iter()
+            .map(|p| p.as_str())
+            .collect::<std::collections::BTreeSet<_>>(),
+        std::collections::BTreeSet::from([
+            "authentication.exchange",
+            "ephemeral.manage",
+            "network.http.request",
+        ])
     );
     // Public OAuth has no user actor: only the exact active installed authentication
     // contribution can obtain the Host HTTP service, and both grants remain live.
@@ -704,6 +711,7 @@ mod service_activation_tests {
             &self,
             _workspaces: &[Uuid],
             _scopes: &[(Uuid, Uuid)],
+            _quarantined: &std::collections::BTreeSet<Uuid>,
             _verify_all_active_scopes: bool,
             _node: Option<control_plane_contracts::ports::ManagedArtifactVerification<'_>>,
         ) -> Result<Box<dyn ContributionAuthorityLease>> {

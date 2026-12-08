@@ -471,6 +471,11 @@ async fn external_oauth_callback_joins_default_workspace_with_member_session() {
     assert_external_oauth_signup(WorkspaceOnboardingModeDto::DefaultWorkspace).await;
 }
 
+#[tokio::test]
+async fn external_oauth_callback_redeems_plugin_invitation_for_new_member() {
+    assert_external_oauth_signup(WorkspaceOnboardingModeDto::InviteOnly).await;
+}
+
 async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
     use control_plane::ports::SessionStore;
     use control_plane_contracts::ports::{ProvisionWorkspaceInput, ProvisionWorkspaceTenant};
@@ -503,7 +508,10 @@ async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
                     ..
                 } => {
                     assert_eq!(email, self.email);
-                    assert!(invitation_token.is_none());
+                    assert_eq!(
+                        invitation_token.as_deref(),
+                        (self.mode == InviteOnly).then_some(INVITE)
+                    );
                     self.resolutions.fetch_add(1, Ordering::SeqCst);
                     let decision = match self.mode {
                         Reject => Decision::Deny {
@@ -514,14 +522,21 @@ async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
                             tenant_name: "Personal OAuth".into(),
                             workspace_name: "Personal OAuth".into(),
                         },
-                        DefaultWorkspace => Decision::JoinExistingWorkspace {
+                        DefaultWorkspace | InviteOnly => Decision::JoinExistingWorkspace {
                             workspace_id: self.default_workspace.unwrap().to_string(),
                             role_codes: vec!["member".into()],
-                            redemption_id: None,
+                            redemption_id: (self.mode == InviteOnly).then(|| "reservation".into()),
                         },
-                        InviteOnly => unreachable!("not a sign-up mode in this fixture"),
                     };
                     WorkspacePolicyResponse::RegistrationDecision { decision }
+                }
+                WorkspacePolicyRequest::FinalizeInvitationRedemption {
+                    redemption_id,
+                    committed_user_id,
+                } if self.mode == InviteOnly => {
+                    assert_eq!(redemption_id, "reservation");
+                    assert!(committed_user_id.is_some());
+                    WorkspacePolicyResponse::RedemptionFinalized
                 }
                 _ => panic!("unexpected workspace policy request"),
             }))
@@ -567,9 +582,9 @@ async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
         Reject => ("new_external_identity", "new-external@example.com"),
         PersonalWorkspace => ("personal_workspace_signup", "personal-oauth@example.com"),
         DefaultWorkspace => ("default_workspace_signup", "default-oauth@example.com"),
-        InviteOnly => unreachable!("not a sign-up mode in this fixture"),
+        InviteOnly => ("invitation_signup", "invited-oauth@example.com"),
     };
-    let default_workspace = if mode == DefaultWorkspace {
+    let default_workspace = if matches!(mode, DefaultWorkspace | InviteOnly) {
         let target = state
             .store
             .provision_workspace(&ProvisionWorkspaceInput {
@@ -615,12 +630,17 @@ async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
     let app = crate::app_with_state_and_config(state.clone(), &default_test_config());
     let before = signup_counts(&state.store).await;
 
+    let invite_query = if mode == InviteOnly {
+        format!("?invitation_token={INVITE}")
+    } else {
+        String::new()
+    };
     let start = app
         .clone()
         .oneshot(
             Request::builder()
                 .uri(format!(
-                    "/api/public/auth/external/start?login_entry_id={}",
+                    "/api/public/auth/entries/{}/start{invite_query}",
                     entry.id
                 ))
                 .body(Body::empty())
@@ -654,7 +674,10 @@ async fn assert_external_oauth_signup(mode: WorkspaceOnboardingModeDto) {
         .clone()
         .oneshot(
             Request::builder()
-                .uri(format!("/api/public/auth/external/callback?{query}"))
+                .uri(format!(
+                    "/api/public/auth/entries/{}/callback?{query}",
+                    entry.id
+                ))
                 .header("cookie", transaction_cookie)
                 .body(Body::empty())
                 .unwrap(),

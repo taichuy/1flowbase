@@ -1,4 +1,7 @@
+#[path = "admission.rs"]
+pub(super) mod admission;
 use super::*;
+use admission::*;
 
 pub(super) type BootSnapshotPinHook =
     Box<dyn FnOnce(&BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>) -> Result<()> + Send>;
@@ -69,7 +72,9 @@ impl ManagedExtensionComposition {
             })
             .collect::<Vec<_>>();
         drop(previous_state);
-        let workspaces: Vec<_> = workspaces.into_iter().collect();
+        let mut workspaces: Vec<_> = workspaces.into_iter().collect();
+        workspaces.sort_by_key(|id| (*id != domain::SYSTEM_SCOPE_ID, *id));
+        workspaces.dedup();
         // Capture the old graph's authority before filtering packages by desired state.
         let mut expected = BTreeMap::new();
         for &workspace in &workspaces {
@@ -105,46 +110,85 @@ impl ManagedExtensionComposition {
                 }
             }
         }
-        let mut packages_by_scope = BTreeMap::new();
-        for &workspace in &workspaces {
-            packages_by_scope.insert(workspace, self.prepare_packages(workspace).await?);
-        }
-        let contributions = if self.publisher().is_some() {
-            self.candidate_console_contributions(
-                packages_by_scope
-                    .get(&domain::SYSTEM_SCOPE_ID)
-                    .map(Vec::as_slice),
-            )
-            .await?
-        } else {
-            Default::default()
-        };
-        let interface_module = self
-            .publisher()
-            .map(|publisher| publisher.interface_module(&contributions.services))
-            .transpose()?;
-        let template_ids = if packages_by_scope.contains_key(&domain::SYSTEM_SCOPE_ID) {
-            contributions
-                .services
-                .iter()
-                .map(|service| service.installation_id)
-                .collect()
-        } else {
-            Vec::new()
-        };
-        let mut candidates = BTreeMap::new();
         let mut new_handles = Vec::new();
         let result = async {
+            let mut lower = self.host_layer()?;
+            if !workspaces.contains(&domain::SYSTEM_SCOPE_ID) {
+                self.add_published_system(&mut lower).await?;
+            }
+            let mut partition = Partition::default();
+            if pin_after_commit.is_some() {
+                partition.activated.extend(
+                    published
+                        .values()
+                        .flat_map(|s| s.bindings.values())
+                        .map(|b| (b.handle.identity().clone(), b.handle.clone())),
+                );
+            }
+
+            let mut packages_by_scope = BTreeMap::new();
+            for &workspace in &workspaces {
+                let rows = self.scope_inventory(workspace).await?;
+                packages_by_scope.insert(
+                    workspace,
+                    self.resolve_scope(
+                        (workspace, rows),
+                        None,
+                        &mut lower,
+                        &mut partition,
+                        &owned_handles,
+                        &mut new_handles,
+                    )
+                    .await?,
+                );
+            }
+            if let Some(id) = installation_id {
+                if let Some((_, f)) = partition
+                    .faults
+                    .iter()
+                    .find(|((failed, _), _)| *failed == id)
+                {
+                    bail!("{}", f.encode_last_error());
+                }
+            }
+            for (&key, &facts) in &partition.expected {
+                if expected.insert(key, facts).is_some_and(|old| old != facts) {
+                    bail!("managed candidate changed during preparation");
+                }
+            }
+            let contributions = if self.publisher()?.is_some() {
+                self.candidate_console_contributions(
+                    packages_by_scope
+                        .get(&domain::SYSTEM_SCOPE_ID)
+                        .map(Vec::as_slice),
+                )
+                .await?
+            } else {
+                Default::default()
+            };
+            let interface_module = self
+                .publisher()?
+                .map(|publisher| publisher.interface_module(&contributions.services))
+                .transpose()?;
+            let template_ids = if packages_by_scope.contains_key(&domain::SYSTEM_SCOPE_ID) {
+                contributions
+                    .services
+                    .iter()
+                    .map(|service| service.installation_id)
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            let mut candidates = BTreeMap::new();
             for (workspace_id, packages) in &packages_by_scope {
                 let workspace_id = *workspace_id;
                 let candidate = self
                     .prepare_snapshot(
                         workspace_id,
                         packages,
-                        &owned_handles,
-                        &mut expected,
-                        &mut new_handles,
                         interface_module.as_ref(),
+                        &partition,
+                        &lower,
                     )
                     .await?;
                 if !candidate.bindings.is_empty() {
@@ -175,25 +219,47 @@ impl ManagedExtensionComposition {
             let permission_catalog = prepared_host
                 .as_ref()
                 .map(|(_, prepared)| prepared.permission_catalog.clone());
+            let (admitted_ids, quarantined_map) = partition.node_outcomes();
+            let excluded = quarantined_map.keys().copied().collect();
             let scopes = expected.keys().copied().collect::<Vec<_>>();
             let mut lease = self
                 .store
                 .lock_contribution_authority_batch(
                     &workspaces,
                     &scopes,
+                    &excluded,
                     verify_all_active_scopes,
-                    Some(control_plane_contracts::ports::ManagedArtifactVerification {
-                        node_id: &self.node_id,
-                        validate_manifest: control_plane::plugin_management::validate_installed_managed_manifest,
-                    }),
+                    Some(
+                        control_plane_contracts::ports::ManagedArtifactVerification {
+                            node_id: &self.node_id,
+                            validate_manifest:
+                                control_plane::plugin_management::validate_installed_managed_manifest,
+                        },
+                    ),
                 )
                 .await?;
             Self::validate_candidate(&expected, lease.as_ref())?;
+            for &(id, _) in partition.faults.keys() {
+                partition.check_slot(id, lease.as_ref())?;
+            }
+            let active = lease
+                .snapshots()
+                .iter()
+                .filter_map(|s| {
+                    let installation = lease.installation(s.installation_id)?;
+                    (installation.desired_state == domain::PluginDesiredState::ActiveRequested)
+                        .then_some((installation.id, s.workspace_id))
+                })
+                .collect();
+            partition.check_partition(&active)?;
             Self::validate_loaded_artifacts(packages_by_scope.values().flatten(), lease.as_ref())?;
             Self::validate_package_files(packages_by_scope.values().flatten()).await?;
             // The authority batch remains locked until the complete candidate set is written to
             // visible state (and boot-pinned when applicable). Readers remain blocked on
             // `self.snapshots` until `release` commits; any commit error restores prior state.
+            lease
+                .stage_runtime_partition(&self.node_id, &admitted_ids, &quarantined_map)
+                .await?;
             let mut visible = self.snapshots.lock().await;
             lease
                 .stage_managed_settings_templates(template_ids, permission_catalog, event_catalog)
@@ -216,6 +282,13 @@ impl ManagedExtensionComposition {
                 {
                     retained.push(old.clone());
                 }
+            }
+            if let Some(system) = packages_by_scope.get(&domain::SYSTEM_SCOPE_ID) {
+                visible.system_layer = lower.system_only();
+                visible.system_installations = system
+                    .iter()
+                    .map(|p| (p.installation.id, p.installation.clone()))
+                    .collect();
             }
             visible.current = published.clone();
             #[cfg(test)]
@@ -265,62 +338,46 @@ impl ManagedExtensionComposition {
         &self,
         workspace_id: Uuid,
         packages: &[PreparedPackage],
-        owned_handles: &[ManagedExecutionHandle],
-        expected: &mut BTreeMap<(Uuid, Uuid), (i64, time::OffsetDateTime)>,
-        new_handles: &mut Vec<ManagedExecutionHandle>,
+
         interface_module: Option<&ModuleDescriptor>,
+        partition: &Partition,
+        lower: &LowerLayer,
     ) -> Result<Arc<ManagedWorkspaceSnapshot>> {
         let mut modules = self.base_modules.clone();
         if let Some(module) = interface_module.or_else(|| self.interface_module.get()) {
             modules.push(module.clone());
+        } else if self.host_reserved_keys.get().is_some() {
+            modules.push(lower.interface_module()?);
         }
+
         let mut authority = ManagedGraphAuthority::new(self.policy.identity());
+        if workspace_id != domain::SYSTEM_SCOPE_ID {
+            modules.extend(lower.system_modules.iter().cloned());
+            authority
+                .managed_modules
+                .extend(lower.system_modules.iter().map(|m| m.module_id.clone()));
+            authority.contributions.extend(lower.system_grants.clone());
+        }
         for package in packages {
             let mut module = package.manifest.module.clone();
             // Both values are host-owned. Preserve per-contribution requirements exactly.
             module.activation = ModuleActivationDeclaration::Active;
             module.granted_permissions.clear();
             authority.managed_modules.insert(module.module_id.clone());
-            if module
-                .extension_points
-                .iter()
-                .any(|point| !point.is_managed_composition_event(&module.module_id))
-            {
-                bail!("managed point declaration exceeds host namespace admission");
-            }
             for contribution in &module.contributions {
-                let permissions = self.policy.effective_permissions(
-                    &package.installation,
-                    workspace_id,
-                    contribution,
-                    &package.authority,
-                )?;
-                let subject = managed_subject(
+                let key = (
                     package.installation.id,
                     workspace_id,
                     contribution.contribution_id.clone(),
-                )?;
-                if authority
-                    .contributions
-                    .insert(
-                        contribution.contribution_id.clone(),
-                        ManagedContributionAuthority {
-                            subject,
-                            revision: package.authority.revision,
-                            permissions,
-                        },
-                    )
-                    .is_some()
-                {
-                    bail!("duplicate managed contribution identity");
-                }
-            }
-            let fence = (package.authority.revision, package.installation.updated_at);
-            let observed = expected
-                .entry((package.installation.id, workspace_id))
-                .or_insert(fence);
-            if *observed != fence {
-                bail!("managed installation changed during preparation");
+                );
+                authority.contributions.insert(
+                    contribution.contribution_id.clone(),
+                    partition
+                        .grants
+                        .get(&key)
+                        .context("missing admitted contribution grant")?
+                        .clone(),
+                );
             }
             modules.push(module);
         }
@@ -346,28 +403,12 @@ impl ManagedExtensionComposition {
                     .find(|binding| binding.contribution_id == contribution.contribution_id)
                     .context("managed execution binding missing")?
                     .interface_protocol;
-                let identity = ManagedExecutionIdentity::new(
-                    ManagedInstallationId::new(package.installation.id.to_string())?,
-                    ManagedWorkspaceId::new(workspace_id.to_string())?,
-                    contribution.contribution_id.clone(),
-                    package.artifact_fingerprint.clone(),
-                    package
-                        .manifest
-                        .execution_binding_fingerprint(&contribution.contribution_id)?,
-                );
-                let handle = self
-                    .backend
-                    .activate_managed_contribution(RuntimeManagedActivation {
-                        plugin_id: package.installation.plugin_id.clone(),
-                        artifact: RuntimeArtifactReference::new(
-                            package.installation.id.to_string(),
-                        )?,
-                        identity,
-                    })
-                    .await?;
-                if !owned_handles.contains(&handle) {
-                    new_handles.push(handle.clone());
-                }
+                let identity = execution_identity(workspace_id, package, contribution)?;
+                let handle = partition
+                    .activated
+                    .get(&identity)
+                    .context("admitted runtime handle missing")?
+                    .clone();
                 bindings.insert(
                     contribution.contribution_id.clone(),
                     ManagedContributionBinding {
@@ -483,113 +524,5 @@ impl ManagedExtensionComposition {
             .await?;
         }
         Ok(())
-    }
-
-    pub(super) async fn prepare_packages(
-        &self,
-        workspace_id: Uuid,
-    ) -> Result<Vec<PreparedPackage>> {
-        let installations = if workspace_id == domain::SYSTEM_SCOPE_ID {
-            self.store
-                .list_installations()
-                .await?
-                .into_iter()
-                .filter(|installation| {
-                    domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
-                        == domain::SYSTEM_SCOPE_ID
-                })
-                .collect::<Vec<_>>()
-        } else {
-            let mut installations = Vec::new();
-            for assignment in self.store.list_assignments(workspace_id).await? {
-                let installation = self
-                    .store
-                    .get_installation(assignment.installation_id)
-                    .await?
-                    .context("assigned installation missing")?;
-                let execution_scope =
-                    domain::managed_installation_scope(&installation, workspace_id);
-                if execution_scope == domain::SYSTEM_SCOPE_ID {
-                    // An explicit workspace assignment may expose a system package's
-                    // declarative UI. Its execution and authority stay in SYSTEM_SCOPE;
-                    // the frontend resolver still checks assignment and frontend grants.
-                    continue;
-                }
-                if execution_scope != workspace_id {
-                    bail!("managed execution scope disagrees with workspace assignment");
-                }
-                installations.push(installation);
-            }
-            installations
-        };
-        let mut packages = Vec::new();
-        for installation in installations {
-            if installation.contract_version != "1flowbase.extension-bus/v1"
-                || installation.desired_state != domain::PluginDesiredState::ActiveRequested
-            {
-                continue;
-            }
-            let lease = self
-                .store
-                .lock_installation_contribution_authority(installation.id, workspace_id)
-                .await?;
-            if lease
-                .installation(installation.id)
-                .context("missing locked installation")?
-                .updated_at
-                != installation.updated_at
-            {
-                bail!("managed installation changed during preparation");
-            }
-            let authority = lease.snapshot().clone();
-            lease.release().await?;
-            packages.push(self.prepare_package(installation, authority).await?);
-        }
-        packages.sort_by_key(|package| package.installation.id);
-        Ok(packages)
-    }
-
-    pub(super) async fn prepare_package(
-        &self,
-        installation: domain::PluginInstallationRecord,
-        authority: domain::PluginContributionAuthoritySnapshot,
-    ) -> Result<PreparedPackage> {
-        let local = ready_current_node_plugin_installation(
-            &self.store,
-            &self.node_id,
-            Path::new(""),
-            installation.id,
-        )
-        .await?;
-        control_plane::plugin_management::validate_installed_plugin_artifact(
-            &installation,
-            &local.artifact,
-        )
-        .await?;
-        let raw = tokio::fs::read(
-            local
-                .local_path()
-                .context("managed artifact has no path")?
-                .to_string()
-                + "/manifest.yaml",
-        )
-        .await?;
-        let manifest: PluginManifestV1 =
-            plugin_framework::parse_plugin_manifest(std::str::from_utf8(&raw)?)?;
-        let managed = manifest.managed.context("managed declaration required")?;
-        if manifest.publisher_namespace != installation.organization
-            || manifest.version != installation.plugin_version
-            || managed.module.module_id.as_str() != installation.provider_code
-            || serde_json::to_value(&managed)? != installation.metadata_json["managed"]
-        {
-            bail!("managed installed bytes and durable identity disagree");
-        }
-        Ok(PreparedPackage {
-            installation,
-            local_artifact: local.artifact,
-            manifest: managed,
-            artifact_fingerprint: ManagedArtifactFingerprint::from_bytes(&raw),
-            authority,
-        })
     }
 }

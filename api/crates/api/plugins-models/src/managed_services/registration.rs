@@ -1,6 +1,5 @@
 use anyhow::{Context, Result};
 pub use api_host_kernel::managed_services::registration::*;
-use control_plane_contracts::ports::PluginRepository;
 use plugin_framework::PluginManifestV1;
 use std::path::Path;
 use storage_durable_postgres::MainDurableStore;
@@ -12,26 +11,6 @@ use sha2::{Digest, Sha256};
 pub struct ManagedConsoleContributions {
     pub services: Vec<ManagedServiceRegistration>,
     pub shell_surfaces: Vec<RegisteredShellSurface>,
-}
-
-pub async fn load(store: &MainDurableStore, node_id: &str) -> Result<ManagedConsoleContributions> {
-    let installations = store
-        .list_installations()
-        .await?
-        .into_iter()
-        .filter(|installation| {
-            installation.desired_state == domain::PluginDesiredState::ActiveRequested
-                && domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
-                    == domain::SYSTEM_SCOPE_ID
-        })
-        .collect::<Vec<_>>();
-    let registrations = load_installations(store, node_id, &installations).await?;
-    for registration in &registrations.services {
-        store
-            .apply_managed_plugin_settings_templates(registration.installation_id)
-            .await?;
-    }
-    Ok(registrations)
 }
 
 /// Pure candidate loading. No published template or durable selection changes during preparation.

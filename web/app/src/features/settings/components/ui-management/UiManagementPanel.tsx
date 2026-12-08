@@ -2,24 +2,28 @@ import { lazy, Suspense } from 'react';
 import { Grid, Tabs } from 'antd';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 
 import { RegisteredBlocksTab } from './RegisteredBlocksTab';
 
 const CodeTemplatesTab = lazy(() =>
-  import('./CodeTemplatesTab').then(
-    ({ CodeTemplatesTab }) => ({ default: CodeTemplatesTab })
-  )
+  Promise.all([
+    import('./CodeTemplatesTab'),
+    ensureApplicationNamespaces(['frontstage'])
+  ]).then(([{ CodeTemplatesTab }]) => ({ default: CodeTemplatesTab }))
 );
 const ComponentRecordsTab = lazy(() =>
-  import('./ComponentRecordsTab').then(
-    ({ ComponentRecordsTab }) => ({ default: ComponentRecordsTab })
-  )
+  Promise.all([
+    import('./ComponentRecordsTab'),
+    ensureApplicationNamespaces(['frontstage'])
+  ]).then(([{ ComponentRecordsTab }]) => ({ default: ComponentRecordsTab }))
 );
 const RouteManagementTab = lazy(() =>
-  import('./RouteManagementTab').then(
-    ({ RouteManagementTab }) => ({ default: RouteManagementTab })
-  )
+  Promise.all([
+    import('./RouteManagementTab'),
+    ensureApplicationNamespaces(['frontstage'])
+  ]).then(([{ RouteManagementTab }]) => ({ default: RouteManagementTab }))
 );
 
 export function UiManagementPanel(_props: { canManage?: boolean } = {}) {

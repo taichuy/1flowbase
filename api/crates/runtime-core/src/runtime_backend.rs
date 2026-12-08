@@ -74,6 +74,8 @@ impl RuntimeTargetId {
 
 #[derive(Debug, Clone)]
 pub struct RuntimeExecutionPrincipal {
+    pub authentication_exchange:
+        Option<std::sync::Arc<dyn extension_contracts::AuthenticationExchangePort>>,
     /// Host-only record authorization, independent of resource-import replay guards.
     pub record_permissions: Option<extension_contracts::PluginDataRecordPermissionContext>,
     /// Host-only caller delegation; never serialized to a worker.

@@ -500,20 +500,90 @@ impl ResponsesHistoryMigrationRepository for PgControlPlaneStore {
             tx.rollback().await?;
             return Ok(empty_receipt(plan, snapshot_latest(&current)));
         }
+        // Reserve identities in lineage order under lock_flow: checkpoint shadow hashes
+        // depend on both the new UUID and its sequence. Plan before any CAS writes.
+        let split = plan.contexts.len()
+            - usize::from(
+                plan.expected_latest_context_version_id.is_some() && !plan.contexts.is_empty(),
+            );
+        enum Append<'a> {
+            Copy(&'a ResponsesHistoryContextChange),
+            Inline(Uuid, Value),
+        }
+        let mut appends: Vec<_> = plan.contexts[..split].iter().map(Append::Copy).collect();
+        for change in &plan.checkpoints {
+            if let Some(content) = checkpoints::inline_content(change)? {
+                appends.push(Append::Inline(change.checkpoint_id, content));
+            }
+        }
+        appends.extend(plan.contexts[split..].iter().map(Append::Copy));
+        let mut hashes = std::collections::BTreeSet::new();
+        for change in &plan.documents {
+            if change.before != change.after
+                && documents::read_shadow(&mut tx, &plan.flow, change.owner)
+                    .await?
+                    .is_some()
+            {
+                hashes.insert(canonical_runtime_json_identity(&change.after)?.0);
+            }
+        }
+        let first = contexts::next_sequence(&mut tx, &plan.flow).await?;
+        let mut slots = HashMap::new();
+        let mut reserved = Vec::new();
+        for (i, append) in appends.into_iter().enumerate() {
+            let slot = (
+                Uuid::now_v7(),
+                first
+                    .checked_add(i64::try_from(i)?)
+                    .ok_or_else(|| anyhow!("context sequence overflow"))?,
+            );
+            let (key, content) = match &append {
+                Append::Copy(c) => (
+                    (true, c.before.identity.context_version_id),
+                    &c.after_content,
+                ),
+                Append::Inline(id, v) => ((false, *id), v),
+            };
+            hashes.insert(canonical_runtime_json_identity(content)?.0);
+            slots.insert(key, slot);
+            reserved.push((append, slot));
+        }
+        for change in &plan.checkpoints {
+            if checkpoints::read_shadow(&mut tx, &plan.flow, change.checkpoint_id)
+                .await?
+                .is_some()
+            {
+                let key = change
+                    .before_context
+                    .as_ref()
+                    .map_or((false, change.checkpoint_id), |c| {
+                        (true, c.context_version_id)
+                    });
+                let &(id, seq) = slots.get(&key).ok_or_else(|| {
+                    anyhow!("responses_history_checkpoint_context_mapping_missing")
+                })?;
+                hashes.insert(
+                    canonical_runtime_json_identity(&checkpoints::projected(change, id, seq)?.1)?.0,
+                );
+            }
+        }
+        Self::lock_merkle_hashes(&mut tx, plan.flow.application_id, hashes).await?;
         let documents = documents::apply(&mut tx, &plan.flow, &plan.documents).await?;
         let mut mapping = HashMap::new();
-        let mut context_receipts = Vec::with_capacity(plan.contexts.len());
-        let preserve_latest =
-            plan.expected_latest_context_version_id.is_some() && !plan.contexts.is_empty();
-        let split = plan.contexts.len() - usize::from(preserve_latest);
-        for change in &plan.contexts[..split] {
-            context_receipts
-                .push(contexts::copy_one(&mut tx, &plan.flow, change, &mut mapping).await?);
-        }
-        let inline = checkpoints::append_inline(&mut tx, &plan.flow, &plan.checkpoints).await?;
-        for change in &plan.contexts[split..] {
-            context_receipts
-                .push(contexts::copy_one(&mut tx, &plan.flow, change, &mut mapping).await?);
+        let mut inline = HashMap::new();
+        let mut context_receipts = Vec::new();
+        for (append, slot) in reserved {
+            match append {
+                Append::Copy(change) => context_receipts.push(
+                    contexts::copy_one(&mut tx, &plan.flow, change, slot, &mut mapping).await?,
+                ),
+                Append::Inline(id, content) => {
+                    inline.insert(
+                        id,
+                        contexts::append(&mut tx, &plan.flow, &content, None, slot).await?,
+                    );
+                }
+            }
         }
         let checkpoints =
             checkpoints::apply(&mut tx, &plan.flow, &plan.checkpoints, &mapping, &inline).await?;
@@ -583,6 +653,16 @@ impl ResponsesHistoryMigrationRepository for PgControlPlaneStore {
                 current.continuations.iter().any(|slot| slot == &item.after),
                 "responses_history_capsule_rollback_conflict"
             );
+        }
+        // Other rollback participants restore inline packets and existing bindings;
+        // only the restored context head writes canonical content.
+        if let Some(head) = &restoration {
+            Self::lock_merkle_hashes(
+                &mut tx,
+                receipt.flow.application_id,
+                [canonical_runtime_json_identity(&head.content)?.0].into(),
+            )
+            .await?;
         }
         documents::rollback(&mut tx, &receipt.flow, &receipt.documents).await?;
         checkpoints::rollback(

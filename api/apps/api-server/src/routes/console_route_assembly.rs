@@ -15,7 +15,6 @@ use access_control::{
     DATA_SOURCE_INSTANCES_RESOURCE_CODE,
 };
 use plugin_framework::HostExtensionContributionManifest;
-use utoipa::OpenApi;
 
 use super::core_console_i18n::core_console_locale_catalog_contribution;
 use super::core_console_operation_specs::{

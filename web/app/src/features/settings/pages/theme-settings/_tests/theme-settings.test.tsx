@@ -101,6 +101,7 @@ beforeEach(async () => {
   vi.clearAllMocks();
   access.denied.clear();
   localStorage.clear();
+  sessionStorage.clear();
   useAuthStore.setState({ csrfToken: 'theme-csrf' });
   useSystemThemeStore.setState({
     activeTheme: activeSnapshot(builtin),
@@ -134,6 +135,7 @@ describe('theme management', () => {
   });
 
   it('creates a preset using the real ColorPicker and keeps the server theme after save', async () => {
+    useSystemThemeStore.setState({ activeTheme: activeSnapshot(custom) });
     vi.mocked(api.createConsoleSystemTheme).mockResolvedValue(custom);
     await showThemes();
     fireEvent.click(screen.getByRole('button', { name: 'New theme preset' }));
@@ -142,7 +144,7 @@ describe('theme management', () => {
       target: { value: 'Indigo' }
     });
     fireEvent.click(drawer.getByRole('button', { name: 'Primary color' }));
-    fireEvent.change(await screen.findByDisplayValue('00ab73'), {
+    fireEvent.change(await screen.findByDisplayValue('7c3aed'), {
       target: { value: '4F46E5' }
     });
     await waitFor(() => expect(primary()).toBe('#4f46e5'));
@@ -157,7 +159,7 @@ describe('theme management', () => {
         'theme-csrf'
       )
     );
-    await waitFor(() => expect(primary()).toBe(builtin.primary_color));
+    await waitFor(() => expect(primary()).toBe(custom.primary_color));
   });
 
   it('rolls live preview back when switched off, cancelled, or unmounted', async () => {
@@ -250,4 +252,17 @@ describe('theme management', () => {
     ).not.toBeInTheDocument();
     expect(violetRow().queryByRole('button')).not.toBeInTheDocument();
   });
+});
+
+it('renders the scoped session snapshot while revalidating the theme list', async () => {
+  const scope = JSON.stringify([null,null,null,null]);
+  sessionStorage.setItem(`1fb:st:${scope}`, JSON.stringify([custom]));
+  sessionStorage.setItem('1fb:st:previous', '[]');
+  let finish!: (themes: SystemThemePreset[]) => void;
+  vi.mocked(api.listConsoleSystemThemes).mockReturnValue(new Promise(resolve => { finish = resolve; }));
+  await showThemes();
+  expect(violetRow().getByText('A custom preset')).toBeVisible();
+  finish([builtin]);
+  await waitFor(() => expect(sessionStorage.getItem('1fb:st:previous')).toBeNull());
+  expect(JSON.parse(sessionStorage.getItem(`1fb:st:${scope}`)!)).toEqual([builtin]);
 });

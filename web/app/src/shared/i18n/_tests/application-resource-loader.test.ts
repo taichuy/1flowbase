@@ -132,6 +132,76 @@ test.each([
   }).toEqual(labels);
 });
 
+test.each([
+  {
+    locale: 'zh_Hans',
+    labels: {
+      management: '通讯中心',
+      channels: '渠道',
+      conversations: '会话',
+      sendReceiveRecords: '收发记录',
+      displayName: '渠道名称',
+      enableStatus: '启用状态',
+      authorizationStatus: '授权状态',
+      deliveryWindowStatus: '通知订阅',
+      systemNotificationType: '系统通知',
+      typeUnavailable: '通知类型不可用',
+      authorized: '已授权',
+      deliveryWindowExpired: '订阅已过期'
+    }
+  },
+  {
+    locale: 'en_US',
+    labels: {
+      management: 'Communications',
+      channels: 'Channels',
+      conversations: 'Conversations',
+      sendReceiveRecords: 'Send / receive records',
+      displayName: 'Channel name',
+      enableStatus: 'Enabled status',
+      authorizationStatus: 'Authorization',
+      deliveryWindowStatus: 'Notification subscription',
+      systemNotificationType: 'System notification',
+      typeUnavailable: 'Notification type is unavailable',
+      authorized: 'Authorized',
+      deliveryWindowExpired: 'Subscription expired'
+    }
+  }
+] as const)('loads communication center translations on a cold $locale route entry', async ({
+  locale,
+  labels
+}) => {
+  const instance = coldInstance();
+  const loader = createApplicationResourceLoader(
+    instance,
+    applicationTranslationLoaders
+  );
+  expect(Object.keys(instance.store.data)).toEqual([]);
+
+  await loader.activatePrimary(
+    locale,
+    applicationNamespacesForPath('/settings/communications')
+  );
+
+  const notifications = instance.getFixedT(locale, 'notifications');
+  expect({
+    management: notifications('management'),
+    channels: notifications('channels'),
+    conversations: notifications('conversations'),
+    sendReceiveRecords: notifications('send_receive_records'),
+    displayName: notifications('display_name'),
+    enableStatus: notifications('enable_status'),
+    authorizationStatus: notifications('authorization_status'),
+    deliveryWindowStatus: notifications('delivery_window_status'),
+    systemNotificationType: notifications('system_notification_type'),
+    typeUnavailable: notifications('type_unavailable'),
+    authorized: notifications('authorization_authorized'),
+    deliveryWindowExpired: notifications('delivery_window_expired')
+  }).toEqual(labels);
+  expect(instance.hasResourceBundle(locale, 'applications')).toBe(true);
+  expect(instance.hasResourceBundle(locale, 'agentFlow')).toBe(true);
+});
+
 test('loads only requested locale/namespace and fallback, deduplicates cold flights and reuses warm bundles', async () => {
   const instance = coldInstance();
   const chinese = deferred<object>();

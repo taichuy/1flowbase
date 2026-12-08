@@ -246,6 +246,8 @@ declare module '@1flowbase/plugin-settings' {
   }
   export interface Stream { send(input: unknown): Promise<void>; close(): void; }
   export function openStream(options: StreamOptions): Promise<Stream>;
+  export function peekCachedResponse<T = unknown>(options: { path: string }): T | undefined;
+  export namespace request { function peek<T = unknown>(options: { path: string }): T | undefined; }
   export function request<T = unknown>(options: { path: string; method?: 'GET'|'POST'|'PUT'|'PATCH'|'DELETE'; body?: unknown; signal?: AbortSignal }): Promise<T>;
 }`
     };

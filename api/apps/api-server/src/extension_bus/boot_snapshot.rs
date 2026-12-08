@@ -34,26 +34,29 @@ pub(crate) trait SnapshotAssembly {
     where
         Self: Sized;
 
+    #[cfg_attr(test, api_test_selection::group(core, contracts, routes))]
+    #[cfg(test)]
     fn publish_complete_catalog(
         &self,
         state: &Arc<crate::app_state::ApiState>,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>>;
-    fn publish_complete_catalog_with_route_assembly(
+    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>> {
+        Ok(self
+            .publish_complete_catalog_and_routes(state, true, None)?
+            .0)
+    }
+    fn publish_complete_catalog_and_routes(
         &self,
         state: &Arc<crate::app_state::ApiState>,
-        assembly: crate::routes::console_route_assembly::ConsoleRouteAssembly<
-            Arc<crate::app_state::ApiState>,
-        >,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>>;
-    fn publish_complete_catalog_inner(
-        &self,
-        state: &Arc<crate::app_state::ApiState>,
+        include_docs: bool,
         assembly: Option<
             crate::routes::console_route_assembly::ConsoleRouteAssembly<
                 Arc<crate::app_state::ApiState>,
             >,
         >,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>>;
+    ) -> anyhow::Result<(
+        Arc<crate::generation_dispatch::GenerationDispatch>,
+        crate::CompiledRoutes,
+    )>;
 }
 impl SnapshotAssembly for ExtensionBootSnapshot {
     #[cfg_attr(test, api_test_selection::group(contracts, routes))]
@@ -96,30 +99,19 @@ impl SnapshotAssembly for ExtensionBootSnapshot {
 
     /// Transfer the returned strong owner into an external serving/candidate root.
     /// This snapshot only stores Weak; retaining state or metadata alone is not execution admission.
-    fn publish_complete_catalog(
+    fn publish_complete_catalog_and_routes(
         &self,
         state: &Arc<crate::app_state::ApiState>,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>> {
-        self.publish_complete_catalog_inner(state, None)
-    }
-    fn publish_complete_catalog_with_route_assembly(
-        &self,
-        state: &Arc<crate::app_state::ApiState>,
-        assembly: crate::routes::console_route_assembly::ConsoleRouteAssembly<
-            Arc<crate::app_state::ApiState>,
-        >,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>> {
-        self.publish_complete_catalog_inner(state, Some(assembly))
-    }
-    fn publish_complete_catalog_inner(
-        &self,
-        state: &Arc<crate::app_state::ApiState>,
+        include_docs: bool,
         assembly: Option<
             crate::routes::console_route_assembly::ConsoleRouteAssembly<
                 Arc<crate::app_state::ApiState>,
             >,
         >,
-    ) -> anyhow::Result<Arc<crate::generation_dispatch::GenerationDispatch>> {
+    ) -> anyhow::Result<(
+        Arc<crate::generation_dispatch::GenerationDispatch>,
+        crate::CompiledRoutes,
+    )> {
         let _publication = self.begin_publication(state)?;
         let owner = crate::generation_dispatch::GenerationDispatch::new(self.generation_id());
         let _registry = self
@@ -152,23 +144,26 @@ impl SnapshotAssembly for ExtensionBootSnapshot {
             .compile_complete_console_snapshot(state.console_operation_registry.inventory())?;
         crate::event_center::api_catalog::validate_static_inventory(&candidate, &state.api_docs)?;
         managed.bind_registry(&candidate)?;
-        let module = plugin_framework::extension_bus::compile_managed_interface_module(
-            candidate
-                .definitions()
-                .map(|definition| definition.interface_id().as_str()),
-        )?;
-        if !self.has_pinned_managed_snapshots() {
-            if let Ok(composition) = state.provider_runtime.managed_composition() {
-                composition.attach_interface_module(module)?;
-            }
-        }
         self.authentication_factories()
             .validate_registry(&candidate)?;
-        owner
-            .compile_router(state, &candidate, assembly)
+        let routes = owner
+            .compile_router(state, &candidate, include_docs, assembly)
             .map_err(|error| error.0)?;
+        // Freeze native hook points only for the initial host. Prepared generations already
+        // carry the exact managed snapshots that were compiled with their interface module.
+        if !self.has_pinned_managed_snapshots() {
+            if let Ok(composition) = state.provider_runtime.managed_composition() {
+                composition.attach_interface_module(
+                    plugin_framework::extension_bus::compile_managed_interface_module(
+                        candidate
+                            .definitions()
+                            .map(|definition| definition.interface_id().as_str()),
+                    )?,
+                )?;
+            }
+        }
         self.publish_ready(console_operation_snapshot, &owner, candidate)?;
-        Ok(owner)
+        Ok((owner, routes))
     }
 }
 pub fn compile_extension_boot_snapshot(

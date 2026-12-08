@@ -324,7 +324,7 @@ impl ConsoleServerStreamPort<ManagedServiceInput, StreamEvent, ManagedServiceOut
                         tokio::spawn(async move {
                             let execution = runtime.execute_snapshot_duplex(snapshot, domain::SYSTEM_SCOPE_ID, &contribution,
                                 crate::extension_bus::ManagedExecutionInput {
-                                    principal: runtime_core::runtime_backend::RuntimeExecutionPrincipal { record_permissions, caller, workspace_id: domain::SYSTEM_SCOPE_ID.to_string(), actor_id: Some(principal.actor().user_id.to_string()), deadline_unix_ms: deadline },
+                                    principal: runtime_core::runtime_backend::RuntimeExecutionPrincipal { authentication_exchange: None, record_permissions, caller, workspace_id: domain::SYSTEM_SCOPE_ID.to_string(), actor_id: Some(principal.actor().user_id.to_string()), deadline_unix_ms: deadline },
                                     config_payload: json!({}), input_payload: input.payload, duplex: Some(duplex),
                                 });
                             tokio::pin!(execution);

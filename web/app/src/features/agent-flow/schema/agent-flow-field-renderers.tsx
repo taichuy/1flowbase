@@ -55,6 +55,7 @@ import type { AgentFlowConversationVariable } from '../lib/variables/conversatio
 import { codeOutputSelector } from '../lib/output-contract/code-output';
 import { outputHasLlmContextSchema } from '../lib/output-contract/schema';
 import { createTemplateSelectorToken } from '../lib/template-binding';
+import { ensureApplicationNamespaces } from '../../../shared/i18n/app-i18n';
 import { i18nText } from '../../../shared/i18n/text';
 
 const lazyField = <TModule, K extends keyof TModule>(
@@ -77,7 +78,11 @@ const HttpRequestNetworkEgressField = lazyField(
   'HttpRequestNetworkEgressField'
 );
 const NotificationField = lazyField(
-  () => import('../components/detail/fields/notification/NotificationField'),
+  () =>
+    Promise.all([
+      import('../components/detail/fields/notification/NotificationField'),
+      ensureApplicationNamespaces(['notifications'])
+    ]).then(([module]) => module),
   'NotificationField'
 );
 const ConditionGroupField = lazyField(

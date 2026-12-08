@@ -360,6 +360,15 @@ pub(super) async fn insert_runtime_event_from_archive(
         .and_then(|source_id| id_maps.runtime_spans.get(&source_id).copied());
     let target_item_id = archive_optional_uuid(event, "item_id")
         .and_then(|source_id| id_maps.runtime_items.get(&source_id).copied());
+    let event_type =
+        archive_json_string(event, "event_type").unwrap_or_else(|| "imported_event".to_owned());
+    let empty = serde_json::json!({});
+    let payload = event.get("payload").unwrap_or(&empty);
+    let packet = if event_type == "provider_output_item_done" {
+        crate::PgControlPlaneStore::run_json_parameter(tx, target_run_id, "event", payload).await?
+    } else {
+        Some(crate::orchestration_runtime_repository::lossless_json_value(payload))
+    };
     sqlx::query(
         r#"
         insert into runtime_events (
@@ -379,10 +388,10 @@ pub(super) async fn insert_runtime_event_from_archive(
             payload,
             visibility,
             durability,
-            created_at
+            created_at,raw_json_payloads
         ) values (
             $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
-            $11, $12, $13, $14, $15, $16, $17
+            $11,$12,$13,$14::jsonb->0,$15,$16,$17,jsonb_strip_nulls(jsonb_build_object('payload',$14::jsonb->1))
         )
         "#,
     )
@@ -393,18 +402,13 @@ pub(super) async fn insert_runtime_event_from_archive(
     .bind(target_span_id)
     .bind(target_parent_span_id)
     .bind(archive_json_i64(event, "sequence").unwrap_or(0))
-    .bind(archive_json_string(event, "event_type").unwrap_or_else(|| "imported_event".to_string()))
+    .bind(event_type)
     .bind(archive_json_string(event, "layer").unwrap_or_else(|| "diagnostic".to_string()))
     .bind(archive_json_string(event, "source").unwrap_or_else(|| "host".to_string()))
     .bind(archive_json_string(event, "trust_level").unwrap_or_else(|| "host_fact".to_string()))
     .bind(target_item_id)
     .bind(archive_json_string(event, "ledger_ref"))
-    .bind(
-        event
-            .get("payload")
-            .cloned()
-            .unwrap_or_else(|| serde_json::json!({})),
-    )
+    .bind(packet)
     .bind(archive_json_string(event, "visibility").unwrap_or_else(|| "workspace".to_string()))
     .bind(archive_json_string(event, "durability").unwrap_or_else(|| "durable".to_string()))
     .bind(
@@ -566,13 +570,23 @@ pub(super) async fn insert_resume_claims_from_archive(
             .ok_or(ControlPlaneError::InvalidInput("checkpoint_id"))?;
         let target_callback_id = archive_optional_uuid(claim, "callback_task_id")
             .and_then(|id| id_maps.callback_tasks.get(&id).copied());
+        let empty = serde_json::json!({});
+        let request = claim.get("request_payload").unwrap_or(&empty);
+        let request_packet = crate::PgControlPlaneStore::run_json_parameter(
+            tx,
+            target_run_id,
+            "callback_response",
+            request,
+        )
+        .await?;
         sqlx::query(
             r#"
             insert into flow_run_resume_claims (
                 id, scope_id, application_id, flow_run_id, checkpoint_id,
                 callback_task_id, resume_kind, status, request_payload, claim_token,
-                generation, lease_expires_at, error_payload, created_at, updated_at, completed_at
-            ) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+                generation, lease_expires_at, error_payload, created_at, updated_at, completed_at,raw_json_payloads
+            ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb->0,$10,$11,$12,$13::jsonb->0,$14,$15,$16,
+                jsonb_strip_nulls(jsonb_build_object('request_payload',$9::jsonb->1,'error_payload',$13::jsonb->1)))
             "#,
         )
         .bind(target_id)
@@ -591,12 +605,7 @@ pub(super) async fn insert_resume_claims_from_archive(
             "status",
             "resume_claim_status",
         )?)
-        .bind(
-            claim
-                .get("request_payload")
-                .cloned()
-                .unwrap_or_else(|| serde_json::json!({})),
-        )
+        .bind(request_packet)
         .bind(archive_uuid(claim, "claim_token", "resume_claim_token")?)
         .bind(archive_json_i64(claim, "generation").unwrap_or(0))
         .bind(parse_archive_time(&archive_required_string(
@@ -608,7 +617,7 @@ pub(super) async fn insert_resume_claims_from_archive(
             claim
                 .get("error_payload")
                 .filter(|value| !value.is_null())
-                .cloned(),
+                .map(crate::orchestration_runtime_repository::lossless_json_value),
         )
         .bind(parse_archive_time(&archive_required_string(
             claim,

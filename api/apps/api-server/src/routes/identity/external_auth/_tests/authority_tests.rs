@@ -12,7 +12,7 @@ use control_plane::{
     },
     ports::SessionStore,
 };
-use interface_runtime::{BindingId, InterfaceInvocationKernel, InterfaceProtocol, PublicPrincipal};
+
 use serde_json::json;
 use std::{
     sync::atomic::{AtomicUsize, Ordering},
@@ -70,6 +70,28 @@ fn package() -> Vec<u8> {
     package_with_second_provider(false)
 }
 
+async fn start(app: &axum::Router, id: Uuid) -> (String, String) {
+    let response = app
+        .clone()
+        .oneshot(
+            axum::http::Request::builder()
+                .uri(format!("/api/public/auth/entries/{id}/start"))
+                .body(axum::body::Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    (
+        response.headers()["set-cookie"]
+            .to_str()
+            .unwrap()
+            .split(';')
+            .next()
+            .unwrap()
+            .into(),
+        response.headers()["location"].to_str().unwrap().into(),
+    )
+}
 fn callback_query(url: &str, code: &str) -> String {
     let url = url::Url::parse(url).unwrap();
     let state = url
@@ -91,9 +113,6 @@ async fn effects(state: &ApiState) -> (i64, i64, i64) {
 
 #[tokio::test]
 async fn external_callback_revocation_after_worker_response_prevents_bound_login_effects() {
-    // Central QA supplies a trusted origin; the fixture never changes process-global env.
-    crate::authentication_runtime::callback_url()
-        .expect("set API_AUTH_PUBLIC_ORIGIN for the external callback fixture");
     let (initial, database_url) = crate::_tests::support::test_api_state_with_database_url().await;
     let mut owned = (*initial).clone();
     // The final authority lease and business owner deliberately use independent real connections.
@@ -216,70 +235,56 @@ async fn external_callback_revocation_after_worker_response_prevents_bound_login
     .await
     .unwrap();
     let app = crate::app_with_state(state.clone());
-    let boot = state.extension_boot_snapshot.as_ref().unwrap();
-    let registry = boot.interface_registry().unwrap().snapshot();
-
-    // Positive control: execute the actual BuiltIn factory, consume its sealed side
-    // port exactly once, and preserve its attempt identity through business/session issuance.
-    let (jar, url) = begin(
-        &ExternalAuthentication::from_state(&state),
-        entry.clone(),
-        None,
-    )
-    .await
-    .unwrap();
-    let admission = CallbackAdmission::default();
-    let authenticated = boot
-        .authenticate_invocation::<_, PublicPrincipal>(
-            registry.clone(),
-            &BindingId::new(interface::CALLBACK_BINDING).unwrap(),
-            InterfaceProtocol::Http,
-            ExternalCallbackCredential::test_new(
-                state.clone(),
-                HeaderMap::new(),
-                jar,
-                Some(callback_query(&url, "accepted")),
-                admission.clone(),
-            ),
+    let id = entry.id;
+    let forwarded = app
+        .clone()
+        .oneshot(
+            axum::http::Request::builder()
+                .method("POST")
+                .uri(format!("/api/public/auth/entries/{id}/custom/form?x=y"))
+                .header(
+                    "cookie",
+                    "session=private; csrf=private; flowbase_ext_auth_probe=public",
+                )
+                .header("content-type", "application/octet-stream")
+                .body(axum::body::Body::from(vec![0, 255]))
+                .unwrap(),
         )
         .await
         .unwrap();
-    let invocation_id = authenticated.lineage().invocation_id();
-    let verified = admission.take().unwrap();
-    assert!(
-        admission.take().is_err(),
-        "sealed factory result is single-use"
-    );
-    let input = PublicInput::Complete(Box::new(verified));
-    assert_eq!(
-        interface_runtime::ManagedInterfaceProjection::from_contract(&input)
-            .unwrap()
-            .value(),
-        &json!({}),
-        "verified identity and final authority lease stay opaque to ordinary hooks"
-    );
-    let outcome = InterfaceInvocationKernel::new(Arc::new(
-        super::super::public_residual_interface::PublicResidualAuthorization,
-    ))
-    .invoke::<PublicInput, PublicOutput, interface::TargetError>(
-        registry,
-        authenticated.into_envelope(input),
+    assert_eq!(forwarded.status(), 200);
+    assert_eq!(forwarded.headers()["cache-control"], "no-store");
+    assert_eq!(forwarded.headers()["referrer-policy"], "no-referrer");
+    let body: serde_json::Value = serde_json::from_slice(
+        &axum::body::to_bytes(forwarded.into_body(), usize::MAX)
+            .await
+            .unwrap(),
     )
-    .await
-    .unwrap_or_else(|_| panic!("bound identity must sign in with registration disabled"));
-    assert_eq!(outcome.receipt().invocation_id(), invocation_id);
-    let output = outcome.into_value();
+    .unwrap();
     assert_eq!(
-        interface_runtime::ManagedInterfaceProjection::from_contract(&output)
-            .unwrap()
-            .value(),
-        &json!({}),
-        "issued session and actor facts stay opaque to ordinary hooks"
+        body,
+        json!({"login_entry_id":id.to_string(),"method":"POST","action":"custom/form","query":{"x":"y"},"cookies":{"flowbase_ext_auth_probe":"public"},"content_type":"application/octet-stream","body_base64":"AP8="})
     );
-    let PublicOutput::Login(login) = output else {
-        panic!("expected actual session issuance");
-    };
-    assert_eq!(login.actor.user_id, root_id);
+    let (cookie, url) = start(&app, id).await;
+    let response = app
+        .clone()
+        .oneshot(
+            axum::http::Request::builder()
+                .uri(format!(
+                    "/api/public/auth/entries/{id}/callback?{}",
+                    callback_query(&url, "accepted")
+                ))
+                .header("cookie", cookie)
+                .body(axum::body::Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.headers()["location"], "/");
+    assert!(response.headers().get_all("set-cookie").iter().any(|c| c
+        .to_str()
+        .unwrap()
+        .starts_with(&format!("{}=", state.cookie_name))));
     assert_eq!(sessions.puts.load(Ordering::SeqCst), 1);
     assert!(
         authority_lock_available(state.store.pool()).await.unwrap(),
@@ -296,7 +301,7 @@ async fn external_callback_revocation_after_worker_response_prevents_bound_login
         .authorizations
         .iter()
         .find(|grant| {
-            grant.contribution_id == CONTRIBUTION && grant.permission == "authentication.verify"
+            grant.contribution_id == CONTRIBUTION && grant.permission == "authentication.exchange"
         })
         .unwrap();
     let provider_before = crate::authentication_runtime::provider(
@@ -305,21 +310,14 @@ async fn external_callback_revocation_after_worker_response_prevents_bound_login
     )
     .await
     .unwrap();
-    let (jar, url) = begin(&ExternalAuthentication::from_state(&state), entry, None)
-        .await
-        .unwrap();
-    let cookie = jar
-        .iter()
-        .map(|cookie| format!("{}={}", cookie.name(), cookie.value()))
-        .collect::<Vec<_>>()
-        .join("; ");
+    let (cookie, url) = start(&app, id).await;
     let barrier = std::env::temp_dir().join(format!("external-auth-response-{}", Uuid::now_v7()));
     let query = callback_query(&url, &format!("pause_after_response:{}", barrier.display()));
     let before = effects(&state).await;
     let pending = tokio::spawn(async move {
         app.oneshot(
             axum::http::Request::builder()
-                .uri(format!("/api/public/auth/external/callback?{query}"))
+                .uri(format!("/api/public/auth/entries/{id}/callback?{query}"))
                 .header("cookie", cookie)
                 .body(axum::body::Body::empty())
                 .unwrap(),

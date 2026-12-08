@@ -165,3 +165,12 @@ test('credit ledger retains workspace-wide and user-filtered chronology indexes'
     assert.ok(findings.some((finding) => finding.rule === 'owned-table-lookup-index'), JSON.stringify(patch));
   }
 });
+
+test('canonical DAG edges own the parent cascade but restrict deletion of a referenced child', () => {
+  const config = loadConfig(repoRoot);
+  const { tables } = collectSchemaInventory({ repoRoot });
+  const edge = tables.find(({ name }) => name === 'runtime_canonical_content_edges');
+  const findings = (candidate) => evaluateSchemaHygiene({ inventory: { tables: [candidate], parseErrors: [] }, config }).findings.filter(({ table }) => table === edge.name);
+  assert.deepEqual(findings(edge), []);
+  assert.ok(findings({ ...edge, foreignKeys: edge.foreignKeys.map((fk) => ({ ...fk, onDelete: 'cascade' })) }).some(({ rule }) => rule === 'owned-table-foreign-key'));
+});

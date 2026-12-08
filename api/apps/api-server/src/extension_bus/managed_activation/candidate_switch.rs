@@ -1,3 +1,4 @@
+use super::snapshot_preparation::admission::{inventory, Partition};
 use super::*;
 use control_plane_contracts::ports::ManagedInstallationSwitch;
 
@@ -48,10 +49,7 @@ impl ManagedExtensionComposition {
         audit: domain::AuditLogRecord,
     ) -> Result<u64> {
         let _assembly = self.assembly.lock().await;
-        let old = self
-            .snapshot(workspace_id)
-            .await
-            .context("managed workspace has no effective graph")?;
+        let old = self.snapshot(workspace_id).await;
         let previous = self.snapshots.lock().await.clone();
         let owned = previous
             .current
@@ -60,82 +58,69 @@ impl ManagedExtensionComposition {
             .flat_map(|s| s.bindings.values().map(|b| b.handle.clone()))
             .collect::<Vec<_>>();
         drop(previous);
-        let mut packages = self.prepare_packages(workspace_id).await?;
-        let input = ManagedInstallationSwitch {
-            validate_manifest:
-                control_plane::plugin_management::validate_installed_managed_manifest,
+        let rows = self.scope_inventory(workspace_id).await?;
+        let mut input = ManagedInstallationSwitch {
             workspace_id,
             current_installation_id: current,
             target_installation_id: target,
+            installation_ids: rows.iter().map(|(i, _)| i.id).collect(),
+            quarantined_installations: Default::default(),
+            validate_manifest:
+                control_plane::plugin_management::validate_installed_managed_manifest,
             node_id: self.node_id.clone(),
-            installation_ids: packages
-                .iter()
-                .map(|p| p.installation.id)
-                .chain([target])
-                .collect(),
         };
         let lease = self.store.lock_managed_installation_switch(&input).await?;
-        let mut expected = BTreeMap::new();
-        for authority in lease.authority().snapshots() {
-            let installation = lease
-                .authority()
-                .installation(authority.installation_id)
-                .context("managed switch installation missing")?;
-            expected.insert(
-                (installation.id, workspace_id),
-                (authority.revision, installation.updated_at),
-            );
-        }
-        let target_installation = lease
-            .authority()
-            .installation(target)
-            .context("managed candidate missing")?
-            .clone();
-        let target_authority = lease
-            .authority()
-            .snapshots()
-            .iter()
-            .find(|s| s.installation_id == target)
-            .context("managed candidate authority missing")?
-            .clone();
+        let rows = inventory(lease.authority())?;
         lease.release().await?;
-        // Source declarations are replaced only in this unpublished candidate, never in durable
-        // assignment or the current graph. The candidate has its own explicit grants.
-        packages.retain(|p| p.installation.id != current);
-        packages.push(
-            self.prepare_package(target_installation, target_authority)
-                .await?,
-        );
-        let contributions = if self.publisher().is_some() {
-            self.candidate_console_contributions(
-                (workspace_id == domain::SYSTEM_SCOPE_ID).then_some(packages.as_slice()),
-            )
-            .await?
-        } else {
-            Default::default()
-        };
-        let interface_module = self
-            .publisher()
-            .map(|publisher| publisher.interface_module(&contributions.services))
-            .transpose()?;
         let mut handles = Vec::new();
         let switched = async {
-            let mut candidate_expected = BTreeMap::new();
+            let mut partition = Partition::default();
+            let mut lower = self.host_layer()?;
+            if workspace_id != domain::SYSTEM_SCOPE_ID {
+                self.add_published_system(&mut lower).await?;
+            }
+            let packages = self
+                .resolve_scope(
+                    (workspace_id, rows),
+                    Some(current),
+                    &mut lower,
+                    &mut partition,
+                    &owned,
+                    &mut handles,
+                )
+                .await?;
+            if let Some(f) = partition.faults.get(&(target, workspace_id)) {
+                bail!("{}", f.encode_last_error());
+            }
+            anyhow::ensure!(
+                packages.iter().any(|p| p.installation.id == target),
+                "managed target not admitted"
+            );
+            let (admitted_ids, quarantined_map) = partition.node_outcomes();
+            input.quarantined_installations = quarantined_map.keys().copied().collect();
+            let expected = &partition.expected;
+            let contributions = if self.publisher()?.is_some() {
+                self.candidate_console_contributions(
+                    (workspace_id == domain::SYSTEM_SCOPE_ID).then_some(packages.as_slice()),
+                )
+                .await?
+            } else {
+                Default::default()
+            };
+            let interface_module = self
+                .publisher()?
+                .map(|publisher| publisher.interface_module(&contributions.services))
+                .transpose()?;
+
             let candidate = self
                 .prepare_snapshot(
                     workspace_id,
                     &packages,
-                    &owned,
-                    &mut candidate_expected,
-                    &mut handles,
                     interface_module.as_ref(),
+                    &partition,
+                    &lower,
                 )
                 .await?;
-            for (id, facts) in candidate_expected {
-                if expected.get(&id) != Some(&facts) {
-                    bail!("managed candidate changed during preparation");
-                }
-            }
             let mut generation_snapshots = self.current_snapshots().await;
             generation_snapshots.insert(workspace_id, candidate.clone());
             let prepared_host = self
@@ -147,8 +132,25 @@ impl ManagedExtensionComposition {
             let permission_catalog = prepared_host
                 .as_ref()
                 .map(|(_, prepared)| prepared.permission_catalog.clone());
-            let lease = self.store.lock_managed_installation_switch(&input).await?;
-            Self::validate_candidate(&expected, lease.authority())?;
+            let mut lease = self.store.lock_managed_installation_switch(&input).await?;
+            Self::validate_candidate(expected, lease.authority())?;
+            let selected = lease
+                .authority()
+                .snapshots()
+                .iter()
+                .filter(|s| s.installation_id != current)
+                .map(|s| (s.installation_id, s.workspace_id))
+                .collect();
+            partition.check_partition(&selected)?;
+
+            for id in input
+                .quarantined_installations
+                .iter()
+                .copied()
+                .chain([current])
+            {
+                partition.check_slot(id, lease.authority())?;
+            }
             Self::validate_loaded_artifacts(&packages, lease.authority())?;
             Self::validate_package_files(&packages).await?;
             let compatible_types =
@@ -164,18 +166,30 @@ impl ManagedExtensionComposition {
                         .context("managed target missing")?
                         .metadata_json,
                 )?;
+            lease
+                .stage_runtime_partition(&self.node_id, &admitted_ids, &quarantined_map)
+                .await?;
             let mut visible = self.snapshots.lock().await;
             // All fallible compilation and activation precedes this durable commit.
             // The owned task cannot be cancelled by a dropped request while committing.
             let migrated = lease
                 .commit_with_catalog(audit, permission_catalog, compatible_types, event_catalog)
                 .await?;
-            let retained = visible
-                .retained
-                .entry(old.graph.fingerprint().as_str().into())
-                .or_default();
-            if !retained.iter().any(|s| s.same_execution_snapshot(&old)) {
-                retained.push(old.clone());
+            if let Some(old) = old {
+                let retained = visible
+                    .retained
+                    .entry(old.graph.fingerprint().as_str().into())
+                    .or_default();
+                if !retained.iter().any(|s| s.same_execution_snapshot(&old)) {
+                    retained.push(old.clone());
+                }
+            }
+            if workspace_id == domain::SYSTEM_SCOPE_ID {
+                visible.system_layer = lower.system_only();
+                visible.system_installations = packages
+                    .iter()
+                    .map(|p| (p.installation.id, p.installation.clone()))
+                    .collect();
             }
             self.register_candidate_lifecycle_sources(workspace_id, &candidate);
             visible.current.insert(workspace_id, candidate);

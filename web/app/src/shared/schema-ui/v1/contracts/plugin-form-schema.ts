@@ -31,6 +31,7 @@ export interface PluginFormFieldSchema {
   description?: string;
   placeholder?: string;
   default_value?: PluginFormValue;
+  value_template?: string;
   pattern?: string;
   min?: number;
   max?: number;

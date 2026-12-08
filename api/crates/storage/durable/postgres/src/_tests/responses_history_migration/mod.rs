@@ -35,7 +35,11 @@ async fn append(
     parent: Option<Uuid>,
 ) -> ResponsesHistoryContextLineageEntry {
     let mut tx = store.pool().begin().await.unwrap();
-    let entry = contexts::append(&mut tx, flow, &content, parent)
+    let slot = (
+        Uuid::now_v7(),
+        contexts::next_sequence(&mut tx, flow).await.unwrap(),
+    );
+    let entry = contexts::append(&mut tx, flow, &content, parent, slot)
         .await
         .unwrap();
     tx.commit().await.unwrap();

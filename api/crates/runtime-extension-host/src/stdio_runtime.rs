@@ -77,6 +77,10 @@ pub struct StreamingProviderOutput {
 
 #[derive(Clone)]
 pub(crate) struct ProviderHostCallContext {
+    pub authentication_exchange: Option<(
+        extension_contracts::AuthenticationExchangeBinding,
+        Arc<dyn extension_contracts::AuthenticationExchangePort>,
+    )>,
     pub application_logs: Option<(
         runtime_core::runtime_backend::ApplicationLogsBinding,
         Arc<dyn runtime_core::runtime_backend::ApplicationLogsPort>,

@@ -23,23 +23,33 @@ test('PDM production path consumes compiler, preview, apply, and retain lifecycl
   const composition = read(
     'api/crates/api/plugins-models/src/routes/plugins_and_models/plugins/extension_center/managed_schema.rs',
   );
-  const routes = read(
-    'api/crates/api/plugins-models/src/routes/plugins_and_models/plugins/extension_center.rs',
+  const lifecycle = read(
+    'api/crates/api/plugins-models/src/routes/plugins_and_models/plugins/extension_center/interface.rs',
   );
   const upload = read(
     'api/crates/api/plugins-models/src/routes/plugins_and_models/plugins/extension_center/upload.rs',
   );
 
-  const service = read(
-    'api/crates/control-plane/src/plugin_management/managed_activation/schema.rs',
-  );
+  const host = read('api/crates/api/kernel/src/host/plugin_execution.rs');
+  const install = read('api/crates/control-plane/src/plugin_management/install');
+  const activation = read('api/crates/control-plane/src/plugin_management/managed_activation');
+  // Follow the install command and its receipt, not the former HTTP-local planner.
+  assert.match(upload, /api_host_kernel::plugin_execution::install_extension_node_plugin\(/);
+  assert.match(host, /\.install_extension_node_plugin_with_schema\(command\)/);
+  assert.match(install, /apply_manifest_schema\(\s*&self\.repository,\s*actor\.current_workspace_id,\s*&manifest\s*,?\s*\)/);
+  assert.match(activation, /prepare_managed_schema_plan\(\s*repository,\s*workspace,\s*owner,\s*&manifest\.data_models\s*,?\s*\)/);
+  assert.match(activation, /repository\.apply_managed_schema\(&plan\)/);
+  assert.match(upload, /managed_schema::responses\(schema\)/);
+
   assert.match(composition, /control_plane::plugin_management::prepare_managed_schema_plan\(/);
   assert.doesNotMatch(composition, /compile_managed_schema_plan\(/);
-  assert.match(service, /compile_managed_schema_plan\(/);
-  assert.match(service, /repository\.preview_managed_schema\(&plan\)/);
+  assert.match(activation, /compile_managed_schema_plan\(/);
+  assert.match(activation, /repository\.preview_managed_schema\(&plan\)/);
   assert.match(composition, /apply_managed_schema/);
-  assert.match(routes, /retain_managed_schema/);
-  assert.match(upload, /prepare_managed_schema/);
+  for (const action of ['Disable', 'Delete']) {
+    const arm = lifecycle.split(`ExtensionCenterInput::${action}(`)[1]?.split('ExtensionCenterInput::')[0];
+    assert.match(arm ?? '', /\bretain_managed_schema\(/, `${action} must retain managed schema`);
+  }
 });
 
 test('PDM ports do not expose SQL, connection, or runtime transport details', () => {

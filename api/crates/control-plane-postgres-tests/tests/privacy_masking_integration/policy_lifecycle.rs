@@ -204,6 +204,7 @@ async fn managed_version_switch_atomically_rebinds_live_policies_and_invalidates
         assert_eq!(cached[0].policy_version, 2);
     }
     let switch = ManagedInstallationSwitch {
+        quarantined_installations: Default::default(),
         validate_manifest: validate_installed_managed_manifest,
         workspace_id: domain::SYSTEM_SCOPE_ID,
         current_installation_id: current,

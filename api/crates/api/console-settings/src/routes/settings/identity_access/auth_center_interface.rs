@@ -750,11 +750,12 @@ impl AuthCenterAdapter {
         .await?;
         let mut response =
             auth_center::to_auth_center_login_entry_response(authenticator, registry.as_ref());
-        auth_center::localize_login_entry_response_with(
+        auth_center::localize_login_entries_with(
             &self.store,
             self.bootstrap_workspace_id,
             &locale,
-            &mut response,
+            &registry,
+            std::slice::from_mut(&mut response),
         )
         .await?;
         Ok(response)
@@ -775,11 +776,12 @@ impl AuthCenterAdapter {
         )
         .await?;
         let mut response = auth_center::auth_center_overview_response(overview, registry.as_ref());
-        auth_center::localize_overview_response_with(
+        auth_center::localize_login_entries_with(
             &self.store,
             self.bootstrap_workspace_id,
             &locale,
-            &mut response,
+            &registry,
+            &mut response.login_entries,
         )
         .await?;
         Ok(response)

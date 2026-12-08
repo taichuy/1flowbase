@@ -319,7 +319,7 @@ async fn family_uninstall_reconciles_interrupted_disable_with_missing_sibling() 
     sibling_manifest["managed"]["module"]["module_version"] = "1.0.1".into();
     let sibling = fixture
         .management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: fixture.actor.user_id,
             file_name: "removal-missing-sibling.1flowbasepkg".into(),
             package_bytes: package(&sibling_manifest),

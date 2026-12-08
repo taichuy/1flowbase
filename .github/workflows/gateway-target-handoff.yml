@@ -128,7 +128,6 @@ jobs:
       - name: Catalogue lifetime and directly affected host contracts
         if: ${{ inputs.verify_generation_ownership }}
         env:
-          API_AUTH_PUBLIC_ORIGIN: https://auth-fixture.example
           # Keep application test threads at the ordinary 2 MiB without
           # constraining rustc's compilation threads.
           CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: "env RUST_MIN_STACK=2097152"
@@ -201,33 +200,33 @@ jobs:
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/catalog-transport-config.log -- transport_session
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/catalog-ownership.log
           node -e 'const fs=require("node:fs");const file=process.argv[1];const lines=fs.readFileSync(file,"utf8").split("\n").filter(l=>l.startsWith("test ") && / \.\.\. ok$/.test(l));const selectors=process.argv.slice(2).map(selector=>({selector,passed:lines.filter(l=>l.includes(selector)).length}));fs.writeFileSync(file.replace(/\.log$/,"-selection.json"),JSON.stringify({unique_passes:lines.length,selectors},null,2));if(selectors.some(s=>s.passed===0))throw new Error("a required contract selected zero passing tests");' tmp/test-governance/gateway-target-handoff/ci/catalog-ownership.log "${selectors[@]}"
-      - name: Callback admission ownership and recovery regressions
+      - name: Callback admission, recovery and execution contracts
         if: ${{ !cancelled() && inputs.verify_callback_attachment }}
         run: |
-          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib application_public_api::resume > tmp/test-governance/gateway-target-handoff/ci/callback-admission.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-admission.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-admission.log
-          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib application_public_api::native_tool_resume > tmp/test-governance/gateway-target-handoff/ci/native-tool-resume.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/native-tool-resume.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/native-tool-resume.log
+          selectors=(
+            application_public_api::resume
+            application_public_api::native_tool_resume
+            application_public_api::callback_resume::prepared::tests
+            orchestration_runtime::callback_completion
+            orchestration_runtime::callback_predecessor_receipt_tests
+          )
+          log=tmp/test-governance/gateway-target-handoff/ci/callback-admission.log
+          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib -- "${selectors[@]}" > "$log" 2>&1 || { tail -c 6000 "$log"; exit 1; }
+          node scripts/node/verify/cargo-test-results.js "$log" -- "${selectors[@]}"
           cargo test --locked --manifest-path api/Cargo.toml -p control-plane-postgres-tests --test orchestration_runtime_integration callback_resume > tmp/test-governance/gateway-target-handoff/ci/postgres-callback.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/postgres-callback.log; exit 1; }
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/postgres-callback.log
-      - name: Callback execution ownership and port contracts
-        if: ${{ !cancelled() && inputs.verify_callback_attachment }}
-        run: |
-          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib application_public_api::callback_resume::prepared::tests > tmp/test-governance/gateway-target-handoff/ci/prepared-callback.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/prepared-callback.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/prepared-callback.log
-          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib orchestration_runtime::callback_completion > tmp/test-governance/gateway-target-handoff/ci/callback-execution.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-execution.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-execution.log
           cargo test --locked --manifest-path api/Cargo.toml -p control-plane-contracts > tmp/test-governance/gateway-target-handoff/ci/callback-contracts.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-contracts.log; exit 1; }
           node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-contracts.log
-          cargo test --locked --manifest-path api/Cargo.toml -p control-plane --lib orchestration_runtime::callback_predecessor_receipt_tests > tmp/test-governance/gateway-target-handoff/ci/callback-carrier.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-carrier.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-carrier.log
       - name: Callback attachment live and durable delivery regressions
         if: ${{ !cancelled() && inputs.verify_callback_attachment && !inputs.verify_generation_ownership }}
         run: |
-          cargo test --locked --manifest-path api/Cargo.toml -p api-server --test api_public_api routes::application_public_api::compat_sse::tests::forwarding > tmp/test-governance/gateway-target-handoff/ci/callback-forwarding.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-forwarding.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-forwarding.log
-          cargo test --locked --manifest-path api/Cargo.toml -p api-server --test api_public_api routes::application_public_api::compat_sse::event_forwarding::committed_event_index_tests > tmp/test-governance/gateway-target-handoff/ci/callback-canonical-index.log 2>&1 || { tail -c 6000 tmp/test-governance/gateway-target-handoff/ci/callback-canonical-index.log; exit 1; }
-          node scripts/node/verify/cargo-test-results.js tmp/test-governance/gateway-target-handoff/ci/callback-canonical-index.log
+          selectors=(
+            routes::application_public_api::compat_sse::tests::forwarding
+            routes::application_public_api::compat_sse::event_forwarding::committed_event_index_tests
+          )
+          log=tmp/test-governance/gateway-target-handoff/ci/callback-forwarding.log
+          cargo test --locked --manifest-path api/Cargo.toml -p api-server --test api_public_api -- "${selectors[@]}" > "$log" 2>&1 || { tail -c 6000 "$log"; exit 1; }
+          node scripts/node/verify/cargo-test-results.js "$log" -- "${selectors[@]}"
       - name: Runtime event generation retirement regressions
         if: ${{ !cancelled() && inputs.verify_callback_attachment && !inputs.verify_generation_ownership }}
         run: |

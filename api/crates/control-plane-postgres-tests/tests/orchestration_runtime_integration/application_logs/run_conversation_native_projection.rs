@@ -784,7 +784,7 @@ async fn request_history_migration_removes_derived_context_and_preserves_facts_a
         run_conversation_page(&store, seeded.application_id, run.id, None, None, 5).await;
     // Recreate v5 with both fabricated layers. Only the version changes for
     // real facts; opaque source items and raw NUL-bearing content must survive.
-    sqlx::query("update application_run_conversation_message_items set projection_version=5, source_revision=regexp_replace(source_revision,'^v7:','v5:'), native_message=jsonb_set(native_message,'{_log_source_revision}',to_jsonb(regexp_replace(native_message->>'_log_source_revision','^v7:','v5:'))), raw_json_payloads=replace(raw_json_payloads::text,'v7:','v5:')::jsonb where flow_run_id=$1")
+    sqlx::query("update application_run_conversation_message_items set projection_version=5, source_revision=regexp_replace(source_revision,'^v7:','v5:'), native_message=jsonb_set(native_message,'{_log_source_revision}',to_jsonb(regexp_replace(native_message->>'_log_source_revision','^v7:','v5:'))), raw_json_payloads=case when raw_json_payloads ? 'native_message' then jsonb_set(raw_json_payloads,'{native_message}',to_jsonb(replace(runtime_original_json(native_message,raw_json_payloads,'native_message')::text,'v7:','v5:'))) else raw_json_payloads end where flow_run_id=$1")
         .bind(run.id).execute(store.pool()).await.unwrap();
     let before = sqlx::query_as::<_, (Uuid, i64, Value)>(
         "select id,display_sequence,runtime_original_json(native_message,raw_json_payloads,'native_message') from application_run_conversation_message_items where flow_run_id=$1 order by display_sequence"
@@ -1226,3 +1226,6 @@ async fn issue_2674_array_prompt_restores_nul_separately_from_literal_escape() {
     assert_lossless_retained_input_without_message_projection(&store, literal_run.id, literal)
         .await;
 }
+
+#[path = "run_conversation_native_projection/_tests/multi_table_dedup.rs"]
+mod multi_table_dedup;

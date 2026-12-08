@@ -978,3 +978,41 @@ async fn refresh_waits_for_non_bus_to_managed_upsert_before_classifying_the_prov
         "the refused second ready provider must not leave an artifact row"
     );
 }
+
+#[tokio::test]
+async fn removal_only_protects_healthy_provider_consumer_pairs_on_the_same_node() {
+    let (store, actor) = store().await;
+    let p = provider();
+    let c = consumer();
+    seed(&store, &p, actor).await;
+    seed(&store, &c, actor).await;
+    let mut tx = store.pool().begin().await.unwrap();
+    lock_managed_dependency_scope(&mut tx).await.unwrap();
+    for broken in [c.id, p.id] {
+        sqlx::query("update extension_artifact_instances set runtime_status='load_failed', availability_status='load_failed' where installation_id=$1").bind(broken).execute(&mut *tx).await.unwrap();
+        managed_dependency_facts(&mut tx)
+            .await
+            .unwrap()
+            .guard_removal(&[p.id], None, None)
+            .unwrap();
+        sqlx::query("update extension_artifact_instances set runtime_status='inactive', availability_status='disabled' where installation_id=$1").bind(broken).execute(&mut *tx).await.unwrap();
+    }
+    assert!(managed_dependency_facts(&mut tx)
+        .await
+        .unwrap()
+        .guard_removal(&[p.id], None, None)
+        .is_err());
+    sqlx::query(
+        "update extension_artifact_instances set node_id='other-node' where installation_id=$1",
+    )
+    .bind(c.id)
+    .execute(&mut *tx)
+    .await
+    .unwrap();
+    managed_dependency_facts(&mut tx)
+        .await
+        .unwrap()
+        .guard_removal(&[p.id], None, None)
+        .unwrap();
+    tx.rollback().await.unwrap();
+}

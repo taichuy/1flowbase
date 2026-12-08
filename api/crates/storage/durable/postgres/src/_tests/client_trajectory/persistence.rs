@@ -52,7 +52,7 @@ async fn client_trajectory_concurrent_semantic_facts_reserve_unique_sequences() 
     }
     // Check the shared sequence space, including the capture's real runtime event.
     let mut sequences: Vec<i64> = sqlx::query_scalar(
-        "select sequence from runtime_events where flow_run_id=$1 union all select event_sequence from client_trajectory_steps where flow_run_id=$1 union all select event_sequence from client_trajectory_sections where flow_run_id=$1",
+        "select sequence from runtime_events where flow_run_id=$1 union all select event_sequence from client_trajectory_steps where flow_run_id=$1 union all select timing_sequence from client_trajectory_steps where flow_run_id=$1 and timing_sequence is not null union all select event_sequence from client_trajectory_sections where flow_run_id=$1",
     )
     .bind(flow)
     .fetch_all(store.pool())

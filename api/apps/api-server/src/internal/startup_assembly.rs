@@ -264,7 +264,7 @@ pub(super) async fn app_and_runtime_host_from_config(
     let lifecycle_delivery = lifecycle_delivery.with_managed(
         &(managed_composition.clone() as Arc<dyn extension_bus::ManagedCompositionPort>),
     );
-    let lifecycle_worker =
+    let lifecycle_dispatcher =
         control_plane::lifecycle_outbox_dispatcher::LifecycleOutboxDispatcher::new(
             store.clone(),
             Arc::new(lifecycle_delivery),
@@ -272,8 +272,7 @@ pub(super) async fn app_and_runtime_host_from_config(
                 &managed_composition,
             ))),
         )
-        .with_lifecycle_observer(lifecycle_source_observer.clone())
-        .spawn();
+        .with_lifecycle_observer(lifecycle_source_observer.clone());
     extension_boot_snapshot.attach_managed_composition(provider_runtime.managed_composition()?)?;
     let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let data_model_template_catalog = provider_runtime.data_model_template_catalog();
@@ -351,7 +350,7 @@ pub(super) async fn app_and_runtime_host_from_config(
     let plugin_management = api_host_kernel::plugin_execution::with_managed_activation(
         control_plane::plugin_management::PluginManagementService::new(
             store.clone(),
-            ApiProviderRuntime::new(provider_runtime.clone()),
+            api_provider_runtime,
             official_plugin_source.clone(),
             config.provider_install_root.clone(),
         )
@@ -369,13 +368,6 @@ pub(super) async fn app_and_runtime_host_from_config(
     )
     .await?;
     api_host_kernel::plugin_execution::reconcile_all_installations(&plugin_management).await?;
-    intake_active_data_source_templates_at_startup(
-        &store,
-        &api_provider_runtime,
-        &config.api_node_id,
-        &config.provider_install_root,
-    )
-    .await?;
     let generation_host_contributions = active_host_extensions
         .iter()
         .map(|(_, contribution)| contribution.clone())
@@ -392,34 +384,61 @@ pub(super) async fn app_and_runtime_host_from_config(
     let authenticator_registry = Arc::new(
         control_plane::auth::AuthenticatorRegistry::from_host_extensions(&host_extension_registry)?,
     );
-    let interface_snapshot = extension_boot_snapshot
+    let host_registry = extension_boot_snapshot
         .interface_registry()
-        .ok_or_else(|| anyhow::anyhow!("interface registry is absent at production boot"))?
-        .snapshot();
-    let contributions = crate::managed_services::load(&store, &config.api_node_id).await?;
-    let mut docs_document = serde_json::to_value(openapi::ApiDoc::openapi())?;
-    crate::managed_services::append_openapi(&mut docs_document, &contributions.services);
-    let api_docs = Arc::new(
-        openapi_docs::build_api_docs_registry_with_cookie_name(docs_document, &config.cookie_name)?
-            .with_default_cache()?,
+        .ok_or_else(|| anyhow::anyhow!("interface registry is absent at production boot"))?;
+    let interface_snapshot = host_registry.snapshot();
+    use control_plane::plugin_management::scope_solver::ScopeExclusiveKey as Key;
+    let mut reserved = std::collections::BTreeSet::new();
+    reserved.extend(
+        access_control::core_settings_feature_registrations()
+            .into_iter()
+            .map(|f| Key::SettingsFeature(f.feature_id)),
     );
+    for host in &console_host_extensions {
+        reserved.extend(
+            host.contribution
+                .settings_features
+                .iter()
+                .map(|f| Key::SettingsFeature(f.feature_id.clone())),
+        );
+        reserved.extend(
+            host.contribution
+                .routes
+                .iter()
+                .map(|r| Key::http_route(&r.method, &r.path)),
+        );
+        reserved.extend(
+            host.contribution
+                .interface_operations
+                .iter()
+                .map(|op| Key::Interface(op.operation_id.clone())),
+        );
+    }
+    // This private host-only template supplies native definitions before any managed admission.
+    // The serving catalog and its policy rows are built from admitted packages under the lease.
+    let api_docs = Arc::new(openapi_docs::managed_docs_registry(
+        &config.cookie_name,
+        Default::default(),
+    )?);
     let mut compiled_console_plan = app_state::compile_console_boot_plan_with_managed_services(
         console_host_extensions,
         Some(interface_snapshot.as_ref()),
         config.plugin_upload_max_bytes,
-        contributions.services,
+        Vec::new(),
     )?;
-    control_plane::role::sync_console_permission_catalog(
-        &store,
-        compiled_console_plan.console_operation_registry.inventory(),
-    )
-    .await?;
+    reserved.extend(
+        compiled_console_plan
+            .route_assembly
+            .bindings()
+            .iter()
+            .map(|b| Key::http_route(&b.route.method, &b.route.path)),
+    );
     compiled_console_plan.console_surface_registry = Arc::new(
         compiled_console_plan
             .console_surface_registry
             .as_ref()
             .clone()
-            .with_shell_surfaces(contributions.shell_surfaces)?
             .with_native_targets(prepared_host_extensions.native_targets()),
     );
     prepared_host_extensions
@@ -531,22 +550,25 @@ pub(super) async fn app_and_runtime_host_from_config(
         bootstrap_workspace_id: bootstrap_result.workspace_id,
         bootstrap_workspace_name: config.bootstrap_workspace_name.clone(),
     });
-    let generation_owner = extension_boot_snapshot.publish_complete_catalog_with_route_assembly(
-        &state,
-        compiled_console_plan.route_assembly.clone(),
+    let (generation_owner, routes) = extension_boot_snapshot.publish_complete_catalog_and_routes(
+        &state, config.env != ApiEnvironment::Production,
+        Some(compiled_console_plan.route_assembly),
     )?;
-    let state_for_events = Arc::clone(&state);
-    let boot_snapshot_pin = Arc::clone(&extension_boot_snapshot);
-    managed_composition
-        .refresh_boot_snapshots_with_event_catalog_and_pin(
-            move |snapshots| {
-                Box::pin(async move {
-                    crate::event_center::persistence::snapshot(&state_for_events, &snapshots).await
-                })
-            },
-            move |published| boot_snapshot_pin.set_pinned_managed_snapshots(published.clone()),
-        )
-        .await?;
+    let host_interfaces = host_registry.snapshot();
+    reserved.extend(host_interfaces.definitions().map(|d| Key::Interface(d.interface_id().as_str().to_owned())));
+    reserved.extend(host_interfaces.bindings().filter_map(|b| b.projection().http_route()).map(|r| Key::http_route(r.method(), r.path())));
+    // Include operational routes that have no canonical business-interface binding.
+    for endpoint in &routes.1 {
+        if let crate::external_endpoint_catalog::ExternalEndpointIdentity::Http { method, route_template, .. } = &endpoint.identity {
+            reserved.insert(Key::http_route(method, route_template));
+        }
+    }
+    managed_composition.attach_host_reserved_keys(reserved)?;
+    let generation_publisher = managed_publication::ManagedGenerationPublisher::from_host_template(
+        &state, config.clone(), generation_host_contributions, routes.0,
+    )?;
+    let state = managed_composition.publish_boot_generation(&generation_publisher).await?.state;
+    drop(generation_owner);
 
     let builtin_mcp_interfaces =
         openapi_interface::build_openapi_capability_catalog(&state, bootstrap_result.workspace_id)
@@ -573,14 +595,10 @@ pub(super) async fn app_and_runtime_host_from_config(
             tracing::error!(error = ?error, "application template discovery failed; retry on next startup");
         }
     }
-    crate::workers::workflow_schedule::spawn_workflow_schedule_loops(state.clone(), generation_owner.clone());
-    let event_workflow_worker = crate::workers::event_workflow::spawn_event_workflow_loop(
-        state.clone(), generation_owner.clone(), state.event_workflow_statuses.clone(),
-    );
-    crate::workers::provider_request_logs::spawn_provider_request_log_worker(state.clone());
-    crate::workers::trace_projection::spawn_trace_projection_worker(state.clone());
-    crate::workers::application_log_deletion::spawn(state.clone());
-    crate::workers::billing::spawn_billing_worker(state.clone());
+    crate::workers::provider_request_logs::spawn_provider_request_log_worker(&state);
+    crate::workers::trace_projection::spawn_trace_projection_worker(state.store.clone(), state.system_maintenance.clone());
+    crate::workers::application_log_deletion::spawn(state.store.clone(), state.system_maintenance.clone());
+    crate::workers::billing::spawn_billing_worker(state.store.clone());
     provider_runtime.start_transport_session_scheduler();
     #[cfg(not(test))]
     spawn_default_ui_component_catalog_bootstrap(
@@ -590,19 +608,12 @@ pub(super) async fn app_and_runtime_host_from_config(
         bootstrap_result.workspace_id,
     );
 
-    let external_openapi_document = openapi::dynamic_openapi_document(&state)
-        .await
-        .map_err(|error| error.0)?;
-    let initial_router = app_with_state_and_config_and_console_route_assembly(
-        state.clone(), config, compiled_console_plan.route_assembly, &external_openapi_document,
-    );
-    let generation_publisher = managed_publication::ManagedGenerationPublisher::new(
-        &state, config.clone(), generation_host_contributions, initial_router,
-    )?;
-    let file_import_publisher: Arc<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource> = generation_publisher.clone();
-    file_import_port.bind(Arc::downgrade(&file_import_publisher), Arc::new(crate::mcp_assembly::ApplicationLogExchange))?;
-    managed_composition.attach_generation_publisher(Arc::downgrade(&generation_publisher))?;
-    let communication_worker = crate::communication_runtime::CommunicationWorker::spawn(state.clone(), generation_owner);
+    let generation_source: Arc<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource> = generation_publisher.clone();
+    file_import_port.bind(Arc::downgrade(&generation_source), Arc::new(crate::mcp_assembly::ApplicationLogExchange))?;
+    crate::workers::workflow_schedule::spawn_workflow_schedule_loops(generation_source.clone());
+    let event_workflow_worker = crate::workers::event_workflow::spawn_current(generation_source.clone(), state.event_workflow_statuses.clone());
+    let lifecycle_worker = lifecycle_dispatcher.spawn();
+    let communication_worker = crate::communication_runtime::CommunicationWorker::spawn_current(generation_source);
     Ok((
         generation_publisher.ingress(),
         ApiRuntimeShutdown {

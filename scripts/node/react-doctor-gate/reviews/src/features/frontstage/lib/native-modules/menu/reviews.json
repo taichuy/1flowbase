@@ -4,8 +4,8 @@
     [
       {
         "file": "web/app/src/features/frontstage/lib/native-modules/registry.ts",
-        "sha256": "b39f36435101a253f43a643af3d5cceb3b642170cc475d265d1e104e37473948",
-        "witnesses": ["3975c903880ea8bfe98f83aba8af9b530300711bdf2a6f6abd012c5786dc0bcb","3eccd057d8bb62f41506935c11e5429008b23c8fb838fcbfdf20c62e7cfd9784","557ea7d404b0f9c6e22dba55a744b71f601882cfeb3a2ce867978006d0f5f9f6","6387e1f292168d4d9dcd5342e7337c5171539372845899d5e2cf221b4033759c","6e881686d50d0c2f0cf078abc0e76d97107fdc8d4d46dc2dea7699197e2ebd34","eaf5fc98ac833566042668832000a0721a99ec5b7267a343260e2cd12984d06a"]
+        "sha256": "34b45f32e392147ec1ab707c3b528294b643204e4148a52eba7930e2f012c48d",
+        "witnesses": ["aba643924422bef6c30553be19c0963b1c2606dae90bd85026cbce5318c58ed6"]
       },
       {
         "file": "web/app/src/features/frontstage/_tests/native-trusted-block/native-menu-runtime.test.tsx",

@@ -1234,3 +1234,6 @@ mod waiting_commit;
 
 #[path = "_tests/response_scoped_delivery.rs"]
 mod response_scoped_delivery;
+
+#[path = "callback_resume/native_projection_locks.rs"]
+mod native_projection_locks;

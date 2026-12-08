@@ -280,7 +280,10 @@ fn prepare_installation_commit_blocking(
                     .any(|permission| permission.as_str() == "plugin_data.owned.write")
         })
     });
-    if manifest.managed_service.is_some() || policy_uses_data {
+    if manifest.managed_service.is_some()
+        || policy_uses_data
+        || !manifest.authentication_providers.is_empty()
+    {
         installation.metadata_json["managed_service_permissions"] = serde_json::json!({"secrets": manifest.permissions.secrets, "storage": manifest.permissions.storage});
     }
     installation.metadata_json["communication_commands"] =
@@ -617,6 +620,14 @@ where
         self.reconcile_pending_artifact_removals().await?;
         use domain::{PluginDesiredState, PluginPackageCatalogProjectionStatus};
 
+        // Repair durable bindings before deciding which historical versions are still
+        // referenced. The projection rechecks the assignment under its write fence.
+        let assignments = self.repository.list_active_workspace_assignments().await?;
+        for assignment in &assignments {
+            self.repository
+                .reconcile_family_instances(assignment.workspace_id, assignment.installation_id)
+                .await?;
+        }
         let installations = self.repository.list_installations().await?;
         let referenced_ids: HashSet<_> = self
             .repository
@@ -624,12 +635,7 @@ where
             .await?
             .into_iter()
             .collect();
-        let assigned_ids: HashSet<_> = self
-            .repository
-            .list_assigned_installation_ids()
-            .await?
-            .into_iter()
-            .collect();
+        let assigned_ids: HashSet<_> = assignments.iter().map(|a| a.installation_id).collect();
         let family_key = |installation: &domain::PluginInstallationRecord| {
             (
                 installation.category,
@@ -659,6 +665,7 @@ where
             })
             .collect();
 
+        let mut non_managed = Vec::new();
         for mut installation in installations {
             // Built-ins are already written by ensure_builtin_plugin. Host extensions have
             // their own process-start reconciliation and must not be reset or activated here.
@@ -696,20 +703,39 @@ where
                     Err(error) => return Err(error),
                 }
             }
+            let artifact = self.reconcile_boot_artifact_snapshot(&installation).await?;
+            // No runtime can observe a partially scanned node inventory.
+            if installation.contract_version != "1flowbase.extension-bus/v1" {
+                non_managed.push((installation, artifact));
+            }
+        }
+        for (installation, local_artifact) in non_managed {
             let model_provider = is_model_provider_installation(&installation);
             // Provider instances still invoke their pinned installation after a workspace has
             // selected another version. Rehydrate these live versions instead of depending
             // on a stale Active row from the previous process. Managed graphs require assignment.
             let needs_activation = installation.desired_state
                 == PluginDesiredState::ActiveRequested
-                && (system_service
+                && (installation.contract_version == "1flowbase.data_source/v1"
                     || assigned_ids.contains(&installation.id)
                     || (model_provider && referenced_ids.contains(&installation.id)));
-            let local_artifact = self.reconcile_boot_artifact_snapshot(&installation).await?;
-            if !local_artifact.artifact_status.is_ready()
-                || local_artifact.local_path.is_none()
-                || domain::has_local_artifact_warning(local_artifact.last_error.as_deref())
-            {
+            if let Some(fault) = domain::PluginFaultDiagnosis::from_artifact_state(
+                installation.desired_state,
+                local_artifact.artifact_status,
+                local_artifact.runtime_status,
+                local_artifact.last_error.as_deref(),
+            ) {
+                if needs_activation {
+                    self.mark_current_node_runtime_status(
+                        &installation,
+                        domain::PluginRuntimeStatus::LoadFailed,
+                        Some(fault.encode_last_error()),
+                    )
+                    .await?;
+                }
+                continue;
+            }
+            if !local_artifact.artifact_status.is_ready() {
                 continue;
             }
             let local_installation = domain::LocalPluginInstallationRecord {
@@ -740,6 +766,13 @@ where
                     Err(error) => {
                         record_failed_catalog_projection(&self.repository, &installation, &error)
                             .await?;
+                        self.record_boot_fault(
+                            &installation,
+                            domain::PluginFaultDomain::Contract,
+                            domain::PluginQuarantineReasonCode::ManifestIncompatible,
+                            error,
+                        )
+                        .await?;
                         continue;
                     }
                 }
@@ -765,10 +798,11 @@ where
                         }
                     }
                     Err(error) => {
-                        self.mark_current_node_runtime_status(
+                        self.record_boot_fault(
                             &installation,
-                            domain::PluginRuntimeStatus::LoadFailed,
-                            Some(error.to_string()),
+                            domain::PluginFaultDomain::Node,
+                            domain::PluginQuarantineReasonCode::RuntimeActivationFailed,
+                            error,
                         )
                         .await?;
                     }
@@ -779,92 +813,25 @@ where
         Ok(())
     }
 
-    async fn ensure_initial_managed_assignment(
+    async fn record_boot_fault(
         &self,
-        actor_user_id: Uuid,
         installation: &domain::PluginInstallationRecord,
+        fault_domain: domain::PluginFaultDomain,
+        reason_code: domain::PluginQuarantineReasonCode,
+        error: anyhow::Error,
     ) -> Result<()> {
-        if installation.contract_version != "1flowbase.extension-bus/v1"
-            || !crate::plugin_management::family::supports_workspace_assignment(installation)
-        {
-            return Ok(());
-        }
-        let actor = load_actor_context_for_user(&self.repository, actor_user_id).await?;
-        self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
-            .await?;
-        // Establish first-install scope without replacing an existing family selection,
-        // including when another install wins concurrently. Assignment grants no capability.
-        if self
-            .repository
-            .create_initial_assignment(&CreatePluginAssignmentInput {
-                installation_id: installation.id,
-                workspace_id: actor.current_workspace_id,
-                provider_code: installation.provider_code.clone(),
-                actor_user_id,
-            })
-            .await?
-            .is_some()
-        {
-            self.repository
-                .append_audit_log(&audit_log(
-                    Some(actor.current_workspace_id),
-                    Some(actor_user_id),
-                    "plugin_assignment",
-                    Some(installation.id),
-                    "plugin.assigned",
-                    json!({"provider_code":installation.provider_code}),
-                ))
-                .await?;
-            self.invalidate_model_routing_catalog(actor.current_workspace_id)
-                .await;
-        }
-        Ok(())
-    }
-
-    async fn enable_and_assign_model_provider_installation(
-        &self,
-        actor_user_id: Uuid,
-        installation_id: Uuid,
-    ) -> Result<InstallPluginResult> {
-        let before = self
-            .repository
-            .get_installation(installation_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
-        self.ensure_initial_managed_assignment(actor_user_id, &before)
-            .await?;
-        let enabled = self
-            .enable_plugin(EnablePluginCommand {
-                actor_user_id,
-                installation_id,
-            })
-            .await?;
-        // Managed version selection is owned by the validated switch operation. Its
-        // first assignment already exists; generic install must not overwrite a family.
-        let task = if before.contract_version == "1flowbase.extension-bus/v1" {
-            enabled
-        } else {
-            self.assign_plugin(AssignPluginCommand {
-                actor_user_id,
-                installation_id,
-            })
-            .await?
+        let diagnosis = domain::PluginFaultDiagnosis {
+            fault_domain,
+            reason_code,
+            detail: Some(error.to_string()),
         };
-        let installation = self
-            .repository
-            .get_installation(installation_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
-        let local_artifact = self
-            .repository
-            .get_artifact_instance(&self.node_id, installation.id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_artifact_instance"))?;
-        Ok(InstallPluginResult {
+        self.mark_current_node_runtime_status(
             installation,
-            local_artifact,
-            task,
-        })
+            domain::PluginRuntimeStatus::LoadFailed,
+            Some(diagnosis.encode_last_error()),
+        )
+        .await?;
+        Ok(())
     }
 
     pub async fn install_official_extension(

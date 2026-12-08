@@ -83,6 +83,7 @@ async fn freeze<I: InterfaceContract>(
         invocation_id: envelope.lineage().invocation_id(),
         registry_fingerprint: registry.fingerprint().clone(),
         principal: RuntimeExecutionPrincipal {
+            authentication_exchange: None,
             record_permissions: None,
             caller: None,
             workspace_id: actor.current_workspace_id.to_string(),

@@ -152,6 +152,7 @@ fn distribution_host_calls(
         ));
     }
     Ok(Some(ProviderHostCallContext {
+        authentication_exchange: None,
         binding: PluginDataBinding {
             record_permissions: None,
             managed_subject: None,

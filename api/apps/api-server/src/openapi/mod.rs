@@ -2,7 +2,7 @@ pub use api_host_kernel::openapi::*;
 #[cfg_attr(test, api_test_selection::group(core))]
 #[cfg(test)]
 use control_plane::application_public_api::mapping::WorkflowExtensionResponseMode;
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use anyhow::anyhow;
 use axum::{extract::State, Json};
@@ -69,6 +69,45 @@ fn compose_category(
     document
 }
 
+struct BaseDocumentBytes {
+    full_json: Box<[u8]>,
+    paths_json: Box<[u8]>,
+}
+
+fn cached_document_bytes() -> &'static BaseDocumentBytes {
+    static DOCUMENT: OnceLock<BaseDocumentBytes> = OnceLock::new();
+    DOCUMENT.get_or_init(|| {
+        let mut document = serde_json::to_value(ApiDoc::openapi())
+            .expect("static OpenAPI document must serialize");
+        let full_json = serde_json::to_vec(&document).expect("static OpenAPI JSON must serialize");
+        let paths = Value::Object(Map::from_iter([("paths".into(), document["paths"].take())]));
+        BaseDocumentBytes {
+            full_json: full_json.into_boxed_slice(),
+            paths_json: serde_json::to_vec(&paths)
+                .expect("static OpenAPI paths JSON must serialize")
+                .into_boxed_slice(),
+        }
+    })
+}
+
+pub(crate) fn base_document_bytes() -> &'static [u8] {
+    &cached_document_bytes().full_json
+}
+
+fn base_paths_bytes() -> &'static [u8] {
+    &cached_document_bytes().paths_json
+}
+
+pub(crate) fn fresh_base_document() -> Value {
+    serde_json::from_slice(base_document_bytes())
+        .expect("cached static OpenAPI JSON must deserialize")
+}
+
+pub(crate) fn fresh_base_paths_document() -> Value {
+    serde_json::from_slice(base_paths_bytes())
+        .expect("cached static OpenAPI paths JSON must deserialize")
+}
+
 pub(crate) async fn dynamic_openapi_document(state: &ApiState) -> Result<Value, ApiError> {
     let mut document = dynamic_openapi_document_with(
         state.store.clone(),
@@ -88,10 +127,7 @@ pub(crate) async fn dynamic_openapi_document_with(
     cookie_name: &str,
     template_catalog: &runtime_core::data_model_template_registry::DataModelTemplateCatalog,
 ) -> Result<Value, ApiError> {
-    let mut document = serde_json::to_value(ApiDoc::openapi())?;
-    let publications = store.list_enabled_extension_publications().await?;
-    let operations = build_published_workflow_operations(publications)
-        .map_err(|_| control_plane::errors::ControlPlaneError::Conflict("workflow_route"))?;
+    let mut document = fresh_base_document();
     document["components"]["securitySchemes"]["UserApiKey"] = json!({
         "type": "http",
         "scheme": "bearer",
@@ -101,11 +137,58 @@ pub(crate) async fn dynamic_openapi_document_with(
         .as_object_mut()
         .ok_or_else(|| anyhow!("dynamic OpenAPI document must be an object"))?;
     crate::openapi_docs::ensure_session_security_schemes(document_map, cookie_name)?;
-    append_workflow_extension_paths(&mut document, &operations);
+    append_dynamic_paths(&mut document, &store, template_catalog).await?;
+    Ok(document)
+}
+
+async fn append_dynamic_paths(
+    document: &mut Value,
+    store: &storage_durable_postgres::MainDurableStore,
+    template_catalog: &runtime_core::data_model_template_registry::DataModelTemplateCatalog,
+) -> Result<(), ApiError> {
+    let publications = store.list_enabled_extension_publications().await?;
+    let operations = build_published_workflow_operations(publications)
+        .map_err(|_| control_plane::errors::ControlPlaneError::Conflict("workflow_route"))?;
+    append_workflow_extension_paths(document, &operations);
     crate::runtime_data_model_docs::append_template_runtime_openapi_paths(
-        &mut document,
+        document,
         template_catalog,
     );
+    Ok(())
+}
+
+pub(crate) fn managed_paths(
+    services: &[crate::managed_services::ManagedServiceRegistration],
+) -> Map<String, Value> {
+    let mut document = json!({"paths":{}});
+    crate::managed_services::append_openapi(&mut document, services);
+    let Value::Object(paths) = document["paths"].take() else {
+        unreachable!("managed operations preserve the paths object")
+    };
+    paths
+}
+
+/// The external endpoint compiler reads only `paths`. Do not materialize component
+/// schemas, cookie schemes or a second managed-service projection for publication.
+pub(crate) async fn endpoint_catalog_document(
+    state: &ApiState,
+    managed_paths: Map<String, Value>,
+) -> Result<Value, ApiError> {
+    let mut document = fresh_base_paths_document();
+    append_dynamic_paths(
+        &mut document,
+        &state.store,
+        state.runtime_engine.template_catalog(),
+    )
+    .await?;
+    for (path, item) in managed_paths {
+        let Value::Object(methods) = item else {
+            unreachable!("managed path item is an object")
+        };
+        for (method, operation) in methods {
+            document["paths"][&path][method] = operation;
+        }
+    }
     Ok(document)
 }
 
@@ -163,6 +246,14 @@ mod workflow_operation_tests {
     use std::collections::BTreeMap;
     use time::OffsetDateTime;
     use uuid::Uuid;
+
+    #[test]
+    fn openapi_docs_cached_documents_preserve_full_contract_and_only_project_paths() {
+        let mut expected = serde_json::to_value(ApiDoc::openapi()).unwrap();
+        assert_eq!(fresh_base_document(), expected);
+        let paths = expected["paths"].take();
+        assert_eq!(fresh_base_paths_document(), json!({"paths": paths}));
+    }
 
     #[derive(Debug, PartialEq)]
     struct OpenApiInventory {
@@ -372,7 +463,7 @@ mod workflow_operation_tests {
                 let path = document
                     .paths
                     .paths
-                    .get(binding.path)
+                    .get(binding.openapi_path())
                     .expect("canonical external authentication path must be documented");
                 let operation = match binding.method {
                     "GET" => path.get.as_ref(),

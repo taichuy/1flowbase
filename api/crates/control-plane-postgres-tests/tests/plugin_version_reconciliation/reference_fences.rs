@@ -446,6 +446,7 @@ async fn postgres_managed_batch_waits_for_node_slot_then_rejects_missing_marker(
             .lock_contribution_authority_batch(
                 &[workspace],
                 &[],
+                &Default::default(),
                 false,
                 Some(ManagedArtifactVerification {
                     node_id: NODE,
@@ -454,12 +455,7 @@ async fn postgres_managed_batch_waits_for_node_slot_then_rejects_missing_marker(
             )
             .await
     });
-    await_lock_wait(
-        &f.store,
-        holder,
-        "%pg_advisory_xact_lock_shared%node-artifact:%",
-    )
-    .await;
+    await_lock_wait(&f.store, holder, "%pg_advisory_xact_lock(%node-artifact:%").await;
     tokio::fs::remove_file(
         std::path::Path::new(artifact.local_path.as_ref().unwrap())
             .join(".1flowbase-artifact.json"),
@@ -526,6 +522,7 @@ async fn postgres_notification_create_instance_waits_on_in_flight_switch_and_rej
     let lease = f
         .store
         .lock_managed_installation_switch(&ManagedInstallationSwitch {
+            quarantined_installations: Default::default(),
             validate_manifest: control_plane_test_support::validate_installed_managed_manifest,
             workspace_id,
             current_installation_id: old.id,
@@ -705,4 +702,127 @@ async fn postgres_bound_preview_session_waits_on_in_flight_provider_switch_and_r
         "select exists(select 1 from model_provider_preview_sessions where id=$1 or (instance_id=$2 and installation_id=$3))",
     ).bind(session_id).bind(instance).bind(old).fetch_one(f.store.pool()).await.unwrap();
     assert!(!persisted);
+}
+
+#[tokio::test]
+async fn postgres_waiting_quarantine_lease_rejects_a_concurrently_disabled_member() {
+    let f = Fixture::new().await;
+    let scope = domain::SYSTEM_SCOPE_ID;
+    let id = super::managed::seed_managed_version(
+        &f,
+        "1.0.0",
+        ACTIVE,
+        json!({"binding_targets":["system"]}),
+    )
+    .await
+    .id;
+    let mut writer = f.store.pool().begin().await.unwrap();
+    let holder: i32 = sqlx::query_scalar("select pg_backend_pid()")
+        .fetch_one(&mut *writer)
+        .await
+        .unwrap();
+    sqlx::query(
+        "select pg_advisory_xact_lock(hashtextextended('managed-workspace:' || $1::text, 0))",
+    )
+    .bind(scope.to_string())
+    .execute(&mut *writer)
+    .await
+    .unwrap();
+    let changed=sqlx::query("update extension_installations set desired_state='disabled',updated_at=now() where id=$1 and desired_state='active_requested'").bind(id).execute(&mut *writer).await.unwrap();
+    assert_eq!(changed.rows_affected(), 1);
+    let store = f.store.clone();
+    let waiter = tokio::spawn(async move {
+        store
+            .lock_contribution_authority_batch(
+                &[scope],
+                &[],
+                &std::collections::BTreeSet::from([id]),
+                false,
+                Some(ManagedArtifactVerification {
+                    node_id: NODE,
+                    validate_manifest: validate_installed_managed_manifest,
+                }),
+            )
+            .await
+    });
+    await_lock_wait(
+        &f.store,
+        holder,
+        "%pg_advisory_xact_lock%managed-workspace:%",
+    )
+    .await;
+    writer.commit().await.unwrap();
+    let error = waiter
+        .await
+        .unwrap()
+        .err()
+        .expect("disabled member must invalidate stale quarantine after the fence");
+    assert_conflict(error, "managed_workspace_candidate_changed");
+    assert_eq!(
+        f.store
+            .get_installation(id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
+}
+
+#[tokio::test]
+async fn postgres_bound_provider_assignment_replacement_requires_switch_and_migrates_data_source() {
+    let f = Fixture::new().await;
+    let (old, new) = install_pair(&f).await;
+    f.enable(new).await;
+    let instance = CreateDataSourceInstanceInput {
+        instance_id: Uuid::now_v7(),
+        workspace_id: f.workspace.id,
+        installation_id: old,
+        source_code: "fixture_source".into(),
+        display_name: "Bound source".into(),
+        status: domain::DataSourceInstanceStatus::Draft,
+        config_json: json!({}),
+        metadata_json: json!({}),
+        defaults: domain::DataSourceDefaults::default(),
+        created_by: f.actor,
+    };
+    DataSourceRepository::create_instance(&f.store, &instance)
+        .await
+        .unwrap();
+    let input = CreatePluginAssignmentInput {
+        workspace_id: f.workspace.id,
+        installation_id: new,
+        provider_code: "fixture_provider".into(),
+        actor_user_id: f.actor,
+    };
+    assert_conflict(
+        f.store.create_assignment(&input).await.unwrap_err(),
+        "plugin_assignment_switch_required",
+    );
+    f.switch(f.actor, new).await;
+    let owner: Uuid =
+        sqlx::query_scalar("select installation_id from data_source_instances where id=$1")
+            .bind(instance.instance_id)
+            .fetch_one(f.store.pool())
+            .await
+            .unwrap();
+    assert_eq!(owner, new);
+}
+
+#[tokio::test]
+async fn provider_switch_does_not_adopt_a_historical_sibling_of_another_contract() {
+    let f = Fixture::new().await;
+    let (_current, next) = install_pair(&f).await;
+    let historical = f.install("fixture_provider", "0.1.0").await;
+    sqlx::query("update extension_installations set contract_version='1flowbase.data_source/v1' where id=$1").bind(historical).execute(f.store.pool()).await.unwrap();
+    let instance = Uuid::now_v7();
+    sqlx::query("insert into data_source_instances(id,workspace_id,installation_id,source_code,display_name,status,created_by) values($1,$2,$3,'source','Historical','active',$4)").bind(instance).bind(f.workspace.id).bind(historical).bind(f.actor).execute(f.store.pool()).await.unwrap();
+    f.switch(f.actor, next).await;
+    let owner: Uuid =
+        sqlx::query_scalar("select installation_id from data_source_instances where id=$1")
+            .bind(instance)
+            .fetch_one(f.store.pool())
+            .await
+            .unwrap();
+    assert_eq!(owner, historical);
 }

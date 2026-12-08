@@ -97,6 +97,7 @@ sys.stdin.read()
     let request = |scope: &str| RuntimeManagedCapabilityRequest {
         handle: handle.clone(),
         principal: RuntimeExecutionPrincipal {
+            authentication_exchange: None,
             record_permissions: None,
             caller: None,
             workspace_id: scope.into(),
@@ -276,6 +277,7 @@ fn service_request(
     RuntimeManagedCapabilityRequest {
         handle: handle.clone(),
         principal: RuntimeExecutionPrincipal {
+            authentication_exchange: None,
             record_permissions: None,
             caller: None,
             workspace_id: "system-scope".into(),

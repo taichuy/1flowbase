@@ -137,7 +137,7 @@ async fn list_source_node_metadata(
                 end as tool_route_traces,
             case when n.id=any($2) then
                 case when jsonb_typeof(d.payload -> 'visible_internal_llm_tool_trace')='array'
-                    then d.raw_json_payloads ->> 'debug_payload' end
+                    and d.raw_json_payloads ? 'debug_payload' then runtime_original_json(d.payload,d.raw_json_payloads,'debug_payload')::text end
                 end as tool_route_original
         from node_runs n
         left join node_run_details m on m.node_run_id=n.id and m.section='metrics_payload'

@@ -69,7 +69,8 @@ pub(crate) use fixtures::{
 pub(super) use fixtures::{
     build_openai_compatible_package_bytes,
     build_openai_compatible_package_bytes_with_runtime_entry, build_signed_openai_upload_package,
-    create_provider_fixture_with_node_contribution, seed_test_installation,
+    create_provider_fixture_with_node_contribution, seed_provider_with_compatibility,
+    seed_test_installation,
 };
 pub(crate) use repository::MemoryPluginManagementRepository;
 pub(super) use source::{requested_locales, sample_artifact, sample_i18n_summary};

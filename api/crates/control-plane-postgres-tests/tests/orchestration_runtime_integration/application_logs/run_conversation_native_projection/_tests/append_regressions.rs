@@ -169,11 +169,14 @@ async fn append_slices_tool_results_and_never_restores_unrelated_context_or_bodi
     correct_context_field(&store, run.id, "tool_results", json!(results)).await;
     refresh_retained_projection(&store, &run).await;
     let before = tuples(&store, run.id).await;
-    sqlx::raw_sql(r#"create or replace function runtime_original_json(projection jsonb, originals jsonb, field_name text)
-        returns json language plpgsql immutable parallel safe as $$ begin
+    // Instrument the real decoder, including Merkle sidecars, without changing its result.
+    sqlx::raw_sql(r#"do $$ begin execute regexp_replace(pg_get_functiondef('runtime_original_json(jsonb,jsonb,text)'::regprocedure),
+            'FUNCTION [^(]+\(', 'FUNCTION fixture_decode_original('); end $$;
+        create or replace function runtime_original_json(projection jsonb, originals jsonb, field_name text)
+        returns json language plpgsql stable as $$ begin
             if field_name='log_context' or (field_name='native_message' and projection#>>'{_source_item,call_id}' like 'result-%')
-                then raise exception 'fixture unrelated original restored'; end if;
-            return case when originals ? field_name then (originals->>field_name)::json else projection::json end;
+                then raise exception 'fixture unrelated original restored: %', field_name; end if;
+            return fixture_decode_original(projection,originals,field_name);
         end $$"#).execute(store.pool()).await.unwrap();
     let mut appended = results;
     appended.push(json!({"type":"function_call_output","call_id":"new-result","output":"new"}));

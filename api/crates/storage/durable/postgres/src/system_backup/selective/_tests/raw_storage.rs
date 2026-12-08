@@ -21,7 +21,7 @@ async fn selective_application_backup_restores_sealed_raw_blocks_and_original_pa
         .append_client_trajectory(&integrity("pending"))
         .await
         .unwrap();
-    let input = AppendClientTrajectoryArchiveInput {
+    let mut input = AppendClientTrajectoryArchiveInput {
         request_id: request,
         part_id: Uuid::now_v7(),
         transport: ClientTrajectoryTransport::Http,
@@ -32,6 +32,39 @@ async fn selective_application_backup_restores_sealed_raw_blocks_and_original_pa
             bytes: b"data: {\"n\":9007199254740993}\n\n\0\xff".to_vec(),
         }],
     };
+    use sha2::{Digest, Sha256};
+    for i in 0..512u32 {
+        input.frames[0]
+            .bytes
+            .extend(Sha256::digest(i.to_be_bytes()));
+    }
+    sqlx::query("update flow_runs set external_conversation_id='backup-thread' where id=$1")
+        .bind(run)
+        .execute(&db)
+        .await
+        .unwrap();
+    let seed = Uuid::now_v7();
+    store
+        .append_client_trajectory(&AppendClientTrajectoryInput {
+            request_id: seed,
+            ..integrity("pending")
+        })
+        .await
+        .unwrap();
+    store
+        .append_client_trajectory_archive(&AppendClientTrajectoryArchiveInput {
+            request_id: seed,
+            part_id: Uuid::now_v7(),
+            ..input.clone()
+        })
+        .await
+        .unwrap();
+    sqlx::query("update client_trajectory_captures set status='complete' where request_id=$1")
+        .bind(seed)
+        .execute(&db)
+        .await
+        .unwrap();
+    store.seal_and_publish_client_archive(seed).await.unwrap();
     let receipt = store
         .append_client_trajectory_archive(&input)
         .await
@@ -57,13 +90,24 @@ async fn selective_application_backup_restores_sealed_raw_blocks_and_original_pa
     .await
     .unwrap();
     assert_eq!(count, 1);
+    assert_eq!(
+        sqlx::query_scalar::<_, i16>(
+            "select codec_version from client_trajectory_archive_blocks where request_id=$1"
+        )
+        .bind(request)
+        .fetch_one(&db)
+        .await
+        .unwrap(),
+        3
+    );
     let repo = PgSelectiveBackupRepository::new(db.clone());
     let bytes = capture(&repo, select("applications", true, true)).await;
     repo.restore(reader(bytes.clone()), "key", "key", true)
         .await
         .unwrap();
-    sqlx::query("delete from client_trajectory_archive_heads where request_id=$1")
+    sqlx::query("delete from client_trajectory_archive_heads where request_id in ($1,$2)")
         .bind(request)
+        .bind(seed)
         .execute(&db)
         .await
         .unwrap();

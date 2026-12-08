@@ -1,10 +1,7 @@
-//! Canonical business bindings. OAuth credentials terminate in `verify_callback`.
+//! Opaque instance gateway and authenticated security-center bindings.
 use super::transaction::{self, BindingIntent};
 use crate::{app_state::ApiState, error_response::ApiError};
-use control_plane::{
-    auth::{AuthKernel, CompleteExternalLoginCommand, LoginResult, SessionIssuer},
-    ports::SessionStore,
-};
+use control_plane::ports::SessionStore;
 use domain::LoginEntryRecord;
 use interface_runtime::{
     ActivatedAuthenticationAdapter, AuthenticationActivationIdentity,
@@ -27,20 +24,17 @@ use uuid::Uuid;
 
 pub const OWNER: &str = "api-server.external-auth";
 test_support_item! { pub(crate), []
-const START_BINDING: &str = "http.public.auth.external.start.v1";
+const GET_BINDING: &str = "http.public.auth.entries.get.v1";
 }
 test_support_item! { pub(crate), []
-const CALLBACK_BINDING: &str = "http.public.auth.external.callback.v1";
+const POST_BINDING: &str = "http.public.auth.entries.post.v1";
 }
-pub const CALLBACK_AUTH_PLUGIN: &str = "api-server.external-callback-authentication";
-pub const CALLBACK_AUTH_ADAPTER: &str = "api-server.external-callback";
-pub const CALLBACK_AUTH_ACTIVATION: &str = "api-server.external-callback.activation.v1";
 test_support_item! { pub(crate), []
 const AUTHORIZE_BINDING: &str = "http.console.identity.external-authorize.v1";
 }
 pub const OPERATIONS: &[&str] = &[
-    "public.auth.external.start",
-    "public.auth.external.callback",
+    "public.auth.entries.get",
+    "public.auth.entries.post",
     "console.identity.external-authorize",
 ];
 
@@ -55,23 +49,32 @@ pub struct BindingMetadata {
     pub description: &'static str,
     pub console: bool,
 }
+impl BindingMetadata {
+    pub fn openapi_path(&self) -> &str {
+        if self.console {
+            self.path
+        } else {
+            "/api/public/auth/entries/{login_entry_id}/{action}"
+        }
+    }
+}
 const BINDINGS: &[BindingMetadata] = &[
     BindingMetadata {
         operation: OPERATIONS[0],
-        binding_id: START_BINDING,
+        binding_id: GET_BINDING,
         method: "GET",
-        path: "/api/public/auth/external/start",
-        summary: "Start external sign-in",
-        description: "Start a browser-bound external authentication transaction for an enabled login entry.",
+        path: "/api/public/auth/entries/:login_entry_id/*action",
+        summary: "Forward authentication GET",
+        description: "Forward a GET action to the selected authenticator instance.",
         console: false,
     },
     BindingMetadata {
         operation: OPERATIONS[1],
-        binding_id: CALLBACK_BINDING,
-        method: "GET",
-        path: "/api/public/auth/external/callback",
-        summary: "Complete external sign-in",
-        description: "Verify the one-time browser transaction and complete sign-in or explicit identity binding.",
+        binding_id: POST_BINDING,
+        method: "POST",
+        path: "/api/public/auth/entries/:login_entry_id/*action",
+        summary: "Forward authentication POST",
+        description: "Forward a POST action to the selected authenticator instance.",
         console: false,
     },
     BindingMetadata {
@@ -89,21 +92,13 @@ pub fn bindings_metadata() -> &'static [BindingMetadata] {
 }
 
 test_support_item! { pub(super), []
-enum PublicInput {
-    Start { login_entry_id: Uuid, invitation_token: Option<String> },
-    Complete(Box<super::VerifiedCallback>),
-}
+struct PublicInput { pub(super) state: Arc<ApiState>, pub(super) headers: axum::http::HeaderMap, pub(super) id: Uuid, pub(super) request: extension_contracts::AuthenticationRequest }
 }
 test_support_item! { pub(super), []
-enum PublicOutput {
-    Authorization(AuthorizeOutput),
-    Login(LoginResult),
-    Bound,
-    PasswordVerified,
-}
+struct PublicOutput { pub(super) response: extension_contracts::AuthenticationResponse, pub(super) session: Option<domain::SessionRecord> }
 }
 test_support_item! { pub(super), []
-struct AuthorizeInput(pub Uuid);
+struct AuthorizeInput(pub Uuid, Arc<ApiState>, axum::http::HeaderMap);
 }
 impl serde::Serialize for AuthorizeInput {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -206,8 +201,6 @@ impl InterfaceContract for TargetError {
 struct Adapter {
     store: MainDurableStore,
     sessions: Arc<dyn SessionStore>,
-    session_ttl_days: i64,
-    authentication: super::ExternalAuthentication,
 }
 
 impl Adapter {
@@ -217,109 +210,11 @@ impl Adapter {
             .find_login_entry(id)
             .await?
             .ok_or_else(transaction::denied)?;
-        super::validate_entry(&entry)?;
         Ok(entry)
     }
     async fn public(&self, input: PublicInput) -> Result<PublicOutput, ApiError> {
-        match input {
-            PublicInput::Start {
-                login_entry_id,
-                invitation_token,
-            } => {
-                let entry = self.entry(login_entry_id).await?;
-                let _runtime = self
-                    .authentication
-                    .runtime
-                    .retain_runtime()
-                    .ok_or_else(transaction::denied)?;
-                let (cookies, authorization_url) = super::begin_with_invitation(
-                    &self.authentication,
-                    entry,
-                    None,
-                    transaction::Purpose::Bind,
-                    invitation_token,
-                )
-                .await?;
-                Ok(PublicOutput::Authorization(AuthorizeOutput {
-                    cookies,
-                    authorization_url,
-                }))
-            }
-            PublicInput::Complete(verified) => {
-                let super::VerifiedCallback {
-                    login_entry_id,
-                    identity,
-                    registration_eligible,
-                    invitation_token,
-                    binding_actor,
-                    authority,
-                    purpose,
-                    binding_session_hash,
-                } = *verified;
-                let lease = authority.take()?;
-                let entry = self.entry(login_entry_id).await?;
-                if identity.connection_id() != entry.connection_id {
-                    return Err(transaction::denied());
-                }
-                let kernel = AuthKernel::new(
-                    self.store.clone(),
-                    SessionIssuer::new(Arc::clone(&self.sessions), self.session_ttl_days),
-                )
-                .with_workspace_policy(
-                    self.authentication
-                        .workspace_policy
-                        .identity_context(self.store.clone()),
-                );
-                let output = if let Some(actor) = binding_actor {
-                    if purpose == super::transaction::Purpose::PasswordSetup {
-                        let _runtime = self
-                            .authentication
-                            .runtime
-                            .retain_runtime()
-                            .ok_or_else(transaction::denied)?;
-                        crate::routes::me_authentication_methods::issue_password_proof(
-                            &self.authentication,
-                            &actor,
-                            binding_session_hash.ok_or_else(transaction::denied)?,
-                            login_entry_id,
-                            &identity,
-                        )
-                        .await?;
-                        PublicOutput::PasswordVerified
-                    } else {
-                        kernel.bind_external_identity(&actor, identity).await?;
-                        PublicOutput::Bound
-                    }
-                } else {
-                    PublicOutput::Login(
-                        kernel
-                            .complete_external_login(CompleteExternalLoginCommand {
-                                login_entry_id,
-                                identity,
-                                registration_eligible,
-                                invitation_token,
-                            })
-                            .await?,
-                    )
-                };
-                if lease.release().await.is_err() {
-                    // Business writes/session issuance already succeeded. This is a
-                    // release failure, never evidence that the business rolled back.
-                    tracing::error!(
-                        stage = "external_auth_authority_release",
-                        business_effect_completed = true,
-                        "external authentication authority release failed"
-                    );
-                    return Err(
-                        control_plane::errors::ControlPlaneError::UpstreamUnavailable(
-                            "external_auth_authority_release",
-                        )
-                        .into(),
-                    );
-                }
-                Ok(output)
-            }
-        }
+        let entry = self.entry(input.id).await?;
+        super::exchange::forward(input.state, input.headers, entry, input.request).await
     }
     async fn authorize(
         &self,
@@ -348,13 +243,9 @@ impl Adapter {
             return Err(transaction::denied());
         }
         let entry = self.entry(input.0).await?;
-        let _runtime = self
-            .authentication
-            .runtime
-            .retain_runtime()
-            .ok_or_else(transaction::denied)?;
         let (cookies, authorization_url) =
-            super::begin(&self.authentication, entry, Some(binding)).await?;
+            super::begin_for_purpose(input.1, input.2, entry, binding, transaction::Purpose::Bind)
+                .await?;
         Ok(AuthorizeOutput {
             cookies,
             authorization_url,
@@ -406,8 +297,6 @@ pub fn compile_registry(
     let adapter = Arc::new(Adapter {
         store: state.store.clone(),
         sessions: Arc::clone(&state.session_store),
-        session_ttl_days: state.session_ttl_days,
-        authentication: super::ExternalAuthentication::from_state(state),
     });
     for declaration in bindings_metadata() {
         let BindingMetadata {
@@ -448,11 +337,8 @@ pub fn compile_registry(
         } else {
             InterfaceScope::System
         };
-        let callback = binding == CALLBACK_BINDING;
         let auth = if console {
             "api-server.console.require-session"
-        } else if callback {
-            CALLBACK_AUTH_ADAPTER
         } else {
             "api-server.public"
         };
@@ -463,15 +349,11 @@ pub fn compile_registry(
         };
         let plugin = if console {
             "api-server.console-authentication"
-        } else if callback {
-            CALLBACK_AUTH_PLUGIN
         } else {
             "api-server.public-authentication"
         };
         let activation = if console {
             "api-server.console.require-session.activation.v1"
-        } else if callback {
-            CALLBACK_AUTH_ACTIVATION
         } else {
             "api-server.public.activation.v1"
         };
@@ -610,54 +492,6 @@ pub(super) async fn invoke_public(
     Ok(outcome.into_value())
 }
 
-pub(super) async fn invoke_callback(
-    state: &Arc<ApiState>,
-    headers: axum::http::HeaderMap,
-    jar: axum_extra::extract::cookie::CookieJar,
-    raw_query: Option<String>,
-) -> (Result<PublicOutput, ApiError>, Option<String>, bool) {
-    let admission = super::CallbackAdmission::default();
-    let result = async {
-        let boot = state
-            .extension_boot_snapshot
-            .as_ref()
-            .ok_or_else(transaction::denied)?;
-        let snapshot = boot
-            .interface_registry()
-            .ok_or_else(transaction::denied)?
-            .snapshot();
-        let binding = BindingId::new(CALLBACK_BINDING).expect("static callback binding");
-        let authenticated = boot
-            .authenticate_invocation::<_, PublicPrincipal>(
-                Arc::clone(&snapshot),
-                &binding,
-                InterfaceProtocol::Http,
-                super::ExternalCallbackCredential {
-                    state: Arc::clone(state),
-                    headers,
-                    jar,
-                    raw_query,
-                    admission: admission.clone(),
-                },
-            )
-            .await?;
-        let verified = admission.take()?;
-        let outcome = InterfaceInvocationKernel::new(Arc::new(
-            super::super::public_residual_interface::PublicResidualAuthorization,
-        ))
-        .invoke::<PublicInput, PublicOutput, TargetError>(
-            snapshot,
-            authenticated.into_envelope(PublicInput::Complete(Box::new(verified))),
-        )
-        .await
-        .map_err(|failure| target_error(failure.into_error()))?;
-        let _receipt = outcome.receipt().clone().projected();
-        Ok(outcome.into_value())
-    }
-    .await;
-    (result, admission.cookie_name(), admission.security_return())
-}
-
 pub(super) async fn invoke_authorize(
     state: &Arc<ApiState>,
     headers: axum::http::HeaderMap,
@@ -679,7 +513,7 @@ pub(super) async fn invoke_authorize(
             InterfaceProtocol::Http,
             crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf {
                 state: Arc::clone(state),
-                headers,
+                headers: headers.clone(),
             },
         )
         .await?;
@@ -691,7 +525,7 @@ pub(super) async fn invoke_authorize(
     let outcome = kernel
         .invoke::<AuthorizeInput, AuthorizeOutput, TargetError>(
             snapshot,
-            authenticated.into_envelope(AuthorizeInput(id)),
+            authenticated.into_envelope(AuthorizeInput(id, state.clone(), headers)),
         )
         .await
         .map_err(|failure| target_error(failure.into_error()))?;

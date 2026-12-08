@@ -15,7 +15,7 @@ fn ac_002_decodes_digest_verified_build_time_official_seed() {
             "{:x}",
             base16ct::HexDisplay(&Sha256::digest(OFFICIAL_SEED_BYTES))
         ),
-        "c489ef1b7c86e71e961bd687511e1576c058535db3a78c1df6859ae768a63e04"
+        "08faf7d2b59fdd44b3f72ae3b686d618e2b44c88486c7a8640490a432d47eb18"
     );
     let release = seed.bind_to_workspace(uuid::Uuid::now_v7()).unwrap();
     assert!(release.messages().iter().all(|message| {

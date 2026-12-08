@@ -264,15 +264,15 @@ impl PgControlPlaneStore {
                     ),
                     0
                 ) + (
-                    select count(distinct e.payload #>> '{item,call_id}')::bigint
+                    select count(distinct (case when e.raw_json_payloads->'payload'->'v'='1' then e.payload#>>'{_output_item_index,call_id}' else e.payload #>> '{item,call_id}' end))::bigint
                     from runtime_events e
                     where e.flow_run_id=$1 and e.event_type='provider_output_item_done'
-                      and e.payload #>> '{item,type}' in ('custom_tool_call','function_call')
+                      and (case when e.raw_json_payloads->'payload'->'v'='1' then e.payload#>>'{_output_item_index,type}' else e.payload #>> '{item,type}' end) in ('custom_tool_call','function_call')
                       and not exists (
                         select 1 from flow_run_callback_tasks c
                         cross join lateral jsonb_array_elements(case when jsonb_typeof(c.request_payload->'tool_calls')='array'
                             then c.request_payload->'tool_calls' else '[]'::jsonb end) t(item)
-                        where c.flow_run_id=$1 and coalesce(t.item->>'call_id',t.item->>'id')=e.payload#>>'{item,call_id}'
+                        where c.flow_run_id=$1 and coalesce(t.item->>'call_id',t.item->>'id')=(case when e.raw_json_payloads->'payload'->'v'='1' then e.payload#>>'{_output_item_index,call_id}' else e.payload#>>'{item,call_id}' end)
                       )
                       and not exists (
                         select 1 from flow_runs current_run
@@ -280,7 +280,7 @@ impl PgControlPlaneStore {
                             (current_run.log_context->>'log_conversation_id')::uuid) prior on prior.run_id<current_run.id
                         join runtime_events earlier on earlier.flow_run_id=prior.run_id
                         where current_run.id=$1 and earlier.event_type='provider_output_item_done'
-                          and earlier.payload#>>'{item,call_id}'=e.payload#>>'{item,call_id}'
+                          and (case when earlier.raw_json_payloads->'payload'->'v'='1' then earlier.payload#>>'{_output_item_index,call_id}' else earlier.payload#>>'{item,call_id}' end)=(case when e.raw_json_payloads->'payload'->'v'='1' then e.payload#>>'{_output_item_index,call_id}' else e.payload#>>'{item,call_id}' end)
                       )
                 ),
                 $16, $17, $18, $19,
@@ -690,8 +690,8 @@ fn hidden_anthropic_claude_code_internal_run_sql(run_table: &str) -> String {
         r#"
         {run_table}.compatibility_mode = 'anthropic-messages-v1'
         and (
-            {run_table}.input_payload #>> '{{node-start,compatibility,claude_code_control}}' is not null
-            or {run_table}.input_payload #>> '{{start,compatibility,claude_code_control}}' is not null
+            runtime_search_projection({run_table}.input_payload,{run_table}.raw_json_payloads,'input_payload') #>> '{{node-start,compatibility,claude_code_control}}' is not null
+            or runtime_search_projection({run_table}.input_payload,{run_table}.raw_json_payloads,'input_payload') #>> '{{start,compatibility,claude_code_control}}' is not null
             or position('Your task is to create a detailed summary of the conversation so far' in {query_text}) > 0
             or position('Your task is to create a detailed summary of the RECENT portion of the conversation' in {query_text}) > 0
             or position('Your task is to create a detailed summary of this conversation. This summary will be placed at the start of a continuing session' in {query_text}) > 0
@@ -733,9 +733,9 @@ fn anthropic_claude_code_system_sql(run_table: &str) -> String {
     format!(
         r#"
         coalesce(
-            {run_table}.input_payload #>> '{{node-start,system}}',
-            {run_table}.input_payload #>> '{{start,system}}',
-            {run_table}.input_payload #>> '{{system}}',
+            runtime_search_projection({run_table}.input_payload,{run_table}.raw_json_payloads,'input_payload') #>> '{{node-start,system}}',
+            runtime_search_projection({run_table}.input_payload,{run_table}.raw_json_payloads,'input_payload') #>> '{{start,system}}',
+            runtime_search_projection({run_table}.input_payload,{run_table}.raw_json_payloads,'input_payload') #>> '{{system}}',
             ''
         )
         "#

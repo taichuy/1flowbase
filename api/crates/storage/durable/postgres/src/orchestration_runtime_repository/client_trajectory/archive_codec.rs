@@ -40,6 +40,7 @@ pub(super) struct DecodedFrame {
     pub format: Format,
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) fn encode(frames: &[ClientTrajectoryArchiveFrame]) -> Result<EncodedPart> {
     encode_sequences(frames, None)
 }

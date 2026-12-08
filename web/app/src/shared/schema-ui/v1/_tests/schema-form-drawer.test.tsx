@@ -8,6 +8,7 @@ import {
 import { type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
+import { resolveSchemaFieldValueTemplate } from '../form-drawer/schema-field-value-template';
 import { SchemaFormDrawer } from '../form-drawer/SchemaFormDrawer';
 import type { PluginFormSchema } from '../contracts/plugin-form-schema';
 
@@ -302,6 +303,39 @@ describe('SchemaFormDrawer', () => {
     expect(await screen.findByText('保存失败')).toBeInTheDocument();
   });
 
+  test.each(['switch record', 'reopen'] as const)(
+    '%s: a late failure belongs to the previous edit, not the current draft',
+    async (transition) => {
+      let rejectSubmit!: (error: Error) => void;
+      const onSubmit = vi.fn(() => new Promise<void>((_, reject) => {
+        rejectSubmit = reject;
+      }));
+      const onSubmitError = vi.fn();
+      const first = { name: 'first', description: '', enabled: true };
+      const props = {
+        open: true, title: 'Edit', schema, initialValues: first,
+        onSubmit, onSubmitError
+      };
+      const { rerender } = render(<SchemaFormDrawer {...props} />);
+      fireEvent.click(screen.getByRole('button', { name: /保\s*存/ }));
+      await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+
+      const initialValues = transition === 'reopen' ? first : { ...first, name: 'second' };
+      if (transition === 'reopen') {
+        rerender(<SchemaFormDrawer {...props} open={false} />);
+      }
+      rerender(<SchemaFormDrawer {...props} initialValues={initialValues} />);
+      const name = screen.getByLabelText('标识');
+      expect(name).toHaveValue(initialValues.name);
+      fireEvent.change(name, { target: { value: 'edited' } });
+      const failure = new Error('Previous edit failed');
+      await act(async () => rejectSubmit(failure));
+      expect(onSubmitError).toHaveBeenCalledWith(failure, expect.anything());
+      expect(screen.queryByText(failure.message)).not.toBeInTheDocument();
+      expect(name).toHaveValue('edited');
+    }
+  );
+
   test('confirms close when the form has unsaved changes', () => {
     const onCancel = vi.fn();
     antdMocks.modalConfirm.mockImplementation(
@@ -415,6 +449,86 @@ test('shared password and multi-select controls keep scalar and array values', a
   await waitFor(() =>
     expect(onSubmit).toHaveBeenCalledWith(
       { token: 'new-token', members: ['alice', 'bob'] },
+      expect.anything()
+    )
+  );
+});
+
+test('resolves read-only value_template reactively, normalizes trailing slashes, copies and omits computed fields on submit', async () => {
+  expect(
+    resolveSchemaFieldValueTemplate(
+      '{{public_origin}}/api/public/auth/entries/{{id}}/callback',
+      { public_origin: '' },
+      { id: 'entry-1' }
+    )
+  ).toBe('');
+  expect(
+    resolveSchemaFieldValueTemplate(
+      '{{public_origin}}/api/public/auth/entries/{{id}}/callback',
+      { public_origin: 'https://demo.example.com///' },
+      { id: 'entry-1' }
+    )
+  ).toBe('https://demo.example.com/api/public/auth/entries/entry-1/callback');
+
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', {
+    configurable: true,
+    value: { writeText }
+  });
+  const onSubmit = vi.fn();
+  render(
+    <SchemaFormDrawer
+      open
+      title="GitHub 配置"
+      templateContext={{ id: 'entry-github-1' }}
+      schema={{
+        schema_version: '1.0.0',
+        fields: [
+          {
+            key: 'public_origin',
+            label: '公网访问地址',
+            type: 'string',
+            required: true
+          },
+          {
+            key: 'callback_url',
+            label: '回调地址',
+            type: 'string',
+            read_only: true,
+            value_template:
+              '{{public_origin}}/api/public/auth/entries/{{id}}/callback'
+          }
+        ]
+      }}
+      initialValues={{ public_origin: 'https://a.example.com/' }}
+      onSubmit={onSubmit}
+    />
+  );
+
+  const callbackInput = screen.getByLabelText('回调地址');
+  expect(callbackInput).toHaveValue(
+    'https://a.example.com/api/public/auth/entries/entry-github-1/callback'
+  );
+  fireEvent.change(screen.getByLabelText('公网访问地址'), {
+    target: { value: 'https://b.example.com' }
+  });
+  await waitFor(() =>
+    expect(callbackInput).toHaveValue(
+      'https://b.example.com/api/public/auth/entries/entry-github-1/callback'
+    )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: '复制 回调地址' }));
+  await waitFor(() =>
+    expect(writeText).toHaveBeenCalledWith(
+      'https://b.example.com/api/public/auth/entries/entry-github-1/callback'
+    )
+  );
+
+  fireEvent.click(screen.getByRole('button', { name: /^保\s*存$/u }));
+  await waitFor(() =>
+    expect(onSubmit).toHaveBeenCalledWith(
+      { public_origin: 'https://b.example.com' },
       expect.anything()
     )
   );

@@ -192,7 +192,7 @@ async fn root_2007_ac_005_event_authority_installed_publisher_and_subscribers() 
     let mut installations = Vec::new();
     for name in ["a", "b", "c"] {
         let installed = management
-            .install_uploaded_plugin(InstallUploadedPluginCommand {
+            .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
                 actor_user_id: actor_id,
                 file_name: format!("acme.composition-{name}.1flowbasepkg"),
                 package_bytes: package(&manifest(name)),

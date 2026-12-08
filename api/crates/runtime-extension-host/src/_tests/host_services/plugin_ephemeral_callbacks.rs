@@ -39,6 +39,7 @@ pub(super) fn context(port: Arc<Ephemeral>) -> ProviderHostCallContext {
         deadline_unix_ms: now_unix_ms() + 10_000,
     };
     ProviderHostCallContext {
+        authentication_exchange: None,
         binding: PluginDataBinding {
             record_permissions: None,
             managed_subject: None,

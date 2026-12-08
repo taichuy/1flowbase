@@ -29,12 +29,11 @@ test('confirming a version switch invalidates previously cached instance and too
   for (const page of pages) queryClient.setQueryData(page, []);
   const row = await screen.findByRole('article', { name: /openai/ });
   await click(within(row).getByRole('button', { name: '查看' }));
-  const drawer = await screen.findByRole('dialog');
-  const previous = within(drawer).getByText('0.9.0').closest('li');
+  const modal = await screen.findByRole('dialog');
+  await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+  const previous = within(modal).getByText('0.9.0').closest('li');
   expect(previous).not.toBeNull();
-  await click(
-    within(previous!).getByRole('button', { name: '切换版本并重启插件' })
-  );
+  await click(within(previous!).getByRole('button', { name: '切换' }));
   for (const page of pages)
     expect(queryClient.getQueryState(page)?.isInvalidated).toBe(false);
   expect(

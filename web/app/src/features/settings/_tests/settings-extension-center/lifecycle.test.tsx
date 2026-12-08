@@ -102,7 +102,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
   });
 
-  test('AC-001 exposes direct uninstall for a runtime extension and hides legacy version deletion', async () => {
+  test('AC-001 supports detail modal activation switch, single-version history delete, version detail sub-modal, and family uninstall', async () => {
     await renderSection();
 
     const row = await screen.findByRole('article', { name: /openai/ });
@@ -114,22 +114,65 @@ describe('SettingsExtensionCenterSection', () => {
     });
 
     await click(within(row).getByRole('button', { name: '查看' }));
-    const drawer = await screen.findByRole('dialog');
+    const modal = await screen.findByRole('dialog');
     expect(
-      within(drawer).queryByRole('button', { name: '删除' })
-    ).not.toBeInTheDocument();
+      within(modal).getByRole('tab', { name: '插件详情' })
+    ).toBeInTheDocument();
+    expect(
+      within(modal).getByRole('tab', { name: /安装历史/ })
+    ).toBeInTheDocument();
+
+    const modalSwitch = within(modal).getByRole('switch');
+    expect(modalSwitch).toBeChecked();
+    await click(modalSwitch);
+    await waitFor(() => {
+      expect(
+        extensionsApi.disableSettingsInstalledExtension
+      ).toHaveBeenCalledWith('extension-installation-1', 'csrf-123');
+    });
+
+    await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+    const historyList = within(modal).getByRole('list', { name: '已安装版本' });
+    const activeRow = within(historyList).getByText('1.0.0').closest('li')!;
+    const oldRow = within(historyList).getByText('0.9.0').closest('li')!;
+    expect(within(activeRow).getByRole('button', { name: '删除' })).toBeDisabled();
+    expect(within(oldRow).getByRole('button', { name: '删除' })).toBeEnabled();
+
+    await click(within(oldRow).getByRole('button', { name: '查看' }));
+    const dialogs = await screen.findAllByRole('dialog');
+    const detailSubModal = dialogs.at(-1)!;
+    expect(
+      within(detailSubModal).getByText('/api/plugins/openai/0.9.0')
+    ).toBeInTheDocument();
+    expect(
+      within(detailSubModal).getByText('sha256:previous')
+    ).toBeInTheDocument();
+    await click(
+      within(detailSubModal).getByRole('button', { name: /关闭|Close/i })
+    );
+
+    await click(within(oldRow).getByRole('button', { name: '删除' }));
+    const confirm = vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0];
+    await act(async () => {
+      await confirm?.onOk?.();
+    });
+    expect(
+      extensionsApi.deleteSettingsInstalledExtensionVersion
+    ).toHaveBeenCalledWith('extension-installation-0', 'csrf-123');
+    expect(modal).toBeInTheDocument();
   });
 
-  test('switches an installed runtime version from the details drawer', async () => {
+  test('switches an installed runtime version from the install history tab', async () => {
     extensionsApi.switchSettingsPluginFamilyVersion.mockResolvedValue(
       installedEntry
     );
     await renderSection();
     const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '查看' }));
-    const drawer = await screen.findByRole('dialog');
-    const buttons = within(drawer).getAllByRole('button', {
-      name: '切换版本并重启插件'
+    const modal = await screen.findByRole('dialog');
+    await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+    const buttons = within(modal).getAllByRole('button', {
+      name: '切换'
     });
     expect(buttons[0]).toBeDisabled();
     await click(buttons[1]);
@@ -143,7 +186,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
   });
 
-  test('activates a selected managed version when the service is disabled', async () => {
+  test('routes disabled managed version switching through the backend family switch contract', async () => {
     extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValue({
       limit: 20,
       total_entries: 1,
@@ -159,20 +202,19 @@ describe('SettingsExtensionCenterSection', () => {
     await renderSection();
     const row = await screen.findByRole('article', { name: /openai/ });
     await click(within(row).getByRole('button', { name: '查看' }));
-    const drawer = await screen.findByRole('dialog');
-    await click(
-      within(drawer).getAllByRole('button', { name: '切换版本并重启插件' })[1]
-    );
+    const modal = await screen.findByRole('dialog');
+    await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+    await click(within(modal).getAllByRole('button', { name: '切换' })[1]);
     await act(async () => {
       await vi.mocked(Modal.confirm).mock.calls.at(-1)?.[0].onOk?.();
     });
     await waitFor(() =>
       expect(
-        extensionsApi.enableSettingsInstalledExtension
-      ).toHaveBeenCalledWith('extension-installation-0', 'csrf-123')
+        extensionsApi.switchSettingsPluginFamilyVersion
+      ).toHaveBeenCalledWith('openai', 'extension-installation-0', 'csrf-123')
     );
     expect(
-      extensionsApi.switchSettingsPluginFamilyVersion
+      extensionsApi.enableSettingsInstalledExtension
     ).not.toHaveBeenCalled();
   });
 
@@ -270,7 +312,7 @@ describe('SettingsExtensionCenterSection', () => {
     });
   });
 
-  test('D4-AC-013 keeps legacy version deletion for non-runtime extension categories', async () => {
+  test('D4-AC-013 keeps single-version deletion and version detail sub-modal for non-runtime extension categories', async () => {
     extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValueOnce({
       limit: 20,
       total_entries: 1,
@@ -294,17 +336,24 @@ describe('SettingsExtensionCenterSection', () => {
     });
     expect(openaiRows).toHaveLength(1);
     await click(within(openaiRows[0]).getByRole('button', { name: '查看' }));
-    const drawer = await screen.findByRole('dialog');
+    const modal = await screen.findByRole('dialog');
     expect(within(openaiRows[0]).getByText('镜像')).toBeInTheDocument();
-    for (const label of ['镜像', 'future_trust', '签名有效', '缺少签名']) {
-      expect(within(drawer).getByText(label)).toBeInTheDocument();
-    }
-    expect(within(drawer).getByText('已安装版本')).toBeInTheDocument();
-    expect(within(drawer).getByText('0.9.0')).toBeInTheDocument();
+    expect(within(modal).getByText('镜像')).toBeInTheDocument();
+    expect(within(modal).getByText('future_trust')).toBeInTheDocument();
+    expect(within(modal).queryByRole('switch')).not.toBeInTheDocument();
+
+    await click(within(modal).getByRole('tab', { name: /安装历史/ }));
+    expect(within(modal).getByText('0.9.0')).toBeInTheDocument();
+    const oldRow = within(modal).getByText('0.9.0').closest('li')!;
+    await click(within(oldRow).getByRole('button', { name: '查看' }));
+    const subModal = (await screen.findAllByRole('dialog')).at(-1)!;
+    expect(within(subModal).getByText('缺少签名')).toBeInTheDocument();
     expect(
-      within(drawer).getByText('/api/plugins/openai/0.9.0')
+      within(subModal).getByText('/api/plugins/openai/0.9.0')
     ).toBeInTheDocument();
-    const deleteButtons = within(drawer).getAllByRole('button', {
+    await click(within(subModal).getByRole('button', { name: /关闭|Close/i }));
+
+    const deleteButtons = within(modal).getAllByRole('button', {
       name: '删除'
     });
     expect(deleteButtons[0]).toBeDisabled();
@@ -314,10 +363,9 @@ describe('SettingsExtensionCenterSection', () => {
     await act(async () => {
       await confirm?.onOk?.();
     });
-    expect(extensionsApi.deleteSettingsInstalledExtension).toHaveBeenCalledWith(
-      'extension-installation-0',
-      'csrf-123'
-    );
+    expect(
+      extensionsApi.deleteSettingsInstalledExtensionVersion
+    ).toHaveBeenCalledWith('extension-installation-0', 'csrf-123');
   });
 
   test('Root-AC-004 resolves and performs an installed-row update instead of switching tabs', async () => {
