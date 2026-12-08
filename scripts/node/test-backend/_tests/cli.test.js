@@ -65,7 +65,7 @@ test('no-argument backend entry retains static and workspace coverage without du
     repoRoot: result.repoRoot, env: {}, cargoJobs: 5, cargoTestThreads: 2,
     target: 'image-llm-vision',
   });
-  assert.equal(focused.length, 4, 'the independent image gate remains available');
+  assert.equal(focused.length, 2, 'the independent image gate remains available');
   assert.ok(focused.every((command) => command.label.startsWith('cargo-test-image-llm-vision-')));
   assert.ok(focused.every((command) => !command.args.includes('--workspace')));
 });

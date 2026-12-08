@@ -9,6 +9,21 @@ const { BACKEND_TEST_SHARDS } = require('../../verify/backend-targets.js');
 const { runBackendCommandSequence } = require('../../verify/backend.js');
 const { workspaceEvidence } = require('../../verify/_tests/cargo-workspace-fixture.js');
 
+const mediaNames = [
+  'orchestration_runtime_textualizes_user_media_when_selected_model_is_not_multimodal',
+  'orchestration_runtime_keeps_user_media_when_configured_model_supports_multimodal',
+  'orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models',
+].map(name => `orchestration_runtime::tests::media_compatibility::${name}`);
+
+function mediaEvidence(names = mediaNames, ignored, binary = 'control_plane') {
+  const passed = names.filter(name => name !== ignored).length;
+  return {
+    stderr: `Running unittests src/lib.rs (target/debug/deps/${binary}-abcdef)\n`,
+    stdout: `running ${names.length} tests\n` + names.map(name => `test ${name} ... ${name === ignored ? 'ignored' : 'ok'}\n`).join('')
+      + `test result: ok. ${passed} passed; 0 failed; ${names.length - passed} ignored;\n`,
+  };
+}
+
 function getExpectedParallelism() {
   return typeof os.availableParallelism === 'function'
     ? os.availableParallelism()
@@ -217,12 +232,9 @@ test('verify-backend can build targeted shard commands for parallel CI', () => {
     cargoJobs: 4, cargoTestThreads: 2, repoRoot: '/repo-root', env: {},
     target: 'image-llm-vision',
   });
-  assert.equal(imageCommands.length, 4);
-  assert.deepEqual(imageCommands.map(({ args }) => args[5]), [
-    'orchestration_runtime_textualizes_user_media_when_selected_model_is_not_multimodal',
-    'orchestration_runtime_keeps_user_media_when_configured_model_supports_multimodal',
-    'orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models',
-    'visible_internal_llm_tool_media',
+  assert.deepEqual(imageCommands.map(command => command.args), [
+    ['test', '-p', 'control-plane', '--jobs', '4', '--lib', '--', '--exact', ...mediaNames, '--test-threads=2'],
+    ['test', '-p', 'orchestration-runtime', '--jobs', '4', 'visible_internal_llm_tool_media', '--', '--test-threads=2'],
   ]);
   for (const command of imageCommands) {
     assert.equal(command.args.includes('--workspace'), false);
@@ -517,6 +529,23 @@ test('actual PostgreSQL shard CLI executes SQL evidence and rejects failed, empt
   }
 });
 
+test('image batch rejects missing, ignored, near-match or wrong-binary receipts before the runtime gate', t => {
+  const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'image-batch-'));
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  const commands = buildCommands({ repoRoot, cargoJobs: 2, cargoTestThreads: 2, target: 'image-llm-vision' });
+  for (const receipt of [
+    ...mediaNames.flatMap(missing => [mediaEvidence(mediaNames.filter(name => name !== missing)), mediaEvidence(mediaNames, missing)]),
+    mediaEvidence(mediaNames.map(name => name + '_neighbor')),
+    mediaEvidence(mediaNames, null, 'other'),
+  ]) {
+    let calls = 0;
+    assert.equal(runBackendCommandSequence({ repoRoot, env: {}, scope: 'image-batch', commands,
+      spawnSyncImpl() { calls++; return { status: 0, ...receipt }; }, writeStdout() {}, writeStderr() {},
+    }), 1);
+    assert.equal(calls, 1);
+  }
+});
+
 // Each protected selector must execute; a neighbouring passing command cannot hide an empty one.
 test('standalone image selections and the full workspace require their own executed tests', async () => {
   for (const target of ['image-llm-vision', 'all']) {
@@ -541,7 +570,8 @@ test('standalone image selections and the full workspace require their own execu
                 invocations.push(args);
                 const selected = target === 'all'
                   ? args[0] === 'test' && args.includes('--workspace')
-                  : args.includes('orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models');
+                  : args.includes('visible_internal_llm_tool_media');
+                if (args.includes('--exact') && args.includes('--lib')) return { status: 0, ...mediaEvidence() };
                 const stdout = args[0] === 'test' ? 'test result: ok. 3 passed; 0 failed;' : '';
                 if (selected && target === 'all' && expected === 0) {
                   return { status: 0, ...workspaceEvidence() };
@@ -552,11 +582,11 @@ test('standalone image selections and the full workspace require their own execu
           },
         });
         assert.equal(status, expected, `${target}: ${output}`);
-        const mediaRuns = invocations.filter(args => args.includes('orchestration_runtime_projects_media_refs_in_routed_guidance_for_text_models'));
+        const mediaRuns = invocations.filter(args => args.includes('visible_internal_llm_tool_media'));
         assert.equal(mediaRuns.length, target === 'all' ? 0 : 1);
         const workspaceRuns = invocations.filter(args => args[0] === 'test' && args.includes('--workspace'));
         assert.equal(workspaceRuns.length, target === 'all' ? 1 : 0);
-        if (target === 'image-llm-vision') assert.equal(invocations.length, expected === 0 ? 4 : 3);
+        if (target === 'image-llm-vision') assert.equal(invocations.length, 2);
       } finally { fs.rmSync(repoRoot, { recursive: true, force: true }); }
     }
   }
