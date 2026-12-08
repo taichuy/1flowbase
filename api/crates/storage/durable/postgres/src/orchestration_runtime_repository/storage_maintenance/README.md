@@ -9,7 +9,9 @@ The scanning selectors page by run UUID. Each modifying transaction rechecks the
 terminal status and unexpired processing leases under the run lock. An explicit
 allowlist can still migrate legacy immutable events and wire parts on a live run;
 it cannot reclaim that run's recovery state. Original values and wire anchors
-survive successful repacks. A failed batch rolls back; rerun the same selector.
+survive successful repacks. On PostgreSQL deadlock (`40P01`), maintenance
+retries the same run up to five times with backoff; a persistent deadlock or
+any other failure stops the command. A failed batch rolls back; rerun the same selector.
 No durable cursor or run list is needed: previously converted rows are skipped.
 `requested_runs` measures inventory, **not work**. All other receipt fields count
 changes. New work arriving during a scan may require another invocation.

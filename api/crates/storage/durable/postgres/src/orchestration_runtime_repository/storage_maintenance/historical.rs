@@ -48,11 +48,12 @@ impl PgControlPlaneStore {
             tx.rollback().await?;
             return Ok(false);
         }
-        receipt.checkpoints_removed+=sqlx::query("delete from flow_container_checkpoints c using flow_runs f, applications a where c.flow_run_id=$1 and f.id=c.flow_run_id and a.id=f.application_id and f.run_mode not in ('debug_node_preview','debug_flow_run') and (f.status<>'failed' or a.application_type='workflow')").bind(run).execute(&mut *tx).await?.rows_affected();
+        let mut checkpoints_removed=sqlx::query("delete from flow_container_checkpoints c using flow_runs f, applications a where c.flow_run_id=$1 and f.id=c.flow_run_id and a.id=f.application_id and f.run_mode not in ('debug_node_preview','debug_flow_run') and (f.status<>'failed' or a.application_type='workflow')").bind(run).execute(&mut *tx).await?.rows_affected();
         loop {
             let n=sqlx::query("update flow_run_tool_callback_inbox set result_payload=null,raw_json_payloads=raw_json_payloads-'result_payload' where id in (select id from flow_run_tool_callback_inbox where flow_run_id=$1 and (result_payload is not null or raw_json_payloads ? 'result_payload') order by id limit $2)").bind(run).bind(batch).execute(&mut *tx).await?.rows_affected();
-            receipt.inbox_payloads_removed += n;
             tx.commit().await?;
+            receipt.inbox_payloads_removed += n;
+            receipt.checkpoints_removed += std::mem::take(&mut checkpoints_removed);
             if n < batch as u64 {
                 break;
             }
@@ -188,6 +189,8 @@ impl PgControlPlaneStore {
                         Self::lock_merkle_hashes_in_mode(&mut tx, app, hashes, repairing_roots)
                             .await?;
                     }
+                    let mut fields = 0;
+                    let mut orphans = 0;
                     for (key, raw, value, single_root) in parsed {
                         cursor = Some(key);
                         let Some(mut packet) =
@@ -226,7 +229,7 @@ impl PgControlPlaneStore {
                                     )?)?,
                             "historical {table}.{field} did not round trip for {key}"
                         );
-                        receipt.merkle_fields += 1;
+                        fields += 1;
                     }
                     if repairing_roots {
                         let detached: Vec<Uuid> = sqlx::query_scalar("delete from flow_run_canonical_content_refs where flow_run_id=$1 and content_id not in (select runtime_run_merkle_roots($1)) returning content_id").bind(run).fetch_all(&mut *tx).await?;
@@ -241,9 +244,11 @@ impl PgControlPlaneStore {
                             .execute(&mut *tx)
                             .await?;
                         let removed: i64 = sqlx::query_scalar("select count(*) from unnest($1::uuid[]) node where not exists(select from runtime_canonical_contents where id=node)").bind(candidates).fetch_one(&mut *tx).await?;
-                        receipt.orphan_contents_removed += u64::try_from(removed)?;
+                        orphans = u64::try_from(removed)?;
                     }
                     tx.commit().await?;
+                    receipt.merkle_fields += fields;
+                    receipt.orphan_contents_removed += orphans;
                     if !more {
                         break;
                     }

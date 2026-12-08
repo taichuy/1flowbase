@@ -50,7 +50,7 @@ impl PgControlPlaneStore {
         anyhow::ensure!(batch_size > 0, "maintenance batch size must be positive");
         let mut receipt = RuntimeStorageCompactionReceipt::default();
         for flow in flow_run_ids {
-            self.compact_run(*flow, batch_size, false, &mut receipt)
+            self.compact_run_with_retry(*flow, batch_size, false, &mut receipt)
                 .await?;
             progress(&receipt);
         }
@@ -89,12 +89,33 @@ impl PgControlPlaneStore {
             }
             for run in runs {
                 cursor = Some(run);
-                self.compact_run(run, batch_size, true, &mut receipt)
+                self.compact_run_with_retry(run, batch_size, true, &mut receipt)
                     .await?;
                 progress(&receipt);
             }
         }
         Ok(receipt)
+    }
+
+    async fn compact_run_with_retry(
+        &self,
+        run: Uuid,
+        batch_size: i64,
+        scan: bool,
+        receipt: &mut RuntimeStorageCompactionReceipt,
+    ) -> Result<()> {
+        // PostgreSQL aborts the deadlock victim's transaction. Earlier committed
+        // batches are safe to keep; reenter the same run using its normal filters.
+        for backoff_ms in [200, 400, 800, 1600, 3200] {
+            match self.compact_run(run, batch_size, scan, receipt).await {
+                Err(ref error) if is_deadlock(error) => {
+                    eprintln!("[压缩] PostgreSQL 死锁 (40P01)，{backoff_ms} ms 后重试当前运行 {run}");
+                    tokio::time::sleep(std::time::Duration::from_millis(backoff_ms)).await;
+                }
+                result => return result,
+            }
+        }
+        self.compact_run(run, batch_size, scan, receipt).await
     }
 
     async fn compact_run(
@@ -112,7 +133,6 @@ impl PgControlPlaneStore {
         if scan && !eligible {
             return Ok(());
         }
-        receipt.requested_runs += 1;
         let exists: bool = sqlx::query_scalar("select exists(select 1 from flow_runs where id=$1)")
             .bind(flow)
             .fetch_one(self.pool())
@@ -163,6 +183,12 @@ impl PgControlPlaneStore {
                     .await?;
             }
         }
+        receipt.requested_runs += 1;
         Ok(())
     }
+}
+
+#[cfg(any(test, feature = "storage-maintenance"))]
+fn is_deadlock(error: &anyhow::Error) -> bool {
+    matches!(error.downcast_ref::<sqlx::Error>(), Some(sqlx::Error::Database(db)) if db.code().as_deref() == Some("40P01"))
 }
