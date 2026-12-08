@@ -124,14 +124,6 @@ async fn switch_from_missing_current_to_local_target_does_not_redownload() {
         PluginDesiredState::ActiveRequested,
     )
     .await;
-    let target_installation = seed_test_installation(
-        &repository,
-        &install_root,
-        "fixture_provider",
-        "0.2.0",
-        PluginDesiredState::ActiveRequested,
-    )
-    .await;
     repository
         .create_assignment(&CreatePluginAssignmentInput {
             installation_id: current_installation,
@@ -156,6 +148,14 @@ async fn switch_from_missing_current_to_local_target_does_not_redownload() {
         current.artifact_status,
         PluginArtifactInstanceStatus::Missing
     );
+    let target_installation = seed_test_installation(
+        &repository,
+        &install_root,
+        "fixture_provider",
+        "0.2.0",
+        PluginDesiredState::ActiveRequested,
+    )
+    .await;
     let task = service
         .switch_version(SwitchPluginVersionCommand {
             actor_user_id: repository.actor.user_id,
