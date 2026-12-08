@@ -82,6 +82,29 @@ describe('ModelProviderCatalogPanel', () => {
     expect(onUninstall).toHaveBeenCalledWith(installedFamily);
   });
 
+  test.each([
+    ['artifact_missing', '当前节点缺少插件文件。'],
+    ['artifact_missing: /plugins/custom', '当前节点错误：artifact_missing: /plugins/custom']
+  ])('formats only an exact diagnostic code: %s', (last_error, message) => {
+    const entry = {
+      ...installedFamily,
+      current_local_artifact: { ...installedFamily.current_local_artifact, last_error }
+    };
+    render(
+      <ModelProviderCatalogPanel
+        overviewRows={[]}
+        entries={[entry]}
+        currentCatalogEntries={{}}
+        onCreate={vi.fn()}
+        onViewInstances={vi.fn()}
+        onUpgradeLatest={vi.fn()}
+        onSwitchVersion={vi.fn()}
+        onUninstall={vi.fn()}
+      />
+    );
+    expect(screen.getByText(message)).toBeVisible();
+  });
+
   test('disables new instances when the current node artifact is unavailable', () => {
     seedAccessFixture(['model_providers.instances.create']);
     const unavailableFamily: SettingsPluginFamilyEntry = {

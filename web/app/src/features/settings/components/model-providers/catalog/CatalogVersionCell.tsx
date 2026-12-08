@@ -49,9 +49,11 @@ export function CatalogVersionCell({
   const lastError = entry.current_local_artifact.last_error;
   const errorText =
     quarantineReason ||
-    (lastError && !lastError.startsWith('plugin_fault:')
-      ? i18nText('settings', 'auto.current_node_error', { value1: lastError })
-      : null);
+    (lastError === 'artifact_missing'
+      ? i18nText('settings', 'auto.current_node_plugin_files_missing')
+      : lastError && !lastError.startsWith('plugin_fault:')
+        ? i18nText('settings', 'auto.current_node_error', { value1: lastError })
+        : null);
   return (
     <div className="model-provider-panel__catalog-version">
       {canSwitch ? (
