@@ -712,6 +712,21 @@ pub async fn validate_installed_plugin_artifact(
     Ok(())
 }
 
+/// A rolling upgrade can leave nodes with different host versions for the same artifact.
+pub fn installed_host_compatibility_fault(
+    minimum: &str,
+    metadata: &serde_json::Value,
+) -> Option<domain::PluginFaultDiagnosis> {
+    let current = current_plugin_host_version();
+    validate_boot_requirement(minimum, &current, metadata)
+        .err()
+        .map(|_| domain::PluginFaultDiagnosis {
+            fault_domain: domain::PluginFaultDomain::Node,
+            reason_code: domain::PluginQuarantineReasonCode::HostVersionIncompatible,
+            detail: Some(format!("current={current} minimum={minimum}")),
+        })
+}
+
 pub(crate) async fn inspect_artifact_path(
     installation: &domain::PluginInstallationRecord,
     path: &Path,
@@ -793,19 +808,23 @@ pub(crate) async fn inspect_artifact_path(
             ..base
         };
     }
-    if let Err(error) =
-        parse_installed_artifact_manifest(installation, &raw_manifest, &actual_fingerprint)
-    {
-        return ScannedPluginArtifact {
-            artifact_status: if error == "plugin_id_mismatch" {
-                domain::PluginArtifactInstanceStatus::Mismatched
-            } else {
-                domain::PluginArtifactInstanceStatus::Corrupted
-            },
-            last_error: Some(error.to_string()),
-            ..base
+    let manifest =
+        match parse_installed_artifact_manifest(installation, &raw_manifest, &actual_fingerprint) {
+            Ok(manifest) => manifest,
+            Err(fault) => {
+                return ScannedPluginArtifact {
+                    artifact_status: if fault.reason_code
+                        == domain::PluginQuarantineReasonCode::ArtifactMismatched
+                    {
+                        domain::PluginArtifactInstanceStatus::Mismatched
+                    } else {
+                        domain::PluginArtifactInstanceStatus::Corrupted
+                    },
+                    last_error: Some(fault.encode_last_error()),
+                    ..base
+                }
+            }
         };
-    }
     let warning = match (&installation.expected_checksum, &marker.checksum) {
         (Some(expected), Some(actual)) if expected != actual => Some("checksum_mismatch"),
         (Some(_), None) => Some("checksum_missing"),
@@ -813,7 +832,18 @@ pub(crate) async fn inspect_artifact_path(
         _ => None,
     };
     ScannedPluginArtifact {
-        last_error: warning.map(str::to_owned),
+        last_error: warning.map(str::to_owned).or_else(|| {
+            if manifest.managed.is_some()
+                || manifest.consumption_kind == PluginConsumptionKind::HostExtension
+            {
+                return None;
+            }
+            installed_host_compatibility_fault(
+                &manifest.minimum_host_version,
+                &installation.metadata_json,
+            )
+            .map(|fault| fault.encode_last_error())
+        }),
         ..base
     }
 }
@@ -848,7 +878,12 @@ fn parse_installed_artifact_manifest(
     installation: &domain::PluginInstallationRecord,
     raw: &str,
     fingerprint: &str,
-) -> std::result::Result<(), &'static str> {
+) -> std::result::Result<PluginManifestV1, domain::PluginFaultDiagnosis> {
+    let incompatible = |detail: String| domain::PluginFaultDiagnosis {
+        fault_domain: domain::PluginFaultDomain::Contract,
+        reason_code: domain::PluginQuarantineReasonCode::ManifestIncompatible,
+        detail: Some(detail),
+    };
     let manifest = match installation.legacy_manifest_compatibility.as_deref() {
         None => parse_plugin_manifest(raw),
         Some("missing_publisher_namespace_v1") => {
@@ -861,13 +896,17 @@ fn parse_installed_artifact_manifest(
                 },
             )
         }
-        Some(_) => return Err("manifest_compatibility_unsupported"),
+        Some(_) => return Err(incompatible("manifest_compatibility_unsupported".into())),
     }
-    .map_err(|_| "manifest_invalid")?;
+    .map_err(|e| incompatible(e.to_string()))?;
     if manifest.version != installation.plugin_version
         || manifest.versioned_plugin_id().ok().as_deref() != Some(installation.plugin_id.as_str())
     {
-        return Err("plugin_id_mismatch");
+        return Err(domain::PluginFaultDiagnosis {
+            fault_domain: domain::PluginFaultDomain::Contract,
+            reason_code: domain::PluginQuarantineReasonCode::ArtifactMismatched,
+            detail: None,
+        });
     }
-    Ok(())
+    Ok(manifest)
 }

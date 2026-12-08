@@ -1382,7 +1382,11 @@ async fn postgres_missing_manifest_is_corrupted_even_with_checksum_warning() {
 
 #[tokio::test]
 async fn postgres_invalid_manifest_is_corrupted_even_with_fingerprint_warning() {
-    assert_corrupted_manifest("manifest_fingerprint_mismatch", "manifest_invalid").await;
+    assert_corrupted_manifest(
+        "manifest_fingerprint_mismatch",
+        "plugin_fault:contract:manifest_incompatible:",
+    )
+    .await;
 }
 
 async fn assert_corrupted_manifest(warning: &str, error: &str) {
@@ -1408,5 +1412,66 @@ async fn assert_corrupted_manifest(warning: &str, error: &str) {
         refreshed.artifact_status,
         domain::PluginArtifactInstanceStatus::Corrupted
     );
-    assert_eq!(refreshed.last_error.as_deref(), Some(error));
+    let actual = refreshed.last_error.as_deref().unwrap();
+    if error.ends_with(':') {
+        assert!(
+            actual
+                .strip_prefix(error)
+                .is_some_and(|detail| !detail.trim().is_empty()),
+            "{actual}"
+        );
+    } else {
+        assert_eq!(actual, error);
+    }
+}
+
+#[tokio::test]
+async fn scanned_nonmanaged_manifest_owns_host_minimum_even_without_metadata_minimum() {
+    let f = Fixture::new().await;
+    let id = f.install("fixture_provider", "1.0.0").await;
+    let local = local(&f, id).await;
+    let mut installation = local.installation;
+    let root = PathBuf::from(local.artifact.local_path.unwrap());
+    let path = root.join("manifest.yaml");
+    let current = control_plane::plugin_management::current_plugin_host_version();
+    let next_major = current.split('.').next().unwrap().parse::<u64>().unwrap() + 1;
+    let minimum = format!("{next_major}.0.0");
+    let raw = std::fs::read_to_string(&path).unwrap().replace(
+        "minimum_host_version: 0.1.0",
+        &format!("minimum_host_version: {minimum}"),
+    );
+    std::fs::write(path, &raw).unwrap();
+    let marker = root.join(".1flowbase-artifact.json");
+    let mut fields: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(&marker).unwrap()).unwrap();
+    fields["manifest_fingerprint"] =
+        plugin_framework::canonical_manifest_fingerprint(raw.as_bytes()).into();
+    std::fs::write(marker, serde_json::to_vec(&fields).unwrap()).unwrap();
+    for acknowledged in [false, true] {
+        installation.metadata_json = if acknowledged {
+            serde_json::json!({"compatibility_override": {
+                "reason":control_plane::plugin_management::PLUGIN_HOST_COMPATIBILITY_BELOW_MINIMUM, "acknowledged_current_host_version": current,
+                "acknowledged_minimum_host_version": minimum
+            }})
+        } else {
+            serde_json::json!({})
+        };
+        let row = refresh_current_node_plugin_artifact_instance(
+            &f.store,
+            NODE,
+            &f.root.join("artifacts"),
+            &installation,
+        )
+        .await
+        .unwrap();
+        assert!(row.artifact_status.is_ready());
+        if acknowledged {
+            assert_eq!(row.last_error, None);
+        } else {
+            assert!(row
+                .last_error
+                .unwrap()
+                .starts_with("plugin_fault:node:host_version_incompatible:"));
+        }
+    }
 }

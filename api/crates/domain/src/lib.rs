@@ -144,10 +144,11 @@ pub use model_provider::{
     ModelProviderPreviewSessionRecord, ModelProviderSecretRecord, ModelProviderValidationStatus,
     NativePluginTarget, PluginArtifactCleanupRecord, PluginArtifactInstanceRecord,
     PluginArtifactInstanceStatus, PluginArtifactStatus, PluginAssignmentRecord,
-    PluginAvailabilityStatus, PluginDesiredState, PluginInstallationRecord,
-    PluginPackageCatalogProjectionRecord, PluginPackageCatalogProjectionStatus,
-    PluginRuntimeStatus, PluginTaskKind, PluginTaskRecord, PluginTaskStatus,
-    PluginVerificationStatus, RuntimeArtifactMarkerIdentity, DEFAULT_MODEL_PRICING_MODEL_ID,
+    PluginAvailabilityStatus, PluginDesiredState, PluginFaultDiagnosis, PluginFaultDomain,
+    PluginInstallationRecord, PluginPackageCatalogProjectionRecord,
+    PluginPackageCatalogProjectionStatus, PluginQuarantineReasonCode, PluginRuntimeStatus,
+    PluginTaskKind, PluginTaskRecord, PluginTaskStatus, PluginVerificationStatus,
+    RuntimeArtifactMarkerIdentity, DEFAULT_MODEL_PRICING_MODEL_ID,
     DEFAULT_MODEL_PRICING_PROVIDER_CODE,
 };
 pub use modeling::{

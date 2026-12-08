@@ -364,70 +364,44 @@ impl ExtensionCenterAdapter {
                             .display()
                             .to_string()
                     });
-                    if let Some(installation) = plugin_record {
-                        let has_target = installation.category
-                            != domain::ExtensionCategory::HostExtensions
-                            || target_index.contains_installation(installation.id);
-                        response.desired_state =
-                            has_target.then(|| installation.desired_state.as_str().to_string());
-                        if let Some(artifact) =
-                            control_plane::ports::PluginRepository::get_artifact_instance(
-                                &self.0.store,
-                                &self.0.api_node_id,
-                                installation.id,
-                            )
-                            .await?
-                        {
-                            if let Some(path) = artifact.local_path.clone() {
-                                artifact_local_path = Some(path);
-                            }
-                            let availability_status = if has_target
-                                && installation.category
-                                    == domain::ExtensionCategory::HostExtensions
-                                // Native startup owns the recorded failure; it is not a missing artifact.
-                                && artifact.artifact_status
-                                    != domain::PluginArtifactInstanceStatus::LoadFailed
-                            {
-                                control_plane::plugin_lifecycle::derive_availability_status(
-                                    installation.desired_state,
-                                    if artifact.artifact_status.is_ready() {
-                                        domain::PluginArtifactStatus::Ready
-                                    } else {
-                                        domain::PluginArtifactStatus::Missing
-                                    },
-                                    artifact.runtime_status,
-                                )
-                            } else {
-                                artifact.availability_status
-                            };
-                            response.availability_status =
-                                Some(availability_status.as_str().to_string());
-                            response.runtime_status =
-                                has_target.then(|| artifact.runtime_status.as_str().to_string());
-                            if is_runtime_uninstall_category(installation.category)
-                                && artifact.artifact_status
-                                    == domain::PluginArtifactInstanceStatus::Missing
-                            {
-                                response.status = "uninstalled".to_string();
-                            }
-                        }
-                    }
-                    let catalog_fallback = catalog_fallbacks.get(&response.catalog_id);
-                    populate_installed_entry_metadata(
-                        &mut response,
-                        &current_record,
-                        plugin_record,
-                        artifact_local_path.as_deref(),
-                        catalog_fallback,
-                        locale.as_str(),
-                    )
-                    .await;
                     for version in &mut response.installed_versions {
                         let version_id = Uuid::parse_str(&version.id).map_err(|_| {
                             control_plane::errors::ControlPlaneError::InvalidInput(
                                 "extension_installation_id",
                             )
                         })?;
+                        if let Some(installation) = plugin_installations.get(&version_id) {
+                            let has_target = installation.category
+                                != domain::ExtensionCategory::HostExtensions
+                                || target_index.contains_installation(version_id);
+                            let artifact =
+                                control_plane::ports::PluginRepository::get_artifact_instance(
+                                    &self.0.store,
+                                    &self.0.api_node_id,
+                                    version_id,
+                                )
+                                .await?;
+                            project_version_state(
+                                version,
+                                installation.desired_state,
+                                installation.category,
+                                has_target,
+                                artifact.as_ref(),
+                            );
+                            if version_id == current_record.id {
+                                if let Some(artifact) = artifact {
+                                    if let Some(path) = artifact.local_path {
+                                        artifact_local_path = Some(path);
+                                    }
+                                    if is_runtime_uninstall_category(installation.category)
+                                        && artifact.artifact_status
+                                            == domain::PluginArtifactInstanceStatus::Missing
+                                    {
+                                        response.status = "uninstalled".into();
+                                    }
+                                }
+                            }
+                        }
                         if let Some(decision) = control_plane::ports::ExtensionInstallationRepository::extension_deletion_decision(&self.0.store, &self.0.api_node_id, version_id).await? {
                             version.deletable = decision.deletable;
                             version.delete_reasons = decision.reasons;
@@ -452,6 +426,17 @@ impl ExtensionCenterAdapter {
                             }
                         }
                     }
+                    project_current_state(&mut response);
+                    let catalog_fallback = catalog_fallbacks.get(&response.catalog_id);
+                    populate_installed_entry_metadata(
+                        &mut response,
+                        &current_record,
+                        plugin_record,
+                        artifact_local_path.as_deref(),
+                        catalog_fallback,
+                        locale.as_str(),
+                    )
+                    .await;
                     response.application_status = status.to_string();
                     entries.push(response);
                 }
@@ -483,21 +468,8 @@ impl ExtensionCenterAdapter {
                         .await?;
                         let selected = control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(&self.0.store,&self.0.api_node_id,installation_id).await?
                             .ok_or(control_plane::errors::ControlPlaneError::NotFound("extension_installation"))?;
-                        let mut response = to_local_inventory_entry(selected)?;
+                        let mut response = committed_inventory_entry(&self.0, selected).await?;
                         response.is_current = true;
-                        response.desired_state = Some("pending_restart".into());
-                        if let Some(artifact) =
-                            control_plane::ports::PluginRepository::get_artifact_instance(
-                                &self.0.store,
-                                &self.0.api_node_id,
-                                installation_id,
-                            )
-                            .await?
-                        {
-                            response.runtime_status = Some(artifact.runtime_status.as_str().into());
-                            response.availability_status =
-                                Some(artifact.availability_status.as_str().into());
-                        }
                         return Ok(ExtensionCenterOutput::Installation(response));
                     }
                     if target.contract_version == "1flowbase.extension-bus/v1" {
@@ -527,7 +499,7 @@ impl ExtensionCenterAdapter {
                                 "extension_installation",
                             ))?;
                         return Ok(ExtensionCenterOutput::Installation(
-                            to_local_inventory_entry(selected)?,
+                            committed_inventory_entry(&self.0, selected).await?,
                         ));
                     }
                 }

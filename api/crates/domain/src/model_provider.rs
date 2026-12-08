@@ -138,6 +138,155 @@ impl PluginRuntimeStatus {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
+pub enum PluginFaultDomain {
+    Node,
+    Contract,
+    Graph,
+}
+impl PluginFaultDomain {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Node => "node",
+            Self::Contract => "contract",
+            Self::Graph => "graph",
+        }
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PluginQuarantineReasonCode {
+    ArtifactMissing,
+    ArtifactOutdated,
+    ArtifactMismatched,
+    ArtifactCorrupted,
+    ManifestIncompatible,
+    HostVersionIncompatible,
+    AuthorizationMissing,
+    DependencyMissing,
+    DependencyCycle,
+    DependencyQuarantined,
+    ResourceConflict,
+    RuntimeActivationFailed,
+}
+impl PluginQuarantineReasonCode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::ArtifactMissing => "artifact_missing",
+            Self::ArtifactOutdated => "artifact_outdated",
+            Self::ArtifactMismatched => "artifact_mismatched",
+            Self::ArtifactCorrupted => "artifact_corrupted",
+            Self::ManifestIncompatible => "manifest_incompatible",
+            Self::HostVersionIncompatible => "host_version_incompatible",
+            Self::AuthorizationMissing => "authorization_missing",
+            Self::DependencyMissing => "dependency_missing",
+            Self::DependencyCycle => "dependency_cycle",
+            Self::DependencyQuarantined => "dependency_quarantined",
+            Self::ResourceConflict => "resource_conflict",
+            Self::RuntimeActivationFailed => "runtime_activation_failed",
+        }
+    }
+}
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PluginFaultDiagnosis {
+    pub fault_domain: PluginFaultDomain,
+    pub reason_code: PluginQuarantineReasonCode,
+    pub detail: Option<String>,
+}
+
+impl PluginFaultDiagnosis {
+    pub fn encode_last_error(&self) -> String {
+        let mut encoded = format!(
+            "plugin_fault:{}:{}",
+            self.fault_domain.as_str(),
+            self.reason_code.as_str()
+        );
+        if let Some(detail) = &self.detail {
+            let mut words = detail.split_whitespace();
+            if let Some(first) = words.next() {
+                encoded.push(':');
+                encoded.push_str(first);
+                for word in words {
+                    encoded.push(' ');
+                    encoded.push_str(word);
+                }
+            }
+        }
+        encoded
+    }
+
+    fn parse(error: &str) -> Option<Self> {
+        use serde::de::value::{BorrowedStrDeserializer, Error};
+        let mut fields = error.strip_prefix("plugin_fault:")?.splitn(3, ':');
+        Some(Self {
+            fault_domain: PluginFaultDomain::deserialize(BorrowedStrDeserializer::<Error>::new(
+                fields.next()?,
+            ))
+            .ok()?,
+            reason_code: PluginQuarantineReasonCode::deserialize(
+                BorrowedStrDeserializer::<Error>::new(fields.next()?),
+            )
+            .ok()?,
+            detail: fields.next().map(str::to_owned),
+        })
+    }
+
+    pub fn from_artifact_state(
+        desired_state: PluginDesiredState,
+        artifact_status: PluginArtifactInstanceStatus,
+        runtime_status: PluginRuntimeStatus,
+        last_error: Option<&str>,
+    ) -> Option<Self> {
+        use PluginArtifactInstanceStatus as A;
+        use PluginFaultDomain::{Contract, Node};
+        use PluginQuarantineReasonCode as R;
+        if desired_state == PluginDesiredState::Disabled
+            || (artifact_status.is_ready()
+                && runtime_status == PluginRuntimeStatus::Active
+                && !has_local_artifact_warning(last_error))
+        {
+            return None;
+        }
+        if let Some(diagnosis) = last_error.and_then(Self::parse) {
+            return Some(diagnosis);
+        }
+        let (fault_domain, reason_code) = match last_error {
+            Some("artifact_missing" | "artifact_marker_missing") => (Node, R::ArtifactMissing),
+            Some("local_version_outdated") => (Node, R::ArtifactOutdated),
+            Some("plugin_id_mismatch") => (Contract, R::ArtifactMismatched),
+            Some("manifest_invalid") => (Contract, R::ManifestIncompatible),
+            Some(
+                "manifest_missing"
+                | "artifact_marker_corrupted"
+                | "checksum_mismatch"
+                | "checksum_missing"
+                | "manifest_fingerprint_mismatch",
+            ) => (Node, R::ArtifactCorrupted),
+            _ => match artifact_status {
+                A::Missing => (Node, R::ArtifactMissing),
+                A::Outdated => (Node, R::ArtifactOutdated),
+                A::Mismatched => (Contract, R::ArtifactMismatched),
+                A::Corrupted => (Node, R::ArtifactCorrupted),
+                A::LoadFailed => (Node, R::RuntimeActivationFailed),
+                A::Ready if runtime_status == PluginRuntimeStatus::LoadFailed => {
+                    (Node, R::RuntimeActivationFailed)
+                }
+                A::Ready => return None,
+            },
+        };
+        Some(Self {
+            fault_domain,
+            reason_code,
+            detail: None,
+        })
+    }
+}
+
+#[cfg(test)]
+#[path = "_tests/plugin_fault/diagnosis.rs"]
+mod fault_tests;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum PluginAvailabilityStatus {
     Disabled,
     PendingRestart,

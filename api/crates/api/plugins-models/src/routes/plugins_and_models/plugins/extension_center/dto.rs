@@ -41,6 +41,13 @@ pub struct ExtensionCompatibilityWarningResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct LocalExtensionInstalledVersionResponse {
+    pub desired_state: Option<String>,
+    pub runtime_status: Option<String>,
+    pub availability_status: Option<String>,
+    pub artifact_status: Option<String>,
+    pub last_error: Option<String>,
+    pub quarantine_reason_code: Option<String>,
+    pub quarantine_fault_domain: Option<String>,
     pub contract_version: Option<String>,
     pub id: String,
     pub version: String,
@@ -64,6 +71,10 @@ pub struct LocalExtensionInstalledVersionResponse {
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct LocalExtensionInventoryEntryResponse {
+    pub artifact_status: Option<String>,
+    pub last_error: Option<String>,
+    pub quarantine_reason_code: Option<String>,
+    pub quarantine_fault_domain: Option<String>,
     pub contract_version: Option<String>,
     pub id: String,
     pub catalog_id: String,
