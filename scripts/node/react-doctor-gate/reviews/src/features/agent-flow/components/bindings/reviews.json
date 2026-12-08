@@ -272,8 +272,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/schema/agent-flow-field-renderers.tsx",
-          "sha256": "8dd194512a549a7a94729d9b32185f326440af5faaa6bdb827e644a4d8bd45ee",
-          "witnesses": ["dce36b04934fe0318d60edd1cf6095955e68651d0835fbca3b7503896822c735"]
+          "sha256": "560c6576c3954be088435c17f4ebede0ed1fa743ea1af84670d80b751b8ece4e",
+          "witnesses": ["a8621097132085443a9f30790f5e45e9cb89c67d56c1f99c81dd8657cb7c026e"]
         }
       ],
       "targets": ["437d4443cfa183acd699d44bb50ca9c39f3beb7715eda67a2dcbc7637e08f016"]

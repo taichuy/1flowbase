@@ -90,8 +90,8 @@
       },
       {
         "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-        "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475",
-        "witnesses": ["1dd5362bf0240b596cf6e64c8c497905917875c7f3f710785e6f636def11ad9a","4105dc48616ecf5080c26efe5a101944a6405f73aca8b6d37e26dee53d2c6220","49b4703e662783cbbfaa3c8781f2dabe0efa77f780eafa58b10ad2482dd2c62d","d0dfba81f0f5dc6bca03c9df8cf988d1aeb326360b00e572bfc69a2ec724f64c"]
+        "sha256": "5cf40e5186c83671439aadb457685869eed68e6ca3fe83d47b5059d2d770cf70",
+        "witnesses": ["43d375ea63b9442d031cc19ab155e8fb251a6420b495e557b028b4c6f4ac7d8a","6fd11eec674cac917ce088c6891eda507ff9926573892405c0a004ac80f94d08","7b1886d20070613707bb215858274928fe7b12960b3887cd4182655f88dc3ea0","7f9ded323abd921fbf290c009df353ab049fa5eb86f8c11ed5d290419d369c47"]
       },
       {
         "file": "web/app/src/features/settings/pages/settings-page/model-providers/ModelProviderDrawerFlow.tsx",
@@ -134,8 +134,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/model-providers-page/official-install-upload.test.tsx",
-          "sha256": "f64fd762e340e6c0bc32bbc01c6a658ebc20dffc59cb0f6800843bd30e7f8475",
-          "witnesses": ["1dd5362bf0240b596cf6e64c8c497905917875c7f3f710785e6f636def11ad9a","4105dc48616ecf5080c26efe5a101944a6405f73aca8b6d37e26dee53d2c6220","49b4703e662783cbbfaa3c8781f2dabe0efa77f780eafa58b10ad2482dd2c62d","d0dfba81f0f5dc6bca03c9df8cf988d1aeb326360b00e572bfc69a2ec724f64c"]
+          "sha256": "5cf40e5186c83671439aadb457685869eed68e6ca3fe83d47b5059d2d770cf70",
+          "witnesses": ["43d375ea63b9442d031cc19ab155e8fb251a6420b495e557b028b4c6f4ac7d8a","6fd11eec674cac917ce088c6891eda507ff9926573892405c0a004ac80f94d08","7b1886d20070613707bb215858274928fe7b12960b3887cd4182655f88dc3ea0","7f9ded323abd921fbf290c009df353ab049fa5eb86f8c11ed5d290419d369c47"]
         },
         {
           "file": "web/app/src/features/settings/components/model-providers/_tests/ModelProviderAccountOperationsCard.test.tsx",

@@ -76,6 +76,8 @@ describe('ModelProviderCatalogPanel', () => {
     );
 
     expect(screen.getByText('可用')).toBeInTheDocument();
+    expect(screen.getByText(installedFamily.current_version)).toBeInTheDocument();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: '卸载' }));
     expect(onUninstall).toHaveBeenCalledWith(installedFamily);
   });
@@ -145,6 +147,7 @@ describe('ModelProviderCatalogPanel', () => {
 
     expect(screen.getByRole('button', { name: '新增' })).toBeDisabled();
     expect(screen.getByRole('button', { name: '卸载' })).toBeEnabled();
+    expect(screen.getByRole('combobox')).toBeEnabled();
     expect(screen.getByText('不可用')).toBeInTheDocument();
     expect(
       screen.getByText(/当前宿主版本低于插件要求的最低版本/)

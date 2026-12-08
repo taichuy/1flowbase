@@ -45,11 +45,15 @@ describe('plugin quarantine presentation and escape hatches', () => {
       await appI18n.changeLanguage(locale);
       const t = appI18n.getFixedT(locale, 'settings');
 
+      const localized = (key: string) => {
+        const value = appI18n.getResource(locale, 'settings', `extension_market.quarantine_${key}`);
+        expect(value).toEqual(expect.stringMatching(/\S/u));
+        return value;
+      };
+
       for (const code of ALL_REASON_CODES) {
         const text = pluginQuarantineReasonText(code, t);
-        expect(text).toBeTruthy();
-        expect(text).not.toContain('plugin_fault:');
-        expect(text).not.toContain(code);
+        expect(text).toBe(localized(`reason_${code}`));
       }
 
       const withReq = pluginQuarantineReasonText(
@@ -61,7 +65,7 @@ describe('plugin quarantine presentation and escape hatches', () => {
 
       for (const domain of ALL_DOMAINS) {
         const label = pluginFaultDomainLabel(domain, t);
-        expect(label).toBeTruthy();
+        expect(label).toBe(localized(`domain_${domain}`));
       }
       expect(pluginQuarantineReasonText(null, t)).toBeNull();
       expect(pluginFaultDomainLabel(null, t)).toBeNull();

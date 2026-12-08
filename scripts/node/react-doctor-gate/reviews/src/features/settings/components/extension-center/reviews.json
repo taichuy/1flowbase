@@ -175,8 +175,8 @@
     {
       "file": "web/app/src/features/settings/components/extension-center/InstalledExtensionVersionSwitch.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "401d7bdadc96213480f35baa0178f1f77dedd6e3a6303db6a38ef87ab24d956b",
-      "reason": "onSuccess awaits required onChanged; the section callback clears selection and awaits the controller invalidator. The version-switch test seeds inactive pages under the instance and tool prefixes, verifies neither is stale before confirmation and both are invalidated after switching. Rechecked 2026-12-08: The visual tooltip and disabled state changed; confirmed switching still awaits onChanged and invalidates both scoped caches in the version-switch test.",
+      "sourceSha256": "3f0310540fb3b107c6829ca6e11aae83d851cd0e92c19a7ebee5a012fc84b81a",
+      "reason": "onSuccess awaits required onChanged; the section callback clears selection and awaits the controller invalidator. The version-switch test seeds inactive pages under the instance and tool prefixes, verifies neither is stale before confirmation and both are invalidated after switching. Rechecked 2026-12-08: The visual tooltip and disabled state changed; confirmed switching still awaits onChanged and invalidates both scoped caches in the version-switch test. The disabled managed case now uses the family-switch permission and endpoint as well; the success callback and its scoped invalidations are unchanged.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center/version-switch-invalidation.test.tsx",
@@ -194,7 +194,7 @@
           "witnesses": ["37aa693d52048d3fc4d321af0d336b0077c4a6f87b0bbffb466beff0904effb5","af45bbb4c1ff72334819c421c2dc5db7c94ca477040e9f5adb872238eaf8faab","bedd1878490b0e25e43f4a19ba21448089538cd3635247ffa4735ada87441dae"]
         }
       ],
-      "targets": ["10178178ae3116fef790a7a183bb6b69f74a01f32d45161c1294fc4febfde358"]
+      "targets": ["310c06d0755a4713b3f4d50302b88bd421b94c166c2180dc7e4a05a5782e5f75"]
     }
   ]
 }

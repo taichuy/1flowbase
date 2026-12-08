@@ -127,10 +127,10 @@
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/charts/runtime.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "fccc7b3fb2f31634a624c8794a993fcf601c26e73f9f79230f8c000849f3e8a7",
+      "sourceSha256": "895c457d6a56abd6118f9101b0da5e7bea4a27a46d1779b9e9cc15f8c9d3da64",
       "reason": "The labeled div is the placeholder for an in-place chart engine mount and preserves layout without a network image source. An img would require a fabricated source and would represent a different rendering contract.",
       "evidenceSet": 1,
-      "targets": ["5cbf6ba8f6cd8689ea16ebeeddd98a72ce97e33cfe656aee8a64e4096b3f4f02","69ececfe0d59ea51aa2f72529981c52db8eaae4980b170f32fe98d22b2d38728"]
+      "targets": ["5cbf6ba8f6cd8689ea16ebeeddd98a72ce97e33cfe656aee8a64e4096b3f4f02","84aece3e331aa09db24a03f76ebf757816643257a6a81e3626afaeb37d90d938"]
     },
     {
       "file": "web/app/src/features/frontstage/lib/native-modules/registry.ts",

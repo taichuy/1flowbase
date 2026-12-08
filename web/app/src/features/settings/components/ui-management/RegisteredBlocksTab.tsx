@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, App, Button, Descriptions } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
-import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/ResizableDrawer';
 import {
   fetchSettingsUiBlocks,
@@ -20,19 +19,13 @@ import {
   type SettingsUiTemplateInput
 } from '../../api/ui-management';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
+import { UiCodeTemplateStudio } from './registered-blocks/lazy-block-studio';
 import type { UiCodeTemplateStudioMode } from './UiCodeTemplateStudio';
 
 import {
   RegisteredBlocksTable,
   type BlockRow
 } from './registered-blocks/RegisteredBlocksTable';
-
-const UiCodeTemplateStudio = lazy(() =>
-  Promise.all([
-    import('./UiCodeTemplateStudio'),
-    ensureApplicationNamespaces(['frontstage'])
-  ]).then(([module]) => ({ default: module.UiCodeTemplateStudio }))
-);
 
 const noOfficialTemplates: SettingsUiOfficialTemplate[] = [];
 
