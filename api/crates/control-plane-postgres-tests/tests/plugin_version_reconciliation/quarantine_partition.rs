@@ -87,7 +87,7 @@ async fn postgres_mixed_partition_locks_broken_member_without_trusting_it_as_exe
     let probe = || {
         sqlx::query("select installation_id from extension_artifact_instances where installation_id=$1 and node_id=$2 for update nowait").bind(q.id).bind(NODE).fetch_one(f.store.pool())
     };
-    let error = probe().await.err().expect("Q is locked against repair");
+    let error = probe().await.expect_err("Q is locked against repair");
     assert_eq!(
         error.as_database_error().unwrap().code().as_deref(),
         Some("55P03")
