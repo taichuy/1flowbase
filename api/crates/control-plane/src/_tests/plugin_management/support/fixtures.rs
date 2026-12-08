@@ -47,6 +47,16 @@ fn write_test_executable(path: &Path, content: &str) {
 }
 
 fn write_provider_manifest_v2(root: &Path, provider_code: &str, display_name: &str, version: &str) {
+    write_provider_manifest_with_minimum(root, provider_code, display_name, version, "0.1.0");
+}
+
+fn write_provider_manifest_with_minimum(
+    root: &Path,
+    provider_code: &str,
+    display_name: &str,
+    version: &str,
+    minimum: &str,
+) {
     fs::write(
         root.join("manifest.yaml"),
         format!(
@@ -67,7 +77,7 @@ slot_codes:
 binding_targets:
   - workspace
 selection_mode: assignment_then_select
-minimum_host_version: 0.1.0
+minimum_host_version: {minimum}
 contract_version: 1flowbase.provider/v2
 schema_version: 1flowbase.plugin.manifest/v1
 permissions:
@@ -804,6 +814,27 @@ pub(crate) async fn seed_test_installation(
     plugin_version: &str,
     desired_state: PluginDesiredState,
 ) -> Uuid {
+    seed_provider_with_compatibility(
+        repository,
+        install_root,
+        provider_code,
+        plugin_version,
+        desired_state,
+        "0.1.0",
+        None,
+    )
+    .await
+}
+
+pub(crate) async fn seed_provider_with_compatibility(
+    repository: &MemoryPluginManagementRepository,
+    install_root: &Path,
+    provider_code: &str,
+    plugin_version: &str,
+    desired_state: PluginDesiredState,
+    minimum: &str,
+    acknowledgement: Option<serde_json::Value>,
+) -> Uuid {
     let package_root = install_root
         .join("installed")
         .join(provider_code)
@@ -812,11 +843,12 @@ pub(crate) async fn seed_test_installation(
     fs::create_dir_all(package_root.join("bin")).unwrap();
     fs::create_dir_all(package_root.join("models/llm")).unwrap();
     fs::create_dir_all(package_root.join("i18n")).unwrap();
-    write_provider_manifest_v2(
+    write_provider_manifest_with_minimum(
         &package_root,
         provider_code,
         "Fixture Provider",
         plugin_version,
+        minimum,
     );
     fs::write(
         package_root.join(format!("provider/{provider_code}.yaml")),
@@ -885,12 +917,18 @@ capabilities:
             signature_status: ExtensionSignatureStatus::Missing,
             signature_algorithm: None,
             signing_key_id: None,
-            metadata_json: json!({
-                "help_url": "https://example.com/help",
-                "default_base_url": "https://api.example.com",
-                "model_discovery_mode": "hybrid",
-                "supported_model_types": ["llm"],
-            }),
+            metadata_json: {
+                let mut metadata = json!({
+                    "help_url": "https://example.com/help",
+                    "default_base_url": "https://api.example.com",
+                    "model_discovery_mode": "hybrid",
+                    "supported_model_types": ["llm"],
+                });
+                if let Some(value) = acknowledgement {
+                    metadata["compatibility_override"] = value;
+                }
+                metadata
+            },
             is_system_reserved: false,
             actor_user_id: repository.actor.user_id,
         })

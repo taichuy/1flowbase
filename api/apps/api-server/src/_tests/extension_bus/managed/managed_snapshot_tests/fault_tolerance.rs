@@ -714,3 +714,143 @@ async fn activation_failure_prunes_dependents_and_a_real_spawn_failure_does_not_
     assert_eq!(f.local(good).await.artifact.runtime_status, Runtime::Active);
     f.runtime.host.stop().await.unwrap();
 }
+
+#[tokio::test]
+async fn admitted_grant_revocation_after_preparation_rejects_publication() {
+    let mut f = Boot::new().await;
+    let good = f.candidate("c", |_| {}).await;
+    let rejected = f.candidate("b", |m| depends(m, "absent")).await;
+    f.restart().await;
+    f.partition(
+        &[good],
+        &[(
+            rejected,
+            Artifact::Ready,
+            "plugin_fault:graph:dependency_missing",
+        )],
+    )
+    .await;
+    let scope = f.actor.current_workspace_id;
+    let before = f.runtime.composition.snapshot(scope).await.unwrap();
+    f.runtime
+        .composition
+        .attach_interface_module(
+            plugin_framework::extension_bus::compile_managed_interface_module([
+                "notifications.instances.list",
+            ])
+            .unwrap(),
+        )
+        .unwrap();
+    let authority = PluginContributionAuthorityService::new(
+        f.runtime.store.clone(),
+        HostContributionGrantPolicy::root_composition(),
+    )
+    .with_node_id(&f.state.api_node_id);
+    let actor = f.actor.clone();
+    let state = f.state.clone();
+    let result = f
+        .runtime
+        .composition
+        .refresh_boot_snapshots_with_event_catalog_and_pin(
+            move |prepared| {
+                Box::pin(async move {
+                    assert!(prepared[&scope]
+                        .bindings
+                        .values()
+                        .any(|binding| binding.installation.id == good));
+                    let grants = authority.query(&actor, good).await?;
+                    let id = grants
+                        .authorizations
+                        .iter()
+                        .find(|g| g.permission == "event.subscribe")
+                        .unwrap()
+                        .id;
+                    let revoked = authority
+                        .revoke(
+                            &actor,
+                            good,
+                            RevokeContributionPermission {
+                                authorization_id: id,
+                                expected_revision: grants.revision,
+                            },
+                        )
+                        .await?;
+                    assert!(revoked.revision > grants.revision);
+                    assert!(revoked.authorizations.iter().any(|g| g.id == id
+                        && g.status == domain::ContributionAuthorizationStatus::Revoked));
+                    crate::event_center::persistence::snapshot(&state, &prepared).await
+                })
+            },
+            |_| panic!("revoked candidate reached ingress pin"),
+        )
+        .await;
+    let error = result
+        .err()
+        .expect("the prepared authority revision is stale");
+    assert!(
+        format!("{error:#}")
+            .contains("managed candidate authority or installation revision changed"),
+        "{error:#}"
+    );
+    assert!(Arc::ptr_eq(
+        &before,
+        &f.runtime.composition.snapshot(scope).await.unwrap()
+    ));
+    f.runtime.host.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn direct_family_uninstall_retires_selected_corrupt_artifact_and_keeps_peer_serving() {
+    let mut f = Boot::new().await;
+    let bad = f.candidate("a", |_| {}).await;
+    let good = f.candidate("c", |_| {}).await;
+    let root = PathBuf::from(f.local(bad).await.artifact.local_path.unwrap());
+    tokio::fs::write(root.join(".1flowbase-artifact.json"), b"{")
+        .await
+        .unwrap();
+    f.restart().await;
+    f.partition(
+        &[good],
+        &[(
+            bad,
+            Artifact::Corrupted,
+            "plugin_fault:node:artifact_corrupted",
+        )],
+    )
+    .await;
+    assert!(f
+        .runtime
+        .store
+        .list_assignments(f.actor.current_workspace_id)
+        .await
+        .unwrap()
+        .iter()
+        .any(|a| a.installation_id == bad));
+    let task = f
+        .management()
+        .delete_family(DeletePluginFamilyCommand {
+            actor_user_id: f.actor.user_id,
+            provider_code: "acme.composition-a".into(),
+        })
+        .await
+        .unwrap();
+    let receipt = f.runtime.store.get_task(task.id).await.unwrap().unwrap();
+    assert_eq!(receipt.status, domain::PluginTaskStatus::Succeeded);
+    assert_eq!(receipt.installation_id, Some(bad));
+    assert_eq!(receipt.detail_json["cleanup_pending_count"], 0);
+    // Uninstall retains installation history, not an executable artifact.
+    let retired = f.local(bad).await;
+    assert_eq!(retired.installation.desired_state, Desired::Disabled);
+    assert_eq!(retired.artifact.artifact_status, Artifact::Missing);
+    assert_eq!(retired.artifact.runtime_status, Runtime::Inactive);
+    assert!(
+        !retired.artifact.is_current
+            && retired.artifact.local_path.is_none()
+            && retired.artifact.package_path.is_none()
+    );
+    assert!(!root.try_exists().unwrap());
+    f.partition(&[good], &[]).await;
+    let facts = f.fresh_deliveries().await;
+    f.expect_worker_ack(good, subscriber(&facts, "c")).await;
+    f.runtime.host.stop().await.unwrap();
+}
