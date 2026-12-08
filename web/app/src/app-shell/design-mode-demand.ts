@@ -1,10 +1,15 @@
+import { ensureApplicationNamespaces } from '../shared/i18n/app-i18n';
+
 let topbarNavigationDesignerFlight:
   | Promise<typeof import('./TopbarNavigationDesigner')>
   | undefined;
 
 function loadTopbarNavigationDesigner() {
   if (!topbarNavigationDesignerFlight) {
-    const attempt = import('./TopbarNavigationDesigner');
+    const attempt = Promise.all([
+      import('./TopbarNavigationDesigner'),
+      ensureApplicationNamespaces(['frontstage'])
+    ]).then(([module]) => module);
     topbarNavigationDesignerFlight = attempt;
     void attempt.catch(() => {
       if (topbarNavigationDesignerFlight === attempt) {

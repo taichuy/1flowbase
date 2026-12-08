@@ -3,14 +3,21 @@ import { createPortal } from 'react-dom';
 import type { ConsoleAssistantClientTools } from '@1flowbase/api-client';
 
 import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
-import { appI18n, applicationI18nLoader } from '../../../../shared/i18n/app-i18n';
+import {
+  appI18n,
+  applicationI18nLoader,
+  ensureApplicationNamespaces
+} from '../../../../shared/i18n/app-i18n';
 import { resolveAppLocale } from '../../../../shared/i18n/locales';
 import { WindowWorkspaceWindow } from '../../../../shared/ui/window-workspace/WindowWorkspaceWindow';
 import { useWindowWorkspace } from '../../../../shared/ui/window-workspace/window-workspace-context';
 import { ASSISTANT_WINDOW_ID } from './assistant-window-geometry';
 
 const AgentFlowDockPanel = lazy(() =>
-  import('../editor/AgentFlowDockPanel').then((module) => ({
+  Promise.all([
+    import('../editor/AgentFlowDockPanel'),
+    ensureApplicationNamespaces(['agentFlow', 'schemaUi'])
+  ]).then(([module]) => ({
     default: module.AgentFlowDockPanel
   }))
 );
@@ -21,7 +28,8 @@ const EmbeddedAgentAssistantPreview = lazy(async () => {
     applicationI18nLoader.load(resolveAppLocale(appI18n.language), [
       'agentFlow',
       'workflow',
-      'applications'
+      'applications',
+      'schemaUi'
     ])
   ]);
   return { default: module.EmbeddedAgentAssistantPreview };

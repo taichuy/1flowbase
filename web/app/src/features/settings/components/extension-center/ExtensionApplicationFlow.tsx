@@ -1,13 +1,15 @@
 import { Suspense, lazy, useMemo } from 'react';
 
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { type SettingsExtensionApplicationAction } from '../../api/extensions/extensions';
 import type { McpBundleImportSource } from '../mcp-management/bundle/McpBundleImportFlow';
 import type { I18nCatalogActivationSource } from '../i18n-catalog/I18nCatalogActivationFlow';
 
 const InstalledAgentFlowImportFlow = lazy(() =>
-  import('../../../applications/components/InstalledAgentFlowImportFlow').then(
-    (module) => ({ default: module.InstalledAgentFlowImportFlow })
-  )
+  Promise.all([
+    import('../../../applications/components/InstalledAgentFlowImportFlow'),
+    ensureApplicationNamespaces(['applications'])
+  ]).then(([module]) => ({ default: module.InstalledAgentFlowImportFlow }))
 );
 const McpBundleImportFlow = lazy(() =>
   import('../mcp-management/bundle/McpBundleImportFlow').then((module) => ({

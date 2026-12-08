@@ -30,17 +30,19 @@ let cachedTokenTrendComponent: ComponentType<TokenTrendChartProps> | null =
 let tokenTrendFlight: Promise<ComponentType<TokenTrendChartProps>> | null =
   null;
 
+const TOKEN_TREND_NAMESPACES = ['applications', 'settings'] as const;
+
 function loadTokenTrendComponent(): Promise<
   ComponentType<TokenTrendChartProps>
 > {
   const locale = resolveAppLocale(appI18n.language);
-  const readyI18n = applicationI18nLoader.ready(locale, ['applications']);
+  const readyI18n = applicationI18nLoader.ready(locale, TOKEN_TREND_NAMESPACES);
   if (cachedTokenTrendComponent && readyI18n) {
     return Promise.resolve(cachedTokenTrendComponent);
   }
   tokenTrendFlight ??= Promise.all([
     import('../../../../../shared/ui/token-trend/TokenTrendChart'),
-    applicationI18nLoader.load(locale, ['applications'])
+    applicationI18nLoader.load(locale, TOKEN_TREND_NAMESPACES)
   ])
     .then(([mod]) => {
       cachedTokenTrendComponent = mod.TokenTrendChart;
@@ -100,7 +102,7 @@ export function NativeBlockTokenTrendChart(props: TokenTrendChartProps) {
   const [Impl, setImpl] = useState<ComponentType<TokenTrendChartProps> | null>(
     () =>
       cachedTokenTrendComponent &&
-      applicationI18nLoader.ready(locale, ['applications'])
+      applicationI18nLoader.ready(locale, TOKEN_TREND_NAMESPACES)
         ? cachedTokenTrendComponent
         : null
   );

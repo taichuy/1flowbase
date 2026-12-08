@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../../state/auth-store';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { selectNavigationQueryScope } from '../../../../state/navigation-query-scope';
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { ResizableDrawer } from '../../../../shared/ui/resizable-drawer/ResizableDrawer';
 import {
   fetchSettingsUiBlocks,
@@ -27,9 +28,10 @@ import {
 } from './registered-blocks/RegisteredBlocksTable';
 
 const UiCodeTemplateStudio = lazy(() =>
-  import('./UiCodeTemplateStudio').then(
-    (module) => ({ default: module.UiCodeTemplateStudio })
-  )
+  Promise.all([
+    import('./UiCodeTemplateStudio'),
+    ensureApplicationNamespaces(['frontstage'])
+  ]).then(([module]) => ({ default: module.UiCodeTemplateStudio }))
 );
 
 const noOfficialTemplates: SettingsUiOfficialTemplate[] = [];

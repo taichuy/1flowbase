@@ -43,14 +43,18 @@ import {
   updateSettingsAuthCenterLoginEntryPublicUiBlock,
   type SettingsAuthCenterOverview
 } from '../../api/identity-access/auth-center';
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { SettingsSectionSurface } from '../../components/SettingsSectionSurface';
 
 import './auth-center-panel.css';
 
 const LoginEntryUiBlockStudio = lazy(() =>
-  import('../../components/auth-center/LoginEntryUiBlockStudio').then(
-    ({ LoginEntryUiBlockStudio }) => ({ default: LoginEntryUiBlockStudio })
-  )
+  Promise.all([
+    import('../../components/auth-center/LoginEntryUiBlockStudio'),
+    ensureApplicationNamespaces(['frontstage'])
+  ]).then(([{ LoginEntryUiBlockStudio }]) => ({
+    default: LoginEntryUiBlockStudio
+  }))
 );
 
 type LoginEntryRow = SettingsAuthCenterOverview['login_entries'][number];

@@ -13,6 +13,7 @@ import {
 } from 'antd';
 import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
 
+import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 import { i18nText } from '../../../../shared/i18n/text';
 import {
   type McpInputInterfaceParameter,
@@ -24,9 +25,10 @@ import {
 } from './mcp-input-mapping-model';
 
 const InlineJsonCodeEditor = lazy(() =>
-  import('../../../agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel').then(
-    ({ InlineJsonCodeEditor }) => ({ default: InlineJsonCodeEditor })
-  )
+  Promise.all([
+    import('../../../agent-flow/components/detail/fields/json-schema/JsonSchemaSettingsPanel'),
+    ensureApplicationNamespaces(['agentFlow'])
+  ]).then(([{ InlineJsonCodeEditor }]) => ({ default: InlineJsonCodeEditor }))
 );
 
 function stringifyMapping(value: McpInputMappingValue) {
