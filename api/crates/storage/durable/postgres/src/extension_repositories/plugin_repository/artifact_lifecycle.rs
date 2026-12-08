@@ -735,6 +735,9 @@ pub(crate) struct ManagedDependencyFacts {
     // Only ready artifacts and actual authorization/selection scopes; never other-node fallback.
     contexts: std::collections::BTreeMap<Uuid, std::collections::BTreeSet<(String, Uuid)>>,
     selected_contexts: std::collections::BTreeMap<Uuid, std::collections::BTreeSet<(String, Uuid)>>,
+    // Subset of selected contexts with no node fault; used for removal, not admission.
+    healthy_selections:
+        std::collections::BTreeMap<Uuid, std::collections::BTreeSet<(String, Uuid)>>,
 }
 pub(crate) async fn managed_dependency_facts(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
@@ -748,7 +751,7 @@ pub(crate) async fn managed_dependency_facts(
         .into_iter()
         .map(|i| (i.id, i))
         .collect();
-    let rows = sqlx::query("select a.installation_id,a.node_id,s.workspace_id,(s.workspace_id='00000000-0000-0000-0000-000000000000'::uuid or exists(select 1 from plugin_assignments p where p.installation_id=i.id and p.workspace_id=s.workspace_id)) as selected from extension_artifact_instances a join extension_installations i on i.id=a.installation_id cross join lateral (select workspace_id from plugin_assignments where installation_id=i.id union select workspace_id from plugin_contribution_authorization_revisions where installation_id=i.id union select '00000000-0000-0000-0000-000000000000'::uuid where coalesce(i.metadata_json #>> '{managed_service,scope}' = 'system' or i.metadata_json -> 'binding_targets' = '[\"system\"]'::jsonb,false)) s where i.contract_version='1flowbase.extension-bus/v1' and a.artifact_status='ready' and a.local_version=i.artifact_version")
+    let rows = sqlx::query("select a.installation_id,a.node_id,a.runtime_status,a.last_error,s.workspace_id,(s.workspace_id='00000000-0000-0000-0000-000000000000'::uuid or exists(select 1 from plugin_assignments p where p.installation_id=i.id and p.workspace_id=s.workspace_id)) as selected from extension_artifact_instances a join extension_installations i on i.id=a.installation_id cross join lateral (select workspace_id from plugin_assignments where installation_id=i.id union select workspace_id from plugin_contribution_authorization_revisions where installation_id=i.id union select '00000000-0000-0000-0000-000000000000'::uuid where coalesce(i.metadata_json #>> '{managed_service,scope}' = 'system' or i.metadata_json -> 'binding_targets' = '[\"system\"]'::jsonb,false)) s where i.contract_version='1flowbase.extension-bus/v1' and a.artifact_status='ready' and a.local_version=i.artifact_version")
         .fetch_all(&mut **transaction).await?;
     let mut facts = ManagedDependencyFacts {
         installations,
@@ -762,6 +765,23 @@ pub(crate) async fn managed_dependency_facts(
             .or_default()
             .insert(context.clone());
         if row.get::<bool, _>("selected") {
+            let id: Uuid = row.get("installation_id");
+            if domain::PluginFaultDiagnosis::from_artifact_state(
+                domain::PluginDesiredState::ActiveRequested,
+                domain::PluginArtifactInstanceStatus::Ready,
+                crate::mappers::plugin_mapper::parse_runtime_status(
+                    row.try_get("runtime_status")?,
+                )?,
+                row.try_get("last_error")?,
+            )
+            .is_none()
+            {
+                facts
+                    .healthy_selections
+                    .entry(id)
+                    .or_default()
+                    .insert(context.clone());
+            }
             facts
                 .selected_contexts
                 .entry(row.get("installation_id"))
@@ -1149,7 +1169,25 @@ impl ManagedDependencyFacts {
             let Some(provider) = self.installations.get(provider_id) else {
                 continue;
             };
+            if provider.desired_state != domain::PluginDesiredState::ActiveRequested {
+                continue;
+            }
+            let Some(provider_contexts) = self.healthy_selections.get(provider_id) else {
+                continue;
+            };
             let mut projected = self.clone();
+            // A quarantined sibling cannot stand in for the removed provider. The
+            // explicit replacement's readiness is fenced by the switch transaction.
+            projected.selected_contexts.retain(|id, contexts| {
+                if Some(*id) != replacement {
+                    contexts.retain(|c| {
+                        self.healthy_selections
+                            .get(id)
+                            .is_some_and(|set| set.contains(c))
+                    });
+                }
+                !contexts.is_empty()
+            });
             for id in removed {
                 projected.installations.remove(id);
             }
@@ -1164,24 +1202,24 @@ impl ManagedDependencyFacts {
                     && Some(i.id) != replacement
                     && i.desired_state == domain::PluginDesiredState::ActiveRequested
             }) {
-                if !self.references(consumer, provider)? {
+                let mut affected = self
+                    .healthy_selections
+                    .get(&consumer.id)
+                    .into_iter()
+                    .flatten()
+                    .filter(|(node, workspace)| {
+                        context.is_none_or(|(n, w)| {
+                            node == n && (w == domain::SYSTEM_SCOPE_ID || *workspace == w)
+                        }) && (provider_contexts.contains(&(node.clone(), *workspace))
+                            || provider_contexts.contains(&(node.clone(), domain::SYSTEM_SCOPE_ID)))
+                    })
+                    .peekable();
+                if affected.peek().is_none() || !self.references(consumer, provider)? {
                     continue;
                 }
-                // A workspace switch only changes that selection, not other workspaces.
-                if let Some((node, workspace)) = context {
-                    if !self
-                        .contexts
-                        .get(&consumer.id)
-                        .is_some_and(|c| c.contains(&(node.to_owned(), workspace)))
-                        && workspace != domain::SYSTEM_SCOPE_ID
-                    {
-                        continue;
-                    }
-                }
-                let validation = projected.validate(
-                    consumer,
-                    context.filter(|(_, workspace)| *workspace != domain::SYSTEM_SCOPE_ID),
-                );
+                let validation = affected.try_for_each(|(node, workspace)| {
+                    projected.validate(consumer, Some((node, *workspace)))
+                });
                 let binding_changed = if let Some(candidate) =
                     replacement.and_then(|id| projected.installations.get(&id))
                 {

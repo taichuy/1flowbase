@@ -322,7 +322,7 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
             .iter()
             .map(|family| family.provider_code.as_str())
             .collect::<Vec<_>>(),
-        vec!["alpha", "zeta"]
+        vec!["alpha", "missing_current", "zeta"]
     );
     let alpha = &families.entries[0];
     assert_eq!(alpha.current_installation_id, alpha_ids[0]);
@@ -355,7 +355,7 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
     for version in &alpha.installed_versions {
         assert_eq!(version.is_current, version.installation_id == alpha_ids[0]);
         assert_eq!(version.source_kind, "official_registry");
-        assert_eq!(version.desired_state, "disabled");
+        assert_eq!(version.desired_state, domain::PluginDesiredState::Disabled);
         if [alpha_ids[2], alpha_ids[3]].contains(&version.installation_id) {
             assert_eq!(
                 version.local_artifact.artifact_status,
@@ -376,7 +376,11 @@ async fn families_preserve_provider_and_version_order_with_missing_snapshots() {
             );
         }
     }
-    assert_eq!(families.entries[1].installed_versions.len(), 1);
+    assert_eq!(
+        families.entries[1].current_local_artifact.artifact_status,
+        PluginArtifactInstanceStatus::Missing
+    );
+    assert_eq!(families.entries[2].installed_versions.len(), 1);
     assert_eq!(
         repository.artifact_snapshot_update_count().await,
         snapshot_updates

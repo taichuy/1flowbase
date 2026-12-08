@@ -820,7 +820,37 @@ async fn plugin_management_service_uses_persisted_missing_artifact_snapshot_for_
         .await
         .unwrap();
 
-    assert!(families.entries.is_empty());
+    assert_eq!(families.entries.len(), 1);
+    let family = &families.entries[0];
+    assert_eq!(family.current_installation_id, installation_id);
+    assert_eq!(
+        family.current_local_artifact.artifact_status,
+        domain::PluginArtifactInstanceStatus::Missing
+    );
+    service
+        .disable_plugin(crate::plugin_management::DisablePluginCommand {
+            actor_user_id: repository.actor.user_id,
+            installation_id,
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        repository
+            .get_installation(installation_id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
+    let uninstall = service
+        .delete_family(crate::plugin_management::DeletePluginFamilyCommand {
+            actor_user_id: repository.actor.user_id,
+            provider_code: family.provider_code.clone(),
+        })
+        .await
+        .unwrap();
+    assert_eq!(uninstall.status, domain::PluginTaskStatus::Succeeded);
 }
 
 #[tokio::test]

@@ -101,7 +101,7 @@ async fn ac_1785_reinstalling_a_missing_artifact_reactivates_the_retained_family
 }
 
 #[tokio::test]
-async fn plugin_management_service_switches_to_a_local_version_without_redownloading() {
+async fn switch_from_missing_current_to_local_target_does_not_redownload() {
     let workspace_id = Uuid::now_v7();
     let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
         workspace_id,
@@ -142,6 +142,20 @@ async fn plugin_management_service_switches_to_a_local_version_without_redownloa
         .await
         .unwrap();
 
+    fs::remove_dir_all(install_root.join("installed/fixture_provider/0.1.0")).unwrap();
+    let current = service
+        .refresh_current_node_artifact(
+            crate::plugin_management::RefreshCurrentNodePluginArtifactCommand {
+                actor_user_id: repository.actor.user_id,
+                installation_id: current_installation,
+            },
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        current.artifact_status,
+        PluginArtifactInstanceStatus::Missing
+    );
     let task = service
         .switch_version(SwitchPluginVersionCommand {
             actor_user_id: repository.actor.user_id,
