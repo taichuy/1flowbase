@@ -72,6 +72,14 @@ async fn plugin_routes_install_enable_assign_and_query_tasks() {
         install_payload["data"]["installation"]["local_artifact"]["availability_status"],
         "disabled"
     );
+    let artifact = &install_payload["data"]["installation"]["local_artifact"];
+    for field in ["quarantine_reason_code", "quarantine_fault_domain"] {
+        assert_eq!(
+            artifact.get(field),
+            Some(&serde_json::Value::Null),
+            "{field}"
+        );
+    }
     assert!(install_payload["data"]["installation"]["local_artifact"]["package_path"].is_null());
     assert!(
         install_payload["data"]["installation"]["local_artifact"]["manifest_fingerprint"]

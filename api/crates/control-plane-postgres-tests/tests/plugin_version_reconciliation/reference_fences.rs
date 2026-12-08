@@ -458,7 +458,7 @@ async fn postgres_managed_batch_waits_for_node_slot_then_rejects_missing_marker(
     await_lock_wait(
         &f.store,
         holder,
-        "%pg_advisory_xact_lock_shared%node-artifact:%",
+        "%pg_advisory_xact_lock(%node-artifact:%",
     )
     .await;
     tokio::fs::remove_file(
@@ -707,4 +707,69 @@ async fn postgres_bound_preview_session_waits_on_in_flight_provider_switch_and_r
         "select exists(select 1 from model_provider_preview_sessions where id=$1 or (instance_id=$2 and installation_id=$3))",
     ).bind(session_id).bind(instance).bind(old).fetch_one(f.store.pool()).await.unwrap();
     assert!(!persisted);
+}
+
+#[tokio::test]
+async fn postgres_waiting_quarantine_lease_rejects_a_concurrently_disabled_member() {
+    let f = Fixture::new().await;
+    let scope = domain::SYSTEM_SCOPE_ID;
+    let id = super::managed::seed_managed_version(
+        &f,
+        "1.0.0",
+        ACTIVE,
+        json!({"binding_targets":["system"]}),
+    )
+    .await
+    .id;
+    let mut writer = f.store.pool().begin().await.unwrap();
+    let holder: i32 = sqlx::query_scalar("select pg_backend_pid()")
+        .fetch_one(&mut *writer)
+        .await
+        .unwrap();
+    sqlx::query(
+        "select pg_advisory_xact_lock(hashtextextended('managed-workspace:' || $1::text, 0))",
+    )
+    .bind(scope.to_string())
+    .execute(&mut *writer)
+    .await
+    .unwrap();
+    let changed=sqlx::query("update extension_installations set desired_state='disabled',updated_at=now() where id=$1 and desired_state='active_requested'").bind(id).execute(&mut *writer).await.unwrap();
+    assert_eq!(changed.rows_affected(), 1);
+    let store = f.store.clone();
+    let waiter = tokio::spawn(async move {
+        store
+            .lock_contribution_authority_batch(
+                &[scope],
+                &[],
+                &std::collections::BTreeSet::from([id]),
+                false,
+                Some(ManagedArtifactVerification {
+                    node_id: NODE,
+                    validate_manifest: validate_installed_managed_manifest,
+                }),
+            )
+            .await
+    });
+    await_lock_wait(
+        &f.store,
+        holder,
+        "%pg_advisory_xact_lock%managed-workspace:%",
+    )
+    .await;
+    writer.commit().await.unwrap();
+    let error = waiter
+        .await
+        .unwrap()
+        .err()
+        .expect("disabled member must invalidate stale quarantine after the fence");
+    assert_conflict(error, "managed_workspace_candidate_changed");
+    assert_eq!(
+        f.store
+            .get_installation(id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
 }

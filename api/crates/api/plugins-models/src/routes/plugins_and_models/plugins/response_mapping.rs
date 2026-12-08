@@ -1,18 +1,19 @@
 use super::*;
 use api_host_kernel::plugin_transport::{
-    to_artifact_instance_response, to_installation_response_with_artifact,
+    to_artifact_response_with_intent, to_installation_response_with_artifact,
 };
 
 pub(super) fn to_catalog_response(
     entry: PluginCatalogEntry,
 ) -> Result<PluginCatalogEntryResponse, ApiError> {
     let local_artifact = entry.local_artifact;
+    let desired = entry.installation.desired_state;
     Ok(PluginCatalogEntryResponse {
         installation: to_installation_response_with_artifact(
             entry.installation,
             Some(local_artifact.clone()),
         )?,
-        local_artifact: to_artifact_instance_response(local_artifact)?,
+        local_artifact: to_artifact_response_with_intent(local_artifact, desired)?,
         plugin_type: entry.plugin_type,
         namespace: entry.namespace,
         label_key: entry.label_key,
@@ -82,9 +83,12 @@ pub(super) fn to_installed_version_response(
         plugin_version: version.plugin_version,
         source_kind: version.source_kind,
         trust_level: version.trust_level,
-        desired_state: version.desired_state,
+        desired_state: version.desired_state.as_str().into(),
         availability_status: version.availability_status,
-        local_artifact: to_artifact_instance_response(version.local_artifact)?,
+        local_artifact: to_artifact_response_with_intent(
+            version.local_artifact,
+            version.desired_state,
+        )?,
         created_at: format_time(version.created_at)?,
         is_current: version.is_current,
     })
@@ -108,7 +112,10 @@ pub(super) fn to_family_response(
         current_installation_id: entry.current_installation_id.to_string(),
         current_version: entry.current_version,
         installation_status: entry.installation_status.as_str().to_string(),
-        current_local_artifact: to_artifact_instance_response(entry.current_local_artifact)?,
+        current_local_artifact: to_artifact_response_with_intent(
+            entry.current_local_artifact,
+            entry.current_desired_state,
+        )?,
         latest_version: entry.latest_version,
         has_update: entry.has_update,
         installed_versions: entry

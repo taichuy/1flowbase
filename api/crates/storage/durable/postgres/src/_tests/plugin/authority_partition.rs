@@ -147,13 +147,20 @@ async fn switch_fences_quarantined_peer_and_replaces_broken_source_only_with_ver
         .to_string()
         .contains("managed_workspace_candidate_changed"));
     command.quarantined_installations.insert(peer);
-    let lease = store
+    let mut lease = store
         .lock_managed_installation_switch(&command)
         .await
         .unwrap();
     assert_eq!(lease.authority().snapshots().len(), 3);
     assert!(lease.authority().node_artifact(peer).is_some());
     assert!(!can_write_slot(&store, &command.node_id, peer).await);
+    let admitted = BTreeSet::from([target]);
+    let quarantined = [(peer, fault())].into();
+    let peer_before = outcome(&store, &command.node_id, peer).await;
+    lease
+        .stage_runtime_partition(&command.node_id, &admitted, &quarantined)
+        .await
+        .unwrap();
     let marker = std::path::Path::new(new.artifact_instance.local_path.as_ref().unwrap())
         .join(".1flowbase-artifact.json");
     let original = std::fs::read(&marker).unwrap();
@@ -165,16 +172,171 @@ async fn switch_fences_quarantined_peer_and_replaces_broken_source_only_with_ver
         .to_string()
         .contains("managed_candidate_artifact_invalid"));
     assert!(selected(&store).await.contains(&current));
+    assert_eq!(
+        outcome(&store, &command.node_id, peer).await,
+        peer_before,
+        "target verification failure rolls back sibling status"
+    );
     std::fs::write(marker, original).unwrap();
-    store
+    let mut lease = store
         .lock_managed_installation_switch(&command)
         .await
-        .unwrap()
-        .commit(audit(actor, target))
+        .unwrap();
+    lease
+        .stage_runtime_partition(&command.node_id, &admitted, &quarantined)
         .await
         .unwrap();
+    lease.commit(audit(actor, target)).await.unwrap();
+    assert_eq!(
+        outcome(&store, &command.node_id, peer).await.unwrap().3,
+        Some(fault().encode_last_error())
+    );
+    assert_eq!(
+        outcome(&store, &command.node_id, target).await.unwrap(),
+        ("ready".into(), "active".into(), "available".into(), None)
+    );
     assert_eq!(
         selected(&store).await.into_iter().collect::<BTreeSet<_>>(),
         BTreeSet::from([target, peer])
     );
+}
+
+async fn outcome(
+    store: &PgControlPlaneStore,
+    node: &str,
+    id: Uuid,
+) -> Option<(String, String, String, Option<String>)> {
+    sqlx::query_as("select artifact_status,runtime_status,availability_status,last_error from extension_artifact_instances where node_id=$1 and installation_id=$2")
+        .bind(node).bind(id).fetch_optional(store.pool()).await.unwrap()
+}
+fn fault() -> domain::PluginFaultDiagnosis {
+    domain::PluginFaultDiagnosis {
+        fault_domain: domain::PluginFaultDomain::Graph,
+        reason_code: domain::PluginQuarantineReasonCode::DependencyMissing,
+        detail: Some("required module".into()),
+    }
+}
+
+#[tokio::test]
+async fn runtime_partition_is_atomic_and_confined_to_locked_node_and_members() {
+    let store = store().await;
+    let actor = actor(&store).await;
+    let id = store
+        .commit_plugin_installation(&managed_input(actor, "1.0.0"))
+        .await
+        .unwrap()
+        .id;
+    desired(&store, id, actor, PluginDesiredState::ActiveRequested)
+        .await
+        .unwrap();
+    let q = [id].into();
+    let faults = [(id, fault())].into();
+    let empty = BTreeSet::new();
+    let node = "node-without-artifact";
+    let mut lease = batch(&store, node, &q).await.unwrap();
+    assert!(lease
+        .stage_runtime_partition("other-node", &empty, &faults)
+        .await
+        .is_err());
+    assert!(lease
+        .stage_runtime_partition(node, &q, &faults)
+        .await
+        .is_err());
+    assert!(lease
+        .stage_runtime_partition(node, &empty, &Default::default())
+        .await
+        .is_err());
+    lease
+        .stage_runtime_partition(node, &empty, &faults)
+        .await
+        .unwrap();
+    assert!(outcome(&store, node, id).await.is_none());
+    drop(lease);
+    let mut lease = batch(&store, node, &q).await.unwrap();
+    assert!(
+        lease.node_artifact(id).is_none(),
+        "drop rolled back a staged insert"
+    );
+    lease
+        .stage_runtime_partition(node, &empty, &faults)
+        .await
+        .unwrap();
+    lease.release().await.unwrap();
+    assert_eq!(
+        outcome(&store, node, id).await.unwrap(),
+        (
+            "missing".into(),
+            "load_failed".into(),
+            "artifact_missing".into(),
+            Some(fault().encode_last_error())
+        )
+    );
+    let local = "test-node";
+    let mut lease = batch(&store, local, &q).await.unwrap();
+    lease
+        .stage_runtime_partition(local, &empty, &faults)
+        .await
+        .unwrap();
+    lease.release().await.unwrap();
+    assert_eq!(
+        outcome(&store, local, id).await.unwrap(),
+        (
+            "ready".into(),
+            "load_failed".into(),
+            "load_failed".into(),
+            Some(fault().encode_last_error())
+        )
+    );
+    let mut lease = batch(&store, local, &empty).await.unwrap();
+    lease
+        .stage_runtime_partition(local, &q, &Default::default())
+        .await
+        .unwrap();
+    lease.release().await.unwrap();
+    assert_eq!(
+        outcome(&store, local, id).await.unwrap(),
+        ("ready".into(), "active".into(), "available".into(), None)
+    );
+}
+
+#[tokio::test]
+async fn staged_quarantine_preserves_each_existing_nonready_disk_state() {
+    let store = store().await;
+    let actor = actor(&store).await;
+    let id = store
+        .commit_plugin_installation(&managed_input(actor, "1.0.0"))
+        .await
+        .unwrap()
+        .id;
+    desired(&store, id, actor, PluginDesiredState::ActiveRequested)
+        .await
+        .unwrap();
+    let node = "test-node";
+    let ids = [id].into();
+    let faults = [(id, fault())].into();
+    for (disk, availability) in [
+        ("missing", "artifact_missing"),
+        ("outdated", "artifact_missing"),
+        ("mismatched", "install_incomplete"),
+        ("corrupted", "install_incomplete"),
+        ("load_failed", "load_failed"),
+    ] {
+        sqlx::query("update extension_artifact_instances set artifact_status=$3 where node_id=$1 and installation_id=$2")
+            .bind(node).bind(id).bind(disk).execute(store.pool()).await.unwrap();
+        let mut lease = batch(&store, node, &ids).await.unwrap();
+        lease
+            .stage_runtime_partition(node, &BTreeSet::new(), &faults)
+            .await
+            .unwrap();
+        lease.release().await.unwrap();
+        assert_eq!(
+            outcome(&store, node, id).await.unwrap(),
+            (
+                disk.into(),
+                "load_failed".into(),
+                availability.into(),
+                Some(fault().encode_last_error())
+            )
+        );
+    }
 }

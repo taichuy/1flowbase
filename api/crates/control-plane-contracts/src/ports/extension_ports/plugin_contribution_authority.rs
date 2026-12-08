@@ -2,7 +2,11 @@ use anyhow::Result;
 use async_trait::async_trait;
 use domain::{AuditLogRecord, ContributionResourceScope, PluginContributionAuthoritySnapshot};
 use extension_contracts::extension_bus::ManagedContributionSubject;
-use std::{future::Future, pin::Pin};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    future::Future,
+    pin::Pin,
+};
 use uuid::Uuid;
 
 pub struct GrantContributionAuthorizationInput {
@@ -50,6 +54,17 @@ pub struct ManagedInstallationSwitch {
 }
 
 pub trait ManagedInstallationSwitchLease: Send {
+    /// Stage sibling outcomes; commit_with_catalog selects and activates the admitted target.
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        _node_id: &'a str,
+        _admitted: &'a BTreeSet<Uuid>,
+        _quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        Box::pin(async {
+            anyhow::bail!("runtime partition staging requires a node publication lease")
+        })
+    }
     fn authority(&self) -> &dyn ContributionAuthorityLease;
     fn commit(
         self: Box<Self>,
@@ -76,6 +91,17 @@ pub trait ManagedInstallationSwitchLease: Send {
 /// Reading snapshot().revision and releasing before asynchronous admission is not sufficient.
 /// A lease carries current facts, not an automatic permission decision.
 pub trait ContributionAuthorityLease: Send {
+    /// Stage the complete fenced node partition in this transaction, without publishing it.
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        _node_id: &'a str,
+        _admitted: &'a BTreeSet<Uuid>,
+        _quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        Box::pin(async {
+            anyhow::bail!("runtime partition staging requires a node publication lease")
+        })
+    }
     fn snapshot(&self) -> &PluginContributionAuthoritySnapshot;
     fn snapshots(&self) -> &[PluginContributionAuthoritySnapshot];
     fn installation(&self, installation_id: Uuid) -> Option<&domain::PluginInstallationRecord>;

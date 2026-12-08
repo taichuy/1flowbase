@@ -420,3 +420,105 @@ pub(super) async fn reconcile(reenable_after_selection: bool) {
         .any(|point| point.descriptor() == declared)));
     runtime.host.stop().await.unwrap();
 }
+
+#[tokio::test]
+async fn host_template_only_yields_the_exact_committed_boot_generation() {
+    use crate::extension_bus::{ExtensionBootSnapshot, SnapshotAssembly};
+    use crate::managed_publication::ManagedGenerationPublisher;
+
+    let (base, _) = crate::_tests::support::test_api_state_with_database_url().await;
+    let actor_id = sqlx::query_scalar("select id from users where account='root'")
+        .fetch_one(base.store.pool())
+        .await
+        .unwrap();
+    let actor = AuthRepository::load_actor_context_for_user(&base.store, actor_id)
+        .await
+        .unwrap();
+    let writer = RuntimeFixture::new(&base);
+    let management = management_for_snapshot(&base, &writer);
+    let id = install_event_candidate(&writer, &management, &actor, "a", "1.0.0").await;
+    // Cold boot: durable intent but no pre-published runtime snapshot.
+    sqlx::query("update extension_installations set desired_state='active_requested' where id=$1")
+        .bind(id)
+        .execute(base.store.pool())
+        .await
+        .unwrap();
+    writer.host.stop().await.unwrap();
+    for reject in [true, false] {
+        let runtime = RuntimeFixture::new(&base);
+        let mut state = base.as_ref().clone();
+        state.provider_runtime = runtime.services.clone();
+        state.store = runtime.store.clone();
+        let template = Arc::new(
+            ExtensionBootSnapshot::compile_for_test(
+                base.extension_boot_snapshot
+                    .as_ref()
+                    .unwrap()
+                    .graph_arc()
+                    .clone(),
+                &[],
+            )
+            .unwrap(),
+        );
+        state.extension_boot_snapshot = Some(template.clone());
+        let state = Arc::new(state);
+        let owner = template.publish_complete_catalog(&state).unwrap();
+        let publisher = ManagedGenerationPublisher::from_host_template(
+            &state,
+            crate::_tests::support::default_test_config(),
+            Vec::new(),
+            crate::console_router(state.clone(), true),
+        )
+        .unwrap();
+        if reject {
+            *runtime.composition.before_authority_release.lock().unwrap() = Some(Box::pin(async {
+                anyhow::bail!("boot commit rejected by fixture")
+            }));
+        }
+        let result = runtime
+            .composition
+            .publish_boot_generation(&publisher)
+            .await;
+        if reject {
+            let error = result
+                .err()
+                .expect("startup returned ingress after a rejected commit");
+            assert!(format!("{error:#}").contains("boot commit rejected by fixture"));
+            assert!(runtime.composition.current_snapshots().await.is_empty());
+            assert_eq!(
+                publisher
+                    .current_generation()
+                    .unwrap()
+                    .owner
+                    .generation_id(),
+                owner.generation_id()
+            );
+        } else {
+            let lease = result.unwrap();
+            let pinned = lease.state.extension_boot_snapshot.as_ref().unwrap();
+            assert_ne!(pinned.generation_id(), owner.generation_id());
+            let visible = runtime
+                .composition
+                .snapshot(actor.current_workspace_id)
+                .await
+                .unwrap();
+            let native_hooks = publisher.interface_module(&[]).unwrap();
+            assert!(!native_hooks.extension_points.is_empty());
+            assert!(native_hooks.extension_points.iter().all(|hook| visible
+                .graph
+                .points()
+                .iter()
+                .any(|p| p.descriptor() == hook)));
+            assert!(visible.bindings.values().any(|b| b.installation.id == id));
+            assert!(Arc::ptr_eq(
+                &pinned.managed_snapshot(actor.current_workspace_id).unwrap(),
+                &visible
+            ));
+            assert!(Arc::ptr_eq(
+                &publisher.current_generation().unwrap().state,
+                &lease.state
+            ));
+        }
+        runtime.host.stop().await.unwrap();
+    }
+}

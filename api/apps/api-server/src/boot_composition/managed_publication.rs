@@ -11,7 +11,6 @@ use axum::{extract::Request, Router};
 use futures_util::FutureExt;
 use plugin_framework::HostExtensionContributionManifest;
 use tower::ServiceExt;
-use tower_http::trace::TraceLayer;
 use uuid::Uuid;
 
 use crate::{
@@ -53,7 +52,22 @@ pub(crate) struct ManagedGenerationPublisher {
 }
 
 impl ManagedGenerationPublisher {
+    #[cfg(any(test, feature = "test-support"))]
     pub(crate) fn new(
+        state: &Arc<ApiState>,
+        config: ApiConfig,
+        host_contributions: Vec<HostExtensionContributionManifest>,
+        initial_router: Router,
+    ) -> anyhow::Result<Arc<Self>> {
+        let publisher =
+            Self::from_host_template(state, config, host_contributions, initial_router)?;
+        crate::managed_services::stream::publish_generation(
+            crate::managed_services::stream_ticket::generation(state).map_err(|error| error.0)?,
+        );
+        Ok(publisher)
+    }
+
+    pub(crate) fn from_host_template(
         state: &Arc<ApiState>,
         config: ApiConfig,
         host_contributions: Vec<HostExtensionContributionManifest>,
@@ -96,9 +110,6 @@ impl ManagedGenerationPublisher {
             .filter(|definition| !managed_interfaces.contains(definition.interface_id().as_str()))
             .map(|definition| definition.interface_id().as_str().to_owned())
             .collect();
-        crate::managed_services::stream::publish_generation(
-            crate::managed_services::stream_ticket::generation(state).map_err(|error| error.0)?,
-        );
         Ok(Arc::new(Self {
             native_interfaces,
             current: RwLock::new(PublishedGeneration {
@@ -235,6 +246,16 @@ impl ManagedGenerationPublisher {
         let mut state = self.template.clone();
         state.settings_feature_registry = plan.settings_feature_registry;
         state.console_operation_registry = plan.console_operation_registry;
+        state.console_policy_projector =
+            api_host_kernel::middleware::console_policy_projection::ConsolePolicyProjector::new(
+                state.bootstrap_workspace_id,
+                state.console_operation_registry.clone(),
+                state.settings_feature_registry.clone(),
+                state.console_policy_reader.clone(),
+                control_plane::navigation_cache::NavigationCache(
+                    state.infrastructure.cache_store(),
+                ),
+            );
         state.console_surface_registry = Arc::new(
             plan.console_surface_registry
                 .as_ref()
@@ -279,9 +300,7 @@ impl ManagedGenerationPublisher {
             stream_generation: crate::managed_services::stream_ticket::generation(&state)
                 .map_err(|error| error.0)?,
             permission_catalog,
-            router: router
-                .layer(crate::cors_layer(&self.config))
-                .layer(TraceLayer::new_for_http()),
+            router: crate::configured_http_router(router, &self.config),
         })
     }
 

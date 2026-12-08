@@ -4,6 +4,7 @@ mod support;
 mod concurrency_fences;
 mod fixture;
 mod managed;
+mod quarantine_partition;
 mod reference_fences;
 mod request_workspace;
 

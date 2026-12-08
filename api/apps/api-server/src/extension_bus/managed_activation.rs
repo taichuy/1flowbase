@@ -13,7 +13,7 @@ mod source_observation;
 use self::lifetime::*;
 use anyhow::{bail, Context, Result};
 use control_plane::{
-    plugin_management::{ready_current_node_plugin_installation, HostContributionGrantPolicy},
+    plugin_management::HostContributionGrantPolicy,
     ports::{ContributionAuthorityLease, PluginContributionAuthorityRepository, PluginRepository},
 };
 use plugin_framework::{extension_bus::*, ManagedManifest, PluginManifestV1};
@@ -28,6 +28,8 @@ use uuid::Uuid;
 
 #[derive(Clone, Default)]
 struct ManagedSnapshots {
+    system_layer: snapshot_preparation::admission::LowerLayer,
+    system_installations: BTreeMap<Uuid, domain::PluginInstallationRecord>,
     // Identity-only gates outlive retired snapshots, so shared handles cannot resurrect an exact
     // retired graph on a later rebuild. Markers remain until orderly host shutdown.
     retired_targets: BTreeMap<String, Arc<SnapshotLifetime>>,
@@ -42,7 +44,6 @@ struct PreparedPackage {
     local_artifact: domain::PluginArtifactInstanceRecord,
     manifest: ManagedManifest,
     artifact_fingerprint: ManagedArtifactFingerprint,
-    authority: domain::PluginContributionAuthoritySnapshot,
 }
 
 #[cfg(test)]
@@ -62,9 +63,11 @@ pub(crate) struct ManagedExtensionComposition {
     base_modules: Vec<ModuleDescriptor>,
     policy: HostContributionGrantPolicy,
     native_lifecycle_plan: std::sync::OnceLock<EffectiveLifecycleSubscriberPlan>,
+    host_reserved_keys: std::sync::OnceLock<std::collections::BTreeSet<control_plane::plugin_management::scope_solver::ScopeExclusiveKey>>,
     interface_module: std::sync::OnceLock<ModuleDescriptor>,
     /// One assembly owner; immutable snapshots remain valid while callers hold their Arc.
     snapshots: Mutex<ManagedSnapshots>,
+    boot_scopes: Mutex<std::collections::BTreeSet<Uuid>>,
     execution_epoch: Uuid,
     assembly: Arc<Mutex<()>>,
     operations: Arc<dyn control_plane_contracts::ports::ManagedOperationLifetime>,
@@ -90,7 +93,9 @@ impl ManagedExtensionComposition {
             base_modules,
             policy: HostContributionGrantPolicy::root_composition(),
             native_lifecycle_plan: Default::default(),
+            host_reserved_keys: Default::default(),
             interface_module: Default::default(),
+            boot_scopes: Default::default(),
             snapshots: Mutex::new(ManagedSnapshots::default()),
             execution_epoch: Uuid::now_v7(),
             assembly: Arc::new(Mutex::new(())),
@@ -275,7 +280,7 @@ impl ManagedExtensionComposition {
             .collect::<Vec<_>>();
         let lease = self
             .store
-            .lock_contribution_authority_batch(&[], &scopes, false, None)
+            .lock_contribution_authority_batch(&[], &scopes, &Default::default(), false, None)
             .await?;
         let allowed = bindings
             .into_iter()
@@ -940,6 +945,10 @@ impl ManagedExtensionComposition {
 }
 
 impl ManagedExtensionComposition {
+    pub(crate) fn attach_host_reserved_keys(&self, keys: std::collections::BTreeSet<control_plane::plugin_management::scope_solver::ScopeExclusiveKey>) -> Result<()> {
+        self.host_reserved_keys.set(keys).map_err(|_| anyhow::anyhow!("host keys already attached"))
+    }
+
     pub(crate) fn attach_interface_module(&self, module: ModuleDescriptor) -> Result<()> {
         if let Some(existing) = self.interface_module.get() {
             if existing != &module {

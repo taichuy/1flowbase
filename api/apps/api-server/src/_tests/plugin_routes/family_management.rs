@@ -304,12 +304,14 @@ async fn plugin_routes_uninstall_family_preserves_referenced_instances() {
             .unwrap(),
     )
     .unwrap();
+    // Uninstall retains the assignment for referenced instances; a missing
+    // local artifact must not hide that family from recovery actions.
+    let families = families_payload["data"]["entries"].as_array().unwrap();
+    assert_eq!(families.len(), 1);
+    assert_eq!(families[0]["provider_code"], "fixture_provider");
     assert_eq!(
-        families_payload["data"]["entries"]
-            .as_array()
-            .unwrap()
-            .len(),
-        0
+        families[0]["current_local_artifact"]["artifact_status"],
+        "missing"
     );
 
     let instances_response = app

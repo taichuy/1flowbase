@@ -99,3 +99,52 @@ fn status_only_and_unknown_errors_do_not_invent_a_manifest_fault() {
         }
     }
 }
+
+#[test]
+fn compact_error_encoding_agrees_with_serde_for_every_reason() {
+    for (domain, reason) in [
+        (F::Node, R::ArtifactMissing),
+        (F::Node, R::ArtifactOutdated),
+        (F::Contract, R::ArtifactMismatched),
+        (F::Node, R::ArtifactCorrupted),
+        (F::Contract, R::ManifestIncompatible),
+        (F::Node, R::HostVersionIncompatible),
+        (F::Contract, R::AuthorizationMissing),
+        (F::Graph, R::DependencyMissing),
+        (F::Graph, R::DependencyCycle),
+        (F::Graph, R::DependencyQuarantined),
+        (F::Graph, R::ResourceConflict),
+        (F::Node, R::RuntimeActivationFailed),
+    ] {
+        let diagnosis = PluginFaultDiagnosis {
+            fault_domain: domain,
+            reason_code: reason,
+            detail: Some("  target:\n  版本  ".into()),
+        };
+        let wire = serde_json::to_value(&diagnosis).unwrap();
+        let prefix = format!(
+            "plugin_fault:{}:{}",
+            wire["fault_domain"].as_str().unwrap(),
+            wire["reason_code"].as_str().unwrap()
+        );
+        let encoded = diagnosis.encode_last_error();
+        assert_eq!(encoded, format!("{prefix}:target: 版本"));
+        let parsed = PluginFaultDiagnosis::from_artifact_state(
+            D::ActiveRequested,
+            A::Ready,
+            S::LoadFailed,
+            Some(&encoded),
+        )
+        .unwrap();
+        assert_eq!(parsed.detail.as_deref(), Some("target: 版本"));
+        assert_eq!(parsed.encode_last_error(), encoded);
+        assert_eq!(
+            PluginFaultDiagnosis {
+                detail: None,
+                ..diagnosis
+            }
+            .encode_last_error(),
+            prefix
+        );
+    }
+}

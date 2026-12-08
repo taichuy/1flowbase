@@ -426,7 +426,7 @@ async fn managed_service_install_and_reupload_preserve_explicit_activation_bound
 }
 
 #[tokio::test]
-async fn boot_reconciles_enabled_system_service_without_workspace_assignment_only() {
+async fn boot_scans_system_service_without_individual_runtime_activation() {
     let repository =
         MemoryPluginManagementRepository::new(actor_with_permissions(Uuid::now_v7(), &[]));
     repository
@@ -488,7 +488,10 @@ async fn boot_reconciles_enabled_system_service_without_workspace_assignment_onl
         .is_empty());
     assert!(runtime.loaded_installations().await.is_empty());
     service.reconcile_all_installations().await.unwrap();
-    assert_eq!(runtime.loaded_installations().await, vec![managed_ids[0]]);
+    assert!(
+        runtime.loaded_installations().await.is_empty(),
+        "managed packages must be activated by the scope composition, not individually"
+    );
     assert_eq!(
         repository
             .get_installation(managed_ids[1])

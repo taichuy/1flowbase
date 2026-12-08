@@ -144,21 +144,24 @@ impl SnapshotAssembly for ExtensionBootSnapshot {
             .compile_complete_console_snapshot(state.console_operation_registry.inventory())?;
         crate::event_center::api_catalog::validate_static_inventory(&candidate, &state.api_docs)?;
         managed.bind_registry(&candidate)?;
-        let module = plugin_framework::extension_bus::compile_managed_interface_module(
-            candidate
-                .definitions()
-                .map(|definition| definition.interface_id().as_str()),
-        )?;
-        if !self.has_pinned_managed_snapshots() {
-            if let Ok(composition) = state.provider_runtime.managed_composition() {
-                composition.attach_interface_module(module)?;
-            }
-        }
         self.authentication_factories()
             .validate_registry(&candidate)?;
         let routes = owner
             .compile_router(state, &candidate, include_docs, assembly)
             .map_err(|error| error.0)?;
+        // Freeze native hook points only for the initial host. Prepared generations already
+        // carry the exact managed snapshots that were compiled with their interface module.
+        if !self.has_pinned_managed_snapshots() {
+            if let Ok(composition) = state.provider_runtime.managed_composition() {
+                composition.attach_interface_module(
+                    plugin_framework::extension_bus::compile_managed_interface_module(
+                        candidate
+                            .definitions()
+                            .map(|definition| definition.interface_id().as_str()),
+                    )?,
+                )?;
+            }
+        }
         self.publish_ready(console_operation_snapshot, &owner, candidate)?;
         Ok((owner, routes))
     }

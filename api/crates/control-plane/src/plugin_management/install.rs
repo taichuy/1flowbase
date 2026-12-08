@@ -662,6 +662,7 @@ where
             })
             .collect();
 
+        let mut non_managed = Vec::new();
         for mut installation in installations {
             // Built-ins are already written by ensure_builtin_plugin. Host extensions have
             // their own process-start reconciliation and must not be reset or activated here.
@@ -699,20 +700,39 @@ where
                     Err(error) => return Err(error),
                 }
             }
+            let artifact = self.reconcile_boot_artifact_snapshot(&installation).await?;
+            // No runtime can observe a partially scanned node inventory.
+            if installation.contract_version != "1flowbase.extension-bus/v1" {
+                non_managed.push((installation, artifact));
+            }
+        }
+        for (installation, local_artifact) in non_managed {
             let model_provider = is_model_provider_installation(&installation);
             // Provider instances still invoke their pinned installation after a workspace has
             // selected another version. Rehydrate these live versions instead of depending
             // on a stale Active row from the previous process. Managed graphs require assignment.
             let needs_activation = installation.desired_state
                 == PluginDesiredState::ActiveRequested
-                && (system_service
+                && (installation.contract_version == "1flowbase.data_source/v1"
                     || assigned_ids.contains(&installation.id)
                     || (model_provider && referenced_ids.contains(&installation.id)));
-            let local_artifact = self.reconcile_boot_artifact_snapshot(&installation).await?;
-            if !local_artifact.artifact_status.is_ready()
-                || local_artifact.local_path.is_none()
-                || domain::has_local_artifact_warning(local_artifact.last_error.as_deref())
-            {
+            if let Some(fault) = domain::PluginFaultDiagnosis::from_artifact_state(
+                installation.desired_state,
+                local_artifact.artifact_status,
+                local_artifact.runtime_status,
+                local_artifact.last_error.as_deref(),
+            ) {
+                if needs_activation {
+                    self.mark_current_node_runtime_status(
+                        &installation,
+                        domain::PluginRuntimeStatus::LoadFailed,
+                        Some(fault.encode_last_error()),
+                    )
+                    .await?;
+                }
+                continue;
+            }
+            if !local_artifact.artifact_status.is_ready() {
                 continue;
             }
             let local_installation = domain::LocalPluginInstallationRecord {
@@ -743,6 +763,13 @@ where
                     Err(error) => {
                         record_failed_catalog_projection(&self.repository, &installation, &error)
                             .await?;
+                        self.record_boot_fault(
+                            &installation,
+                            domain::PluginFaultDomain::Contract,
+                            domain::PluginQuarantineReasonCode::ManifestIncompatible,
+                            error,
+                        )
+                        .await?;
                         continue;
                     }
                 }
@@ -768,10 +795,11 @@ where
                         }
                     }
                     Err(error) => {
-                        self.mark_current_node_runtime_status(
+                        self.record_boot_fault(
                             &installation,
-                            domain::PluginRuntimeStatus::LoadFailed,
-                            Some(error.to_string()),
+                            domain::PluginFaultDomain::Node,
+                            domain::PluginQuarantineReasonCode::RuntimeActivationFailed,
+                            error,
                         )
                         .await?;
                     }
@@ -779,6 +807,27 @@ where
             }
         }
 
+        Ok(())
+    }
+
+    async fn record_boot_fault(
+        &self,
+        installation: &domain::PluginInstallationRecord,
+        fault_domain: domain::PluginFaultDomain,
+        reason_code: domain::PluginQuarantineReasonCode,
+        error: anyhow::Error,
+    ) -> Result<()> {
+        let diagnosis = domain::PluginFaultDiagnosis {
+            fault_domain,
+            reason_code,
+            detail: Some(error.to_string()),
+        };
+        self.mark_current_node_runtime_status(
+            installation,
+            domain::PluginRuntimeStatus::LoadFailed,
+            Some(diagnosis.encode_last_error()),
+        )
+        .await?;
         Ok(())
     }
 

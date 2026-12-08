@@ -28,6 +28,7 @@ use std::{
 use uuid::Uuid;
 
 struct PgContributionAuthorityLease {
+    runtime_partition: Option<partition::RuntimePartitionFence>,
     quarantined_installations: BTreeSet<Uuid>,
     lifecycle_observer:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
@@ -51,12 +52,21 @@ struct PgManagedInstallationSwitchLease {
     validate_manifest: ValidateInstalledPluginManifest,
 }
 impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        node_id: &'a str,
+        admitted: &'a BTreeSet<Uuid>,
+        quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        self.authority
+            .stage_runtime_partition(node_id, admitted, quarantined)
+    }
     fn authority(&self) -> &dyn ContributionAuthorityLease {
         &self.authority
     }
     fn release(self: Box<Self>) -> Pin<Box<dyn Future<Output = Result<()>> + Send>> {
         Box::pin(async move {
-            self.authority.transaction.commit().await?;
+            self.authority.transaction.rollback().await?;
             Ok(())
         })
     }
@@ -230,6 +240,14 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
 }
 
 impl ContributionAuthorityLease for PgContributionAuthorityLease {
+    fn stage_runtime_partition<'a>(
+        &'a mut self,
+        node_id: &'a str,
+        admitted: &'a BTreeSet<Uuid>,
+        quarantined: &'a BTreeMap<Uuid, domain::PluginFaultDiagnosis>,
+    ) -> Pin<Box<dyn Future<Output = Result<()>> + Send + 'a>> {
+        Box::pin(self.write_runtime_partition(node_id, admitted, quarantined))
+    }
     fn snapshot(&self) -> &PluginContributionAuthoritySnapshot {
         &self.snapshots[0]
     }
@@ -965,6 +983,7 @@ async fn read_resource_authority(
         .into()
     };
     Ok(Box::new(PgContributionAuthorityLease {
+        runtime_partition: None,
         quarantined_installations: BTreeSet::new(),
         lifecycle_observer: store.lifecycle_observer.clone(),
         privacy_masking_invalidation_observer: store.privacy_masking_invalidation_observer.clone(),
@@ -1135,7 +1154,16 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         }
         Ok(Box::new(PgManagedInstallationSwitchLease {
             authority: PgContributionAuthorityLease {
-                quarantined_installations: input.quarantined_installations.clone(),
+                runtime_partition: Some(partition::RuntimePartitionFence {
+                    node_id: input.node_id.clone(),
+                    members: ids.into_iter().filter(|id| *id != current.id).collect(),
+                    switch_target: Some(target.id),
+                }),
+                quarantined_installations: input
+                    .quarantined_installations
+                    .difference(&BTreeSet::from([current.id]))
+                    .copied()
+                    .collect(),
                 lifecycle_observer: self.lifecycle_observer.clone(),
                 privacy_masking_invalidation_observer: self
                     .privacy_masking_invalidation_observer
@@ -1193,6 +1221,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             .into()
         };
         Ok(Box::new(PgContributionAuthorityLease {
+            runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
@@ -1332,6 +1361,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         .await?;
         let installation = locked_installation(&mut transaction, installation_id).await?;
         Ok(Box::new(PgContributionAuthorityLease {
+            runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
@@ -1403,6 +1433,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             .into()
         };
         Ok(Box::new(PgContributionAuthorityLease {
+            runtime_partition: None,
             quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
