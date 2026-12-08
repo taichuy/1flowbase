@@ -1,4 +1,6 @@
 mod dependencies;
+#[path = "../scope_solver/mod.rs"]
+pub mod scope_solver;
 mod shared_resources;
 pub use shared_resources::*;
 mod authentication_egress;
