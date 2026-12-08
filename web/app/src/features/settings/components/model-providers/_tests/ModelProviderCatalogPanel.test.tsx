@@ -28,11 +28,16 @@ const installedFamily: SettingsPluginFamilyEntry = {
     installation_id: 'installation-1',
     local_version: '0.3.17',
     local_checksum: null,
-    installed_path: '/plugins/openai-compatible',
+    local_path: '/plugins/openai-compatible',
+    package_path: null,
+    manifest_fingerprint: null,
     artifact_status: 'ready',
     runtime_status: 'active',
+    availability_status: 'available',
     checked_at: '2026-08-20T10:00:00Z',
-    last_error: null
+    last_error: null,
+    quarantine_reason_code: null,
+    quarantine_fault_domain: null
   },
   latest_version: '0.3.17',
   has_update: false,

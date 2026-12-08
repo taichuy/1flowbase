@@ -63,8 +63,8 @@ describe('plugin quarantine presentation and escape hatches', () => {
         const label = pluginFaultDomainLabel(domain, t);
         expect(label).toBeTruthy();
       }
-      expect(pluginQuarantineReasonText('unknown_code', t)).toBeNull();
-      expect(pluginFaultDomainLabel('unknown_domain', t)).toBeNull();
+      expect(pluginQuarantineReasonText(null, t)).toBeNull();
+      expect(pluginFaultDomainLabel(null, t)).toBeNull();
 
       await appI18n.changeLanguage('zh_Hans');
     }

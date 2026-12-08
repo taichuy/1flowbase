@@ -1,4 +1,4 @@
-import { seedAccessFixture } from '../../../../test/fixtures/console-access';
+﻿import { seedAccessFixture } from '../../../../test/fixtures/console-access';
 import { modelProviderManagerOperations } from './operation-permission-fixture';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Grid } from 'antd';
@@ -421,7 +421,7 @@ beforeEach(() => {
         installation_id: 'installation-1',
         local_version: '0.1.0',
         local_checksum: null,
-        installed_path: '/tmp/plugins/openai_compatible/0.1.0',
+        local_path: '/tmp/plugins/openai_compatible/0.1.0',
         artifact_status: 'ready',
         runtime_status: 'inactive',
         checked_at: '2026-04-18T10:00:00Z',

@@ -18,17 +18,16 @@ export interface ConsolePluginArtifactInstance {
   installation_id: string;
   local_version: string | null;
   local_checksum: string | null;
-  local_path?: string | null;
-  installed_path?: string | null;
-  package_path?: string | null;
-  manifest_fingerprint?: string | null;
+  local_path: string | null;
+  package_path: string | null;
+  manifest_fingerprint: string | null;
   artifact_status: string;
   runtime_status: string;
-  availability_status?: string | null;
+  availability_status: string;
   checked_at: string;
   last_error: string | null;
-  quarantine_reason_code?: ConsolePluginQuarantineReasonCode | string | null;
-  quarantine_fault_domain?: ConsolePluginFaultDomain | string | null;
+  quarantine_reason_code: ConsolePluginQuarantineReasonCode | null;
+  quarantine_fault_domain: ConsolePluginFaultDomain | null;
 }
 
 export interface ConsolePluginInstallation {

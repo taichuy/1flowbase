@@ -523,8 +523,7 @@ function ExtensionInstallHistoryTab({
         const versionQuarantineReason = versionQuarantined
           ? pluginQuarantineReasonText(
               installedVersion.quarantine_reason_code,
-              t,
-              selected.host_version_requirement
+              t
             )
           : null;
 

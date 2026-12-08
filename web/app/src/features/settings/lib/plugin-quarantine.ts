@@ -1,4 +1,8 @@
 import type { TFunction } from 'i18next';
+import type {
+  ConsolePluginFaultDomain,
+  ConsolePluginQuarantineReasonCode
+} from '@1flowbase/api-client';
 
 export interface PluginQuarantineState {
   status?: string | null;
@@ -6,8 +10,8 @@ export interface PluginQuarantineState {
   artifact_status?: string | null;
   runtime_status?: string | null;
   availability_status?: string | null;
-  quarantine_reason_code?: string | null;
-  quarantine_fault_domain?: string | null;
+  quarantine_reason_code?: ConsolePluginQuarantineReasonCode | null;
+  quarantine_fault_domain?: ConsolePluginFaultDomain | null;
   host_version_requirement?: string | null;
 }
 
@@ -39,7 +43,7 @@ export function isPluginArtifactOperational(
 }
 
 export function pluginFaultDomainLabel(
-  domain: string | null | undefined,
+  domain: ConsolePluginFaultDomain | null | undefined,
   t: TFunction<'settings'>
 ): string | null {
   switch (domain) {
@@ -55,7 +59,7 @@ export function pluginFaultDomainLabel(
 }
 
 export function pluginQuarantineReasonText(
-  reasonCode: string | null | undefined,
+  reasonCode: ConsolePluginQuarantineReasonCode | null | undefined,
   t: TFunction<'settings'>,
   hostVersionRequirement?: string | null
 ): string | null {
