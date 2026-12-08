@@ -13,7 +13,7 @@ mod source_observation;
 use self::lifetime::*;
 use anyhow::{bail, Context, Result};
 use control_plane::{
-    plugin_management::HostContributionGrantPolicy,
+    plugin_management::{scope_solver::ScopeExclusiveKey, HostContributionGrantPolicy},
     ports::{ContributionAuthorityLease, PluginContributionAuthorityRepository, PluginRepository},
 };
 use plugin_framework::{extension_bus::*, ManagedManifest, PluginManifestV1};
@@ -63,7 +63,7 @@ pub(crate) struct ManagedExtensionComposition {
     base_modules: Vec<ModuleDescriptor>,
     policy: HostContributionGrantPolicy,
     native_lifecycle_plan: std::sync::OnceLock<EffectiveLifecycleSubscriberPlan>,
-    host_reserved_keys: std::sync::OnceLock<std::collections::BTreeSet<control_plane::plugin_management::scope_solver::ScopeExclusiveKey>>,
+    host_reserved_keys: std::sync::OnceLock<std::collections::BTreeSet<ScopeExclusiveKey>>,
     interface_module: std::sync::OnceLock<ModuleDescriptor>,
     /// One assembly owner; immutable snapshots remain valid while callers hold their Arc.
     snapshots: Mutex<ManagedSnapshots>,
@@ -945,8 +945,13 @@ impl ManagedExtensionComposition {
 }
 
 impl ManagedExtensionComposition {
-    pub(crate) fn attach_host_reserved_keys(&self, keys: std::collections::BTreeSet<control_plane::plugin_management::scope_solver::ScopeExclusiveKey>) -> Result<()> {
-        self.host_reserved_keys.set(keys).map_err(|_| anyhow::anyhow!("host keys already attached"))
+    pub(crate) fn attach_host_reserved_keys(
+        &self,
+        keys: std::collections::BTreeSet<ScopeExclusiveKey>,
+    ) -> Result<()> {
+        self.host_reserved_keys
+            .set(keys)
+            .map_err(|_| anyhow::anyhow!("host keys already attached"))
     }
 
     pub(crate) fn attach_interface_module(&self, module: ModuleDescriptor) -> Result<()> {

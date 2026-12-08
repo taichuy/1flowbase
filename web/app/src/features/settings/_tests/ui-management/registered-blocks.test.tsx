@@ -164,7 +164,7 @@ test('late save completion cannot close a newer registered block draft', async (
     expect(ensureApplicationNamespaces).toHaveBeenCalledWith(['frontstage']);
     expect(
       screen.queryByRole('dialog', { name: 'Block source studio' })
-    ).toBeNull();
+    ).not.toBeInTheDocument();
     await act(async () => finishNamespaces());
     const previousStudio = await screen.findByRole(
       'dialog',
