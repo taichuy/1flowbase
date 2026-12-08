@@ -332,8 +332,7 @@ impl ManagedExtensionComposition {
     }
     pub(in super::super) async fn resolve_scope(
         &self,
-        workspace: Uuid,
-        rows: Vec<Input>,
+        (workspace, rows): (Uuid, Vec<Input>),
         exclude: Option<Uuid>,
         lower: &mut LowerLayer,
         partition: &mut Partition,

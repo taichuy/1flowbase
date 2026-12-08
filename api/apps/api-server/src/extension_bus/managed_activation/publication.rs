@@ -46,6 +46,7 @@ impl ManagedExtensionComposition {
         Ok(lease)
     }
 
+    #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
     pub(crate) async fn reconcile_boot_scopes(self: &Arc<Self>) -> Result<()> {
         self.reconcile_boot_inventory(None).await
@@ -92,6 +93,7 @@ impl ManagedExtensionComposition {
         .context("managed boot reconciliation owner terminated")?
     }
 
+    #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
     async fn boot_refresh_workspaces(&self) -> std::collections::BTreeSet<Uuid> {
         let mut scopes = self.boot_scopes.lock().await.clone();
@@ -126,6 +128,7 @@ impl ManagedExtensionComposition {
     /// Complete startup graphs, synchronize the boot event catalog inside the open authority
     /// transaction, publish `visible.current` before releasing database locks, and pin the boot
     /// snapshot only after the transaction commits.
+    #[cfg_attr(test, api_test_selection::group(contracts))]
     #[cfg(test)]
     pub(crate) async fn refresh_boot_snapshots_with_event_catalog_and_pin<B, P>(
         self: &Arc<Self>,

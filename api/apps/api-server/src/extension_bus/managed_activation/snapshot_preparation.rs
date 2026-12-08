@@ -132,8 +132,7 @@ impl ManagedExtensionComposition {
                 packages_by_scope.insert(
                     workspace,
                     self.resolve_scope(
-                        workspace,
-                        rows,
+                        (workspace, rows),
                         None,
                         &mut lower,
                         &mut partition,

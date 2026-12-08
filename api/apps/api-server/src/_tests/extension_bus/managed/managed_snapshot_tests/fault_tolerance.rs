@@ -303,8 +303,7 @@ async fn incompatible_authentication_manifest_does_not_prevent_live_event_delive
     auth["managed"]["module"]["contributions"][0]["required_permissions"][0] =
         "authentication.verify".into();
     let rejection = plugin_framework::parse_plugin_manifest(&serde_yaml::to_string(&auth).unwrap())
-        .err()
-        .expect("current parser must reject obsolete authentication.verify");
+        .expect_err("current parser must reject obsolete authentication.verify");
     let expected = domain::PluginFaultDiagnosis {
         fault_domain: domain::PluginFaultDomain::Contract,
         reason_code: domain::PluginQuarantineReasonCode::ManifestIncompatible,

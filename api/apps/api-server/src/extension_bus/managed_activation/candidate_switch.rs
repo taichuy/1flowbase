@@ -81,8 +81,7 @@ impl ManagedExtensionComposition {
             }
             let packages = self
                 .resolve_scope(
-                    workspace_id,
-                    rows,
+                    (workspace_id, rows),
                     Some(current),
                     &mut lower,
                     &mut partition,
