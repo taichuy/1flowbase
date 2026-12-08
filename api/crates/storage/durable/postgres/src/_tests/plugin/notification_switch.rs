@@ -290,3 +290,113 @@ async fn workspace_notification_switch_excludes_assigned_system_execution() {
         matches!(rejected, Err(ref error) if error.to_string().contains("managed_workspace_candidate_changed"))
     );
 }
+
+#[tokio::test]
+async fn family_adoption_checks_each_orphan_declaration_and_audits_only_changes() {
+    let (store, actor, command, current_channel) = fixture().await;
+    let target = command.target_installation_id;
+    let workspace = command.workspace_id;
+    let descriptor = |code: &str| {
+        json!({
+            "type_code":code,"display_name":"Channel","description":"",
+            "config_schema":{"type":"object","properties":{}}, "config_form":{"schema_version":"1.0.0","fields":[]},
+            "input_schema":{"type":"object","properties":{}}, "input_form":{"schema_version":"1.0.0","fields":[]},
+            "output_schema":{"type":"object"},"contribution_id":"fixture.send"
+        })
+    };
+    let target_types = json!([descriptor("fixture/private"), descriptor("fixture/changed")]);
+    sqlx::query("update extension_installations set metadata_json=jsonb_set(metadata_json,'{notification_types}',$2) where id=$1")
+        .bind(target).bind(&target_types).execute(store.pool()).await.unwrap();
+    let mut old_types = target_types;
+    old_types[1]["contribution_id"] = json!("fixture.legacy");
+    let mut old = managed_input(actor, "7.0.0");
+    old.installation.metadata_json =
+        json!({"binding_targets":["workspace"],"notification_types":old_types});
+    old.settings_templates.clear();
+    let orphan = store.commit_plugin_installation(&old).await.unwrap().id;
+    let add = |code: &'static str| {
+        let db = store.pool();
+        async move {
+            let id = Uuid::now_v7();
+            sqlx::query("insert into notification_instances(id,workspace_id,type_code,installation_id,display_name,authorization_revision) values($1,$2,$3,$4,'Historical',5)")
+                .bind(id).bind(workspace).bind(code).bind(orphan).execute(db).await.unwrap();
+            id
+        }
+    };
+    let compatible = add("fixture/private").await;
+    let incompatible = add("fixture/changed").await;
+    let retained = state(&store, incompatible).await;
+    assert_eq!(
+        store
+            .reconcile_family_instances(workspace, target)
+            .await
+            .unwrap(),
+        0
+    );
+    assert!(store
+        .lock_managed_installation_switch(&command)
+        .await
+        .unwrap()
+        .commit(audit(actor, target))
+        .await
+        .is_err());
+    assert_eq!(
+        state(&store, compatible).await["installation_id"],
+        json!(orphan)
+    );
+    let count = store
+        .lock_managed_installation_switch(&command)
+        .await
+        .unwrap()
+        .commit_with_catalog(
+            audit(actor, target),
+            None,
+            vec!["fixture/private".into()],
+            None,
+        )
+        .await
+        .unwrap();
+    assert_eq!(count, 2);
+    for (id, rev) in [(current_channel, 8), (compatible, 6)] {
+        let after = state(&store, id).await;
+        assert_eq!(after["installation_id"], json!(target));
+        assert_eq!(after["authorization_revision"], rev);
+    }
+    let later = add("fixture/private").await;
+    assert_eq!(
+        store
+            .reconcile_family_instances(workspace, target)
+            .await
+            .unwrap(),
+        1
+    );
+    let once = state(&store, later).await;
+    assert_eq!(once["authorization_revision"], 6);
+    assert_eq!(once["installation_id"], json!(target));
+    assert_eq!(
+        store
+            .reconcile_family_instances(workspace, target)
+            .await
+            .unwrap(),
+        0
+    );
+    assert_eq!(state(&store, later).await, once);
+    assert_eq!(state(&store, incompatible).await, retained);
+    let audits: Vec<i64> = sqlx::query_scalar("select (payload->>'migrated_instance_count')::bigint from audit_logs where workspace_id=$1 and target_id=$2 and event_code='plugin.family_instances_reconciled'")
+        .bind(workspace).bind(target).fetch_all(store.pool()).await.unwrap();
+    assert_eq!(audits, vec![1]);
+}
+
+#[tokio::test]
+async fn managed_switch_rejects_matching_publisher_and_artifact_from_another_category() {
+    let (store, _, command, _) = fixture().await;
+    sqlx::query("update extension_installations set category='capability-plugins' where id=$1")
+        .bind(command.current_installation_id)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let result = store.lock_managed_installation_switch(&command).await;
+    assert!(
+        matches!(result, Err(ref error) if error.to_string().contains("managed_candidate_family_mismatch"))
+    );
+}

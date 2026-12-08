@@ -186,7 +186,7 @@ describe('SettingsExtensionCenterSection', () => {
     );
   });
 
-  test('activates a selected managed version when the service is disabled', async () => {
+  test('routes disabled managed version switching through the backend family switch contract', async () => {
     extensionsApi.fetchSettingsInstalledExtensions.mockResolvedValue({
       limit: 20,
       total_entries: 1,
@@ -210,11 +210,11 @@ describe('SettingsExtensionCenterSection', () => {
     });
     await waitFor(() =>
       expect(
-        extensionsApi.enableSettingsInstalledExtension
-      ).toHaveBeenCalledWith('extension-installation-0', 'csrf-123')
+        extensionsApi.switchSettingsPluginFamilyVersion
+      ).toHaveBeenCalledWith('openai', 'extension-installation-0', 'csrf-123')
     );
     expect(
-      extensionsApi.switchSettingsPluginFamilyVersion
+      extensionsApi.enableSettingsInstalledExtension
     ).not.toHaveBeenCalled();
   });
 

@@ -14,9 +14,9 @@ use axum::{
     Json,
 };
 use control_plane::plugin_management::{
-    group_installed_extension_families, AssignPluginCommand, ExtensionArtifactInstallOutcome,
+    group_installed_extension_families, ExtensionArtifactInstallOutcome,
     ExtensionInstallationService, ExtensionRiskOverride, InstallExtensionArtifactCommand,
-    InstallExtensionNodePluginCommand, InstalledExtensionFamily, SwitchPluginVersionCommand,
+    InstallExtensionNodePluginCommand, InstalledExtensionFamily,
 };
 use plugin_framework::{intake_package_bytes, PackageIntakePolicy, PluginConsumptionKind};
 use uuid::Uuid;
@@ -90,7 +90,9 @@ use builtin_mcp::builtin_frontstage_catalog_entry;
 pub(crate) use builtin_mcp::BUILTIN_FRONTSTAGE_CATALOG_ID;
 use catalog_page::load_catalog_page;
 pub use dto::*;
-use managed_schema::{prepare_managed_schema, retain_managed_schema, ManagedSchemaDeclaration};
+use managed_schema::retain_managed_schema;
+#[cfg(any(test, feature = "test-support"))]
+use managed_schema::{prepare_managed_schema, ManagedSchemaDeclaration};
 
 pub(super) fn route_assembly(
     plugin_upload_max_bytes: usize,
@@ -837,7 +839,6 @@ struct NodePluginInspection {
     signature_algorithm: Option<String>,
     signing_key_id: Option<String>,
     application_action: domain::ExtensionApplicationAction,
-    managed_schema: Option<ManagedSchemaDeclaration>,
 }
 
 test_support_item! { , [#[derive(Debug)]
@@ -853,7 +854,6 @@ struct UploadedExtensionArtifact {
     signature_algorithm: Option<String>,
     signing_key_id: Option<String>,
     application_action: domain::ExtensionApplicationAction,
-    managed_schema: Option<ManagedSchemaDeclaration>,
 }
 }
 
@@ -1191,7 +1191,6 @@ async fn inspect_node_plugin(
     )
     .await?;
     let manifest = intake.manifest.clone();
-    let managed_schema = ManagedSchemaDeclaration::from_manifest(&manifest)?;
     let catalog_plugin_type = control_plane::plugin_management::catalog_plugin_type(&manifest)?;
     let artifact_id = manifest.plugin_code()?.to_string();
     let category = match manifest.consumption_kind {
@@ -1219,7 +1218,6 @@ async fn inspect_node_plugin(
         } else {
             domain::ExtensionApplicationAction::None
         },
-        managed_schema,
     };
     let _ = tokio::fs::remove_dir_all(&intake.extracted_root).await;
     Ok(inspection)

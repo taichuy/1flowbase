@@ -9,6 +9,7 @@ pub mod console_permission_sync;
 pub mod console_policy_migration;
 pub mod error;
 pub mod i18n_catalog;
+pub mod notification_migration;
 pub mod persistence_projection;
 pub mod ports;
 pub mod system_backup;

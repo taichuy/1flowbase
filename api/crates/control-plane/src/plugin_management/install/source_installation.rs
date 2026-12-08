@@ -1,5 +1,22 @@
 use super::*;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum InstallIntent {
+    Upload,
+    OfficialStart,
+    OfficialSelectOnly,
+}
+
+impl InstallIntent {
+    fn official(start: bool) -> Self {
+        if start {
+            Self::OfficialStart
+        } else {
+            Self::OfficialSelectOnly
+        }
+    }
+}
+
 impl<R, H> PluginManagementService<R, H>
 where
     R: AuthRepository
@@ -27,26 +44,26 @@ where
         )
         .await?;
         self.ensure_console_package_kind(route_plugin_package(&intake.manifest)?)?;
-        self.install_intake_result(
-            command.actor_user_id,
-            intake,
-            Some(command.package_bytes),
-            json!({
-                "install_kind": "upload",
-                "file_name": file_name,
-            }),
-        )
-        .await
+        let install = self
+            .install_intake_result(
+                command.actor_user_id,
+                intake,
+                Some(command.package_bytes),
+                json!({
+                    "install_kind": "upload",
+                    "file_name": file_name,
+                }),
+            )
+            .await?;
+        self.finish_source_install(command.actor_user_id, install, InstallIntent::Upload)
+            .await
     }
 
     pub async fn install_uploaded_model_provider(
         &self,
         command: InstallUploadedPluginCommand,
     ) -> Result<InstallPluginResult> {
-        let actor_user_id = command.actor_user_id;
-        let installation_id = self.install_uploaded_plugin(command).await?.installation.id;
-        self.enable_and_assign_model_provider_installation(actor_user_id, installation_id)
-            .await
+        self.install_uploaded_plugin(command).await
     }
 
     pub async fn install_uploaded_network_egress_provider(
@@ -60,6 +77,63 @@ where
         &self,
         command: InstallExtensionNodePluginCommand,
     ) -> Result<InstallPluginResult> {
+        let actor = command.actor_user_id;
+        let (install, intent, _) = self.admit_extension_node_plugin(command).await?;
+        self.finish_source_install(actor, install, intent).await
+    }
+
+    /// Extension Center needs a schema receipt even for an install-only action. Apply the
+    /// admitted archive's declaration before making any selection. The activation owner
+    /// still verifies the package and grants; only this command's schema work is reused.
+    pub async fn install_extension_node_plugin_with_schema(
+        mut self,
+        command: InstallExtensionNodePluginCommand,
+    ) -> Result<(
+        InstallPluginResult,
+        Option<(
+            crate::ports::ManagedSchemaPreview,
+            crate::ports::ManagedSchemaApplyReceipt,
+        )>,
+    )>
+    where
+        R: crate::ports::ManagedSchemaRepository
+            + crate::ports::ModelDefinitionRepository
+            + crate::ports::PluginContributionAuthorityRepository
+            + RoleConsolePolicyReader
+            + crate::ports::McpManagementRepository
+            + Clone
+            + 'static,
+    {
+        let actor_id = command.actor_user_id;
+        let (install, intent, manifest) = self.admit_extension_node_plugin(command).await?;
+        let actor = load_actor_context_for_user(&self.repository, actor_id).await?;
+        let schema = super::super::managed_activation::apply_manifest_schema(
+            &self.repository,
+            actor.current_workspace_id,
+            &manifest,
+        )
+        .await?;
+        if schema.is_some() {
+            let mut preparation = ManagedPluginActivationService::new(
+                self.repository.clone(),
+                self.node_id.clone(),
+                self.install_root.clone(),
+            );
+            preparation.admitted_schema =
+                Some((actor.current_workspace_id, install.installation.id));
+            self = self.with_managed_activation_preparation(Arc::new(preparation));
+        }
+        Ok((
+            self.finish_source_install(actor_id, install, intent)
+                .await?,
+            schema,
+        ))
+    }
+
+    async fn admit_extension_node_plugin(
+        &self,
+        command: InstallExtensionNodePluginCommand,
+    ) -> Result<(InstallPluginResult, InstallIntent, PluginManifestV1)> {
         let intake = intake_package_bytes(
             &command.package_bytes,
             &PackageIntakePolicy {
@@ -79,7 +153,8 @@ where
         if expected_category != command.category {
             return Err(ControlPlaneError::InvalidInput("extension_catalog_category").into());
         }
-        let package_kind = route_plugin_package(&intake.manifest)?;
+        route_plugin_package(&intake.manifest)?;
+        let manifest = intake.manifest.clone();
         let install = self
             .install_intake_result(
                 command.actor_user_id,
@@ -92,57 +167,12 @@ where
                 }),
             )
             .await?;
-        if is_host_extension_installation(&install.installation) {
-            return Ok(install);
-        }
-        if is_system_managed_service(&install.installation) {
-            return self
-                .upgrade_active_managed_service(command.actor_user_id, install)
-                .await;
-        }
-        self.ensure_initial_managed_assignment(command.actor_user_id, &install.installation)
-            .await?;
-        self.enable_plugin(EnablePluginCommand {
-            actor_user_id: command.actor_user_id,
-            installation_id: install.installation.id,
-        })
-        .await?;
-        if package_kind == RoutedPluginPackageKind::ProviderDistributionRuleRuntime {
-            let previous = self
-                .repository
-                .list_installations()
-                .await?
-                .into_iter()
-                .filter(|candidate| {
-                    candidate.id != install.installation.id
-                        && candidate.provider_code == install.installation.provider_code
-                        && candidate.metadata_json["plugin_type"] == "provider_distribution_rule"
-                        && candidate.desired_state == domain::PluginDesiredState::ActiveRequested
-                })
-                .collect::<Vec<_>>();
-            for candidate in previous {
-                self.disable_plugin(DisablePluginCommand {
-                    actor_user_id: command.actor_user_id,
-                    installation_id: candidate.id,
-                })
-                .await?;
-            }
-        }
-        let installation = self
-            .repository
-            .get_installation(install.installation.id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
-        let local_artifact = self
-            .repository
-            .get_artifact_instance(&self.node_id, installation.id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_artifact_instance"))?;
-        Ok(InstallPluginResult {
-            installation,
-            local_artifact,
-            task: install.task,
-        })
+        let intent = if command.source_kind == "uploaded" {
+            InstallIntent::Upload
+        } else {
+            InstallIntent::official(!is_system_managed_service(&install.installation))
+        };
+        Ok((install, intent, manifest))
     }
 
     pub async fn install_official_plugin(
@@ -207,44 +237,34 @@ where
             return Err(ControlPlaneError::Conflict("extension_catalog_package_mismatch").into());
         }
         self.ensure_console_package_kind(package_kind)?;
-        let result = async {
-            let mut detail_json = json!({
-                "install_kind": "official_source",
-                "plugin_id": command.plugin_id,
-                "file_name": downloaded.file_name,
-            });
-            if let Some(compatibility_override) = compatibility_override.clone() {
-                detail_json["compatibility_override"] = compatibility_override;
-            }
-            detail_json["risk_warnings"] = json!(risk_warnings);
-            if let Some(risk_override) = risk_override.clone() {
-                detail_json["risk_override"] = risk_override;
-            }
-            let install = self
-                .install_intake_result(
-                    command.actor_user_id,
-                    intake,
-                    Some(downloaded.package_bytes.clone()),
-                    detail_json,
-                )
-                .await?;
-            if is_host_extension_installation(&install.installation)
-                || is_system_managed_service(&install.installation)
-            {
-                return Ok::<InstallPluginResult, anyhow::Error>(install);
-            }
-            if self.is_network_egress_provider_console_operation() {
-                Ok(install)
-            } else {
-                self.enable_and_assign_model_provider_installation(
-                    command.actor_user_id,
-                    install.installation.id,
-                )
-                .await
-            }
+        let mut detail_json = json!({
+            "install_kind": "official_source",
+            "plugin_id": command.plugin_id,
+            "file_name": downloaded.file_name,
+        });
+        if let Some(compatibility_override) = compatibility_override.clone() {
+            detail_json["compatibility_override"] = compatibility_override;
         }
-        .await;
-        result
+        detail_json["risk_warnings"] = json!(risk_warnings);
+        if let Some(risk_override) = risk_override.clone() {
+            detail_json["risk_override"] = risk_override;
+        }
+        let install = self
+            .install_intake_result(
+                command.actor_user_id,
+                intake,
+                Some(downloaded.package_bytes.clone()),
+                detail_json,
+            )
+            .await?;
+        let start = !is_system_managed_service(&install.installation)
+            && !self.is_network_egress_provider_console_operation();
+        self.finish_source_install(
+            command.actor_user_id,
+            install,
+            InstallIntent::official(start),
+        )
+        .await
     }
 
     pub async fn install_resolved_official_plugin(
@@ -315,62 +335,160 @@ where
                 detail_json,
             )
             .await?;
-        if is_host_extension_installation(&install.installation) {
-            return Ok(install);
+        let start = !is_system_managed_service(&install.installation)
+            && !self.is_network_egress_provider_console_operation();
+        self.finish_source_install(
+            command.actor_user_id,
+            install,
+            InstallIntent::official(start),
+        )
+        .await
+    }
+
+    async fn apply_source_selection(
+        &self,
+        actor: &domain::ActorContext,
+        target: &domain::PluginInstallationRecord,
+        intent: InstallIntent,
+    ) -> Result<Option<domain::PluginTaskRecord>> {
+        if is_host_extension_installation(target) {
+            return Ok(None);
         }
-        if is_system_managed_service(&install.installation) {
-            return self
-                .upgrade_active_managed_service(command.actor_user_id, install)
-                .await;
+        let current = self
+            .selected_family_installation(actor.current_workspace_id, target)
+            .await?;
+        let enable = || {
+            self.enable_plugin(EnablePluginCommand {
+                actor_user_id: actor.user_id,
+                installation_id: target.id,
+            })
+        };
+        if let Some(current) = current {
+            if current.id == target.id {
+                return if intent == InstallIntent::Upload {
+                    Ok(Some(
+                        self.request_plugin_enable_with_lock_mode(
+                            EnablePluginCommand {
+                                actor_user_id: actor.user_id,
+                                installation_id: target.id,
+                            },
+                            domain::PluginTaskKind::Enable,
+                            crate::plugin_management::family::EnableMode::SelectedUpload,
+                        )
+                        .await?,
+                    ))
+                } else {
+                    Ok(None)
+                };
+            }
+            self.ensure_model_provider_target(&current)?;
+            return Ok(Some(
+                self.switch_family_installation(
+                    actor,
+                    &target.provider_code,
+                    &current,
+                    target,
+                    actor.user_id,
+                    None,
+                )
+                .await?,
+            ));
         }
-        if self.is_network_egress_provider_console_operation() {
-            Ok(install)
+        if !is_system_managed_service(target)
+            && !crate::plugin_management::family::supports_workspace_assignment(target)
+        {
+            // These node runtimes historically selected a version by active state alone.
+            // Keep the old owners serving until activation of the replacement succeeds.
+            let siblings = self
+                .repository
+                .list_installations()
+                .await?
+                .into_iter()
+                .filter(|candidate| {
+                    candidate.id != target.id
+                        && candidate.category == target.category
+                        && candidate.organization == target.organization
+                        && candidate.provider_code == target.provider_code
+                        && candidate.contract_version == target.contract_version
+                        && candidate.desired_state == domain::PluginDesiredState::ActiveRequested
+                })
+                .collect::<Vec<_>>();
+            if intent == InstallIntent::OfficialSelectOnly && siblings.is_empty() {
+                return Ok(None);
+            }
+            let task = enable().await?;
+            for (index, sibling) in siblings.iter().enumerate() {
+                if let Err(error) = self
+                    .disable_plugin(DisablePluginCommand {
+                        actor_user_id: actor.user_id,
+                        installation_id: sibling.id,
+                    })
+                    .await
+                {
+                    // Retirement can fail after persisting Disabled. Restore every owner
+                    // touched by this attempt, including the one that raised the error.
+                    for owner in &siblings[..=index] {
+                        if let Err(restore_error) = self
+                            .enable_plugin(EnablePluginCommand {
+                                actor_user_id: actor.user_id,
+                                installation_id: owner.id,
+                            })
+                            .await
+                        {
+                            tracing::error!(installation_id = %owner.id, %restore_error, "failed to restore runtime after sibling retirement failure");
+                        }
+                    }
+                    if let Err(rollback_error) = self
+                        .disable_plugin(DisablePluginCommand {
+                            actor_user_id: actor.user_id,
+                            installation_id: target.id,
+                        })
+                        .await
+                    {
+                        tracing::error!(installation_id = %target.id, %rollback_error, "failed to disable rejected replacement runtime");
+                    }
+                    return Err(error);
+                }
+            }
+            return Ok(Some(task));
+        }
+        if intent == InstallIntent::OfficialSelectOnly {
+            return Ok(None);
+        }
+        if is_system_managed_service(target) {
+            Ok(Some(enable().await?))
         } else {
-            self.enable_and_assign_model_provider_installation(
-                command.actor_user_id,
-                install.installation.id,
-            )
-            .await
+            // Concurrent first installs must never overwrite an assignment by ordinary assign.
+            Ok(Some(
+                self.switch_version(SwitchPluginVersionCommand {
+                    actor_user_id: actor.user_id,
+                    provider_code: target.provider_code.clone(),
+                    target_installation_id: target.id,
+                })
+                .await?,
+            ))
         }
     }
 
-    async fn upgrade_active_managed_service(
+    async fn finish_source_install(
         &self,
         actor_user_id: Uuid,
         mut install: InstallPluginResult,
+        intent: InstallIntent,
     ) -> Result<InstallPluginResult> {
-        let Some(current) = self
-            .active_system_managed_family_installation(&install.installation)
+        let actor = load_actor_context_for_user(&self.repository, actor_user_id).await?;
+        let Some(task) = self
+            .apply_source_selection(&actor, &install.installation, intent)
             .await?
         else {
-            // First install and deliberately disabled families still require explicit enable.
             return Ok(install);
         };
-        if current.id == install.installation.id
-            || !matches!(
-                (parse_semver(&install.installation.plugin_version), parse_semver(&current.plugin_version)),
-                (Some(target), Some(previous)) if target > previous
-            )
-        {
-            return Ok(install);
-        }
-        let actor = load_actor_context_for_user(&self.repository, actor_user_id).await?;
-        let task = self
-            .switch_family_installation(
-                &actor,
-                &install.installation.provider_code,
-                &current,
-                &install.installation,
-                actor_user_id,
-                None,
-            )
-            .await?;
+        install.task = task;
         let local = self
             .ready_current_node_installation(install.installation.id)
             .await?;
         install.installation = local.installation;
         install.local_artifact = local.artifact;
-        install.task = task;
         Ok(install)
     }
 }

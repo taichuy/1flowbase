@@ -28,6 +28,7 @@ pub struct ManagedPluginActivationService<R> {
     repository: R,
     node_id: String,
     install_root: PathBuf,
+    pub(super) admitted_schema: Option<(uuid::Uuid, uuid::Uuid)>,
 }
 impl<R> ManagedPluginActivationService<R> {
     pub fn new(repository: R, node_id: String, install_root: PathBuf) -> Self {
@@ -35,6 +36,7 @@ impl<R> ManagedPluginActivationService<R> {
             repository,
             node_id,
             install_root,
+            admitted_schema: None,
         }
     }
 }
@@ -105,20 +107,8 @@ where
         .await?;
         // Approval is durable even if later schema application or activation fails. Retry reuses
         // exact approvals; failed activation must never erase a concurrent grant or revoke.
-        if !manifest.data_models.is_empty() {
-            let owner = plugin_framework::PluginSchemaOwner {
-                publisher_namespace: manifest.publisher_namespace.clone(),
-                plugin_code: manifest.plugin_code()?.to_string(),
-                plugin_version: manifest.version.clone(),
-            };
-            let (plan, _) = prepare_managed_schema_plan(
-                &self.repository,
-                actor.current_workspace_id,
-                owner,
-                &manifest.data_models,
-            )
-            .await?;
-            self.repository.apply_managed_schema(&plan).await?;
+        if self.admitted_schema != Some((actor.current_workspace_id, installation_id)) {
+            apply_manifest_schema(&self.repository, actor.current_workspace_id, &manifest).await?;
         }
         if let Some(template) = template {
             self.repository
@@ -127,4 +117,33 @@ where
         }
         Ok(())
     }
+}
+
+/// Compile and apply only the declaration from the content-verified package.
+pub(super) async fn apply_manifest_schema<
+    R: ManagedSchemaRepository + ModelDefinitionRepository,
+>(
+    repository: &R,
+    workspace: uuid::Uuid,
+    manifest: &plugin_framework::PluginManifestV1,
+) -> Result<
+    Option<(
+        crate::ports::ManagedSchemaPreview,
+        crate::ports::ManagedSchemaApplyReceipt,
+    )>,
+> {
+    if manifest.data_models.is_empty() {
+        return Ok(None);
+    }
+    let owner = plugin_framework::PluginSchemaOwner {
+        publisher_namespace: manifest.publisher_namespace.clone(),
+        plugin_code: manifest.plugin_code()?.to_string(),
+        plugin_version: manifest.version.clone(),
+    };
+    let (plan, preview) =
+        prepare_managed_schema_plan(repository, workspace, owner, &manifest.data_models).await?;
+    Ok(Some((
+        preview,
+        repository.apply_managed_schema(&plan).await?,
+    )))
 }

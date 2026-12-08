@@ -33,6 +33,7 @@ pub(super) type LoadHook =
 
 #[derive(Clone, Default)]
 pub(super) struct Runtime {
+    managed_store: Option<PgControlPlaneStore>,
     pub(super) activated: Arc<Mutex<Vec<Uuid>>>,
     pub(super) retired: Arc<Mutex<Vec<Uuid>>>,
     pub(super) on_ensure_loaded: Arc<Mutex<Option<(Uuid, LoadHook)>>>,
@@ -48,10 +49,74 @@ impl ProviderRuntimePort for Runtime {
     ) -> Result<()> {
         Ok(())
     }
+    async fn switch_managed_installation(
+        &self,
+        workspace_id: Uuid,
+        current: Uuid,
+        target: Uuid,
+        audit: domain::AuditLogRecord,
+        task: domain::PluginTaskRecord,
+    ) -> Result<domain::PluginTaskRecord> {
+        let store = self
+            .managed_store
+            .as_ref()
+            .ok_or_else(|| anyhow::anyhow!("managed switch fixture not configured"))?;
+        let result = async {
+            let lease = store
+                .lock_managed_installation_switch(&ManagedInstallationSwitch {
+                    workspace_id,
+                    current_installation_id: current,
+                    target_installation_id: target,
+                    installation_ids: vec![current, target],
+                    node_id: NODE.into(),
+                    quarantined_installations: Default::default(),
+                    validate_manifest: validate_installed_managed_manifest,
+                })
+                .await?;
+            let types = control_plane::notifications::compatible_notification_migration_types(
+                &lease
+                    .authority()
+                    .installation(current)
+                    .expect("locked current")
+                    .metadata_json,
+                &lease
+                    .authority()
+                    .installation(target)
+                    .expect("locked target")
+                    .metadata_json,
+            )?;
+            lease.commit_with_catalog(audit, None, types, None).await
+        }
+        .await;
+        let completed = store
+            .update_task_status(&UpdatePluginTaskStatusInput {
+                task_id: task.id,
+                status: if result.is_ok() {
+                    domain::PluginTaskStatus::Succeeded
+                } else {
+                    domain::PluginTaskStatus::Failed
+                },
+                status_message: result.as_ref().err().map(ToString::to_string),
+                detail_json: task.detail_json,
+            })
+            .await?;
+        result.map(|_| completed)
+    }
     async fn ensure_loaded(
         &self,
         local: &LocalPluginInstallationRecord,
     ) -> Result<Option<domain::LoadedRuntimeArtifactIdentity>> {
+        if self.managed_store.is_some() && local.contract_version == "1flowbase.extension-bus/v1" {
+            let raw = fs::read_to_string(
+                std::path::Path::new(local.local_path().expect("managed artifact"))
+                    .join("manifest.yaml"),
+            )?;
+            anyhow::ensure!(
+                validate_installed_managed_manifest(&local.installation, &raw).is_some(),
+                "invalid managed fixture"
+            );
+            return Ok(None);
+        }
         plugin_framework::provider_package::ProviderPackage::load_from_dir(
             local.local_path().expect("ready local package"),
         )?;
@@ -126,9 +191,18 @@ pub(super) struct Fixture {
 }
 impl Fixture {
     pub(super) async fn new() -> Self {
+        Self::with_managed_runtime(false).await
+    }
+    pub(super) async fn managed() -> Self {
+        Self::with_managed_runtime(true).await
+    }
+    async fn with_managed_runtime(managed: bool) -> Self {
         let (store, workspace, actor) = super::support::seed_store().await;
         let root = std::env::temp_dir().join(format!("plugin-version-pg-{}", Uuid::now_v7()));
-        let runtime = Runtime::default();
+        let runtime = Runtime {
+            managed_store: managed.then(|| store.clone()),
+            ..Default::default()
+        };
         let service = PluginManagementService::new(
             store.clone(),
             runtime.clone(),
@@ -136,6 +210,11 @@ impl Fixture {
             root.join("artifacts"),
         )
         .with_node_id(NODE);
+        let service = if managed {
+            service.with_managed_activation()
+        } else {
+            service
+        };
         Self {
             store,
             workspace,

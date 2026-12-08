@@ -367,6 +367,9 @@ runtime:
     )
     .await
     .unwrap();
+    let source = Uuid::now_v7();
+    sqlx::query("insert into data_source_instances(id,workspace_id,installation_id,source_code,display_name,status,created_by) values($1,$2,$3,'fixture_source','Source','active',$4)")
+        .bind(source).bind(workspace.id).bind(installation_v1).bind(actor.id).execute(store.pool()).await.unwrap();
     let outcome = control_plane_contracts::ports::PluginRepository::commit_provider_version_switch(
         &store,
         &control_plane_contracts::ports::CommitProviderVersionSwitchInput {
@@ -381,20 +384,76 @@ runtime:
             target_local_path: target.local_path.unwrap(),
             target_manifest_fingerprint: target.manifest_fingerprint,
             target_protocol: "openai_compatible".into(),
-            model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-            catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+            provider_catalog: Some((
+                domain::ModelProviderDiscoveryMode::Hybrid,
+                domain::ModelProviderCatalogSource::Hybrid,
+            )),
             actor_user_id: actor.id,
         },
     )
     .await
     .unwrap();
 
-    assert_eq!(outcome.migrated_instance_count, 1);
+    assert_eq!(outcome.migrated_instance_count, 2);
+    assert_eq!(
+        sqlx::query_scalar::<_, Uuid>(
+            "select installation_id from data_source_instances where id=$1"
+        )
+        .bind(source)
+        .fetch_one(store.pool())
+        .await
+        .unwrap(),
+        installation_v2
+    );
     assert!(outcome.retired_previous.is_some());
     let moved = ModelProviderRepository::get_instance(&store, workspace.id, instance.id)
         .await
         .unwrap()
         .unwrap();
     assert_eq!(moved.installation_id, installation_v2);
+    // Simulate historical rows left behind by an older writer; the target now owns the assignment.
+    use control_plane_contracts::ports::PluginRepository;
+    assert!(store
+        .list_active_workspace_assignments()
+        .await
+        .unwrap()
+        .iter()
+        .any(|a| a.workspace_id == workspace.id && a.installation_id == installation_v2));
+    sqlx::query(
+        "update model_provider_instances set installation_id=$2,protocol='old' where id=$1",
+    )
+    .bind(instance.id)
+    .bind(installation_v1)
+    .execute(store.pool())
+    .await
+    .unwrap();
+    sqlx::query("update data_source_instances set installation_id=$2 where id=$1")
+        .bind(source)
+        .bind(installation_v1)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    sqlx::query("update provider_instance_model_catalog_cache set refresh_status='ready',models_json='[1]' where provider_instance_id=$1")
+        .bind(instance.id).execute(store.pool()).await.unwrap();
+    assert_eq!(
+        store
+            .reconcile_family_instances(workspace.id, installation_v2)
+            .await
+            .unwrap(),
+        2
+    );
+    let (id,protocol,status,models): (Uuid,String,String,serde_json::Value) = sqlx::query_as("select m.installation_id,m.protocol,c.refresh_status,c.models_json from model_provider_instances m join provider_instance_model_catalog_cache c on c.provider_instance_id=m.id where m.id=$1")
+        .bind(instance.id).fetch_one(store.pool()).await.unwrap();
+    assert_eq!(
+        (id, protocol.as_str(), status.as_str(), models),
+        (installation_v2, "openai_compatible", "idle", json!([]))
+    );
+    assert_eq!(
+        store
+            .reconcile_family_instances(workspace.id, installation_v2)
+            .await
+            .unwrap(),
+        0
+    );
     tokio::fs::remove_dir_all(root).await.unwrap();
 }

@@ -28,6 +28,13 @@ use super::{
     },
 };
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum EnableMode {
+    Request,
+    SelectedUpload,
+    SwitchCandidate,
+}
+
 pub struct EnablePluginCommand {
     pub actor_user_id: Uuid,
     pub installation_id: Uuid,
@@ -140,6 +147,77 @@ where
             .await
     }
 
+    pub(super) async fn ensure_initial_workspace_assignment(
+        &self,
+        actor: &domain::ActorContext,
+        installation: &domain::PluginInstallationRecord,
+    ) -> Result<()> {
+        let actor_user_id = actor.user_id;
+        // Establish first-install scope without replacing an existing family selection,
+        // including when another install wins concurrently. Assignment grants no capability.
+        if self
+            .repository
+            .create_initial_assignment(&CreatePluginAssignmentInput {
+                installation_id: installation.id,
+                workspace_id: actor.current_workspace_id,
+                provider_code: installation.provider_code.clone(),
+                actor_user_id,
+            })
+            .await?
+            .is_some()
+        {
+            self.repository
+                .append_audit_log(&audit_log(
+                    Some(actor.current_workspace_id),
+                    Some(actor_user_id),
+                    "plugin_assignment",
+                    Some(installation.id),
+                    "plugin.assigned",
+                    json!({"provider_code":installation.provider_code}),
+                ))
+                .await?;
+            if is_model_provider_installation(installation) {
+                self.invalidate_model_routing_catalog(actor.current_workspace_id)
+                    .await;
+            }
+        }
+        Ok(())
+    }
+
+    // Only restore the revision written by this activation. A stale attempt may
+    // neither disable a newer owner nor publish LoadFailed for it.
+    async fn restore_failed_enable(
+        &self,
+        attempted: &domain::PluginInstallationRecord,
+        previous: domain::PluginDesiredState,
+        actor_user_id: Uuid,
+    ) -> bool {
+        if previous != domain::PluginDesiredState::Disabled
+            && attempted.contract_version != "1flowbase.extension-bus/v1"
+        {
+            return true;
+        }
+        match self
+            .repository
+            .compare_restore_desired_state(
+                &control_plane_contracts::ports::CompareRestorePluginDesiredStateInput {
+                    installation_id: attempted.id,
+                    expected_updated_at: attempted.updated_at,
+                    expected_desired_state: attempted.desired_state,
+                    restore_desired_state: previous,
+                    actor_user_id,
+                },
+            )
+            .await
+        {
+            Ok(restored) => restored,
+            Err(error) => {
+                tracing::error!(installation_id = %attempted.id, %error, "failed to restore rejected activation desired state");
+                false
+            }
+        }
+    }
+
     pub async fn enable_plugin(
         &self,
         command: EnablePluginCommand,
@@ -153,16 +231,17 @@ where
         command: EnablePluginCommand,
         task_kind: domain::PluginTaskKind,
     ) -> Result<domain::PluginTaskRecord> {
-        self.request_plugin_enable_with_lock_mode(command, task_kind, false)
+        self.request_plugin_enable_with_lock_mode(command, task_kind, EnableMode::Request)
             .await
     }
 
-    async fn request_plugin_enable_with_lock_mode(
+    pub(super) async fn request_plugin_enable_with_lock_mode(
         &self,
         command: EnablePluginCommand,
         task_kind: domain::PluginTaskKind,
-        caller_holds_runtime_lock: bool,
+        mode: EnableMode,
     ) -> Result<domain::PluginTaskRecord> {
+        let caller_holds_runtime_lock = mode == EnableMode::SwitchCandidate;
         let actor = load_actor_context_for_user(&self.repository, command.actor_user_id).await?;
         self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
             .await?;
@@ -172,13 +251,27 @@ where
             .await?
             .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
         self.ensure_model_provider_target(&installation)?;
-        if let Some(current) = self
-            .active_system_managed_family_installation(&installation)
-            .await?
-        {
-            if current.id != installation.id {
-                // Enabling another version replaces the family owner through the existing
-                // candidate publication transaction; never publish two active service owners.
+        let requires_restart = is_host_extension_installation(&installation);
+        let workspace_managed = !requires_restart
+            && supports_workspace_assignment(&installation)
+            && !is_system_managed_service(&installation)
+            && installation.contract_version == "1flowbase.extension-bus/v1";
+        // A legacy switch already owns both runtime locks and publishes the assignment
+        // in its commit. Its inner enable must only activate the target.
+        if !caller_holds_runtime_lock {
+            let current = if workspace_managed {
+                self.ensure_initial_workspace_assignment(&actor, &installation)
+                    .await?;
+                self.assigned_family_installation(
+                    actor.current_workspace_id,
+                    &installation.provider_code,
+                )
+                .await?
+            } else {
+                self.active_system_managed_family_installation(&installation)
+                    .await?
+            };
+            if let Some(current) = current.filter(|current| current.id != installation.id) {
                 return Box::pin(self.switch_family_installation(
                     &actor,
                     &installation.provider_code,
@@ -190,7 +283,6 @@ where
                 .await;
             }
         }
-        let requires_restart = is_host_extension_installation(&installation);
 
         let task_id = Uuid::now_v7();
         let task = self
@@ -198,7 +290,11 @@ where
             .create_task(&CreatePluginTaskInput {
                 task_id,
                 installation_id: Some(command.installation_id),
-                workspace_id: None,
+                workspace_id: (task_kind == domain::PluginTaskKind::SwitchVersion
+                    && !requires_restart
+                    && !is_system_managed_service(&installation)
+                    && supports_workspace_assignment(&installation))
+                .then_some(actor.current_workspace_id),
                 provider_code: installation.provider_code.clone(),
                 task_kind,
                 status: domain::PluginTaskStatus::Queued,
@@ -224,11 +320,35 @@ where
                 Some(runtime_lock.lock().await)
             };
             let was_active_on_node = !requires_restart
-                && self.current_node_runtime_is_active(command.installation_id).await?;
-            let local_installation = self
-            .ready_current_node_installation(command.installation_id)
-            .await?;
-            self.prepare_managed_activation(&actor, &installation).await?;
+                && self
+                    .current_node_runtime_is_active(command.installation_id)
+                    .await?;
+            let ready = async {
+                let local = self
+                    .ready_current_node_installation(command.installation_id)
+                    .await?;
+                self.prepare_managed_activation(&actor, &local.installation)
+                    .await?;
+                Ok::<_, anyhow::Error>(local)
+            }
+            .await;
+            let local_installation = match ready {
+                Err(error) if mode == EnableMode::SelectedUpload => {
+                    if installation.desired_state != domain::PluginDesiredState::Disabled
+                        && self
+                            .restore_failed_enable(
+                                &installation,
+                                domain::PluginDesiredState::Disabled,
+                                command.actor_user_id,
+                            )
+                            .await
+                    {
+                        self.runtime.deactivate_plugin(&installation).await?;
+                    }
+                    return Err(error);
+                }
+                result => result?,
+            };
             let updated = self
                 .repository
                 .update_desired_state(&UpdatePluginDesiredStateInput {
@@ -241,6 +361,11 @@ where
                     actor_user_id: command.actor_user_id,
                 })
                 .await?;
+            let prior_desired_state = if mode == EnableMode::SelectedUpload {
+                domain::PluginDesiredState::Disabled
+            } else {
+                local_installation.desired_state
+            };
             let runtime_installation = domain::LocalPluginInstallationRecord {
                 installation: updated,
                 artifact: local_installation.artifact,
@@ -250,53 +375,112 @@ where
             } else {
                 match self.runtime.activate_plugin(&runtime_installation).await {
                     Ok(loaded) => {
-                        let error = match self.try_mark_current_node_runtime_active(&runtime_installation, loaded.as_ref()).await? {
-                            ActivatePluginArtifactOutcome::Activated(_) => None,
-                            ActivatePluginArtifactOutcome::Disabled => Some(ControlPlaneError::Conflict("plugin_installation_disabled")),
-                            ActivatePluginArtifactOutcome::ArtifactInvalidated => Some(ControlPlaneError::PluginUnavailable),
+                        let failure: Option<anyhow::Error> = match self
+                            .try_mark_current_node_runtime_active(
+                                &runtime_installation,
+                                loaded.as_ref(),
+                            )
+                            .await
+                        {
+                            Ok(ActivatePluginArtifactOutcome::Activated(_)) => None,
+                            Ok(ActivatePluginArtifactOutcome::Disabled) => Some(
+                                ControlPlaneError::Conflict("plugin_installation_disabled").into(),
+                            ),
+                            Ok(ActivatePluginArtifactOutcome::ArtifactInvalidated) => {
+                                Some(ControlPlaneError::PluginUnavailable.into())
+                            }
+                            Err(error) => Some(error),
                         };
-                        if let Some(error) = error {
-                            self.deactivate_rejected_activation(&runtime_installation.installation, was_active_on_node).await?;
-                            return Err(error.into());
+                        if let Some(error) = failure {
+                            let restored = self
+                                .restore_failed_enable(
+                                    &runtime_installation,
+                                    prior_desired_state,
+                                    command.actor_user_id,
+                                )
+                                .await;
+                            if restored && mode == EnableMode::SelectedUpload {
+                                self.runtime
+                                    .deactivate_plugin(&runtime_installation.installation)
+                                    .await?;
+                            } else {
+                                self.deactivate_rejected_activation(
+                                    &runtime_installation.installation,
+                                    was_active_on_node,
+                                )
+                                .await?;
+                            }
+                            if caller_holds_runtime_lock
+                                && restored
+                                && prior_desired_state == domain::PluginDesiredState::Disabled
+                            {
+                                // Switch compensation publishes the rejected candidate as inactive;
+                                // a standalone enable instead retains the artifact diagnostic.
+                                self.mark_current_node_runtime_status(
+                                    &runtime_installation,
+                                    domain::PluginRuntimeStatus::Inactive,
+                                    Some(error.to_string()),
+                                )
+                                .await?;
+                            }
+                            return Err(error);
                         }
                         runtime_installation.installation.clone()
                     }
                     Err(error) => {
-                        let managed = installation.category == domain::ExtensionCategory::RuntimeExtensions
-                            && installation.contract_version == "1flowbase.extension-bus/v1";
-                        let mark_failure = if managed {
-                            match self.repository.compare_restore_desired_state(
-                                &control_plane_contracts::ports::CompareRestorePluginDesiredStateInput {
-                                    installation_id: installation.id,
-                                    expected_updated_at: runtime_installation.updated_at,
-                                    expected_desired_state: runtime_installation.desired_state,
-                                    restore_desired_state: installation.desired_state,
-                                    actor_user_id: command.actor_user_id,
-                                },
-                            ).await {
-                                Ok(restored) => restored,
-                                Err(restore_error) => {
-                                    tracing::error!(installation_id = %installation.id, %restore_error,
-                                        "failed to restore rejected managed activation desired state");
-                                    false
-                                }
-                            }
-                        } else { true };
-                        if mark_failure {
-                            if let Err(status_error) = self.mark_current_node_runtime_status(
+                        let mark_failure = self
+                            .restore_failed_enable(
                                 &runtime_installation,
-                                domain::PluginRuntimeStatus::LoadFailed,
-                                Some(error.to_string()),
-                            ).await {
-                                if !managed { return Err(status_error); }
+                                prior_desired_state,
+                                command.actor_user_id,
+                            )
+                            .await;
+                        if mark_failure {
+                            if mode == EnableMode::SelectedUpload {
+                                self.runtime
+                                    .deactivate_plugin(&runtime_installation.installation)
+                                    .await?;
+                            }
+                            if let Err(status_error) = self
+                                .mark_current_node_runtime_status(
+                                    &runtime_installation,
+                                    domain::PluginRuntimeStatus::LoadFailed,
+                                    Some(error.to_string()),
+                                )
+                                .await
+                            {
                                 tracing::warn!(installation_id = %installation.id, %status_error,
-                                    "failed to record rejected managed activation status");
+                                    "failed to record rejected activation status");
                             }
                         }
                         return Err(error);
                     }
                 }
             };
+            if !caller_holds_runtime_lock
+                && !requires_restart
+                && supports_workspace_assignment(&installation)
+                && !is_system_managed_service(&installation)
+            {
+                // Legacy contracts reject an assignment to a disabled installation. Activate
+                // first, then insert only if the workspace still has no selection.
+                if task_kind == domain::PluginTaskKind::SwitchVersion && !workspace_managed {
+                    self.ensure_initial_workspace_assignment(&actor, &installation)
+                        .await?;
+                    let current = self
+                        .assigned_family_installation(
+                            actor.current_workspace_id,
+                            &installation.provider_code,
+                        )
+                        .await?;
+                    if current.as_ref().map(|record| record.id) != Some(installation.id) {
+                        return Err(ControlPlaneError::Conflict("plugin_assignment_changed").into());
+                    }
+                }
+                self.repository
+                    .reconcile_family_instances(actor.current_workspace_id, loaded.id)
+                    .await?;
+            }
             self.repository
                 .append_audit_log(&audit_log(
                     Some(actor.current_workspace_id),
@@ -315,8 +499,10 @@ where
 
         match enable_result {
             Ok(updated) => {
-                self.invalidate_model_routing_catalog(actor.current_workspace_id)
-                    .await;
+                if is_model_provider_installation(&updated) {
+                    self.invalidate_model_routing_catalog(actor.current_workspace_id)
+                        .await;
+                }
                 self.transition_task(
                     &running_task,
                     domain::PluginTaskStatus::Succeeded,
@@ -427,8 +613,10 @@ where
         .await;
         match disabled {
             Ok(updated) => {
-                self.invalidate_model_routing_catalog(actor.current_workspace_id)
-                    .await;
+                if is_model_provider_installation(&updated) {
+                    self.invalidate_model_routing_catalog(actor.current_workspace_id)
+                        .await;
+                }
                 self.transition_task(
                     &running_task,
                     domain::PluginTaskStatus::Succeeded,
@@ -528,8 +716,10 @@ where
 
         match assign_result {
             Ok(()) => {
-                self.invalidate_model_routing_catalog(actor.current_workspace_id)
-                    .await;
+                if is_model_provider_installation(&installation) {
+                    self.invalidate_model_routing_catalog(actor.current_workspace_id)
+                        .await;
+                }
                 self.transition_task(
                     &running_task,
                     domain::PluginTaskStatus::Succeeded,
@@ -566,32 +756,6 @@ where
         self.ensure_use_case_permission(&actor, "plugin_config.configure.all")
             .await?;
 
-        let native_target = self
-            .repository
-            .get_installation(command.target_installation_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
-        self.ensure_model_provider_target(&native_target)?;
-        if is_host_extension_installation(&native_target) {
-            if native_target.provider_code != command.provider_code {
-                return Err(
-                    ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into(),
-                );
-            }
-            return self
-                .request_plugin_enable(
-                    EnablePluginCommand {
-                        actor_user_id: command.actor_user_id,
-                        installation_id: native_target.id,
-                    },
-                    domain::PluginTaskKind::SwitchVersion,
-                )
-                .await;
-        }
-        let current = self
-            .load_current_family_installation(actor.current_workspace_id, &command.provider_code)
-            .await?;
-        self.ensure_model_provider_target(&current)?;
         let target = self
             .repository
             .get_installation(command.target_installation_id)
@@ -601,6 +765,27 @@ where
         if target.provider_code != command.provider_code {
             return Err(ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into());
         }
+        if !is_host_extension_installation(&target)
+            && !is_system_managed_service(&target)
+            && !supports_workspace_assignment(&target)
+        {
+            return Err(ControlPlaneError::Conflict("plugin_assignment_not_supported").into());
+        }
+        let current = self
+            .selected_family_installation(actor.current_workspace_id, &target)
+            .await?;
+        let Some(current) = current else {
+            return self
+                .request_plugin_enable(
+                    EnablePluginCommand {
+                        actor_user_id: command.actor_user_id,
+                        installation_id: target.id,
+                    },
+                    domain::PluginTaskKind::SwitchVersion,
+                )
+                .await;
+        };
+        self.ensure_model_provider_target(&current)?;
         if current.id == target.id {
             return Err(ControlPlaneError::Conflict("plugin_version_already_current").into());
         }
@@ -739,18 +924,46 @@ where
                 return Ok(current.clone());
             }
         }
-        let assignment = self
+        self.assigned_family_installation(workspace_id, provider_code)
+            .await?
+            .ok_or(ControlPlaneError::NotFound("plugin_assignment").into())
+    }
+
+    pub(super) async fn selected_family_installation(
+        &self,
+        workspace_id: Uuid,
+        target: &domain::PluginInstallationRecord,
+    ) -> Result<Option<domain::PluginInstallationRecord>> {
+        if is_system_managed_service(target) {
+            self.active_system_managed_family_installation(target).await
+        } else if !is_host_extension_installation(target) && supports_workspace_assignment(target) {
+            self.assigned_family_installation(workspace_id, &target.provider_code)
+                .await
+        } else {
+            Ok(None)
+        }
+    }
+
+    async fn assigned_family_installation(
+        &self,
+        workspace_id: Uuid,
+        provider_code: &str,
+    ) -> Result<Option<domain::PluginInstallationRecord>> {
+        let Some(assignment) = self
             .repository
             .list_assignments(workspace_id)
             .await?
             .into_iter()
-            .find(|item| item.provider_code == provider_code)
-            .ok_or(ControlPlaneError::NotFound("plugin_assignment"))?;
-
-        self.repository
-            .get_installation(assignment.installation_id)
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation").into())
+            .find(|a| a.provider_code == provider_code)
+        else {
+            return Ok(None);
+        };
+        Ok(Some(
+            self.repository
+                .get_installation(assignment.installation_id)
+                .await?
+                .ok_or(ControlPlaneError::NotFound("plugin_installation"))?,
+        ))
     }
 
     async fn reconcile_family_worker_demand(
@@ -818,16 +1031,15 @@ where
         actor_user_id: Uuid,
         compatibility_override: Option<&serde_json::Value>,
     ) -> Result<domain::PluginTaskRecord> {
+        if target.category != current.category
+            || target.organization != current.organization
+            || target.provider_code != current.provider_code
+            || current.provider_code != provider_code
+            || (is_host_extension_installation(current) && target.scope_id != current.scope_id)
+        {
+            return Err(ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into());
+        }
         if is_host_extension_installation(current) {
-            if target.category != current.category
-                || target.scope_id != current.scope_id
-                || target.organization != current.organization
-                || target.provider_code != current.provider_code
-            {
-                return Err(
-                    ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into(),
-                );
-            }
             return self
                 .request_plugin_enable(
                     EnablePluginCommand {
@@ -840,14 +1052,13 @@ where
         }
         let execution_scope =
             domain::managed_installation_scope(current, actor.current_workspace_id);
-        if current.contract_version == "1flowbase.extension-bus/v1"
-            && (domain::managed_installation_scope(target, actor.current_workspace_id)
-                != execution_scope
-                || target.contract_version != current.contract_version
-                || target.organization != current.organization
-                || target.provider_code != current.provider_code)
+        if domain::managed_installation_scope(target, actor.current_workspace_id) != execution_scope
+            || target.contract_version != current.contract_version
         {
             return Err(ControlPlaneError::InvalidInput("plugin_family_target_mismatch").into());
+        }
+        if execution_scope != domain::SYSTEM_SCOPE_ID && !supports_workspace_assignment(target) {
+            return Err(ControlPlaneError::Conflict("plugin_assignment_not_supported").into());
         }
         self.preflight_family_change(actor.current_workspace_id, current, Some(target))
             .await?;
@@ -897,9 +1108,32 @@ where
                 .await?;
                 return Err(error);
             }
-            return self.runtime.switch_managed_installation(execution_scope, current.id, target.id,
+            let result = self.runtime.switch_managed_installation(execution_scope, current.id, target.id,
                 audit_log((execution_scope != domain::SYSTEM_SCOPE_ID).then_some(execution_scope), Some(actor_user_id), if execution_scope == domain::SYSTEM_SCOPE_ID { "plugin_installation" } else { "plugin_assignment" }, Some(target.id), "plugin.version_switched",
                     json!({"previous_installation_id":current.id,"target_installation_id":target.id,"provider_code":provider_code})), running_task).await;
+            if let Err(error) = &result {
+                // A host can reject before admitting the operation, or return an error
+                // after publishing its own terminal result. Keep that result intact.
+                let finalize = async {
+                    if let Some(latest) = self.repository.get_task(task_id).await? {
+                        if latest.status == domain::PluginTaskStatus::Running {
+                            self.transition_task(
+                                &latest,
+                                domain::PluginTaskStatus::Failed,
+                                Some(error.to_string()),
+                                latest.detail_json.clone(),
+                            )
+                            .await?;
+                        }
+                    }
+                    Ok::<(), anyhow::Error>(())
+                }
+                .await;
+                if let Err(status_error) = finalize {
+                    tracing::error!(%task_id, %status_error, %error, "could not finalize rejected managed switch");
+                }
+            }
+            return result;
         }
         let switch_result = async {
             let (first_id, second_id) = if current.id < target.id {
@@ -932,15 +1166,17 @@ where
                             installation_id: live_target.id,
                         },
                         domain::PluginTaskKind::Enable,
-                        true,
+                        EnableMode::SwitchCandidate,
                     )
                     .await?;
                 }
                 let local_target = self.ready_current_node_installation(live_target.id).await?;
-                let package =
-                    crate::installed_provider_package::load_installed_provider_package(&local_target)?;
-                refresh_provider_package_catalog_projection(&self.repository, &local_target, &package)
-                    .await?;
+                let provider_catalog = if is_model_provider_installation(&local_target) {
+                    let package = crate::installed_provider_package::load_installed_provider_package(&local_target)?;
+                    refresh_provider_package_catalog_projection(&self.repository, &local_target, &package).await?;
+                    let mode = package.provider.model_discovery_mode;
+                    Some((map_model_discovery_mode(mode), map_catalog_source(mode)))
+                } else { None };
                 activation_attempted = true;
                 let loaded = self.runtime.activate_plugin(&local_target).await?;
                 let verified_artifact = match self.try_mark_current_node_runtime_active(&local_target, loaded.as_ref()).await? {
@@ -967,10 +1203,7 @@ where
                             target_local_path: verified_artifact.local_path.ok_or(ControlPlaneError::PluginUnavailable)?,
                             target_manifest_fingerprint: verified_artifact.manifest_fingerprint,
                             target_protocol: local_target.protocol.clone(),
-                            model_discovery_mode: map_model_discovery_mode(
-                                package.provider.model_discovery_mode,
-                            ),
-                            catalog_source: map_catalog_source(package.provider.model_discovery_mode),
+                            provider_catalog,
                             actor_user_id,
                         },
                     )
@@ -1027,22 +1260,24 @@ where
                     switch_audit_detail,
                 ))
                 .await?;
-            self.repository
-                .append_audit_log(&audit_log(
-                    Some(actor.current_workspace_id),
-                    Some(actor_user_id),
-                    "model_provider_instance",
-                    None,
-                    "provider.instances_migrated_after_plugin_switch",
-                    json!({
-                        "provider_code": provider_code,
-                        "migrated_instance_count": migrated_instance_count,
-                    }),
-                ))
-                .await?;
-            self.invalidate_model_routing_catalog(actor.current_workspace_id)
-                .await;
-            self.reconcile_family_worker_demand(current, target).await;
+            if is_model_provider_installation(&local_target) {
+                self.repository
+                    .append_audit_log(&audit_log(
+                        Some(actor.current_workspace_id),
+                        Some(actor_user_id),
+                        "model_provider_instance",
+                        None,
+                        "provider.instances_migrated_after_plugin_switch",
+                        json!({
+                            "provider_code": provider_code,
+                            "migrated_instance_count": migrated_instance_count,
+                        }),
+                    ))
+                    .await?;
+                self.invalidate_model_routing_catalog(actor.current_workspace_id)
+                    .await;
+                self.reconcile_family_worker_demand(current, target).await;
+            }
             Ok::<usize, anyhow::Error>(migrated_instance_count)
         }
         .await;

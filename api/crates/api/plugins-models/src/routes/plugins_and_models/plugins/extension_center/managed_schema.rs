@@ -8,7 +8,7 @@ use control_plane::ports::{
     ManagedSchemaApplyReceipt, ManagedSchemaPlan, ManagedSchemaPreview, ManagedSchemaRepository,
 };
 use extension_contracts::PluginDataModelContribution;
-use plugin_framework::{PluginManifestV1, PluginSchemaOwner};
+use plugin_framework::PluginSchemaOwner;
 
 test_support_item! { pub(super), [#[derive(Debug, Clone)]
 ]
@@ -19,7 +19,10 @@ struct ManagedSchemaDeclaration {
 }
 
 impl ManagedSchemaDeclaration {
-    pub(super) fn from_manifest(manifest: &PluginManifestV1) -> Result<Option<Self>, ApiError> {
+    #[cfg(any(test, feature = "test-support"))]
+    pub(super) fn from_manifest(
+        manifest: &plugin_framework::PluginManifestV1,
+    ) -> Result<Option<Self>, ApiError> {
         if manifest.data_models.is_empty() {
             return Ok(None);
         }
@@ -48,15 +51,12 @@ impl ManagedSchemaDeclaration {
 test_support_item! { pub(super), []
 struct PreparedManagedSchema {
     plan: ManagedSchemaPlan,
+    #[cfg(any(test, feature = "test-support"))]
     preview: ManagedSchemaPreviewResponse,
 }
 }
 
 impl PreparedManagedSchema {
-    pub(super) fn preview(&self) -> ManagedSchemaPreviewResponse {
-        self.preview.clone()
-    }
-
     test_support_item! { pub(super), []
         async fn apply(
             self,
@@ -78,7 +78,7 @@ async fn prepare_managed_schema(
     let Some(declaration) = declaration else {
         return Ok(None);
     };
-    let (plan, preview) = control_plane::plugin_management::prepare_managed_schema_plan(
+    let (plan, _preview) = control_plane::plugin_management::prepare_managed_schema_plan(
         &dependencies.store,
         workspace_id,
         declaration.owner.clone(),
@@ -87,7 +87,8 @@ async fn prepare_managed_schema(
     .await?;
     Ok(Some(PreparedManagedSchema {
         plan,
-        preview: preview_response(preview),
+        #[cfg(any(test, feature = "test-support"))]
+        preview: preview_response(_preview),
     }))
 }
 }
@@ -149,3 +150,19 @@ fn receipt_response(receipt: ManagedSchemaApplyReceipt) -> ManagedSchemaApplyRec
 #[cfg(any(test, feature = "test-support"))]
 #[path = "managed_schema/_tests/support/accessors.rs"]
 mod test_accessors;
+
+pub(super) fn responses(
+    schema: Option<(ManagedSchemaPreview, ManagedSchemaApplyReceipt)>,
+) -> (
+    Option<ManagedSchemaPreviewResponse>,
+    Option<ManagedSchemaApplyReceiptResponse>,
+) {
+    schema
+        .map(|(preview, receipt)| {
+            (
+                Some(preview_response(preview)),
+                Some(receipt_response(receipt)),
+            )
+        })
+        .unwrap_or_default()
+}

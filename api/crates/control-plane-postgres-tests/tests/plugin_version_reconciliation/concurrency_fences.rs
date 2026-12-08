@@ -590,13 +590,10 @@ async fn postgres_preview_session_with_existing_instance_rejects_workspace_reass
     }
     let instance_id =
         seed_test_provider_instance(&f.store, f.workspace.id, f.actor, v1, "Pinned to V1").await;
-    f.service
-        .assign_plugin(AssignPluginCommand {
-            actor_user_id: f.actor,
-            installation_id: v2,
-        })
-        .await
-        .unwrap();
+    // Reproduce a historical split binding. New assignment writes reject this
+    // overwrite; the preview fence must still protect pre-upgrade data.
+    sqlx::query("update plugin_assignments set installation_id=$2 where workspace_id=$1 and installation_id=$3")
+        .bind(f.workspace.id).bind(v2).bind(v1).execute(f.store.pool()).await.unwrap();
     f.assert_state(v1, ACTIVE).await;
     let instance = ModelProviderRepository::get_instance(&f.store, f.workspace.id, instance_id)
         .await
@@ -1353,8 +1350,10 @@ async fn postgres_live_disk_change_fences_switch_and_preserves_assignment_and_in
             target_local_path: path,
             target_manifest_fingerprint: artifact.manifest_fingerprint,
             target_protocol: "openai_compatible".into(),
-            model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-            catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+            provider_catalog: Some((
+                domain::ModelProviderDiscoveryMode::Hybrid,
+                domain::ModelProviderCatalogSource::Hybrid,
+            )),
             actor_user_id: f.actor,
         })
         .await;

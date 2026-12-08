@@ -462,10 +462,15 @@ where
 
         match installation_result {
             Ok((installation, was_active_on_node)) => {
-                if matches!(
-                    installation.desired_state,
-                    domain::PluginDesiredState::ActiveRequested
-                ) && !is_host_extension_installation(&installation)
+                // Explicit archive uploads activate through the source selection transition.
+                let explicit_upload = source_metadata.source_kind == "uploaded"
+                    && source_metadata.package_bytes.is_some();
+                if !explicit_upload
+                    && matches!(
+                        installation.desired_state,
+                        domain::PluginDesiredState::ActiveRequested
+                    )
+                    && !is_host_extension_installation(&installation)
                     && !is_system_managed_service(&installation)
                 {
                     let reactivation = async {

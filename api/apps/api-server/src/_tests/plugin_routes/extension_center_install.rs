@@ -28,6 +28,10 @@ struct ManagedCatalog {
 
 impl ManagedCatalog {
     fn new() -> Self {
+        Self::version("1.0.0")
+    }
+
+    fn version(version: &str) -> Self {
         let fixture = crate::api_workspace_root()
             .unwrap()
             .join("plugins/fixtures/acme.notification");
@@ -40,8 +44,16 @@ impl ManagedCatalog {
             Vec::new(),
             flate2::Compression::default(),
         ));
+        let mut manifest: Value =
+            serde_json::from_slice(&std::fs::read(fixture.join("manifest.yaml")).unwrap()).unwrap();
+        manifest["version"] = json!(version);
+        manifest["managed"]["module"]["module_version"] = json!(version);
+        let manifest = serde_json::to_vec(&manifest).unwrap();
+        let mut header = tar::Header::new_gnu();
+        header.set_mode(0o644);
+        header.set_size(manifest.len() as u64);
         archive
-            .append_path_with_name(fixture.join("manifest.yaml"), "manifest.yaml")
+            .append_data(&mut header, "manifest.yaml", manifest.as_slice())
             .unwrap();
         archive.append_path_with_name(worker, "bin/worker").unwrap();
         let bytes = archive.into_inner().unwrap().finish().unwrap();
@@ -52,7 +64,7 @@ impl ManagedCatalog {
                 category: "runtime-extensions".into(),
                 organization: "acme".into(),
                 artifact: "notification-fixture".into(),
-                version: "1.0.0".into(),
+                version: version.into(),
                 description: "SDK notification install fixture".into(),
                 host_version_requirement: ">=0.1.0".into(),
                 slot_codes: vec![],
@@ -229,8 +241,11 @@ async fn managed_app(source: ManagedCatalog) -> (Router, RuntimeFixture) {
     state_mut.store = runtime.store.clone();
     state_mut.provider_runtime = runtime.services.clone();
     state_mut.notification_service = notifications;
+    let mut config = crate::_tests::support::test_config();
+    // Allow the real (possibly unstripped) SDK worker plus multipart framing.
+    config.plugin_upload_max_bytes = config.plugin_upload_max_bytes.max(source.bytes.len() * 2);
     state_mut.official_extension_catalog_source = Arc::new(source);
-    let app = crate::app_with_state_and_config(state, &crate::_tests::support::test_config());
+    let app = crate::app_with_state_and_config(state, &config);
     (app, runtime)
 }
 
@@ -278,6 +293,13 @@ async fn managed_runtime_catalog_install_succeeds_and_is_idempotent() {
         .find(|item| item["type_code"] == "acme/notification-fixture/receipt")
         .unwrap();
     assert_eq!(notification["available"], true, "{notification}");
+    // The installed coordinates do not authorize another selection. Even on a
+    // cache hit the unsigned official release requires explicit confirmation.
+    let mut unconfirmed = body.clone();
+    unconfirmed.as_object_mut().unwrap().remove("risk_override");
+    let (status, challenge) = install(&app, &cookie, &csrf, &unconfirmed).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{challenge}");
+    assert_eq!(challenge["code"], "extension_risk_confirmation_required");
     let (status, second) = install(&app, &cookie, &csrf, &body).await;
     assert_eq!(status, StatusCode::OK, "{second}");
     assert_eq!(
@@ -293,6 +315,60 @@ async fn managed_runtime_catalog_install_succeeds_and_is_idempotent() {
             .count(),
         1
     );
+    runtime.host.stop().await.unwrap();
+}
+
+#[tokio::test]
+async fn cached_node_upload_requires_confirmation_before_switching() {
+    let first = ManagedCatalog::new();
+    let second = ManagedCatalog::version("1.0.1");
+    let (app, runtime) = managed_app(first.clone()).await;
+    let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    for (archive, confirm, expected, selected) in [
+        (&first, true, StatusCode::CREATED, "1.0.0"),
+        (&second, true, StatusCode::CREATED, "1.0.1"),
+        (&first, false, StatusCode::CONFLICT, "1.0.1"),
+        (&first, true, StatusCode::OK, "1.0.0"),
+    ] {
+        let boundary = "cached-node-upload";
+        let mut body = Vec::new();
+        if confirm {
+            let risk = json!({"reason":"isolated fixture", "acknowledged_warnings":["checksum_missing", "signature_missing"]});
+            body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"risk_override\"\r\n\r\n{risk}\r\n").as_bytes());
+        }
+        body.extend_from_slice(format!("--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"fixture.1flowbasepkg\"\r\n\r\n").as_bytes());
+        body.extend_from_slice(&archive.bytes);
+        body.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        let response = app
+            .clone()
+            .oneshot(
+                Request::post("/api/console/settings/extension-center/install-upload")
+                    .header("cookie", &cookie)
+                    .header("x-csrf-token", &csrf)
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        assert_eq!(status, expected, "{}", String::from_utf8_lossy(&bytes));
+        if !confirm {
+            let body: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(body["code"], "extension_risk_confirmation_required");
+        }
+        let assigned: Vec<String> = sqlx::query_scalar(
+            "select i.artifact_version from plugin_assignments a join extension_installations i on i.id = a.installation_id where i.artifact_id = 'notification-fixture'",
+        )
+        .fetch_all(runtime.store.pool())
+        .await
+        .unwrap();
+        assert_eq!(assigned, [selected]);
+    }
     runtime.host.stop().await.unwrap();
 }
 
@@ -348,7 +424,14 @@ async fn generic_official_managed_install_establishes_workspace_scope_before_ena
 #[tokio::test]
 async fn managed_runtime_catalog_mismatches_reject_before_installation() {
     let baseline = ManagedCatalog::new();
-    for mismatch in ["type", "plugin_id", "organization", "version", "category"] {
+    for mismatch in [
+        "type",
+        "plugin_id",
+        "artifact",
+        "organization",
+        "version",
+        "category",
+    ] {
         let mut source = baseline.clone();
         match mismatch {
             "type" => {
@@ -364,6 +447,10 @@ async fn managed_runtime_catalog_mismatches_reject_before_installation() {
                     .source
                     .metadata
                     .insert("plugin_id".into(), json!("acme.other"));
+            }
+            "artifact" => {
+                source.entry.artifact = "other".into();
+                source.entry.id = "runtime-extensions:acme/other".into();
             }
             "organization" => {
                 source.entry.organization = "other".into();

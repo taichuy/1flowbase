@@ -1,7 +1,7 @@
 #[path = "plugin_contribution_authority_repository/partition.rs"]
 mod partition;
 use crate::managed_authority_artifacts::{lock_node_artifacts, verify_managed_artifact};
-use crate::PgControlPlaneStore;
+use crate::{plugin_repository::family_instances, PgControlPlaneStore};
 use anyhow::Result;
 use async_trait::async_trait;
 use control_plane_contracts::{
@@ -44,6 +44,7 @@ struct PgContributionAuthorityLease {
 }
 struct PgManagedInstallationSwitchLease {
     authority: PgContributionAuthorityLease,
+    family: Vec<Uuid>,
     workspace_id: Uuid,
     current: Uuid,
     target: Uuid,
@@ -116,6 +117,14 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
                 }
                 migrated_instances = sqlx::query("update notification_instances set installation_id=$3,authorization_revision=authorization_revision+1,updated_at=now() where workspace_id=$1 and installation_id=$2")
                     .bind(self.workspace_id).bind(self.current).bind(self.target).execute(&mut **transaction).await?.rows_affected();
+                migrated_instances += family_instances::adopt_channels(
+                    transaction,
+                    self.workspace_id,
+                    self.target,
+                    &self.family,
+                    Some(self.current),
+                )
+                .await?;
             }
             if self.system_service {
                 let target = self
@@ -1032,6 +1041,8 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         input: &ManagedInstallationSwitch,
     ) -> Result<Box<dyn ManagedInstallationSwitchLease>> {
         let mut transaction = self.pool().begin().await?;
+        let key =
+            family_instances::lock_family(&mut transaction, input.target_installation_id).await?;
         crate::plugin_repository::lock_managed_dependency_scope(&mut transaction).await?;
         lock_managed_workspace(&mut transaction, input.workspace_id).await?;
         if input.workspace_id == domain::SYSTEM_SCOPE_ID {
@@ -1057,7 +1068,10 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         ids.extend(&input.quarantined_installations);
         ids.insert(input.current_installation_id);
         ids.insert(input.target_installation_id);
-        for id in &ids {
+        let family =
+            family_instances::members(&mut transaction, &key, input.target_installation_id).await?;
+        let lock_ids: BTreeSet<_> = ids.iter().chain(&family).copied().collect();
+        for id in &lock_ids {
             sqlx::query("select id from extension_installations where id=$1 for update")
                 .bind(id)
                 .fetch_one(&mut *transaction)
@@ -1065,7 +1079,8 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         }
         let current = locked_installation(&mut transaction, input.current_installation_id).await?;
         let target = locked_installation(&mut transaction, input.target_installation_id).await?;
-        if current.organization != target.organization
+        if current.category != target.category
+            || current.organization != target.organization
             || current.provider_code != target.provider_code
             || current.contract_version != "1flowbase.extension-bus/v1"
             || target.contract_version != current.contract_version
@@ -1153,6 +1168,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             return Err(Error::Conflict("managed_candidate_artifact_unavailable").into());
         }
         Ok(Box::new(PgManagedInstallationSwitchLease {
+            family,
             authority: PgContributionAuthorityLease {
                 runtime_partition: Some(partition::RuntimePartitionFence {
                     node_id: input.node_id.clone(),

@@ -167,7 +167,6 @@ async fn classify_uploaded_extension(
                 signature_algorithm: None,
                 signing_key_id: None,
                 application_action: domain::ExtensionApplicationAction::ActivateI18n,
-                managed_schema: None,
             });
         }
         if let Ok(template) =
@@ -200,7 +199,6 @@ async fn classify_uploaded_extension(
                 signature_algorithm: None,
                 signing_key_id: None,
                 application_action: domain::ExtensionApplicationAction::ImportAgentFlow,
-                managed_schema: None,
             });
         }
         return Err(control_plane::errors::ControlPlaneError::InvalidInput(
@@ -252,7 +250,6 @@ async fn classify_uploaded_extension(
             signature_algorithm: None,
             signing_key_id: None,
             application_action: domain::ExtensionApplicationAction::ImportMcp,
-            managed_schema: None,
         });
     }
 
@@ -293,7 +290,6 @@ async fn classify_uploaded_extension(
                 signature_algorithm: None,
                 signing_key_id: None,
                 application_action: domain::ExtensionApplicationAction::None,
-                managed_schema: None,
             });
         }
     }
@@ -331,7 +327,6 @@ async fn classify_uploaded_extension(
         signature_algorithm: inspection.signature_algorithm,
         signing_key_id: inspection.signing_key_id,
         application_action: inspection.application_action,
-        managed_schema: inspection.managed_schema,
     })
 }
 
@@ -392,10 +387,11 @@ pub(crate) async fn install_uploaded_artifact(
         &dependencies.api_node_id,
     )?;
     let install_service = extension_installation_service(dependencies);
-    if let Some(installation) = install_service
+    let existing_local = install_service
         .find_local_installation(&dependencies.api_node_id, &identity)
-        .await?
-    {
+        .await?;
+    let local_artifact_was_present = existing_local.is_some();
+    if let Some(installation) = existing_local.filter(|_| !artifact.node_plugin) {
         if domain::is_client_collector_receipt(&installation.receipt) {
             install_service
                 .client_collector_manifest(&installation)
@@ -406,65 +402,6 @@ pub(crate) async fn install_uploaded_artifact(
                     )
                 })?;
         }
-        // A previous upload may have committed installation before schema application failed.
-        // Re-admit the same archive before using its schema: identity alone is not content proof.
-        let recover_managed_installation = if artifact.node_plugin {
-            control_plane::ports::PluginRepository::get_installation(
-                &dependencies.store,
-                installation.id,
-            )
-            .await?
-            .is_some_and(|record| {
-                domain::managed_installation_scope(&record, domain::DEFAULT_SCOPE_ID)
-                    == domain::SYSTEM_SCOPE_ID
-            })
-        } else {
-            false
-        };
-        let (managed_schema_preview, managed_schema_receipt) = if recover_managed_installation {
-            api_host_kernel::plugin_execution::install_extension_node_plugin(
-                &service(dependencies, actor, "extension_center.install.upload"),
-                InstallExtensionNodePluginCommand {
-                    actor_user_id,
-                    category: artifact.category,
-                    file_name: file_name.clone(),
-                    package_bytes: artifact_bytes.clone(),
-                    source_kind: "uploaded".to_string(),
-                },
-            )
-            .await?;
-            let prepared = prepare_managed_schema(
-                dependencies,
-                actor.current_workspace_id,
-                artifact.managed_schema.as_ref(),
-            )
-            .await?;
-            let preview = prepared.as_ref().map(|value| value.preview());
-            let receipt = match prepared {
-                Some(value) => Some(value.apply(dependencies).await?),
-                None => None,
-            };
-            (preview, receipt)
-        } else {
-            (None, None)
-        };
-        // Re-admission can switch an active managed family to this version. Return the
-        // committed inventory state rather than the pre-upload disabled snapshot.
-        let installation = if recover_managed_installation {
-            install_service
-                .find_local_installation_by_id(&dependencies.api_node_id, installation.id)
-                .await?
-                .ok_or(control_plane::errors::ControlPlaneError::NotFound(
-                    "extension_installation",
-                ))?
-        } else {
-            installation
-        };
-        let node_plugin_installation_id = if artifact.node_plugin {
-            Some(installation.id.to_string())
-        } else {
-            None
-        };
         return Ok(ExtensionInstallOutcome::Existing(
             ExtensionInstallResponse {
                 application_action: installation.application_action.as_str().to_string(),
@@ -472,9 +409,9 @@ pub(crate) async fn install_uploaded_artifact(
                     .to_string(),
                 installation: committed_inventory_entry(dependencies, installation).await?,
                 local_artifact_was_present: true,
-                node_plugin_installation_id,
-                managed_schema_preview,
-                managed_schema_receipt,
+                node_plugin_installation_id: None,
+                managed_schema_preview: None,
+                managed_schema_receipt: None,
             },
         ));
     }
@@ -502,16 +439,9 @@ pub(crate) async fn install_uploaded_artifact(
         reason: value.reason,
         acknowledged_warnings: value.acknowledged_warnings,
     });
-    let prepared_schema = prepare_managed_schema(
-        dependencies,
-        actor.current_workspace_id,
-        artifact.managed_schema.as_ref(),
-    )
-    .await?;
-    let managed_schema_preview = prepared_schema.as_ref().map(|prepared| prepared.preview());
     if artifact.node_plugin {
-        let installed = api_host_kernel::plugin_execution::install_extension_node_plugin(
-            &service(dependencies, actor, "extension_center.install.upload"),
+        let (installed, schema) = api_host_kernel::plugin_execution::install_extension_node_plugin(
+            service(dependencies, actor, "extension_center.install.upload"),
             InstallExtensionNodePluginCommand {
                 actor_user_id,
                 category: artifact.category,
@@ -530,20 +460,22 @@ pub(crate) async fn install_uploaded_artifact(
         .ok_or(control_plane::errors::ControlPlaneError::NotFound(
             "extension_installation",
         ))?;
-        let managed_schema_receipt = match prepared_schema {
-            Some(prepared) => Some(prepared.apply(dependencies).await?),
-            None => None,
-        };
-        return Ok(ExtensionInstallOutcome::Created(ExtensionInstallResponse {
+        let (managed_schema_preview, managed_schema_receipt) = managed_schema::responses(schema);
+        let response = ExtensionInstallResponse {
             application_action: installation.application_action.as_str().to_string(),
             application_status: default_application_status(installation.application_action)
                 .to_string(),
             installation: committed_inventory_entry(dependencies, installation.clone()).await?,
-            local_artifact_was_present: false,
+            local_artifact_was_present,
             node_plugin_installation_id: Some(installation.id.to_string()),
             managed_schema_preview,
             managed_schema_receipt,
-        }));
+        };
+        return Ok(if local_artifact_was_present {
+            ExtensionInstallOutcome::Existing(response)
+        } else {
+            ExtensionInstallOutcome::Created(response)
+        });
     }
     let outcome = install_service
         .install_from_bytes(InstallExtensionArtifactCommand {

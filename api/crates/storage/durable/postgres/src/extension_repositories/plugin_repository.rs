@@ -783,7 +783,7 @@ impl PluginRepository for PgControlPlaneStore {
             )
             .await?;
         }
-        let changed = sqlx::query("update extension_installations set desired_state=$4,updated_by=$5,updated_at=now() where id=$1 and updated_at=$2 and desired_state=$3 and category='runtime-extensions' and contract_version='1flowbase.extension-bus/v1'")
+        let changed = sqlx::query("update extension_installations set desired_state=$4,updated_by=$5,updated_at=now() where id=$1 and updated_at=$2 and desired_state=$3 and category <> 'host-extensions' and contract_version <> '1flowbase.host_extension/v1'")
             .bind(input.installation_id).bind(input.expected_updated_at)
             .bind(input.expected_desired_state.as_str()).bind(input.restore_desired_state.as_str())
             .bind(input.actor_user_id).execute(&mut *transaction).await?.rows_affected() == 1;
@@ -937,6 +937,7 @@ impl PluginRepository for PgControlPlaneStore {
         input: &CreatePluginAssignmentInput,
     ) -> Result<domain::PluginAssignmentRecord> {
         let mut transaction = self.pool().begin().await?;
+        family_instances::lock_family(&mut transaction, input.installation_id).await?;
         lock_managed_dependency_scope(&mut transaction).await?;
         crate::plugin_contribution_authority_repository::lock_managed_workspace(
             &mut transaction,
@@ -1002,6 +1003,19 @@ impl PluginRepository for PgControlPlaneStore {
         Ok(assignment)
     }
 
+    async fn list_active_workspace_assignments(
+        &self,
+    ) -> Result<Vec<domain::PluginAssignmentRecord>> {
+        let rows = sqlx::query(
+            "select a.id, a.installation_id, a.workspace_id, a.provider_code, a.assigned_by, a.created_at
+             from plugin_assignments a join extension_installations i on i.id = a.installation_id
+             where i.desired_state = 'active_requested' order by a.workspace_id, a.installation_id",
+        )
+        .fetch_all(self.pool())
+        .await?;
+        rows.into_iter().map(map_assignment).collect()
+    }
+
     async fn list_assignments(
         &self,
         workspace_id: Uuid,
@@ -1033,6 +1047,14 @@ impl PluginRepository for PgControlPlaneStore {
         input: &UpdatePluginDesiredStateInput,
     ) -> Result<Option<domain::PluginInstallationRecord>> {
         self.rollback_unreferenced_installation_impl(input).await
+    }
+
+    async fn reconcile_family_instances(
+        &self,
+        workspace_id: Uuid,
+        installation_id: Uuid,
+    ) -> Result<u64> {
+        family_instances::reconcile(self, workspace_id, installation_id).await
     }
 
     async fn commit_provider_version_switch(
@@ -1226,6 +1248,8 @@ impl PluginRepository for PgControlPlaneStore {
 
 #[path = "plugin_repository/artifact_lifecycle.rs"]
 mod artifact_lifecycle;
+#[path = "plugin_repository/family_instances.rs"]
+pub(crate) mod family_instances;
 #[path = "plugin_repository/locked_artifact.rs"]
 mod locked_artifact;
 pub(crate) use locked_artifact::verify_locked_node_artifact_on_disk;

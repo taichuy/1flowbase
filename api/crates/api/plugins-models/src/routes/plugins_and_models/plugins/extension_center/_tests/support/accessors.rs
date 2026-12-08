@@ -45,7 +45,6 @@ impl UploadedExtensionArtifact {
         node_plugin: bool,
         signature: UploadedExtensionArtifactTestSignature,
         application_action: domain::ExtensionApplicationAction,
-        managed_schema: Option<ManagedSchemaDeclaration>,
     ) -> Self {
         Self {
             category: identity.category,
@@ -58,7 +57,6 @@ impl UploadedExtensionArtifact {
             signature_algorithm: signature.signature_algorithm,
             signing_key_id: signature.signing_key_id,
             application_action,
-            managed_schema,
         }
     }
 }

@@ -554,3 +554,112 @@ async fn postgres_managed_switch_commit_rechecks_disk_inside_the_repository_leas
     f.assert_state(old.id, ACTIVE).await;
     f.assert_state(new.id, DISABLED).await;
 }
+
+#[tokio::test]
+async fn postgres_managed_assignment_replacement_requires_switch_even_when_current_disabled() {
+    let f = Fixture::new().await;
+    let mut selected = None;
+    for (version, state, expected) in [
+        ("1.0.0", DISABLED, None),
+        ("2.0.0", DISABLED, Some("plugin_installation_disabled")),
+        ("3.0.0", ACTIVE, Some("plugin_assignment_switch_required")),
+    ] {
+        let v = seed_managed_version(&f, version, state, json!({"binding_targets":["workspace"]}))
+            .await;
+        let input = CreatePluginAssignmentInput {
+            workspace_id: f.workspace.id,
+            installation_id: v.id,
+            provider_code: v.provider_code,
+            actor_user_id: f.actor,
+        };
+        match expected {
+            Some(reason) => assert!(f
+                .store
+                .create_assignment(&input)
+                .await
+                .unwrap_err()
+                .to_string()
+                .contains(reason)),
+            None => {
+                let assignment = f.store.create_assignment(&input).await.unwrap();
+                assert_eq!(
+                    f.store.create_assignment(&input).await.unwrap().id,
+                    assignment.id
+                );
+                selected = Some(v.id);
+            }
+        }
+    }
+    assert_eq!(
+        Some(f.store.list_assignments(f.workspace.id).await.unwrap()[0].installation_id),
+        selected
+    );
+}
+
+#[tokio::test]
+async fn postgres_boot_projects_historical_managed_bindings_once() {
+    let f = Fixture::new().await;
+    let mut descriptor = control_plane::notifications::system_notification_descriptor();
+    descriptor.type_code = "fixture/channel".into();
+    let metadata = json!({"binding_targets":["workspace"], "notification_types":[descriptor]});
+    let old = seed_managed_version(&f, "1.0.0", DISABLED, metadata.clone()).await;
+    let current = seed_managed_version(&f, "2.0.0", ACTIVE, metadata).await;
+    // The operator need not sign into this workspace for boot to repair it.
+    let workspace = f
+        .store
+        .upsert_workspace(f.workspace.tenant_id, "Historical")
+        .await
+        .unwrap()
+        .id;
+    f.store
+        .create_assignment(&CreatePluginAssignmentInput {
+            workspace_id: workspace,
+            installation_id: current.id,
+            provider_code: current.provider_code,
+            actor_user_id: f.actor,
+        })
+        .await
+        .unwrap();
+    let channel = Uuid::now_v7();
+    sqlx::query("insert into notification_instances(id,workspace_id,type_code,installation_id,display_name,authorization_revision) values($1,$2,'fixture/channel',$3,'Historical channel',11)").bind(channel).bind(workspace).bind(old.id).execute(f.store.pool()).await.unwrap();
+    for _ in 0..2 {
+        f.service.reconcile_all_installations().await.unwrap();
+        let binding: (Uuid,i64) = sqlx::query_as("select installation_id, authorization_revision from notification_instances where id=$1").bind(channel).fetch_one(f.store.pool()).await.unwrap();
+        assert_eq!(binding, (current.id, 12));
+        let logs: i64 = sqlx::query_scalar("select count(*) from audit_logs where workspace_id=$1 and event_code='plugin.family_instances_reconciled'").bind(workspace).fetch_one(f.store.pool()).await.unwrap();
+        assert_eq!(logs, 1);
+    }
+}
+
+#[tokio::test]
+async fn legacy_assignment_cannot_displace_an_empty_managed_selection() {
+    let f = Fixture::new().await;
+    let managed = seed_managed_version(
+        &f,
+        "1.0.0",
+        DISABLED,
+        json!({"binding_targets":["workspace"]}),
+    )
+    .await;
+    let legacy = f.install(&managed.provider_code, "2.0.0").await;
+    f.enable(legacy).await;
+    let mut input = CreatePluginAssignmentInput {
+        workspace_id: f.workspace.id,
+        provider_code: managed.provider_code,
+        installation_id: managed.id,
+        actor_user_id: f.actor,
+    };
+    f.store.create_assignment(&input).await.unwrap();
+    input.installation_id = legacy;
+    assert!(f
+        .store
+        .create_assignment(&input)
+        .await
+        .unwrap_err()
+        .to_string()
+        .contains("plugin_assignment_switch_required"));
+    assert_eq!(
+        f.store.list_assignments(f.workspace.id).await.unwrap()[0].installation_id,
+        managed.id
+    );
+}

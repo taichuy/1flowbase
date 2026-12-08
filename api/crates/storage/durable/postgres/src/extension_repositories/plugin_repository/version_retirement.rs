@@ -159,37 +159,47 @@ pub(super) async fn ensure_assignment_target_assignable(
 ) -> Result<()> {
     let (desired_state, contract_version) =
         lock_plugin_reference_target(transaction, input.installation_id).await?;
-    if desired_state != "disabled" {
-        return Ok(());
-    }
-    if contract_version != "1flowbase.extension-bus/v1" {
-        return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
-    }
-    // First-install workspace scope establishment may assign a disabled managed package only
-    // before an active selection exists in the workspace, and never for a retired/unselected
-    // system service that already has an active serving sibling.
-    let has_active_workspace_selection: bool = sqlx::query_scalar(
-        r#"
-        select exists(
-            select 1
-            from plugin_assignments pa
-            join extension_installations active_inst on active_inst.id = pa.installation_id
-            where pa.workspace_id = $1
-              and pa.provider_code = $2
-              and active_inst.id <> $3
-              and active_inst.desired_state = 'active_requested'
-        )
-        "#,
+    let previous: Option<(Uuid, String)> = sqlx::query_as(
+        "select a.installation_id, i.contract_version from plugin_assignments a join extension_installations i on i.id=a.installation_id where a.workspace_id=$1 and a.provider_code=$2 for update of a",
     )
     .bind(input.workspace_id)
     .bind(&input.provider_code)
-    .bind(input.installation_id)
-    .fetch_one(&mut **transaction)
+    .fetch_optional(&mut **transaction)
     .await?;
-    if has_active_workspace_selection
-        || has_active_system_sibling_for_target(transaction, input.installation_id).await?
+    let replaced = previous.filter(|(id, _)| *id != input.installation_id);
+    if contract_version == "1flowbase.extension-bus/v1"
+        || replaced
+            .as_ref()
+            .is_some_and(|(_, c)| c == "1flowbase.extension-bus/v1")
     {
-        return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
+        if (replaced.is_some() && desired_state == "disabled")
+            || has_active_system_sibling_for_target(transaction, input.installation_id).await?
+        {
+            return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
+        }
+        if replaced.is_some() {
+            return Err(ControlPlaneError::Conflict("plugin_assignment_switch_required").into());
+        }
+    } else {
+        if let Some((old, _)) = replaced {
+            let bound: bool = sqlx::query_scalar(
+                "select exists(select 1 from model_provider_instances where workspace_id=$1 and installation_id=$2)
+                     or exists(select 1 from data_source_instances where workspace_id=$1 and installation_id=$2)
+                     or exists(select 1 from notification_instances where workspace_id=$1 and installation_id=$2)",
+            )
+            .bind(input.workspace_id)
+            .bind(old)
+            .fetch_one(&mut **transaction)
+            .await?;
+            if bound {
+                return Err(
+                    ControlPlaneError::Conflict("plugin_assignment_switch_required").into(),
+                );
+            }
+        }
+        if desired_state == "disabled" {
+            return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
+        }
     }
     Ok(())
 }
@@ -362,22 +372,10 @@ impl PgControlPlaneStore {
         input: &CommitProviderVersionSwitchInput,
     ) -> Result<ProviderVersionSwitchOutcome> {
         use domain::PluginDesiredState::Disabled;
-        let (family_category, organization, provider_code): (String, String, String) =
-            sqlx::query_as(
-                "select category, organization, artifact_id from extension_installations where id=$1 and plugin_id is not null",
-            )
-            .bind(input.current_installation_id)
-            .fetch_optional(self.pool())
-            .await?
-            .ok_or(ControlPlaneError::NotFound("plugin_installation"))?;
         let mut transaction = self.pool().begin().await?;
-        lock_plugin_family(
-            &mut transaction,
-            &family_category,
-            &organization,
-            &provider_code,
-        )
-        .await?;
+        let key =
+            super::family_instances::lock_family(&mut transaction, input.current_installation_id)
+                .await?;
         lock_managed_dependency_scope(&mut transaction).await?;
         crate::plugin_contribution_authority_repository::lock_managed_workspace(
             &mut transaction,
@@ -388,22 +386,23 @@ impl PgControlPlaneStore {
         // order (extension_installations -> plugin_assignments) and prevent deadlocks.
         let current_id = input.current_installation_id;
         let target_id = input.target_installation_id;
-        let mut locked_current: Option<(String, String, bool, String)> = None;
-        let lock_current = || {
-            sqlx::query_as(
-                "select desired_state, category, is_system_reserved, source_kind from extension_installations where id=$1 and plugin_id is not null for update",
-            )
-            .bind(current_id)
-        };
-        if current_id < target_id {
-            locked_current = lock_current().fetch_optional(&mut *transaction).await?;
+        let family = super::family_instances::members(&mut transaction, &key, target_id).await?;
+        if !family.contains(&current_id)
+            || !family.contains(&target_id)
+            || input.provider_code != key.2
+        {
+            return Err(ControlPlaneError::Conflict("plugin_family_mismatch").into());
         }
+        sqlx::query(
+            "select id from extension_installations where id=any($1) order by id for update",
+        )
+        .bind(&family)
+        .execute(&mut *transaction)
+        .await?;
+        let locked_current: Option<(String,String,bool,String)> = sqlx::query_as("select desired_state, category, is_system_reserved, source_kind from extension_installations where id=$1").bind(current_id).fetch_optional(&mut *transaction).await?;
         let target = lock_artifact_installation(&mut transaction, target_id).await?;
         if target.desired_state == Disabled {
             return Err(ControlPlaneError::Conflict("plugin_installation_disabled").into());
-        }
-        if current_id > target_id {
-            locked_current = lock_current().fetch_optional(&mut *transaction).await?;
         }
         let current_assigned: Option<Uuid> = sqlx::query_scalar(
             "select id from plugin_assignments where workspace_id=$1 and provider_code=$2 and installation_id=$3 for update",
@@ -456,51 +455,27 @@ impl PgControlPlaneStore {
         {
             return Err(ControlPlaneError::PluginUnavailable.into());
         }
-        let migrated_ids: Vec<Uuid> = sqlx::query_scalar(
-            r#"
-            update model_provider_instances
-            set installation_id = $3, protocol = $4, updated_by = $5, updated_at = now()
-            where workspace_id = $1 and provider_code = $2
-            returning id
-            "#,
-        )
-        .bind(input.workspace_id)
-        .bind(&input.provider_code)
-        .bind(input.target_installation_id)
-        .bind(&input.target_protocol)
-        .bind(input.actor_user_id)
-        .fetch_all(&mut *transaction)
-        .await?;
-        for instance_id in &migrated_ids {
-            sqlx::query(
-                r#"
-                insert into provider_instance_model_catalog_cache (
-                    id, provider_instance_id, scope_id, model_discovery_mode,
-                    refresh_status, source, models_json, last_error_message,
-                    refreshed_at, created_by, updated_by
-                )
-                select $1, instances.id, instances.scope_id, $2, 'idle', $3, '[]'::jsonb, null, null, instances.updated_by, instances.updated_by
-                from model_provider_instances instances
-                where instances.id = $4
-                on conflict (provider_instance_id) do update
-                set scope_id = excluded.scope_id,
-                    model_discovery_mode = excluded.model_discovery_mode,
-                    refresh_status = excluded.refresh_status,
-                    source = excluded.source,
-                    models_json = excluded.models_json,
-                    last_error_message = null,
-                    refreshed_at = null,
-                    updated_by = excluded.updated_by,
-                    updated_at = now()
-                "#,
+        let model_count = if let Some((mode, source)) = input.provider_catalog {
+            super::family_instances::adopt_models(
+                &mut transaction,
+                input.workspace_id,
+                &target,
+                &family,
+                input.actor_user_id,
+                &input.target_protocol,
+                Some((mode.as_str(), source.as_str())),
             )
-            .bind(Uuid::now_v7())
-            .bind(input.model_discovery_mode.as_str())
-            .bind(input.catalog_source.as_str())
-            .bind(instance_id)
-            .execute(&mut *transaction)
-            .await?;
-        }
+            .await?
+        } else {
+            0
+        };
+        let source_count = super::family_instances::adopt_sources(
+            &mut transaction,
+            input.workspace_id,
+            target_id,
+            &family,
+        )
+        .await?;
         sqlx::query(
             r#"
             insert into plugin_assignments (id, installation_id, workspace_id, provider_code, assigned_by)
@@ -577,7 +552,7 @@ impl PgControlPlaneStore {
         .await?;
         transaction.commit().await?;
         Ok(ProviderVersionSwitchOutcome {
-            migrated_instance_count: migrated_ids.len(),
+            migrated_instance_count: usize::try_from(model_count + source_count)?,
             retired_previous,
         })
     }

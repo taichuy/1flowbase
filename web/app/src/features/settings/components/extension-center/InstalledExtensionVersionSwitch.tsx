@@ -4,10 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { extensionOperationErrorText } from '../../lib/extension-operation-error';
 import { App, Button, Modal, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
-import {
-  enableSettingsInstalledExtension,
-  type SettingsInstalledExtension
-} from '../../api/extensions/extensions';
+import { type SettingsInstalledExtension } from '../../api/extensions/extensions';
 
 export function InstalledExtensionVersionSwitch({
   installation,
@@ -25,14 +22,11 @@ export function InstalledExtensionVersionSwitch({
   const { message } = App.useApp();
   const mutation = useMutation({
     mutationFn: async () =>
-      installation.contract_version === '1flowbase.extension-bus/v1' &&
-      installation.desired_state === 'disabled'
-        ? enableSettingsInstalledExtension(version.id, csrfToken)
-        : switchSettingsPluginFamilyVersion(
-            installation.artifact_id,
-            version.id,
-            csrfToken
-          ),
+      switchSettingsPluginFamilyVersion(
+        installation.artifact_id,
+        version.id,
+        csrfToken
+      ),
     onSuccess: async () => {
       message.success(t('auto.extension_operation_completed'));
       await onChanged();
@@ -42,12 +36,7 @@ export function InstalledExtensionVersionSwitch({
   const disabled =
     version.is_current ||
     version.status !== 'installed' ||
-    !can(
-      installation.contract_version === '1flowbase.extension-bus/v1' &&
-        installation.desired_state === 'disabled'
-        ? 'extension_center.installed.enable'
-        : 'model_provider_plugins.families.switch'
-    );
+    !can('model_provider_plugins.families.switch');
 
   return (
     <Tooltip title={t('auto.extension_switch_version')}>

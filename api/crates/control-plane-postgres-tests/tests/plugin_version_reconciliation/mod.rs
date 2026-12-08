@@ -4,6 +4,7 @@ mod support;
 mod concurrency_fences;
 mod fixture;
 mod managed;
+mod managed_transitions;
 mod quarantine_partition;
 mod reference_fences;
 mod request_workspace;
@@ -220,11 +221,12 @@ async fn postgres_boot_reactivates_provider_referenced_only_by_instance() {
     )
     .await
     .unwrap();
-    f.service
-        .assign_plugin(AssignPluginCommand {
-            actor_user_id: f.actor,
-            installation_id: selected,
-        })
+    // Only an instance pins this version. With a selected sibling boot instead
+    // projects the instance onto that sibling; bypassing switch is no longer legal.
+    sqlx::query("delete from plugin_assignments where workspace_id=$1 and installation_id=$2")
+        .bind(f.workspace.id)
+        .bind(pinned)
+        .execute(f.store.pool())
         .await
         .unwrap();
     f.runtime.activated.lock().unwrap().clear();
@@ -656,8 +658,10 @@ async fn postgres_instance_preview_rejects_migrated_or_retired_installation() {
             target_local_path: target_artifact.local_path.unwrap(),
             target_manifest_fingerprint: target_artifact.manifest_fingerprint,
             target_protocol: "openai_compatible".into(),
-            model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-            catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+            provider_catalog: Some((
+                domain::ModelProviderDiscoveryMode::Hybrid,
+                domain::ModelProviderCatalogSource::Hybrid,
+            )),
             actor_user_id: f.actor,
         })
         .await
@@ -775,8 +779,10 @@ async fn postgres_concurrent_provider_switches_never_partially_migrate_into_reti
         target_local_path: target_artifact.local_path.unwrap(),
         target_manifest_fingerprint: target_artifact.manifest_fingerprint,
         target_protocol: "openai_compatible".into(),
-        model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-        catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+        provider_catalog: Some((
+            domain::ModelProviderDiscoveryMode::Hybrid,
+            domain::ModelProviderCatalogSource::Hybrid,
+        )),
         actor_user_id: f.actor,
     };
     let mut switch_a = std::pin::pin!(f.store.commit_provider_version_switch(&input_a));
@@ -986,8 +992,10 @@ async fn postgres_switched_workspace_rejects_stale_writes_even_when_other_worksp
                 target_local_path: target_artifact.local_path.unwrap(),
                 target_manifest_fingerprint: target_artifact.manifest_fingerprint,
                 target_protocol: "openai_compatible".into(),
-                model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-                catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+                provider_catalog: Some((
+                    domain::ModelProviderDiscoveryMode::Hybrid,
+                    domain::ModelProviderCatalogSource::Hybrid,
+                )),
                 actor_user_id: f.actor,
             },
         )
@@ -1036,8 +1044,10 @@ async fn postgres_delayed_post_switch_cleanup_never_clobbers_rolled_back_version
             target_local_path: target_artifact.local_path.unwrap(),
             target_manifest_fingerprint: target_artifact.manifest_fingerprint,
             target_protocol: "openai_compatible".into(),
-            model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-            catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+            provider_catalog: Some((
+                domain::ModelProviderDiscoveryMode::Hybrid,
+                domain::ModelProviderCatalogSource::Hybrid,
+            )),
             actor_user_id: f.actor,
         })
         .await
@@ -1126,8 +1136,10 @@ async fn postgres_switch_and_concurrent_instance_create_follow_lock_order_withou
                 target_local_path: target_artifact.local_path.unwrap(),
                 target_manifest_fingerprint: target_artifact.manifest_fingerprint,
                 target_protocol: "openai_compatible".into(),
-                model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-                catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+                provider_catalog: Some((
+                    domain::ModelProviderDiscoveryMode::Hybrid,
+                    domain::ModelProviderCatalogSource::Hybrid,
+                )),
                 actor_user_id: actor,
             })
             .await
@@ -1231,8 +1243,10 @@ async fn postgres_concurrent_switch_during_enable_never_writes_ghost_active() {
                         target_local_path: target_artifact.local_path.unwrap(),
                         target_manifest_fingerprint: target_artifact.manifest_fingerprint,
                         target_protocol: "openai_compatible".into(),
-                        model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-                        catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+                        provider_catalog: Some((
+                            domain::ModelProviderDiscoveryMode::Hybrid,
+                            domain::ModelProviderCatalogSource::Hybrid,
+                        )),
                         actor_user_id: actor,
                     })
                     .await
@@ -1335,8 +1349,10 @@ async fn postgres_boot_activation_concurrent_retirement_never_writes_ghost_activ
                                 target_local_path: target_artifact.local_path.unwrap(),
                                 target_manifest_fingerprint: target_artifact.manifest_fingerprint,
                                 target_protocol: "openai_compatible".into(),
-                                model_discovery_mode: domain::ModelProviderDiscoveryMode::Hybrid,
-                                catalog_source: domain::ModelProviderCatalogSource::Hybrid,
+                                provider_catalog: Some((
+                                    domain::ModelProviderDiscoveryMode::Hybrid,
+                                    domain::ModelProviderCatalogSource::Hybrid,
+                                )),
                                 actor_user_id: actor,
                             },
                         )
@@ -1423,4 +1439,45 @@ async fn postgres_stale_artifact_refresh_preserves_live_enable_and_disable_trans
         PluginAvailabilityStatus::Disabled
     );
     f.assert_state(v1, DISABLED).await;
+}
+
+#[tokio::test]
+async fn postgres_boot_propagates_projection_failure_and_repairs_on_retry() {
+    let f = Fixture::new().await;
+    let old = f.install("fixture_provider", "1.0.0").await;
+    let target = f.install("fixture_provider", "2.0.0").await;
+    f.enable(target).await;
+    let remote = f
+        .store
+        .upsert_workspace(f.workspace.tenant_id, "Projection retry")
+        .await
+        .unwrap()
+        .id;
+    f.store
+        .create_assignment(&CreatePluginAssignmentInput {
+            workspace_id: remote,
+            installation_id: target,
+            provider_code: "fixture_provider".into(),
+            actor_user_id: f.actor,
+        })
+        .await
+        .unwrap();
+    let id = Uuid::now_v7();
+    let db = f.store.pool();
+    sqlx::query("insert into data_source_instances(id,workspace_id,installation_id,source_code,display_name,status,created_by) values($1,$2,$3,'fixture_provider','Historical','active',$4)").bind(id).bind(remote).bind(old).bind(f.actor).execute(db).await.unwrap();
+    sqlx::query("alter table data_source_instances add constraint projection_fault check (display_name <> 'Historical') not valid").execute(db).await.unwrap();
+    let error = f.service.reconcile_all_installations().await.unwrap_err();
+    assert!(format!("{error:#}").contains("projection_fault"));
+    sqlx::query("alter table data_source_instances drop constraint projection_fault")
+        .execute(db)
+        .await
+        .unwrap();
+    f.service.reconcile_all_installations().await.unwrap();
+    let repaired: Uuid =
+        sqlx::query_scalar("select installation_id from data_source_instances where id=$1")
+            .bind(id)
+            .fetch_one(db)
+            .await
+            .unwrap();
+    assert_eq!(repaired, target);
 }

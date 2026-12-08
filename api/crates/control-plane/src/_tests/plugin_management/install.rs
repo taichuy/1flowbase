@@ -32,6 +32,117 @@ use super::support::{
 };
 
 #[tokio::test]
+async fn upload_switches_disabled_workspace_selection_even_on_downgrade_and_recovers_same_version()
+{
+    let workspace = Uuid::now_v7();
+    let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
+        workspace,
+        &["plugin_config.configure.all"],
+    ));
+    let runtime = MemoryProviderRuntime::default();
+    let root = std::env::temp_dir().join(format!("upload-workspace-selection-{}", Uuid::now_v7()));
+    let service = PluginManagementService::new(
+        repository.clone(),
+        runtime.clone(),
+        Arc::new(MemoryOfficialPluginSource::default()),
+        &root,
+    );
+    let actor_user_id = repository.actor.user_id;
+    let upload = |bytes: &[u8]| InstallUploadedPluginCommand {
+        actor_user_id,
+        file_name: "provider.1flowbasepkg".into(),
+        package_bytes: bytes.to_vec(),
+    };
+    let newer = build_openai_compatible_package_bytes("0.2.0", false);
+    let older = build_openai_compatible_package_bytes("0.1.0", false);
+    let first = service
+        .install_uploaded_plugin(upload(&newer))
+        .await
+        .unwrap()
+        .installation;
+    assert_eq!(
+        first.desired_state,
+        domain::PluginDesiredState::ActiveRequested
+    );
+    assert_eq!(
+        repository.list_assignments(workspace).await.unwrap()[0].installation_id,
+        first.id
+    );
+    let disable = |installation_id| crate::plugin_management::DisablePluginCommand {
+        actor_user_id,
+        installation_id,
+    };
+    service.disable_plugin(disable(first.id)).await.unwrap();
+    runtime.fail_activation(None).await;
+    assert!(service
+        .install_uploaded_plugin(upload(&older))
+        .await
+        .is_err());
+    assert_eq!(
+        repository.list_assignments(workspace).await.unwrap()[0].installation_id,
+        first.id
+    );
+    let target = repository
+        .list_installations()
+        .await
+        .unwrap()
+        .into_iter()
+        .find(|i| i.plugin_version == "0.1.0")
+        .unwrap();
+    assert_eq!(target.desired_state, domain::PluginDesiredState::Disabled);
+    assert!(repository
+        .list_tasks()
+        .await
+        .unwrap()
+        .iter()
+        .any(|task| task.installation_id == Some(target.id)
+            && task.task_kind == domain::PluginTaskKind::SwitchVersion
+            && task.status == PluginTaskStatus::Failed
+            && task
+                .status_message
+                .as_deref()
+                .is_some_and(|message| message.contains("fixture managed candidate rejected"))));
+    let replacement = service
+        .install_uploaded_plugin(upload(&older))
+        .await
+        .unwrap();
+    assert_eq!(replacement.installation.id, target.id);
+    assert_eq!(
+        replacement.task.task_kind,
+        domain::PluginTaskKind::SwitchVersion
+    );
+    assert_eq!(
+        repository.list_assignments(workspace).await.unwrap()[0].installation_id,
+        target.id
+    );
+    service.disable_plugin(disable(target.id)).await.unwrap();
+    let recovered = service
+        .install_uploaded_plugin(upload(&older))
+        .await
+        .unwrap();
+    assert_eq!(recovered.installation.id, target.id);
+    assert_eq!(
+        recovered.installation.desired_state,
+        domain::PluginDesiredState::ActiveRequested
+    );
+    runtime.fail_activation(None).await;
+    assert!(service
+        .install_uploaded_plugin(upload(&older))
+        .await
+        .is_err());
+    assert_eq!(
+        repository
+            .get_installation(target.id)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        domain::PluginDesiredState::Disabled
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
 async fn extension_center_installs_and_activates_distribution_runtime_through_package_intake() {
     let workspace_id = Uuid::now_v7();
     let repository =
@@ -80,7 +191,7 @@ async fn extension_center_installs_and_activates_distribution_runtime_through_pa
 }
 
 #[tokio::test]
-async fn extension_center_distribution_update_activates_new_version_and_retires_old_runtime() {
+async fn extension_center_distribution_mirror_downgrade_activates_target_and_retires_old_runtime() {
     let workspace_id = Uuid::now_v7();
     let repository =
         MemoryPluginManagementRepository::new(actor_with_permissions(workspace_id, &[]));
@@ -114,9 +225,9 @@ async fn extension_center_distribution_update_activates_new_version_and_retires_
         .install_extension_node_plugin(InstallExtensionNodePluginCommand {
             actor_user_id: repository.actor.user_id,
             category: ExtensionCatalogCategory::RuntimeExtensions,
-            file_name: "session-retry-distribution-1.1.0.1flowbasepkg".to_string(),
-            package_bytes: build_provider_distribution_package_bytes("1.1.0"),
-            source_kind: "official_registry".to_string(),
+            file_name: "session-retry-distribution-0.9.0.1flowbasepkg".to_string(),
+            package_bytes: build_provider_distribution_package_bytes("0.9.0"),
+            source_kind: "mirror_registry".to_string(),
         })
         .await
         .unwrap();
@@ -704,6 +815,14 @@ async fn plugin_management_service_installs_uploaded_signed_package_as_verified_
 
     assert_eq!(result.installation.source_kind, "uploaded");
     assert_eq!(result.installation.trust_level, "verified_official");
+    // Signature trust does not turn an upload into an official first install.
+    assert_eq!(
+        result.installation.desired_state,
+        domain::PluginDesiredState::ActiveRequested
+    );
+    let assignments = repository.list_assignments(workspace_id).await.unwrap();
+    assert_eq!(assignments.len(), 1);
+    assert_eq!(assignments[0].installation_id, result.installation.id);
     assert_eq!(
         result.installation.signature_status,
         ExtensionSignatureStatus::Verified

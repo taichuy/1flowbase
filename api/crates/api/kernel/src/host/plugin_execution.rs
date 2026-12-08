@@ -116,8 +116,16 @@ pub async fn install_uploaded_network_egress_provider(
 }
 
 pub async fn install_extension_node_plugin(
-    service: &PluginService,
+    service: PluginService,
     command: InstallExtensionNodePluginCommand,
-) -> anyhow::Result<InstallPluginResult> {
-    service.install_extension_node_plugin(command).await
+) -> anyhow::Result<(
+    InstallPluginResult,
+    Option<(
+        control_plane::ports::ManagedSchemaPreview,
+        control_plane::ports::ManagedSchemaApplyReceipt,
+    )>,
+)> {
+    service
+        .install_extension_node_plugin_with_schema(command)
+        .await
 }

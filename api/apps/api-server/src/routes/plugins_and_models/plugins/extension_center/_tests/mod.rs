@@ -1276,7 +1276,6 @@ fn root_1545_ac_5_uploaded_invalid_signature_remains_overridable() {
             signing_key_id: Some("unknown".to_string()),
         },
         domain::ExtensionApplicationAction::ActivateI18n,
-        None,
     ));
     assert_eq!(
         challenge

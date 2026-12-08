@@ -203,8 +203,17 @@ async fn family_selection_system_requires_one_active_without_workspace_fallback(
             })
             .await
             .unwrap_err();
+        if active_count == 0 {
+            // This fixture has no local artifact. Switch must try activation, not
+            // reject the selection or fall back to the unrelated workspace row.
+            let tasks = repository.list_tasks().await.unwrap();
+            assert_eq!(tasks.len(), 1);
+            assert_eq!(tasks[0].task_kind, PluginTaskKind::SwitchVersion);
+            assert_eq!(tasks[0].installation_id, selected);
+            assert_eq!(tasks[0].status, PluginTaskStatus::Failed);
+            continue;
+        }
         let expected = match active_count {
-            0 => "managed_active_installation",
             1 => "plugin_version_already_current",
             _ => "managed_active_installation_ambiguous",
         };
@@ -215,4 +224,68 @@ async fn family_selection_system_requires_one_active_without_workspace_fallback(
         );
         assert!(repository.list_tasks().await.unwrap().is_empty());
     }
+}
+
+#[tokio::test]
+async fn first_legacy_switch_activates_and_assigns_but_repeat_conflicts() {
+    let workspace = Uuid::now_v7();
+    let repository = MemoryPluginManagementRepository::new(actor_with_permissions(
+        workspace,
+        &["plugin_config.configure.all"],
+    ));
+    let root = std::env::temp_dir().join(format!("initial-switch-{}", Uuid::now_v7()));
+    let runtime = MemoryProviderRuntime::default();
+    let target = seed_test_installation(
+        &repository,
+        &root,
+        "fixture_provider",
+        "1.0.0",
+        PluginDesiredState::Disabled,
+    )
+    .await;
+    let service = PluginManagementService::new(
+        repository.clone(),
+        runtime.clone(),
+        Arc::new(MemoryOfficialPluginSource::default()),
+        &root,
+    );
+    let command = || SwitchPluginVersionCommand {
+        actor_user_id: repository.actor.user_id,
+        provider_code: "fixture_provider".into(),
+        target_installation_id: target,
+    };
+    runtime.fail_activation(None).await;
+    assert!(service.switch_version(command()).await.is_err());
+    assert_eq!(
+        repository
+            .get_installation(target)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::Disabled
+    );
+    assert!(repository
+        .list_assignments(workspace)
+        .await
+        .unwrap()
+        .is_empty());
+    let task = service.switch_version(command()).await.unwrap();
+    assert_eq!(task.task_kind, PluginTaskKind::SwitchVersion);
+    assert_eq!(task.status, PluginTaskStatus::Succeeded);
+    assert_eq!(
+        repository.list_assignments(workspace).await.unwrap()[0].installation_id,
+        target
+    );
+    assert!(matches!(
+        service
+            .switch_version(command())
+            .await
+            .unwrap_err()
+            .downcast_ref::<ControlPlaneError>(),
+        Some(ControlPlaneError::Conflict(
+            "plugin_version_already_current"
+        ))
+    ));
+    fs::remove_dir_all(root).unwrap();
 }
