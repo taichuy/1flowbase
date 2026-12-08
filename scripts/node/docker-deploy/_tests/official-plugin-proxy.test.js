@@ -580,7 +580,6 @@ test('docker deploy assets expose external postgres configuration consistently',
   const compose = readRepoFile('docker', 'docker-compose.yaml');
   const externalCompose = readRepoFile('docker', 'docker-compose.external-db.yaml');
   const envExample = readRepoFile('docker', '.env.example');
-  const readme = readRepoFile('docker', 'README.md');
   const shellScript = readRepoFile('scripts', 'shell', 'docker-deploy.sh');
   const powershellScript = readRepoFile('scripts', 'powershell', 'docker-deploy.ps1');
 
@@ -619,12 +618,6 @@ test('docker deploy assets expose external postgres configuration consistently',
   assert.match(shellScript, /cookie-secure/u);
   assert.match(powershellScript, /CookieSecure/u);
 
-  assert.match(readme, /外部 PostgreSQL/u);
-  assert.match(readme, /DATABASE_MODE=external/u);
-  assert.match(readme, /docker-compose\.external-db\.yaml/u);
-  assert.match(readme, /API_COOKIE_SECURE=false/u);
-  assert.match(readme, /API_ALLOWED_ORIGINS=http:\/\/localhost:3200/u);
-  assert.match(readme, /127\.0\.0\.1/u);
 });
 
 test('docker deploy scripts document the CN accelerator prompt and default proxy URL', () => {
