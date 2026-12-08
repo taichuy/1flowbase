@@ -76,7 +76,9 @@ impl PgControlPlaneStore {
         anyhow::ensure!(batch_size > 0, "maintenance batch size must be positive");
         let mut receipt = RuntimeStorageCompactionReceipt::default();
         let mut cursor = None::<Uuid>;
-        let query=format!("select f.id from flow_runs f where {IDLE_TERMINAL} and ($1::uuid is null or f.application_id=$1) and ($2::uuid is null or f.id>$2) order by f.id limit $3");
+        let query = format!(
+            "select f.id from flow_runs f where {IDLE_TERMINAL} and ($1::uuid is null or f.application_id=$1) and ($2::uuid is null or f.id>$2) order by f.id limit $3"
+        );
         loop {
             let runs: Vec<Uuid> = sqlx::query_scalar(sqlx::AssertSqlSafe(query.as_str()))
                 .bind(application)
@@ -109,7 +111,9 @@ impl PgControlPlaneStore {
         for backoff_ms in [200, 400, 800, 1600, 3200] {
             match self.compact_run(run, batch_size, scan, receipt).await {
                 Err(ref error) if is_deadlock(error) => {
-                    eprintln!("[压缩] PostgreSQL 死锁 (40P01)，{backoff_ms} ms 后重试当前运行 {run}");
+                    eprintln!(
+                        "[压缩] PostgreSQL 死锁 (40P01)，{backoff_ms} ms 后重试当前运行 {run}"
+                    );
                     tokio::time::sleep(std::time::Duration::from_millis(backoff_ms)).await;
                 }
                 result => return result,
