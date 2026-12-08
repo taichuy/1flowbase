@@ -302,7 +302,10 @@ async fn model_provider_settings_install_upload_accepts_package_larger_than_defa
         upload_payload["data"]["installation"]["desired_state"],
         "active_requested"
     );
-    assert_eq!(upload_payload["data"]["task"]["task_kind"], "assign");
+    assert_eq!(
+        upload_payload["data"]["task"]["task_kind"],
+        "switch_version"
+    );
     assert_eq!(
         upload_payload["data"]["installation"]["plugin_id"],
         "openai_compatible@0.2.2"

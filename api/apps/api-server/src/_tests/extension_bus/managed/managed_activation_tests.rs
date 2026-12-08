@@ -178,7 +178,7 @@ async fn root_2007_ac_001_002_package_activation() {
         .unwrap()
         .join("plugins/fixtures/acme.composition-a");
     let installed = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor_id,
             file_name: "acme.composition-a.1flowbasepkg".into(),
             package_bytes: package_bytes(&package),

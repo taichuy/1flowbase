@@ -88,7 +88,7 @@ async fn root_2007_ac_009_pause_revoke_retire() {
     let retire_path = format!("{base}/managed-executions/retire");
     // Prepare the installed, authorized but disabled successor before the timed worker barrier.
     let b = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor_id,
             file_name: "managed-governance-b.1flowbasepkg".into(),
             package_bytes: package(&manifest("b")),

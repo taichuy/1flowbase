@@ -45,7 +45,7 @@ impl Boot {
         configure(&mut m);
         let installed = self
             .management()
-            .install_uploaded_plugin(InstallUploadedPluginCommand {
+            .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
                 actor_user_id: self.actor.user_id,
                 file_name: format!("{name}.1flowbasepkg"),
                 package_bytes: package(&m),
@@ -276,7 +276,7 @@ async fn incompatible_authentication_manifest_does_not_prevent_live_event_delive
     binding["payload"] = json!({"kind":"authentication_provider","auth_type":"github"});
     let installed = f
         .management()
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: f.actor.user_id,
             file_name: "auth.1flowbasepkg".into(),
             package_bytes: package(&auth),

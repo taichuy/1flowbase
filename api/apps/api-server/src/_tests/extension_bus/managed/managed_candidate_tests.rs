@@ -85,7 +85,7 @@ impl Fixture {
         )
         .with_node_id(&self.state.api_node_id)
     }
-    async fn install(&self, name: &str, version: &str, handler: &str) -> (Uuid, PathBuf) {
+    async fn stage(&self, name: &str, version: &str, handler: &str) -> (Uuid, PathBuf) {
         // Mutate the author document; PluginManifestV1 is a validated read model, not a serializer.
         let mut value: serde_json::Value = serde_yaml::from_str(include_str!(
             "../../../../../../plugins/fixtures/acme.composition-a/manifest.yaml"
@@ -128,7 +128,7 @@ impl Fixture {
             .unwrap();
         let installed = self
             .management
-            .install_uploaded_plugin(InstallUploadedPluginCommand {
+            .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
                 actor_user_id: self.actor.user_id,
                 file_name: format!("{module}.1flowbasepkg"),
                 package_bytes: archive.into_inner().unwrap().finish().unwrap(),
@@ -141,7 +141,7 @@ impl Fixture {
         )
     }
     async fn source(&self) -> (Uuid, PathBuf) {
-        let source = self.install("a", "1.0.0", "first").await;
+        let source = self.stage("a", "1.0.0", "first").await;
         self.management
             .assign_plugin(AssignPluginCommand {
                 actor_user_id: self.actor.user_id,
@@ -209,7 +209,7 @@ async fn started(path: &std::path::Path) {
 async fn root_2007_ac_009_pause_revoke_retire_candidate_switch() {
     let fixture = Fixture::new().await;
     let (source, worker) = fixture.source().await;
-    let (target, target_worker) = fixture.install("a", "1.1.0", "second").await;
+    let (target, target_worker) = fixture.stage("a", "1.1.0", "second").await;
     let workspace = fixture.actor.current_workspace_id;
     let g1 = fixture
         .runtime
@@ -249,7 +249,7 @@ async fn root_2007_ac_009_pause_revoke_retire_candidate_switch() {
         .grant(&foreign_actor, target, grant("a"))
         .await
         .is_err());
-    let (other_family, _) = fixture.install("b", "1.0.0", "first").await;
+    let (other_family, _) = fixture.stage("b", "1.0.0", "first").await;
     assert!(fixture
         .authority()
         .grant(&fixture.actor, other_family, grant("b"))
@@ -490,7 +490,7 @@ async fn root_2007_ac_009_pause_revoke_retire_candidate_switch() {
 async fn root_2007_ac_009_pause_revoke_retire_historical_authority() {
     let fixture = Fixture::new().await;
     let (source, _) = fixture.source().await;
-    let (target, _) = fixture.install("a", "1.1.0", "second").await;
+    let (target, _) = fixture.stage("a", "1.1.0", "second").await;
     let workspace = fixture.actor.current_workspace_id;
     let before = fixture
         .authority()
@@ -583,7 +583,7 @@ async fn root_2007_ac_009_pause_revoke_retire_historical_authority() {
         histories, 0,
         "root inspection of an empty scope cannot create authority history"
     );
-    // With the serving target disabled, plain assignment can establish scope again.
+    // Disabling the target does not release its workspace selection.
     fixture
         .management
         .disable_plugin(DisablePluginCommand {
@@ -592,15 +592,19 @@ async fn root_2007_ac_009_pause_revoke_retire_historical_authority() {
         })
         .await
         .unwrap();
-    fixture
+    let denied = fixture
         .management
         .assign_plugin(AssignPluginCommand {
             actor_user_id: fixture.actor.user_id,
             installation_id: source,
         })
         .await
-        .unwrap();
-    // Restoring membership does not undo revocation. Only root's explicit enable reapproves.
+        .unwrap_err();
+    assert!(matches!(
+        denied.downcast_ref::<ControlPlaneError>(),
+        Some(ControlPlaneError::Conflict("plugin_installation_disabled"))
+    ));
+    // Rejected assignment cannot resurrect a revoked grant. Only explicit root enable can.
     assert_eq!(
         restarted.query(&fixture.actor, source).await.unwrap(),
         revoked

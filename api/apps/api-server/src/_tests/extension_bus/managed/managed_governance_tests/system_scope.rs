@@ -60,8 +60,15 @@ async fn system_governance_uses_installation_scope_and_existing_operation_author
     let authority_url = format!("{base}/contribution-authorizations");
     let (status, before) = request(&app, &cookie, &csrf, "GET", &authority_url, Value::Null).await;
     assert_eq!(status, StatusCode::OK, "{before}");
-    assert_eq!(before["data"]["authorizations"], json!([]));
-    // Root's ordinary enable action is sufficient on a fresh installation: no manual grant.
+    // Root upload activates this system installation; a subsequent enable must reuse its grant.
+    assert_eq!(
+        before["data"]["workspace_id"],
+        domain::SYSTEM_SCOPE_ID.to_string()
+    );
+    assert_eq!(
+        before["data"]["authorizations"][0]["permission"],
+        "service.execute"
+    );
     let (status, enabled) = request(
         &app,
         &cookie,
@@ -81,6 +88,7 @@ async fn system_governance_uses_installation_scope_and_existing_operation_author
             .len(),
         1
     );
+    assert_eq!(authorized["data"], before["data"]);
     let (_, enabled_again) = request(
         &app,
         &cookie,

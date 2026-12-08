@@ -31,6 +31,26 @@ where
         &self,
         command: InstallUploadedPluginCommand,
     ) -> Result<InstallPluginResult> {
+        let actor = command.actor_user_id;
+        let install = self.admit_uploaded_plugin(command).await?;
+        self.finish_source_install(actor, install, InstallIntent::Upload)
+            .await
+    }
+
+    /// Seed a persisted pre-activation archive for restart, repair and selection tests.
+    /// Normal uploads always finish source selection before returning.
+    #[cfg(feature = "test-support")]
+    pub async fn stage_uploaded_plugin_for_test(
+        &self,
+        command: InstallUploadedPluginCommand,
+    ) -> Result<InstallPluginResult> {
+        self.admit_uploaded_plugin(command).await
+    }
+
+    async fn admit_uploaded_plugin(
+        &self,
+        command: InstallUploadedPluginCommand,
+    ) -> Result<InstallPluginResult> {
         let file_name = command.file_name.clone();
         let intake = intake_package_bytes(
             &command.package_bytes,
@@ -44,19 +64,16 @@ where
         )
         .await?;
         self.ensure_console_package_kind(route_plugin_package(&intake.manifest)?)?;
-        let install = self
-            .install_intake_result(
-                command.actor_user_id,
-                intake,
-                Some(command.package_bytes),
-                json!({
-                    "install_kind": "upload",
-                    "file_name": file_name,
-                }),
-            )
-            .await?;
-        self.finish_source_install(command.actor_user_id, install, InstallIntent::Upload)
-            .await
+        self.install_intake_result(
+            command.actor_user_id,
+            intake,
+            Some(command.package_bytes),
+            json!({
+                "install_kind": "upload",
+                "file_name": file_name,
+            }),
+        )
+        .await
     }
 
     pub async fn install_uploaded_model_provider(

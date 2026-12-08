@@ -475,22 +475,26 @@ async fn root_2007_ir_f01_identical_archive_restores_artifact() {
     // B depends on A's event point: stop new B bindings first, retaining its durable backlog.
     fixture.disable(subscriber).await;
     fixture.disable(id).await;
-    let before = fixture.stable_state(id).await;
+    let mut expected = fixture.stable_state(id).await;
+    assert_eq!(expected["installation"]["desired_state"], "disabled");
+    // An explicit upload requests activation; the archive, authority and durable history stay intact.
+    expected["installation"]["desired_state"] = json!(domain::PluginDesiredState::ActiveRequested);
     let artifact = fixture.artifact(id).await;
     let directory = PathBuf::from(artifact.local_path.as_ref().unwrap());
     let archive = PathBuf::from(artifact.package_path.as_ref().unwrap());
     let executable = std::fs::read(directory.join("bin/worker.py")).unwrap();
     let manifest_bytes = std::fs::read(directory.join("manifest.yaml")).unwrap();
     // Exact original bytes are a legitimate restore despite paused durable backlog.
-    assert_eq!(fixture.install(&bytes).await.id, id);
-    assert_eq!(fixture.stable_state(id).await, before);
     std::fs::remove_dir_all(&directory).unwrap();
     std::fs::remove_file(&archive).unwrap();
     let restored = fixture.install(&bytes).await;
     assert_eq!(restored.id, id);
-    assert_eq!(restored.desired_state, domain::PluginDesiredState::Disabled);
+    assert_eq!(
+        restored.desired_state,
+        domain::PluginDesiredState::ActiveRequested
+    );
     assert_eq!(restored.expected_checksum, installed.expected_checksum);
-    assert_eq!(fixture.stable_state(id).await, before);
+    assert_eq!(fixture.stable_state(id).await, expected);
     assert_eq!(std::fs::read(&archive).unwrap(), bytes);
     assert_eq!(
         std::fs::read(directory.join("bin/worker.py")).unwrap(),
@@ -531,6 +535,9 @@ async fn root_2007_ir_f01_identical_archive_restores_artifact() {
         .deliveries
         .iter()
         .any(|r| r.event_id == old.event_id && r.subscriber_id == old.subscriber_id));
+    // A second exact upload with the archive present is idempotent for this installation and backlog.
+    assert_eq!(fixture.install(&bytes).await.id, id);
+    assert_eq!(fixture.stable_state(id).await, expected);
     // A changed gzip timestamp keeps all decompressed content identical but changes archive identity.
     let mut repacked = bytes.clone();
     assert_eq!(&repacked[..3], &[0x1f, 0x8b, 8]);
@@ -543,7 +550,7 @@ async fn root_2007_ir_f01_identical_archive_restores_artifact() {
             .unwrap_err(),
         "managed_archive_identity_conflict",
     );
-    assert_eq!(fixture.stable_state(id).await, before);
+    assert_eq!(fixture.stable_state(id).await, expected);
     assert_eq!(std::fs::read(&archive).unwrap(), bytes);
     // Explicit old-data compatibility fixture ONLY: no authoritative historical checksum.
     // SQL does not simulate installation; the subsequent operation is again official upload intake.
@@ -583,7 +590,13 @@ async fn root_2007_ir_f01_upgrade_and_concurrent_identity() {
     let mut candidate = manifest("a");
     candidate["version"] = "1.1.0".into();
     candidate["managed"]["module"]["module_version"] = "1.1.0".into();
-    let target = fixture.install(&package(&candidate)).await.id;
+    let target = fixture
+        .management
+        .stage_uploaded_plugin_for_test(upload(fixture.actor.user_id, &package(&candidate)))
+        .await
+        .unwrap()
+        .installation
+        .id;
     assert_ne!(source, target);
     let switch = || SwitchPluginVersionCommand {
         actor_user_id: fixture.actor.user_id,

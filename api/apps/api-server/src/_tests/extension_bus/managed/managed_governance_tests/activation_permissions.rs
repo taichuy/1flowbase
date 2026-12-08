@@ -47,7 +47,7 @@ async fn activation_permissions_are_shared_by_generic_and_extension_center_route
             "input_schema":{"type":"object"},"output_schema":{"type":"object"}}]
     });
     let id = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor_id,
             file_name: "system-governance.1flowbasepkg".into(),
             package_bytes: package(&declaration),
@@ -167,7 +167,7 @@ async fn activation_permissions_are_shared_by_generic_and_extension_center_route
     declaration["version"] = json!("1.1.0");
     declaration["managed"]["module"]["module_version"] = json!("1.1.0");
     let target = management
-        .install_uploaded_plugin(InstallUploadedPluginCommand {
+        .stage_uploaded_plugin_for_test(InstallUploadedPluginCommand {
             actor_user_id: actor_id,
             file_name: "system-governance-new.1flowbasepkg".into(),
             package_bytes: package(&declaration),
