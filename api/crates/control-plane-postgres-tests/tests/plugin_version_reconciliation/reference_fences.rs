@@ -446,6 +446,7 @@ async fn postgres_managed_batch_waits_for_node_slot_then_rejects_missing_marker(
             .lock_contribution_authority_batch(
                 &[workspace],
                 &[],
+                &Default::default(),
                 false,
                 Some(ManagedArtifactVerification {
                     node_id: NODE,
@@ -526,6 +527,7 @@ async fn postgres_notification_create_instance_waits_on_in_flight_switch_and_rej
     let lease = f
         .store
         .lock_managed_installation_switch(&ManagedInstallationSwitch {
+            quarantined_installations: Default::default(),
             validate_manifest: control_plane_test_support::validate_installed_managed_manifest,
             workspace_id,
             current_installation_id: old.id,

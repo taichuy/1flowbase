@@ -37,11 +37,15 @@ pub struct ManagedArtifactVerification<'a> {
 }
 
 pub struct ManagedInstallationSwitch {
+    /// Frozen out of this node's candidate, but still members of the fenced inventory.
+    /// The source may be quarantined; the target may not.
+    pub quarantined_installations: std::collections::BTreeSet<Uuid>,
     pub validate_manifest: super::plugin::ValidateInstalledPluginManifest,
     pub workspace_id: Uuid,
     pub current_installation_id: Uuid,
     pub target_installation_id: Uuid,
     pub node_id: String,
+    /// Expected candidate inventory. Quarantined IDs, source and target are unioned into it.
     pub installation_ids: Vec<Uuid>,
 }
 
@@ -157,10 +161,13 @@ pub trait PluginContributionAuthorityRepository: Send + Sync {
     ) -> Result<Box<dyn ManagedInstallationSwitchLease>>;
     /// Lock the union of explicit workspaces and expected scopes, then include all live
     /// active managed members. A global check also fences scopes not known to the caller.
+    /// Quarantine skips executable verification only, never membership, revision, or slot locks.
+    /// Compare *all* returned scope and node facts with preparation before publication.
     async fn lock_contribution_authority_batch(
         &self,
         workspaces: &[Uuid],
         scopes: &[(Uuid, Uuid)],
+        quarantined_installations: &std::collections::BTreeSet<Uuid>,
         verify_all_active_scopes: bool,
         node: Option<ManagedArtifactVerification<'_>>,
     ) -> Result<Box<dyn ContributionAuthorityLease>>;

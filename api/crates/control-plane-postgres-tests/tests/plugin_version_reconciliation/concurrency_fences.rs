@@ -850,7 +850,7 @@ async fn postgres_family_uninstall_and_batch_authority_snapshot_lock_workspaces_
     let store = f.store.clone();
     let batch = tokio::spawn(async move {
         let lease = store
-            .lock_contribution_authority_batch(&[], &scopes, false, None)
+            .lock_contribution_authority_batch(&[], &scopes, &Default::default(), false, None)
             .await?;
         drop(lease);
         anyhow::Ok(())

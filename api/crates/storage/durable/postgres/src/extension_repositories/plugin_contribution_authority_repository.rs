@@ -1,3 +1,5 @@
+#[path = "plugin_contribution_authority_repository/partition.rs"]
+mod partition;
 use crate::managed_authority_artifacts::{lock_node_artifacts, verify_managed_artifact};
 use crate::PgControlPlaneStore;
 use anyhow::Result;
@@ -26,6 +28,7 @@ use std::{
 use uuid::Uuid;
 
 struct PgContributionAuthorityLease {
+    quarantined_installations: BTreeSet<Uuid>,
     lifecycle_observer:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
     privacy_masking_invalidation_observer: Option<
@@ -70,7 +73,9 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
                 .snapshots
                 .iter()
                 .map(|scope| scope.installation_id)
-                .filter(|id| *id != self.current)
+                .filter(|id| {
+                    *id != self.current && !self.authority.quarantined_installations.contains(id)
+                })
             {
                 verify_managed_artifact(
                     &self.authority.installations,
@@ -524,7 +529,8 @@ impl ContributionAuthorityLease for PgContributionAuthorityLease {
                 let installation = self.installations.get(&id).ok_or(Error::PermissionDenied(
                     "managed_settings_installation_not_locked",
                 ))?;
-                if installation.desired_state != domain::PluginDesiredState::ActiveRequested
+                if self.quarantined_installations.contains(&id)
+                    || installation.desired_state != domain::PluginDesiredState::ActiveRequested
                     || domain::managed_installation_scope(installation, domain::DEFAULT_SCOPE_ID)
                         != domain::SYSTEM_SCOPE_ID
                     || !self.snapshots.iter().any(|snapshot| {
@@ -959,6 +965,7 @@ async fn read_resource_authority(
         .into()
     };
     Ok(Box::new(PgContributionAuthorityLease {
+        quarantined_installations: BTreeSet::new(),
         lifecycle_observer: store.lifecycle_observer.clone(),
         privacy_masking_invalidation_observer: store.privacy_masking_invalidation_observer.clone(),
         managed_operations: store.managed_operations.clone(),
@@ -1022,6 +1029,13 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             .iter()
             .copied()
             .collect::<BTreeSet<_>>();
+        if input
+            .quarantined_installations
+            .contains(&input.target_installation_id)
+        {
+            return Err(Error::Conflict("managed_candidate_target_quarantined").into());
+        }
+        ids.extend(&input.quarantined_installations);
         ids.insert(input.current_installation_id);
         ids.insert(input.target_installation_id);
         for id in &ids {
@@ -1121,6 +1135,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         }
         Ok(Box::new(PgManagedInstallationSwitchLease {
             authority: PgContributionAuthorityLease {
+                quarantined_installations: input.quarantined_installations.clone(),
                 lifecycle_observer: self.lifecycle_observer.clone(),
                 privacy_masking_invalidation_observer: self
                     .privacy_masking_invalidation_observer
@@ -1144,94 +1159,19 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         &self,
         workspaces: &[Uuid],
         scopes: &[(Uuid, Uuid)],
+        quarantined_installations: &BTreeSet<Uuid>,
         verify_all_active_scopes: bool,
         node: Option<ManagedArtifactVerification<'_>>,
     ) -> Result<Box<dyn ContributionAuthorityLease>> {
-        let mut locked_workspaces = workspaces
-            .iter()
-            .copied()
-            .chain(scopes.iter().map(|&(_, workspace)| workspace))
-            .collect::<BTreeSet<_>>();
-        if !verify_all_active_scopes && locked_workspaces.is_empty() {
-            return Err(Error::InvalidInput("empty_contribution_authority_batch").into());
-        }
-        let includes_system_scope = locked_workspaces.contains(&domain::SYSTEM_SCOPE_ID);
-        let mut transaction = self.pool().begin().await?;
-        if verify_all_active_scopes {
-            // Managed writers take the system fence before introducing a new scope.
-            locked_workspaces.insert(domain::SYSTEM_SCOPE_ID);
-            lock_managed_workspace(&mut transaction, domain::SYSTEM_SCOPE_ID).await?;
-            let active_workspaces: Vec<Uuid> = sqlx::query_scalar(
-                r#"
-                select distinct a.workspace_id
-                from plugin_assignments a
-                join extension_installations i on i.id = a.installation_id
-                where i.contract_version = '1flowbase.extension-bus/v1'
-                  and i.plugin_id is not null and i.desired_state = 'active_requested'
-                order by a.workspace_id
-            "#,
-            )
-            .fetch_all(&mut *transaction)
-            .await?;
-            locked_workspaces.extend(active_workspaces);
-        }
-        for &workspace in &locked_workspaces {
-            if !verify_all_active_scopes || workspace != domain::SYSTEM_SCOPE_ID {
-                lock_managed_workspace(&mut transaction, workspace).await?;
-            }
-        }
-        let mut all_scopes = scopes.iter().copied().collect::<BTreeSet<_>>();
-        let mut active_installations = BTreeSet::new();
-        for &workspace in &locked_workspaces {
-            let active_ids =
-                active_managed_installation_ids_in_scope(&mut transaction, workspace).await?;
-            active_installations.extend(active_ids.iter().copied());
-            all_scopes.extend(active_ids.into_iter().map(|id| (id, workspace)));
-        }
-        let mut snapshots = Vec::new();
-        let mut installations = BTreeMap::new();
-        for (installation_id, workspace_id) in all_scopes {
-            lock_scope(&mut transaction, installation_id, workspace_id).await?;
-            installations.insert(
-                installation_id,
-                locked_installation(&mut transaction, installation_id).await?,
-            );
-            snapshots.push(snapshot(&mut transaction, installation_id, workspace_id, None).await?);
-        }
-        let node_artifacts = if let Some(node) = node {
-            let ids = installations.keys().copied().collect::<Vec<_>>();
-            let artifacts = lock_node_artifacts(
-                &mut transaction,
-                node.node_id,
-                &ids,
-                AuthorityLockMode::SharedRead,
-            )
-            .await?;
-            for id in active_installations {
-                verify_managed_artifact(&installations, &artifacts, id, node.validate_manifest)
-                    .await?;
-            }
-            artifacts
-        } else {
-            BTreeMap::new()
-        };
-        if includes_system_scope {
-            let subjects = installations.keys().copied().collect::<Vec<_>>();
-            installations.extend(locked_installations(&mut transaction, &subjects).await?);
-        }
-        Ok(Box::new(PgContributionAuthorityLease {
-            lifecycle_observer: self.lifecycle_observer.clone(),
-            privacy_masking_invalidation_observer: self
-                .privacy_masking_invalidation_observer
-                .clone(),
-            managed_operations: self.managed_operations.clone(),
-            transaction,
-            snapshots,
-            installations,
-            node_artifacts,
-        }))
+        self.lock_publication_batch(
+            workspaces,
+            scopes,
+            quarantined_installations,
+            verify_all_active_scopes,
+            node,
+        )
+        .await
     }
-
     async fn contribution_authority_workspaces(&self, installation_id: Uuid) -> Result<Vec<Uuid>> {
         Ok(sqlx::query_scalar("select workspace_id from plugin_assignments where installation_id=$1 union select '00000000-0000-0000-0000-000000000000'::uuid from extension_installations where id=$1 and contract_version='1flowbase.extension-bus/v1' and coalesce(metadata_json #>> '{managed_service,scope}' = 'system' or metadata_json -> 'binding_targets' = '[\"system\"]'::jsonb, false) order by workspace_id")
             .bind(installation_id).fetch_all(self.pool()).await?)
@@ -1253,6 +1193,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             .into()
         };
         Ok(Box::new(PgContributionAuthorityLease {
+            quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
                 .privacy_masking_invalidation_observer
@@ -1391,6 +1332,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
         .await?;
         let installation = locked_installation(&mut transaction, installation_id).await?;
         Ok(Box::new(PgContributionAuthorityLease {
+            quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
                 .privacy_masking_invalidation_observer
@@ -1461,6 +1403,7 @@ impl PluginContributionAuthorityRepository for PgControlPlaneStore {
             .into()
         };
         Ok(Box::new(PgContributionAuthorityLease {
+            quarantined_installations: BTreeSet::new(),
             lifecycle_observer: self.lifecycle_observer.clone(),
             privacy_masking_invalidation_observer: self
                 .privacy_masking_invalidation_observer

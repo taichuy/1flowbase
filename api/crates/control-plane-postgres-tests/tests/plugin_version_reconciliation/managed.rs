@@ -69,6 +69,7 @@ async fn postgres_managed_switch_retires_only_after_the_last_workspace() {
         async move {
             f.store
                 .lock_managed_installation_switch(&ManagedInstallationSwitch {
+                    quarantined_installations: Default::default(),
                     validate_manifest: validate_installed_managed_manifest,
                     workspace_id: workspace,
                     current_installation_id: current,
@@ -301,6 +302,7 @@ async fn exercise_mixed_system_switch(compatible: bool) {
     let result = f
         .store
         .lock_managed_installation_switch(&ManagedInstallationSwitch {
+            quarantined_installations: Default::default(),
             validate_manifest: validate_installed_managed_manifest,
             workspace_id: domain::SYSTEM_SCOPE_ID,
             current_installation_id: old.id,
@@ -392,6 +394,7 @@ async fn postgres_mixed_system_switch_rejects_stale_old_version_reassignment() {
         .unwrap();
     f.store
         .lock_managed_installation_switch(&ManagedInstallationSwitch {
+            quarantined_installations: Default::default(),
             validate_manifest: validate_installed_managed_manifest,
             workspace_id: domain::SYSTEM_SCOPE_ID,
             current_installation_id: old.id,
@@ -504,6 +507,7 @@ async fn postgres_managed_switch_commit_rechecks_disk_inside_the_repository_leas
     let lease = f
         .store
         .lock_managed_installation_switch(&ManagedInstallationSwitch {
+            quarantined_installations: Default::default(),
             validate_manifest: validate_installed_managed_manifest,
             workspace_id: domain::SYSTEM_SCOPE_ID,
             current_installation_id: old.id,
