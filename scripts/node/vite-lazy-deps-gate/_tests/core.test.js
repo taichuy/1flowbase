@@ -534,3 +534,18 @@ test('tracks only consumed members of an imported lazy loader table', (t) => {
   assert.deepEqual(discoverLazyImports({ repoRoot }).map((entry) => entry.specifier),
     ['./nested/First', './nested/Second']);
 });
+
+test('inline Promise.all lazy routes retain their module boundary without classifying eager preloads', (t) => {
+  const { repoRoot } = createFixtureRepo();
+  t.after(() => fs.rmSync(repoRoot, { recursive: true, force: true }));
+  writeFile(repoRoot, 'web/app/src/app/router.tsx', `
+    const Page = lazy(() => Promise.all([
+      import('./Page'), ensureNamespaces(() => import('./SettingsNamespace'))
+    ]).then(([module]) => ({ default: module.Page })));
+    const OnlyNamespaces = React.lazy(() => Promise.all([
+      ensureNamespaces(() => import('./NestedNamespace'))
+    ]).then(() => ({ default: Existing })));
+    const preload = Promise.all([import('./Preload'), ensureNamespaces(['settings'])]);
+  `);
+  assert.deepEqual(discoverLazyImports({ repoRoot }).map(({ specifier }) => specifier), ['./Page']);
+});

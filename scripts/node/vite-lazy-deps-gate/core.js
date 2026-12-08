@@ -15,7 +15,8 @@ const SIDE_EFFECT_IMPORT_PATTERN = /^\s*import\s+['"]([^'"]+)['"]\s*;?/gmu;
 const IMPORT_FROM_PATTERN = /^\s*import\s+(?!type\b)(?!['"])(?:[\s\S]*?)\s+from\s*['"]([^'"]+)['"]\s*;?/gmu;
 const EXPORT_FROM_PATTERN = /^\s*export\s+(?!type\b)(?:[\s\S]*?)\s+from\s+['"]([^'"]+)['"]\s*;?/gmu;
 const DYNAMIC_IMPORT_PATTERN = /\bimport\s*\(\s*['"]([^'"]+)['"]\s*\)/gu;
-const LAZY_IMPORT_PATTERN = /\b(?:React\.)?lazy\s*\(\s*\(\s*\)\s*=>\s*import\s*\(\s*['"]([^'"]+)['"]\s*\)/gu;
+// Match the leading module import only; namespace loaders later in the array are not route roots.
+const LAZY_IMPORT_PATTERN = /\b(?:React\.)?lazy\s*\(\s*\(\s*\)\s*=>\s*(?:Promise\.all\s*\(\s*\[\s*)?import\s*\(\s*['"]([^'"]+)['"]\s*\)/gu;
 
 function normalizeRepoPath(filePath) {
   return filePath.replace(/\\/gu, '/');
