@@ -104,9 +104,18 @@ pub(super) fn package(
 #[tokio::test]
 async fn v2_install_projects_six_reusable_records_and_upgrade_removes_without_duplicates() {
     let fixture = Fixture::new().await;
+    // Upload enables the package; upgrading a selected managed version takes the PG switch lease.
+    // Keep the restart-only runtime fail-closed for the native selection tests.
+    let service = PluginManagementService::new(
+        fixture.store.clone(),
+        plugin_lifecycle_runtime::Runtime::managed(fixture.store.clone()),
+        Arc::new(NoDownload),
+        fixture.root.join("installed-root"),
+    )
+    .with_node_id(plugin_lifecycle_runtime::NODE)
+    .with_managed_activation();
     let v1 = package(&fixture, "0.1.0", 6);
-    fixture
-        .service
+    service
         .install_uploaded_plugin(
             control_plane::plugin_management::InstallUploadedPluginCommand {
                 actor_user_id: v1.actor_user_id,
@@ -125,7 +134,7 @@ async fn v2_install_projects_six_reusable_records_and_upgrade_removes_without_du
         .iter()
         .all(|record| record.owner_plugin_id.as_deref() == Some("acme/managed_fixture")));
     assert_studio_copy_compiles(&records);
-    fixture.service.install_uploaded_plugin(v1).await.unwrap();
+    service.install_uploaded_plugin(v1).await.unwrap();
     assert_eq!(
         fixture
             .store
@@ -137,8 +146,7 @@ async fn v2_install_projects_six_reusable_records_and_upgrade_removes_without_du
             .collect::<Vec<_>>(),
         records.iter().map(|record| record.id).collect::<Vec<_>>()
     );
-    fixture
-        .service
+    service
         .install_uploaded_plugin(package(&fixture, "0.2.0", 5))
         .await
         .unwrap();
