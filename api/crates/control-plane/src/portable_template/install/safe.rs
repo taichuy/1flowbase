@@ -41,12 +41,12 @@ fn first_ordinals<'a, T, K: Ord>(items: &'a [T], key: impl Fn(&'a T) -> K) -> BT
 }
 
 /// Reconstruct references to generated roots, code artifacts and flow IDs from the
-/// authenticated snapshot; this maps identity only and does not adopt any baseline.
+/// authenticated snapshot. Return fields bound by code only, not by template ownership.
 pub fn map_existing_template_identities(
     package: &PortableTemplatePackage,
     target: &PortableTemplatePackage,
     identities: &mut BTreeMap<String, String>,
-) {
+) -> BTreeSet<String> {
     let mapped = |ids: &BTreeMap<String, String>, id: Uuid| {
         ids.get(&id.to_string())
             .and_then(|v| v.parse().ok())
@@ -98,6 +98,54 @@ pub fn map_existing_template_identities(
                     identities.insert(field.id.to_string(), current.id.to_string());
                 }
             }
+        }
+    }
+    // Reserve all explicit model targets before considering code matches, regardless of source order.
+    let mut occupied: BTreeSet<_> = package
+        .data_models
+        .iter()
+        .map(|model| mapped(identities, model.id))
+        .collect();
+    let model_codes = OnceCell::new();
+    let mut reference_only_fields = BTreeSet::new();
+    for model in &package.data_models {
+        let source_id = model.id.to_string();
+        if model.builtin || identities.contains_key(&source_id) {
+            continue;
+        }
+        let Some(&ordinal) = model_codes
+            .get_or_init(|| first_ordinals(&target.data_models, |m| m.code.as_str()))
+            .get(model.code.as_str())
+        else {
+            continue;
+        };
+        let existing = &target.data_models[ordinal];
+        if existing.builtin
+            || occupied.contains(&existing.id)
+            || !same_model_template(model, existing)
+        {
+            continue;
+        }
+        let field_keys = first_ordinals(&existing.fields, |f| {
+            (f.code.as_str(), f.field_kind.as_str())
+        });
+        let matches: Option<Vec<_>> = model
+            .fields
+            .iter()
+            .map(|field| {
+                let ordinal = *field_keys.get(&(field.code.as_str(), field.field_kind.as_str()))?;
+                Some((
+                    field.id.to_string(),
+                    existing.fields[ordinal].id.to_string(),
+                ))
+            })
+            .collect();
+        if let Some(matches) = matches {
+            // Reference binding only: neither a durable identity nor a baseline is written.
+            occupied.insert(existing.id);
+            identities.insert(source_id, existing.id.to_string());
+            reference_only_fields.extend(matches.iter().map(|(id, _)| id.clone()));
+            identities.extend(matches);
         }
     }
     for page in &package.pages {
@@ -193,6 +241,7 @@ pub fn map_existing_template_identities(
             }
         }
     }
+    reference_only_fields
 }
 
 pub fn plan_native_template(
@@ -201,22 +250,28 @@ pub fn plan_native_template(
     identities: &BTreeMap<String, String>,
     baselines: &[TemplateResourceBaseline],
     historical_identities: &BTreeMap<String, String>,
+    reference_only_fields: &BTreeSet<String>,
 ) -> Result<Vec<PlannedTemplateResource>> {
+    // Field history cannot authorize writes through a model matched only by code.
+    let owned = |key: &TemplateResourceKey| {
+        key.kind != "model_field" || !reference_only_fields.contains(&key.source_id)
+    };
     let desired: Vec<_> = themes::project_desired_resources(package, identities)?
         .into_iter()
         .filter(|r| native_kind(&r.key.kind))
         .collect();
     let tracked: BTreeSet<_> = desired
         .iter()
-        .filter(|r| historical_identities.contains_key(&r.key.source_id))
+        .filter(|r| owned(&r.key) && historical_identities.contains_key(&r.key.source_id))
         .map(|r| r.key.clone())
         .collect();
-    let current = project_template_resources(target, &BTreeMap::new())?;
+    let current = project_current_template_resources(target)?;
     // Preview simulates only proven owner receipts; install finalizes the same receipts
     // durably before planning. Mere equality with desired content never repairs history.
     let effective: Vec<_> =
         baselines
             .iter()
+            .filter(|baseline| owned(&baseline.key))
             .cloned()
             .map(|mut baseline| {
                 if baseline.pending.as_ref().is_some_and(|intent| {
@@ -386,9 +441,6 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
             .load_portable_template_identity_map(actor.current_workspace_id)
             .await?;
         result.id_map = historical.clone();
-        map_existing_template_identities(package, &target, &mut result.id_map);
-        self.map_frontend_installations(actor, package, result)
-            .await?;
         let scope = template_baseline_scope(actor.current_workspace_id, package);
         let mut baselines = self.repository.load_template_baselines(&scope).await?;
         for baseline in &baselines {
@@ -411,8 +463,18 @@ impl<R: PortableTemplateInstallRepository> PortableTemplateInstallService<R> {
                     .insert(baseline.key.source_id.clone(), baseline.target_id.clone());
             }
         }
-        map_existing_template_identities(package, &target, &mut result.id_map);
-        let plan = plan_native_template(package, &target, &result.id_map, &baselines, &historical)?;
+        let reference_only_fields =
+            map_existing_template_identities(package, &target, &mut result.id_map);
+        self.map_frontend_installations(actor, package, result)
+            .await?;
+        let plan = plan_native_template(
+            package,
+            &target,
+            &result.id_map,
+            &baselines,
+            &historical,
+            &reference_only_fields,
+        )?;
         self.available = plan
             .iter()
             .filter(|p| {

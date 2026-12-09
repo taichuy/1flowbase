@@ -161,7 +161,6 @@ fn ac_001_explicit_core_settings_features_compile_exact_method_path_inventory() 
                 "GET",
                 "/api/console/settings/system-backups/{backup_set_id}/download"
             ),
-            ("GET", "/api/console/settings/system-templates/catalog"),
             ("POST", "/api/console/settings/system-backups"),
             ("POST", "/api/console/settings/system-backups/import"),
             (
@@ -180,10 +179,7 @@ fn ac_001_explicit_core_settings_features_compile_exact_method_path_inventory() 
                 "POST",
                 "/api/console/settings/system-backups/{backup_set_id}/verify"
             ),
-            ("POST", "/api/console/settings/system-templates/download"),
             ("POST", "/api/console/settings/system-templates/export"),
-            ("POST", "/api/console/settings/system-templates/install"),
-            ("POST", "/api/console/settings/system-templates/preview"),
         ]
     );
     assert_eq!(
@@ -198,6 +194,7 @@ fn ac_001_explicit_core_settings_features_compile_exact_method_path_inventory() 
                 "/api/console/settings/extension-center/catalog/{category}/{catalog_id}"
             ),
             ("GET", "/api/console/settings/extension-center/installed"),
+            ("GET", "/api/console/settings/system-templates/catalog"),
             ("POST", "/api/console/settings/extension-center/install"),
             (
                 "POST",
@@ -208,6 +205,9 @@ fn ac_001_explicit_core_settings_features_compile_exact_method_path_inventory() 
                 "POST",
                 "/api/console/settings/extension-center/update-check"
             ),
+            ("POST", "/api/console/settings/system-templates/download"),
+            ("POST", "/api/console/settings/system-templates/install"),
+            ("POST", "/api/console/settings/system-templates/preview"),
         ]
     );
     assert_eq!(

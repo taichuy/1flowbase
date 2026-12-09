@@ -46,6 +46,21 @@ pub fn project_template_resources(
     package: &PortableTemplatePackage,
     identities: &BTreeMap<String, String>,
 ) -> Result<Vec<ProjectedTemplateResource>> {
+    project_resources(package, identities, false)
+}
+
+/// System fields are never desired writes, but can satisfy a reference to an existing field.
+pub fn project_current_template_resources(
+    package: &PortableTemplatePackage,
+) -> Result<Vec<ProjectedTemplateResource>> {
+    project_resources(package, &BTreeMap::new(), true)
+}
+
+fn project_resources(
+    package: &PortableTemplatePackage,
+    identities: &BTreeMap<String, String>,
+    include_system_fields: bool,
+) -> Result<Vec<ProjectedTemplateResource>> {
     let mapped = |id: &str| identities.get(id).cloned().unwrap_or_else(|| id.to_owned());
     let mut out = Vec::new();
     for page in &package.pages {
@@ -131,7 +146,7 @@ pub fn project_template_resources(
             identities,
         )?;
         for field in &model.fields {
-            if field.is_system {
+            if field.is_system && !include_system_fields {
                 continue;
             }
             let field_id = field.id.to_string();

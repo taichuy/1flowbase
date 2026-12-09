@@ -801,30 +801,29 @@ impl ApiOfficialExtensionCatalogSource {
     }
 
     async fn download_artifact_bytes(&self, url: &str, maximum_bytes: usize) -> Result<Vec<u8>> {
-        let mut last_error = None;
-        for attempt in 0..2 {
-            match self
-                .download_once_with_budget(
-                    &self.artifact_client,
-                    url,
-                    maximum_bytes,
-                    "official extension artifact",
-                )
-                .await
-            {
-                Ok(bytes) => return Ok(bytes),
-                Err(error) => {
-                    let retry = attempt == 0 && error.is_retryable();
-                    last_error = Some(error);
-                    if !retry {
-                        break;
-                    }
-                }
-            }
-        }
-        Err(anyhow::Error::new(artifact_download_error(
-            last_error.expect("artifact download loop always records a failed attempt"),
-        )))
+        self.download_artifact_bytes_with_client(&self.artifact_client, url, maximum_bytes)
+            .await
+    }
+
+    async fn download_artifact_bytes_with_client(
+        &self,
+        client: &Client,
+        url: &str,
+        maximum_bytes: usize,
+    ) -> Result<Vec<u8>> {
+        let download = || {
+            self.download_once_with_budget(
+                client,
+                url,
+                maximum_bytes,
+                "official extension artifact",
+            )
+        };
+        let result = match download().await {
+            Err(error) if error.is_retryable() => download().await,
+            result => result,
+        };
+        result.map_err(|error| artifact_download_error(error).into())
     }
 
     async fn download_artifact_bytes_for_workspace(
@@ -859,9 +858,9 @@ impl ApiOfficialExtensionCatalogSource {
             self.source_connect_timeout,
             self.artifact_download_timeout,
         )?;
-        let result =
-            download_with_client_budget(&client, url, maximum_bytes, "official extension artifact")
-                .await;
+        let result = self
+            .download_artifact_bytes_with_client(&client, url, maximum_bytes)
+            .await;
         let release = lease.release().await;
         match (result, release) {
             (Ok(bytes), Ok(())) => Ok(bytes),
@@ -1055,3 +1054,7 @@ mod artifact_download;
 use catalog_validation::*;
 
 use artifact_download::*;
+
+#[cfg(test)]
+#[path = "official_extension_catalog/_tests/artifact_proxy.rs"]
+mod artifact_proxy;

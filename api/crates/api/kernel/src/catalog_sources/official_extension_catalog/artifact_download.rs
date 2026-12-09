@@ -2,52 +2,6 @@ use super::*;
 
 const GITHUB_RAW_CONTENT_BASE_URL: &str = "https://raw.githubusercontent.com/";
 
-pub(super) async fn download_with_client_budget(
-    client: &Client,
-    url: &str,
-    max_bytes: usize,
-    resource: &'static str,
-) -> Result<Vec<u8>> {
-    let response = client.get(url).send().await.map_err(|source| {
-        anyhow::Error::new(ExtensionDownloadFailure::Request {
-            resource,
-            url: url.to_string(),
-            source,
-        })
-    })?;
-    let status = response.status();
-    if !status.is_success() {
-        return Err(anyhow::Error::new(ExtensionDownloadFailure::Status {
-            resource,
-            url: url.to_string(),
-            status,
-        }));
-    }
-    let mut stream = response.bytes_stream();
-    let mut bytes = Vec::new();
-    while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|source| {
-            anyhow::Error::new(ExtensionDownloadFailure::Body {
-                resource,
-                url: url.to_string(),
-                source,
-            })
-        })?;
-        if bytes.len().saturating_add(chunk.len()) > max_bytes {
-            return Err(anyhow::Error::new(ExtensionDownloadFailure::Budget {
-                resource,
-            }));
-        }
-        bytes.extend_from_slice(&chunk);
-    }
-    if bytes.is_empty() {
-        return Err(anyhow::Error::new(ExtensionDownloadFailure::Empty {
-            resource,
-        }));
-    }
-    Ok(bytes)
-}
-
 #[derive(Debug, Error)]
 pub(super) enum ExtensionDownloadFailure {
     #[error("failed to request {resource} from {url}: {source}")]

@@ -8,7 +8,7 @@ use axum::{
 };
 use serde_json::{json, Value};
 use tower::ServiceExt;
-async fn replace_backup_policy(
+async fn replace_extension_center_policy(
     app: &axum::Router,
     root_cookie: &str,
     root_csrf: &str,
@@ -40,7 +40,7 @@ async fn replace_backup_policy(
                     json!({
                         "groups": [{
                             "kind": "settings_feature",
-                            "group_id": "system.backups",
+                            "group_id": "system.extension-center",
                             "enabled": true,
                             "strategy": "custom",
                             "operations": operations
@@ -66,7 +66,7 @@ async fn portable_template_routes_enforce_independent_grants_and_reject_invalid_
     let (cookie, member_csrf) =
         login_and_capture_cookie(&app, "template-reader", "temp-pass").await;
     for granted in [false, true, false] {
-        replace_backup_policy(
+        replace_extension_center_policy(
             &app,
             &root,
             &csrf,
@@ -583,4 +583,91 @@ async fn translation_only_templates_export_update_and_preserve_user_edits_and_de
         .unwrap()
         .iter()
         .any(|e| e["key"] == key));
+}
+
+#[tokio::test]
+async fn portable_template_preview_and_install_bind_mcp_to_the_compatible_local_model() {
+    let (state, _) = test_api_state_with_database_url().await;
+    let app = crate::app_with_state_and_config(state, &test_config());
+    let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    let send = |method: &'static str, path: &'static str, body: Value| {
+        let app = app.clone();
+        let cookie = cookie.clone();
+        let csrf = csrf.clone();
+        async move {
+            let response = app
+                .oneshot(
+                    Request::builder()
+                        .method(method)
+                        .uri(path)
+                        .header("cookie", cookie)
+                        .header("x-csrf-token", csrf)
+                        .header(header::CONTENT_TYPE, "application/json")
+                        .body(Body::from(body.to_string()))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            let status = response.status();
+            let body: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            assert!(status.is_success(), "{status}: {body}");
+            body["data"].clone()
+        }
+    };
+    let definition = json!({"scope_kind":"workspace", "template_provider":"core",
+        "template_code":"general", "template_version":"v1", "code":"local_orders",
+        "title":"Local orders", "status":"published"});
+    let local = send(
+        "POST",
+        "/api/console/settings/data-models/model-definitions",
+        definition.clone(),
+    )
+    .await;
+    let target_id = local["id"].as_str().unwrap();
+    let source_id = uuid::Uuid::new_v4().to_string();
+    let mut source = definition;
+    source["id"] = json!(source_id);
+    source["builtin"] = json!(false);
+    source["fields"] = json!([]);
+    let package = json!({"schema_version":"1flowbase.portable-template/v1",
+        "pages":[], "applications":[], "plugins":[], "data_models":[source],
+        "mcp_bundle": {
+            "manifest":{"schema_version":"1flowbase.mcp.bundle/v2", "organization":"test",
+                "bundle_id":"local-model", "bundle_version":"1.0.0", "locale":"en_US", "minimum_host_version":"0.0.0",
+                "exported_from_system_version":"0.0.0", "exported_at":"2026-10-10T00:00:00Z", "files":[]},
+            "connections":[], "instances":[], "tools":[{
+                "tool_id":"list_local_orders", "name":"List orders", "short_description":"List orders", "full_description":"List local orders",
+                "execution_target":{"kind":"interface_wrapper","interface_id":format!("data_model__{source_id}__list_records")},
+                "parameter_schema_snapshot":{}, "result_schema_snapshot":{}, "input_mapping":{}, "output_mapping":{},
+                "risk_level_snapshot":"low", "status":"enabled"
+            }]
+        }
+    });
+    let preview = send(
+        "POST",
+        "/api/console/settings/system-templates/preview",
+        package.clone(),
+    )
+    .await;
+    assert_eq!(preview["valid"], true, "{preview}");
+    let installed = send(
+        "POST",
+        "/api/console/settings/system-templates/install",
+        package,
+    )
+    .await;
+    assert_eq!(installed["complete"], true, "{installed}");
+    assert_eq!(installed["id_map"][&source_id], target_id);
+    let tool = send(
+        "GET",
+        "/api/console/mcp/tools/list_local_orders",
+        Value::Null,
+    )
+    .await;
+    assert_eq!(
+        tool["execution_target"]["interface_id"],
+        format!("data_model__{target_id}__list_records")
+    );
 }

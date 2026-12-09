@@ -1,4 +1,5 @@
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
+import { seedConsoleOperationAccessForTests } from '../../../../../state/console-operation-access';
 import { StrictMode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -345,16 +346,42 @@ describe('application templates extension tab', () => {
 
   test('missing permission prevents catalog and installation requests', async () => {
     seedAccessFixture([]);
+    seedConsoleOperationAccessForTests({ 'system_templates.catalog': false });
     setup();
     expect(
       await screen.findByText(
-        'System backup and template permission is required.'
+        'Extension center application template permission is required.'
       )
     ).toBeInTheDocument();
     expect(api.getApplicationTemplateCatalog).not.toHaveBeenCalled();
     expect(api.getSystemTemplateCatalog).not.toHaveBeenCalled();
     expect(api.previewSystemTemplate).not.toHaveBeenCalled();
     expect(api.installSystemTemplate).not.toHaveBeenCalled();
+  });
+  test('shows loading state without flashing access denied while catalog permission is evaluating', async () => {
+    seedAccessFixture([]);
+    setup();
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        'Extension center application template permission is required.'
+      )
+    ).not.toBeInTheDocument();
+    expect(api.getApplicationTemplateCatalog).not.toHaveBeenCalled();
+  });
+  test('catalog install stays disabled when download grant is missing while local upload remains available', async () => {
+    seedAccessFixture([
+      'system_templates.catalog',
+      'system_templates.preview',
+      'system_templates.install'
+    ]);
+    setup();
+    expect(
+      await screen.findByRole('button', { name: 'Install template' })
+    ).toBeDisabled();
+    expect(
+      screen.getByRole('button', { name: 'Upload template' })
+    ).toBeEnabled();
   });
   test('missing csrf disables preview action', async () => {
     useAuthStore.setState({ csrfToken: null });

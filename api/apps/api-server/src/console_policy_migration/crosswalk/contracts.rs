@@ -293,6 +293,10 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
             "extension_center.installed.view",
             "extension_center.update",
             "extension_center.update_check",
+            "system_templates.catalog",
+            "system_templates.download",
+            "system_templates.preview",
+            "system_templates.install",
         ],
     ),
     core_simple_settings(
@@ -500,11 +504,7 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
         "system.backups",
         &[
             "system_backups.catalog",
-            "system_templates.catalog",
             "system_templates.export",
-            "system_templates.download",
-            "system_templates.preview",
-            "system_templates.install",
             "system_backups.create",
             "system_backups.delete",
             "system_backups.detail",
