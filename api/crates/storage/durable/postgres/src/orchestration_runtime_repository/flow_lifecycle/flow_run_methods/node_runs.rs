@@ -18,7 +18,7 @@ impl PgControlPlaneStore {
             with locked_flow as (
                 select flow_runs.id, applications.workspace_id
                 from flow_runs
-                join applications on applications.id = flow_runs.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
                 where flow_runs.id = $2
                   and flow_runs.status not in ('succeeded', 'incomplete', 'failed', 'cancelled')
                 for no key update of flow_runs

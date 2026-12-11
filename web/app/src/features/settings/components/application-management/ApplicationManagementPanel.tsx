@@ -11,6 +11,7 @@ import {
   Input,
   App,
   Modal,
+  Progress,
   Select,
   Space,
   Switch,
@@ -55,6 +56,8 @@ import { downloadApplicationArchive } from '../../../applications/lib/template-d
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
 import {
   fetchSettingsApplicationManagement,
+  stopApplicationDeletion,
+  resumeApplicationDeletion,
   settingsApplicationManagementQueryKey,
   settingsApplicationManagementQueryPrefix,
   type SettingsApplicationManagementItem,
@@ -126,11 +129,10 @@ export function ApplicationManagementPanel() {
     readApplicationManagementRouteState
   );
   const [filterDraft, setFilterDraft] = useState(routeState);
-  const [selectedApplicationIds, setSelectedApplicationIds] = useState<
-    string[]
-  >([]);
-  const [detailsApplication, setDetailsApplication] =
-    useState<SettingsApplicationManagementItem | null>(null);
+  const [selection, setSelectedApplicationIds] = useState<string[]>([]);
+  const [detailsApplicationId, setDetailsApplicationId] = useState<
+    string | null
+  >(null);
   const [createOpen, setCreateOpen] = useState(false);
 
   useEffect(() => {
@@ -186,8 +188,16 @@ export function ApplicationManagementPanel() {
   );
   const applicationsQuery = useQuery({
     queryKey: settingsApplicationManagementQueryKey(managementQuery),
-    queryFn: () => fetchSettingsApplicationManagement(managementQuery)
+    queryFn: () => fetchSettingsApplicationManagement(managementQuery),
+    refetchInterval: ({ state }) =>
+      state.data?.items.some((item) => item.lifecycle_state === 'deleting')
+        ? 1500
+        : false
   });
+  const detailsApplication = applicationsQuery.data?.items.find(
+    (item) =>
+      item.id === detailsApplicationId && item.lifecycle_state === 'active'
+  );
   const catalogQuery = useQuery({
     queryKey: applicationCatalogQueryKey,
     queryFn: fetchApplicationCatalog
@@ -217,6 +227,20 @@ export function ApplicationManagementPanel() {
     onError: () =>
       messageApi.error(
         i18nText('applications', 'auto.delete_application_failed')
+      )
+  });
+  const { mutate: controlDeletion, isPending: changingDeletion } = useMutation({
+    mutationFn: (application: SettingsApplicationManagementItem) =>
+      (application.lifecycle_state === 'deleting'
+        ? stopApplicationDeletion
+        : resumeApplicationDeletion)(application.id, csrfToken),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: settingsApplicationManagementQueryPrefix
+      }),
+    onError: () =>
+      messageApi.error(
+        i18nText('settingsApplicationManagement', 'deletion.change_failed')
       )
   });
   const batchDeleteMutation = useMutation({
@@ -389,22 +413,25 @@ export function ApplicationManagementPanel() {
   );
 
   const selectedApplications = (applicationsQuery.data?.items ?? []).filter(
-    (application) => selectedApplicationIds.includes(application.id)
+    (application) =>
+      application.lifecycle_state === 'active' &&
+      selection.includes(application.id)
+  );
+  const selectedApplicationIds = selectedApplications.map(
+    (application) => application.id
   );
   const canDeleteSelection =
-    selectedApplicationIds.length > 0 &&
-    selectedApplications.length === selectedApplicationIds.length &&
-    selectedApplications.every(canDelete);
+    selectedApplicationIds.length > 0 && selectedApplications.every(canDelete);
   const confirmBatchDelete = () => {
     const confirmation = modalApi.confirm({
       title: i18nText('settingsApplicationManagement', 'batch_delete.title'),
-      content: i18nText(
+      content: `${i18nText(
         'settingsApplicationManagement',
         'batch_delete.confirm',
         {
           count: selectedApplications.length
         }
-      ),
+      )} ${i18nText('settingsApplicationManagement', 'deletion.warning')}`,
       okText: i18nText('applications', 'auto.delete'),
       okButtonProps: { danger: true },
       cancelText: i18nText('applications', 'auto.cancel'),
@@ -420,13 +447,26 @@ export function ApplicationManagementPanel() {
 
   const confirmDelete = useCallback(
     (application: SettingsApplicationManagementItem) => {
-      modalApi.confirm({
+      const confirmation = modalApi.confirm({
         title: i18nText('applications', 'auto.delete_application'),
-        content: `${i18nText('applications', 'auto.delete_application_content_prefix')}${application.name}${i18nText('applications', 'auto.delete_application_content_suffix')}`,
+        content: `${i18nText('settingsApplicationManagement', 'deletion.confirm', { name: application.name })} ${i18nText('settingsApplicationManagement', 'deletion.warning')}`,
         okText: i18nText('applications', 'auto.delete'),
         okButtonProps: { danger: true },
         cancelText: i18nText('applications', 'auto.cancel'),
-        onOk: () => deleteApplicationById(application.id)
+        onOk: async () => {
+          confirmation.update({
+            cancelButtonProps: { disabled: true },
+            keyboard: false
+          });
+          try {
+            await deleteApplicationById(application.id);
+          } finally {
+            confirmation.update({
+              cancelButtonProps: { disabled: false },
+              keyboard: true
+            });
+          }
+        }
       });
     },
     [deleteApplicationById, modalApi]
@@ -508,7 +548,35 @@ export function ApplicationManagementPanel() {
         ),
         width: 120,
         render: (_, application) =>
-          application.application_type === 'agent_logs' ? (
+          application.lifecycle_state !== 'active' ? (
+            <div>
+              <Tag>
+                {application.lifecycle_state === 'deleting'
+                  ? i18nText(
+                      'settingsApplicationManagement',
+                      'deletion.deleting'
+                    )
+                  : i18nText(
+                      'settingsApplicationManagement',
+                      'deletion.paused'
+                    )}
+              </Tag>
+              <Progress
+                size="small"
+                showInfo={false}
+                percent={
+                  application.deletion_total_units
+                    ? (100 * application.deletion_completed_units) /
+                      application.deletion_total_units
+                    : 0
+                }
+              />
+              <Typography.Text>
+                {application.deletion_completed_units} /{' '}
+                {application.deletion_total_units}
+              </Typography.Text>
+            </div>
+          ) : application.application_type === 'agent_logs' ? (
             <Tag color={application.api_enabled ? 'success' : 'default'}>
               {application.api_enabled
                 ? i18nText('applications', 'agent_logs.reception_enabled')
@@ -577,7 +645,8 @@ export function ApplicationManagementPanel() {
         ),
         width: 100,
         render: (_, application) => {
-          const editAllowed = canEdit(application);
+          const editAllowed =
+            application.lifecycle_state === 'active' && canEdit(application);
           if (application.application_type === 'agent_logs') {
             return (
               <Tooltip
@@ -633,8 +702,25 @@ export function ApplicationManagementPanel() {
         minWidth: 160,
         align: 'center',
         render: (_, application) => {
-          const editAllowed = canEdit(application);
+          const editAllowed =
+            application.lifecycle_state === 'active' && canEdit(application);
           const deleteAllowed = canDelete(application);
+          if (application.lifecycle_state !== 'active') {
+            return (
+              <Button
+                size="small"
+                disabled={!deleteAllowed || changingDeletion}
+                onClick={() => controlDeletion(application)}
+              >
+                {application.lifecycle_state === 'deleting'
+                  ? i18nText('settingsApplicationManagement', 'deletion.stop')
+                  : i18nText(
+                      'settingsApplicationManagement',
+                      'deletion.resume'
+                    )}
+              </Button>
+            );
+          }
           return (
             <DataTableRowActions
               moreAriaLabel={i18nText(
@@ -658,7 +744,7 @@ export function ApplicationManagementPanel() {
                         'settingsApplicationManagement',
                         'auto.application_management_permission_required'
                       ),
-                  onClick: () => setDetailsApplication(application)
+                  onClick: () => setDetailsApplicationId(application.id)
                 },
                 {
                   key: 'copy',
@@ -695,6 +781,8 @@ export function ApplicationManagementPanel() {
       batchDeleteMutation.isPending,
       catalogQuery.data,
       deleteMutation.isPending,
+      controlDeletion,
+      changingDeletion,
       canCreate,
       canDelete,
       canEdit,
@@ -959,15 +1047,17 @@ export function ApplicationManagementPanel() {
           columns={columns}
           configuration={tableConfiguration}
           dataSource={applicationsQuery.data?.items ?? []}
-          loading={applicationsQuery.isLoading || applicationsQuery.isFetching}
+          loading={applicationsQuery.isLoading}
           page={routeState.page}
           pageSize={routeState.pageSize}
           pageSizeOptions={APPLICATION_PAGE_SIZES}
           rowKey="id"
           rowSelection={{
             selectedRowKeys: selectedApplicationIds,
-            getCheckboxProps: () => ({
-              disabled: batchDeleteMutation.isPending
+            getCheckboxProps: (application) => ({
+              disabled:
+                application.lifecycle_state !== 'active' ||
+                batchDeleteMutation.isPending
             }),
             onChange: (keys) =>
               setSelectedApplicationIds(keys.map((key) => String(key)))
@@ -1078,7 +1168,7 @@ export function ApplicationManagementPanel() {
           applicationId: detailsApplication?.id ?? '',
           onSaved: () => void invalidateApplications()
         }}
-        onClose={() => setDetailsApplication(null)}
+        onClose={() => setDetailsApplicationId(null)}
       />
     </SettingsSectionSurface>
   );

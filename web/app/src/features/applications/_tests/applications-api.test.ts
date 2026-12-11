@@ -77,6 +77,7 @@ import {
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -147,9 +148,18 @@ describe('applications api', () => {
       },
       flow_document: {
         schemaVersion: '1flowbase.flow/v2',
-        meta: { flowId: 'flow-1', name: 'Support Agent', description: '', tags: [] },
+        meta: {
+          flowId: 'flow-1',
+          name: 'Support Agent',
+          description: '',
+          tags: []
+        },
         graph: { nodes: [], edges: [] },
-        editor: { viewport: { x: 0, y: 0, zoom: 1 }, annotations: [], activeContainerPath: [] }
+        editor: {
+          viewport: { x: 0, y: 0, zoom: 1 },
+          annotations: [],
+          activeContainerPath: []
+        }
       },
       dependencies: []
     };
@@ -240,3 +250,33 @@ describe('applications api', () => {
     expect(getDefaultApiBaseUrl).toHaveBeenCalled();
   });
 });
+
+test.each(['stop', 'resume'] as const)(
+  '%s posts with CSRF and returns deletion status',
+  async (action) => {
+    const client = await vi.importActual<
+      typeof import('@1flowbase/api-client')
+    >('@1flowbase/api-client');
+    const status = {
+      lifecycle_state: action === 'stop' ? 'delete_paused' : 'deleting',
+      deletion_total_units: 100,
+      deletion_completed_units: 7
+    };
+    const fetch = vi.fn().mockResolvedValue(Response.json({ data: status }));
+    vi.stubGlobal('fetch', fetch);
+    const request =
+      action === 'stop'
+        ? client.stopApplicationDeletion
+        : client.resumeApplicationDeletion;
+    await expect(
+      request('app-1', 'csrf', 'https://example.test')
+    ).resolves.toEqual(status);
+    expect(fetch).toHaveBeenCalledWith(
+      `https://example.test/api/console/applications/app-1/deletion/${action}`,
+      expect.objectContaining({
+        method: 'POST',
+        headers: { 'x-csrf-token': 'csrf' }
+      })
+    );
+  }
+);

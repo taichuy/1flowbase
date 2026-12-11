@@ -84,7 +84,7 @@ pub(crate) async fn next_record(
     after: Option<Uuid>,
 ) -> Result<Option<AgentLogPricingRecord>> {
     let mut connection = store.pool().acquire().await?;
-    let supported: bool = sqlx::query_scalar("select exists(select 1 from applications where id=$1 and scope_id=$2 and application_type='agent_logs')")
+    let supported: bool = sqlx::query_scalar("select exists(select 1 from applications where lifecycle_state = 'active' and id=$1 and scope_id=$2 and application_type='agent_logs')")
         .bind(application_id).bind(scope_id).fetch_one(&mut *connection).await?;
     anyhow::ensure!(supported, "agent_logs.application_type");
     let id: Option<Uuid> = sqlx::query_scalar("select id from application_run_log_tasks where application_id=$1 and scope_id=$2 and source_kind='imported' and ($3::uuid is null or id>$3) order by id limit 1")
@@ -112,7 +112,7 @@ pub(crate) async fn apply(
         .bind(format!("agent-logs-application:{application_id}"))
         .execute(&mut *tx)
         .await?;
-    let source: Option<String> = sqlx::query_scalar("select t.source_id from application_run_log_tasks t join applications a on a.id=t.application_id where t.application_id=$1 and t.scope_id=$2 and t.id=$3 and t.source_kind='imported' and a.application_type='agent_logs' and a.scope_id=$2")
+    let source: Option<String> = sqlx::query_scalar("select t.source_id from application_run_log_tasks t join applications a on a.lifecycle_state = 'active' and a.id=t.application_id where t.application_id=$1 and t.scope_id=$2 and t.id=$3 and t.source_kind='imported' and a.application_type='agent_logs' and a.scope_id=$2")
         .bind(application_id).bind(scope_id).bind(record_id).fetch_optional(&mut *tx).await?;
     let source = source.ok_or_else(|| anyhow!("agent_logs.pricing_record_missing"))?;
     sqlx::query("select pg_advisory_xact_lock(hashtextextended($1,0))")

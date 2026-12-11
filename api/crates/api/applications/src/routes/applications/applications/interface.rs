@@ -57,6 +57,12 @@ pub enum ApplicationsInput {
         application_id: Uuid,
         body: PatchApplicationBody,
     },
+    StopDeletion {
+        application_id: Uuid,
+    },
+    ResumeDeletion {
+        application_id: Uuid,
+    },
     Delete {
         application_id: Uuid,
     },
@@ -106,6 +112,7 @@ pub enum ApplicationsOutput {
     EnvironmentVariables(Vec<ApplicationEnvironmentVariableResponse>),
     JsDependencies(Vec<ApplicationJsDependencySelectionResponse>),
     JsDependency(ApplicationJsDependencySelectionResponse),
+    DeletionStatus(super::ApplicationDeletionStatusResponse),
     NoContent,
 }
 
@@ -141,6 +148,8 @@ fn affects_event_subscriptions(input: &ApplicationsInput) -> bool {
         | ApplicationsInput::Catalog { .. }
         | ApplicationsInput::CreateTag(_)
         | ApplicationsInput::Get { .. }
+        | ApplicationsInput::StopDeletion { .. }
+        | ApplicationsInput::ResumeDeletion { .. }
         | ApplicationsInput::Patch { .. }
         | ApplicationsInput::ListEnvironmentVariables { .. }
         | ApplicationsInput::ReplaceEnvironmentVariables { .. }
@@ -295,6 +304,20 @@ impl ApplicationsAdapter {
                     })
                     .await?;
                 project_application_detail(updated)
+            }
+            ApplicationsInput::StopDeletion { application_id }
+            | ApplicationsInput::ResumeDeletion { application_id } => {
+                let paused = matches!(input, ApplicationsInput::StopDeletion { .. });
+                let (lifecycle_state, deletion_total_units, deletion_completed_units) = service
+                    .set_application_deletion_paused(actor.user_id, application_id, paused)
+                    .await?;
+                Ok(ApplicationsOutput::DeletionStatus(
+                    super::ApplicationDeletionStatusResponse {
+                        lifecycle_state,
+                        deletion_total_units,
+                        deletion_completed_units,
+                    },
+                ))
             }
             ApplicationsInput::Delete { application_id } => {
                 service

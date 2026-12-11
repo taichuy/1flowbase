@@ -23,7 +23,7 @@ pub(super) async fn flow_run_scope_id_for_update(
         r#"
         select applications.workspace_id
         from flow_runs
-        join applications on applications.id = flow_runs.application_id
+        join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
         where flow_runs.id = $1
         for no key update of flow_runs
         "#,

@@ -6,9 +6,9 @@ impl ApplicationPublicConversationRepository for PgControlPlaneStore {
         &self,
         input: &BindApplicationPublicConversationInput,
     ) -> Result<ApplicationPublicConversationRecord> {
-        sqlx::query(
+        let row = sqlx::query(
             r#"
-            insert into application_conversations (
+            with bound as (insert into application_conversations (
                 id,
                 scope_id,
                 application_id,
@@ -24,28 +24,17 @@ impl ApplicationPublicConversationRepository for PgControlPlaneStore {
                 $3,
                 $4
             from applications
-            where applications.id = $5
+            where lifecycle_state = 'active' and applications.id = $5
             on conflict (application_id, api_key_id, external_user, external_conversation_id)
             do update set updated_at = now()
-            "#,
-        )
-        .bind(Uuid::now_v7())
-        .bind(input.api_key_id)
-        .bind(&input.external_user)
-        .bind(&input.external_conversation_id)
-        .bind(input.application_id)
-        .execute(self.pool())
-        .await?;
-
-        let row = sqlx::query(
-            r#"
+            returning application_id)
             insert into application_public_conversations (
                 id,
                 application_id,
                 api_key_id,
                 external_user,
                 external_conversation_id
-            ) values ($1, $2, $3, $4, $5)
+            ) select $6, application_id, $2, $3, $4 from bound
             on conflict (application_id, api_key_id, external_user, external_conversation_id)
             do update set updated_at = now()
             returning
@@ -59,12 +48,14 @@ impl ApplicationPublicConversationRepository for PgControlPlaneStore {
             "#,
         )
         .bind(Uuid::now_v7())
-        .bind(input.application_id)
         .bind(input.api_key_id)
         .bind(&input.external_user)
         .bind(&input.external_conversation_id)
-        .fetch_one(self.pool())
-        .await?;
+        .bind(input.application_id)
+        .bind(Uuid::now_v7())
+        .fetch_optional(self.pool())
+        .await?
+        .ok_or(ControlPlaneError::NotFound("application"))?;
 
         Ok(ApplicationPublicConversationRecord {
             id: row.get("id"),
@@ -101,7 +92,8 @@ impl ApplicationPublicConversationRepository for PgControlPlaneStore {
                   on messages.conversation_id = conversations.id
                 join flow_runs runs
                   on runs.id = messages.flow_run_id
-                where conversations.application_id = $1
+                where exists (select from applications where id=$1 and lifecycle_state='active')
+                  and conversations.application_id = $1
                   and conversations.api_key_id = $2
                   and conversations.external_user = $3
                   and conversations.external_conversation_id = $4

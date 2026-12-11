@@ -43,6 +43,9 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
             r#"
             select
                 a.id,
+                a.lifecycle_state,
+                a.deletion_total_units,
+                a.deletion_completed_units,
                 a.application_type,
                 a.workflow_trigger_type,
                 a.name,
@@ -118,6 +121,9 @@ impl ApplicationManagementRepository for PgControlPlaneStore {
                     created_at: row.get("created_at"),
                     updated_at: row.get("updated_at"),
                     tags: serde_json::from_value(row.get::<Value, _>("tags"))?,
+                    lifecycle_state: row.get("lifecycle_state"),
+                    deletion_total_units: row.get("deletion_total_units"),
+                    deletion_completed_units: row.get("deletion_completed_units"),
                     api_enabled: row.get("api_enabled"),
                     publication_status: if application_type == domain::ApplicationType::AgentLogs {
                         domain::ApplicationPublicationStatus::NotApplicable

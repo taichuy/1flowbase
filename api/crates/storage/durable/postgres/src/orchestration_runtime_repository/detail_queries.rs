@@ -55,6 +55,7 @@ pub(super) async fn fetch_flow_run_for_application(
             updated_at
         from flow_runs
         where application_id = $1
+          and exists (select from applications where id=$1 and lifecycle_state='active')
           and id = $2
           and (
               flow_runs.import_job_id is null

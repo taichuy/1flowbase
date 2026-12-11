@@ -659,6 +659,8 @@ pub(crate) fn production_interface_contributions(
                 "applications.get",
                 "applications.update",
                 "applications.delete",
+                "applications.deletion.stop",
+                "applications.deletion.resume",
                 "applications.catalog.get",
                 "applications.tags.create",
                 "applications.environment-variables.list",

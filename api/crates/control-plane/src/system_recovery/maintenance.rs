@@ -15,6 +15,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SystemWriteOwner {
     ApiMutation,
+    ApplicationDeletion,
     ApplicationLogDeletion,
     ProviderRequestLogPersistence,
     TraceProjectionPersistence,
@@ -26,8 +27,9 @@ pub enum SystemWriteOwner {
 }
 
 impl SystemWriteOwner {
-    pub const ALL: [Self; 9] = [
+    pub const ALL: [Self; 10] = [
         Self::ApiMutation,
+        Self::ApplicationDeletion,
         Self::ApplicationLogDeletion,
         Self::ProviderRequestLogPersistence,
         Self::TraceProjectionPersistence,
@@ -42,6 +44,7 @@ impl SystemWriteOwner {
         match self {
             Self::ApiMutation => 0,
             Self::ApplicationLogDeletion => 5,
+            Self::ApplicationDeletion => 9,
             Self::ProviderRequestLogPersistence => 1,
             Self::WorkflowScheduleDispatch => 2,
             Self::WorkflowScheduleExecution => 3,

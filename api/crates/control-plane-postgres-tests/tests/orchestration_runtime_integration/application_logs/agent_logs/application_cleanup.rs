@@ -96,6 +96,8 @@ async fn agent_logs_application_delete_cascades_owned_facts_and_preserves_foreig
         application_id: app,
     };
     store.delete_application(&command).await.unwrap();
+    assert!(store.application_log_record(app, id).await.unwrap().is_none());
+    while store.sweep_application_deletion_batch(16).await.unwrap() {}
     assert_eq!(owned_log_counts(&store, app, &[id], &[]).await, vec![0; 11]);
     assert!(store
         .application_log_record(app, id)
@@ -230,6 +232,7 @@ async fn agent_logs_application_delete_preserves_native_flow_first_canonical_cle
         })
         .await
         .unwrap();
+    while store.sweep_application_deletion_batch(16).await.unwrap() {}
     assert_eq!(
         owned_log_counts(&store, seeded.application_id, &[run.id], &[run.id]).await,
         vec![0; 11]

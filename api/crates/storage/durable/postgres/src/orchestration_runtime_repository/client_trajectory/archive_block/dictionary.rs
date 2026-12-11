@@ -20,7 +20,7 @@ pub(super) async fn encode(
     let checksum = codec::checksum(raw);
     let owner: Option<(Uuid, Uuid, String)> = sqlx::query_as(r#"select a.id, a.scope_id, coalesce(s.log_conversation_id::text, f.external_conversation_id)
         from client_trajectory_archive_heads h join flow_runs f on f.id=h.flow_run_id
-        join applications a on a.id=f.application_id
+        join applications a on a.lifecycle_state = 'active' and a.id=f.application_id
         left join application_run_log_summaries s on s.flow_run_id=f.id
         where h.request_id=$1 and coalesce(s.log_conversation_id::text,f.external_conversation_id,'')<>''"#)
         .bind(request).fetch_optional(&mut **tx).await?;

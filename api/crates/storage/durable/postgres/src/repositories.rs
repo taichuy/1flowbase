@@ -19,6 +19,7 @@ use crate::mappers::role_mapper::StoredRoleRow;
 #[derive(Clone)]
 pub struct PgControlPlaneStore {
     pool: PgPool,
+    pub(crate) application_deletion_wake: std::sync::Arc<tokio::sync::Notify>,
     pub(crate) portable_template_transaction: bool,
     pub(crate) managed_operations:
         std::sync::Arc<dyn control_plane_contracts::ports::ManagedOperationLifetime>,
@@ -38,6 +39,10 @@ pub struct PgControlPlaneStore {
 }
 
 impl PgControlPlaneStore {
+    pub fn application_deletion_notify(&self) -> &tokio::sync::Notify {
+        &self.application_deletion_wake
+    }
+
     pub async fn close(&self) {
         self.pool.close().await;
     }
@@ -45,6 +50,7 @@ impl PgControlPlaneStore {
     pub fn new(pool: PgPool) -> Self {
         Self {
             pool,
+            application_deletion_wake: Default::default(),
             portable_template_transaction: false,
             managed_operations: std::sync::Arc::new(
                 crate::managed_operation_lifetime::ManagedOperationOwner::default(),
@@ -162,6 +168,7 @@ impl PgControlPlaneStore {
     pub fn for_actor(&self, actor: ActorContext) -> Self {
         Self {
             pool: self.pool.clone(),
+            application_deletion_wake: self.application_deletion_wake.clone(),
             portable_template_transaction: self.portable_template_transaction,
             managed_operations: self.managed_operations.clone(),
             actor_override: Some(actor),

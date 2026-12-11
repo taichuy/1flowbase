@@ -76,6 +76,8 @@ operations! {
     }
     write {
         ApplicationsDelete => "applications.delete",
+        StopApplicationDeletion => "stop_application_deletion",
+        ResumeApplicationDeletion => "resume_application_deletion",
         CreateApplicationApiKey => "create_application_api_key",
         DeleteDebugVariableCacheEntries => "delete_debug_variable_cache_entries",
         PatchApplication => "patch_application",

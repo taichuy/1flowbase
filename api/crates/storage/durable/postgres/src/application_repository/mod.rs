@@ -160,7 +160,7 @@ async fn find_application(
             join application_tags tag on tag.id = binding.tag_id
             where binding.application_id = a.id
         ) tags on true
-        where a.workspace_id = $1
+        where a.lifecycle_state = 'active' and a.workspace_id = $1
           and a.id = $2
           and ($3::uuid is null or t.id = $3)
         "#,
@@ -201,7 +201,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                 r#"
                 select release_version, release_digest
                 from applications
-                where workspace_id = $1 and id = $2
+                where lifecycle_state = 'active' and workspace_id = $1 and id = $2
                 for update
                 "#,
             )
@@ -223,7 +223,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                     r#"
                     update applications
                     set release_version = $3, release_digest = $4
-                    where workspace_id = $1 and id = $2
+                    where lifecycle_state = 'active' and workspace_id = $1 and id = $2
                     "#,
                 )
                 .bind(workspace_id)
@@ -396,7 +396,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                 join application_tags tag on tag.id = binding.tag_id
                 where binding.application_id = a.id
             ) tags on true
-            where a.workspace_id =
+            where a.lifecycle_state = 'active' and a.workspace_id =
             "#,
         );
         query.push_bind(workspace_id);
@@ -639,7 +639,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                 icon_type = case when $8 then $9 else icon_type end,
                 icon_background = case when $10 then $11 else icon_background end,
                 updated_at = now()
-            where workspace_id = $1
+            where lifecycle_state = 'active' and workspace_id = $1
               and id = $2
             "#,
         )
@@ -682,7 +682,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                     tag_id,
                     created_by,
                     updated_by
-                ) values ($1, (select scope_id from applications where id = $2), $2, $3, $4, $4)
+                ) values ($1, (select scope_id from applications where lifecycle_state = 'active' and id = $2), $2, $3, $4, $4)
                 "#,
             )
             .bind(Uuid::now_v7())
@@ -743,7 +743,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                 join application_tags tag on tag.id = binding.tag_id
                 where binding.application_id = a.id
             ) tags on true
-            where a.workspace_id = $1
+            where a.lifecycle_state = 'active' and a.workspace_id = $1
               and a.id = $2
             "#,
         )
@@ -757,107 +757,40 @@ impl ApplicationRepository for PgControlPlaneStore {
         map_application_record(row)
     }
 
-    async fn delete_application(&self, input: &DeleteApplicationInput) -> Result<()> {
-        let mut tx = self.pool().begin().await?;
-        // Application identity precedes conversations, matching the FK key
-        // share acquired by creation and every projection-owning entrance.
-        sqlx::query("select id from applications where id=$1 and workspace_id=$2 for update")
-            .bind(input.application_id)
-            .bind(input.workspace_id)
-            .execute(&mut *tx)
-            .await?;
-        // Same order as native projection writers: conversations, then
-        // source rows/cascades/queue/progress. Workspace authorization is kept
-        // on both this lock selection and the subsequent delete predicate.
-        sqlx::query("select c.id from application_conversations c join applications a on a.id=c.application_id where a.id=$1 and a.workspace_id=$2 order by c.id for no key update of c")
-            .bind(input.application_id).bind(input.workspace_id).fetch_all(&mut *tx).await?;
-
-        sqlx::query(
-            r#"
-            delete from flow_runs
-            where application_id = $1
-              and exists (
-                  select 1 from applications
-                  where id = flow_runs.application_id and workspace_id = $2
-              )
-            "#,
-        )
-        .bind(input.application_id)
-        .bind(input.workspace_id)
-        .execute(&mut *tx)
-        .await?;
-
-        // Imported directories have task ownership rather than a flow owner.
-        // Finish their record cascades before the application removes canonical
-        // bodies still referenced by client sections.
-        sqlx::query(
-            r#"
-            delete from application_run_log_tasks task
-            using applications application
-            where task.application_id = application.id
-              and application.id = $1
-              and application.workspace_id = $2
-              and task.source_kind = 'imported'
-            "#,
-        )
-        .bind(input.application_id)
-        .bind(input.workspace_id)
-        .execute(&mut *tx)
-        .await?;
-
-        // Runtime event reclamation is deferred until commit. Remove manifests
-        // first so their references cannot block the application's item cascade.
-        sqlx::query(
-            r#"
-            delete from runtime_native_snapshot_manifests manifest
-            using applications application
-            where manifest.application_id = application.id
-              and application.id = $1
-              and application.workspace_id = $2
-            "#,
-        )
-        .bind(input.application_id)
-        .bind(input.workspace_id)
-        .execute(&mut *tx)
-        .await?;
-
-        // Drop outgoing DAG edges before the application cascades to content
-        // rows: a child can be visited before its parent. Incoming references
-        // from surviving parents must still be protected by the child FK.
-        sqlx::query(
-            r#"
-            delete from runtime_canonical_content_edges edge
-            using runtime_canonical_contents parent, applications app
-            where edge.parent_content_id = parent.id
-              and parent.application_id = app.id
-              and app.id = $1 and app.workspace_id = $2
-            "#,
-        )
-        .bind(input.application_id)
-        .bind(input.workspace_id)
-        .execute(&mut *tx)
-        .await?;
-
-        let deleted_rows = sqlx::query(
-            r#"
-            delete from applications
-            where workspace_id = $1
-              and id = $2
-            "#,
-        )
-        .bind(input.workspace_id)
-        .bind(input.application_id)
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
-
-        if deleted_rows == 0 {
-            anyhow::bail!(ControlPlaneError::NotFound("application"));
+    async fn set_scoped_application_deletion_paused(
+        &self,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        paused: bool,
+        actor_user_id: Uuid,
+        visibility: domain::ApplicationVisibilityPlan,
+    ) -> Result<(String, i64, i64)> {
+        if !visibility.is_all() {
+            let mut query = QueryBuilder::<Postgres>::new(
+                "select a.id from applications a where a.workspace_id = ",
+            );
+            query
+                .push_bind(workspace_id)
+                .push(" and a.id = ")
+                .push_bind(application_id);
+            append_application_visibility(&mut query, actor_user_id, &visibility);
+            query
+                .build()
+                .fetch_optional(self.pool())
+                .await?
+                .ok_or(ControlPlaneError::NotFound("application"))?;
         }
+        PgControlPlaneStore::set_application_deletion_paused(
+            self,
+            workspace_id,
+            application_id,
+            paused,
+        )
+        .await
+    }
 
-        tx.commit().await?;
-
-        Ok(())
+    async fn delete_application(&self, input: &DeleteApplicationInput) -> Result<()> {
+        deletion::request(self, input).await
     }
 
     async fn get_application(
@@ -888,7 +821,7 @@ impl ApplicationRepository for PgControlPlaneStore {
             select tag.id, tag.name, count(a.id)::bigint as application_count
             from application_tags tag
             left join application_tag_bindings binding on binding.tag_id = tag.id
-            left join applications a on a.id = binding.application_id and a.workspace_id = tag.workspace_id
+            left join applications a on a.lifecycle_state = 'active' and a.id = binding.application_id and a.workspace_id = tag.workspace_id
             "#,
         );
         // Filter the joined applications, not the tag rows: an unused or wholly
@@ -965,7 +898,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                 env.description,
                 env.updated_at
             from application_environment_variables env
-            join applications app on app.id = env.application_id
+            join applications app on app.lifecycle_state = 'active' and app.id = env.application_id
             where app.workspace_id = $1
               and env.application_id = $2
             order by env.name asc
@@ -999,8 +932,8 @@ impl ApplicationRepository for PgControlPlaneStore {
             select exists(
                 select 1
                 from applications
-                where workspace_id = $1
-                  and id = $2
+                where lifecycle_state = 'active' and workspace_id = $1
+                  and id = $2 for share
             )
             "#,
         )
@@ -1031,7 +964,7 @@ impl ApplicationRepository for PgControlPlaneStore {
                     description,
                     created_by,
                     updated_by
-                ) values ($1, (select scope_id from applications where id = $2), $2, $3, $4, $5, $6, $7, $7)
+                ) values ($1, (select scope_id from applications where lifecycle_state = 'active' and id = $2), $2, $3, $4, $5, $6, $7, $7)
                 "#,
             )
             .bind(Uuid::now_v7())
@@ -1083,4 +1016,5 @@ impl ApplicationRepository for PgControlPlaneStore {
     }
 }
 
+mod deletion;
 mod management_queries;

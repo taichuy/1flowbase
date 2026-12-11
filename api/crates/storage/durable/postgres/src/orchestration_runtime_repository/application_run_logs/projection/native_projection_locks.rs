@@ -22,7 +22,7 @@ impl PgControlPlaneStore {
         use futures_util::TryStreamExt;
         let (app, native): (Uuid, bool) = sqlx::query_as(r#"
             select f.application_id,(f.log_context is not null or $2) and a.application_type <> 'agent_logs'
-            from flow_runs f join applications a on a.id=f.application_id where f.id=$1"#)
+            from flow_runs f join applications a on a.lifecycle_state = 'active' and a.id=f.application_id where f.id=$1"#)
             .bind(run).bind(pending_context.is_some()).fetch_optional(&mut **tx).await?.ok_or(ControlPlaneError::NotFound("flow_run"))?;
         let locked = if native {
             lock_application_run_native_projection(tx, run).await?

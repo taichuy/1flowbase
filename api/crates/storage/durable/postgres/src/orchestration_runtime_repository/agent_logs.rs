@@ -31,7 +31,7 @@ pub(super) async fn ingest(
         .await?;
     // Hold a row share lock through commit: disabling reception waits for already
     // admitted batches, and every later batch observes the disabled state.
-    let enabled: Option<bool> = sqlx::query_scalar("select api_enabled from applications where id=$1 and scope_id=$2 and application_type='agent_logs' for share")
+    let enabled: Option<bool> = sqlx::query_scalar("select api_enabled from applications where lifecycle_state = 'active' and id=$1 and scope_id=$2 and application_type='agent_logs' for share")
         .bind(application_id).bind(scope_id).fetch_optional(&mut *tx).await?;
     let enabled = enabled.ok_or_else(|| anyhow!("agent_logs.application_type"))?;
     anyhow::ensure!(enabled, "agent_logs.ingestion_disabled");

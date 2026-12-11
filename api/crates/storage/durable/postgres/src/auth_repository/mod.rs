@@ -908,7 +908,10 @@ impl ApiKeyRepository for PgControlPlaneStore {
                 id, name, token_hash, token_prefix, creator_user_id, tenant_id,
                 scope_kind, scope_id, key_kind, application_id, role_code, enabled, expires_at
             )
-            values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+            select $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13
+            where $10::uuid is null or exists (
+                select from applications where id = $10 and lifecycle_state = 'active' for share
+            )
             returning id, name, token_hash, token_prefix, creator_user_id, tenant_id,
                       scope_kind, scope_id, key_kind, application_id, role_code, enabled, expires_at,
                       last_used_at, created_at, updated_at
@@ -927,8 +930,9 @@ impl ApiKeyRepository for PgControlPlaneStore {
         .bind(&input.role_code)
         .bind(input.enabled)
         .bind(input.expires_at)
-        .fetch_one(self.pool())
-        .await?;
+        .fetch_optional(self.pool())
+        .await?
+        .ok_or(ControlPlaneError::NotFound("application"))?;
 
         map_api_key_row(row)
     }

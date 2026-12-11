@@ -302,6 +302,8 @@ pub(super) fn expand_core_interface_registrations(
 
 pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
     let owned_summary = match interface_id {
+        "stop_application_deletion" => Some("Stop application deletion"),
+        "resume_application_deletion" => Some("Resume application deletion"),
         "events.api_operations.list" => Some("List API event operations"),
         "events.api_operations.get" => Some("Read API event operation details"),
         "events.catalog.list" => Some("List registered event definitions"),

@@ -368,9 +368,7 @@ pub(crate) fn compile_migrated_console_operation_registry_with_managed(
             ConsoleOperationRegistration {
                 root_workspace_only: spec.root_workspace_only,
                 operation_id: spec.operation_id.to_string(),
-                authorization_profile_id: (spec.route_selector
-                    == CoreConsoleRouteSelector::OwnedOperation)
-                    .then(|| spec.operation_id.to_string()),
+                authorization_profile_id: spec.authorization_profile_id.map(str::to_owned),
                 owner: core_owner.clone(),
                 lifecycle: SettingsFeatureLifecycle::Active,
                 policy_group: policy_group_for_spec(spec),

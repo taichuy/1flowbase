@@ -21,7 +21,7 @@ struct VisibleLogApplications<'a> {
 
 impl VisibleLogApplications<'_> {
     fn append_ids(&self, sql: &mut sqlx::QueryBuilder<sqlx::Postgres>) {
-        sql.push("select a.id from applications a where a.workspace_id = ")
+        sql.push("select a.id from applications a where a.lifecycle_state = 'active' and a.workspace_id = ")
             .push_bind(self.scope_id);
         crate::application_repository::append_application_visibility(
             sql,

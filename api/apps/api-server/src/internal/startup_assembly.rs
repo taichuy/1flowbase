@@ -597,6 +597,7 @@ pub(super) async fn app_and_runtime_host_from_config(
     }
     crate::workers::provider_request_logs::spawn_provider_request_log_worker(&state);
     crate::workers::trace_projection::spawn_trace_projection_worker(state.store.clone(), state.system_maintenance.clone());
+    crate::workers::application_deletion::spawn(state.store.clone(), state.system_maintenance.clone());
     crate::workers::application_log_deletion::spawn(state.store.clone(), state.system_maintenance.clone());
     crate::workers::billing::spawn_billing_worker(state.store.clone());
     provider_runtime.start_transport_session_scheduler();

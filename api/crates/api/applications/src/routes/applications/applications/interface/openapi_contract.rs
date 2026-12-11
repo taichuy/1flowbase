@@ -56,6 +56,20 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
         true,
     ),
     decl(
+        "applications.deletion.stop",
+        "http.console.applications.deletion.stop.v1",
+        "POST",
+        "/api/console/applications/:id/deletion/stop",
+        true,
+    ),
+    decl(
+        "applications.deletion.resume",
+        "http.console.applications.deletion.resume.v1",
+        "POST",
+        "/api/console/applications/:id/deletion/resume",
+        true,
+    ),
+    decl(
         "applications.catalog.get",
         "http.console.applications.catalog.get.v1",
         "GET",
@@ -121,6 +135,8 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationsInput {
             Self::Create(body) => (empty(), to_value(body)?),
             Self::CreateTag(body) => (empty(), to_value(body)?),
             Self::Get { application_id }
+            | Self::StopDeletion { application_id }
+            | Self::ResumeDeletion { application_id }
             | Self::Delete { application_id }
             | Self::ListEnvironmentVariables { application_id }
             | Self::ListJsDependencies { application_id } => (id_path(application_id), null),
@@ -161,6 +177,7 @@ impl crate::openapi_interface::contract::ApiOutput for ApplicationsOutput {
             ),
             Self::JsDependencies(value) => crate::openapi_interface::contract::to_value(value),
             Self::JsDependency(value) => crate::openapi_interface::contract::to_value(value),
+            Self::DeletionStatus(value) => crate::openapi_interface::contract::to_value(value),
             Self::NoContent => Ok(serde_json::Value::Null),
         }
     }

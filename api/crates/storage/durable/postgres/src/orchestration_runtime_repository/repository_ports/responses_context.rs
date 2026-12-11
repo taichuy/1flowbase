@@ -103,7 +103,7 @@ const CONTEXT_SQL: &str = r#"
                     else c.request_payload #> '{provider_metadata,native_response,history}' end as proof
             from flow_run_callback_tasks c
             join flow_runs f on f.id = c.flow_run_id
-            join applications a on a.id = f.application_id
+            join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where a.workspace_id = $1 and f.application_id = $2
                 and f.api_key_id = $3 and f.created_by = $4
                 and f.run_mode = 'published_api_run' and c.callback_kind = 'llm_tool_calls'
@@ -115,7 +115,7 @@ const CONTEXT_SQL: &str = r#"
             -- A valid public response UUID gets the scoped primary-key path.
             -- Keep it separate from provider aliases: an OR would scan application history.
             select f.id
-            from flow_runs f join applications a on a.id = f.application_id
+            from flow_runs f join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where not exists (select 1 from callback_rounds)
                 and f.id = $6 and a.workspace_id = $1 and f.application_id = $2
                 and f.api_key_id = $3 and f.created_by = $4 and f.run_mode = 'published_api_run'
@@ -124,7 +124,7 @@ const CONTEXT_SQL: &str = r#"
         ), provider_run_ids as materialized (
             -- Historical provider locator search is a fallback, never part of the PK predicate.
             select f.id
-            from flow_runs f join applications a on a.id = f.application_id
+            from flow_runs f join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where not exists (select 1 from callback_rounds)
                 and not exists (select 1 from public_run_ids)
                 and a.workspace_id = $1 and f.application_id = $2

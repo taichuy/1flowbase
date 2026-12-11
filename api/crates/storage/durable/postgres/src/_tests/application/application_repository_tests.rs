@@ -1,3 +1,4 @@
+mod deletion;
 mod visibility;
 
 use control_plane_contracts::ports::{
@@ -409,63 +410,9 @@ async fn delete_application_cascades_flow_runtime_and_tag_bindings() {
     .await
     .unwrap();
 
-    let flow_id = Uuid::now_v7();
-    let draft_id = Uuid::now_v7();
-    let plan_id = Uuid::now_v7();
-    let run_id = Uuid::now_v7();
-    sqlx::query(
-        "insert into flows (id, application_id, scope_id, created_by, updated_by) values ($1, $2, (select scope_id from applications where id = $2), $3, $3)",
-    )
-    .bind(flow_id)
-    .bind(created.id)
-    .bind(actor_user_id)
-    .execute(store.pool())
-    .await
-    .unwrap();
-    sqlx::query(
-        r#"
-        insert into flow_drafts (
-            id, flow_id, scope_id, schema_version, document, created_by, updated_by
-        ) values ($1, $2, (select scope_id from flows where id = $2), '1', '{}'::jsonb, $3, $3)
-        "#,
-    )
-    .bind(draft_id)
-    .bind(flow_id)
-    .bind(actor_user_id)
-    .execute(store.pool())
-    .await
-    .unwrap();
-    sqlx::query(
-        r#"
-        insert into flow_compiled_plans (
-            id, flow_id, flow_draft_id, schema_version, document_updated_at, plan, scope_id, created_by, updated_by
-        ) values ($1, $2, $3, '1', now(), '{}'::jsonb, (select scope_id from flows where id = $2), $4, $4)
-        "#,
-    )
-    .bind(plan_id)
-    .bind(flow_id)
-    .bind(draft_id)
-    .bind(actor_user_id)
-    .execute(store.pool())
-    .await
-    .unwrap();
-    sqlx::query(
-        r#"
-        insert into flow_runs (
-            id, application_id, flow_id, flow_draft_id, compiled_plan_id, run_mode, status,
-            created_by
-        ) values ($1, $2, $3, $4, $5, 'debug_node_preview', 'succeeded', $6)
-        "#,
-    )
-    .bind(run_id)
-    .bind(created.id)
-    .bind(flow_id)
-    .bind(draft_id)
-    .bind(plan_id)
-    .bind(actor_user_id)
-    .execute(store.pool())
-    .await
-    .unwrap();
+    let run_id = deletion::seed_runs(&store, workspace_id, created.id, actor_user_id, 1).await;
+    let other = seed_release_application(&store, workspace_id, actor_user_id, "Unaffected").await;
+    deletion::seed_dependencies(&store, workspace_id, created.id, actor_user_id, run_id).await;
 
     let child = Uuid::now_v7();
     let parent = Uuid::now_v7();
@@ -508,8 +455,8 @@ async fn delete_application_cascades_flow_runtime_and_tag_bindings() {
         .await
         .unwrap();
 
+    deletion::assert_lifecycle(&store, &command, other.id, run_id).await;
     for table in [
-        "applications",
         "application_tag_bindings",
         "runtime_canonical_content_edges",
         "runtime_canonical_contents",
@@ -563,4 +510,45 @@ async fn workflow_trigger_type_migration_normalizes_and_rejects_manual() {
     assert!(error
         .to_string()
         .contains("applications_workflow_trigger_type_check"));
+}
+
+#[tokio::test]
+async fn application_delete_closure_has_indexed_foreign_key_probes() {
+    let schema = isolated_database().await;
+    let pool = schema.connect().await.unwrap();
+    run_migrations(&pool).await.unwrap();
+    // All FK equality columns must lead the index (in any order); INCLUDE
+    // columns and predicates on unrelated columns cannot cover these probes.
+    let missing: Vec<String> = sqlx::query_scalar(
+        r#"
+with recursive reachable(rel) as (
+    select 'applications'::regclass::oid
+    union
+    select fk.conrelid from pg_constraint fk join reachable r on fk.confrelid = r.rel
+    where fk.contype = 'f' and fk.confdeltype = 'c'
+)
+select fk.conrelid::regclass::text || '.' || fk.conname from pg_constraint fk
+join reachable r on r.rel = fk.confrelid
+where fk.contype = 'f' and fk.confdeltype in ('c','n','r','a')
+and not exists (
+    select 1 from pg_index i join pg_class ix on ix.oid = i.indexrelid
+    join pg_am am on am.oid = ix.relam
+    where i.indrelid = fk.conrelid and i.indisvalid and i.indisready and i.indislive
+      and am.amname in ('btree','hash') and i.indnkeyatts >= cardinality(fk.conkey)
+      and i.indkey[0:cardinality(fk.conkey)-1] @> fk.conkey
+      and (i.indpred is null or exists (
+          select 1 from pg_attribute a where a.attrelid = fk.conrelid and a.attnum = any(fk.conkey)
+            and pg_get_expr(i.indpred,i.indrelid) = format('(%I IS NOT NULL)',a.attname)
+      ))
+)
+order by 1
+"#,
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert!(
+        missing.is_empty(),
+        "unindexed application deletion FKs: {missing:?}"
+    );
 }

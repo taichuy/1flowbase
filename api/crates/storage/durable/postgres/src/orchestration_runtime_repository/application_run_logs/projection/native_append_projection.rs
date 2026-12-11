@@ -181,7 +181,7 @@ impl PgControlPlaneStore {
             let tail: i64 = sqlx::query_scalar("select display_sequence from application_run_conversation_message_items where flow_run_id=$1 and context_source is null order by display_sequence desc limit 1")
                 .bind(run.id).fetch_one(&mut **tx).await?;
             let scope: Uuid =
-                sqlx::query_scalar("select workspace_id from applications where id=$1")
+                sqlx::query_scalar("select workspace_id from applications where lifecycle_state = 'active' and id=$1")
                     .bind(run.application_id)
                     .fetch_one(&mut **tx)
                     .await?;

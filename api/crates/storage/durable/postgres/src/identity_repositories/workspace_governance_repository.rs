@@ -616,7 +616,7 @@ impl WorkspaceGovernanceRepository for PgControlPlaneStore {
                    w.id as workspace_id, w.name as workspace_name, w.logo_url, w.introduction, w.status as workspace_status,
                    (select count(*) from workspace_memberships wm join users u on u.id = wm.user_id
                      where wm.workspace_id = w.id and wm.status = 'active' and u.status = 'active') as active_member_count,
-                   (select count(*) from applications a where a.workspace_id = w.id) as workspace_application_count,
+                   (select count(*) from applications a where a.lifecycle_state = 'active' and a.workspace_id = w.id) as workspace_application_count,
                    coalesce((select jsonb_agg(jsonb_build_object(
                        'user_id', u.id, 'account', u.account, 'email', u.email, 'name', u.name,
                        'status', u.status, 'managed_by_tenant_id', u.managed_by_tenant_id
@@ -685,7 +685,7 @@ impl WorkspaceGovernanceRepository for PgControlPlaneStore {
             "select (select count(*) from workspace_memberships wm join users u on u.id = wm.user_id
                       where wm.workspace_id = w.id and wm.status = 'active' and u.status = 'active'),
                     (select count(*) from workspaces sibling where sibling.tenant_id = w.tenant_id),
-                    (select count(*) from applications a where a.workspace_id = w.id)
+                    (select count(*) from applications a where a.lifecycle_state = 'active' and a.workspace_id = w.id)
              from workspaces w where w.tenant_id = $1 and w.id = $2",
         ).bind(tenant_id).bind(workspace_id).fetch_optional(self.pool()).await?.ok_or(Error::NotFound("workspace"))?;
         Ok(WorkspaceQuotaCounts {

@@ -917,14 +917,14 @@ impl ModelProviderRepository for PgControlPlaneStore {
                 select 1
                 from flow_drafts fd
                 join flows f on f.id = fd.flow_id
-                join applications a on a.id = f.application_id
+                join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
                 where a.workspace_id = $1
                   and fd.document::text like $2
                 union all
                 select 1
                 from flow_versions fv
                 join flows f on f.id = fv.flow_id
-                join applications a on a.id = f.application_id
+                join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
                 where a.workspace_id = $1
                   and fv.document::text like $2
             ) refs

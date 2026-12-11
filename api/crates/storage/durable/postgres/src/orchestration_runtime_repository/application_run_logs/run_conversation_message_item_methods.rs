@@ -172,7 +172,7 @@ impl PgControlPlaneStore {
         Self::delete_application_run_conversation_message_items_projection(tx, flow_run.id).await?;
 
         let scope_id =
-            sqlx::query_scalar::<_, Uuid>("select workspace_id from applications where id = $1")
+            sqlx::query_scalar::<_, Uuid>("select workspace_id from applications where lifecycle_state = 'active' and id = $1")
                 .bind(flow_run.application_id)
                 .fetch_one(&mut **tx)
                 .await?;
@@ -659,7 +659,7 @@ impl PgControlPlaneStore {
             cross join lateral (select runtime_search_projection(flow_runs.input_payload,flow_runs.raw_json_payloads,'input_payload') as input_payload,
                 runtime_search_projection(flow_runs.output_payload,flow_runs.raw_json_payloads,'output_payload') as output_payload,
                 runtime_search_projection(flow_runs.error_payload,flow_runs.raw_json_payloads,'error_payload') as error_payload offset 0) original
-            join applications on applications.id = flow_runs.application_id
+            join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
             left join lateral application_run_log_task_user_input_source(
                 case when flow_runs.log_context is not null
                     and (flow_runs.log_context->>'log_task_run_id' is null

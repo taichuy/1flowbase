@@ -4,7 +4,11 @@ import {
   type ConsoleApplicationManagementQuery
 } from '@1flowbase/api-client';
 
-export { listConsoleApplicationManagement as fetchSettingsApplicationManagement } from '@1flowbase/api-client';
+export {
+  stopApplicationDeletion,
+  resumeApplicationDeletion,
+  listConsoleApplicationManagement as fetchSettingsApplicationManagement
+} from '@1flowbase/api-client';
 
 export type SettingsApplicationManagementItem =
   ConsoleApplicationManagementItem;

@@ -9,6 +9,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     Json, Router,
 };
+use control_plane::application::ApplicationOperation;
 use serde::{Deserialize, Serialize};
 use time::format_description::well_known::Rfc3339;
 use utoipa::ToSchema;
@@ -23,6 +24,13 @@ use crate::{
 };
 
 pub mod interface;
+
+#[derive(Debug, Serialize, ToSchema)]
+pub struct ApplicationDeletionStatusResponse {
+    pub lifecycle_state: String,
+    pub deletion_total_units: i64,
+    pub deletion_completed_units: i64,
+}
 
 #[derive(Debug, Clone, Copy, Deserialize, Serialize, ToSchema)]
 #[serde(rename_all = "snake_case")]
@@ -402,6 +410,28 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             .delete(
                 delete_application,
                 ConsoleOperation(APPLICATIONS_DELETE_OPERATION_ID.to_string()),
+            ),
+        )
+        .route(
+            "/applications/:id/deletion/stop",
+            console_post(
+                stop_application_deletion,
+                ConsoleOperation(
+                    ApplicationOperation::StopApplicationDeletion
+                        .operation_id()
+                        .to_string(),
+                ),
+            ),
+        )
+        .route(
+            "/applications/:id/deletion/resume",
+            console_post(
+                resume_application_deletion,
+                ConsoleOperation(
+                    ApplicationOperation::ResumeApplicationDeletion
+                        .operation_id()
+                        .to_string(),
+                ),
             ),
         )
         .route(
@@ -991,6 +1021,66 @@ pub async fn delete_application(
     )
     .await?;
     Ok(StatusCode::NO_CONTENT)
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/console/applications/{id}/deletion/stop",
+    description = "Pause background deletion without reactivating the application.",
+    params(("id" = Uuid, Path, description = "Application id")),
+    responses(
+        (status = 200, body = ApplicationDeletionStatusResponse),
+        (status = 401, body = crate::error_response::ErrorBody),
+        (status = 403, body = crate::error_response::ErrorBody),
+        (status = 404, body = crate::error_response::ErrorBody)
+    )
+)]
+pub async fn stop_application_deletion(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ApiSuccess<ApplicationDeletionStatusResponse>>, ApiError> {
+    let output = crate::routes::console_interface::invoke_non_create(
+        Arc::clone(&state),
+        "http.console.applications.deletion.stop.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
+        interface::ApplicationsInput::StopDeletion { application_id: id },
+    )
+    .await?;
+    let interface::ApplicationsOutput::DeletionStatus(status) = output else {
+        return Err(anyhow::anyhow!("application deletion status output contract mismatch").into());
+    };
+    Ok(Json(ApiSuccess::new(status)))
+}
+
+#[utoipa::path(
+    post,
+    path = "/api/console/applications/{id}/deletion/resume",
+    description = "Resume background deletion of a frozen application.",
+    params(("id" = Uuid, Path, description = "Application id")),
+    responses(
+        (status = 200, body = ApplicationDeletionStatusResponse),
+        (status = 401, body = crate::error_response::ErrorBody),
+        (status = 403, body = crate::error_response::ErrorBody),
+        (status = 404, body = crate::error_response::ErrorBody)
+    )
+)]
+pub async fn resume_application_deletion(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ApiSuccess<ApplicationDeletionStatusResponse>>, ApiError> {
+    let output = crate::routes::console_interface::invoke_non_create(
+        Arc::clone(&state),
+        "http.console.applications.deletion.resume.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
+        interface::ApplicationsInput::ResumeDeletion { application_id: id },
+    )
+    .await?;
+    let interface::ApplicationsOutput::DeletionStatus(status) = output else {
+        return Err(anyhow::anyhow!("application deletion status output contract mismatch").into());
+    };
+    Ok(Json(ApiSuccess::new(status)))
 }
 
 pub mod collectors;

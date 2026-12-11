@@ -85,7 +85,7 @@ pub(in crate::orchestration_runtime_repository) async fn create(
     input: &AgentLogsDeleteJobCreate,
 ) -> Result<AgentLogsDeleteJob> {
     let mut tx = store.pool().begin().await?;
-    let supported: bool=sqlx::query_scalar("select exists(select 1 from applications where id=$1 and scope_id=$2 and application_type in ('agent_logs','agent_flow','workflow'))").bind(app).bind(scope_id).fetch_one(&mut *tx).await?;
+    let supported: bool=sqlx::query_scalar("select exists(select 1 from applications where lifecycle_state = 'active' and id=$1 and scope_id=$2 and application_type in ('agent_logs','agent_flow','workflow'))").bind(app).bind(scope_id).fetch_one(&mut *tx).await?;
     anyhow::ensure!(supported, "agent_logs.application_type");
     if let Some(job) = existing_job(&mut tx, app, input).await? {
         tx.commit().await?;

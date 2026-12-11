@@ -618,7 +618,7 @@ async fn trace_projection_flow_run_scope_id_for_update(
         r#"
         select flow_runs.scope_id
         from flow_runs
-        join applications on applications.id = flow_runs.application_id
+        join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
         where flow_runs.id = $1
         for no key update of flow_runs
         "#,
@@ -727,7 +727,10 @@ async fn upsert_application_run_trace_projection_status_in_tx(
 }
 
 // One publication per run, not one joined row for every attempted version.
-const TRACE_PUBLICATION_JOIN: &str = "left join lateral (
+const TRACE_PUBLICATION_JOIN: &str = "join (select r.id as visible_run_id from flow_runs r
+    join applications a on a.id=r.application_id where a.lifecycle_state='active') visible
+    on visible.visible_run_id=n.flow_run_id
+left join lateral (
     select projection_version, published_watermark as source_watermark, published_at
     from application_run_trace_projection_statuses where flow_run_id = n.flow_run_id and published_at is not null
     order by published_at desc, projection_version desc limit 1

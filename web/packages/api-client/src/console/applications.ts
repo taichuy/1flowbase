@@ -84,7 +84,13 @@ export type ConsoleApplicationPublicationStatus =
   | 'unpublished'
   | 'not_applicable';
 
-export interface ConsoleApplicationManagementItem {
+export interface ConsoleApplicationDeletionStatus {
+  lifecycle_state: 'active' | 'deleting' | 'delete_paused';
+  deletion_total_units: number;
+  deletion_completed_units: number;
+}
+
+export interface ConsoleApplicationManagementItem extends ConsoleApplicationDeletionStatus {
   id: string;
   application_type: ConsoleApplicationType;
   workflow_trigger_type: ConsoleWorkflowTriggerType | null;
@@ -297,6 +303,32 @@ export function deleteConsoleApplication(
   return apiFetchVoid({
     path: `/api/console/applications/${applicationId}`,
     method: 'DELETE',
+    csrfToken,
+    baseUrl
+  });
+}
+
+export function stopApplicationDeletion(
+  applicationId: string,
+  csrfToken: string,
+  baseUrl?: string
+): Promise<ConsoleApplicationDeletionStatus> {
+  return apiFetch({
+    path: `/api/console/applications/${applicationId}/deletion/stop`,
+    method: 'POST',
+    csrfToken,
+    baseUrl
+  });
+}
+
+export function resumeApplicationDeletion(
+  applicationId: string,
+  csrfToken: string,
+  baseUrl?: string
+): Promise<ConsoleApplicationDeletionStatus> {
+  return apiFetch({
+    path: `/api/console/applications/${applicationId}/deletion/resume`,
+    method: 'POST',
     csrfToken,
     baseUrl
   });

@@ -47,6 +47,8 @@ const applicationManagementApi = vi.hoisted(() => ({
     'applications',
     query
   ]),
+  stopApplicationDeletion: vi.fn(),
+  resumeApplicationDeletion: vi.fn(),
   fetchSettingsApplicationManagement: vi.fn()
 }));
 
@@ -183,6 +185,9 @@ export function setupApplicationManagementFixture() {
             created_at: '2026-07-12T08:00:00Z',
             updated_at: '2026-07-13T08:00:00Z',
             tags: [{ id: 'tag-report', name: '报表' }],
+            lifecycle_state: 'active',
+            deletion_total_units: 0,
+            deletion_completed_units: 0,
             publication_status: 'unpublished'
           }
         ],
@@ -385,7 +390,6 @@ export function setupApplicationManagementFixture() {
       user_protection_limit: 10
     });
   });
-
 }
 
 export {

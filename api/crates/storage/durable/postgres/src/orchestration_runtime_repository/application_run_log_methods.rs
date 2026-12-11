@@ -125,7 +125,7 @@ impl PgControlPlaneStore {
                 call_kind,
                 invocation_count
             ) values (
-                $1, (select workspace_id from applications where id = $2), $2, $3, $4,
+                $1, (select workspace_id from applications where lifecycle_state = 'active' and id = $2), $2, $3, $4,
                 $5, $6, $7, $8, $20,
                 coalesce($9, (select users.account from users where users.id = $20)),
                 $10, (select name from api_keys where id = $10), $21, $22,
@@ -443,7 +443,7 @@ impl PgControlPlaneStore {
                     $6,
                     $7
                 from applications
-                where applications.id = $1
+                where lifecycle_state = 'active' and applications.id = $1
                   and not exists (select 1 from existing)
                 returning id, scope_id, 1 as source_order
             )
@@ -474,7 +474,7 @@ impl PgControlPlaneStore {
             .map(|message| message.sequence)
             .collect::<Vec<_>>();
         let mut tx = self.pool().begin().await?;
-        sqlx::query("select id from applications where id=$1 for key share")
+        sqlx::query("select id from applications where lifecycle_state = 'active' and id=$1 for key share")
             .bind(flow_run.application_id)
             .execute(&mut *tx)
             .await?;

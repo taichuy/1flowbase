@@ -14,6 +14,8 @@ use utoipa::OpenApi;
     crate::routes::applications::replace_application_js_dependency_selection,
     crate::routes::applications::patch_application,
     crate::routes::applications::delete_application,
+    crate::routes::applications::stop_application_deletion,
+    crate::routes::applications::resume_application_deletion,
 ))]
 struct Paths0;
 
@@ -130,6 +132,7 @@ struct Paths57;
     crate::routes::applications::ApplicationApiSectionResponse,
     crate::routes::applications::ApplicationCatalogResponse,
     crate::routes::applications::ApplicationDetailResponse,
+    crate::routes::applications::ApplicationDeletionStatusResponse,
     crate::routes::applications::ApplicationEnvironmentVariableBody,
     crate::routes::applications::ApplicationEnvironmentVariableResponse,
     crate::routes::applications::ApplicationJsDependencyPermissionsResponse,

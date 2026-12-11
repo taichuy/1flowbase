@@ -58,7 +58,7 @@ impl PgControlPlaneStore {
             , raw_json_payloads) values ( $1, (
                     select applications.workspace_id
                     from flow_runs
-                    join applications on applications.id = flow_runs.application_id
+                    join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
                     where flow_runs.id = $2
                 ), $2, $3, $4, $5, ($6::jsonb -> 0), ($7::jsonb -> 0), ($8::jsonb -> 0), jsonb_strip_nulls(jsonb_build_object('locator_payload', ($6::jsonb -> 1), 'variable_snapshot', ($7::jsonb -> 1), 'external_ref_payload', ($8::jsonb -> 1))) )
             returning
@@ -107,7 +107,7 @@ impl PgControlPlaneStore {
             , raw_json_payloads) values ( $1, (
                     select applications.workspace_id
                     from flow_runs
-                    join applications on applications.id = flow_runs.application_id
+                    join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
                     where flow_runs.id = $2
                 ), $2, $3, $4, 'pending', ($5::jsonb -> 0), ($6::jsonb -> 0), jsonb_strip_nulls(jsonb_build_object('request_payload', ($5::jsonb -> 1), 'external_ref_payload', ($6::jsonb -> 1))) )
             returning

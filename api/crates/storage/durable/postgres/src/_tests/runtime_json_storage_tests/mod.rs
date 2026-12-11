@@ -340,16 +340,15 @@ async fn runtime_json_public_history_and_trace_restore_originals() {
         })
         .await
         .unwrap();
+    let messages = ListApplicationPublicConversationMessagesInput {
+        application_id: app,
+        api_key_id: key,
+        external_user: "nul-user".into(),
+        external_conversation_id: "nul-history".into(),
+        limit: 20,
+    };
     let history = store
-        .list_application_public_conversation_messages(
-            &ListApplicationPublicConversationMessagesInput {
-                application_id: app,
-                api_key_id: key,
-                external_user: "nul-user".into(),
-                external_conversation_id: "nul-history".into(),
-                limit: 20,
-            },
-        )
+        .list_application_public_conversation_messages(&messages)
         .await
         .unwrap();
     assert!(history
@@ -415,7 +414,37 @@ async fn runtime_json_public_history_and_trace_restore_originals() {
             .payload,
         original
     );
-    let _ = scope;
+    let owner = store
+        .get_flow_run(app, run)
+        .await
+        .unwrap()
+        .unwrap()
+        .created_by;
+    store
+        .delete_application(&DeleteApplicationInput {
+            application_id: app,
+            workspace_id: scope,
+            actor_user_id: owner,
+        })
+        .await
+        .unwrap();
+    for paused in [false, true] {
+        store
+            .set_application_deletion_paused(scope, app, paused)
+            .await
+            .unwrap();
+        assert!(store
+            .list_application_public_conversation_messages(&messages)
+            .await
+            .unwrap()
+            .is_empty());
+        assert!(store.get_flow_run(app, run).await.unwrap().is_none());
+        assert!(store
+            .get_application_run_trace_node_content(run, trace)
+            .await
+            .unwrap()
+            .is_none());
+    }
 }
 
 #[tokio::test]

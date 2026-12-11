@@ -17,7 +17,7 @@ impl WorkflowRunIdentityRepository for PgControlPlaneStore {
         let row = sqlx::query(
             "select r.id, r.application_id, r.created_by as executor_user_id, r.status, \
              a.workspace_id, a.created_by as application_created_by, w.tenant_id \
-             from flow_runs r join applications a on a.id = r.application_id \
+             from flow_runs r join applications a on a.lifecycle_state = 'active' and a.id = r.application_id \
              join workspaces w on w.id = a.workspace_id where r.id = $1",
         )
         .bind(flow_run_id)

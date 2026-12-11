@@ -60,7 +60,7 @@ async fn read_snapshot(
             // Use the canonical conversation FK, including child tasks. Do not
             // infer membership from the latest record locator or session strings.
             let present: i64 = sqlx::query_scalar(
-                "select count(*) from application_conversations c join applications a on a.id=c.application_id and a.scope_id=c.scope_id where c.application_id=$1 and c.scope_id=$2 and c.id=any($3) and c.source_kind='imported' and a.application_type='agent_logs' and exists(select 1 from application_run_log_tasks t where t.log_conversation_id=c.id) and not exists(select 1 from application_run_log_tasks t where t.log_conversation_id=c.id and (t.application_id<>c.application_id or t.scope_id<>c.scope_id or t.source_kind<>'imported'))",
+                "select count(*) from application_conversations c join applications a on a.lifecycle_state = 'active' and a.id=c.application_id and a.scope_id=c.scope_id where c.application_id=$1 and c.scope_id=$2 and c.id=any($3) and c.source_kind='imported' and a.application_type='agent_logs' and exists(select 1 from application_run_log_tasks t where t.log_conversation_id=c.id) and not exists(select 1 from application_run_log_tasks t where t.log_conversation_id=c.id and (t.application_id<>c.application_id or t.scope_id<>c.scope_id or t.source_kind<>'imported'))",
             ).bind(application_id).bind(scope_id).bind(&requested).fetch_one(&mut **tx).await?;
             anyhow::ensure!(
                 present as usize == requested.len(),
@@ -72,7 +72,7 @@ async fn read_snapshot(
         }
     };
     let present: i64 = sqlx::query_scalar(
-        "select count(*) from application_run_log_tasks t join applications a on a.id=t.application_id and a.scope_id=t.scope_id where t.application_id=$1 and t.scope_id=$2 and t.id=any($3) and t.source_kind='imported' and a.application_type='agent_logs'",
+        "select count(*) from application_run_log_tasks t join applications a on a.lifecycle_state = 'active' and a.id=t.application_id and a.scope_id=t.scope_id where t.application_id=$1 and t.scope_id=$2 and t.id=any($3) and t.source_kind='imported' and a.application_type='agent_logs'",
     ).bind(application_id).bind(scope_id).bind(&selected).fetch_one(&mut **tx).await?;
     anyhow::ensure!(
         present as usize == selected.len(),

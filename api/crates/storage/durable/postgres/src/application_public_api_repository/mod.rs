@@ -74,7 +74,8 @@ impl ApplicationApiMappingRepository for PgControlPlaneStore {
                 $5,
                 $5
             from applications
-            where applications.id = $2
+            where lifecycle_state = 'active' and applications.id = $2
+            for share
             on conflict (application_id) do update
             set scope_id = excluded.scope_id,
                 extension_slug = excluded.extension_slug,
@@ -118,7 +119,7 @@ impl WorkflowScheduleTriggerRepository for PgControlPlaneStore {
                 workflow_schedule_triggers.created_at,
                 workflow_schedule_triggers.updated_at
             from workflow_schedule_triggers
-            join applications on applications.id = workflow_schedule_triggers.application_id
+            join applications on applications.lifecycle_state = 'active' and applications.id = workflow_schedule_triggers.application_id
             where workflow_schedule_triggers.application_id = $1
             "#,
         )
@@ -147,7 +148,7 @@ impl WorkflowScheduleTriggerRepository for PgControlPlaneStore {
                 workflow_schedule_triggers.created_at,
                 workflow_schedule_triggers.updated_at
             from workflow_schedule_triggers
-            join applications on applications.id = workflow_schedule_triggers.application_id
+            join applications on applications.lifecycle_state = 'active' and applications.id = workflow_schedule_triggers.application_id
             where workflow_schedule_triggers.enabled
             order by workflow_schedule_triggers.application_id
             "#,
@@ -189,8 +190,9 @@ impl WorkflowScheduleTriggerRepository for PgControlPlaneStore {
                     $8,
                     $8
                 from applications
-                where applications.id = $2
+                where lifecycle_state = 'active' and applications.id = $2
                   and applications.workspace_id = $3
+                for share
                 on conflict (application_id) do update
                 set scope_id = excluded.scope_id,
                     enabled = excluded.enabled,
@@ -224,7 +226,7 @@ impl WorkflowScheduleTriggerRepository for PgControlPlaneStore {
                 upserted.created_at,
                 upserted.updated_at
             from upserted
-            join applications on applications.id = upserted.application_id
+            join applications on applications.lifecycle_state = 'active' and applications.id = upserted.application_id
             "#,
         )
         .bind(Uuid::now_v7())
@@ -251,7 +253,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
         application_id: Uuid,
     ) -> Result<Option<ActiveApplicationPublication>> {
         let row = sqlx::query(
-            "select id, compiled_plan_id, api_enabled from application_publication_versions where active and application_id = $1",
+            "select id, compiled_plan_id, api_enabled from application_publication_versions where active and application_id = $1 and exists (select from applications where id=$1 and lifecycle_state='active')",
         )
         .bind(application_id)
         .fetch_optional(self.pool())
@@ -268,7 +270,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
     ) -> Result<ApplicationPublicationVersionRecord> {
         let mut tx = self.pool().begin().await?;
         let updated_application = sqlx::query(
-            "update applications set api_enabled = $2, updated_by = $3, updated_at = now() where id = $1",
+            "update applications set api_enabled = $2, updated_by = $3, updated_at = now() where lifecycle_state = 'active' and id = $1",
         )
         .bind(input.application_id)
         .bind(input.api_enabled)
@@ -303,7 +305,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
                 created_by,
                 updated_by
             ) values (
-                $1, $2, (select scope_id from applications where id = $2), $3, $4, $5, $6, 1, true, $7, $8, $9, $10, $11, $12, $13, $14, $15, $15
+                $1, $2, (select scope_id from applications where lifecycle_state = 'active' and id = $2), $3, $4, $5, $6, 1, true, $7, $8, $9, $10, $11, $12, $13, $14, $15, $15
             )
             on conflict (application_id) do update
             set scope_id = excluded.scope_id,
@@ -375,7 +377,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
         publication_id: Uuid,
     ) -> Result<Option<ApplicationPublicationVersionRecord>> {
         // SQL safety: publication_select_sql receives only internal literal suffixes; publication selectors remain bound.
-        let row = sqlx::query(sqlx::AssertSqlSafe(publication_select_sql("where id = $1")))
+        let row = sqlx::query(sqlx::AssertSqlSafe(publication_select_sql("and id = $1")))
             .bind(publication_id)
             .fetch_optional(self.pool())
             .await?;
@@ -388,7 +390,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
         application_id: Uuid,
     ) -> Result<Vec<ApplicationPublicationVersionRecord>> {
         let rows = sqlx::query(sqlx::AssertSqlSafe(publication_select_sql(
-            "where application_id = $1 order by version_sequence desc, id desc",
+            "and application_id = $1 order by version_sequence desc, id desc",
         )))
         .bind(application_id)
         .fetch_all(self.pool())
@@ -402,7 +404,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
         application_id: Uuid,
     ) -> Result<Option<ApplicationPublicationVersionRecord>> {
         let row = sqlx::query(sqlx::AssertSqlSafe(publication_select_sql(
-            "where active and application_id = $1",
+            "and active and application_id = $1",
         )))
         .bind(application_id)
         .fetch_optional(self.pool())
@@ -416,7 +418,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
         slug: &str,
     ) -> Result<Option<ApplicationPublicationVersionRecord>> {
         let row = sqlx::query(sqlx::AssertSqlSafe(publication_select_sql(
-            "where active and extension_slug = $1",
+            "and active and extension_slug = $1",
         )))
         .bind(slug)
         .fetch_optional(self.pool())
@@ -430,7 +432,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
     ) -> Result<Vec<ApplicationPublicationVersionRecord>> {
         let rows = sqlx::query(
             sqlx::AssertSqlSafe(publication_select_sql(
-                "where active and api_enabled and extension_slug is not null and application_id in (select id from applications where workflow_trigger_type = 'extension') order by extension_slug asc, id asc",
+                "and active and api_enabled and extension_slug is not null and application_id in (select id from applications where lifecycle_state = 'active' and workflow_trigger_type = 'extension') order by extension_slug asc, id asc",
             )),
         )
         .fetch_all(self.pool())
@@ -445,7 +447,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
     ) -> Result<()> {
         let mut tx = self.pool().begin().await?;
         let updated_application = sqlx::query(
-            "update applications set api_enabled = $2, updated_by = $3, updated_at = now() where id = $1",
+            "update applications set api_enabled = $2, updated_by = $3, updated_at = now() where lifecycle_state = 'active' and id = $1",
         )
         .bind(input.application_id)
         .bind(input.api_enabled)
@@ -481,7 +483,7 @@ impl ApplicationPublicationRepository for PgControlPlaneStore {
     ) -> Result<()> {
         let mut tx = self.pool().begin().await?;
         let updated_application = sqlx::query(
-            "update applications set api_enabled = false, updated_by = $2, updated_at = now() where id = $1",
+            "update applications set api_enabled = false, updated_by = $2, updated_at = now() where lifecycle_state = 'active' and id = $1",
         )
         .bind(input.application_id)
         .bind(input.actor_user_id)
@@ -535,6 +537,7 @@ fn publication_select_sql(predicate: &str) -> String {
             created_by,
             created_at
         from application_publication_versions
+        where exists (select 1 from applications a where a.id = application_publication_versions.application_id and a.lifecycle_state = 'active')
         {predicate}
         "#
     )

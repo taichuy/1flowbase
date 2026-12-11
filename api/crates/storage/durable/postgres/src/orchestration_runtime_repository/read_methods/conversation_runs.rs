@@ -123,6 +123,7 @@ impl PgControlPlaneStore {
                     row_number() over (order by order_sequence asc, id asc) as rn
                 from grouped
                 where is_business_turn
+                  and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
                   and ($5::uuid is null or (order_sequence, id) <= (
                       select anchor.order_sequence, anchor.id from grouped anchor
                       where anchor.id = coalesce(
@@ -221,6 +222,7 @@ impl PgControlPlaneStore {
                     count(*) over () as total
                 from grouped
                 where is_business_turn
+                  and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
                   and ($4::uuid is null or (order_sequence, id) <= (
                       select anchor.order_sequence, anchor.id from grouped anchor
                       where anchor.id = coalesce(

@@ -146,6 +146,37 @@ pub fn applications_routes_compile_exact_operations_and_resource_metadata() {
         "the migrated assembly must consume every application owner assembly without a copied route list"
     );
 
+    for (method, path, operation_id) in [
+        (
+            "DELETE",
+            "/api/console/applications/:id",
+            "applications.delete",
+        ),
+        (
+            "POST",
+            "/api/console/applications/:id/deletion/stop",
+            "stop_application_deletion",
+        ),
+        (
+            "POST",
+            "/api/console/applications/:id/deletion/resume",
+            "resume_application_deletion",
+        ),
+    ] {
+        let owned: Vec<_> = owner_assembly
+            .bindings()
+            .iter()
+            .filter(|binding| {
+                binding.ownership
+                    == ConsoleRouteOwnership::ConsoleOperation(operation_id.to_owned())
+            })
+            .collect();
+        assert_eq!(owned.len(), 1, "{operation_id} must own exactly one route");
+        assert_eq!(
+            (owned[0].route.method.as_str(), owned[0].route.path.as_str()),
+            (method, path)
+        );
+    }
     let critical_routes = [
         ("GET", "/api/console/applications", "applications.view"),
         ("POST", "/api/console/applications", "applications.create"),
@@ -162,6 +193,16 @@ pub fn applications_routes_compile_exact_operations_and_resource_metadata() {
         (
             "DELETE",
             "/api/console/applications/00000000-0000-0000-0000-000000000001",
+            "applications.delete",
+        ),
+        (
+            "POST",
+            "/api/console/applications/00000000-0000-0000-0000-000000000001/deletion/stop",
+            "applications.delete",
+        ),
+        (
+            "POST",
+            "/api/console/applications/00000000-0000-0000-0000-000000000001/deletion/resume",
             "applications.delete",
         ),
         (

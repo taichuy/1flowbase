@@ -121,7 +121,7 @@ impl EventCenterRepository for PgControlPlaneStore {
         workspace_id: Uuid,
         application_id: Uuid,
     ) -> anyhow::Result<Option<WorkflowEventTriggerRecord>> {
-        sqlx::query("SELECT t.* FROM workflow_event_triggers t JOIN applications a ON a.id=t.application_id AND a.workspace_id=t.workspace_id WHERE t.workspace_id=$1 AND t.application_id=$2")
+        sqlx::query("SELECT t.* FROM workflow_event_triggers t JOIN applications a ON a.lifecycle_state = 'active' and a.id=t.application_id AND a.workspace_id=t.workspace_id WHERE t.workspace_id=$1 AND t.application_id=$2")
             .bind(workspace_id).bind(application_id).fetch_optional(self.pool()).await?.map(trigger).transpose()
     }
     async fn save_workflow_event_trigger(
@@ -132,7 +132,7 @@ impl EventCenterRepository for PgControlPlaneStore {
         let phase = phase
             .as_str()
             .ok_or(Error::InvalidInput("invalid_event_phase"))?;
-        let result = sqlx::query("INSERT INTO workflow_event_triggers (id,workspace_id,application_id,enabled,contract_id,trigger_phase,input_mapping,updated_by,updated_at,source) SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 FROM applications WHERE id=$3 AND workspace_id=$2 ON CONFLICT (workspace_id,application_id) DO UPDATE SET enabled=EXCLUDED.enabled,contract_id=EXCLUDED.contract_id,trigger_phase=EXCLUDED.trigger_phase,input_mapping=EXCLUDED.input_mapping,updated_by=EXCLUDED.updated_by,updated_at=EXCLUDED.updated_at,source=EXCLUDED.source")
+        let result = sqlx::query("INSERT INTO workflow_event_triggers (id,workspace_id,application_id,enabled,contract_id,trigger_phase,input_mapping,updated_by,updated_at,source) SELECT $1,$2,$3,$4,$5,$6,$7,$8,$9,$10 FROM applications WHERE lifecycle_state = 'active' and id=$3 AND workspace_id=$2 FOR SHARE ON CONFLICT (workspace_id,application_id) DO UPDATE SET enabled=EXCLUDED.enabled,contract_id=EXCLUDED.contract_id,trigger_phase=EXCLUDED.trigger_phase,input_mapping=EXCLUDED.input_mapping,updated_by=EXCLUDED.updated_by,updated_at=EXCLUDED.updated_at,source=EXCLUDED.source")
             .bind(record.id).bind(record.workspace_id).bind(record.application_id).bind(record.configuration.enabled)
             .bind(&record.configuration.contract_id).bind(phase)
             .bind(serde_json::to_value(&record.configuration.input_mapping)?).bind(record.updated_by).bind(record.updated_at).bind(record.configuration.source.as_ref().map(serde_json::to_value).transpose()?)
@@ -143,7 +143,7 @@ impl EventCenterRepository for PgControlPlaneStore {
         &self,
         workspace_id: Uuid,
     ) -> anyhow::Result<Vec<WorkflowEventTriggerRecord>> {
-        sqlx::query("SELECT t.* FROM workflow_event_triggers t JOIN applications a ON a.id=t.application_id AND a.workspace_id=t.workspace_id WHERE t.workspace_id=$1 ORDER BY t.application_id")
+        sqlx::query("SELECT t.* FROM workflow_event_triggers t JOIN applications a ON a.lifecycle_state = 'active' and a.id=t.application_id AND a.workspace_id=t.workspace_id WHERE t.workspace_id=$1 ORDER BY t.application_id")
             .bind(workspace_id).fetch_all(self.pool()).await?.into_iter().map(trigger).collect()
     }
 }

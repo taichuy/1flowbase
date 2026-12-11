@@ -39,6 +39,9 @@ pub struct ApplicationManagementRecord {
     pub updated_at: OffsetDateTime,
     pub tags: Vec<domain::ApplicationTag>,
     pub publication_status: domain::ApplicationPublicationStatus,
+    pub lifecycle_state: String,
+    pub deletion_total_units: i64,
+    pub deletion_completed_units: i64,
     pub api_enabled: bool,
 }
 
@@ -231,6 +234,15 @@ pub trait ApplicationRepository: Send + Sync {
         &self,
         input: &UpdateApplicationInput,
     ) -> anyhow::Result<domain::ApplicationRecord>;
+    async fn set_scoped_application_deletion_paused(
+        &self,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        paused: bool,
+        actor_user_id: Uuid,
+        visibility: domain::ApplicationVisibilityPlan,
+    ) -> anyhow::Result<(String, i64, i64)>;
+
     async fn delete_application(&self, input: &DeleteApplicationInput) -> anyhow::Result<()>;
     async fn get_application(
         &self,

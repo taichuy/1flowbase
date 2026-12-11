@@ -18,7 +18,7 @@ pub(in crate::orchestration_runtime_repository) async fn page(
     // SQL safety: all interpolated clauses are static SQL; cursor and anchor values are bound.
     // An imported anchor without main turns forms a singleton conversation.
     let sql = format!(
-        "select a.source_kind='imported' and not exists(select 1 from application_run_log_tasks t where {SESSION}) from application_run_log_tasks a where a.application_id=$1 and a.id=$2"
+        "select a.source_kind='imported' and not exists(select 1 from application_run_log_tasks t where {SESSION}) from application_run_log_tasks a where a.application_id=$1 and a.id=$2 and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')"
     );
     let singleton: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(sql.as_str()))
         .bind(application_id)

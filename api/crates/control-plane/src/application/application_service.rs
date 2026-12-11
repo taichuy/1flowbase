@@ -201,6 +201,33 @@ where
         Ok(with_product_capability_sections(updated))
     }
 
+    pub async fn set_application_deletion_paused(
+        &self,
+        actor_user_id: Uuid,
+        application_id: Uuid,
+        paused: bool,
+    ) -> Result<(String, i64, i64)> {
+        let actor = self
+            .repository
+            .load_actor_context_for_user(actor_user_id)
+            .await?;
+        let operation = if paused {
+            ApplicationOperation::StopApplicationDeletion
+        } else {
+            ApplicationOperation::ResumeApplicationDeletion
+        };
+        let visibility = application_visibility_plan(&self.repository, &actor, operation).await?;
+        self.repository
+            .set_scoped_application_deletion_paused(
+                actor.current_workspace_id,
+                application_id,
+                paused,
+                actor.user_id,
+                visibility,
+            )
+            .await
+    }
+
     pub async fn delete_application(&self, command: DeleteApplicationCommand) -> Result<()> {
         let actor = self
             .repository
