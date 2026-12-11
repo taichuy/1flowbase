@@ -821,6 +821,23 @@ impl ApplicationRepository for PgControlPlaneStore {
         .execute(&mut *tx)
         .await?;
 
+        // Drop outgoing DAG edges before the application cascades to content
+        // rows: a child can be visited before its parent. Incoming references
+        // from surviving parents must still be protected by the child FK.
+        sqlx::query(
+            r#"
+            delete from runtime_canonical_content_edges edge
+            using runtime_canonical_contents parent, applications app
+            where edge.parent_content_id = parent.id
+              and parent.application_id = app.id
+              and app.id = $1 and app.workspace_id = $2
+            "#,
+        )
+        .bind(input.application_id)
+        .bind(input.workspace_id)
+        .execute(&mut *tx)
+        .await?;
+
         let deleted_rows = sqlx::query(
             r#"
             delete from applications

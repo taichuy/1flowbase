@@ -467,20 +467,52 @@ async fn delete_application_cascades_flow_runtime_and_tag_bindings() {
     .await
     .unwrap();
 
-    <PgControlPlaneStore as ApplicationRepository>::delete_application(
+    let child = Uuid::now_v7();
+    let parent = Uuid::now_v7();
+    sqlx::query(
+        "insert into runtime_canonical_contents (id, scope_id, application_id, content_hash, content, byte_size)
+         values ($1,$3,$4,'sha256:' || repeat('1',64),'{}',2),
+                ($2,$3,$4,'sha256:' || repeat('2',64),jsonb_build_object('r',$1::uuid),44)",
+    )
+    .bind(child).bind(parent).bind(workspace_id).bind(created.id)
+    .execute(store.pool()).await.unwrap();
+    sqlx::query("insert into runtime_canonical_content_edges values ($1,$2)")
+        .bind(parent)
+        .bind(child)
+        .execute(store.pool())
+        .await
+        .unwrap();
+
+    let command = DeleteApplicationInput {
+        actor_user_id,
+        workspace_id,
+        application_id: created.id,
+    };
+    ApplicationRepository::delete_application(
         &store,
         &DeleteApplicationInput {
-            actor_user_id,
-            workspace_id,
-            application_id: created.id,
+            workspace_id: Uuid::now_v7(),
+            ..command
         },
     )
     .await
-    .unwrap();
+    .unwrap_err();
+    let edge_exists = || {
+        sqlx::query_scalar::<_, bool>(
+        "select exists(select from runtime_canonical_content_edges where parent_content_id=$1 and child_content_id=$2)"
+    ).bind(parent).bind(child).fetch_one(store.pool())
+    };
+    assert!(edge_exists().await.unwrap());
+
+    ApplicationRepository::delete_application(&store, &command)
+        .await
+        .unwrap();
 
     for table in [
         "applications",
         "application_tag_bindings",
+        "runtime_canonical_content_edges",
+        "runtime_canonical_contents",
         "flows",
         "flow_drafts",
         "flow_compiled_plans",
