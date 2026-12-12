@@ -59,6 +59,15 @@ impl ManagedPrivacyMaskingService {
             Request::ListBuiltinRules => Ok(Response::BuiltinRules {
                 items: list_builtin_rule_descriptors(),
             }),
+            Request::ListOutputTargets => {
+                let (workspace_id, _) = require_caller_workspace_and_actor(binding)?;
+                let items = self
+                    .kernel
+                    .output_targets(workspace_id)
+                    .await
+                    .map_err(map_storage_error)?;
+                Ok(Response::OutputTargets { items })
+            }
             Request::ListSubjects => {
                 let (workspace_id, actor_user_id) = require_caller_workspace_and_actor(binding)?;
                 let instances = self

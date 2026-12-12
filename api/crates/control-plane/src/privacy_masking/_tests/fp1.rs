@@ -55,6 +55,7 @@ async fn audit_snippet_must_not_retain_plaintext_of_later_stage() {
             custom("later", later),
             custom("wrap", r"WRAP<[^>]+>"),
         ],
+        output_bindings: vec![],
         subject_bindings: vec![
             binding(
                 PrivacyMaskingSubjectKind::AgentFlow,
@@ -108,6 +109,7 @@ async fn semantic_provider_tool_payload_must_be_masked() {
         enabled: true,
         allowlist: vec![],
         rules: vec![custom("secret", secret)],
+        output_bindings: vec![],
         subject_bindings: vec![binding(
             PrivacyMaskingSubjectKind::ModelProviderInstance,
             ctx.provider_instance_id,
@@ -188,6 +190,7 @@ async fn invalidation_blocks_stale_cache_refill() {
             enabled: true,
             allowlist: vec![],
             rules: vec![custom("secret", "SECRET")],
+            output_bindings: vec![],
             subject_bindings: vec![binding(
                 PrivacyMaskingSubjectKind::ModelProviderInstance,
                 ctx.provider_instance_id,
@@ -233,6 +236,7 @@ async fn dense_existing_placeholders_linear_scale() {
     let dto = PrivacyMaskingWorkspacePolicyDto {
         enabled: true,
         allowlist: vec![],
+        output_bindings: vec![],
         subject_bindings: vec![],
         rules: vec![custom("secret", r"SECRET[0-9]+|\{\{KEEP_abcdefgh\}\}")],
     };
@@ -370,6 +374,7 @@ async fn durable_input_rewrite_failure_blocks_provider_preparation() {
                 enabled: true,
                 allowlist: vec![],
                 rules: vec![custom("secret", "SECRET")],
+                output_bindings: vec![],
                 subject_bindings: vec![strict],
             },
         )

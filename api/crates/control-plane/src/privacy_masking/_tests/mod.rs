@@ -154,6 +154,7 @@ async fn builtin_rules_mask_real_secrets_and_resist_false_positives() {
         enabled: true,
         allowlist: vec!["sk-allowlisted-demo-token-1234567890".into()],
         rules: all_builtin_rules(true),
+        output_bindings: vec![],
         subject_bindings: vec![],
     };
 
@@ -222,6 +223,7 @@ fn custom_regex_validation_rejects_empty_match_and_invalid_syntax() {
             enabled: true,
             priority: 1,
         }],
+        output_bindings: vec![],
         subject_bindings: vec![],
     };
     let err = CompiledWorkspacePolicy::compile(None, 1, &bad_syntax)
@@ -242,6 +244,7 @@ fn custom_regex_validation_rejects_empty_match_and_invalid_syntax() {
             enabled: true,
             priority: 1,
         }],
+        output_bindings: vec![],
         subject_bindings: vec![],
     };
     let err = CompiledWorkspacePolicy::compile(None, 1, &empty_match)
@@ -258,6 +261,7 @@ async fn deterministic_placeholder_consistency_and_idempotency() {
         enabled: true,
         allowlist: vec![],
         rules: all_builtin_rules(false),
+        output_bindings: vec![],
         subject_bindings: vec![],
     };
     let text = "First alice@acme.io and again alice@acme.io";
@@ -322,6 +326,7 @@ async fn sequential_chaining_dual_subjects_and_lifo_streaming_restoration() {
                 priority: 30,
             },
         ],
+        output_bindings: vec![],
         subject_bindings: vec![
             PrivacyMaskingSubjectBindingDto {
                 binding_id: "b-agent".into(),
@@ -483,6 +488,7 @@ async fn restore_disabled_keeps_masked_output_and_persists_masked_input() {
         enabled: true,
         allowlist: vec![],
         rules: all_builtin_rules(false),
+        output_bindings: vec![],
         subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
             binding_id: "b-no-restore".into(),
             subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,
@@ -588,6 +594,7 @@ async fn fail_closed_on_repository_error_and_invalidation_clears_cache() {
                 enabled: true,
                 allowlist: vec![],
                 rules: all_builtin_rules(false),
+                output_bindings: vec![],
                 subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
                     binding_id: "b1".into(),
                     subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,

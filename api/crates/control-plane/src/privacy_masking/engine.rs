@@ -43,6 +43,8 @@ pub enum PrivacyPolicyCompileError {
     CustomRegexMatchesEmpty(String),
     #[error("privacy_subject_binding_invalid: binding `{0}` requires non-empty subject_id")]
     InvalidSubjectBinding(String),
+    #[error("privacy_output_binding_invalid")]
+    InvalidOutput,
 }
 
 impl PrivacyPolicyCompileError {
@@ -56,6 +58,7 @@ impl PrivacyPolicyCompileError {
             Self::CustomRegexTooLong(_) => "privacy_custom_regex_too_long",
             Self::InvalidCustomRegex(_, _) => "privacy_custom_regex_invalid",
             Self::CustomRegexMatchesEmpty(_) => "privacy_custom_regex_matches_empty",
+            Self::InvalidOutput => "privacy_output_binding_invalid",
             Self::InvalidSubjectBinding(_) => "privacy_subject_binding_invalid",
         }
     }
@@ -165,6 +168,10 @@ pub(crate) struct CompiledRule {
 
 #[derive(Clone)]
 pub struct CompiledWorkspacePolicy {
+    pub(super) outputs: HashMap<
+        extension_contracts::PrivacyMaskingOutputTargetKind,
+        HashMap<String, CompiledOutputFields>,
+    >,
     pub installation_id: Option<Uuid>,
     pub policy_version: i64,
     pub enabled: bool,
@@ -273,14 +280,35 @@ impl CompiledWorkspacePolicy {
             .filter(|s| !s.is_empty())
             .collect();
 
-        Ok(Self {
+        let mut policy = Self {
+            outputs: HashMap::new(),
             installation_id,
             policy_version,
             enabled: dto.enabled,
             allowlist_lower,
             rules: compiled_rules,
             subject_bindings: bindings,
-        })
+        };
+        let mut seen = HashSet::new();
+        for binding in &dto.output_bindings {
+            if binding.target_id.trim().is_empty()
+                || binding.fields.is_empty()
+                || !seen.insert((binding.target_kind, &binding.target_id))
+            {
+                return Err(PrivacyPolicyCompileError::InvalidOutput);
+            }
+            let fields = policy
+                .compile_output_fields(&binding.fields)
+                .map_err(|_| PrivacyPolicyCompileError::InvalidOutput)?;
+            if binding.enabled && policy.enabled {
+                policy
+                    .outputs
+                    .entry(binding.target_kind)
+                    .or_default()
+                    .insert(binding.target_id.clone(), fields);
+            }
+        }
+        Ok(policy)
     }
 
     pub fn enabled_rule_count(&self) -> u32 {
@@ -288,7 +316,8 @@ impl CompiledWorkspacePolicy {
     }
 
     pub fn active_subject_count(&self) -> u32 {
-        self.subject_bindings.iter().filter(|b| b.enabled).count() as u32
+        (self.subject_bindings.iter().filter(|b| b.enabled).count()
+            + self.outputs.values().map(HashMap::len).sum::<usize>()) as u32
     }
 
     pub fn matching_binding(

@@ -37,3 +37,62 @@ fn output_masking_is_exact_irreversible_and_fails_on_type_drift() {
     rule.rule_ids.push("missing".into());
     assert!(policy.compile_output_fields(&[rule]).is_err());
 }
+
+#[tokio::test]
+async fn published_fields_validate_catalog_and_match_only_the_workspace_and_target() {
+    use super::{Arc, InMemoryPrivacyRepo, PrivacyMaskingKernel, PrivacyOutputCatalog, Uuid};
+    use extension_contracts::PrivacyMaskingOutputTargetDto;
+    struct Catalog;
+    impl PrivacyOutputCatalog for Catalog {
+        fn list(
+            &self,
+            _: Uuid,
+        ) -> std::pin::Pin<
+            Box<
+                dyn std::future::Future<Output = anyhow::Result<Vec<PrivacyMaskingOutputTargetDto>>>
+                    + Send
+                    + '_,
+            >,
+        > {
+            Box::pin(async {
+                Ok(serde_json::from_value(json!([
+                    {"target_kind":"interface","target_id":"list","name":"List","paths":[["each",{"key":"memo"}]]},
+                    {"target_kind":"table","target_id":"contacts","name":"Contacts","paths":[[{"key":"email"}]]}
+                ]))?)
+            })
+        }
+    }
+    let kernel =
+        PrivacyMaskingKernel::new(Arc::new(InMemoryPrivacyRepo::default()), "test-secret").unwrap();
+    let workspace = Uuid::new_v4();
+    let install = Uuid::new_v4();
+    let mut policy: PrivacyMaskingWorkspacePolicyDto=serde_json::from_value(json!({"output_bindings":[
+        {"target_kind":"interface","target_id":"list","enabled":true,"fields":[{"path":["each",{"key":"memo"}],"literals":["abc"]}]},
+        {"target_kind":"table","target_id":"contacts","enabled":true,"fields":[{"path":[{"key":"email"}],"literals":["abc"]}]}
+    ]})).unwrap();
+    kernel.set_output_catalog(Arc::new(Catalog)).unwrap();
+    kernel
+        .sync_workspace_policy(install, workspace, None, &policy)
+        .await
+        .unwrap();
+    policy.output_bindings[1].fields[0].path = vec![Key("hidden".into())];
+    assert!(kernel
+        .sync_workspace_policy(install, workspace, None, &policy)
+        .await
+        .is_err());
+    let mut data = json!([{"memo":"abc","email":"abc"}]);
+    for (ws, id, table, n) in [
+        (Uuid::new_v4(), "list", "contacts", 0),
+        (workspace, "other", "other", 0),
+        (workspace, "list", "contacts", 2),
+    ] {
+        assert_eq!(
+            kernel
+                .redact_output(ws, id, Some((table, &[Each])), &mut data)
+                .await
+                .unwrap(),
+            n
+        );
+    }
+    assert_eq!(data, json!([{"memo":"***","email":"***"}]));
+}

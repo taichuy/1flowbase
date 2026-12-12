@@ -4,6 +4,8 @@ pub mod engine;
 mod invocation_content;
 pub mod kernel;
 mod native_stream;
+mod output_catalog;
+pub use output_catalog::PrivacyOutputCatalog;
 pub mod stream_restorer;
 
 #[cfg(test)]

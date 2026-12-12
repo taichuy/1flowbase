@@ -129,6 +129,31 @@ pub struct PrivacyMaskingFieldRuleDto {
     pub literals: Vec<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrivacyMaskingOutputTargetKind {
+    Interface,
+    Table,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingOutputTargetDto {
+    pub target_kind: PrivacyMaskingOutputTargetKind,
+    pub target_id: String,
+    pub name: String,
+    pub paths: Vec<Vec<PrivacyMaskingPathStep>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingOutputBindingDto {
+    pub target_kind: PrivacyMaskingOutputTargetKind,
+    pub target_id: String,
+    pub enabled: bool,
+    pub fields: Vec<PrivacyMaskingFieldRuleDto>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrivacyMaskingWorkspacePolicyDto {
@@ -140,6 +165,8 @@ pub struct PrivacyMaskingWorkspacePolicyDto {
     pub rules: Vec<PrivacyMaskingRuleDto>,
     #[serde(default)]
     pub subject_bindings: Vec<PrivacyMaskingSubjectBindingDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub output_bindings: Vec<PrivacyMaskingOutputBindingDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -234,6 +261,8 @@ pub enum PrivacyMaskingRequest {
     ListBuiltinRules,
     #[serde(deserialize_with = "crate::workspace_policy_contract::deserialize_empty_variant")]
     ListSubjects,
+    #[serde(deserialize_with = "crate::workspace_policy_contract::deserialize_empty_variant")]
+    ListOutputTargets,
     SyncPolicy {
         policy: PrivacyMaskingWorkspacePolicyDto,
     },
@@ -265,9 +294,10 @@ pub enum PrivacyMaskingRequest {
 impl PrivacyMaskingRequest {
     pub const fn required_permission(&self) -> &'static str {
         match self {
-            Self::InspectCallerContext | Self::ListBuiltinRules | Self::ListSubjects => {
-                PRIVACY_SUBJECTS_READ_PERMISSION
-            }
+            Self::InspectCallerContext
+            | Self::ListBuiltinRules
+            | Self::ListSubjects
+            | Self::ListOutputTargets => PRIVACY_SUBJECTS_READ_PERMISSION,
             Self::SyncPolicy { .. } | Self::PreviewMasking { .. } => PRIVACY_POLICY_SYNC_PERMISSION,
             Self::ListLogs { .. } => PRIVACY_LOGS_READ_PERMISSION,
         }
@@ -301,6 +331,9 @@ pub enum PrivacyMaskingResponse {
     Subjects {
         model_provider_instances: Vec<PrivacyMaskingModelInstanceSubjectDto>,
         agent_flows: Vec<PrivacyMaskingAgentFlowSubjectDto>,
+    },
+    OutputTargets {
+        items: Vec<PrivacyMaskingOutputTargetDto>,
     },
     PolicySynced {
         policy_version: i64,
@@ -353,6 +386,7 @@ mod tests {
                     enabled: true,
                     priority: 10,
                 }],
+                output_bindings: vec![],
                 subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
                     binding_id: "b1".into(),
                     subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,

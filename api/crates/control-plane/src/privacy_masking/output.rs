@@ -12,11 +12,13 @@ pub enum OutputMaskingError {
     Shape,
 }
 
+#[derive(Clone)]
 pub struct CompiledOutputFields {
     fields: Vec<Field>,
     allowlist_lower: HashSet<String>,
 }
 
+#[derive(Clone)]
 struct Field {
     path: Vec<Step>,
     rules: Vec<CompiledRule>,
@@ -67,10 +69,24 @@ impl CompiledWorkspacePolicy {
 impl CompiledOutputFields {
     /// Returns only a masked interval count. On error discard the response, never send it.
     pub fn redact(&self, response: &mut Value) -> Result<usize, OutputMaskingError> {
+        self.redact_under(response, &[])
+    }
+    pub(crate) fn redact_under(
+        &self,
+        response: &mut Value,
+        prefix: &[Step],
+    ) -> Result<usize, OutputMaskingError> {
         let mut count = 0;
         for field in &self.fields {
             let rules: Vec<_> = field.rules.iter().collect();
-            let mut pending = vec![(&mut *response, field.path.as_slice())];
+            let path;
+            let steps = if prefix.is_empty() {
+                field.path.as_slice()
+            } else {
+                path = [prefix, field.path.as_slice()].concat();
+                &path
+            };
+            let mut pending = vec![(&mut *response, steps)];
             while let Some((value, path)) = pending.pop() {
                 match (value, path) {
                     (Value::Null, _) => (),
