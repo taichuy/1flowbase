@@ -49,6 +49,11 @@ parts are both readable and retain their original ACK, frame and retry IDs,
 but staging rows can grow if the drain is absent or underprovisioned. The
 regular drain does not rewrite v0 historical SQL sources or run retention.
 
+The v5 streaming encoder's 32 KiB history governs only the distance for
+matching repeated bytes. It does not constrain frame, batch, or conversation
+size. The encoder consumes every frame in full and drains output until done;
+original lengths, directory boundaries and CAD1 checksums are verified on read.
+
 1. Build the worker from `api/` with `cargo build --locked --release -p
    storage-durable-postgres --features storage-maintenance --example
    compact_runtime_storage`. Install the produced example separately from the
@@ -100,6 +105,11 @@ receipt is not proof of a complete historical rollout.
   Canonical/exceptional sidecars and source references stay in place. A read
   decodes at most one page. Privacy and projection writes first restore pages
   transactionally. This mode is not a generic event or recovery-log mover.
+
+Selective restore keeps the stored representation if an immutable canonical
+row is exactly equivalent across v1 and compact encodings. Back up entire
+trace pages with their nodes and run: incomplete or cross-owner replacements
+are rejected. Pre-page backups remain readable without the three page fields.
 
 Allow for temporary old/new tuple versions and WAL. A smaller live dataset
 need not shrink allocated files immediately. No scheduled pass runs VACUUM,

@@ -357,6 +357,37 @@ fn reusable_inline_stream_preserves_cad1_across_size_boundaries() {
     }
 }
 
+#[test]
+fn compression_history_is_not_a_frame_or_batch_limit() {
+    let mut frames = originals();
+    for (i, size) in [32 * 1024 + 1, 1024 * 1024 + 17, 2 * 1024 * 1024 + 3]
+        .into_iter()
+        .enumerate()
+    {
+        frames[i].sequence = i as i64 + 1;
+        frames[i].bytes = (0..size).map(|j| ((j * 13 + i) % 251) as u8).collect();
+    }
+    let part = stage(&frames, ZSTD_VERSION).unwrap().assign(0).unwrap();
+    let decoded = decode(Part {
+        version: ZSTD_VERSION,
+        frames: &Value::Null,
+        directory: Some(&part.directory),
+        bytes: &part.bytes,
+        raw_byte_length: Some(part.raw_byte_length),
+        checksum: Some(&part.checksum),
+        first_sequence: 1,
+        last_sequence: 3,
+    })
+    .unwrap();
+    assert_eq!(decoded.len(), frames.len());
+    for (actual, original) in decoded.into_iter().zip(frames) {
+        assert_eq!(actual.frame.sequence, original.sequence);
+        assert_eq!(actual.frame.kind, original.kind);
+        assert_eq!(actual.frame.observed_at, original.observed_at);
+        assert_eq!(actual.frame.bytes, original.bytes);
+    }
+}
+
 // One codec and workload per process so external CPU and peak RSS are attributable.
 #[test]
 #[ignore = "manual inline archive benchmark; set BENCH_VERSION, BENCH_CASE, BENCH_THREADS, BENCH_SAMPLES"]
