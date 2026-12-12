@@ -11,14 +11,14 @@ impl PgControlPlaneStore {
     pub(crate) async fn append_client_trajectory_archive_part(
         &self,
         input: &AppendClientTrajectoryArchiveInput,
-    ) -> Result<ClientTrajectoryArchiveReceipt> {
+    ) -> Result<(ClientTrajectoryArchiveReceipt, Option<i64>)> {
         self.append_archive_values(input, None).await
     }
     async fn append_archive_values(
         &self,
         input: &AppendClientTrajectoryArchiveInput,
         legacy: Option<&Value>,
-    ) -> Result<ClientTrajectoryArchiveReceipt> {
+    ) -> Result<(ClientTrajectoryArchiveReceipt, Option<i64>)> {
         anyhow::ensure!(!input.frames.is_empty(), "client archive empty part");
         let transport = match input.transport {
             ClientTrajectoryTransport::Http => "http",
@@ -66,10 +66,15 @@ impl PgControlPlaneStore {
                 "client archive part scope mismatch"
             );
             tx.commit().await?;
-            return Ok(ClientTrajectoryArchiveReceipt {
-                request_id: input.request_id,
-                persisted_through: persisted,
-            });
+            // The head may already cover other parts. A duplicate is an ACK,
+            // never proof that the caller's bytes were just committed.
+            return Ok((
+                ClientTrajectoryArchiveReceipt {
+                    request_id: input.request_id,
+                    persisted_through: persisted,
+                },
+                None,
+            ));
         }
         let count = i64::try_from(input.frames.len())?;
         let through = persisted
@@ -112,10 +117,13 @@ impl PgControlPlaneStore {
         .execute(&mut *tx)
         .await?;
         tx.commit().await?;
-        Ok(ClientTrajectoryArchiveReceipt {
-            request_id: input.request_id,
-            persisted_through: through,
-        })
+        Ok((
+            ClientTrajectoryArchiveReceipt {
+                request_id: input.request_id,
+                persisted_through: through,
+            },
+            legacy.is_none().then_some(persisted + 1),
+        ))
     }
 
     pub(crate) async fn discard_unbound_client_trajectory_archive_parts(

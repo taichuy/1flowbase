@@ -187,3 +187,44 @@ async fn segment_cleanup_failure_rolls_back_manifest_and_concurrent_readers_rema
     let (_, sealed) = tokio::join!(read, store.publish_client_archive_segments(request));
     assert_eq!(sealed.unwrap(), 20);
 }
+
+#[tokio::test]
+async fn committed_ranges_distinguish_new_data_from_duplicate_inline_and_sealed_parts() {
+    let (pool, store, _, request) = seed().await;
+    let mut part = input(request, 1);
+    let original = part.frames[0].bytes.clone();
+    let (ack, first) = store
+        .append_client_trajectory_archive_confirmed(&part)
+        .await
+        .unwrap();
+    assert_eq!((first, ack.persisted_through), (Some(1), 1));
+    part.frames[0].bytes = vec![5, 9];
+    let (_, retry) = store
+        .append_client_trajectory_archive_confirmed(&part)
+        .await
+        .unwrap();
+    assert_eq!(retry, None);
+    let (ack, first) = store
+        .append_client_trajectory_archive_confirmed(&input(request, 2))
+        .await
+        .unwrap();
+    assert_eq!((first, ack.persisted_through), (Some(2), 2));
+    terminal(&pool, request).await;
+    store
+        .seal_and_publish_client_archive(request)
+        .await
+        .unwrap();
+    let (ack, retry) = store
+        .append_client_trajectory_archive_confirmed(&part)
+        .await
+        .unwrap();
+    assert_eq!((retry, ack.persisted_through), (None, 2));
+    assert_eq!(
+        store
+            .read_client_trajectory_archive(request, 0, 1)
+            .await
+            .unwrap()[0]
+            .bytes,
+        original
+    );
+}

@@ -56,6 +56,7 @@ pub(super) async fn pack_existing(
             0,
         )?;
         anchors.push(Anchor {
+            version: PART_VERSION,
             id: row.try_get("part_id")?,
             offset,
             directory,
