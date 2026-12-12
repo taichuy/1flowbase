@@ -204,6 +204,7 @@ impl PolicyCache {
 }
 
 pub struct PrivacyMaskingKernel {
+    pub(super) output_catalog: std::sync::OnceLock<Arc<dyn super::PrivacyOutputCatalog>>,
     repository: Arc<dyn PrivacyMaskingRepository>,
     hmac_subkey: [u8; 32],
     policy_cache: RwLock<PolicyCache>,
@@ -219,6 +220,7 @@ impl PrivacyMaskingKernel {
         Ok(Self {
             repository,
             hmac_subkey,
+            output_catalog: Default::default(),
             policy_cache: RwLock::new(PolicyCache::default()),
             session_vault: Mutex::new(SessionRestorationVault::default()),
         })
@@ -232,6 +234,7 @@ impl PrivacyMaskingKernel {
         policy: &PrivacyMaskingWorkspacePolicyDto,
     ) -> Result<SyncPolicySummary, PrivacyPolicySyncError> {
         let compiled = CompiledWorkspacePolicy::compile(Some(installation_id), 0, policy)?;
+        self.validate_output_targets(workspace_id, policy).await?;
         let record = self
             .repository
             .upsert_privacy_masking_policy(&UpsertPrivacyMaskingRuntimePolicyInput {

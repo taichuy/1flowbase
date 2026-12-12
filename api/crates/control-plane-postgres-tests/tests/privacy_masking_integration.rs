@@ -225,6 +225,7 @@ fn sample_policy_for_instance(
             enabled: true,
             priority: 1,
         }],
+        output_bindings: vec![],
         subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
             binding_id: format!("bind-{instance_id}"),
             subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,

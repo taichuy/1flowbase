@@ -4,6 +4,8 @@ pub mod engine;
 mod invocation_content;
 pub mod kernel;
 mod native_stream;
+mod output_catalog;
+pub use output_catalog::PrivacyOutputCatalog;
 pub mod stream_restorer;
 
 #[cfg(test)]
@@ -17,8 +19,8 @@ pub use builtins::{
 };
 pub use engine::{
     derive_hmac_subkey, deterministic_placeholder, placeholder_regex, prefix_hint,
-    sanitize_placeholder_kind, CompiledWorkspacePolicy, PrivacyPolicyCompileError,
-    StageMaskMatchAccumulator, StageMaskState,
+    sanitize_placeholder_kind, CompiledOutputFields, CompiledWorkspacePolicy, OutputMaskingError,
+    PrivacyPolicyCompileError, StageMaskMatchAccumulator, StageMaskState,
 };
 pub use kernel::{
     ExecutedMaskingStage, PreparedPrivacyMasking, PreviewMaskingOutput, PrivacyInvocationContext,

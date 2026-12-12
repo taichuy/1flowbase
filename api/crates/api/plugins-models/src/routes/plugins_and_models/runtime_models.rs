@@ -24,6 +24,7 @@ use control_plane::resource_crud::parse_resource_filter_expr;
 use control_plane::{
     audit::audit_log,
     ports::{AuthRepository, CacheStore, OrchestrationRuntimeRepository},
+    privacy_masking::PrivacyMaskingKernel,
 };
 use interface_runtime::{UserCredentialKind, UserPrincipal};
 use runtime_core::runtime_engine::RuntimeEngine;
@@ -52,7 +53,56 @@ enum ResolvedRuntimeOperationHandler {
     External,
 }
 
+impl ResolvedRuntimeOperationHandler {
+    fn record_prefix(self) -> Option<Vec<extension_contracts::PrivacyMaskingPathStep>> {
+        use extension_contracts::PrivacyMaskingPathStep::{Each, Key};
+        use runtime_core::{
+            general_data_model_template::CoreGeneralOperationHandler as General,
+            ordered_tree_template::CoreOrderedTreeOperationHandler as Tree,
+        };
+        match self {
+            Self::Core(General::GetRecord | General::CreateRecord | General::UpdateRecord)
+            | Self::Ordered(Tree::GetRecord | Tree::CreateRecord | Tree::UpdateRecord) => {
+                Some(vec![])
+            }
+            Self::Core(General::ListRecords)
+            | Self::Ordered(Tree::ListRecords | Tree::ListRoots | Tree::ListChildren) => {
+                Some(vec![Key("items".into()), Each])
+            }
+            Self::Ordered(Tree::ListAncestors) => Some(vec![Each]),
+            Self::Ordered(Tree::ListDescendants | Tree::Search) => {
+                Some(vec![Key("items".into()), Each, Key("record".into())])
+            }
+            Self::Core(General::DeleteRecord)
+            | Self::Ordered(Tree::DeleteRecord | Tree::Move | Tree::DeleteSubtree)
+            | Self::External => None,
+        }
+    }
+}
+
 impl ResolvedRuntimeOperation {
+    async fn redacted_output(
+        &self,
+        privacy: &PrivacyMaskingKernel,
+        workspace_id: Uuid,
+        model_id: Uuid,
+        model_code: &str,
+        (status, mut data): (interface::RuntimeModelOperationStatus, Value),
+    ) -> Result<interface::RuntimeModelOperationOutput, ApiError> {
+        let id = crate::runtime_data_model_docs::operation_id(model_id, &self.operation_code);
+        let prefix = self.handler.record_prefix();
+        privacy
+            .redact_output(
+                workspace_id,
+                &id,
+                prefix.as_deref().map(|path| (model_code, path)),
+                &mut data,
+            )
+            .await
+            .map_err(|_| ApiServiceUnavailable("privacy_masking_unavailable"))?;
+        Ok(interface::RuntimeModelOperationOutput { status, data })
+    }
+
     fn audit_action(&self) -> &str {
         match &self.handler {
             ResolvedRuntimeOperationHandler::Core(handler) => handler.audit_action(),
@@ -107,17 +157,20 @@ struct RuntimeModelOperationAdapter {
     store: MainDurableStore,
     runtime_engine: Arc<RuntimeEngine>,
     cache_store: Arc<dyn CacheStore>,
+    privacy: Option<Arc<PrivacyMaskingKernel>>,
 }
 
 pub fn runtime_model_operation_port(
     store: MainDurableStore,
     runtime_engine: Arc<RuntimeEngine>,
     cache_store: Arc<dyn CacheStore>,
+    privacy: Option<Arc<PrivacyMaskingKernel>>,
 ) -> Arc<dyn interface::RuntimeModelOperationPort> {
     Arc::new(RuntimeModelOperationAdapter {
         store,
         runtime_engine,
         cache_store,
+        privacy,
     })
 }
 
@@ -218,6 +271,7 @@ async fn execute_runtime_model_operation_with_document(
                 .map_err(map_runtime_error)?,
         ),
         cache_store: Arc::clone(&adapter.cache_store),
+        privacy: adapter.privacy.clone(),
     };
     let adapter = &frozen;
     let resolved = resolve_runtime_operation_for_dependencies(
@@ -243,6 +297,17 @@ async fn execute_runtime_model_operation_with_document(
             resolved.data_action,
             grant.as_ref(),
         )
+        .map_err(map_runtime_error)?;
+    // Resolve from the frozen execution registry, never an optional document observation
+    // or a caller-supplied operation id. Reject missing wiring before any mutation.
+    let privacy = adapter
+        .privacy
+        .as_deref()
+        .ok_or(ApiServiceUnavailable("privacy_masking_unavailable"))?;
+    let workspace_id = principal.actor().current_workspace_id;
+    let model = adapter
+        .runtime_engine
+        .load_available_metadata(&input.model_code, workspace_id)
         .map_err(map_runtime_error)?;
     if let Some(document) = document {
         // Failure in observation cannot replace the established API operation result.
@@ -350,10 +415,16 @@ async fn execute_runtime_model_operation_with_document(
             .await?
         }
     };
-    Ok(interface::RuntimeModelOperationOutput {
-        status: status_and_data.0,
-        data: status_and_data.1,
-    })
+    // Both entry points converge here after cache reads/writes and response enrichment.
+    resolved
+        .redacted_output(
+            privacy,
+            workspace_id,
+            model.model_id,
+            &model.model_code,
+            status_and_data,
+        )
+        .await
 }
 
 fn parse_runtime_payload(body: &[u8]) -> Result<Value, ApiError> {
@@ -1132,6 +1203,10 @@ async fn delete_record(
 
     Ok(result)
 }
+
+#[cfg(test)]
+#[path = "runtime_models/_tests/output_redaction.rs"]
+mod output_redaction;
 
 #[cfg(test)]
 mod tests;
