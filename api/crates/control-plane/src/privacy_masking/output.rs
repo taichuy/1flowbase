@@ -69,23 +69,28 @@ impl CompiledWorkspacePolicy {
 impl CompiledOutputFields {
     /// Returns only a masked interval count. On error discard the response, never send it.
     pub fn redact(&self, response: &mut Value) -> Result<usize, OutputMaskingError> {
-        self.redact_under(response, &[])
+        Self::redact_all(response, &[(&[], self)])
     }
-    pub(crate) fn redact_under(
-        &self,
+    // Resolve relative paths first: multiple targets (or installations) can refer
+    // to the very same string. No matcher should see another matcher’s replacement.
+    pub(crate) fn redact_all(
         response: &mut Value,
-        prefix: &[Step],
+        selections: &[(&[Step], &Self)],
     ) -> Result<usize, OutputMaskingError> {
+        let mut groups = HashMap::<Vec<Step>, Vec<_>>::new();
+        for &(prefix, selection) in selections {
+            for field in &selection.fields {
+                let absolute = [prefix, field.path.as_slice()].concat();
+                groups.entry(absolute).or_default().push((
+                    field.rules.iter().collect::<Vec<_>>(),
+                    field.literals.as_slice(),
+                    &selection.allowlist_lower,
+                ));
+            }
+        }
         let mut count = 0;
-        for field in &self.fields {
-            let rules: Vec<_> = field.rules.iter().collect();
-            let path;
-            let steps = if prefix.is_empty() {
-                field.path.as_slice()
-            } else {
-                path = [prefix, field.path.as_slice()].concat();
-                &path
-            };
+        for (path, matchers) in groups {
+            let steps = path.as_slice();
             let mut pending = vec![(&mut *response, steps)];
             while let Some((value, path)) = pending.pop() {
                 match (value, path) {
@@ -99,7 +104,11 @@ impl CompiledOutputFields {
                         pending.extend(items.iter_mut().map(|child| (child, rest)));
                     }
                     (Value::String(text), []) => {
-                        count += redact_text(text, &rules, &field.literals, &self.allowlist_lower);
+                        let mut spans = Vec::new();
+                        for (rules, literals, allowlist) in &matchers {
+                            collect_spans(text, rules, literals, allowlist, &mut spans);
+                        }
+                        count += redact_text(text, spans);
                     }
                     _ => return Err(OutputMaskingError::Shape),
                 }
@@ -109,16 +118,18 @@ impl CompiledOutputFields {
     }
 }
 
-fn redact_text(
-    text: &mut String,
+fn collect_spans(
+    text: &str,
     rules: &[&CompiledRule],
     literals: &[String],
     allowlist: &HashSet<String>,
-) -> usize {
-    let mut spans: Vec<_> = matching_spans(text, allowlist, rules, &[])
-        .into_iter()
-        .map(|m| (m.start, m.end))
-        .collect();
+    spans: &mut Vec<(usize, usize)>,
+) {
+    spans.extend(
+        matching_spans(text, allowlist, rules, &[])
+            .into_iter()
+            .map(|m| (m.start, m.end)),
+    );
     for word in literals {
         if allowlist.contains(&word.to_ascii_lowercase()) {
             continue;
@@ -136,6 +147,8 @@ fn redact_text(
                     .len_utf8();
         }
     }
+}
+fn redact_text(text: &mut String, mut spans: Vec<(usize, usize)>) -> usize {
     if spans.is_empty() {
         return 0;
     }

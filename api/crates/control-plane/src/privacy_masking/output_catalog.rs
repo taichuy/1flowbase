@@ -57,14 +57,15 @@ impl PrivacyMaskingKernel {
         table: Option<(&str, &[Step])>,
         data: &mut serde_json::Value,
     ) -> anyhow::Result<usize> {
-        let mut hits = 0;
-        for policy in self.load_workspace_policies(workspace_id).await?.iter() {
+        let policies = self.load_workspace_policies(workspace_id).await?;
+        let mut selections: Vec<(&[Step], &super::CompiledOutputFields)> = Vec::new();
+        for policy in policies.iter() {
             if let Some(fields) = policy
                 .outputs
                 .get(&Kind::Interface)
                 .and_then(|targets| targets.get(interface_id))
             {
-                hits += fields.redact(data)?;
+                selections.push((&[], fields));
             }
             if let Some((id, prefix)) = table {
                 if let Some(fields) = policy
@@ -72,10 +73,10 @@ impl PrivacyMaskingKernel {
                     .get(&Kind::Table)
                     .and_then(|targets| targets.get(id))
                 {
-                    hits += fields.redact_under(data, prefix)?;
+                    selections.push((prefix, fields));
                 }
             }
         }
-        Ok(hits)
+        Ok(super::CompiledOutputFields::redact_all(data, &selections)?)
     }
 }

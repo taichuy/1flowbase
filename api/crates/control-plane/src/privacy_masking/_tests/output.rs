@@ -57,7 +57,7 @@ async fn published_fields_validate_catalog_and_match_only_the_workspace_and_targ
             Box::pin(async {
                 Ok(serde_json::from_value(json!([
                     {"target_kind":"interface","target_id":"list","name":"List","paths":[["each",{"key":"memo"}]]},
-                    {"target_kind":"table","target_id":"contacts","name":"Contacts","paths":[[{"key":"email"}]]}
+                    {"target_kind":"table","target_id":"contacts","name":"Contacts","paths":[[{"key":"email"}],[{"key":"memo"}]]}
                 ]))?)
             })
         }
@@ -95,4 +95,23 @@ async fn published_fields_validate_catalog_and_match_only_the_workspace_and_targ
         );
     }
     assert_eq!(data, json!([{"memo":"***","email":"***"}]));
+
+    policy.output_bindings[1].fields[0].path = vec![Key("memo".into())];
+    for (left, right) in [("ABC", "BCDE"), ("BCDE", "ABC"), ("ABC", "ABCDE")] {
+        policy.output_bindings[0].fields[0].literals = vec![left.into()];
+        policy.output_bindings[1].fields[0].literals = vec![right.into()];
+        kernel
+            .sync_workspace_policy(install, workspace, None, &policy)
+            .await
+            .unwrap();
+        let mut rows = json!([{"memo":"ABCDE"},{"memo":"xABCDE!"}]);
+        assert_eq!(
+            kernel
+                .redact_output(workspace, "list", Some(("contacts", &[Each])), &mut rows)
+                .await
+                .unwrap(),
+            2
+        );
+        assert_eq!(rows, json!([{"memo":"***"},{"memo":"x***!"}]));
+    }
 }
