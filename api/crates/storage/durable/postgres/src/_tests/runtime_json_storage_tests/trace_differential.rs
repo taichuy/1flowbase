@@ -457,3 +457,156 @@ async fn trace_projection_revision_and_lease_recovery_keep_new_work_after_old_fi
         .bind(run).bind(recovered.revision).fetch_one(store.pool()).await.unwrap();
     assert_eq!(count, 0);
 }
+
+#[tokio::test]
+async fn trace_pages_idle_replay_backup_privacy_and_refresh() -> anyhow::Result<()> {
+    let (store, run, app, scope) = seed().await;
+    let pool = store.pool();
+    let ids: Vec<_> = (0..131).map(|_| Uuid::now_v7()).collect();
+    let mut input = projection(run, &ids);
+    for (i, item) in input.contents.iter_mut().enumerate().skip(1) {
+        item.source_refs = json!([]);
+        item.payload =
+            json!({"output_payload": {"text": "secret界".repeat(90), "i": i}, "a": "\\u0000"})
+                .into();
+    }
+    // The first row has NUL sidecars; the last is a Merkle-owned original.
+    input.contents.last_mut().unwrap().payload = json!({"body":"large".repeat(4096)}).into();
+    store
+        .replace_application_run_trace_projection(&input)
+        .await?;
+    let read = |id| store.get_application_run_trace_node_content(run, id);
+    let mut originals = Vec::new();
+    for id in &ids {
+        originals.push(serde_json::to_vec(&read(*id).await?.unwrap())?);
+    }
+    let size = || {
+        sqlx::query_scalar::<_,i64>("select sum(pg_column_size(payload) + coalesce(pg_column_size(trace_page),0) + coalesce(pg_column_size(trace_anchor),0) + coalesce(pg_column_size(trace_digest),0)) from application_run_trace_node_contents where flow_run_id=$1").bind(run).fetch_one(pool)
+    };
+    let refs = || {
+        sqlx::query_scalar::<_,Uuid>("select content_id from flow_run_canonical_content_refs where flow_run_id=$1 order by content_id").bind(run).fetch_all(pool)
+    };
+    let owners = refs().await?;
+    assert!(!owners.is_empty());
+    let before = size().await?;
+    assert_eq!(store.compact_idle_trace_pages(run).await?, 0);
+    sqlx::query("update flow_runs set status='succeeded' where id=$1")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    sqlx::query("with head as (insert into flow_run_checkpoints(id,flow_run_id,scope_id,status,reason,locator_payload,variable_snapshot) select gen_random_uuid(),id,scope_id,'waiting','human','{}','{}' from flow_runs where id=$1 returning id,scope_id) insert into flow_run_resume_claims(id,scope_id,application_id,flow_run_id,checkpoint_id,resume_kind,status,request_payload,claim_token,lease_expires_at) select gen_random_uuid(),scope_id,$2,$1,id,'human','processing','{}',gen_random_uuid(),now()+interval '1 hour' from head").bind(run).bind(app).execute(pool).await?;
+    assert_eq!(store.compact_idle_trace_pages(run).await?, 0);
+    sqlx::query("delete from flow_run_resume_claims where flow_run_id=$1")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    assert_eq!(store.compact_idle_trace_pages(run).await?, 129);
+    let after = size().await?;
+    assert_eq!(refs().await?, owners);
+    assert!(
+        after * 3 < before,
+        "trace column bytes: {before} -> {after}"
+    );
+    assert_eq!(store.compact_idle_trace_pages(run).await?, 0);
+    // Neither deletion of one member nor corruption may silently publish a
+    // placeholder. Corrupt the final page to exercise multi-page rollback.
+    let (anchor, page): (Uuid, Vec<u8>) = sqlx::query_as(
+        "select trace_node_id,trace_page from application_run_trace_node_contents
+         where flow_run_id=$1 and trace_page is not null order by trace_node_id desc limit 1",
+    )
+    .bind(run)
+    .fetch_one(pool)
+    .await?;
+    assert!(read(ids[0]).await?.is_some());
+    assert!(store
+        .get_application_run_trace_node_content(Uuid::now_v7(), anchor)
+        .await?
+        .is_none());
+    assert!(store
+        .mask_privacy_run_inputs(Uuid::now_v7(), run, &|_| {})
+        .await
+        .is_err());
+    let mut partial = pool.begin().await?;
+    assert_eq!(sqlx::query("delete from application_run_trace_node_contents where trace_node_id=(
+        select trace_node_id from application_run_trace_node_contents where flow_run_id=$1 and trace_anchor<>trace_node_id limit 1)")
+        .bind(run).execute(&mut *partial).await?.rows_affected(),1);
+    let error = sqlx::query("set constraints trace_page_removal immediate")
+        .execute(&mut *partial)
+        .await
+        .unwrap_err();
+    assert!(error.to_string().contains("partial trace page replacement"));
+    partial.rollback().await?;
+    sqlx::query(
+        "update application_run_trace_node_contents set trace_page='\\x00' where trace_node_id=$1",
+    )
+    .bind(anchor)
+    .execute(pool)
+    .await?;
+    assert!(read(anchor).await.is_err());
+    assert!(store
+        .replace_application_run_trace_projection(&input)
+        .await
+        .is_err());
+    assert!(store
+        .mask_privacy_run_inputs(scope, run, &|_| {})
+        .await
+        .is_err());
+    sqlx::query(
+        "update application_run_trace_node_contents set trace_page=$2 where trace_node_id=$1",
+    )
+    .bind(anchor)
+    .bind(page)
+    .execute(pool)
+    .await?;
+    assert_eq!(size().await?, after);
+    // Same record conversion as selective backup, including bytea and nulls.
+    let mut tx = pool.begin().await?;
+    sqlx::query("create temporary table trace_copy on commit drop as select to_jsonb(c) body from application_run_trace_node_contents c where flow_run_id=$1").bind(run).execute(&mut *tx).await?;
+    sqlx::query("delete from application_run_trace_node_contents where flow_run_id=$1")
+        .bind(run)
+        .execute(&mut *tx)
+        .await?;
+    sqlx::query("insert into application_run_trace_node_contents select r.* from trace_copy cross join lateral jsonb_populate_record(null::application_run_trace_node_contents,body) r").execute(&mut *tx).await?;
+    tx.commit().await?;
+    for (id, body) in ids.iter().zip(&originals) {
+        assert_eq!(&serde_json::to_vec(&read(*id).await?.unwrap())?, body);
+    }
+    store
+        .mask_privacy_run_inputs(scope, run, &|v| {
+            if v.get("text").is_some() {
+                v["text"] = json!("masked");
+            }
+        })
+        .await?;
+    assert_eq!(
+        read(ids[1]).await?.unwrap().payload["output_payload"]["text"],
+        "masked"
+    );
+    assert_eq!(sqlx::query_scalar::<_,i64>("select count(*) from application_run_trace_node_contents where flow_run_id=$1 and trace_anchor is not null").bind(run).fetch_one(pool).await?,0);
+    store
+        .replace_application_run_trace_projection(&input)
+        .await?;
+    assert_eq!(store.compact_idle_trace_pages(run).await?, 129);
+    input.contents.remove(1);
+    input.contents[1].payload = exceptional().into();
+    store
+        .replace_application_run_trace_projection(&input)
+        .await?;
+    assert!(read(ids[1]).await?.is_none());
+    assert_eq!(read(ids[2]).await?.unwrap().payload, exceptional());
+    assert!(store.compact_idle_trace_pages(run).await? > 0);
+    sqlx::query("delete from flow_runs where id=$1")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "select count(*) from application_run_trace_node_contents where flow_run_id=$1"
+        )
+        .bind(run)
+        .fetch_one(pool)
+        .await?,
+        0
+    );
+    Ok(())
+}
