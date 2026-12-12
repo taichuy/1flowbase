@@ -655,6 +655,7 @@ impl InterfaceContract for FrontstagePagesOutput {
 
 #[derive(Clone)]
 pub struct FrontstagePagesDependencies {
+    pub privacy: Option<Arc<control_plane::privacy_masking::PrivacyMaskingKernel>>,
     pub navigation_cache: control_plane::navigation_cache::NavigationCache,
     pub block_code_cache: control_plane::frontstage::BlockCodeCache,
     pub console_operation_registry: Arc<access_control::ConsoleOperationRegistry>,
@@ -939,6 +940,11 @@ impl FrontstagePagesAdapter {
             FrontstagePagesInput::DispatchQuery(page_id, tab_id, body) => {
                 let output = frontstage_query_kernel(
                     data_capabilities::FrontstageDataExecutionDependencies {
+                        privacy: self
+                            .0
+                            .privacy
+                            .clone()
+                            .ok_or_else(|| anyhow::anyhow!("privacy_masking_unavailable"))?,
                         store: self.0.store.clone(),
                         runtime_engine: Arc::clone(&self.0.runtime_engine),
                     },
@@ -961,6 +967,11 @@ impl FrontstagePagesAdapter {
             FrontstagePagesInput::DispatchAction(page_id, tab_id, body) => {
                 let output = frontstage_action_kernel(
                     data_capabilities::FrontstageDataExecutionDependencies {
+                        privacy: self
+                            .0
+                            .privacy
+                            .clone()
+                            .ok_or_else(|| anyhow::anyhow!("privacy_masking_unavailable"))?,
                         store: self.0.store.clone(),
                         runtime_engine: Arc::clone(&self.0.runtime_engine),
                     },

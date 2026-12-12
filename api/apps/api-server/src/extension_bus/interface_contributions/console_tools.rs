@@ -113,6 +113,7 @@ pub(super) fn contributions(
             &["api-server.console-frontstage-pages"],
             crate::routes::frontstage::interface_pages::compile_registry(
                 crate::routes::frontstage::interface_pages::FrontstagePagesDependencies {
+                    privacy: state.provider_runtime.privacy_masking_kernel(),
                     navigation_cache: control_plane::navigation_cache::NavigationCache(state.infrastructure.cache_store()),
                     block_code_cache: control_plane::frontstage::BlockCodeCache(state.infrastructure.cache_store()),
                     console_operation_registry: Arc::clone(&state.console_operation_registry),
