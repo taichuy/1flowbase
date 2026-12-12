@@ -1150,6 +1150,7 @@ pub(crate) fn production_interface_contributions(
                     state.store.clone(),
                     Arc::clone(&state.runtime_engine),
                     state.infrastructure.cache_store(),
+                    state.provider_runtime.privacy_masking_kernel(),
                 ),
             )?,
         ),
