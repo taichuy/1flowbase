@@ -79,7 +79,7 @@ pub use notification::{
     complete_authorizable_notification, execute_authorizable_notification, execute_communication,
     execute_notification, notification_send_receipt, prepare_authorizable_notification,
 };
-pub use plugin_data::{PluginDataClient, RuntimeExtensionSdkError};
+pub use plugin_data::{PluginDataClient, PluginDataClientError, RuntimeExtensionSdkError};
 pub use simulator::PluginDataHostSimulator;
 
 pub use extension_contracts::{
