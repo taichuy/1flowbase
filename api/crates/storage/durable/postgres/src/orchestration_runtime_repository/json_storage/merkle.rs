@@ -301,12 +301,23 @@ async fn put_canonical_runtime_contents_batch_in_transaction(
                 Kind::Literal => lossless_json_value(&candidate.tree),
                 Kind::DescriptorPage => json!([candidate.tree, null]),
                 Kind::Tree | Kind::IndirectTree => {
-                    json!([null, descriptor(candidate.tree, scope, app)])
+                    // Only canonical interiors use this slot. Keep the exact v1
+                    // AST (including ordered pairs) but pay JSONB container
+                    // overhead once, not for every node in the tree.
+                    let tag = if candidate.kind == Kind::IndirectTree {
+                        "p2"
+                    } else {
+                        "m2"
+                    };
+                    json!([
+                        null,
+                        [tag, scope, app, serde_json::to_string(&candidate.tree)?]
+                    ])
                 }
             };
             rows.push(
                 json!({"id":Uuid::now_v7(), "hash":hash, "bytes":candidate.bytes,
-                "packet":packet,"indirect":candidate.kind==Kind::IndirectTree}),
+                "packet":packet}),
             );
             missing.insert(hash, candidate.bytes);
         }
@@ -317,8 +328,7 @@ async fn put_canonical_runtime_contents_batch_in_transaction(
         insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,byte_size,content,raw_json_payloads)
         select id,$1,$2,hash,bytes,packet->0,
             case when packet->1='null' then '{}'::jsonb else jsonb_build_object('content',packet->1) end
-            || case when indirect then '{"_merkle_descriptor_page":true}'::jsonb else '{}'::jsonb end
-        from jsonb_to_recordset($3) x(id uuid,hash text,bytes bigint,packet jsonb,indirect boolean)
+        from jsonb_to_recordset($3) x(id uuid,hash text,bytes bigint,packet jsonb)
         order by hash collate "C" on conflict(application_id,content_hash) do nothing returning content_hash,id
     ), owned as (insert into runtime_observation_body_ownership(content_id) select id from added on conflict do nothing)
     select content_hash,id from added"#).bind(scope).bind(app).bind(Value::Array(rows)).fetch_all(&mut **tx).await?;

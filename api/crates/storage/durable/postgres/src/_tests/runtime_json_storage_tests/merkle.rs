@@ -605,3 +605,100 @@ async fn recent_dictionary_lookup_uses_partial_index_with_generic_plan() -> anyh
     tx.rollback().await?;
     Ok(())
 }
+
+#[tokio::test]
+async fn merkle_compact_transcript_matches_stored_v1_control() -> anyhow::Result<()> {
+    let (store, run, app, scope) = seed().await;
+    let mut tx = store.pool().begin().await?;
+    let messages: Vec<_> = (0..257)
+        .map(|n| {
+            json!({
+                "zz":n,"role":if n%2==0 {"user"} else {"assistant"},
+                "body":format!("{n}: {}", "a line of message text ".repeat(9)),
+                "a":[true, -1.25, u64::MAX, "literal\\u0000", "actual\0", null]
+            })
+        })
+        .collect();
+    let value = json!({"messages":messages,"content":["m2",scope,app,"not a tree"],
+        "wide":(0..180).map(|i|(format!("key{i}"),json!(i))).collect::<serde_json::Map<_,_>>(),
+        "literal":exceptional()});
+    let packet =
+        PgControlPlaneStore::merkle_json_parameter_in_tx(&mut tx, scope, app, run, &value, &[])
+            .await?;
+    assert_eq!(packet[1]["v"], 1);
+    sqlx::query("update flow_runs set input_payload=$2::jsonb->0, raw_json_payloads=raw_json_payloads||jsonb_build_object('input_payload',$2::jsonb->1) where id=$1")
+        .bind(run).bind(&packet).execute(&mut *tx).await?;
+    let restored: Value = sqlx::query_scalar("select runtime_original_json(input_payload,raw_json_payloads,'input_payload') from flow_runs where id=$1")
+        .bind(run).fetch_one(&mut *tx).await?;
+    assert_eq!(restored.to_string(), value.to_string());
+    // Materialize the same rows with v1 envelopes so TOAST and short varlena
+    // headers apply to both samples. Include unchanged pages and leaves.
+    sqlx::query(r#"create temporary table merkle_v1_control on commit drop as
+        select id,scope_id,application_id,content_hash,content,byte_size,created_at,
+            case when slot->>0 in ('m2','p2') then
+                jsonb_build_object('content',jsonb_build_object('v',1,'scope_id',scope_id,
+                    'application_id',application_id,'tree',(slot->>3)::jsonb)) ||
+                case when slot->>0='p2' then '{"_merkle_descriptor_page":true}'::jsonb else '{}'::jsonb end
+            else raw_json_payloads end raw_json_payloads
+        from runtime_canonical_contents c cross join lateral (select c.raw_json_payloads->'content' slot) s
+        where c.id in (select runtime_run_merkle_contents($1))"#)
+        .bind(run).execute(&mut *tx).await?;
+    let (old,new,pages,identical):(i64,i64,i64,bool)=sqlx::query_as(r#"
+        select sum(pg_column_size(v.raw_json_payloads)), sum(pg_column_size(c.raw_json_payloads)),
+            count(*) filter(where v.raw_json_payloads ? '_merkle_descriptor_page'),
+            bool_and(runtime_original_json(v.content,v.raw_json_payloads,'content')::text
+                is not distinct from runtime_original_json(c.content,c.raw_json_payloads,'content')::text)
+        from merkle_v1_control v join runtime_canonical_contents c using(id)"#).fetch_one(&mut *tx).await?;
+    eprintln!("Merkle transcript pg_column_size(raw_json_payloads): v1={old}, compact={new}");
+    assert!(pages > 0 && identical && new < old);
+    tx.rollback().await?;
+    Ok(())
+}
+
+#[tokio::test]
+async fn merkle_v1_recode_is_exact_scoped_and_one_way() -> anyhow::Result<()> {
+    let (store, _, app, scope) = seed().await;
+    let pool = store.pool();
+    let id = Uuid::now_v7();
+    let sidecar = json!({"content":{"v":1,"scope_id":scope,"application_id":app,
+        "tree":{"o":[["zz",{"l":1.25}],["a",{"l":"\\u0000"}]]}}});
+    sqlx::query("insert into runtime_canonical_contents(id,scope_id,application_id,content_hash,content,byte_size,raw_json_payloads) values($1,$2,$3,'sha256:f9f74df1c2defd25f1465e8dcacc02f68f712de0c7eb703e3103f4285a3da3af','null',25,$4)")
+        .bind(id).bind(scope).bind(app).bind(sidecar).execute(pool).await?;
+    // An otherwise valid recode cannot smuggle an identity change.
+    let error = sqlx::query("update runtime_canonical_contents c set raw_json_payloads=runtime_compact_merkle_v1(c), byte_size=0 where id=$1")
+        .bind(id).execute(pool).await.unwrap_err();
+    assert!(error
+        .to_string()
+        .contains("runtime canonical content is immutable"));
+    let recode = "select runtime_recode_merkle_metadata($1,$2,$3)";
+    for (s, a, expected) in [
+        (Uuid::now_v7(), app, false),
+        (scope, Uuid::now_v7(), false),
+        (scope, app, true),
+        (scope, app, false),
+    ] {
+        assert_eq!(
+            sqlx::query_scalar::<_, bool>(recode)
+                .bind(id)
+                .bind(s)
+                .bind(a)
+                .fetch_one(pool)
+                .await?,
+            expected
+        );
+    }
+    let (actual,search):(Value,Value)=sqlx::query_as("select runtime_original_json(content,raw_json_payloads,'content'), runtime_search_projection(content,raw_json_payloads,'content') from runtime_canonical_contents where id=$1").bind(id).fetch_one(pool).await?;
+    assert_eq!(actual, search);
+    assert_eq!(
+        actual.to_string(),
+        json!({"zz":1.25,"a":"\\u0000"}).to_string()
+    );
+    assert!(
+        sqlx::query("update runtime_canonical_contents set byte_size=0 where id=$1")
+            .bind(id)
+            .execute(pool)
+            .await
+            .is_err()
+    );
+    Ok(())
+}
