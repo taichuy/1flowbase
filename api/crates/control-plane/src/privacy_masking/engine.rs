@@ -418,48 +418,7 @@ pub(crate) fn mask_text_with_rules(
         Vec::new()
     };
 
-    let mut candidates: Vec<CandidateSpan<'_>> = Vec::new();
-    for &rule in rules {
-        match &rule.matcher {
-            CompiledRuleMatcher::Builtin { builtin_code } => {
-                let Some(spec) = find_builtin_spec(builtin_code) else {
-                    continue;
-                };
-                for pat in &spec.patterns {
-                    collect_pattern_matches(
-                        text,
-                        &pat.regex,
-                        pat.capture_group,
-                        pat.boundary,
-                        pat.validator,
-                        true,
-                        &existing_placeholders,
-                        allowlist_lower,
-                        rule,
-                        &mut candidates,
-                    );
-                }
-            }
-            CompiledRuleMatcher::Custom {
-                regex,
-                capture_group,
-            } => {
-                collect_pattern_matches(
-                    text,
-                    regex,
-                    *capture_group,
-                    BoundaryKind::None,
-                    BuiltinValidator::None,
-                    false,
-                    &existing_placeholders,
-                    allowlist_lower,
-                    rule,
-                    &mut candidates,
-                );
-            }
-        }
-    }
-
+    let mut candidates = matching_spans(text, allowlist_lower, rules, &existing_placeholders);
     if candidates.is_empty() {
         return text.to_string();
     }
@@ -569,3 +528,58 @@ fn collect_pattern_matches<'a>(
         out.push(CandidateSpan { start, end, rule });
     }
 }
+
+fn matching_spans<'a>(
+    text: &str,
+    allowlist_lower: &HashSet<String>,
+    rules: &[&'a CompiledRule],
+    existing_placeholders: &[(usize, usize)],
+) -> Vec<CandidateSpan<'a>> {
+    let mut candidates: Vec<CandidateSpan<'_>> = Vec::new();
+    for &rule in rules {
+        match &rule.matcher {
+            CompiledRuleMatcher::Builtin { builtin_code } => {
+                let Some(spec) = find_builtin_spec(builtin_code) else {
+                    continue;
+                };
+                for pat in &spec.patterns {
+                    collect_pattern_matches(
+                        text,
+                        &pat.regex,
+                        pat.capture_group,
+                        pat.boundary,
+                        pat.validator,
+                        true,
+                        existing_placeholders,
+                        allowlist_lower,
+                        rule,
+                        &mut candidates,
+                    );
+                }
+            }
+            CompiledRuleMatcher::Custom {
+                regex,
+                capture_group,
+            } => {
+                collect_pattern_matches(
+                    text,
+                    regex,
+                    *capture_group,
+                    BoundaryKind::None,
+                    BuiltinValidator::None,
+                    false,
+                    existing_placeholders,
+                    allowlist_lower,
+                    rule,
+                    &mut candidates,
+                );
+            }
+        }
+    }
+
+    candidates
+}
+
+#[path = "output.rs"]
+mod output;
+pub use output::{CompiledOutputFields, OutputMaskingError};

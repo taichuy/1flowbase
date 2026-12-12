@@ -17,8 +17,8 @@ pub use builtins::{
 };
 pub use engine::{
     derive_hmac_subkey, deterministic_placeholder, placeholder_regex, prefix_hint,
-    sanitize_placeholder_kind, CompiledWorkspacePolicy, PrivacyPolicyCompileError,
-    StageMaskMatchAccumulator, StageMaskState,
+    sanitize_placeholder_kind, CompiledOutputFields, CompiledWorkspacePolicy, OutputMaskingError,
+    PrivacyPolicyCompileError, StageMaskMatchAccumulator, StageMaskState,
 };
 pub use kernel::{
     ExecutedMaskingStage, PreparedPrivacyMasking, PreviewMaskingOutput, PrivacyInvocationContext,

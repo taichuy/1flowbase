@@ -622,3 +622,4 @@ async fn fail_closed_on_repository_error_and_invalidation_clears_cache() {
 }
 
 mod fp1;
+mod output;

@@ -110,6 +110,25 @@ pub struct PrivacyMaskingSubjectBindingDto {
     pub rule_ids: Vec<String>,
 }
 
+/// Structural response paths never interpret field names as dots, wildcards or SQL.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum PrivacyMaskingPathStep {
+    Key(String),
+    Each,
+}
+
+/// One-way projection over an authorized response schema, not an invocation binding.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingFieldRuleDto {
+    pub path: Vec<PrivacyMaskingPathStep>,
+    #[serde(default)]
+    pub rule_ids: Vec<String>,
+    #[serde(default)]
+    pub literals: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrivacyMaskingWorkspacePolicyDto {
