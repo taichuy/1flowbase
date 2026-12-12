@@ -1,6 +1,9 @@
 //! Upgrade one existing physical block without removing any durable part identity.
 use super::*;
 
+#[cfg(any(test, feature = "storage-maintenance"))]
+mod history;
+
 pub(super) async fn pack_existing(
     tx: &mut sqlx::Transaction<'_, Postgres>,
     request: Uuid,

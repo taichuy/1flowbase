@@ -240,3 +240,150 @@ async fn drift_promotes_standalone_and_single_run_gc_reclaims_unused_seed() {
         0
     );
 }
+
+async fn historical_request(
+    store: &PgControlPlaneStore,
+    run: Uuid,
+    seed: usize,
+) -> (Uuid, Vec<ClientTrajectoryArchiveFrame>) {
+    let request = Uuid::now_v7();
+    begin(store, run, None, request).await;
+    store
+        .append_client_trajectory_archive(&AppendClientTrajectoryArchiveInput {
+            request_id: request,
+            part_id: Uuid::now_v7(),
+            transport: ClientTrajectoryTransport::Http,
+            frames: vec![ClientTrajectoryArchiveFrame {
+                sequence: 0,
+                kind: ClientTrajectoryFrameKind::Request,
+                bytes: text(96 * 1024, seed).into_bytes(),
+                observed_at: AT.into(),
+            }],
+        })
+        .await
+        .unwrap();
+    let original = store
+        .read_client_trajectory_archive(request, 0, 1)
+        .await
+        .unwrap();
+    assert_eq!(original.len(), 1);
+    sqlx::query("update client_trajectory_captures set status='complete' where request_id=$1")
+        .bind(request)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    store
+        .seal_client_trajectory_archive_request(request)
+        .await
+        .unwrap();
+    (request, original)
+}
+
+#[tokio::test]
+async fn historical_pair_is_fenced_verified_and_replayable() -> anyhow::Result<()> {
+    let (pool, run) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let store = PgControlPlaneStore::new(pool.clone());
+    let (a, first) = historical_request(&store, run, 0).await;
+    let (b, second) = historical_request(&store, run, 0).await;
+    sqlx::query("update flow_runs set external_conversation_id='history' where id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 0);
+    sqlx::query("update flow_runs set status='succeeded' where id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    sqlx::query("with head as (insert into flow_run_checkpoints(id,flow_run_id,scope_id,status,reason,locator_payload,variable_snapshot) select gen_random_uuid(),id,scope_id,'waiting','human','{}','{}' from flow_runs where id=$1 returning id,scope_id) insert into flow_run_resume_claims(id,scope_id,application_id,flow_run_id,checkpoint_id,resume_kind,status,request_payload,claim_token,lease_expires_at) select gen_random_uuid(),head.scope_id,f.application_id,f.id,head.id,'human','processing','{}',gen_random_uuid(),now()+interval '1 hour' from head join flow_runs f on f.id=$1").bind(run).execute(&pool).await?;
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 0);
+    sqlx::query("delete from flow_run_resume_claims where flow_run_id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    let snapshot="select jsonb_agg(jsonb_build_array(to_jsonb(p),b.raw_byte_length,b.raw_checksum) order by p.part_id) from client_trajectory_archive_parts p join client_trajectory_archive_blocks b using(request_id,block_id)";
+    let before: Value = sqlx::query_scalar(snapshot).fetch_one(&pool).await?;
+    let checksum: Vec<u8> = sqlx::query_scalar(
+        "select raw_checksum from client_trajectory_archive_blocks where request_id=$1",
+    )
+    .bind(b)
+    .fetch_one(&pool)
+    .await?;
+    sqlx::query("update client_trajectory_archive_blocks set raw_checksum=decode(repeat('00',32),'hex') where request_id=$1").bind(b).execute(&pool).await?;
+    assert!(store.repack_idle_archive_blocks(run).await.is_err());
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("select count(*) from client_trajectory_archive_dictionaries")
+            .fetch_one(&pool)
+            .await?,
+        0
+    );
+    sqlx::query("update client_trajectory_archive_blocks set raw_checksum=$2 where request_id=$1")
+        .bind(b)
+        .bind(checksum)
+        .execute(&pool)
+        .await?;
+    let stored = "select sum(octet_length(bytes))::bigint from (select bytes from client_trajectory_archive_blocks union all select bytes from client_trajectory_archive_dictionaries) x";
+    let baseline: i64 = sqlx::query_scalar(stored).fetch_one(&pool).await?;
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 2);
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 0);
+    assert_eq!(
+        before,
+        sqlx::query_scalar::<_, Value>(snapshot)
+            .fetch_one(&pool)
+            .await?
+    );
+    assert!(
+        sqlx::query_scalar::<_, i64>(stored)
+            .fetch_one(&pool)
+            .await?
+            + 1536
+            < baseline
+    );
+    pages(&store, a, &first).await;
+    pages(&store, b, &second).await;
+    let source: Uuid = sqlx::query_scalar(
+        "select request_id from client_trajectory_archive_blocks where block_id=dictionary_id",
+    )
+    .fetch_one(&pool)
+    .await?;
+    sqlx::query("delete from client_trajectory_archive_heads where request_id=$1")
+        .bind(source)
+        .execute(&pool)
+        .await?;
+    if source == a {
+        pages(&store, b, &second).await;
+    } else {
+        pages(&store, a, &first).await;
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn historical_reuse_respects_conversation_and_skips_no_gain() -> anyhow::Result<()> {
+    let (pool, run) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let store = PgControlPlaneStore::new(pool.clone());
+    let (request, original) = historical_request(&store, run, 0).await;
+    let (other, unrelated) = historical_request(&store, run, 9000).await;
+    let seed = Uuid::now_v7();
+    sqlx::query("insert into flow_runs(id,application_id,flow_id,flow_draft_id,compiled_plan_id,run_mode,status,created_by,external_conversation_id) select $2,application_id,flow_id,flow_draft_id,compiled_plan_id,run_mode,status,created_by,'seed' from flow_runs where id=$1").bind(run).bind(seed).execute(&pool).await?;
+    historical_request(&store, seed, 0).await;
+    sqlx::query(
+        "update flow_runs set status='succeeded',external_conversation_id='other' where id=$1",
+    )
+    .bind(run)
+    .execute(&pool)
+    .await?;
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 0);
+    sqlx::query("update flow_runs set external_conversation_id='seed' where id=$1")
+        .bind(run)
+        .execute(&pool)
+        .await?;
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 1);
+    assert_eq!(store.repack_idle_archive_blocks(run).await?, 0);
+    sqlx::query("delete from flow_runs where id=$1")
+        .bind(seed)
+        .execute(&pool)
+        .await?;
+    pages(&store, request, &original).await;
+    pages(&store, other, &unrelated).await;
+    Ok(())
+}
