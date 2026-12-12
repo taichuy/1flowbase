@@ -68,6 +68,12 @@ trait FactWriter: Send + Sync {
         &self,
         input: &AppendClientTrajectoryArchiveInput,
     ) -> anyhow::Result<ClientTrajectoryArchiveReceipt>;
+    async fn archive_confirmed(
+        &self,
+        input: &AppendClientTrajectoryArchiveInput,
+    ) -> anyhow::Result<(ClientTrajectoryArchiveReceipt, Option<i64>)> {
+        Ok((self.archive(input).await?, None))
+    }
     async fn discard_unbound(&self, request: Uuid) -> anyhow::Result<()>;
     async fn replay(
         &self,
@@ -86,6 +92,14 @@ impl FactWriter for RepositoryWriter {
         input: &AppendClientTrajectoryArchiveInput,
     ) -> anyhow::Result<ClientTrajectoryArchiveReceipt> {
         self.0.append_client_trajectory_archive(input).await
+    }
+    async fn archive_confirmed(
+        &self,
+        input: &AppendClientTrajectoryArchiveInput,
+    ) -> anyhow::Result<(ClientTrajectoryArchiveReceipt, Option<i64>)> {
+        self.0
+            .append_client_trajectory_archive_confirmed(input)
+            .await
     }
     async fn discard_unbound(&self, request: Uuid) -> anyhow::Result<()> {
         self.0
@@ -381,7 +395,7 @@ async fn archive_worker(
     };
     let mut classifier = None;
     let mut decoder = decode::Decoder::default();
-    let mut replay_cursor = 0;
+    let mut replay_cursor = 0_i64;
     let mut failed = 0;
     let mut linked = BTreeSet::new();
     loop {
@@ -389,17 +403,27 @@ async fn archive_worker(
             receiver.close();
         }
         let (next, mut eof) = tokio::select! {frame=receiver.recv()=>{let eof=frame.is_none();(frame,eof)},_=state.notify.notified()=>(None,false)};
+        let mut fresh = None;
         if let Some(frame) = next {
             let (frames, drained) = batch::collect(frame, state, receiver).await;
             eof |= drained;
-            receipt = repository
-                .archive(&AppendClientTrajectoryArchiveInput {
-                    request_id: id,
-                    part_id: Uuid::now_v7(),
-                    transport,
-                    frames,
-                })
-                .await?;
+            let input = AppendClientTrajectoryArchiveInput {
+                request_id: id,
+                part_id: Uuid::now_v7(),
+                transport,
+                frames,
+            };
+            let (committed, first) = repository.archive_confirmed(&input).await?;
+            // Only this iteration owns the original bytes. Never retain unbound history
+            // or jump over an unread prefix, even when the newest part is fresh.
+            if committed.request_id == id
+                && first.is_some_and(|start| replay_cursor.checked_add(1) == Some(start))
+                && replay_cursor.checked_add(i64::try_from(input.frames.len())?)
+                    == Some(committed.persisted_through)
+            {
+                fresh = Some(input.frames);
+            }
+            receipt.persisted_through = receipt.persisted_through.max(committed.persisted_through);
         }
         let scope = {
             let scope = state
@@ -439,11 +463,26 @@ async fn archive_worker(
             let classifier = classifier.as_mut().expect("classifier initialized");
             // This owner is the sole archive writer; its receipt is the committed watermark.
             while replay_cursor < receipt.persisted_through {
-                let frames = repository.replay(id, replay_cursor).await?;
-                if frames.is_empty() {
-                    break;
-                }
+                let direct = fresh.is_some();
+                let frames = match fresh.take() {
+                    Some(frames) => frames,
+                    None => repository.replay(id, replay_cursor).await?,
+                };
+                anyhow::ensure!(
+                    !frames.is_empty(),
+                    "missing committed client trajectory frames"
+                );
                 for frame in frames {
+                    // Input frames have no assigned sequence; the range proof supplies it.
+                    let sequence = replay_cursor
+                        .checked_add(1)
+                        .ok_or_else(|| anyhow::anyhow!("client trajectory cursor exhausted"))?;
+                    anyhow::ensure!(
+                        direct
+                            || (frame.sequence == sequence
+                                && sequence <= receipt.persisted_through),
+                        "invalid committed client trajectory sequence"
+                    );
                     let mut sink = PersistenceSink {
                         repository,
                         scope,
@@ -461,7 +500,7 @@ async fn archive_worker(
                             .observe_into(frame.kind, value, &frame.observed_at, &mut sink)
                             .await;
                     }
-                    replay_cursor = frame.sequence;
+                    replay_cursor = sequence;
                 }
             }
         }
