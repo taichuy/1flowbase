@@ -299,14 +299,14 @@ fn typed_notification(row: &Value) -> bool {
     ) && row["contract_version"] == "v1"
 }
 
-fn bytea(value: &Value) -> Result<Vec<u8>> {
+pub(super) fn bytea(value: &Value) -> Result<Vec<u8>> {
     let hex = value
         .as_str()
         .and_then(|s| s.strip_prefix("\\x"))
-        .context("invalid notification bytea")?;
-    ensure!(hex.len() % 2 == 0, "invalid notification bytea length");
+        .context("invalid archive bytea")?;
+    ensure!(hex.len() % 2 == 0, "invalid archive bytea length");
     let mut bytes = vec![0; hex.len() / 2];
-    base16ct::mixed::decode(hex, &mut bytes).context("invalid notification bytea digit")?;
+    base16ct::mixed::decode(hex, &mut bytes).context("invalid archive bytea digit")?;
     Ok(bytes)
 }
 
@@ -545,6 +545,9 @@ pub(super) async fn validate(
     let mut keys = super::key_index::KeyIndex::new()?;
     let mut index_reader = scratch.reader().await?;
     let _ = archive::header(&mut index_reader).await?;
+    let mut pages = (!header.legacy_trace_contents
+        && names.contains(super::trace_manifest::CONTENTS))
+    .then(super::trace_manifest::Manifest::default);
     let mut has_compact = false;
     let mut target_ordered = true;
     let mut target_event: Option<String> = None;
@@ -608,6 +611,11 @@ pub(super) async fn validate(
                 keys.insert("notification_unfinished_target", &event_key, &record.row)?;
             }
         }
+        if let Some(pages) = &mut pages {
+            if let Err(error) = pages.index(&mut keys, &record) {
+                failure(&mut preview, format!("trace page metadata: {error}"));
+            }
+        }
         if let Some(column_sets) = parent_keys.get(&record.table) {
             for columns in column_sets {
                 keys.insert(&record.table, columns, &record.row)?;
@@ -633,6 +641,11 @@ pub(super) async fn validate(
         if let Err(error) = archive::normalize_trace_contents(&mut record, &header) {
             failure(&mut preview, format!("trace content metadata: {error}"));
             continue;
+        }
+        if let Some(pages) = &mut pages {
+            if let Err(error) = pages.check(connection, &mut keys, &record).await {
+                failure(&mut preview, format!("trace page validation: {error}"));
+            }
         }
         if let Err(error) =
             archive::normalize_publication(&mut record, header.legacy_notification_digest)
@@ -917,6 +930,9 @@ pub(super) async fn validate(
                 );
             }
         }
+    }
+    if pages.is_some_and(|pages| !pages.complete()) {
+        failure(&mut preview, "incomplete trace page membership".into());
     }
     Ok((header, preview))
 }

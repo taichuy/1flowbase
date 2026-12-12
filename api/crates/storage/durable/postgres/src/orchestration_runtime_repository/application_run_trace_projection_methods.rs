@@ -1,5 +1,5 @@
 #[path = "trace_projection/pages.rs"]
-mod trace_pages;
+pub(crate) mod trace_pages;
 
 impl PgControlPlaneStore {
     async fn list_application_run_trace_node_run_sections(

@@ -8,7 +8,13 @@ use sha2::{Digest, Sha256};
 const MAX_DECODED: usize = 256 * 1024;
 type Entries = Vec<(Uuid, String)>;
 
-fn decode(bytes: &[u8], digest: &[u8], run: Uuid, scope: Uuid, anchor: Uuid) -> Result<Entries> {
+pub(crate) fn decode(
+    bytes: &[u8],
+    digest: &[u8],
+    run: Uuid,
+    scope: Uuid,
+    anchor: Uuid,
+) -> Result<Entries> {
     anyhow::ensure!(
         &Sha256::digest(bytes)[..] == digest,
         "trace page checksum mismatch"

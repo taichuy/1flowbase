@@ -46,7 +46,12 @@ impl KeyIndex {
         if values.iter().any(|v| v.is_null()) {
             return Ok(());
         }
-        let digest = Self::digest(table, columns, &values)?;
+        self.insert_hash(Self::digest(table, columns, &values)?)
+    }
+    pub(super) fn record_identity(&mut self, key: impl serde::Serialize) -> Result<()> {
+        self.insert_hash(Sha256::digest(serde_json::to_vec(&key)?).into())
+    }
+    fn insert_hash(&mut self, digest: [u8; 32]) -> Result<()> {
         let bucket = digest[0];
         if !self.writers.contains_key(&bucket) {
             self.writers
@@ -78,10 +83,21 @@ impl KeyIndex {
             .iter()
             .map(|c| row.get(c).unwrap_or(&null))
             .collect::<Vec<_>>();
-        let digest = Self::digest(table, parent_columns, &values)?;
+        self.lookup(Self::digest(table, parent_columns, &values)?, false)
+    }
+    pub(super) fn occurs_once(&mut self, key: impl serde::Serialize) -> Result<bool> {
+        self.lookup(Sha256::digest(serde_json::to_vec(&key)?).into(), true)
+    }
+    fn lookup(&mut self, digest: [u8; 32], unique: bool) -> Result<bool> {
+        // Preserve multiplicity: FK lookup needs existence, whereas archive
+        // membership cannot allow a second upsert to overwrite the first.
+        let matches = |keys: &[[u8; 32]]| {
+            let i = keys.partition_point(|key| *key < digest);
+            keys.get(i) == Some(&digest) && (!unique || keys.get(i + 1) != Some(&digest))
+        };
         let bucket = digest[0];
         if let Some(keys) = self.cache.get(&bucket) {
-            return Ok(keys.binary_search(&digest).is_ok());
+            return Ok(matches(keys));
         }
         let path = self.path.join(bucket.to_string());
         let mut file = match File::open(path) {
@@ -92,11 +108,17 @@ impl KeyIndex {
         let bytes = file.metadata()?.len();
         if bytes > CACHE_LIMIT as u64 {
             let mut key = [0u8; 32];
+            let mut found = false;
             loop {
                 match file.read_exact(&mut key) {
-                    Ok(()) if key == digest => return Ok(true),
+                    Ok(()) if key == digest => {
+                        if !unique || found {
+                            return Ok(!unique);
+                        }
+                        found = true;
+                    }
                     Ok(()) => {}
-                    Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(false),
+                    Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof => return Ok(found),
                     Err(e) => return Err(e.into()),
                 }
             }
@@ -109,8 +131,7 @@ impl KeyIndex {
         file.read_to_end(&mut raw)?;
         let mut keys = raw.as_chunks::<32>().0.to_vec();
         keys.sort_unstable();
-        keys.dedup();
-        let found = keys.binary_search(&digest).is_ok();
+        let found = matches(&keys);
         self.cache_bytes += keys.len() * 32;
         self.cache.insert(bucket, keys);
         Ok(found)

@@ -5,6 +5,7 @@ mod inventory;
 mod key_index;
 mod plugin_identity;
 mod schema;
+mod trace_manifest;
 mod validation;
 
 use anyhow::{ensure, Context, Result};
