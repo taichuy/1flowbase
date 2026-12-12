@@ -1,0 +1,9 @@
+[Unit]
+Description=Run the independent 1flowbase archive drain when admitted
+
+[Timer]
+OnStartupSec=1min
+OnUnitInactiveSec=1min
+
+[Install]
+WantedBy=timers.target

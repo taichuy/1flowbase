@@ -651,13 +651,24 @@ async fn merkle_compact_transcript_matches_stored_v1_control() -> anyhow::Result
         from merkle_v1_control v join runtime_canonical_contents c using(id)"#).fetch_one(&mut *tx).await?;
     eprintln!("Merkle transcript pg_column_size(raw_json_payloads): v1={old}, compact={new}");
     assert!(pages > 0 && identical && new < old);
+    // Use the same schema and row order, including unchanged leaves and indexes.
+    sqlx::raw_sql(r#"
+        create temporary table old_live (like runtime_canonical_contents including all) on commit drop;
+        create temporary table new_live (like runtime_canonical_contents including all) on commit drop;
+        insert into old_live(id,scope_id,application_id,content_hash,content,byte_size,created_at,raw_json_payloads)
+            select * from merkle_v1_control order by id;
+        insert into new_live select c.* from runtime_canonical_contents c join merkle_v1_control using(id) order by c.id;
+    "#).execute(&mut *tx).await?;
+    let (physical_before,physical_after):(i64,i64)=sqlx::query_as("select pg_total_relation_size('pg_temp.old_live'),pg_total_relation_size('pg_temp.new_live')").fetch_one(&mut *tx).await?;
+    eprintln!("Merkle live table+TOAST+indexes: v1={physical_before} compact={physical_after}");
+    assert!(physical_after <= physical_before);
     tx.rollback().await?;
     Ok(())
 }
 
 #[tokio::test]
 async fn merkle_v1_recode_is_exact_scoped_and_one_way() -> anyhow::Result<()> {
-    let (store, _, app, scope) = seed().await;
+    let (store, run, app, scope) = seed().await;
     let pool = store.pool();
     let id = Uuid::now_v7();
     let sidecar = json!({"content":{"v":1,"scope_id":scope,"application_id":app,
@@ -671,12 +682,7 @@ async fn merkle_v1_recode_is_exact_scoped_and_one_way() -> anyhow::Result<()> {
         .to_string()
         .contains("runtime canonical content is immutable"));
     let recode = "select runtime_recode_merkle_metadata($1,$2,$3)";
-    for (s, a, expected) in [
-        (Uuid::now_v7(), app, false),
-        (scope, Uuid::now_v7(), false),
-        (scope, app, true),
-        (scope, app, false),
-    ] {
+    for (s, a, expected) in [(Uuid::now_v7(), app, false), (scope, Uuid::now_v7(), false)] {
         assert_eq!(
             sqlx::query_scalar::<_, bool>(recode)
                 .bind(id)
@@ -687,6 +693,24 @@ async fn merkle_v1_recode_is_exact_scoped_and_one_way() -> anyhow::Result<()> {
             expected
         );
     }
+    let root = json!({"v":1,"scope_id":scope,"application_id":app,"tree":{"r":id}});
+    sqlx::query("update flow_runs set input_payload='null',raw_json_payloads=jsonb_build_object('input_payload',$2::jsonb) where id=$1")
+        .bind(run).bind(root).execute(pool).await?;
+    assert_eq!(store.compact_idle_merkle_metadata(run, 1).await?, 0);
+    sqlx::query("update flow_runs set status='succeeded' where id=$1")
+        .bind(run)
+        .execute(pool)
+        .await?;
+    assert_eq!(store.compact_idle_merkle_metadata(run, 1).await?, 1);
+    assert_eq!(store.compact_idle_merkle_metadata(run, 1).await?, 0);
+    assert!(
+        !sqlx::query_scalar::<_, bool>(recode)
+            .bind(id)
+            .bind(scope)
+            .bind(app)
+            .fetch_one(pool)
+            .await?
+    );
     let (actual,search):(Value,Value)=sqlx::query_as("select runtime_original_json(content,raw_json_payloads,'content'), runtime_search_projection(content,raw_json_payloads,'content') from runtime_canonical_contents where id=$1").bind(id).fetch_one(pool).await?;
     assert_eq!(actual, search);
     assert_eq!(

@@ -1,0 +1,11 @@
+[Unit]
+Description=1flowbase terminal client archive consolidation
+ConditionPathExists=!%h/.config/1flowbase/archive-drain.pause
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/1flowbase/archive-drain.env
+ExecStart=%h/.local/bin/compact_runtime_storage --drain-archives --all-terminal --pause-file %h/.config/1flowbase/archive-drain.pause
+Nice=19
+CPUWeight=idle
+IOWeight=1

@@ -458,6 +458,18 @@ async fn trace_projection_revision_and_lease_recovery_keep_new_work_after_old_fi
     assert_eq!(count, 0);
 }
 
+// Materialize only live rows with identical ordering, indexes and TOAST.
+async fn trace_relation_bytes(pool: &sqlx::PgPool, run: Uuid) -> anyhow::Result<i64> {
+    let mut tx = pool.begin().await?;
+    sqlx::query("create temporary table trace_live (like application_run_trace_node_contents including all) on commit drop").execute(&mut *tx).await?;
+    sqlx::query("insert into trace_live select * from application_run_trace_node_contents where flow_run_id=$1 order by trace_node_id").bind(run).execute(&mut *tx).await?;
+    let size = sqlx::query_scalar("select pg_total_relation_size('pg_temp.trace_live')")
+        .fetch_one(&mut *tx)
+        .await?;
+    tx.rollback().await?;
+    Ok(size)
+}
+
 #[tokio::test]
 async fn trace_pages_idle_replay_backup_privacy_and_refresh() -> anyhow::Result<()> {
     let (store, run, app, scope) = seed().await;
@@ -489,6 +501,7 @@ async fn trace_pages_idle_replay_backup_privacy_and_refresh() -> anyhow::Result<
     let owners = refs().await?;
     assert!(!owners.is_empty());
     let before = size().await?;
+    let physical_before = trace_relation_bytes(pool, run).await?;
     assert_eq!(store.compact_idle_trace_pages(run).await?, 0);
     sqlx::query("update flow_runs set status='succeeded' where id=$1")
         .bind(run)
@@ -502,6 +515,9 @@ async fn trace_pages_idle_replay_backup_privacy_and_refresh() -> anyhow::Result<
         .await?;
     assert_eq!(store.compact_idle_trace_pages(run).await?, 129);
     let after = size().await?;
+    let physical_after = trace_relation_bytes(pool, run).await?;
+    eprintln!("trace columns: before={before} after={after}; trace live table+TOAST+indexes: before={physical_before} after={physical_after}");
+    assert!(physical_after < physical_before);
     assert_eq!(refs().await?, owners);
     assert!(
         after * 3 < before,

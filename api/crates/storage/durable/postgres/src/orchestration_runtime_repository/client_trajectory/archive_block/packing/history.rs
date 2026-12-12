@@ -111,18 +111,13 @@ impl Block {
     }
 
     fn candidate(&self, raw: &[u8], dict: &[u8]) -> Result<Option<Vec<u8>>> {
-        let bytes = zstd::bulk::Compressor::with_dictionary(3, dict)?.compress(raw)?;
-        // Same conservative allowance as the online encoder, but compare to
-        // actual retained bytes, not a newly encoded standalone estimate.
-        if bytes.len() as u128 + 256 >= self.bytes.len() as u128 * 4 / 5 {
-            return Ok(None);
-        }
-        anyhow::ensure!(
-            codec::decode_with_dictionary(&bytes, self.raw_byte_length, &self.raw_checksum, dict)?
-                == raw,
-            "historical dictionary block original mismatch"
-        );
-        Ok(Some(bytes))
+        dictionary::delta(
+            raw,
+            dict,
+            self.bytes.len(),
+            self.raw_byte_length,
+            &self.raw_checksum,
+        )
     }
 
     async fn replace(&self, tx: &mut Tx<'_>, seed: Uuid, bytes: Vec<u8>) -> Result<()> {

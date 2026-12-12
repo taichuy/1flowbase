@@ -16,6 +16,7 @@ pub(super) struct Entry {
     pub locator: Vec<u8>,
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) fn encode(entries: &[Entry]) -> Result<Vec<u8>> {
     let mut bytes = MAGIC.to_vec();
     bytes.extend_from_slice(&u32::try_from(entries.len())?.to_be_bytes());

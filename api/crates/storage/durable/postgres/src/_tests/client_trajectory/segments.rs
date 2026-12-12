@@ -228,3 +228,98 @@ async fn committed_ranges_distinguish_new_data_from_duplicate_inline_and_sealed_
         original
     );
 }
+#[tokio::test]
+async fn standalone_drain_discovers_only_idle_captures_and_resumes_after_a_late_append() {
+    let (pool, store, flow, request) = seed().await;
+    let part = input(request, 1);
+    store.append_client_trajectory_archive(&part).await.unwrap();
+    let application: Uuid = sqlx::query_scalar("select application_id from flow_runs where id=$1")
+        .bind(flow)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(store
+        .pending_client_archives(Some(application), None, 1)
+        .await
+        .unwrap()
+        .is_empty());
+    append(
+        &store,
+        flow,
+        None,
+        request,
+        ClientTrajectoryFact::Integrity {
+            status: "complete".into(),
+            dropped_count: 0,
+            persist_failed_count: 0,
+        },
+    )
+    .await;
+    sqlx::query("update flow_runs set status='succeeded',finished_at=now() where id=$1")
+        .bind(flow)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(store
+        .pending_client_archives(Some(Uuid::now_v7()), None, 1)
+        .await
+        .unwrap()
+        .is_empty());
+    let (eligible, bytes, age) = store
+        .client_archive_backlog(Some(application))
+        .await
+        .unwrap();
+    assert_eq!(eligible, 1);
+    assert!(bytes > 0 && age.is_some());
+    assert_eq!(
+        store
+            .client_archive_backlog(Some(Uuid::now_v7()))
+            .await
+            .unwrap(),
+        (0, 0, None)
+    );
+    let pending = store
+        .pending_client_archives(Some(application), None, 1)
+        .await
+        .unwrap();
+    assert_eq!(pending, vec![(flow, request)]);
+    assert!(store
+        .pending_client_archives(None, Some((flow, request)), 1)
+        .await
+        .unwrap()
+        .is_empty());
+    assert_eq!(store.drain_client_archive(flow, request).await.unwrap(), 1);
+    assert!(store
+        .pending_client_archives(None, None, 1)
+        .await
+        .unwrap()
+        .is_empty());
+    assert_eq!(store.drain_client_archive(flow, request).await.unwrap(), 0);
+    assert_eq!(
+        store.client_archive_backlog(None).await.unwrap(),
+        (0, 0, None)
+    );
+    assert!(sqlx::query_scalar::<_,bool>("select to_regclass('flow_run_events_flow_sequence_idx') is null and exists (select 1 from pg_index where indrelid='flow_run_events'::regclass and indisunique and pg_get_indexdef(indexrelid) like '%(flow_run_id, sequence)%')").fetch_one(&pool).await.unwrap());
+    store
+        .append_client_trajectory_archive(&input(request, 2))
+        .await
+        .unwrap();
+    assert_eq!(
+        store.pending_client_archives(None, None, 1).await.unwrap(),
+        pending
+    );
+    assert_eq!(store.drain_client_archive(flow, request).await.unwrap(), 1);
+    assert_eq!(
+        store
+            .read_client_trajectory_archive(request, 0, 2)
+            .await
+            .unwrap()
+            .len(),
+        2
+    );
+    assert!(store
+        .pending_client_archives(None, None, 1)
+        .await
+        .unwrap()
+        .is_empty());
+}

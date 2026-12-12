@@ -3,6 +3,7 @@ use anyhow::{ensure, Context, Result};
 
 const MAGIC: &[u8; 4] = b"CAL1";
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) fn append(block: &mut Vec<u8>, directory: &[u8]) -> Result<Vec<u8>> {
     ensure!(!directory.is_empty(), "archive packed directory empty");
     let mut locator = MAGIC.to_vec();
@@ -32,6 +33,7 @@ pub(super) fn resolve<'a>(locator: &[u8], block: &'a [u8]) -> Result<&'a [u8]> {
         .context("archive directory locator out of bounds")
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 fn put(output: &mut Vec<u8>, mut value: u64) {
     while value >= 128 {
         output.push((value as u8 & 127) | 128);

@@ -5,8 +5,10 @@ use std::io::Read;
 pub(super) const VERSION: i16 = 1;
 pub(super) const PACKED_VERSION: i16 = 2;
 pub(super) const DICTIONARY_VERSION: i16 = 3;
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) const TARGET_RAW_BYTES: usize = 256 * 1024;
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) fn encode(raw: &[u8]) -> Result<Vec<u8>> {
     Ok(zstd::stream::encode_all(raw, 3)?)
 }

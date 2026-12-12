@@ -117,15 +117,32 @@ async fn ten_turn_dictionary_pages_and_seed_deletion() {
         pages(&store, request, &originals).await;
         runs.push((run, request, originals));
     }
-    let (stored, dependent):(i64,i64)=sqlx::query_as("select sum(octet_length(bytes))::bigint,count(*) filter(where codec_version=3) from client_trajectory_archive_blocks").fetch_one(&pool).await.unwrap();
+    let (stored, dependent, seed_delta): (i64, i64, Option<i32>) = sqlx::query_as(
+        "select sum(octet_length(bytes))::bigint,
+        count(*) filter(where codec_version=3 and dictionary_id<>block_id),
+        max(octet_length(bytes)) filter(where codec_version=3 and dictionary_id=block_id)
+        from client_trajectory_archive_blocks",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(dependent, 9);
     let (dictionary_count,dictionary_bytes):(i64,i64)=sqlx::query_as("select count(*),sum(octet_length(bytes))::bigint from client_trajectory_archive_dictionaries").fetch_one(&pool).await.unwrap();
     assert_eq!(dictionary_count, 1);
+    // The source and its one-hop seed used to retain two identical bodies.
+    // Count the dictionary as well as all ten blocks, including its source.
+    let delta = i64::from(seed_delta.expect("new standalone seed should not be stored twice"));
+    assert!(delta < dictionary_bytes / 5);
+    eprintln!(
+        "ten turns blocks+seeds: duplicate={} one-hop={}",
+        stored - delta + 2 * dictionary_bytes,
+        stored + dictionary_bytes
+    );
     eprintln!(
         "ten turns: {baseline} standalone bytes / {stored} stored block bytes = {:.2}x; dictionary = {dictionary_bytes} bytes",
         baseline as f64 / stored as f64
     );
-    assert!(baseline as i64 > 5 * stored);
+    assert!(baseline as i64 > 5 * (stored + dictionary_bytes));
     sqlx::query("delete from flow_runs where id=$1")
         .bind(seed)
         .execute(&pool)
@@ -190,7 +207,7 @@ async fn ten_turn_dictionary_pages_and_seed_deletion() {
 }
 
 #[tokio::test]
-async fn drift_promotes_standalone_and_single_run_gc_reclaims_unused_seed() {
+async fn drift_rotates_independent_seeds_and_single_run_gc_reclaims_them() {
     let (pool, run) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
     let store = PgControlPlaneStore::new(pool.clone());
     sqlx::query("update flow_runs set external_conversation_id='drift' where id=$1")
@@ -198,7 +215,7 @@ async fn drift_promotes_standalone_and_single_run_gc_reclaims_unused_seed() {
         .execute(&pool)
         .await
         .unwrap();
-    for (seed, want_version, want_dictionaries) in [(0, 2i16, 1i64), (1000, 2, 2), (1000, 3, 2)] {
+    for (seed, is_seed, want_dictionaries) in [(0, true, 1i64), (1000, true, 2), (1000, false, 2)] {
         let request = Uuid::now_v7();
         begin(&store, run, None, request).await;
         store
@@ -224,8 +241,8 @@ async fn drift_promotes_standalone_and_single_run_gc_reclaims_unused_seed() {
             .seal_client_trajectory_archive_request(request)
             .await
             .unwrap();
-        let actual:(i16,i64)=sqlx::query_as("select codec_version,(select count(*) from client_trajectory_archive_dictionaries) from client_trajectory_archive_blocks where request_id=$1").bind(request).fetch_one(&pool).await.unwrap();
-        assert_eq!(actual, (want_version, want_dictionaries));
+        let actual:(i16,bool,i64)=sqlx::query_as("select codec_version,block_id=dictionary_id,(select count(*) from client_trajectory_archive_dictionaries) from client_trajectory_archive_blocks where request_id=$1").bind(request).fetch_one(&pool).await.unwrap();
+        assert_eq!(actual, (3, is_seed, want_dictionaries));
     }
     sqlx::query("delete from flow_runs where id=$1")
         .bind(run)
@@ -331,13 +348,9 @@ async fn historical_pair_is_fenced_verified_and_replayable() -> anyhow::Result<(
             .fetch_one(&pool)
             .await?
     );
-    assert!(
-        sqlx::query_scalar::<_, i64>(stored)
-            .fetch_one(&pool)
-            .await?
-            + 1536
-            < baseline
-    );
+    let changed: i64 = sqlx::query_scalar(stored).fetch_one(&pool).await?;
+    eprintln!("historical pair blocks+seeds: before={baseline} after={changed}");
+    assert!(changed + 1536 < baseline);
     pages(&store, a, &first).await;
     pages(&store, b, &second).await;
     let source: Uuid = sqlx::query_scalar(

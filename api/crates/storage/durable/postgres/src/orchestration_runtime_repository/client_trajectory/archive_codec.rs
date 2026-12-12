@@ -18,12 +18,17 @@ pub(super) fn inline(version: i16) -> bool {
 // Pin writers to 1 during a rolling reader upgrade. Switching back only affects
 // future appends; never remove v5 readers while v5 parts remain.
 pub(super) fn write_version() -> Result<i16> {
-    match std::env::var("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION") {
-        Err(std::env::VarError::NotPresent) => Ok(ZSTD_VERSION),
-        Ok(value) if value == "5" => Ok(ZSTD_VERSION),
-        Ok(value) if value == "1" => Ok(VERSION),
-        _ => anyhow::bail!("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION must be 1 or 5"),
-    }
+    static VERSION_SETTING: std::sync::OnceLock<Option<i16>> = std::sync::OnceLock::new();
+    VERSION_SETTING
+        .get_or_init(
+            || match std::env::var("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION") {
+                Err(std::env::VarError::NotPresent) => Some(ZSTD_VERSION),
+                Ok(value) if value == "5" => Some(ZSTD_VERSION),
+                Ok(value) if value == "1" => Some(VERSION),
+                _ => None,
+            },
+        )
+        .context("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION must be 1 or 5")
 }
 
 const MAGIC: &[u8; 4] = b"CAD1";
@@ -72,8 +77,16 @@ fn compress_zstd(frames: &[ClientTrajectoryArchiveFrame]) -> Result<Vec<u8>> {
                 encoder.reinit()?;
                 encoder
             }
-            None => Encoder::new(1)?,
+            None => {
+                let mut encoder = Encoder::new(1)?;
+                // Match DEFLATE's 32 KiB history, not Zstd's much larger
+                // default workspace per executor thread. Input is unbounded.
+                encoder.set_parameter(zstd::stream::raw::CParameter::WindowLog(15))?;
+                encoder
+            }
         };
+        let length: usize = frames.iter().map(|frame| frame.bytes.len()).sum();
+        encoder.set_pledged_src_size(Some(length.try_into()?))?;
         let mut bytes = Vec::new();
         let mut buffer = [0; 8192];
         for frame in frames {

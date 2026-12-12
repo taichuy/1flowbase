@@ -4,15 +4,18 @@ use anyhow::Context;
 use sqlx::postgres::PgRow;
 mod codec;
 pub(super) use codec::decompress_zstd;
+#[cfg(any(test, feature = "storage-maintenance"))]
 mod dictionary;
 mod directory;
 mod manifest;
+#[cfg(any(test, feature = "storage-maintenance"))]
 mod packing;
 mod segments;
 
 pub(super) const PART_VERSION: i16 = 2;
 pub(super) const PACKED_PART_VERSION: i16 = 3;
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 struct Anchor {
     version: i16,
     id: Uuid,
@@ -22,12 +25,12 @@ struct Anchor {
     raw_length: i64,
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 impl PgControlPlaneStore {
     async fn begin_archive_batch(
         &self,
         _idle_run: Option<Uuid>,
     ) -> Result<Option<sqlx::Transaction<'static, Postgres>>> {
-        #[cfg(any(test, feature = "storage-maintenance"))]
         if _idle_run.is_some() {
             return self.retained_batch(_idle_run).await;
         }
@@ -72,7 +75,7 @@ impl PgControlPlaneStore {
                 return Ok(sealed);
             }
             anyhow::ensure!(
-                flow == capture_flow,
+                flow == capture_flow && (idle_run.is_none() || flow == idle_run),
                 "client archive sealing scope mismatch"
             );
             anyhow::ensure!(

@@ -10,7 +10,7 @@ alter table application_run_trace_node_contents
             and trace_digest is not null and octet_length(trace_digest) = 32
             and (trace_node_id = trace_anchor) = (trace_page is not null)
         end
-    );
+    ) not valid;
 
 -- A selective merge can overwrite only part of an existing projection. Never
 -- strand members or retain deleted originals inside a surviving anchor. Whole

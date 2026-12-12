@@ -2,6 +2,8 @@
 #[cfg(any(test, feature = "storage-maintenance"))]
 use super::*;
 #[cfg(any(test, feature = "storage-maintenance"))]
+mod drain;
+#[cfg(any(test, feature = "storage-maintenance"))]
 mod historical;
 pub(super) const RECLAIM_CONTENTS: &str = concat!(
     "delete from runtime_canonical_contents c where c.application_id=$1 and c.id=any($2) ",
@@ -109,7 +111,9 @@ impl PgControlPlaneStore {
         for backoff_ms in [200, 400, 800, 1600, 3200] {
             match self.compact_run(run, batch_size, scan, receipt).await {
                 Err(ref error) if is_deadlock(error) => {
-                    eprintln!("[压缩] PostgreSQL 死锁 (40P01)，{backoff_ms} ms 后重试当前运行 {run}");
+                    eprintln!(
+                        "[压缩] PostgreSQL 死锁 (40P01)，{backoff_ms} ms 后重试当前运行 {run}"
+                    );
                     tokio::time::sleep(std::time::Duration::from_millis(backoff_ms)).await;
                 }
                 result => return result,
