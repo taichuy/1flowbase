@@ -253,6 +253,64 @@ async fn selective_legacy_trace_restore_requires_exact_shape_and_whole_pages() -
     assert_eq!(snapshot().await?, compact);
     repo.restore(reader(legacy), "key", "key", true).await?;
     assert_eq!(snapshot().await?, inline);
+    // No OLD page exists in this target. Removal triggers cannot protect the
+    // incoming archive, even if every replacement row passes its shape check.
+    let anchor = &compact[0]["trace_node_id"];
+    let member = &compact[1]["trace_node_id"];
+    assert_eq!(compact[1]["trace_anchor"], *anchor);
+    for damage in [
+        "missing anchor",
+        "missing member",
+        "corrupt body",
+        "foreign scope",
+        "wrong digest",
+        "wrong node owner",
+        "duplicate id",
+    ] {
+        let bad = rewrite(&paged, |_, item| {
+            let id = &item["row"]["trace_node_id"];
+            if item["table"] == TABLE {
+                match damage {
+                    "missing anchor" if id == anchor => return false,
+                    "missing member" if id == member => return false,
+                    "corrupt body" if id == anchor => item["row"]["trace_page"] = json!(r"\x0102"),
+                    "foreign scope" if id == member => {
+                        item["row"]["scope_id"] = json!(Uuid::now_v7())
+                    }
+                    "wrong digest" if id == member => {
+                        item["row"]["trace_digest"] = json!(format!(r"\x{}", "01".repeat(32)))
+                    }
+                    "duplicate id" if id == member => item["row"] = compact[2].clone(),
+                    _ => (),
+                }
+            } else if item["table"] == "application_run_trace_nodes"
+                && damage == "wrong node owner"
+                && id == member
+            {
+                item["row"]["scope_id"] = json!(Uuid::now_v7());
+            }
+            true
+        });
+        let preview = repo.preflight(reader(bad.clone()), "key", "key").await?;
+        assert!(
+            preview.failures.iter().any(|m| m.contains("trace page")),
+            "{damage} was not rejected as a trace page error: {:?}",
+            preview.failures
+        );
+        let error = repo
+            .restore(reader(bad), "key", "key", true)
+            .await
+            .err()
+            .expect(damage);
+        assert!(
+            format!("{error:#}").contains("trace page"),
+            "{damage}: {error:#}"
+        );
+        assert_eq!(snapshot().await?, inline, "{damage} changed the target");
+    }
+    repo.restore(reader(paged.clone()), "key", "key", true)
+        .await?;
+    assert_eq!(snapshot().await?, compact);
     repo.restore(reader(paged), "key", "key", true).await?;
     assert_eq!(snapshot().await?, compact);
     Ok(())
