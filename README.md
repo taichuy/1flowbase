@@ -1,12 +1,25 @@
 # 1flowbase
 
 <p align="center">
-  <img src="web/app/public/icon.svg" alt="1flowbase Logo" width="120" height="120">
+  <img src="web/app/public/icon.svg" alt="1flowbase Logo" width="72" height="72">
 </p>
 
 <p align="center">
   <b>English</b> | <a href="docs/READEME-i18n/README_CN.md">简体中文</a>
 </p>
+
+**1flowbase** is a self-hosted AI gateway and application platform built with Rust and PostgreSQL. Keep your coding sessions in one place, route models through a shared API and turn reviewed decisions into project records.
+
+| Start with a task | What to check |
+| --- | --- |
+| [Back up Claude Code and Codex history](https://1flowbase.taichuy.com/docs/agent-logs-local/?utm_source=github&utm_medium=readme&utm_content=history) | Keep your current provider. Import existing transcripts and find a turn from each client in your own PostgreSQL database. |
+| [Route models through one gateway](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme&utm_content=gateway) | Publish a model from a form. Check its ID at `/v1/models`, then send a test request from Claude Code or Codex. |
+
+**Try a sample decision.** [Open EXP-042](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme&utm_content=decision) and check the two synthetic conversations. An export of 50,000 rows downloads immediately. An export of 50,001 rows returns a job ID. A reviewer confirms the rule and links both sources.
+
+[Quick start](#quick-start) · [Native packages](https://github.com/taichuy/1flowbase/releases/latest) · [Privacy masking demo](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme&utm_content=privacy_demo#privacy) · [MCP setup](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme&utm_content=mcp)
+
+Star this repository to find the packages and setup guides again.
 
 <p align="center">
   <a href="https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme"><b>Official Website</b></a> ·
@@ -14,13 +27,13 @@
   <a href="https://1flowbase.taichuy.com/templates/?utm_source=github&utm_medium=readme">Templates</a> ·
   <a href="https://1flowbase.taichuy.com/alternatives/?utm_source=github&utm_medium=readme">Comparisons</a> ·
   <a href="https://1flowbase.taichuy.com/blog/?utm_source=github&utm_medium=readme">Engineering Blog</a> ·
-  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>Download Native Binary</b></a>
+  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>Download Native Packages</b></a>
 </p>
 
 <p align="center">
   <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
-  <img src="https://img.shields.io/badge/Rust-Single_Binary-ea580c" alt="Rust Single Binary">
+  <img src="https://img.shields.io/badge/Rust-Native-ea580c" alt="Rust native packages">
   <img src="https://img.shields.io/badge/Streaming-PII_Masking-059669" alt="Streaming PII Masking">
   <img src="https://img.shields.io/badge/OpenAI_%26_Claude-Gateway-111827" alt="OpenAI and Claude Gateway">
   <img src="https://img.shields.io/badge/Progressive-MCP_Gateway-7c3aed" alt="Progressive MCP Gateway">
@@ -35,26 +48,13 @@
   <a href="https://x.com/Tacihu2021" target="_blank">Twitter</a>
 </p>
 
-> ## Route AI. Mask PII. Retain Context. Grow Apps — in One Rust Binary.
-
-**1flowbase** is an Apache-2.0, self-hosted **Rust + PostgreSQL AI Gateway, streaming privacy-masking proxy, cross-agent memory store, and low-code application runtime**. Start in 30 seconds with a prebuilt native binary (Windows / macOS / Linux) or 1-line Docker deploy.
-
-### What problem does 1flowbase solve out of the box?
-
-| Start from your pain point | What you get immediately in 1flowbase | Live Demo & Docs |
-|---|---|---|
-| **Multi-Model AI Gateway & Workflow-as-MaaS** | Unified entry across **Anthropic Messages**, **OpenAI Responses**, and **OpenAI Chat Completions** with smart routing, 429 retry round-robin, and multi-model workflows published as a single virtual model | [AI Gateway Template](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme) · [vs LiteLLM](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme) |
-| **Streaming Reversible Privacy Masking** | Built-in Rust PII redaction kernel (`@taichuy/privacy-masking`): 12+ built-in rules + custom regex + deterministic HMAC placeholders + **chunk-safe SSE restoration** + zero-plaintext audit logs | [Privacy Masking Guide](https://1flowbase.taichuy.com/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme) · [Interactive Demo](https://1flowbase.taichuy.com/#privacy?utm_source=github&utm_medium=readme) |
-| **Cross-Agent Log Retention & Memory** | Never lose 30-day local transcripts again. Collect logs from **Claude Code, Codex, Google Antigravity, WorkBuddy, DeepSeek Harness & OpenCode** into structured PostgreSQL tables | [Cross-Agent Memory Template](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme) · [vs Mem0](https://1flowbase.taichuy.com/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme) |
-| **4-Tool Progressive MCP & Live App Runtime** | Expose 287+ runtime & business APIs through `mcp_list / mcp_get / mcp_call / mcp_result` (-98.6% prompt bloat), create dynamic PostgreSQL tables with instant OpenAPI 3.1 CRUD, and ship React TSX pages without restarts | [vs NocoBase / Retool](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme) · [MCP Quickstart](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme) |
-
 <p align="center">
   <img src="docs/assets/why-1flowbase_en.png" alt="Why 1flowbase">
 </p>
 
 ## An Application Foundation Designed for Agents
 
-1flowbase is API-first by design. If a traditional GUI can take over the entire system through APIs, then turning those APIs into MCP lets an Agent take over everything as well.
+People work in the console. Agents call authorized APIs through MCP. Configure the operations available to each client and verify access as the intended user.
 
 <p align="center">
   <img src="docs/assets/architecture_yewu_en.png" alt="1flowbase Business Architecture">
@@ -76,7 +76,7 @@ Start by unifying model access, retain conversation data in the same runtime, an
 
 ## Philosophy
 
-- **The gateway is not the end**: Full AI conversations passing through the gateway are stored in PostgreSQL, becoming a reusable data asset for cost analysis, model quality evaluation, prompt / routing optimization, and business system development.
+- **Conversation history.** Review gateway conversations and supported local sessions in PostgreSQL. Retention and access require explicit decisions. Configure privacy masking separately for outbound requests and check what is saved locally.
 - **A "model" can be a Workflow**: High-capability models plan, judge, and audit; low-cost models execute. The combination is published as a single virtual model, and a model can itself be used as a Tool by another model.
 - **Three protocols, one entry point**: Conversion between Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses, so your application layer doesn't change when providers do.
 - **Designed for Agents**: Every runtime operation available in the GUI is built on APIs, which are exposed to Agents via MCP. The MCP Gateway uses progressive `list / get / call` tool discovery instead of stuffing every Tool into the context at once.
@@ -92,19 +92,23 @@ Agent → MCP ─┘
 
 ## Quick Start
 
-### Option 1: Prebuilt Native Binary (Windows / macOS / Linux)
+### Native packages for Windows, macOS and Linux
 
-Download the precompiled single-binary package directly from [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest) — **zero Rust/Node toolchain setup required**:
+The [native archives](https://github.com/taichuy/1flowbase/releases/latest) include the Rust service, web console and PostgreSQL 18. No Docker, Node.js or separate database installation is required.
 
 - **Windows (x64)**: `1flowbase-windows-x64.zip`
 - **macOS (Apple Silicon / Intel)**: `1flowbase-macos-arm64.tar.gz` / `1flowbase-macos-x64.tar.gz`
 - **Linux (x64 / arm64)**: `1flowbase-linux-x64.tar.gz` / `1flowbase-linux-arm64.tar.gz`
 
-See the [Quick Install & Deployment Guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) for both native binary startup and production Docker configuration.
+Extract the whole archive into a writable directory. Set your own `BOOTSTRAP_ROOT_PASSWORD` in the adjacent `.env` before first launch. Open `1flowbase.exe` on Windows or run `./start.sh` as a regular user on macOS or Linux. The console opens at `http://127.0.0.1:7800`.
+
+Stop with Ctrl+C and wait for PostgreSQL to exit. Back up `.env` and `data/` separately before upgrading. See the [native upgrade guide](docker/native/README.md).
+
+See the [Quick Install & Deployment Guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) for native startup and Docker configuration.
 
 ### Option 2: 1-Line Docker Deploy
 
-Deployed with Docker — no manual environment setup required.
+Install Docker and Compose first. Review the [shell script](scripts/shell/docker-deploy.sh) or [PowerShell script](scripts/powershell/docker-deploy.ps1) before running it. Docker defaults to `http://localhost:3100`.
 
 **Linux / macOS**
 
@@ -185,14 +189,12 @@ Logs are written to `tmp/logs/`. For more scripts, see [scripts/README.md](scrip
 
 ## Comparison
 
-| Project    | AI Gateway | Composite Models / Workflow | Full Conversation Data | Dynamic Business Data | MCP          | React Apps       |
-| ---------- | ---------- | --------------------------- | ---------------------- | --------------------- | ------------ | ---------------- |
-| 1flowbase  | ✅          | ✅                           | ✅                      | ✅                     | ✅            | ✅                |
-| LiteLLM    | ✅          | —                           | Partial                | —                     | —            | —                |
-| OpenRouter | ✅          | —                           | Platform-hosted        | —                     | —            | —                |
-| Dify       | Partial    | ✅                           | ✅                      | —                     | ✅            | Fixed app types  |
-| Supabase   | —          | —                           | —                      | ✅                     | Ecosystem    | Build your own   |
-| n8n        | —          | ✅                           | —                      | —                     | Ecosystem    | —                |
+| Your task | Also evaluate | What to test in 1flowbase |
+| --- | --- | --- |
+| Model routing | LiteLLM for a proxy, SDK and MCP gateway, or OpenRouter for hosted model access | [Model routing, privacy rules and editable records](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme) |
+| Agent memory | Claude-Mem for session observations or Mem0 for application memory | [Source sessions, reviewed decisions and permissions](https://1flowbase.taichuy.com/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme) |
+| Knowledge and automation | Dify for knowledge workflows or n8n for integrations | [Publish a multi-model workflow as one endpoint](https://1flowbase.taichuy.com/docs/fusion-workflow/?utm_source=github&utm_medium=readme) |
+| Internal applications | NocoBase and Retool for applications, Supabase for a data backend | [Native setup, dynamic tables and React blocks](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme) |
 
 ---
 
@@ -206,8 +208,8 @@ Logs are written to `tmp/logs/`. For more scripts, see [scripts/README.md](scrip
 
 ## Tutorials, Templates & Comparisons
 
-- [1flowbase vs LiteLLM: Zero-PyPI Single-Binary Rust AI Gateway](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme)
-- [1flowbase vs NocoBase / Retool: Single-Binary Rust + PostgreSQL AI App Runtime](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme)
+- [1flowbase vs LiteLLM: Self-Hosted AI Gateways](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme)
+- [1flowbase vs NocoBase / Retool: Rust + PostgreSQL Applications](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme)
 - [Self-Hosted Enterprise AI Privacy Masking Gateway (Streaming SSE Restoration)](https://1flowbase.taichuy.com/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme)
 - [One Self-Hosted Gateway for Claude Code, OpenClaw & Codex (3-Tier Traces & Progressive MCP)](https://1flowbase.taichuy.com/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme)
 - [Cross-Agent Memory Wiki Template (Structured PostgreSQL Context)](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme)
@@ -261,7 +263,7 @@ Development guidelines:
 
 ## License
 
-This project is licensed under [Apache-2.0](./LICENSE).
+The community edition is licensed under [Apache 2.0](./LICENSE) and permits commercial use. The community asks users to keep the logo and links outside the options available in system settings. This request is separate from the license terms. Paid multi-tenancy and commercial white-label support are planned. See the [license guide](https://1flowbase.taichuy.com/license/?utm_source=github&utm_medium=readme).
 
 ---
 
