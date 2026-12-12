@@ -107,7 +107,7 @@ async fn raw_codec_receipt_restart_late_bind_retry_scope_and_mixed_part_pages() 
         .bind(part).fetch_one(reopened.pool()).await.unwrap();
     assert_eq!(
         visible,
-        (2, 1, json!([]), i64::try_from(binary.len() + 11).unwrap())
+        (2, 5, json!([]), i64::try_from(binary.len() + 11).unwrap())
     );
     assert_eq!(
         reopened
@@ -561,52 +561,74 @@ async fn raw_codec_database_corruption_unknown_version_raw_length_checksum_and_t
         })
         .await
         .unwrap();
-    let original: (Vec<u8>, Vec<u8>, i64, Vec<u8>) = sqlx::query_as("select bytes,frame_directory,raw_byte_length,raw_checksum from client_trajectory_archive_parts where part_id=$1")
-        .bind(part).fetch_one(&pool).await.unwrap();
-    // Controlled corruption bypasses the formal closed-version schema guard;
-    // the reader must independently reject versions it does not implement.
+    for version in [4_i16, 6] {
+        let error = sqlx::query(
+            "update client_trajectory_archive_parts set codec_version=$2 where part_id=$1",
+        )
+        .bind(part)
+        .bind(version)
+        .execute(&pool)
+        .await
+        .unwrap_err();
+        assert_eq!(
+            error.as_database_error().unwrap().constraint(),
+            Some("client_archive_codec_columns")
+        );
+    }
+    // The reader must reject unknown versions independently of the schema.
     sqlx::query(
         "alter table client_trajectory_archive_parts drop constraint client_archive_codec_columns",
     )
     .execute(&pool)
     .await
     .unwrap();
-    for (sql, expected) in [
-        (
-            "update client_trajectory_archive_parts set codec_version=99 where part_id=$1",
-            "unknown client archive codec version",
-        ),
-        (
-            "update client_trajectory_archive_parts set raw_byte_length=raw_byte_length+1 where part_id=$1",
-            "raw length mismatch",
-        ),
-        (
-            "update client_trajectory_archive_parts set raw_checksum=decode(repeat('00',32),'hex') where part_id=$1",
-            "checksum mismatch",
-        ),
-        (
-            "update client_trajectory_archive_parts set bytes=substring(bytes from 1 for octet_length(bytes)-1) where part_id=$1",
-            "truncated",
-        ),
-        (
-            "update client_trajectory_archive_parts set frame_directory=substring(frame_directory from 1 for octet_length(frame_directory)-1) where part_id=$1",
-            "checksum mismatch",
-        ),
-    ] {
-        sqlx::query(sql).bind(part).execute(&pool).await.unwrap();
-        let error = store
+    let mut zlib = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+    std::io::Write::write_all(&mut zlib, b"exact\0\xff").unwrap();
+    let zlib = zlib.finish().unwrap();
+    for version in [5_i16, 1] {
+        if version == 1 {
+            sqlx::query("update client_trajectory_archive_parts set codec_version=1,bytes=$2 where part_id=$1").bind(part).bind(&zlib).execute(&pool).await.unwrap();
+        }
+        let original: (Vec<u8>, Vec<u8>, i64, Vec<u8>) = sqlx::query_as("select bytes,frame_directory,raw_byte_length,raw_checksum from client_trajectory_archive_parts where part_id=$1")
+        .bind(part).fetch_one(&pool).await.unwrap();
+        for (sql, expected) in [
+            ("update client_trajectory_archive_parts set bytes=bytes || bytes where part_id=$1", "trailing"),
+            (
+                "update client_trajectory_archive_parts set codec_version=99 where part_id=$1",
+                "unknown client archive codec version",
+            ),
+            (
+                "update client_trajectory_archive_parts set raw_byte_length=raw_byte_length+1 where part_id=$1",
+                "raw length mismatch",
+            ),
+            (
+                "update client_trajectory_archive_parts set raw_checksum=decode(repeat('00',32),'hex') where part_id=$1",
+                "checksum mismatch",
+            ),
+            (
+                "update client_trajectory_archive_parts set bytes=substring(bytes from 1 for octet_length(bytes)-1) where part_id=$1",
+                "truncated",
+            ),
+            (
+                "update client_trajectory_archive_parts set frame_directory=substring(frame_directory from 1 for octet_length(frame_directory)-1) where part_id=$1",
+                "checksum mismatch",
+            ),
+        ] {
+            sqlx::query(sql).bind(part).execute(&pool).await.unwrap();
+            let error = store
+                .read_client_trajectory_archive(request, 0, 1)
+                .await
+                .expect_err("damaged part was accepted");
+            assert!(format!("{error:#}").contains(expected), "{error:#}");
+            sqlx::query("update client_trajectory_archive_parts set codec_version=$6,bytes=$2,frame_directory=$3,raw_byte_length=$4,raw_checksum=$5 where part_id=$1")
+                .bind(part).bind(&original.0).bind(&original.1).bind(original.2).bind(&original.3).bind(version).execute(&pool).await.unwrap();
+        }
+        let restored = store
             .read_client_trajectory_archive(request, 0, 1)
             .await
-            .expect_err("damaged part was accepted");
-        assert!(format!("{error:#}").contains(expected), "{error:#}");
-        sqlx::query("update client_trajectory_archive_parts set codec_version=1,bytes=$2,frame_directory=$3,raw_byte_length=$4,raw_checksum=$5 where part_id=$1")
-            .bind(part).bind(&original.0).bind(&original.1).bind(original.2).bind(&original.3).execute(&pool).await.unwrap();
+            .unwrap();
+        assert_eq!(restored[0].bytes, b"exact\0\xff");
     }
-    let restored = store
-        .read_client_trajectory_archive(request, 0, 1)
-        .await
-        .unwrap();
-    assert_eq!(restored[0].bytes, b"exact\0\xff");
 }
 
 #[tokio::test]

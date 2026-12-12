@@ -3,6 +3,7 @@ use super::*;
 use anyhow::Context;
 use sqlx::postgres::PgRow;
 mod codec;
+pub(super) use codec::decompress_zstd;
 mod dictionary;
 mod directory;
 mod manifest;
@@ -13,6 +14,7 @@ pub(super) const PART_VERSION: i16 = 2;
 pub(super) const PACKED_PART_VERSION: i16 = 3;
 
 struct Anchor {
+    version: i16,
     id: Uuid,
     offset: i64,
     directory: Vec<u8>,
@@ -81,7 +83,7 @@ impl PgControlPlaneStore {
                 // Normal head-locked append/migration writers only add known
                 // codecs. Check retained versions once per invocation rather
                 // than rescanning the whole request for each physical block.
-                let unknown: bool = sqlx::query_scalar("select exists(select 1 from client_trajectory_archive_parts where request_id=$1 and codec_version not in (0,1,2,3)) or exists(select 1 from client_trajectory_archive_blocks where request_id=$1 and codec_version not in (1,2,3))")
+                let unknown: bool = sqlx::query_scalar("select exists(select 1 from client_trajectory_archive_parts where request_id=$1 and codec_version not in (0,1,2,3,5)) or exists(select 1 from client_trajectory_archive_blocks where request_id=$1 and codec_version not in (1,2,3))")
                     .bind(request_id).fetch_one(&mut *tx).await?;
                 anyhow::ensure!(!unknown, "unknown client archive codec version");
                 checked_versions = true;
@@ -98,7 +100,7 @@ impl PgControlPlaneStore {
             loop {
                 // Check the declared length before fetching the next body, so an
                 // oversized original remains legal without holding two bodies.
-                let next: Option<(Uuid, i64, i64, i64)> = sqlx::query_as("select part_id,first_sequence,raw_byte_length,octet_length(frame_directory)::bigint from client_trajectory_archive_parts where request_id=$1 and codec_version=1 and ($2::bigint is null or first_sequence>$2) order by first_sequence limit 1")
+                let next: Option<(Uuid, i64, i64, i64)> = sqlx::query_as("select part_id,first_sequence,raw_byte_length,octet_length(frame_directory)::bigint from client_trajectory_archive_parts where request_id=$1 and codec_version in (1,5) and ($2::bigint is null or first_sequence>$2) order by first_sequence limit 1")
                     .bind(request_id).bind(after).fetch_optional(&mut *tx).await?;
                 let Some((id, first, length, next_directory_length)) = next else {
                     break;
@@ -118,8 +120,9 @@ impl PgControlPlaneStore {
                 }
                 let row = sqlx::query("select part_id,first_sequence,last_sequence,frames,bytes,codec_version,frame_directory,raw_byte_length,raw_checksum,block_id,block_offset from client_trajectory_archive_parts where part_id=$1 and request_id=$2 for update")
                     .bind(id).bind(request_id).fetch_one(&mut *tx).await?;
+                let version = row.try_get("codec_version")?;
                 anyhow::ensure!(
-                    row.try_get::<i16, _>("codec_version")? == archive_codec::VERSION
+                    archive_codec::inline(version)
                         && row.try_get::<Option<Uuid>, _>("block_id")?.is_none()
                         && row.try_get::<Option<i64>, _>("block_offset")?.is_none(),
                     "archive inline locator invalid"
@@ -129,7 +132,7 @@ impl PgControlPlaneStore {
                 let directory: Vec<u8> = row.try_get("frame_directory")?;
                 let checksum: Vec<u8> = row.try_get("raw_checksum")?;
                 let part = archive_codec::Part {
-                    version: archive_codec::VERSION,
+                    version,
                     frames: &frames,
                     directory: Some(&directory),
                     bytes: &bytes,
@@ -144,6 +147,7 @@ impl PgControlPlaneStore {
                     .checked_add(directory.len())
                     .context("archive block directory length overflow")?;
                 anchors.push(Anchor {
+                    version,
                     id,
                     offset: raw.len().try_into()?,
                     directory,
@@ -174,8 +178,8 @@ impl PgControlPlaneStore {
             for (anchor, locator) in anchors.iter().zip(locators) {
                 // Immutable source identity and authenticated metadata must still
                 // match. Any failed switch rolls back block and every locator.
-                let affected = sqlx::query("update client_trajectory_archive_parts set codec_version=3,block_id=$3,block_offset=$4,frame_directory=$8,bytes=''::bytea where part_id=$1 and request_id=$2 and codec_version=1 and block_id is null and block_offset is null and frame_directory=$5 and raw_checksum=$6 and raw_byte_length=$7")
-                    .bind(anchor.id).bind(request_id).bind(block).bind(anchor.offset).bind(&anchor.directory).bind(&anchor.checksum).bind(anchor.raw_length).bind(locator)
+                let affected = sqlx::query("update client_trajectory_archive_parts set codec_version=3,block_id=$3,block_offset=$4,frame_directory=$8,bytes=''::bytea where part_id=$1 and request_id=$2 and codec_version=$9 and block_id is null and block_offset is null and frame_directory=$5 and raw_checksum=$6 and raw_byte_length=$7")
+                    .bind(anchor.id).bind(request_id).bind(block).bind(anchor.offset).bind(&anchor.directory).bind(&anchor.checksum).bind(anchor.raw_length).bind(locator).bind(anchor.version)
                     .execute(&mut *tx).await?.rows_affected();
                 anyhow::ensure!(affected == 1, "archive sealing source changed");
             }
@@ -240,7 +244,7 @@ impl PageCache {
             return segments::decode_row(self, row, cursor, limit);
         }
         if !matches!(version, PART_VERSION | PACKED_PART_VERSION) {
-            if version == archive_codec::VERSION {
+            if archive_codec::inline(version) {
                 let frames: Value = row.try_get("frames")?;
                 let bytes: Vec<u8> = row.try_get("bytes")?;
                 let directory: Option<Vec<u8>> = row.try_get("frame_directory")?;

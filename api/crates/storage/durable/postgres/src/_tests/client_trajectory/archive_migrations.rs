@@ -241,6 +241,10 @@ async fn formal_archive_migration_retains_legacy_cursor_and_lossless_nul() {
         .await
         .unwrap();
     assert_eq!(receipt.persisted_through, 91);
+    let versions:Vec<i16>=sqlx::query_scalar("select codec_version from client_trajectory_archive_parts where request_id=$1 order by first_sequence").bind(request).fetch_all(&pool).await.unwrap();
+    assert_eq!(versions, [0, 5]);
+    // Validation runs after the DDL transaction, never under its exclusive lock.
+    sqlx::query("alter table client_trajectory_archive_parts validate constraint client_archive_codec_columns").execute(&pool).await.unwrap();
     let next = store
         .client_trajectory_section(flow, None, request, "raw", Some(90), 1)
         .await

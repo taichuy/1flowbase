@@ -286,7 +286,7 @@ fn selective_materialization_validates_unselected_directory_and_anchor_checksum(
 #[test]
 fn assigned_borrowed_encoding_matches_original_sequence_assignment() {
     let frames = originals();
-    let assigned = encode_assigned(&frames, 81).unwrap();
+    let assigned = stage(&frames, VERSION).unwrap().assign(81).unwrap();
     let owned: Vec<_> = frames
         .into_iter()
         .enumerate()
@@ -300,4 +300,59 @@ fn assigned_borrowed_encoding_matches_original_sequence_assignment() {
     assert_eq!(assigned.bytes, expected.bytes);
     assert_eq!(assigned.raw_byte_length, expected.raw_byte_length);
     assert_eq!(assigned.checksum, expected.checksum);
+}
+
+#[test]
+fn reusable_inline_stream_preserves_cad1_across_size_boundaries() {
+    for size in [
+        0,
+        1,
+        8191,
+        8192,
+        8193,
+        131071,
+        131072,
+        131073,
+        1024 * 1024,
+        0,
+    ] {
+        let mut frames = originals();
+        // Incompressible input forces repeated output-buffer drains, including finish.
+        let mut state = 0x5eed_u32;
+        frames[0].bytes = (0..size)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                state as u8
+            })
+            .collect();
+        frames[1].bytes.clear();
+        for (index, frame) in frames.iter_mut().enumerate() {
+            frame.sequence = index as i64 + 127;
+        }
+        let old = encode(&frames).unwrap();
+        let staged = stage(&frames, ZSTD_VERSION).unwrap().assign(126).unwrap();
+        assert_eq!(old.directory, staged.directory);
+        assert_eq!(old.checksum, staged.checksum);
+        let part = Part {
+            version: ZSTD_VERSION,
+            frames: &Value::Null,
+            directory: Some(&staged.directory),
+            bytes: &staged.bytes,
+            raw_byte_length: Some(staged.raw_byte_length),
+            checksum: Some(&staged.checksum),
+            first_sequence: 127,
+            last_sequence: 129,
+        };
+        assert_eq!(decompress_raw(&part).unwrap(), frames[0].bytes);
+        if size == 0 {
+            let skippable = Part {
+                bytes: &[0x50, 0x2a, 0x4d, 0x18, 0, 0, 0, 0],
+                ..part
+            };
+            assert!(decompress_raw(&skippable).is_err());
+        }
+        assert_eq!(decode(part).unwrap().len(), 3);
+    }
 }

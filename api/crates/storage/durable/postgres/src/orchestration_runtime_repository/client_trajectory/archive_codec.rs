@@ -7,7 +7,25 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::io::Write;
 
+// CAD1 checksum domain stays at 1 even after sealing. 4 is a segment row.
 pub(super) const VERSION: i16 = 1;
+pub(super) const ZSTD_VERSION: i16 = 5;
+
+pub(super) fn inline(version: i16) -> bool {
+    matches!(version, VERSION | ZSTD_VERSION)
+}
+
+// Pin writers to 1 during a rolling reader upgrade. Switching back only affects
+// future appends; never remove v5 readers while v5 parts remain.
+pub(super) fn write_version() -> Result<i16> {
+    match std::env::var("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION") {
+        Err(std::env::VarError::NotPresent) => Ok(ZSTD_VERSION),
+        Ok(value) if value == "5" => Ok(ZSTD_VERSION),
+        Ok(value) if value == "1" => Ok(VERSION),
+        _ => anyhow::bail!("FLOWBASE_CLIENT_ARCHIVE_INLINE_VERSION must be 1 or 5"),
+    }
+}
+
 const MAGIC: &[u8; 4] = b"CAD1";
 
 pub(super) struct EncodedPart {
@@ -40,70 +58,134 @@ pub(super) struct DecodedFrame {
     pub format: Format,
 }
 
+// Only the level-1 streaming workspace survives on the synchronous worker.
+// Output belongs to the append, and no TLS borrow crosses a database await.
+fn compress_zstd(frames: &[ClientTrajectoryArchiveFrame]) -> Result<Vec<u8>> {
+    use std::cell::RefCell;
+    use zstd::stream::raw::{Encoder, Operation, OutBuffer};
+    thread_local! {
+        static ENCODER: RefCell<Option<Encoder<'static>>> = const { RefCell::new(None) };
+    }
+    ENCODER.with(|slot| {
+        let mut encoder = match slot.take() {
+            Some(mut encoder) => {
+                encoder.reinit()?;
+                encoder
+            }
+            None => Encoder::new(1)?,
+        };
+        let mut bytes = Vec::new();
+        let mut buffer = [0; 8192];
+        for frame in frames {
+            let mut input = frame.bytes.as_slice();
+            while !input.is_empty() {
+                let status = encoder.run_on_buffers(input, &mut buffer)?;
+                ensure!(
+                    status.bytes_read != 0 || status.bytes_written != 0,
+                    "archive compression stalled"
+                );
+                bytes.extend_from_slice(&buffer[..status.bytes_written]);
+                input = &input[status.bytes_read..];
+            }
+        }
+        loop {
+            let mut output = OutBuffer::around(&mut buffer[..]);
+            let remaining = encoder.finish(&mut output, true)?;
+            let written = output.pos();
+            bytes.extend_from_slice(&buffer[..written]);
+            if remaining == 0 {
+                break;
+            }
+            ensure!(written != 0, "archive compression finish stalled");
+        }
+        slot.replace(Some(encoder));
+        Ok(bytes)
+    })
+}
+
+pub(super) struct StagedPart<'a> {
+    frames: &'a [ClientTrajectoryArchiveFrame],
+    bytes: Vec<u8>,
+}
+
+pub(super) fn stage(
+    frames: &[ClientTrajectoryArchiveFrame],
+    version: i16,
+) -> Result<StagedPart<'_>> {
+    ensure!(!frames.is_empty(), "client archive empty part");
+    let bytes = match version {
+        VERSION => {
+            let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
+            for frame in frames {
+                encoder.write_all(&frame.bytes)?;
+            }
+            encoder.finish()?
+        }
+        ZSTD_VERSION => compress_zstd(frames)?,
+        _ => anyhow::bail!("unknown client archive inline codec version {version}"),
+    };
+    Ok(StagedPart { frames, bytes })
+}
+
 #[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) fn encode(frames: &[ClientTrajectoryArchiveFrame]) -> Result<EncodedPart> {
-    encode_sequences(frames, None)
+    stage(frames, VERSION)?.finish(None)
 }
 
-pub(super) fn encode_assigned(
-    frames: &[ClientTrajectoryArchiveFrame],
-    persisted: i64,
-) -> Result<EncodedPart> {
-    encode_sequences(frames, Some(persisted))
-}
+impl StagedPart<'_> {
+    pub(super) fn assign(self, persisted: i64) -> Result<EncodedPart> {
+        self.finish(Some(persisted))
+    }
 
-fn encode_sequences(
-    frames: &[ClientTrajectoryArchiveFrame],
-    persisted: Option<i64>,
-) -> Result<EncodedPart> {
-    ensure!(!frames.is_empty(), "client archive empty part");
-    let mut directory = MAGIC.to_vec();
-    put_uint(&mut directory, frames.len().try_into()?);
-    let mut raw_length: usize = 0;
-    let mut previous = 0;
-    for (index, frame) in frames.iter().enumerate() {
-        let sequence = match persisted {
-            Some(base) => base
-                .checked_add(i64::try_from(index)? + 1)
-                .context("client archive sequence exhausted")?,
-            None => frame.sequence,
-        };
-        ensure!(sequence > previous, "archive sequence order invalid");
-        put_uint(&mut directory, sequence.try_into()?);
-        directory.push(match frame.kind {
-            ClientTrajectoryFrameKind::Request => 0,
-            ClientTrajectoryFrameKind::ResponseJson => 1,
-            ClientTrajectoryFrameKind::ResponseSse => 2,
-        });
-        put_uint(&mut directory, raw_length.try_into()?);
-        put_uint(&mut directory, frame.bytes.len().try_into()?);
-        put_uint(&mut directory, frame.observed_at.len().try_into()?);
-        directory.extend_from_slice(frame.observed_at.as_bytes());
-        raw_length = raw_length
-            .checked_add(frame.bytes.len())
-            .context("archive raw length overflow")?;
-        previous = sequence;
+    // Sequence-dependent CAD1 must precede raw bytes in the original SHA-256.
+    fn finish(self, persisted: Option<i64>) -> Result<EncodedPart> {
+        let frames = self.frames;
+        let mut directory = MAGIC.to_vec();
+        put_uint(&mut directory, frames.len().try_into()?);
+        let mut raw_length: usize = 0;
+        let mut previous = 0;
+        for (index, frame) in frames.iter().enumerate() {
+            let sequence = match persisted {
+                Some(base) => base
+                    .checked_add(i64::try_from(index)? + 1)
+                    .context("client archive sequence exhausted")?,
+                None => frame.sequence,
+            };
+            ensure!(sequence > previous, "archive sequence order invalid");
+            put_uint(&mut directory, sequence.try_into()?);
+            directory.push(match frame.kind {
+                ClientTrajectoryFrameKind::Request => 0,
+                ClientTrajectoryFrameKind::ResponseJson => 1,
+                ClientTrajectoryFrameKind::ResponseSse => 2,
+            });
+            put_uint(&mut directory, raw_length.try_into()?);
+            put_uint(&mut directory, frame.bytes.len().try_into()?);
+            put_uint(&mut directory, frame.observed_at.len().try_into()?);
+            directory.extend_from_slice(frame.observed_at.as_bytes());
+            raw_length = raw_length
+                .checked_add(frame.bytes.len())
+                .context("archive raw length overflow")?;
+            previous = sequence;
+        }
+        let mut digest = Sha256::new();
+        digest.update(VERSION.to_le_bytes());
+        digest.update(&directory);
+        for frame in frames {
+            digest.update(&frame.bytes);
+        }
+        Ok(EncodedPart {
+            directory,
+            bytes: self.bytes,
+            raw_byte_length: raw_length.try_into()?,
+            checksum: digest.finalize().to_vec(),
+        })
     }
-    let mut digest = Sha256::new();
-    digest.update(VERSION.to_le_bytes());
-    digest.update(&directory);
-    let mut encoder = ZlibEncoder::new(Vec::new(), Compression::default());
-    for frame in frames {
-        digest.update(&frame.bytes);
-        encoder.write_all(&frame.bytes)?;
-    }
-    Ok(EncodedPart {
-        directory,
-        bytes: encoder.finish()?,
-        raw_byte_length: raw_length.try_into()?,
-        checksum: digest.finalize().to_vec(),
-    })
 }
 
 pub(super) fn decode(part: Part<'_>) -> Result<Vec<DecodedFrame>> {
     let frames = match part.version {
         0 => decode_original(part.frames, part.bytes)?,
-        VERSION => decode_compressed(&part)?,
+        VERSION | ZSTD_VERSION => decode_compressed(&part)?,
         other => anyhow::bail!("unknown client archive codec version {other}"),
     };
     ensure!(!frames.is_empty(), "archive directory empty");
@@ -130,7 +212,7 @@ fn decode_compressed(part: &Part<'_>) -> Result<Vec<DecodedFrame>> {
 
 pub(super) fn decompress_raw(part: &Part<'_>) -> Result<Vec<u8>> {
     ensure!(
-        part.version == VERSION,
+        inline(part.version),
         "unknown client archive inline codec version {}",
         part.version
     );
@@ -139,6 +221,14 @@ pub(super) fn decompress_raw(part: &Part<'_>) -> Result<Vec<u8>> {
         .context("archive raw length missing")?
         .try_into()
         .context("archive raw length invalid")?;
+    if part.version == ZSTD_VERSION {
+        // A skippable Zstd frame must not pass for an empty original.
+        ensure!(
+            part.bytes.starts_with(&[0x28, 0xb5, 0x2f, 0xfd]),
+            "archive Zstd frame truncated or invalid"
+        );
+        return super::archive_block::decompress_zstd(part.bytes, raw_length, &[]);
+    }
     // Bound decompression by the recorded original length, never by a task-wide
     // capacity policy. Require StreamEnd so a truncated zlib trailer cannot
     // masquerade as a successful read of the correct number of original bytes.
@@ -193,7 +283,7 @@ pub(super) fn decode_raw_with_count(
     limit: usize,
 ) -> Result<(Vec<DecodedFrame>, usize)> {
     ensure!(
-        matches!(part.version, VERSION | 2 | 3),
+        matches!(part.version, VERSION | 2 | 3 | ZSTD_VERSION),
         "unknown client archive codec version {}",
         part.version
     );

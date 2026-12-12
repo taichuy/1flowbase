@@ -36,6 +36,19 @@ pub(super) fn decode_with_dictionary(
         expected.len() == 32,
         "archive block checksum length invalid"
     );
+    let raw = decompress_zstd(bytes, length, dict)?;
+    ensure!(
+        checksum(&raw) == expected,
+        "archive block checksum mismatch"
+    );
+    Ok(raw)
+}
+
+pub(in super::super) fn decompress_zstd(
+    bytes: &[u8],
+    length: usize,
+    dict: &[u8],
+) -> Result<Vec<u8>> {
     // BufRead input and single_frame preserve the exact compressed boundary:
     // neither concatenated streams nor ignored trailers are accepted.
     let mut decoder = zstd::stream::read::Decoder::with_dictionary(bytes, dict)?.single_frame();
@@ -44,7 +57,7 @@ pub(super) fn decode_with_dictionary(
         let mut buffer = [0; 8192];
         let count = decoder
             .read(&mut buffer)
-            .context("archive block compression decode failed")?;
+            .context("archive block compression decode failed (truncated or corrupt)")?;
         if count == 0 {
             break;
         }
@@ -59,10 +72,6 @@ pub(super) fn decode_with_dictionary(
         "archive block compressed bytes trailing"
     );
     ensure!(raw.len() == length, "archive block raw length mismatch");
-    ensure!(
-        checksum(&raw) == expected,
-        "archive block checksum mismatch"
-    );
     Ok(raw)
 }
 

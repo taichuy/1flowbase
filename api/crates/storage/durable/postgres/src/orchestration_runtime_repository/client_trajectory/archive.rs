@@ -25,6 +25,18 @@ impl PgControlPlaneStore {
             ClientTrajectoryTransport::File => "file",
             ClientTrajectoryTransport::Websocket => "websocket",
         };
+        // Compress before acquiring either a pool connection or the head lock.
+        enum Body<'a> {
+            Legacy(&'a Value),
+            Wire(i16, archive_codec::StagedPart<'a>),
+        }
+        let body = match legacy {
+            Some(original) => Body::Legacy(original),
+            None => {
+                let version = archive_codec::write_version()?;
+                Body::Wire(version, archive_codec::stage(&input.frames, version)?)
+            }
+        };
         let mut tx = self.pool().begin().await?;
         sqlx::query("insert into client_trajectory_archive_heads(request_id,transport,flow_run_id) values($1,$2,(select flow_run_id from client_trajectory_captures where request_id=$1)) on conflict do nothing")
             .bind(input.request_id).bind(transport).execute(&mut *tx).await?;
@@ -63,31 +75,34 @@ impl PgControlPlaneStore {
         let through = persisted
             .checked_add(count)
             .ok_or_else(|| anyhow::anyhow!("client archive sequence exhausted"))?;
-        if let Some(original) = legacy {
-            // Historical SQL _client_archive_ref readers require the exact v0
-            // layout. Legacy adapter writes keep that same independently useful
-            // layout instead of introducing a SQL decompression dependency.
-            let mut bytes = Vec::new();
-            let mut directory = Vec::new();
-            let original = serde_json::to_vec(original)?;
-            for (index, frame) in input.frames.iter().enumerate() {
-                let sequence = persisted
-                    .checked_add(i64::try_from(index)? + 1)
-                    .ok_or_else(|| anyhow::anyhow!("client archive sequence exhausted"))?;
-                directory.push(serde_json::json!({"sequence":sequence,"kind":frame.kind,"observed_at":frame.observed_at,"offset":bytes.len(),"length":original.len(),"format":"legacy_json"}));
-                bytes.extend_from_slice(&original);
-            }
-            sqlx::query("insert into client_trajectory_archive_parts(part_id,request_id,first_sequence,last_sequence,frames,bytes) values($1,$2,$3,$4,$5,$6)")
+        match body {
+            Body::Legacy(original) => {
+                // Historical SQL _client_archive_ref readers require the exact v0
+                // layout. Legacy adapter writes keep that same independently useful
+                // layout instead of introducing a SQL decompression dependency.
+                let mut bytes = Vec::new();
+                let mut directory = Vec::new();
+                let original = serde_json::to_vec(original)?;
+                for (index, frame) in input.frames.iter().enumerate() {
+                    let sequence = persisted
+                        .checked_add(i64::try_from(index)? + 1)
+                        .ok_or_else(|| anyhow::anyhow!("client archive sequence exhausted"))?;
+                    directory.push(serde_json::json!({"sequence":sequence,"kind":frame.kind,"observed_at":frame.observed_at,"offset":bytes.len(),"length":original.len(),"format":"legacy_json"}));
+                    bytes.extend_from_slice(&original);
+                }
+                sqlx::query("insert into client_trajectory_archive_parts(part_id,request_id,first_sequence,last_sequence,frames,bytes) values($1,$2,$3,$4,$5,$6)")
                 .bind(input.part_id).bind(input.request_id).bind(persisted+1).bind(through).bind(Value::Array(directory)).bind(bytes)
                 .execute(&mut *tx).await?;
-        } else {
-            // A part remains the original durable transaction boundary; neither
-            // frame batching nor the commit-before-receipt contract changes.
-            let encoded = archive_codec::encode_assigned(&input.frames, persisted)?;
-            sqlx::query("insert into client_trajectory_archive_parts(part_id,request_id,first_sequence,last_sequence,frames,bytes,codec_version,frame_directory,raw_byte_length,raw_checksum) values($1,$2,$3,$4,'[]'::jsonb,$5,$6,$7,$8,$9)")
+            }
+            Body::Wire(version, staged) => {
+                // A part remains the original durable transaction boundary; neither
+                // frame batching nor the commit-before-receipt contract changes.
+                let encoded = staged.assign(persisted)?;
+                sqlx::query("insert into client_trajectory_archive_parts(part_id,request_id,first_sequence,last_sequence,frames,bytes,codec_version,frame_directory,raw_byte_length,raw_checksum) values($1,$2,$3,$4,'[]'::jsonb,$5,$6,$7,$8,$9)")
                 .bind(input.part_id).bind(input.request_id).bind(persisted+1).bind(through)
-                .bind(encoded.bytes).bind(archive_codec::VERSION).bind(encoded.directory)
+                .bind(encoded.bytes).bind(version).bind(encoded.directory)
                 .bind(encoded.raw_byte_length).bind(encoded.checksum).execute(&mut *tx).await?;
+            }
         }
         sqlx::query(
             "update client_trajectory_archive_heads set persisted_through=$2 where request_id=$1",
