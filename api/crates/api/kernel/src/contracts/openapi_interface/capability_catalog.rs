@@ -416,33 +416,16 @@ pub async fn build_openapi_capability_catalog_with(
     }
     entries.extend(missing_interfaces(dependencies, &documented_routes).map(missing_openapi_entry));
 
-    for model in published_models(dependencies, workspace_id).await? {
-        let Some(spec) =
-            runtime_data_model_docs::build_model_openapi(&model, &dependencies.template_catalog)
-        else {
-            continue;
-        };
+    for model in published_models(&dependencies.store, workspace_id).await? {
         let source = model_source(&model);
-        let operations = runtime_data_model_docs::build_category_operations(
-            std::slice::from_ref(&model),
-            &dependencies.template_catalog,
+        entries.extend(
+            model_interfaces(&model, &dependencies.template_catalog)
+                .into_iter()
+                .map(|interface| capability_entry(interface, source, None)),
         );
-        entries.extend(operations.operations.iter().filter_map(|operation| {
-            catalog_entry_from_operation(operation, &spec)
-                .map(|interface| capability_entry(interface, source, None))
-        }));
     }
 
-    let publications = dependencies
-        .store
-        .list_enabled_extension_publications()
-        .await?;
-    let operations = build_published_workflow_operations(publications)
-        .map_err(|_| control_plane::errors::ControlPlaneError::Conflict("workflow_route"))?;
-    for operation in operations
-        .into_iter()
-        .filter(|operation| operation.workspace_id == workspace_id)
-    {
+    for operation in published_workflows(&dependencies.store, workspace_id).await? {
         entries.push(workflow_entry(operation)?);
     }
 
@@ -471,7 +454,7 @@ pub async fn list_openapi_capability_index_with(
     }
     entries.extend(missing_interfaces(dependencies, &documented_routes).map(missing_index_entry));
 
-    for model in published_models(dependencies, workspace_id).await? {
+    for model in published_models(&dependencies.store, workspace_id).await? {
         let source = model_source(&model);
         let operations = runtime_data_model_docs::build_category_operations(
             std::slice::from_ref(&model),
@@ -642,14 +625,36 @@ fn index_entry(
     }
 }
 
-async fn published_models(
-    dependencies: &OpenApiCapabilityCatalogDependencies,
+pub(super) fn model_interfaces(
+    model: &domain::ModelDefinitionRecord,
+    templates: &runtime_core::data_model_template_registry::DataModelTemplateCatalog,
+) -> Vec<OpenApiInterfaceCatalogEntry> {
+    let Some(spec) = runtime_data_model_docs::build_model_openapi(model, templates) else {
+        return Vec::new();
+    };
+    runtime_data_model_docs::build_category_operations(std::slice::from_ref(model), templates)
+        .operations
+        .iter()
+        .filter_map(|operation| catalog_entry_from_operation(operation, &spec))
+        .collect()
+}
+
+pub(super) async fn published_workflows(
+    store: &storage_durable_postgres::MainDurableStore,
+    workspace_id: uuid::Uuid,
+) -> Result<Vec<PublishedWorkflowOperation>, ApiError> {
+    let publications = store.list_enabled_extension_publications().await?;
+    let mut operations = build_published_workflow_operations(publications)
+        .map_err(|_| control_plane::errors::ControlPlaneError::Conflict("workflow_route"))?;
+    operations.retain(|operation| operation.workspace_id == workspace_id);
+    Ok(operations)
+}
+
+pub(super) async fn published_models(
+    store: &storage_durable_postgres::MainDurableStore,
     workspace_id: uuid::Uuid,
 ) -> Result<Vec<domain::ModelDefinitionRecord>, ApiError> {
-    let mut models = dependencies
-        .store
-        .list_model_definitions(workspace_id)
-        .await?;
+    let mut models = store.list_model_definitions(workspace_id).await?;
     models.retain(|model| model.status == domain::DataModelStatus::Published);
     models.sort_by(|left, right| left.code.cmp(&right.code));
     Ok(models)

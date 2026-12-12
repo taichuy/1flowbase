@@ -3,6 +3,7 @@ mod catalog;
 pub mod contract;
 mod dispatcher;
 pub mod json_contract;
+mod privacy_output;
 pub mod schema_projection;
 
 pub use capability_catalog::{
@@ -31,5 +32,6 @@ pub use dispatcher::{
 };
 
 pub use catalog::close_api_event_schema;
+pub use privacy_output::PrivacyOutputCatalogAdapter;
 
 pub mod otlp_document;

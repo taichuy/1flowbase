@@ -85,6 +85,8 @@ pub(super) async fn app_and_runtime_host_from_config(
             .activate(&active_host_extensions)?,
         )?;
     let store = store.with_lifecycle_publication_catalog(lifecycle_publication_catalog.clone());
+    // Capture the reader before installing the kernel as a strong store observer.
+    let privacy_catalog_store = store.clone();
     let privacy_masking_kernel =
         Arc::new(control_plane::privacy_masking::PrivacyMaskingKernel::new(
             Arc::new(store.clone()),
@@ -276,6 +278,12 @@ pub(super) async fn app_and_runtime_host_from_config(
     extension_boot_snapshot.attach_managed_composition(provider_runtime.managed_composition()?)?;
     let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let data_model_template_catalog = provider_runtime.data_model_template_catalog();
+    privacy_masking_kernel.set_output_catalog(Arc::new(
+        openapi_interface::PrivacyOutputCatalogAdapter::new(
+            privacy_catalog_store,
+            data_model_template_catalog.clone(),
+        ),
+    ))?;
     let runtime_registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     let runtime_metadata = store.list_runtime_model_metadata().await?;
     runtime_registry.rebuild(runtime_metadata);
