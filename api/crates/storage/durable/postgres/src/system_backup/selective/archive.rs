@@ -54,6 +54,8 @@ pub(super) struct Header {
     pub declared_tables: BTreeMap<String, String>,
     #[serde(skip)]
     pub legacy_notification_digest: bool,
+    #[serde(skip)]
+    pub legacy_trace_contents: bool,
     pub format: String,
     pub selection: Vec<SelectiveBackupSelection>,
     pub tables: Vec<Table>,
@@ -215,6 +217,24 @@ pub(super) async fn header(reader: &mut BufReader<tokio::fs::File>) -> Result<He
         );
     }
     for table in &mut header.tables {
+        // Only the complete pre-page layout qualifies. The ordinary schema
+        // comparison still checks every other column, its order and metadata.
+        if table.name == TRACE_CONTENTS
+            && TRACE_PAGE_COLUMNS
+                .iter()
+                .all(|(name, _)| !table.columns.iter().any(|column| column.name == *name))
+        {
+            header.legacy_trace_contents = true;
+            table
+                .columns
+                .extend(TRACE_PAGE_COLUMNS.map(|(name, sql_type)| Column {
+                    name: name.into(),
+                    sql_type: sql_type.into(),
+                    nullable: true,
+                    generated: false,
+                    generated_expression: None,
+                }));
+        }
         if table.name == "lifecycle_outbox" {
             let digest = table
                 .columns
@@ -243,6 +263,34 @@ pub(super) async fn header(reader: &mut BufReader<tokio::fs::File>) -> Result<He
         }
     }
     Ok(header)
+}
+
+const TRACE_CONTENTS: &str = "application_run_trace_node_contents";
+const TRACE_PAGE_COLUMNS: [(&str, &str); 3] = [
+    ("trace_anchor", "uuid"),
+    ("trace_digest", "bytea"),
+    ("trace_page", "bytea"),
+];
+
+// Use the header of this pass: FK retry spools already contain upgraded rows
+// and columns. Never overwrite page data hidden under an old header.
+pub(super) fn normalize_trace_contents(record: &mut Record, header: &Header) -> Result<()> {
+    if header.legacy_trace_contents && record.table == TRACE_CONTENTS {
+        let row = record
+            .row
+            .as_object_mut()
+            .context("archive row is not an object")?;
+        ensure!(
+            TRACE_PAGE_COLUMNS
+                .iter()
+                .all(|(name, _)| !row.contains_key(*name)),
+            "legacy trace content contains undeclared page fields"
+        );
+        for (name, _) in TRACE_PAGE_COLUMNS {
+            row.insert(name.into(), Value::Null);
+        }
+    }
+    Ok(())
 }
 
 pub(super) fn normalize_publication(record: &mut Record, historical_digest: bool) -> Result<()> {

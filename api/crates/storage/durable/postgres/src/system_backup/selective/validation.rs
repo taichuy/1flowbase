@@ -630,6 +630,10 @@ pub(super) async fn validate(
             "row references unknown archive table"
         );
         preview.row_count += 1;
+        if let Err(error) = archive::normalize_trace_contents(&mut record, &header) {
+            failure(&mut preview, format!("trace content metadata: {error}"));
+            continue;
+        }
         if let Err(error) =
             archive::normalize_publication(&mut record, header.legacy_notification_digest)
         {

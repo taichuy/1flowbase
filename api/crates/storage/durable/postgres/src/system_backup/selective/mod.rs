@@ -153,6 +153,7 @@ impl PgSelectiveBackupRepository {
         let header = Header {
             declared_tables: BTreeMap::new(),
             legacy_notification_digest: false,
+            legacy_trace_contents: false,
             format: archive::FORMAT.into(),
             selection: selection.to_vec(),
             tables: schema::order_for_export(tables),
@@ -402,6 +403,7 @@ impl SelectiveBackupRepository for PgSelectiveBackupRepository {
             while let Some(bytes) = archive::line(&mut reader).await? {
                 let mut record: Record = serde_json::from_slice(&bytes)?;
                 archive::normalize_record(&mut record, &archive_header)?;
+                archive::normalize_trace_contents(&mut record, &archive_header)?;
                 archive::normalize_publication(&mut record, header.legacy_notification_digest)?;
                 if record.table == "lifecycle_outbox" {
                     ensure!(
