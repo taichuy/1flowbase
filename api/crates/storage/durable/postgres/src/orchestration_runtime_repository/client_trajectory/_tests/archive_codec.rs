@@ -356,3 +356,138 @@ fn reusable_inline_stream_preserves_cad1_across_size_boundaries() {
         assert_eq!(decode(part).unwrap().len(), 3);
     }
 }
+
+// One codec and workload per process so external CPU and peak RSS are attributable.
+#[test]
+#[ignore = "manual inline archive benchmark; set BENCH_VERSION, BENCH_CASE, BENCH_THREADS, BENCH_SAMPLES"]
+fn bench_inline_stage_assign() {
+    use std::{env, hint::black_box, num::NonZeroUsize, sync::Barrier, thread, time::Instant};
+    use ClientTrajectoryFrameKind::{Request, ResponseJson, ResponseSse};
+
+    let count = |key: &str| {
+        env::var(key)
+            .unwrap()
+            .parse::<NonZeroUsize>()
+            .unwrap()
+            .get()
+    };
+    let threads = count("BENCH_THREADS");
+    let samples = count("BENCH_SAMPLES"); // per worker
+    let version = match env::var("BENCH_VERSION").unwrap().as_str() {
+        "1" => VERSION,
+        "5" => ZSTD_VERSION,
+        _ => panic!("BENCH_VERSION must be 1 or 5"),
+    };
+    let case = env::var("BENCH_CASE").unwrap();
+    let large = match case.as_str() {
+        "small_sse" => false,
+        "large_mixed" => true,
+        _ => panic!("BENCH_CASE must be small_sse or large_mixed"),
+    };
+    let mut frames = Vec::new();
+    let mut push = |kind, bytes| {
+        frames.push(ClientTrajectoryArchiveFrame {
+            sequence: 0, // assigned against the persisted head, not the caller's sequence
+            kind,
+            observed_at: "2026-01-01T00:00:00.000Z".into(),
+            bytes,
+        });
+    };
+    if large {
+        let mut seed = 0x5eed_u32;
+        let binary = (0..256 * 1024).map(|_| {
+            seed ^= seed << 13;
+            seed ^= seed >> 17;
+            seed ^= seed << 5;
+            seed as u8
+        });
+        push(Request, binary.collect());
+        let text = "synthetic answer 北京 🌍 ".repeat(32768);
+        push(
+            ResponseJson,
+            format!(r#"{{"answer":"{text}"}}"#).into_bytes(),
+        );
+    }
+    for i in 0..if large { 1024 } else { 8 } {
+        push(
+            ResponseSse,
+            format!("data: {{\"delta\":\"token {i}\"}}\n\n").into_bytes(),
+        );
+    }
+
+    const HEAD: i64 = 126;
+    let encoded = stage(&frames, version).unwrap().assign(HEAD).unwrap();
+    let decoded = decode(Part {
+        version,
+        frames: &Value::Null,
+        directory: Some(&encoded.directory),
+        bytes: &encoded.bytes,
+        raw_byte_length: Some(encoded.raw_byte_length),
+        checksum: Some(&encoded.checksum),
+        first_sequence: HEAD + 1,
+        last_sequence: HEAD + frames.len() as i64,
+    })
+    .unwrap();
+    assert_eq!(decoded.len(), frames.len());
+    for (i, (actual, expected)) in decoded.iter().zip(&frames).enumerate() {
+        assert!(actual.format == Format::Wire);
+        assert_eq!(actual.frame.sequence, HEAD + 1 + i as i64);
+        assert_eq!(actual.frame.kind, expected.kind);
+        assert_eq!(actual.frame.observed_at, expected.observed_at);
+        assert_eq!(actual.frame.bytes, expected.bytes);
+    }
+    drop(decoded);
+    println!("version={version} case={case} threads={threads} samples_per_thread={samples} frames={} raw_bytes={} compressed_bytes={} directory_bytes={} checksum_bytes={}",
+        frames.len(), encoded.raw_byte_length, encoded.bytes.len(), encoded.directory.len(), encoded.checksum.len());
+    drop(encoded);
+
+    let ready = Barrier::new(threads);
+    let worker = || {
+        let mut timings = Vec::with_capacity(samples);
+        for _ in 0..8 {
+            black_box(stage(&frames, version).unwrap().assign(HEAD).unwrap());
+        }
+        ready.wait();
+        let start = Instant::now();
+        for _ in 0..samples {
+            let before = Instant::now();
+            let staged = stage(black_box(&frames), version).unwrap();
+            let middle = Instant::now();
+            let part = staged.assign(black_box(HEAD)).unwrap();
+            black_box(&part);
+            let end = Instant::now();
+            timings.push((middle - before, end - middle));
+        }
+        (start, Instant::now(), timings)
+    };
+    let runs = thread::scope(|scope| {
+        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(&worker)).collect();
+        handles
+            .into_iter()
+            .map(|h| h.join().unwrap())
+            .collect::<Vec<_>>()
+    });
+    let start = runs.iter().map(|r| r.0).min().unwrap();
+    let end = runs.iter().map(|r| r.1).max().unwrap();
+    println!(
+        "operations={} wall_ns={}",
+        threads * samples,
+        (end - start).as_nanos()
+    );
+    for name in ["stage", "assign"] {
+        let mut ns: Vec<_> = runs
+            .iter()
+            .flat_map(|r| &r.2)
+            .map(|&(stage, assign)| (if name == "stage" { stage } else { assign }).as_nanos())
+            .collect();
+        ns.sort_unstable();
+        let percentile = |p: usize| ns[(ns.len() * p).div_ceil(100) - 1];
+        println!(
+            "phase={name} mean_ns={} p50_ns={} p95_ns={} p99_ns={}",
+            ns.iter().sum::<u128>() / ns.len() as u128,
+            percentile(50),
+            percentile(95),
+            percentile(99)
+        );
+    }
+}
