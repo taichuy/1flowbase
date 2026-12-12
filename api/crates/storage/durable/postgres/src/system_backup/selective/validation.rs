@@ -895,8 +895,13 @@ pub(super) async fn validate(
                 .map(|pk| Ok(format!("t.{}=r.{}", schema::quote(pk)?, schema::quote(pk)?)))
                 .collect::<Result<Vec<_>>>()?
                 .join(" and ");
+            let guard = if table.name == "runtime_canonical_contents" {
+                format!(" and {}", schema::merkle_mismatch("t", "r"))
+            } else {
+                String::new()
+            };
             let sql = format!(
-                "select exists(select 1 from {} t cross join jsonb_populate_record(null::{},$1) r where {condition} and to_jsonb(t) is distinct from to_jsonb(r))",
+                "select exists(select 1 from {} t cross join jsonb_populate_record(null::{},$1) r where {condition} and to_jsonb(t) is distinct from to_jsonb(r){guard})",
                 schema::quote(&table.name)?,
                 schema::quote(&table.name)?
             );

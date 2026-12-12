@@ -91,3 +91,34 @@ begin
     if before_json is distinct from after_json then raise exception 'Merkle recode mismatch'; end if;
     return true;
 end $$;
+
+-- Comparison only: undo the exact compact envelope, never rewrite a target.
+-- Size/TOAST eligibility governs physical recoding, not archive identity. Both
+-- writers read tree_text as jsonb; reject duplicate keys before that cast and
+-- compare the resulting text (including numeric scale and ordered pair arrays).
+create function runtime_restore_merkle_identity(c jsonb)
+returns text language plpgsql immutable strict as $$
+declare
+    raw jsonb := c->'raw_json_payloads';
+    slot jsonb := raw->'content';
+    tag text := slot->>0;
+    tree_text text := slot->>3;
+    legacy jsonb;
+begin
+    if c->'content' is distinct from 'null'::jsonb then return null; end if;
+    if jsonb_typeof(slot) = 'object' then
+        -- A v1 row can only match the exact envelope reconstructed below.
+        return c::text;
+    end if;
+    if tag is null or tag not in ('m2','p2') or tree_text is null
+       or raw is distinct from jsonb_build_object('content',jsonb_build_array(
+            tag,c->'scope_id',c->'application_id',tree_text))
+       or tree_text is not json object with unique keys then return null; end if;
+    legacy := jsonb_build_object('content',jsonb_build_object('v',1,
+        'scope_id',c->'scope_id','application_id',c->'application_id','tree',tree_text::jsonb));
+    if tag='p2' then legacy := legacy || '{"_merkle_descriptor_page":true}'::jsonb; end if;
+    return jsonb_set(c,'{raw_json_payloads}',legacy)::text;
+exception when data_exception then
+    -- JSON may be valid but not representable as jsonb (e.g. escaped NUL).
+    return null;
+end $$;

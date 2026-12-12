@@ -207,6 +207,34 @@ async fn selective_merkle_restore_keeps_recoded_target_and_rejects_mutations() -
             packed
         );
     }
+    // Exercise ON CONFLICT independently of validation: malformed compact
+    // trees must reach the immutable trigger, not become unconditional skips.
+    let header: Header = serde_json::from_str(text.lines().next().unwrap())?;
+    let table = header
+        .tables
+        .iter()
+        .find(|t| t.name == "runtime_canonical_contents")
+        .unwrap();
+    let upsert = schema::upsert_sql(table)?;
+    for invalid in [
+        tree.to_string().replace("1.25", "1.250"),
+        tree.to_string().replace("1.25", r#"0,"l":1.25"#),
+        "not JSON".to_owned(),
+    ] {
+        let mut row: Value = serde_json::from_str(&packed)?;
+        row["raw_json_payloads"]["content"][3] = json!(invalid);
+        let error = sqlx::query(sqlx::AssertSqlSafe(upsert.as_str()))
+            .bind(row)
+            .execute(&db)
+            .await
+            .unwrap_err();
+        assert!(
+            error
+                .to_string()
+                .contains("runtime canonical content is immutable"),
+            "{error}"
+        );
+    }
     let mut reversed = tree.clone();
     reversed["o"].as_array_mut().unwrap().reverse();
     for (path, value) in [
