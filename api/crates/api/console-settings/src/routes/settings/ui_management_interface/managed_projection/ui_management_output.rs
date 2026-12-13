@@ -1,8 +1,29 @@
 use super::*;
+use crate::extension_bus::managed_projection as mp;
+
+api_host_kernel::managed_object_projection!(ComponentRecordResponse {
+    id: text,
+    scope_id: text,
+    component_code: text,
+    name: byte_count,
+    description: byte_count,
+    import_code: text,
+    source_code: text,
+    source: byte_count,
+    group: byte_count,
+    upstream: { identity: byte_count, version: text },
+    version: text,
+    keywords: item_count,
+    catalog_updated_at: optional_byte_count,
+    source_locator: optional_byte_count,
+    source_checksum: optional_byte_count,
+    created_at: text,
+    updated_at: text,
+});
 
 impl InterfaceContract for UiManagementOutput {
     fn managed_projection_schema() -> Option<serde_json::Value> {
-        use crate::extension_bus::managed_projection as mp;
+        let component = ComponentRecordResponse::managed_schema();
         Some(mp::union_schema(vec![
             mp::object_schema([
                 ("variant", mp::tag_schema("PluginSettingsModuleAsset")),
@@ -109,69 +130,9 @@ impl InterfaceContract for UiManagementOutput {
             ]),
             mp::object_schema([
                 ("variant", mp::tag_schema("Components")),
-                (
-                    "0",
-                    serde_json::json!({"type":"array","maxItems":32,"items":mp::object_schema([("id",mp::text_schema()), ("scope_id",mp::text_schema()), ("component_code",mp::text_schema()), ("name",mp::object_schema([("byte_count",mp::count_schema())])), ("description",mp::object_schema([("byte_count",mp::count_schema())])), ("import_code",mp::text_schema()), ("source_code",mp::text_schema()), ("source",mp::object_schema([("byte_count",mp::count_schema())])), ("group",mp::object_schema([("byte_count",mp::count_schema())])), ("upstream",mp::object_schema([("identity",mp::object_schema([("byte_count",mp::count_schema())])), ("version",mp::text_schema())])), ("version",mp::text_schema()), ("keywords",mp::object_schema([("item_count",mp::count_schema())])), ("catalog_updated_at",serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]})), ("source_locator",serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]})), ("source_checksum",serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]})), ("created_at",mp::text_schema()), ("updated_at",mp::text_schema())])}),
-                ),
+                ("0", mp::list_schema(component.clone())),
             ]),
-            mp::object_schema([
-                ("variant", mp::tag_schema("Component")),
-                (
-                    "0",
-                    mp::object_schema([
-                        ("id", mp::text_schema()),
-                        ("scope_id", mp::text_schema()),
-                        ("component_code", mp::text_schema()),
-                        (
-                            "name",
-                            mp::object_schema([("byte_count", mp::count_schema())]),
-                        ),
-                        (
-                            "description",
-                            mp::object_schema([("byte_count", mp::count_schema())]),
-                        ),
-                        ("import_code", mp::text_schema()),
-                        ("source_code", mp::text_schema()),
-                        (
-                            "source",
-                            mp::object_schema([("byte_count", mp::count_schema())]),
-                        ),
-                        (
-                            "group",
-                            mp::object_schema([("byte_count", mp::count_schema())]),
-                        ),
-                        (
-                            "upstream",
-                            mp::object_schema([
-                                (
-                                    "identity",
-                                    mp::object_schema([("byte_count", mp::count_schema())]),
-                                ),
-                                ("version", mp::text_schema()),
-                            ]),
-                        ),
-                        ("version", mp::text_schema()),
-                        (
-                            "keywords",
-                            mp::object_schema([("item_count", mp::count_schema())]),
-                        ),
-                        (
-                            "catalog_updated_at",
-                            serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]}),
-                        ),
-                        (
-                            "source_locator",
-                            serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]}),
-                        ),
-                        (
-                            "source_checksum",
-                            serde_json::json!({"anyOf": [mp::object_schema([("byte_count",mp::count_schema())]), {"type":"null"}]}),
-                        ),
-                        ("created_at", mp::text_schema()),
-                        ("updated_at", mp::text_schema()),
-                    ]),
-                ),
-            ]),
+            mp::object_schema([("variant", mp::tag_schema("Component")), ("0", component)]),
             mp::object_schema([
                 ("variant", mp::tag_schema("CatalogIndex")),
                 (
@@ -321,7 +282,6 @@ impl InterfaceContract for UiManagementOutput {
         ]))
     }
     fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
-        use crate::extension_bus::managed_projection as mp;
         Some(match self {
             Self::PluginSettingsModuleAsset(asset) => mp::object_value([
                 ("variant", serde_json::json!("PluginSettingsModuleAsset")),
@@ -547,208 +507,16 @@ impl InterfaceContract for UiManagementOutput {
                     ]),
                 ),
             ]),
-            Self::Components(_field_0) => mp::object_value([
-                (
-                    "variant",
-                    serde_json::Value::String("Components".to_owned()),
-                ),
-                ("0", {
-                    if (_field_0).len() > 32 {
-                        return None;
-                    }
-                    serde_json::Value::Array(
-                        (_field_0)
-                            .iter()
-                            .map(|item| {
-                                Some(mp::object_value([
-                                    ("id", mp::text(&(item).id)?),
-                                    ("scope_id", mp::text(&(item).scope_id)?),
-                                    ("component_code", mp::text(&(item).component_code)?),
-                                    (
-                                        "name",
-                                        mp::object_value([(
-                                            "byte_count",
-                                            serde_json::json!((item).name.len()),
-                                        )]),
-                                    ),
-                                    (
-                                        "description",
-                                        mp::object_value([(
-                                            "byte_count",
-                                            serde_json::json!((item).description.len()),
-                                        )]),
-                                    ),
-                                    ("import_code", mp::text(&(item).import_code)?),
-                                    ("source_code", mp::text(&(item).source_code)?),
-                                    (
-                                        "source",
-                                        mp::object_value([(
-                                            "byte_count",
-                                            serde_json::json!((item).source.len()),
-                                        )]),
-                                    ),
-                                    (
-                                        "group",
-                                        mp::object_value([(
-                                            "byte_count",
-                                            serde_json::json!((item).group.len()),
-                                        )]),
-                                    ),
-                                    (
-                                        "upstream",
-                                        mp::object_value([
-                                            (
-                                                "identity",
-                                                mp::object_value([(
-                                                    "byte_count",
-                                                    serde_json::json!((item)
-                                                        .upstream
-                                                        .identity
-                                                        .len()),
-                                                )]),
-                                            ),
-                                            ("version", mp::text(&(item).upstream.version)?),
-                                        ]),
-                                    ),
-                                    ("version", mp::text(&(item).version)?),
-                                    (
-                                        "keywords",
-                                        mp::object_value([(
-                                            "item_count",
-                                            serde_json::json!((item).keywords.len()),
-                                        )]),
-                                    ),
-                                    (
-                                        "catalog_updated_at",
-                                        match (item).catalog_updated_at.as_ref() {
-                                            Some(item) => mp::object_value([(
-                                                "byte_count",
-                                                serde_json::json!((item).len()),
-                                            )]),
-                                            None => serde_json::Value::Null,
-                                        },
-                                    ),
-                                    (
-                                        "source_locator",
-                                        match (item).source_locator.as_ref() {
-                                            Some(item) => mp::object_value([(
-                                                "byte_count",
-                                                serde_json::json!((item).len()),
-                                            )]),
-                                            None => serde_json::Value::Null,
-                                        },
-                                    ),
-                                    (
-                                        "source_checksum",
-                                        match (item).source_checksum.as_ref() {
-                                            Some(item) => mp::object_value([(
-                                                "byte_count",
-                                                serde_json::json!((item).len()),
-                                            )]),
-                                            None => serde_json::Value::Null,
-                                        },
-                                    ),
-                                    ("created_at", mp::text(&(item).created_at)?),
-                                    ("updated_at", mp::text(&(item).updated_at)?),
-                                ]))
-                            })
-                            .collect::<Option<Vec<_>>>()?,
-                    )
-                }),
-            ]),
-            Self::Component(_field_0) => mp::object_value([
-                ("variant", serde_json::Value::String("Component".to_owned())),
+            Self::Components(items) => mp::object_value([
+                ("variant", serde_json::Value::from("Components")),
                 (
                     "0",
-                    mp::object_value([
-                        ("id", mp::text(&(_field_0).id)?),
-                        ("scope_id", mp::text(&(_field_0).scope_id)?),
-                        ("component_code", mp::text(&(_field_0).component_code)?),
-                        (
-                            "name",
-                            mp::object_value([(
-                                "byte_count",
-                                serde_json::json!((_field_0).name.len()),
-                            )]),
-                        ),
-                        (
-                            "description",
-                            mp::object_value([(
-                                "byte_count",
-                                serde_json::json!((_field_0).description.len()),
-                            )]),
-                        ),
-                        ("import_code", mp::text(&(_field_0).import_code)?),
-                        ("source_code", mp::text(&(_field_0).source_code)?),
-                        (
-                            "source",
-                            mp::object_value([(
-                                "byte_count",
-                                serde_json::json!((_field_0).source.len()),
-                            )]),
-                        ),
-                        (
-                            "group",
-                            mp::object_value([(
-                                "byte_count",
-                                serde_json::json!((_field_0).group.len()),
-                            )]),
-                        ),
-                        (
-                            "upstream",
-                            mp::object_value([
-                                (
-                                    "identity",
-                                    mp::object_value([(
-                                        "byte_count",
-                                        serde_json::json!((_field_0).upstream.identity.len()),
-                                    )]),
-                                ),
-                                ("version", mp::text(&(_field_0).upstream.version)?),
-                            ]),
-                        ),
-                        ("version", mp::text(&(_field_0).version)?),
-                        (
-                            "keywords",
-                            mp::object_value([(
-                                "item_count",
-                                serde_json::json!((_field_0).keywords.len()),
-                            )]),
-                        ),
-                        (
-                            "catalog_updated_at",
-                            match (_field_0).catalog_updated_at.as_ref() {
-                                Some(item) => mp::object_value([(
-                                    "byte_count",
-                                    serde_json::json!((item).len()),
-                                )]),
-                                None => serde_json::Value::Null,
-                            },
-                        ),
-                        (
-                            "source_locator",
-                            match (_field_0).source_locator.as_ref() {
-                                Some(item) => mp::object_value([(
-                                    "byte_count",
-                                    serde_json::json!((item).len()),
-                                )]),
-                                None => serde_json::Value::Null,
-                            },
-                        ),
-                        (
-                            "source_checksum",
-                            match (_field_0).source_checksum.as_ref() {
-                                Some(item) => mp::object_value([(
-                                    "byte_count",
-                                    serde_json::json!((item).len()),
-                                )]),
-                                None => serde_json::Value::Null,
-                            },
-                        ),
-                        ("created_at", mp::text(&(_field_0).created_at)?),
-                        ("updated_at", mp::text(&(_field_0).updated_at)?),
-                    ]),
+                    mp::list(items, ComponentRecordResponse::managed_value)?,
                 ),
+            ]),
+            Self::Component(item) => mp::object_value([
+                ("variant", serde_json::Value::from("Component")),
+                ("0", item.managed_value()?),
             ]),
             Self::CatalogIndex(_field_0) => mp::object_value([
                 (
@@ -1197,3 +965,7 @@ impl InterfaceContract for UiManagementOutput {
     const CONTRACT_ID: &'static str = "console-ui-management-output";
     const CONTRACT_VERSION: &'static str = "1";
 }
+
+#[cfg(test)]
+#[path = "../_tests/component_projection.rs"]
+mod component_projection;
