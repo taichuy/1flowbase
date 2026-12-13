@@ -92,6 +92,7 @@ pub(super) async fn builtin_frontstage_catalog_entry(
         version: bundle_version.clone(),
         description,
         host_version_requirement: host_version_requirement.clone(),
+        slot_group: None,
         slot_codes: Vec::new(),
         keywords: vec!["builtin".to_string(), "frontstage".to_string()],
         source: serde_json::to_value(OfficialExtensionCatalogEntrySource {

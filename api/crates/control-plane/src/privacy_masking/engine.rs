@@ -265,7 +265,11 @@ impl CompiledWorkspacePolicy {
 
         let mut bindings = Vec::with_capacity(dto.subject_bindings.len());
         for binding in &dto.subject_bindings {
-            if binding.subject_id.trim().is_empty() {
+            if binding.subject_id.trim().is_empty()
+                || (binding.subject_kind == PrivacyMaskingSubjectKind::AgentLogs
+                    && (binding.restore_output
+                        || !PrivacyMaskingSubjectKind::valid_agent_log_id(&binding.subject_id)))
+            {
                 return Err(PrivacyPolicyCompileError::InvalidSubjectBinding(
                     binding.binding_id.clone(),
                 ));
@@ -612,3 +616,6 @@ fn matching_spans<'a>(
 #[path = "output.rs"]
 mod output;
 pub use output::{CompiledOutputFields, OutputMaskingError};
+
+#[path = "agent_logs.rs"]
+mod agent_logs;

@@ -206,7 +206,7 @@ impl PolicyCache {
 pub struct PrivacyMaskingKernel {
     pub(super) output_catalog: std::sync::OnceLock<Arc<dyn super::PrivacyOutputCatalog>>,
     repository: Arc<dyn PrivacyMaskingRepository>,
-    hmac_subkey: [u8; 32],
+    pub(super) hmac_subkey: [u8; 32],
     policy_cache: RwLock<PolicyCache>,
     session_vault: Mutex<SessionRestorationVault>,
 }

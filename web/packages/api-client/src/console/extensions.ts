@@ -7,6 +7,13 @@ import type {
   ConsoleMcpBundlePreview
 } from './administration/mcp-management';
 
+export type ConsoleExtensionSlotGroup =
+  | 'model_provider'
+  | 'gateway_network'
+  | 'managed_service'
+  | 'client_collector'
+  | 'other';
+
 export type ConsoleExtensionCategory =
   | 'agent-flow'
   | 'capability-plugins'
@@ -107,6 +114,7 @@ export interface ConsoleInstalledExtension {
   icon: string | null;
   protocol: string | null;
   plugin_type: string | null;
+  slot_group: ConsoleExtensionSlotGroup | null;
   slot_codes: string[];
   host_version_requirement: string | null;
   settings_path: string | null;
@@ -169,6 +177,7 @@ export interface ConsoleExtensionCatalogEntry {
   trust: string;
   warnings: ConsoleExtensionWarning[];
   compatibility: ConsoleExtensionCompatibilityChallenge | null;
+  slot_group: ConsoleExtensionSlotGroup | null;
   slot_codes: string[];
   keywords: string[];
   mcp_instances: ConsoleMcpExtensionTemplateInstance[];

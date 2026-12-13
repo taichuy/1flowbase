@@ -56,10 +56,10 @@ function write(current: Bucket, path: string, value: unknown) {
   } catch { /* Memory remains usable. */ }
 }
 
-export async function request<T = unknown>(options: ManagedServiceRequest): Promise<T> {
+export async function request<T = unknown>(options: ManagedServiceRequest & { cache?: 'no-store' }): Promise<T> {
   const { path, method = 'GET', signal } = options;
   const { csrfToken, sessionStatus } = useAuthStore.getState();
-  if (sessionStatus !== 'authenticated' || (method === 'GET' && options.body !== undefined)) {
+  if (sessionStatus !== 'authenticated' || (method === 'GET' && (options.cache === 'no-store' || options.body !== undefined))) {
     return requestManagedService<T>(options, csrfToken);
   }
   const root = serviceRoot(path);

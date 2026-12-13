@@ -336,6 +336,7 @@ describe('SettingsExtensionCenterSection', () => {
       display_name: 'SSH 远程管理',
       description: '提供远程主机 SSH 连接与命令管理能力',
       plugin_type: 'managed_service',
+      slot_group: 'managed_service' as const,
       slot_codes: ['console_route', 'managed_service'],
       application_action: 'none' as const,
       application_status: 'not_required' as const,

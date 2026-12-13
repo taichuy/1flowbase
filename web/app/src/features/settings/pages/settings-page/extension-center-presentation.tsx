@@ -38,11 +38,7 @@ export type DiscoverCategoryKey =
 
 export type PluginSlotFilterKey =
   | 'all'
-  | 'model_provider'
-  | 'gateway_network'
-  | 'managed_service'
-  | 'client_collector'
-  | 'other';
+  | NonNullable<ExtensionRow['slot_group']>;
 
 export const PLUGIN_SLOT_FILTERS: PluginSlotFilterKey[] = [
   'all',
@@ -188,41 +184,7 @@ export function extensionDescription(row: ExtensionRow) {
 export function extensionSlotGroup(
   row: ExtensionRow
 ): Exclude<PluginSlotFilterKey, 'all'> | null {
-  if (!isPluginFamilyCategory(row.category)) {
-    return null;
-  }
-  const slots = row.slot_codes ?? [];
-  const pluginType = isInstalledRow(row) ? row.plugin_type : null;
-  if (pluginType === 'other' || slots.includes('other')) {
-    return 'other';
-  }
-  const isCollector =
-    pluginType === 'client_collector' ||
-    slots.includes('client_collector') ||
-    (!isInstalledRow(row) &&
-      row.source?.distribution_kind === 'client_collector');
-  if (isCollector) {
-    return 'client_collector';
-  }
-  if (pluginType === 'model_provider' || slots.includes('model_provider')) {
-    return 'model_provider';
-  }
-  const artifact = isInstalledRow(row) ? row.artifact_id : row.artifact;
-  if (
-    pluginType === 'network_egress_provider' ||
-    pluginType === 'provider_distribution_rule' ||
-    slots.some((slot) =>
-      [
-        'network_egress_provider',
-        'provider_distribution_rule',
-        'privacy_masking'
-      ].includes(slot)
-    ) ||
-    artifact.includes('privacy-masking')
-  ) {
-    return 'gateway_network';
-  }
-  return 'managed_service';
+  return row.slot_group;
 }
 
 export function extensionApplicationStatusLabel(
