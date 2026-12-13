@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::collections::{hash_map::Entry, HashMap};
 
 use super::pagination::{Context, Cursor};
 use crate::{
@@ -7,6 +7,7 @@ use crate::{
 };
 use anyhow::Result;
 use async_trait::async_trait;
+use futures_util::TryStreamExt;
 use serde_json::Value;
 use sqlx::{PgConnection, PgPool};
 use storage_durable::{
@@ -207,7 +208,7 @@ pub(crate) async fn search_ordered_tree_prefix_in_snapshot(
 ) -> Result<OrderedTreePage<OrderedTreeSearchProjection>> {
     let mut context = Context::new(metadata, input.scope_id, input.tree_partition_id, "search");
     context.prefix = Some(input.prefix.trim().to_owned());
-    let page = fetch_page(
+    let page = fetch_raw_page(
         &mut *connection,
         metadata,
         &context,
@@ -215,47 +216,72 @@ pub(crate) async fn search_ordered_tree_prefix_in_snapshot(
         input.cursor.as_deref(),
     )
     .await?;
-    let table_name = quote_identifier(&metadata.physical_table_name)?;
-    let mut output = Vec::<OrderedTreeSearchProjection>::new();
-    let mut indexes = HashMap::<Uuid, usize>::new();
-    for row in page.items {
-        let match_id = row.5;
-        for ancestor in ancestor_records(
-            &mut *connection,
-            metadata,
-            &table_name,
-            input.scope_id,
-            input.tree_partition_id,
-            match_id,
-        )
-        .await?
-        {
-            let ancestor = normalize_record(metadata, ancestor);
-            let ancestor_id = record_id(&ancestor)?;
-            if let std::collections::hash_map::Entry::Vacant(entry) = indexes.entry(ancestor_id) {
-                entry.insert(output.len());
-                output.push(OrderedTreeSearchProjection {
-                    record: ancestor,
-                    is_match: false,
-                });
-            }
-        }
-        let record = normalize_record(metadata, row.0);
-        if let Some(index) = indexes.get(&match_id).copied() {
-            output[index] = OrderedTreeSearchProjection {
-                record,
-                is_match: true,
+    // Search id_path is only the keyset anchor. Walk the full ltree paths backwards:
+    // a seen node implies its entire prefix is already in first-appearance order.
+    let match_count = page.items.len();
+    let mut records = Vec::with_capacity(match_count);
+    let mut order = Vec::with_capacity(match_count);
+    let mut slots = HashMap::<Uuid, Option<usize>>::with_capacity(match_count);
+    for (record, .., match_id, tree_path) in page.items {
+        let start = order.len();
+        for label in tree_path.rsplit('.') {
+            let id = Uuid::parse_str(label)?;
+            let Entry::Vacant(entry) = slots.entry(id) else {
+                break;
             };
-        } else {
-            indexes.insert(match_id, output.len());
-            output.push(OrderedTreeSearchProjection {
-                record,
-                is_match: true,
-            });
+            entry.insert(None);
+            order.push(id);
+        }
+        order[start..].reverse();
+        // Promote an earlier context node without moving it or fetching it again.
+        slots.insert(match_id, Some(records.len()));
+        records.push(record);
+    }
+
+    let ancestor_ids: Vec<_> = slots
+        .iter()
+        .filter_map(|(&id, slot)| slot.is_none().then_some(id))
+        .collect();
+    if !ancestor_ids.is_empty() {
+        records.reserve_exact(ancestor_ids.len());
+        // SQL safety: only quoted metadata identifiers are interpolated. The path
+        // supplies candidate IDs, not permission to read outside this partition.
+        let mut ancestors = sqlx::query_scalar::<_, Value>(sqlx::AssertSqlSafe(format!(
+            r#"select row_to_json(node) from (
+                select {projection} from {table_name}
+                where scope_id = $1 and tree_partition_id = $2 and id = any($3::uuid[])
+            ) node"#,
+            projection = projected_select_list(metadata)?,
+            table_name = quote_identifier(&metadata.physical_table_name)?,
+        )))
+        .bind(input.scope_id)
+        .bind(input.tree_partition_id)
+        .bind(ancestor_ids)
+        .fetch(&mut *connection);
+        while let Some(record) = ancestors.try_next().await? {
+            slots.insert(record_id(&record)?, Some(records.len()));
+            records.push(record);
         }
     }
+    // One relation batch over unique visible records, excluding the lookahead.
+    crate::runtime_record_repository::many_to_many::hydrate_relations(
+        connection,
+        metadata,
+        None,
+        &mut records,
+    )
+    .await?;
+    // As in the single-node inner join, only emit context rows visible in this scope.
+    let items = order
+        .into_iter()
+        .filter_map(|id| slots.remove(&id).flatten())
+        .map(|index| OrderedTreeSearchProjection {
+            record: normalize_record(metadata, std::mem::take(&mut records[index])),
+            is_match: index < match_count,
+        })
+        .collect();
     Ok(OrderedTreePage {
-        items: output,
+        items,
         has_more: page.has_more,
         next_cursor: page.next_cursor,
     })
@@ -273,6 +299,32 @@ async fn read_snapshot(pool: &PgPool) -> Result<sqlx::Transaction<'_, sqlx::Post
 }
 
 async fn fetch_page(
+    conn: &mut PgConnection,
+    metadata: &ModelMetadata,
+    context: &Context,
+    limit: u32,
+    cursor: Option<&str>,
+) -> Result<OrderedTreePage<PageRow>> {
+    let mut page = fetch_raw_page(conn, metadata, context, limit, cursor).await?;
+    let mut records: Vec<Value> = page
+        .items
+        .iter_mut()
+        .map(|row| std::mem::take(&mut row.0))
+        .collect();
+    crate::runtime_record_repository::many_to_many::hydrate_relations(
+        conn,
+        metadata,
+        None,
+        &mut records,
+    )
+    .await?;
+    for (row, record) in page.items.iter_mut().zip(records) {
+        row.0 = record;
+    }
+    Ok(page)
+}
+
+async fn fetch_raw_page(
     conn: &mut PgConnection,
     metadata: &ModelMetadata,
     context: &Context,
@@ -327,20 +379,6 @@ async fn fetch_page(
         .bind(context.max_depth.map(i64::from)).bind(context.prefix.as_ref().map(|prefix| format!("{}%", escape_like_prefix(prefix))))
         .bind(anchor.as_ref().map(|anchor| anchor.ranks.clone())).bind(anchor.as_ref().map(|anchor| anchor.ids.clone()))
         .bind(i64::from(limit) + 1).fetch_all(&mut *conn).await?;
-    let mut records: Vec<Value> = rows
-        .iter_mut()
-        .map(|row| std::mem::take(&mut row.0))
-        .collect();
-    crate::runtime_record_repository::many_to_many::hydrate_relations(
-        conn,
-        metadata,
-        None,
-        &mut records,
-    )
-    .await?;
-    for (row, record) in rows.iter_mut().zip(records) {
-        row.0 = record;
-    }
     let has_more = rows.len() > limit as usize;
     if has_more {
         rows.pop();
