@@ -22,7 +22,7 @@ async fn exchange_host_services_network_preserves_redirect_status_and_body() {
         .resolve_managed_plugin_request(
             Uuid::now_v7(),
             Uuid::now_v7(),
-            Some(std::time::Duration::from_secs(5)),
+            &ManagedPluginTransport::default(),
         )
         .await
         .unwrap();
@@ -39,4 +39,51 @@ async fn exchange_host_services_network_preserves_redirect_status_and_body() {
     .await;
     scope.finish(result).await.unwrap();
     server.await.unwrap();
+}
+
+#[tokio::test]
+async fn direct_plugin_reuses_transport_only_within_the_same_scope() {
+    use axum::{extract::ConnectInfo, routing::get, Router};
+    use std::net::SocketAddr;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let address = listener.local_addr().unwrap();
+    let app = Router::new().route(
+        "/",
+        get(|ConnectInfo(peer): ConnectInfo<SocketAddr>| async move { peer.to_string() }),
+    );
+    let server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
+    });
+    let resolver = NetworkEgressHttpClientResolver::direct_for_tests();
+    let transport = ManagedPluginTransport::default();
+    let peer = async |workspace, installation| {
+        let scope = resolver
+            .resolve_managed_plugin_request(workspace, installation, &transport)
+            .await
+            .unwrap();
+        let response = scope
+            .http_client()
+            .get(format!("http://{address}/"))
+            .send()
+            .await
+            .unwrap();
+        scope
+            .finish::<_, anyhow::Error>(Ok(response.text().await.unwrap()))
+            .await
+            .unwrap()
+    };
+    let workspace = Uuid::now_v7();
+    let installation = Uuid::now_v7();
+    let first = peer(workspace, installation).await;
+    assert_eq!(first, peer(workspace, installation).await);
+    let other = Uuid::now_v7();
+    let second = peer(workspace, other).await;
+    assert_ne!(first, second);
+    assert_ne!(second, peer(Uuid::now_v7(), other).await);
+    server.abort();
 }

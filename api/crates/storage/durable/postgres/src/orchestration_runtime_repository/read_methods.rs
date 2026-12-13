@@ -744,6 +744,7 @@ impl PgControlPlaneStore {
                 updated_at
             from flow_runs
             where application_id = $1
+              and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
               and (
                   flow_runs.import_job_id is null
                   or exists (
@@ -783,6 +784,7 @@ impl PgControlPlaneStore {
             select count(*)
             from flow_runs
             where application_id = $1
+              and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
               and ($2::timestamptz is null or created_at >= $2)
               and (
                   flow_runs.import_job_id is null
@@ -829,6 +831,7 @@ impl PgControlPlaneStore {
                 updated_at
             from flow_runs
             where application_id = $1
+              and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
               and ($2::timestamptz is null or created_at >= $2)
               and (
                   flow_runs.import_job_id is null
@@ -922,7 +925,8 @@ impl PgControlPlaneStore {
                 f.finished_at,
                 f.created_at,
                 f.updated_at
-            from flow_runs f where f.application_id=$1 and f.id=$2
+            from flow_runs f join applications a on a.id=f.application_id and a.lifecycle_state='active'
+            where f.application_id=$1 and f.id=$2
               and (f.import_job_id is null or exists (
                   select 1 from run_archive_import_jobs j where j.id=f.import_job_id and j.status='succeeded'
               ))
@@ -1157,6 +1161,7 @@ impl PgControlPlaneStore {
             join flow_runs fr on fr.id = nr.flow_run_id
             where fr.application_id = $1
               and nr.node_id = $2
+              and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
               and (
                   fr.import_job_id is null
                   or exists (

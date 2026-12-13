@@ -19,6 +19,7 @@ use crate::mappers::role_mapper::StoredRoleRow;
 #[derive(Clone)]
 pub struct PgControlPlaneStore {
     pool: PgPool,
+    pub(crate) application_deletion_wake: std::sync::Arc<tokio::sync::Notify>,
     pub(crate) portable_template_transaction: bool,
     pub(crate) managed_operations:
         std::sync::Arc<dyn control_plane_contracts::ports::ManagedOperationLifetime>,
@@ -30,6 +31,8 @@ pub struct PgControlPlaneStore {
         Option<std::sync::Arc<dyn control_plane_contracts::ports::CommunicationLifecycleObserver>>,
     pub(crate) lifecycle_observer:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
+    pub(crate) agent_log_privacy:
+        Option<std::sync::Arc<dyn control_plane_contracts::ports::AgentLogPrivacy>>,
     pub(crate) privacy_masking_invalidation_observer: Option<
         std::sync::Arc<dyn control_plane_contracts::ports::PrivacyMaskingInvalidationObserver>,
     >,
@@ -38,6 +41,10 @@ pub struct PgControlPlaneStore {
 }
 
 impl PgControlPlaneStore {
+    pub fn application_deletion_notify(&self) -> &tokio::sync::Notify {
+        &self.application_deletion_wake
+    }
+
     pub async fn close(&self) {
         self.pool.close().await;
     }
@@ -45,6 +52,7 @@ impl PgControlPlaneStore {
     pub fn new(pool: PgPool) -> Self {
         Self {
             pool,
+            application_deletion_wake: Default::default(),
             portable_template_transaction: false,
             managed_operations: std::sync::Arc::new(
                 crate::managed_operation_lifetime::ManagedOperationOwner::default(),
@@ -54,6 +62,7 @@ impl PgControlPlaneStore {
             lifecycle_observer: None,
             application_lifecycle_observer: None,
             communication_lifecycle_observer: None,
+            agent_log_privacy: None,
             privacy_masking_invalidation_observer: None,
             runtime_table_name_policy: crate::RuntimeTableNamePolicy::default(),
             lifecycle_publication_catalog: std::sync::Arc::new(
@@ -112,6 +121,14 @@ impl PgControlPlaneStore {
         self
     }
 
+    pub fn with_agent_log_privacy(
+        mut self,
+        privacy: std::sync::Arc<dyn control_plane_contracts::ports::AgentLogPrivacy>,
+    ) -> Self {
+        self.agent_log_privacy = Some(privacy);
+        self
+    }
+
     pub fn with_privacy_masking_invalidation_observer(
         mut self,
         observer: std::sync::Arc<
@@ -162,6 +179,7 @@ impl PgControlPlaneStore {
     pub fn for_actor(&self, actor: ActorContext) -> Self {
         Self {
             pool: self.pool.clone(),
+            application_deletion_wake: self.application_deletion_wake.clone(),
             portable_template_transaction: self.portable_template_transaction,
             managed_operations: self.managed_operations.clone(),
             actor_override: Some(actor),
@@ -169,6 +187,7 @@ impl PgControlPlaneStore {
             lifecycle_observer: self.lifecycle_observer.clone(),
             application_lifecycle_observer: self.application_lifecycle_observer.clone(),
             communication_lifecycle_observer: self.communication_lifecycle_observer.clone(),
+            agent_log_privacy: self.agent_log_privacy.clone(),
             privacy_masking_invalidation_observer: self
                 .privacy_masking_invalidation_observer
                 .clone(),

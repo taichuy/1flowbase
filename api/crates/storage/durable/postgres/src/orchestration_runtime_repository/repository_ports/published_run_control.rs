@@ -232,7 +232,7 @@ impl ApplicationPublishedRunControlRepository for PgControlPlaneStore {
                    c.created_at, c.completed_at
             from flow_run_callback_tasks c
             join flow_runs f on f.id = c.flow_run_id
-            join applications a on a.id = f.application_id
+            join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where a.workspace_id = $1 and f.application_id = $2
               and f.api_key_id = $3 and f.created_by = $4
               and f.run_mode = 'published_api_run'
@@ -277,7 +277,7 @@ impl ApplicationPublishedRunControlRepository for PgControlPlaneStore {
                    c.created_at, c.completed_at
             from flow_run_callback_tasks c
             join flow_runs f on f.id = c.flow_run_id
-            join applications a on a.id = f.application_id
+            join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where a.workspace_id = $1 and f.application_id = $2
               and f.api_key_id = $3 and f.created_by = $4
               and f.run_mode = 'published_api_run'
@@ -311,7 +311,7 @@ impl ApplicationPublishedRunControlRepository for PgControlPlaneStore {
                    c.created_at, c.completed_at
             from flow_run_callback_tasks c
             join flow_runs f on f.id = c.flow_run_id
-            join applications a on a.id = f.application_id
+            join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where a.workspace_id = $1 and f.application_id = $2
               and f.api_key_id = $3 and f.created_by = $4
               and f.run_mode = 'published_api_run'
@@ -356,7 +356,7 @@ impl ApplicationPublishedRunControlRepository for PgControlPlaneStore {
                    c.created_at, c.completed_at
             from flow_run_callback_tasks c
             join flow_runs f on f.id = c.flow_run_id
-            join applications a on a.id = f.application_id
+            join applications a on a.lifecycle_state = 'active' and a.id = f.application_id
             where a.workspace_id = $1 and f.application_id = $2
               and f.api_key_id = $3 and f.created_by = $4
               and f.run_mode = 'published_api_run'

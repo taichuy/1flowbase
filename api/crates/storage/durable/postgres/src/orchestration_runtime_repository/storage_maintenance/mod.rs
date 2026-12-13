@@ -2,6 +2,8 @@
 #[cfg(any(test, feature = "storage-maintenance"))]
 use super::*;
 #[cfg(any(test, feature = "storage-maintenance"))]
+mod drain;
+#[cfg(any(test, feature = "storage-maintenance"))]
 mod historical;
 pub(super) const RECLAIM_CONTENTS: &str = concat!(
     "delete from runtime_canonical_contents c where c.application_id=$1 and c.id=any($2) ",

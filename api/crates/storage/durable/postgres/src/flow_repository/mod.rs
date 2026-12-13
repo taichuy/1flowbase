@@ -21,7 +21,7 @@ impl FlowRepository for PgControlPlaneStore {
         Ok(sqlx::query_scalar(
             "select draft.document from flow_drafts draft \
              join flows flow on flow.id = draft.flow_id \
-             join applications application on application.id = flow.application_id \
+             join applications application on application.lifecycle_state = 'active' and application.id = flow.application_id \
              where application.workspace_id = $1 and application.id = $2",
         )
         .bind(workspace_id)
@@ -39,7 +39,7 @@ impl FlowRepository for PgControlPlaneStore {
         Ok(sqlx::query_scalar(
             "select version.document from flow_versions version \
              join flows flow on flow.id = version.flow_id \
-             join applications application on application.id = flow.application_id \
+             join applications application on application.lifecycle_state = 'active' and application.id = flow.application_id \
              where application.workspace_id = $1 and application.id = $2 and version.id = $3",
         )
         .bind(workspace_id)
@@ -273,7 +273,7 @@ async fn ensure_application_exists(
     application_id: Uuid,
 ) -> Result<domain::ApplicationType> {
     let application_type = sqlx::query_scalar::<_, String>(
-        "select application_type from applications where workspace_id = $1 and id = $2",
+        "select application_type from applications where lifecycle_state = 'active' and workspace_id = $1 and id = $2",
     )
     .bind(workspace_id)
     .bind(application_id)
@@ -394,7 +394,7 @@ async fn insert_flow(
     let row = sqlx::query(
         r#"
         insert into flows (id, application_id, scope_id, created_by, updated_by)
-        values ($1, $2, (select scope_id from applications where id = $2), $3, $3)
+        values ($1, $2, (select scope_id from applications where lifecycle_state = 'active' and id = $2), $3, $3)
         returning id, application_id, created_by, updated_at
         "#,
     )

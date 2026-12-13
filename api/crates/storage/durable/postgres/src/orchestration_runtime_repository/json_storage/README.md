@@ -108,9 +108,12 @@ callers must identify their predicate keys and supply the run owner.
 A v1 original carries tenant IDs and a tree of `l`iterals, `r`eferences,
 `a`rrays or `o`rdered key/value pairs. Interior identity includes ordered child
 hashes, not database-assigned UUIDs. Wide tree syntax lives in an immutable
-canonical descriptor page (ordinary NUL-free JSONB). Only the canonical
-interior's row-sidecar marker `_merkle_descriptor_page` requests the extra
-dereference: no user object is interpreted as a storage marker. The owner
+canonical descriptor page (ordinary NUL-free JSONB). Public roots stay v1. New canonical
+interiors alone store `content: ["m2", scope, app, tree_text]` in the sidecar;
+`p2` instead of `m2` requests the extra page lookup (v1 used the sibling
+`_merkle_descriptor_page` flag). No user value is interpreted as a storage
+marker. `runtime_recode_merkle_metadata(id, scope, app)` optionally converts
+one exact v1 interior when smaller; migration does not backfill rows. The owner
 tracks every reachable content ID, including pages. All candidates are locked
 in bytewise hash order before resolving existing IDs and inserting missing
 rows. Use a single planned batch when a transaction writes overlapping sets:

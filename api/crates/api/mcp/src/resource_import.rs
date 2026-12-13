@@ -21,6 +21,7 @@ pub use api_host_kernel::resource_import_context::{
 #[derive(Default)]
 pub struct ApiFileImportPort {
     binding: OnceLock<FileImportHostBinding>,
+    transport: api_host_kernel::network_egress_client::ManagedPluginTransport,
 }
 struct FileImportHostBinding {
     publisher: Weak<dyn api_host_kernel::resource_import_ports::CurrentGenerationSource>,

@@ -1,5 +1,8 @@
 import { seedAccessFixture } from '../../../../../test/fixtures/console-access';
-import type { PortableTemplatePreview } from '@1flowbase/api-client';
+import {
+  ApiClientError,
+  type PortableTemplatePreview
+} from '@1flowbase/api-client';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
@@ -12,7 +15,10 @@ const api = vi.hoisted(() => ({
   previewSystemTemplate: vi.fn(),
   installSystemTemplate: vi.fn()
 }));
-vi.mock('@1flowbase/api-client', () => api);
+vi.mock('@1flowbase/api-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@1flowbase/api-client')>()),
+  ...api
+}));
 import { appI18n } from '../../../../../shared/i18n/app-i18n';
 import { useAuthStore } from '../../../../../state/auth-store';
 import { useState } from 'react';
@@ -504,7 +510,9 @@ describe('portable template flow', () => {
         'A previous write has an unconfirmed outcome. This resource was skipped; check its state before retrying.'
       )
     ).toBeInTheDocument();
-    expect(screen.getByText('Theme presets').closest('td')).toHaveTextContent('Theme presets7');
+    expect(
+      screen.getByText('Theme presets').parentElement
+    ).toHaveTextContent('Theme presets7');
     expect(screen.queryByText('pending_write')).not.toBeInTheDocument();
     expect(screen.getAllByText('Skip and preserve')).toHaveLength(4);
     expect(screen.queryByText('user_modified')).not.toBeInTheDocument();
@@ -776,6 +784,189 @@ describe('portable template flow', () => {
     await waitFor(() => expect(install).toBeEnabled());
     fireEvent.click(install);
     await waitFor(() => expect(api.installSystemTemplate).toHaveBeenCalledWith(body, 'csrf-token'));
+  });
+
+  test('translates portable_template conflict codes, resolves readable names, and collapses reference_map', async () => {
+    setOperations(templateImportGrants);
+    const richBody = {
+      schema_version: '1flowbase.portable-template/v2',
+      pages: [{ id: 'page-uuid-1', name: 'Wiki Home', slug: 'wiki' }],
+      applications: [],
+      data_models: [
+        { id: 'model-uuid-1', name: 'Wiki Nodes', code: 'wiki_nodes' },
+        { id: 'model-uuid-2', name: 'Wiki Tags', code: 'wiki_tags' }
+      ],
+      plugins: []
+    };
+    api.previewSystemTemplate.mockResolvedValue({
+      valid: false,
+      counts: {
+        pages: 1,
+        applications: 0,
+        data_models: 2,
+        mcp_instances: 0,
+        theme_presets: 0,
+        i18n_entries: 0
+      },
+      failures: [
+        'portable_template_model_code_conflict:wiki_nodes',
+        'portable_template_model_code_conflict:wiki_tags'
+      ],
+      warnings: [],
+      dependencies: [],
+      mcp_shared_tool_impacts: [],
+      effects: [
+        {
+          kind: 'data_model',
+          source_id: 'model-uuid-1',
+          target_id: null,
+          action: 'create'
+        },
+        {
+          kind: 'data_model',
+          source_id: 'model-uuid-2',
+          target_id: null,
+          action: 'create'
+        },
+        {
+          kind: 'page',
+          source_id: 'page-uuid-1',
+          target_id: null,
+          action: 'create'
+        }
+      ]
+    });
+    const { container } = setup();
+    upload(container, JSON.stringify(richBody));
+    expect(
+      await screen.findByText(
+        'Existing data model(s) wiki_nodes, wiki_tags have an incompatible structure or are built-in and cannot be overwritten.'
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/portable_template_model_code_conflict/)
+    ).not.toBeInTheDocument();
+    expect(screen.getByText('Wiki Nodes')).toBeInTheDocument();
+    expect(screen.getByText('Wiki Tags')).toBeInTheDocument();
+    expect(screen.getByText('Wiki Home')).toBeInTheDocument();
+    expect(screen.getAllByText('Conflict')).toHaveLength(2);
+    expect(screen.queryByText('Reason')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Install template' })
+    ).toBeDisabled();
+  });
+
+  test('surfaces actionable download error messages for network and forbidden ApiClientError', async () => {
+    setOperations([...templateImportGrants, 'system_templates.download']);
+    api.downloadSystemTemplate.mockRejectedValueOnce(
+      new ApiClientError({
+        status: 502,
+        code: 'extension_artifact_network_unavailable',
+        message: 'upstream unreachable'
+      })
+    );
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
+    });
+    const { rerender } = render(
+      <App>
+        <QueryClientProvider client={client}>
+          <SystemTemplateDialog
+            mode="import"
+            template={{ name: '@taichuy/wiki', body: reference }}
+            onClose={() => {}}
+          />
+        </QueryClientProvider>
+      </App>
+    );
+    expect(
+      await screen.findByText(
+        'Could not reach the official template catalog. Check server network or proxy settings and try again.'
+      )
+    ).toBeInTheDocument();
+
+    api.downloadSystemTemplate.mockRejectedValueOnce(
+      new ApiClientError({
+        status: 403,
+        code: 'forbidden',
+        message: 'forbidden'
+      })
+    );
+    rerender(
+      <App>
+        <QueryClientProvider client={client}>
+          <SystemTemplateDialog
+            mode="import"
+            template={{
+              name: '@taichuy/wiki-2',
+              body: { catalog_id: 'applications-demo:taichuy/wiki', release_version: 2 }
+            }}
+            onClose={() => {}}
+          />
+        </QueryClientProvider>
+      </App>
+    );
+    expect(
+      await screen.findByText(
+        'Template download permission is required. Ask an administrator to grant extension center template access.'
+      )
+    ).toBeInTheDocument();
+  });
+
+  test('keeps reference_map collapsed until expanded and displays compatible_existing skip reason', async () => {
+    setOperations(templateImportGrants);
+    api.previewSystemTemplate.mockResolvedValue({
+      valid: true,
+      counts: {
+        pages: 0,
+        applications: 0,
+        data_models: 1,
+        mcp_instances: 0,
+        theme_presets: 0,
+        i18n_entries: 0
+      },
+      failures: [],
+      warnings: [],
+      dependencies: [],
+      mcp_shared_tool_impacts: [],
+      effects: [
+        {
+          kind: 'data_model',
+          source_id: 'src-model',
+          target_id: 'dst-model',
+          action: 'skip',
+          reason: 'compatible_existing'
+        }
+      ]
+    });
+    api.installSystemTemplate.mockResolvedValue({
+      complete: true,
+      created: [],
+      updated: [],
+      skipped: [
+        {
+          kind: 'data_model',
+          source_id: 'src-model',
+          target_id: 'dst-model',
+          reason: 'compatible_existing'
+        }
+      ],
+      id_map: { 'src-model-map': 'dst-model-map' },
+      failures: []
+    });
+    const { container } = setup();
+    upload(container);
+    expect(
+      await screen.findByText(
+        'Compatible existing data model is preserved and bound for references.'
+      )
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Install template' }));
+    expect(await screen.findByText('Template installed')).toBeInTheDocument();
+    expect(screen.queryByText('src-model-map')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reference ID mapping/ }));
+    expect(screen.getByText('src-model-map')).toBeInTheDocument();
+    expect(screen.getByText('dst-model-map')).toBeInTheDocument();
   });
 
 });

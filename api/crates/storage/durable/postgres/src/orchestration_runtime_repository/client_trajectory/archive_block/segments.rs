@@ -4,11 +4,13 @@ use super::*;
 pub(super) const ROW_VERSION: i16 = 4;
 
 impl PgControlPlaneStore {
+    #[cfg(test)]
     pub(crate) async fn seal_and_publish_client_archive(&self, request: Uuid) -> Result<u64> {
         self.seal_and_publish_client_archive_guarded(request, None)
             .await
     }
 
+    #[cfg(any(test, feature = "storage-maintenance"))]
     pub(crate) async fn seal_and_publish_client_archive_guarded(
         &self,
         request: Uuid,
@@ -22,7 +24,7 @@ impl PgControlPlaneStore {
         let Some(mut tx) = self.begin_archive_batch(idle_run).await? else {
             return Ok(retired);
         };
-        let run:Option<Uuid>=sqlx::query_scalar("select f.id from flow_runs f join client_trajectory_captures c on c.flow_run_id=f.id where c.request_id=$1 and c.record_id is null for no key update of f").bind(request).fetch_optional(&mut *tx).await?;
+        let run:Option<Uuid>=sqlx::query_scalar("select f.id from flow_runs f join client_trajectory_captures c on c.flow_run_id=f.id where c.request_id=$1 and c.record_id is null and ($2::uuid is null or f.id=$2) for no key update of f").bind(request).bind(idle_run).fetch_optional(&mut *tx).await?;
         if let Some(run) = run {
             crate::orchestration_runtime_repository::client_trajectory::directory::pack(
                 &mut tx, run, request,
@@ -39,6 +41,7 @@ impl PgControlPlaneStore {
             .await
     }
 
+    #[cfg(any(test, feature = "storage-maintenance"))]
     pub(crate) async fn publish_client_archive_segments_guarded(
         &self,
         request: Uuid,
@@ -49,8 +52,8 @@ impl PgControlPlaneStore {
             let Some(mut tx) = self.begin_archive_batch(idle_run).await? else {
                 return Ok(retired);
             };
-            let allowed: Option<bool> = sqlx::query_scalar("select coalesce(h.flow_run_id=c.flow_run_id and c.status in ('complete','incomplete'),false) from client_trajectory_archive_heads h left join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 for update of h")
-                .bind(request).fetch_optional(&mut *tx).await?;
+            let allowed: Option<bool> = sqlx::query_scalar("select coalesce(h.flow_run_id=c.flow_run_id and ($2::uuid is null or c.flow_run_id=$2) and c.status in ('complete','incomplete'),false) from client_trajectory_archive_heads h left join client_trajectory_captures c on c.request_id=h.request_id where h.request_id=$1 for update of h")
+                .bind(request).bind(idle_run).fetch_optional(&mut *tx).await?;
             if allowed != Some(true) {
                 return Ok(retired);
             }

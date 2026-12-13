@@ -222,7 +222,11 @@ fn project_catalog_entry(
         serde_json::to_value(&entry.source).expect("typed extension catalog source must serialize");
     let warnings = catalog_entry_warnings(&entry, trusted_key_ids);
     let compatibility = catalog_entry_compatibility(&entry);
+    let slot_group = crate::official_extension_catalog::catalog_slot_group(
+        &entry.category, &entry.slot_codes, &entry.source, &entry.keywords,
+    ).map(str::to_owned);
     ExtensionCatalogGatewayEntryResponse {
+        slot_group,
         category: entry.category,
         id: entry.id,
         name: entry.name,

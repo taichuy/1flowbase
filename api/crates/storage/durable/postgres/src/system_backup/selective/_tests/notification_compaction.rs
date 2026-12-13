@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use std::io::{Read, Write};
 use time::{Duration, OffsetDateTime};
 
-fn rewrite(bytes: &[u8], mut change: impl FnMut(usize, &mut Value) -> bool) -> Vec<u8> {
+pub(super) fn rewrite(bytes: &[u8], mut change: impl FnMut(usize, &mut Value) -> bool) -> Vec<u8> {
     let mut text = String::new();
     flate2::read::GzDecoder::new(bytes)
         .read_to_string(&mut text)

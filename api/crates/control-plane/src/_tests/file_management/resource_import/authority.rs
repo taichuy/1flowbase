@@ -16,6 +16,7 @@ pub(super) struct Authority {
     pub(super) state: Arc<tokio::sync::Mutex<State>>,
     pub(super) held: Arc<AtomicBool>,
     pub(super) locks: AtomicUsize,
+    callback_reads: AtomicUsize,
 }
 struct Lease {
     installations: std::collections::BTreeMap<Uuid, PluginInstallationRecord>,
@@ -182,6 +183,13 @@ impl PluginContributionAuthorityRepository for Authority {
     ) -> anyhow::Result<PluginContributionAuthoritySnapshot> {
         panic!("unexpected query")
     }
+    async fn lock_managed_callback_authority(
+        &self,
+        subject: &ManagedContributionSubject,
+    ) -> anyhow::Result<Box<dyn ContributionAuthorityLease>> {
+        self.callback_reads.fetch_add(1, Ordering::SeqCst);
+        self.lock_contribution_authority(subject).await
+    }
     async fn lock_contribution_authority(
         &self,
         subject: &ManagedContributionSubject,
@@ -296,6 +304,7 @@ pub(super) fn fixture(actor: ActorContext) -> (Arc<Authority>, FileImportBinding
             })),
             held: Arc::new(AtomicBool::new(false)),
             locks: AtomicUsize::new(0),
+            callback_reads: AtomicUsize::new(0),
         }),
         binding,
     )
@@ -334,6 +343,14 @@ async fn exchange_host_services_recheck_installed_grants_and_reject_revocation_o
         )
         .await
         .unwrap();
+        assert_eq!(
+            authority.callback_reads.load(Ordering::SeqCst),
+            if permission == "network.http.request" {
+                2
+            } else {
+                0
+            }
+        );
         assert!(authority.held.load(Ordering::SeqCst));
         lease.release().await.unwrap();
         assert!(!authority.held.load(Ordering::SeqCst));

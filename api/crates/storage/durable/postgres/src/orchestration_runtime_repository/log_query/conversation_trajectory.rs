@@ -1,7 +1,7 @@
 //! Canonical imported conversation membership and bounded timestamp-keyset scans.
 use super::*;
 
-const MEMBERS: &str = "from application_conversations c join applications a on a.id=c.application_id and a.scope_id=c.scope_id join application_run_log_tasks t on t.log_conversation_id=c.id and t.application_id=c.application_id and t.scope_id=c.scope_id and t.source_kind=c.source_kind and t.source_id=c.source_id and t.source_client=c.source_client";
+const MEMBERS: &str = "from application_conversations c join applications a on a.lifecycle_state = 'active' and a.id=c.application_id and a.scope_id=c.scope_id join application_run_log_tasks t on t.log_conversation_id=c.id and t.application_id=c.application_id and t.scope_id=c.scope_id and t.source_kind=c.source_kind and t.source_id=c.source_id and t.source_client=c.source_client";
 const BOUNDARY: &str = "c.application_id=$1 and c.id=$2 and c.source_kind='imported'";
 // observed_at is the original persisted timestamp text. Removing the fraction
 // before timestamptz conversion avoids PostgreSQL's microsecond rounding;
@@ -29,7 +29,7 @@ async fn namespace(
     app: Uuid,
     conversation: Uuid,
 ) -> Result<Namespace> {
-    let row = sqlx::query("select c.scope_id,c.source_id,c.source_client from application_conversations c join applications a on a.id=c.application_id and a.scope_id=c.scope_id where c.application_id=$1 and c.id=$2 and c.source_kind='imported' and nullif(c.source_id,'') is not null and nullif(c.source_client,'') is not null")
+    let row = sqlx::query("select c.scope_id,c.source_id,c.source_client from application_conversations c join applications a on a.lifecycle_state = 'active' and a.id=c.application_id and a.scope_id=c.scope_id where c.application_id=$1 and c.id=$2 and c.source_kind='imported' and nullif(c.source_id,'') is not null and nullif(c.source_client,'') is not null")
         .bind(app).bind(conversation).fetch_optional(store.pool()).await?
         .ok_or(ControlPlaneError::NotFound("log_conversation"))?;
     Ok(Namespace {

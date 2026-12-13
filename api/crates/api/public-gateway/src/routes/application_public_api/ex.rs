@@ -16,7 +16,7 @@ use control_plane::{
         },
     },
     orchestration_runtime::{OrchestrationRuntimeService, StartPublishedFlowRunCommand},
-    ports::{CacheStore, RuntimeEventStream, TaskQueue},
+    ports::{CacheStore, ProviderRuntimePort, RuntimeEventStream, TaskQueue},
 };
 use runtime_core::runtime_engine::RuntimeEngine;
 use serde::Serialize;
@@ -168,6 +168,8 @@ impl WorkflowExtensionPort for WorkflowExtensionAdapter {
         Box::pin(async move {
             let service = WorkflowExtensionRunService::new(dependencies.store.clone())
                 .with_published_plan_cache(dependencies.published_plan_cache.clone());
+            let workspace_id = authorized.workspace_id();
+            let interface_id = authorized.operation().interface_id.clone();
             let prepared = service
                 .prepare_authorized_run(
                     authorized,
@@ -215,11 +217,34 @@ impl WorkflowExtensionPort for WorkflowExtensionAdapter {
             .await
             {
                 Ok(joined) => {
-                    let detail = joined
+                    let mut detail = joined
                         .map_err(|error| {
                             WorkflowExtensionTargetError(service_error(anyhow::anyhow!(error)))
                         })?
                         .map_err(|error| WorkflowExtensionTargetError(service_error(error)))?;
+                    if detail.flow_run.status == domain::FlowRunStatus::Succeeded {
+                        let privacy = dependencies
+                            .provider_runtime
+                            .privacy_masking_kernel()
+                            .ok_or_else(|| {
+                                WorkflowExtensionTargetError(service_error(anyhow::anyhow!(
+                                    "privacy_masking_unavailable"
+                                )))
+                            })?;
+                        privacy
+                            .redact_output(
+                                workspace_id,
+                                &interface_id,
+                                None,
+                                &mut detail.flow_run.output_payload,
+                            )
+                            .await
+                            .map_err(|_| {
+                                WorkflowExtensionTargetError(service_error(anyhow::anyhow!(
+                                    "privacy_masking_unavailable"
+                                )))
+                            })?;
+                    }
                     Ok(WorkflowExtensionOutput::Completed(detail))
                 }
                 Err(_) => Ok(WorkflowExtensionOutput::Accepted {

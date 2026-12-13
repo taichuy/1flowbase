@@ -252,6 +252,7 @@ export function DiscoverAllShelvesView({
   const canInstallTemplates =
     can('system_templates.install') &&
     can('system_templates.preview') &&
+    can('system_templates.download') &&
     Boolean(csrfToken);
 
   const [selectedTemplate, setSelectedTemplate] = useState<{

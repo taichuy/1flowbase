@@ -100,51 +100,13 @@ pub(super) fn encode_search_cursor(
 }
 
 pub(super) fn entry_matches_slot_filter(entry: &CatalogSearchEntry, slot: &str) -> bool {
-    if entry.slot_codes.iter().any(|candidate| candidate == slot) {
-        return true;
-    }
-    let is_collector = entry
-        .source
-        .metadata
-        .get("distribution_kind")
-        .and_then(Value::as_str)
-        == Some("client_collector");
-    match slot {
-        "client_collector" => is_collector,
-        "gateway_network" => {
-            entry.slot_codes.iter().any(|candidate| {
-                matches!(
-                    candidate.as_str(),
-                    "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
-                )
-            }) || entry.artifact.contains("privacy-masking")
-        }
-        "managed_service" => {
-            entry.category == "runtime-extensions"
-                && !is_collector
-                && !entry.slot_codes.iter().any(|candidate| {
-                    matches!(
-                        candidate.as_str(),
-                        "model_provider"
-                            | "network_egress_provider"
-                            | "provider_distribution_rule"
-                            | "other"
-                    )
-                })
-                && !entry.artifact.contains("privacy-masking")
-        }
-        "other" => !matches!(
-            entry.category.as_str(),
-            "runtime-extensions"
-                | "capability-plugins"
-                | "host-extensions"
-                | "agent-flow"
-                | "mcp"
-                | "i18n"
-                | "applications-demo"
-        ),
-        _ => false,
-    }
+    let group = catalog_slot_group(
+        &entry.category,
+        &entry.slot_codes,
+        &entry.source,
+        &entry.keywords,
+    );
+    matches_slot_group(group, &entry.slot_codes, None, slot)
 }
 
 pub(super) fn decode_search_cursor(

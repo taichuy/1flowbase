@@ -153,6 +153,8 @@ pub(super) fn input_schema() -> Value {
         var_s("CreateTag", obj_s! { "name": bytes_s() }),
         id_s("Get"),
         body_s("Patch", patch),
+        id_s("StopDeletion"),
+        id_s("ResumeDeletion"),
         id_s("Delete"),
         id_s("ListEnvironmentVariables"),
         body_s(
@@ -225,6 +227,10 @@ pub(super) fn project_input(input: &ApplicationsInput) -> Option<Value> {
                 "icon_background": opt_bytes_v(b.icon_background.as_deref()),
             },
         ),
+        ApplicationsInput::StopDeletion { application_id } => id_v("StopDeletion", application_id),
+        ApplicationsInput::ResumeDeletion { application_id } => {
+            id_v("ResumeDeletion", application_id)
+        }
         ApplicationsInput::Delete { application_id } => id_v("Delete", application_id),
         ApplicationsInput::ListEnvironmentVariables { application_id } => {
             id_v("ListEnvironmentVariables", application_id)
@@ -315,6 +321,10 @@ pub(super) fn output_schema() -> Value {
         var_s("EnvironmentVariables", arr_s(env_var)),
         var_s("JsDependencies", arr_s(js_dep_s())),
         var_s("JsDependency", js_dep_s()),
+        var_s(
+            "DeletionStatus",
+            obj_s! { "lifecycle_state": mp::text_schema(), "deletion_total_units": mp::count_schema(), "deletion_completed_units": mp::count_schema() },
+        ),
         tag_s("NoContent"),
     ])
 }
@@ -418,6 +428,10 @@ pub(super) fn project_output(output: &ApplicationsOutput) -> Option<Value> {
             var_v("JsDependencies", arr_v(items, js_dep_v)?)
         }
         ApplicationsOutput::JsDependency(item) => var_v("JsDependency", js_dep_v(item)?),
+        ApplicationsOutput::DeletionStatus(status) => var_v(
+            "DeletionStatus",
+            obj_v! { "lifecycle_state": mp::text(&status.lifecycle_state)?, "deletion_total_units": json!(status.deletion_total_units), "deletion_completed_units": json!(status.deletion_completed_units) },
+        ),
         ApplicationsOutput::NoContent => tag_v("NoContent"),
     })
 }

@@ -30,44 +30,49 @@ pub(crate) async fn delete_policies_for_installations_in_tx(
     Ok(result.rows_affected())
 }
 
-/// Carry published runtime snapshots across an authorized official version switch,
-/// never across disable, revoke, or uninstall. The caller holds the installation fences.
-pub(crate) async fn transfer_official_policies_for_switch_in_tx(
+/// The switch lease already fences both installations and verifies family and bus identity.
+/// Move the snapshot itself so publication order, version and editor remain unchanged.
+pub(crate) async fn transfer_policies_for_switch_in_tx(
     transaction: &mut Transaction<'_, Postgres>,
     current: Uuid,
     target: Uuid,
+    snapshots: &[domain::PluginContributionAuthoritySnapshot],
 ) -> Result<()> {
-    sqlx::query(
-        r#"
-        INSERT INTO privacy_masking_runtime_policies (
-            installation_id, workspace_id, policy_version, policy_json, updated_by
-        )
-        SELECT $2, p.workspace_id, p.policy_version, p.policy_json, p.updated_by
-        FROM privacy_masking_runtime_policies p
-        JOIN extension_installations i ON i.id = p.installation_id
-        JOIN extension_installations t
-          ON t.id = $2 AND (t.organization, t.artifact_id) = (i.organization, i.artifact_id)
-        WHERE i.id = $1 AND i.organization = '1flowbase' AND i.artifact_id = 'privacy-masking'
-          AND EXISTS (
-              SELECT 1 FROM plugin_contribution_authorizations a
-              WHERE a.installation_id = $1 AND a.permission = $3 AND a.status = 'active'
-          )
-          AND EXISTS (
-              SELECT 1 FROM plugin_contribution_authorizations a
-              WHERE a.installation_id = $2 AND a.permission = $3 AND a.status = 'active'
-          )
-        ON CONFLICT (installation_id, workspace_id) DO UPDATE SET
-            policy_version = EXCLUDED.policy_version,
-            policy_json = EXCLUDED.policy_json,
-            updated_by = EXCLUDED.updated_by,
-            updated_at = NOW()
-        "#,
+    let compatible = [current, target].into_iter().all(|id| {
+        snapshots.iter().any(|scope| {
+            scope.installation_id == id
+                && scope.workspace_id == domain::SYSTEM_SCOPE_ID
+                && scope.authorizations.iter().any(|grant| {
+                    grant.status == domain::ContributionAuthorizationStatus::Active
+                        && grant.permission == PRIVACY_POLICY_SYNC_PERMISSION
+                        && grant.permission_contract_id
+                            == extension_contracts::PRIVACY_MASKING_CONTRACT_ID
+                        && grant.permission_contract_version
+                            == extension_contracts::PRIVACY_MASKING_CONTRACT_V1
+                        && grant.resource_scope == domain::ContributionResourceScope::System
+                })
+        })
+    });
+    if compatible {
+        sqlx::query("UPDATE privacy_masking_runtime_policies SET installation_id=$2 WHERE installation_id=$1")
+            .bind(current)
+            .bind(target)
+            .execute(&mut **transaction)
+            .await?;
+    } else if sqlx::query_scalar::<_, bool>(
+        "SELECT EXISTS (SELECT 1 FROM privacy_masking_runtime_policies WHERE installation_id=$1)",
     )
     .bind(current)
-    .bind(target)
-    .bind(PRIVACY_POLICY_SYNC_PERMISSION)
-    .execute(&mut **transaction)
-    .await?;
+    .fetch_one(&mut **transaction)
+    .await?
+    {
+        return Err(
+            control_plane_contracts::ControlPlaneContractError::Conflict(
+                "privacy_policy_migration_incompatible",
+            )
+            .into(),
+        );
+    }
     Ok(())
 }
 

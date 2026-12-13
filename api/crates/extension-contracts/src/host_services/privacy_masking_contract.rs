@@ -41,11 +41,19 @@ pub struct PrivacyMaskingBinding {
 pub enum PrivacyMaskingSubjectKind {
     AgentFlow,
     ModelProviderInstance,
+    AgentLogs,
 }
 
 impl PrivacyMaskingSubjectKind {
+    pub const AGENT_LOG_ALL_ID: &'static str = "all";
+
+    pub fn valid_agent_log_id(id: &str) -> bool {
+        id == Self::AGENT_LOG_ALL_ID
+    }
+
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::AgentLogs => "agent_logs",
             Self::AgentFlow => "agent_flow",
             Self::ModelProviderInstance => "model_provider_instance",
         }
@@ -53,6 +61,7 @@ impl PrivacyMaskingSubjectKind {
 
     pub fn parse(value: &str) -> Option<Self> {
         match value {
+            "agent_logs" => Some(Self::AgentLogs),
             "agent_flow" => Some(Self::AgentFlow),
             "model_provider_instance" => Some(Self::ModelProviderInstance),
             _ => None,
@@ -110,6 +119,50 @@ pub struct PrivacyMaskingSubjectBindingDto {
     pub rule_ids: Vec<String>,
 }
 
+/// Structural response paths never interpret field names as dots, wildcards or SQL.
+#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum PrivacyMaskingPathStep {
+    Key(String),
+    Each,
+}
+
+/// One-way projection over an authorized response schema, not an invocation binding.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingFieldRuleDto {
+    pub path: Vec<PrivacyMaskingPathStep>,
+    #[serde(default)]
+    pub rule_ids: Vec<String>,
+    #[serde(default)]
+    pub literals: Vec<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PrivacyMaskingOutputTargetKind {
+    Interface,
+    Table,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingOutputTargetDto {
+    pub target_kind: PrivacyMaskingOutputTargetKind,
+    pub target_id: String,
+    pub name: String,
+    pub paths: Vec<Vec<PrivacyMaskingPathStep>>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PrivacyMaskingOutputBindingDto {
+    pub target_kind: PrivacyMaskingOutputTargetKind,
+    pub target_id: String,
+    pub enabled: bool,
+    pub fields: Vec<PrivacyMaskingFieldRuleDto>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PrivacyMaskingWorkspacePolicyDto {
@@ -121,6 +174,8 @@ pub struct PrivacyMaskingWorkspacePolicyDto {
     pub rules: Vec<PrivacyMaskingRuleDto>,
     #[serde(default)]
     pub subject_bindings: Vec<PrivacyMaskingSubjectBindingDto>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub output_bindings: Vec<PrivacyMaskingOutputBindingDto>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -215,6 +270,8 @@ pub enum PrivacyMaskingRequest {
     ListBuiltinRules,
     #[serde(deserialize_with = "crate::workspace_policy_contract::deserialize_empty_variant")]
     ListSubjects,
+    #[serde(deserialize_with = "crate::workspace_policy_contract::deserialize_empty_variant")]
+    ListOutputTargets,
     SyncPolicy {
         policy: PrivacyMaskingWorkspacePolicyDto,
     },
@@ -246,9 +303,10 @@ pub enum PrivacyMaskingRequest {
 impl PrivacyMaskingRequest {
     pub const fn required_permission(&self) -> &'static str {
         match self {
-            Self::InspectCallerContext | Self::ListBuiltinRules | Self::ListSubjects => {
-                PRIVACY_SUBJECTS_READ_PERMISSION
-            }
+            Self::InspectCallerContext
+            | Self::ListBuiltinRules
+            | Self::ListSubjects
+            | Self::ListOutputTargets => PRIVACY_SUBJECTS_READ_PERMISSION,
             Self::SyncPolicy { .. } | Self::PreviewMasking { .. } => PRIVACY_POLICY_SYNC_PERMISSION,
             Self::ListLogs { .. } => PRIVACY_LOGS_READ_PERMISSION,
         }
@@ -256,6 +314,17 @@ impl PrivacyMaskingRequest {
 
     pub fn validate(&self) -> Result<(), crate::HostServiceError> {
         match self {
+            Self::SyncPolicy { policy }
+                if policy.subject_bindings.iter().any(|subject| {
+                    subject.subject_kind == PrivacyMaskingSubjectKind::AgentLogs
+                        && (subject.restore_output
+                            || !PrivacyMaskingSubjectKind::valid_agent_log_id(&subject.subject_id))
+                }) =>
+            {
+                let mut error = crate::HostServiceError::new("privacy_agent_log_subject_invalid");
+                error.status = Some(400);
+                Err(error)
+            }
             Self::ListLogs { limit: Some(0), .. } => {
                 Err(crate::HostServiceError::new("privacy_logs_limit_invalid"))
             }
@@ -282,6 +351,9 @@ pub enum PrivacyMaskingResponse {
     Subjects {
         model_provider_instances: Vec<PrivacyMaskingModelInstanceSubjectDto>,
         agent_flows: Vec<PrivacyMaskingAgentFlowSubjectDto>,
+    },
+    OutputTargets {
+        items: Vec<PrivacyMaskingOutputTargetDto>,
     },
     PolicySynced {
         policy_version: i64,
@@ -319,6 +391,24 @@ mod tests {
     use super::*;
 
     #[test]
+    fn agent_logs_only_accept_the_global_subject() {
+        use PrivacyMaskingSubjectKind as Kind;
+        assert_eq!(Kind::parse("agent_logs"), Some(Kind::AgentLogs));
+        assert!(Kind::valid_agent_log_id("all"));
+        for id in ["ALL", " all ", "", "client:616c6c"] {
+            assert!(!Kind::valid_agent_log_id(id));
+        }
+        let legacy = PrivacyMaskingResponse::Subjects {
+            model_provider_instances: vec![],
+            agent_flows: vec![],
+        };
+        assert_eq!(
+            serde_json::to_value(legacy).unwrap(),
+            serde_json::json!({"operation":"subjects", "model_provider_instances":[], "agent_flows":[]})
+        );
+    }
+
+    #[test]
     fn privacy_masking_request_round_trips_and_validates() {
         let req = PrivacyMaskingRequest::SyncPolicy {
             policy: PrivacyMaskingWorkspacePolicyDto {
@@ -334,6 +424,7 @@ mod tests {
                     enabled: true,
                     priority: 10,
                 }],
+                output_bindings: vec![],
                 subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
                     binding_id: "b1".into(),
                     subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,
@@ -351,6 +442,23 @@ mod tests {
         let encoded = serde_json::to_value(&req).unwrap();
         let decoded: PrivacyMaskingRequest = serde_json::from_value(encoded).unwrap();
         assert_eq!(decoded, req);
+
+        let mut sync = req.clone();
+        for (id, restore, valid) in [
+            ("all", false, true),
+            ("client:41", false, false),
+            ("all", true, false),
+            ("client:4A", false, false),
+        ] {
+            let PrivacyMaskingRequest::SyncPolicy { policy } = &mut sync else {
+                unreachable!()
+            };
+            let subject = &mut policy.subject_bindings[0];
+            subject.subject_kind = PrivacyMaskingSubjectKind::AgentLogs;
+            subject.subject_id = id.into();
+            subject.restore_output = restore;
+            assert_eq!(sync.validate().is_ok(), valid);
+        }
 
         let empty_req: PrivacyMaskingRequest =
             serde_json::from_value(serde_json::json!({"operation": "list_subjects"})).unwrap();

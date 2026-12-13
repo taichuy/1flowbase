@@ -85,13 +85,16 @@ pub(super) async fn app_and_runtime_host_from_config(
             .activate(&active_host_extensions)?,
         )?;
     let store = store.with_lifecycle_publication_catalog(lifecycle_publication_catalog.clone());
+    // Capture the reader before installing the kernel as a strong store observer.
+    let privacy_catalog_store = store.clone();
     let privacy_masking_kernel =
         Arc::new(control_plane::privacy_masking::PrivacyMaskingKernel::new(
             Arc::new(store.clone()),
             &config.provider_secret_master_key,
         )?);
-    let store = store.with_privacy_masking_invalidation_observer(privacy_masking_kernel.clone()
-        as Arc<dyn control_plane::ports::PrivacyMaskingInvalidationObserver>);
+    let store = store
+        .with_agent_log_privacy(privacy_masking_kernel.clone())
+        .with_privacy_masking_invalidation_observer(privacy_masking_kernel.clone());
     notification_publication.activate(Arc::new(store.clone()))?;
     let session_store = infrastructure
         .session_store()
@@ -276,6 +279,12 @@ pub(super) async fn app_and_runtime_host_from_config(
     extension_boot_snapshot.attach_managed_composition(provider_runtime.managed_composition()?)?;
     let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let data_model_template_catalog = provider_runtime.data_model_template_catalog();
+    privacy_masking_kernel.set_output_catalog(Arc::new(
+        openapi_interface::PrivacyOutputCatalogAdapter::new(
+            privacy_catalog_store,
+            data_model_template_catalog.clone(),
+        ),
+    ))?;
     let runtime_registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     let runtime_metadata = store.list_runtime_model_metadata().await?;
     runtime_registry.rebuild(runtime_metadata);
@@ -597,6 +606,7 @@ pub(super) async fn app_and_runtime_host_from_config(
     }
     crate::workers::provider_request_logs::spawn_provider_request_log_worker(&state);
     crate::workers::trace_projection::spawn_trace_projection_worker(state.store.clone(), state.system_maintenance.clone());
+    crate::workers::application_deletion::spawn(state.store.clone(), state.system_maintenance.clone());
     crate::workers::application_log_deletion::spawn(state.store.clone(), state.system_maintenance.clone());
     crate::workers::billing::spawn_billing_worker(state.store.clone());
     provider_runtime.start_transport_session_scheduler();

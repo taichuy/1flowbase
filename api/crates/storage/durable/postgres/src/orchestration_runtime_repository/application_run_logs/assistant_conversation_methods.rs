@@ -79,7 +79,7 @@ impl PgControlPlaneStore {
                 (
                     select count(*)::bigint
                     from flow_runs runs
-                    join applications on applications.id = runs.application_id
+                    join applications on applications.lifecycle_state = 'active' and applications.id = runs.application_id
                     where applications.workspace_id = $1
                       and runs.application_id = $2
                       and runs.created_by = $3
@@ -133,7 +133,7 @@ impl PgControlPlaneStore {
                     runs.created_at,
                     runs.updated_at
                 from flow_runs runs
-                join applications on applications.id = runs.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = runs.application_id
                 where applications.workspace_id = $1
                   and runs.application_id = $2
                   and runs.created_by = $3
@@ -290,7 +290,7 @@ impl PgControlPlaneStore {
                 from assistant_conversations conversations
                 join flow_runs seed
                   on seed.id = conversations.seed_legacy_flow_run_id
-                join applications on applications.id = seed.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = seed.application_id
                 where conversations.conversation_id = $1
                   and conversations.scope_id = $2
                   and conversations.application_id = $3
@@ -387,7 +387,7 @@ impl PgControlPlaneStore {
                 select seed.id, 0 as source_order
                 from assistant_conversations conversations
                 join flow_runs seed on seed.id = conversations.seed_legacy_flow_run_id
-                join applications on applications.id = seed.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = seed.application_id
                 where conversations.conversation_id = $1
                   and conversations.scope_id = $2
                   and conversations.application_id = $3
@@ -476,7 +476,7 @@ impl PgControlPlaneStore {
             with visible_run as (
                 select runs.id, runtime_original_json(runs.input_payload, runs.raw_json_payloads, 'input_payload') as input_payload
                 from flow_runs runs
-                join applications on applications.id = runs.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = runs.application_id
                 where runs.id = $1
                   and applications.workspace_id = $2
                   and runs.application_id = $3
@@ -551,7 +551,7 @@ impl PgControlPlaneStore {
             select exists (
                 select 1
                 from flow_runs runs
-                join applications on applications.id = runs.application_id
+                join applications on applications.lifecycle_state = 'active' and applications.id = runs.application_id
                 left join assistant_conversations conversations
                   on conversations.conversation_id = runs.assistant_conversation_id
                 where runs.id = $1

@@ -154,7 +154,9 @@ impl TemplateAdapter {
                 serde_json::to_value(self.0.export_template(actor, selection).await?)?
             }
             TemplateInput::Preview(package) => {
-                let mut preview = service.preview(actor.user_id, &package).await?;
+                let (mut preview, identities) = service
+                    .preview_with_identities(actor.user_id, &package)
+                    .await?;
                 if !package.i18n_entries.is_empty() {
                     match control_plane::portable_template::i18n_merge::preview(
                         &self.0.translation_service(),
@@ -198,9 +200,6 @@ impl TemplateAdapter {
                     }
                 }
                 if let Some(bundle) = &package.mcp_bundle {
-                    let identities = repository
-                        .load_portable_template_identity_map(actor.current_workspace_id)
-                        .await?;
                     let mut bundle = bundle.clone();
                     control_plane::portable_template::remap_mcp_bundle_interfaces(
                         &mut bundle,
@@ -263,7 +262,9 @@ impl TemplateAdapter {
                             .map(|checksum| (release, checksum))
                     })
                     .transpose()?;
-                let preview = service.preview(actor.user_id, &package).await?;
+                let (preview, identities) = service
+                    .preview_with_identities(actor.user_id, &package)
+                    .await?;
                 if !preview.valid {
                     return Err(control_plane::errors::ControlPlaneError::InvalidInput(
                         "portable_template_preflight",
@@ -274,9 +275,6 @@ impl TemplateAdapter {
                     .preflight_visibility(actor, &package)
                     .await?;
                 if let Some(bundle) = &package.mcp_bundle {
-                    let identities = repository
-                        .load_portable_template_identity_map(actor.current_workspace_id)
-                        .await?;
                     let mut bundle = bundle.clone();
                     control_plane::portable_template::remap_mcp_bundle_interfaces(
                         &mut bundle,

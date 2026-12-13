@@ -42,6 +42,102 @@ describe('ApplicationManagementPanel', () => {
     expect(window.location.search).toBe('?page_size=50');
   });
 
+  test('single delete warns about freezing and cannot be dismissed during submission', async () => {
+    let finish!: () => void;
+    applicationsApi.deleteApplication.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        })
+    );
+    render(
+      <AppProviders>
+        <ApplicationManagementPanel />
+      </AppProviders>
+    );
+    fireEvent.click(
+      await screen.findByRole('button', { name: '更多操作-Daily Report' })
+    );
+    fireEvent.click(await screen.findByRole('menuitem', { name: /删除/ }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent(
+      /Daily Report.*不可逆.*公开 API.*在途运行.*继续清理/
+    );
+    fireEvent.click(within(dialog).getByRole('button', { name: /删\s*除/ }));
+    await waitFor(() =>
+      expect(
+        within(dialog).getByRole('button', { name: /取\s*消/ })
+      ).toBeDisabled()
+    );
+    fireEvent.keyDown(dialog, { key: 'Escape', keyCode: 27 });
+    expect(dialog).toBeInTheDocument();
+    finish();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    );
+  });
+
+  test('polls persisted progress until paused, then resumes through completion', async () => {
+    const api = applicationManagementApi;
+    const page = await api.fetchSettingsApplicationManagement();
+    const row = {
+      ...page.items[0],
+      lifecycle_state: 'deleting',
+      deletion_completed_units: 3,
+      deletion_total_units: 10
+    };
+    api.fetchSettingsApplicationManagement.mockImplementation(async () => ({
+      ...page,
+      items: row.deletion_completed_units === 10 ? [] : [{ ...row }]
+    }));
+    function transition(lifecycle_state: string) {
+      row.lifecycle_state = lifecycle_state;
+      return {
+        lifecycle_state,
+        deletion_completed_units: row.deletion_completed_units,
+        deletion_total_units: 10
+      };
+    }
+    api.stopApplicationDeletion.mockImplementation(async () =>
+      transition('delete_paused')
+    );
+    api.resumeApplicationDeletion.mockImplementation(async () =>
+      transition('deleting')
+    );
+    render(
+      <AppProviders>
+        <ApplicationManagementPanel />
+      </AppProviders>
+    );
+    await screen.findByText('3 / 10');
+    expect(screen.getAllByRole('checkbox')[1]).toBeDisabled();
+    expect(screen.getByRole('switch')).toBeDisabled();
+    row.deletion_completed_units = 5;
+    await screen.findByText('5 / 10', {}, { timeout: 3500 });
+    fireEvent.click(screen.getByRole('button', { name: /终\s*止/ }));
+    const resume = await screen.findByRole('button', { name: /继\s*续/ });
+    expect(api.stopApplicationDeletion).toHaveBeenCalledWith(
+      row.id,
+      'csrf-123'
+    );
+    const before = api.fetchSettingsApplicationManagement.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 1750));
+    expect(api.fetchSettingsApplicationManagement).toHaveBeenCalledTimes(
+      before
+    );
+    fireEvent.click(resume);
+    await screen.findByRole('button', { name: /终\s*止/ });
+    expect(api.resumeApplicationDeletion).toHaveBeenCalledWith(
+      row.id,
+      'csrf-123'
+    );
+    row.deletion_completed_units = 10;
+    await waitFor(
+      () => expect(screen.queryByText(row.name)).not.toBeInTheDocument(),
+      { timeout: 3500 }
+    );
+  }, 15000);
+
   test.each(['success', 'partial', 'failure'] as const)(
     'batch delete AC-001 AC-002 AC-004 confirms the selection and handles %s',
     async (outcome) => {
@@ -89,7 +185,9 @@ describe('ApplicationManagementPanel', () => {
       fireEvent.click(screen.getByRole('button', { name: '删除（2）' }));
       let dialog = await screen.findByRole('dialog');
       expect(
-        within(dialog).getByText('确定删除选中的 2 个应用？此操作不可撤销。')
+        within(dialog).getByText(
+          /确定删除选中的 2 个应用？.*不可逆.*公开 API.*取消.*继续清理/
+        )
       ).toBeInTheDocument();
       expect(applicationsApi.deleteApplication).not.toHaveBeenCalled();
       fireEvent.click(within(dialog).getByRole('button', { name: /取\s*消/ }));
@@ -109,6 +207,9 @@ describe('ApplicationManagementPanel', () => {
       expect(applicationsApi.deleteApplication).toHaveBeenCalledTimes(1);
       expect(screen.getByRole('button', { name: '删除（2）' })).toBeDisabled();
       expect(screen.getAllByRole('checkbox')[1]).toBeDisabled();
+      expect(
+        within(dialog).getByRole('button', { name: /取\s*消/ })
+      ).toBeDisabled();
       releaseFirst();
       const failedCount =
         outcome === 'success' ? 0 : outcome === 'partial' ? 1 : 2;
@@ -380,6 +481,9 @@ describe('ApplicationManagementPanel', () => {
       tags: [],
       created_at: '2026-10-11T00:00:00Z',
       updated_at: '2026-10-11T00:00:00Z',
+      lifecycle_state: 'active',
+      deletion_total_units: 0,
+      deletion_completed_units: 0,
       publication_status: 'not_applicable',
       api_enabled: false
     };
@@ -440,6 +544,9 @@ describe('ApplicationManagementPanel', () => {
             created_at: '2026-07-12T08:00:00Z',
             updated_at: '2026-07-13T08:00:00Z',
             tags: [],
+            lifecycle_state: 'active',
+            deletion_total_units: 0,
+            deletion_completed_units: 0,
             publication_status: 'unpublished'
           }
         ],
@@ -632,6 +739,9 @@ describe('ApplicationManagementPanel', () => {
             created_at: '2026-07-12T08:00:00Z',
             updated_at: '2026-07-13T08:00:00Z',
             tags: [],
+            lifecycle_state: 'active',
+            deletion_total_units: 0,
+            deletion_completed_units: 0,
             publication_status: 'published'
           }
         ],
@@ -794,6 +904,9 @@ describe('ApplicationManagementPanel', () => {
             created_at: '2026-07-12T08:00:00Z',
             updated_at: '2026-07-13T08:00:00Z',
             tags: [],
+            lifecycle_state: 'active',
+            deletion_total_units: 0,
+            deletion_completed_units: 0,
             publication_status: 'unpublished'
           }
         ],

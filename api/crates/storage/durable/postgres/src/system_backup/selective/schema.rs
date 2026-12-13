@@ -35,6 +35,12 @@ pub(super) fn required_json_value(column: &Column) -> bool {
     !column.nullable && !column.generated && matches!(column.sql_type.as_str(), "json" | "jsonb")
 }
 
+// Only a positive, whole-row proof may suppress the immutable update. Use the
+// same predicate against the actual conflicting row after ON CONFLICT locks it.
+pub(super) fn merkle_mismatch(target: &str, incoming: &str) -> String {
+    format!("(runtime_restore_merkle_identity(to_jsonb({target})) collate \"C\" = runtime_restore_merkle_identity(to_jsonb({incoming}))) is not true")
+}
+
 pub(super) fn upsert_sql(table: &Table) -> Result<String> {
     if table.name == "extension_installations" {
         return super::plugin_identity::insert_sql();
@@ -104,7 +110,9 @@ pub(super) fn upsert_sql(table: &Table) -> Result<String> {
                 .join(",")
         )
     };
-    let action = if table.name == "lifecycle_outbox" {
+    let action = if table.name == "runtime_canonical_contents" {
+        format!("{action} and {}", merkle_mismatch("target", "excluded"))
+    } else if table.name == "lifecycle_outbox" {
         format!(
             "{action} and not (target.status='delivered' and octet_length(target.canonical_payload)=0 and target.notification_payload_digest is not null and target.contract_version='v1' and target.contract_id in ('credit.integration_notification','model_definition.integration_notification'))"
         )

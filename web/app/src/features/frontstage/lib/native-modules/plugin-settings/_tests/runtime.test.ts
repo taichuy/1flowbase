@@ -81,3 +81,19 @@ test('reload, TTL boundary, writes and scope changes preserve cache ownership', 
     expect(sessionStorage.getItem(storageKey)).toBeNull();
   } finally { clock.mockRestore(); }
 });
+
+test('no-store reads bypass snapshots, cached values and pending deduplication', async () => {
+  useAuthStore.setState({ sessionStatus: 'authenticated' });
+  const path = '/api/console/managed-services/demo/live';
+  const fetch = vi.mocked(requestManagedService).mockResolvedValueOnce('cached').mockResolvedValueOnce('a').mockResolvedValueOnce('b');
+  await request({ path });
+  const read = () => request({ path, cache: 'no-store' });
+  expect(await Promise.all([read(), read()])).toEqual(['a', 'b']);
+  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(request.peek({ path })).toBe('cached');
+  expect(await request({ path })).toBe('cached');
+  const privatePath = `${path}/details`;
+  fetch.mockResolvedValueOnce('private');
+  expect(await request({ path: privatePath, cache: 'no-store' })).toBe('private');
+  expect(request.peek({ path: privatePath })).toBeUndefined();
+});

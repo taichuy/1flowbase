@@ -1,6 +1,6 @@
 {
   "packet": "D3-P3",
-  "projected_interface_count": 519,
+  "projected_interface_count": 521,
   "boundary": "Role-configurable interfaces projected by the roles console-policy catalog; authenticated-only interfaces are not DTO consumers.",
   "consumer_mapping": {
     "dto": "api/apps/api-server/src/routes/settings/identity_access/roles.rs",
@@ -1771,6 +1771,18 @@
       "POST",
       "/api/console/applications/:application_id/api-publications",
       "Publish application API"
+    ],
+    [
+      "resume_application_deletion",
+      "POST",
+      "/api/console/applications/:id/deletion/resume",
+      "Resume application deletion"
+    ],
+    [
+      "stop_application_deletion",
+      "POST",
+      "/api/console/applications/:id/deletion/stop",
+      "Stop application deletion"
     ],
     [
       "query_conversation_trajectory",

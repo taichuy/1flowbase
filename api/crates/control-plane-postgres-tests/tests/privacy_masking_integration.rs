@@ -125,15 +125,34 @@ async fn seed_privacy_plugin(
     version: &str,
     desired_state: PluginDesiredState,
 ) -> (Uuid, domain::PluginContributionAuthoritySnapshot) {
+    seed_policy_provider(
+        store,
+        actor_id,
+        version,
+        desired_state,
+        "1flowbase",
+        "privacy-masking",
+    )
+    .await
+}
+
+async fn seed_policy_provider(
+    store: &PgControlPlaneStore,
+    actor_id: Uuid,
+    version: &str,
+    desired_state: PluginDesiredState,
+    publisher: &str,
+    code: &str,
+) -> (Uuid, domain::PluginContributionAuthoritySnapshot) {
     let installation_id = Uuid::now_v7();
     let installed = PluginRepository::upsert_installation(
         store,
         &UpsertPluginInstallationInput {
             installation_id,
             category: ExtensionCategory::RuntimeExtensions,
-            organization: "1flowbase".to_string(),
-            provider_code: "privacy-masking".to_string(),
-            plugin_id: format!("privacy-masking@{version}"),
+            organization: publisher.to_string(),
+            provider_code: code.to_string(),
+            plugin_id: format!("{code}@{version}"),
             plugin_version: version.to_string(),
             contract_version: "1flowbase.extension-bus/v1".to_string(),
             protocol: "stdio_json_worker".to_string(),
@@ -152,12 +171,12 @@ async fn seed_privacy_plugin(
                 "managed": {
                     "module": {
                         "bus_version": "v1",
-                        "module_id": "privacy-masking",
+                        "module_id": code,
                         "module_version": version,
                         "module_kind": "runtime",
                         "contributions": [{
-                            "contribution_id": "privacy-masking.service",
-                            "contributor_module_id": "privacy-masking",
+                            "contribution_id": format!("{code}.service"),
+                            "contributor_module_id": code,
                             "point_id": plugin_framework::MANAGED_SERVICE_POINT,
                             "contract_version": "1",
                             "mode": "append",
@@ -181,7 +200,7 @@ async fn seed_privacy_plugin(
             expected_installation_updated_at: installed.updated_at,
             installation_id,
             workspace_id: domain::SYSTEM_SCOPE_ID,
-            contribution_id: "privacy-masking.service".to_string(),
+            contribution_id: format!("{code}.service"),
             point_id: plugin_framework::MANAGED_SERVICE_POINT.to_string(),
             permission: PRIVACY_POLICY_SYNC_PERMISSION.to_string(),
             resource_scope: ContributionResourceScope::System,
@@ -225,6 +244,7 @@ fn sample_policy_for_instance(
             enabled: true,
             priority: 1,
         }],
+        output_bindings: vec![],
         subject_bindings: vec![PrivacyMaskingSubjectBindingDto {
             binding_id: format!("bind-{instance_id}"),
             subject_kind: PrivacyMaskingSubjectKind::ModelProviderInstance,
@@ -266,3 +286,5 @@ include!("privacy_masking_integration/workspace_isolation.rs");
 include!("privacy_masking_integration/policy_lifecycle.rs");
 include!("privacy_masking_integration/run_conversation_restore.rs");
 include!("privacy_masking_integration/debug_event_sidecars.rs");
+
+include!("privacy_masking_integration/agent_logs.rs");

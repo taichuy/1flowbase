@@ -364,6 +364,7 @@ fn to_local_inventory_family(
         icon: None,
         protocol: None,
         plugin_type: None,
+        slot_group: None,
         slot_codes: Vec::new(),
         host_version_requirement: None,
         settings_path: None,
@@ -451,58 +452,12 @@ pub(super) fn installed_entry_matches_slot(
     entry: &LocalExtensionInventoryEntryResponse,
     slot: &str,
 ) -> bool {
-    if entry.slot_codes.iter().any(|candidate| candidate == slot)
-        || entry.plugin_type.as_deref() == Some(slot)
-    {
-        return true;
-    }
-    let is_collector = entry.plugin_type.as_deref() == Some("client_collector")
-        || entry.slot_codes.iter().any(|s| s == "client_collector");
-    match slot {
-        "client_collector" => is_collector,
-        "gateway_network" => {
-            entry.slot_codes.iter().any(|s| {
-                matches!(
-                    s.as_str(),
-                    "network_egress_provider" | "provider_distribution_rule" | "privacy_masking"
-                )
-            }) || matches!(
-                entry.plugin_type.as_deref(),
-                Some("network_egress_provider" | "provider_distribution_rule")
-            ) || entry.artifact_id.contains("privacy-masking")
-        }
-        "managed_service" => {
-            matches!(
-                entry.category.as_str(),
-                "runtime-extensions" | "capability-plugins" | "host-extensions"
-            ) && !is_collector
-                && !matches!(
-                    entry.plugin_type.as_deref(),
-                    Some("model_provider" | "other")
-                )
-                && !entry.slot_codes.iter().any(|s| {
-                    matches!(
-                        s.as_str(),
-                        "model_provider"
-                            | "network_egress_provider"
-                            | "provider_distribution_rule"
-                            | "other"
-                    )
-                })
-                && !entry.artifact_id.contains("privacy-masking")
-        }
-        "other" => !matches!(
-            entry.category.as_str(),
-            "runtime-extensions"
-                | "capability-plugins"
-                | "host-extensions"
-                | "agent-flow"
-                | "mcp"
-                | "i18n"
-                | "applications-demo"
-        ),
-        _ => false,
-    }
+    crate::official_extension_catalog::matches_slot_group(
+        entry.slot_group.as_deref(),
+        &entry.slot_codes,
+        entry.plugin_type.as_deref(),
+        slot,
+    )
 }
 
 pub(super) fn installed_entry_matches_query(

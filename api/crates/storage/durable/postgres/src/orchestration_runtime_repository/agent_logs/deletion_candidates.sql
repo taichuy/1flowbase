@@ -1,6 +1,6 @@
 select t.id as record_id, coalesce(m.run_ids, '{}'::uuid[]) as native_run_ids
 from application_run_log_tasks t
-join applications a on a.id=t.application_id and a.scope_id=t.scope_id
+join applications a on a.lifecycle_state = 'active' and a.id=t.application_id and a.scope_id=t.scope_id
 left join lateral (
     select array_agg(f.id order by f.id) as run_ids,
            bool_and(f.status in ('succeeded','failed','cancelled','incomplete')

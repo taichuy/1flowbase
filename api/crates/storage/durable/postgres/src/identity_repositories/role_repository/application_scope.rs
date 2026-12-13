@@ -99,7 +99,7 @@ pub(super) async fn list_applications(
                 and i.application_kind = s.application_kind and i.application_id = a.id
             left join application_publication_versions p on $3 = 'workflow_extension'
                 and p.application_id = a.id and p.active
-            where a.workspace_id = r.workspace_id and a.application_type = $4
+            where a.lifecycle_state = 'active' and a.workspace_id = r.workspace_id and a.application_type = $4
               and a.workflow_trigger_type is not distinct from $5
               and (not $6 or i.application_id is not null)
               and ($7::text is null
@@ -167,7 +167,7 @@ pub(crate) async fn role_application_scope_by_id<'e>(
     let headers = sqlx::query(
         r#"select s.application_kind, s.mode, array(
         select item.application_id from role_application_scope_items item
-        join applications a on a.id = item.application_id and a.workspace_id = r.workspace_id
+        join applications a on a.lifecycle_state = 'active' and a.id = item.application_id and a.workspace_id = r.workspace_id
         where item.role_id = s.role_id and item.application_kind = s.application_kind
         ) as ids from role_application_scopes s join roles r on r.id = s.role_id
         where r.scope_kind = 'workspace' and r.workspace_id = $1 and r.id = $2"#,
@@ -234,7 +234,7 @@ pub(super) async fn replace(
         // Stable lock order keeps a target from changing kind/workspace before commit.
         let targets: Vec<(Uuid, String, Option<String>)> = sqlx::query_as(
             "select id, application_type, workflow_trigger_type from applications \
-             where workspace_id = $1 and id = any($2) order by id for share",
+             where lifecycle_state = 'active' and workspace_id = $1 and id = any($2) order by id for share",
         )
         .bind(input.workspace_id)
         .bind(expected.keys().copied().collect::<Vec<_>>())
