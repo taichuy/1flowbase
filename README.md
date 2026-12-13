@@ -263,7 +263,7 @@ Development guidelines:
 
 ## License
 
-The community edition is licensed under [Apache 2.0](./LICENSE) and permits commercial use. The community asks users to keep the logo and links outside the options available in system settings. This request is separate from the license terms. Paid multi-tenancy and commercial white-label support are planned. See the [license guide](https://1flowbase.taichuy.com/license/?utm_source=github&utm_medium=readme).
+This project is licensed under [Apache-2.0](./LICENSE).
 
 ---
 
