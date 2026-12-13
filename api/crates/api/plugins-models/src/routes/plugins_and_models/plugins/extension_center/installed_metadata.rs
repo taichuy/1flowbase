@@ -235,6 +235,28 @@ pub(super) async fn populate_installed_entry_metadata(
         }
     }
 
+    let masks_content = plugin
+        .and_then(|p| p.metadata_json.pointer("/managed/module/contributions"))
+        .and_then(serde_json::Value::as_array)
+        .is_some_and(|contributions| {
+            contributions.iter().any(|item| {
+                item.get("required_permissions")
+                    .and_then(serde_json::Value::as_array)
+                    .is_some_and(|permissions| {
+                        permissions.iter().any(|permission| {
+                            permission == extension_contracts::PRIVACY_POLICY_SYNC_PERMISSION
+                        })
+                    })
+            })
+        });
+    response.slot_group = crate::official_extension_catalog::plugin_slot_group(
+        &response.category,
+        &response.slot_codes,
+        response.plugin_type.as_deref(),
+        masks_content,
+    )
+    .map(str::to_owned);
+
     // Translate only the bundled manifest copy, not custom text or another installation.
     if locale == "zh_Hans"
         && current.is_system_reserved

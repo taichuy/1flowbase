@@ -169,18 +169,20 @@ impl ManagedInstallationSwitchLease for PgManagedInstallationSwitchLease {
                     control_plane_contracts::ports::LifecycleDeliveryPauseReason::InstallationInactive,
                 ).await?;
                 if self.system_service {
-                    crate::privacy_masking_repository::transfer_official_policies_for_switch_in_tx(
+                    crate::privacy_masking_repository::transfer_policies_for_switch_in_tx(
                         transaction,
                         self.current,
                         self.target,
+                        &self.authority.snapshots,
+                    )
+                    .await?;
+                } else {
+                    crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
+                        transaction,
+                        &[self.current],
                     )
                     .await?;
                 }
-                crate::privacy_masking_repository::delete_policies_for_installations_in_tx(
-                    transaction,
-                    &[self.current],
-                )
-                .await?;
             }
             if self.system_service {
                 let installation = self

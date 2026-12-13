@@ -123,6 +123,7 @@ const installedEntry = {
   catalog_id: 'runtime-extensions:taichuy/openai',
   organization: 'taichuy',
   artifact_id: 'openai',
+  slot_group: 'model_provider' as const,
   version: '1.0.0',
   node_id: 'node-1',
   source_kind: 'official',
@@ -211,6 +212,7 @@ const catalogEntry = {
   trust: 'official',
   warnings: [],
   compatibility: null,
+  slot_group: 'model_provider' as const,
   slot_codes: ['model_provider'],
   keywords: ['openai', 'provider'],
   mcp_instances: []
