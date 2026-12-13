@@ -741,7 +741,33 @@ async fn agent_logs_migration_preserves_native_task_and_flow_ownership() {
     .run(store.pool())
     .await
     .unwrap();
-    let seeded = seed_runtime_base(&store).await;
+    // The live editor now checks applications.lifecycle_state, which did not
+    // exist at this migration boundary. Seed only the historical editor rows.
+    let workspace_id = seed_workspace(&store, "logs-migration").await;
+    let actor_user_id = seed_user(&store, workspace_id, "runtime-owner").await;
+    let application_id = Uuid::now_v7();
+    let flow_id = Uuid::now_v7();
+    let draft_id = Uuid::now_v7();
+    let draft_updated_at = sqlx::query_scalar(
+        "with app as (
+            insert into applications(id,workspace_id,application_type,name,description,created_by,updated_by)
+            values ($1,$2,'agent_flow','Historical flow','',$3,$3) returning id,scope_id
+        ), flow as (
+            insert into flows(id,application_id,scope_id,created_by,updated_by)
+            select $4,id,scope_id,$3,$3 from app returning id,scope_id
+        ) insert into flow_drafts(id,flow_id,scope_id,schema_version,document,created_by,updated_by)
+          select $5,id,scope_id,'1flowbase.flow/v2','{}'::jsonb,$3,$3 from flow returning updated_at",
+    )
+    .bind(application_id).bind(workspace_id).bind(actor_user_id).bind(flow_id).bind(draft_id)
+    .fetch_one(store.pool()).await.unwrap();
+    let seeded = RuntimeSeedState {
+        workspace_id,
+        actor_user_id,
+        application_id,
+        flow_id,
+        draft_id,
+        draft_updated_at,
+    };
     let compiled = seed_compiled_plan(&store, &seeded).await;
     // This database intentionally stops before Agent Logs migrations. Seed the
     // retained flow and its summary through the SQL contract available then;

@@ -31,6 +31,8 @@ pub struct PgControlPlaneStore {
         Option<std::sync::Arc<dyn control_plane_contracts::ports::CommunicationLifecycleObserver>>,
     pub(crate) lifecycle_observer:
         Option<std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>>,
+    pub(crate) agent_log_privacy:
+        Option<std::sync::Arc<dyn control_plane_contracts::ports::AgentLogPrivacy>>,
     pub(crate) privacy_masking_invalidation_observer: Option<
         std::sync::Arc<dyn control_plane_contracts::ports::PrivacyMaskingInvalidationObserver>,
     >,
@@ -60,6 +62,7 @@ impl PgControlPlaneStore {
             lifecycle_observer: None,
             application_lifecycle_observer: None,
             communication_lifecycle_observer: None,
+            agent_log_privacy: None,
             privacy_masking_invalidation_observer: None,
             runtime_table_name_policy: crate::RuntimeTableNamePolicy::default(),
             lifecycle_publication_catalog: std::sync::Arc::new(
@@ -115,6 +118,14 @@ impl PgControlPlaneStore {
         observer: std::sync::Arc<dyn control_plane_contracts::ports::LifecycleFactObserver>,
     ) -> Self {
         self.lifecycle_observer = Some(observer);
+        self
+    }
+
+    pub fn with_agent_log_privacy(
+        mut self,
+        privacy: std::sync::Arc<dyn control_plane_contracts::ports::AgentLogPrivacy>,
+    ) -> Self {
+        self.agent_log_privacy = Some(privacy);
         self
     }
 
@@ -176,6 +187,7 @@ impl PgControlPlaneStore {
             lifecycle_observer: self.lifecycle_observer.clone(),
             application_lifecycle_observer: self.application_lifecycle_observer.clone(),
             communication_lifecycle_observer: self.communication_lifecycle_observer.clone(),
+            agent_log_privacy: self.agent_log_privacy.clone(),
             privacy_masking_invalidation_observer: self
                 .privacy_masking_invalidation_observer
                 .clone(),

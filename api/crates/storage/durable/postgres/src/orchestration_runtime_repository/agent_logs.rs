@@ -18,6 +18,25 @@ pub(super) async fn ingest(
         costs.len() == batch.events.len(),
         "agent_logs.cost_snapshot"
     );
+    // Resolve before taking a connection: a cache miss can itself require the pool.
+    let mask = match &store.agent_log_privacy {
+        Some(privacy) => privacy
+            .prepare_agent_log_mask(scope_id)
+            .await
+            .map_err(|_| anyhow!("agent_logs.privacy_unavailable"))?,
+        None => {
+            // Standalone stores cannot silently bypass a published policy.
+            anyhow::ensure!(
+                store
+                    .list_active_privacy_masking_policies(scope_id)
+                    .await
+                    .map_err(|_| anyhow!("agent_logs.privacy_unavailable"))?
+                    .is_empty(),
+                "agent_logs.privacy_unavailable"
+            );
+            None
+        }
+    };
     let mut tx = store.pool().begin().await?;
     // Lock application before source identity so deletion cannot interleave any ingest.
     sqlx::query("select pg_advisory_xact_lock_shared(hashtextextended($1,0))")
@@ -43,7 +62,8 @@ pub(super) async fn ingest(
     let mut records = BTreeSet::new();
     let mut changed_records = BTreeSet::new();
     for (event, cost) in batch.events.iter().zip(costs) {
-        let payload = serde_json::to_value(event)?;
+        // Receipt identity is over the ORIGINAL event, even after policy changes.
+        let mut payload = serde_json::to_value(event)?;
         let (hash, _) = canonical_runtime_json_identity(
             &json!({"source_client":batch.source_client,"event":payload}),
         )?;
@@ -55,6 +75,16 @@ pub(super) async fn ingest(
             records.insert(record);
             continue;
         }
+        // Only the masked value may reach titles, previews, raw columns and content hashes.
+        let protected;
+        let event = if let Some(mask) = &mask {
+            mask(&mut payload).map_err(|_| anyhow!("agent_logs.privacy_unavailable"))?;
+            protected = serde_json::from_value::<AgentLogEvent>(payload.clone())
+                .map_err(|_| anyhow!("agent_logs.privacy_unavailable"))?;
+            &protected
+        } else {
+            event
+        };
         let record_id =
             ensure_task(&mut tx, application_id, scope_id, api_key_id, batch, event).await?;
         let request_id = record_id;

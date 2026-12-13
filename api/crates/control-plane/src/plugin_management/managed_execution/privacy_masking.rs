@@ -117,24 +117,34 @@ impl ManagedPrivacyMaskingService {
             }
             Request::SyncPolicy { policy } => {
                 let (workspace_id, actor_user_id) = require_caller_workspace_and_actor(binding)?;
+                request.validate()?;
                 let mut policy = policy.clone();
                 for subject in &mut policy.subject_bindings {
-                    let id = parse_uuid(&subject.subject_id)?;
-                    let owned = match subject.subject_kind {
-                        PrivacyMaskingSubjectKind::ModelProviderInstance => self
-                            .model_providers
-                            .get_instance(workspace_id, id)
-                            .await
-                            .map_err(map_storage_error)?
-                            .is_some(),
-                        PrivacyMaskingSubjectKind::AgentFlow => self
-                            .applications
-                            .get_application(workspace_id, id)
-                            .await
-                            .map_err(map_storage_error)?
-                            .is_some_and(|app| {
-                                app.application_type == domain::ApplicationType::AgentFlow
-                            }),
+                    let (id, owned) = match subject.subject_kind {
+                        // The global collection subject was validated above and has no resource UUID.
+                        PrivacyMaskingSubjectKind::AgentLogs => continue,
+                        PrivacyMaskingSubjectKind::ModelProviderInstance => {
+                            let id = parse_uuid(&subject.subject_id)?;
+                            let owned = self
+                                .model_providers
+                                .get_instance(workspace_id, id)
+                                .await
+                                .map_err(map_storage_error)?
+                                .is_some();
+                            (id, owned)
+                        }
+                        PrivacyMaskingSubjectKind::AgentFlow => {
+                            let id = parse_uuid(&subject.subject_id)?;
+                            let owned = self
+                                .applications
+                                .get_application(workspace_id, id)
+                                .await
+                                .map_err(map_storage_error)?
+                                .is_some_and(|app| {
+                                    app.application_type == domain::ApplicationType::AgentFlow
+                                });
+                            (id, owned)
+                        }
                     };
                     if !owned {
                         let mut error = HostServiceError::new("privacy_subject_not_in_workspace");

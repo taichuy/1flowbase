@@ -286,3 +286,5 @@ include!("privacy_masking_integration/workspace_isolation.rs");
 include!("privacy_masking_integration/policy_lifecycle.rs");
 include!("privacy_masking_integration/run_conversation_restore.rs");
 include!("privacy_masking_integration/debug_event_sidecars.rs");
+
+include!("privacy_masking_integration/agent_logs.rs");
