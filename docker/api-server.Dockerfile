@@ -45,7 +45,7 @@ RUN chmod 0755 /usr/local/bin/package-model-pricing-bootstrap \
       /model-pricing
 
 # The bundled ZIP and receipt are target-independent; fetch and package them natively.
-FROM --platform=$BUILDPLATFORM node:24.22.1-alpine AS application-template-bootstrap
+FROM --platform=$BUILDPLATFORM node:24-alpine AS application-template-bootstrap
 
 ARG APPLICATION_TEMPLATE_REPOSITORY=taichuy/1flowbase-official-plugins
 # Immutable application template snapshot; changing a package also bumps its release_version.
@@ -58,7 +58,7 @@ RUN sh /usr/local/bin/package-application-templates \
       "${APPLICATION_TEMPLATE_REF}" \
       /application-templates
 
-FROM node:24.22.1-bookworm-slim AS runtime-base
+FROM node:24-bookworm-slim AS runtime-base
 
 ARG APP_UID=1000
 ARG APP_GID=1000

@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:24.22.1-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 WORKDIR /workspace
 
