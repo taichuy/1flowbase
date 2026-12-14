@@ -462,3 +462,45 @@ fn inventory_version_and_current_share_diagnosis_but_managed_hook_redacts_detail
     }
     assert!(!view.to_string().contains("private diagnostic"));
 }
+
+#[tokio::test]
+async fn slot_group_projects_contribution_declarations_and_filters_the_same_dto() {
+    for (code, permission, group, excluded) in [
+        (
+            "redactor",
+            "privacy.policy.sync",
+            "gateway_network",
+            "managed_service",
+        ),
+        (
+            "privacy-masking-demo",
+            "service.execute",
+            "managed_service",
+            "gateway_network",
+        ),
+    ] {
+        let current = sample_extension_record(code, None, json!({}));
+        let plugin = sample_plugin_record(
+            current.id,
+            code,
+            json!({
+                "slot_codes": [], "plugin_type": "managed_service",
+                "managed": { "module": { "contributions": [{"required_permissions": [permission]}] } }
+            }),
+        );
+        let mut row = to_local_inventory_entry(current.clone()).unwrap();
+        populate_installed_entry_metadata(
+            &mut row,
+            &current,
+            Some(&plugin),
+            None,
+            None,
+            runtime_profile::FALLBACK_LOCALE,
+        )
+        .await;
+        assert_eq!(row.slot_group.as_deref(), Some(group));
+        assert!(row.slot_codes.is_empty());
+        assert!(super::installed_entry_matches_slot(&row, group));
+        assert!(!super::installed_entry_matches_slot(&row, excluded));
+    }
+}

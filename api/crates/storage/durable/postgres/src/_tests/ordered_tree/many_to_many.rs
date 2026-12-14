@@ -6,7 +6,12 @@ use storage_durable::{
     runtime_model_availability::RuntimeModelError, runtime_record_repository::*,
 };
 
-async fn add_field(store: &PgControlPlaneStore, model_id: Uuid, code: &str, target: Option<Uuid>) {
+pub(super) async fn add_field(
+    store: &PgControlPlaneStore,
+    model_id: Uuid,
+    code: &str,
+    target: Option<Uuid>,
+) {
     store
         .add_model_field(&AddModelFieldInput {
             actor_user_id: Uuid::nil(),
@@ -37,7 +42,7 @@ async fn add_field(store: &PgControlPlaneStore, model_id: Uuid, code: &str, targ
         .unwrap();
 }
 
-async fn general(
+pub(super) async fn general(
     store: &PgControlPlaneStore,
     scope: Uuid,
     code: &str,
@@ -66,7 +71,7 @@ async fn general(
         .unwrap()
 }
 
-async fn refreshed(store: &PgControlPlaneStore, id: Uuid) -> ModelMetadata {
+pub(super) async fn refreshed(store: &PgControlPlaneStore, id: Uuid) -> ModelMetadata {
     runtime_metadata(
         &store
             .get_model_definition(Uuid::nil(), id)

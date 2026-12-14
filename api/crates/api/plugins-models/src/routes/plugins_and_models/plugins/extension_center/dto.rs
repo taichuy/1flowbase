@@ -86,6 +86,7 @@ pub struct LocalExtensionInventoryEntryResponse {
     pub icon: Option<String>,
     pub protocol: Option<String>,
     pub plugin_type: Option<String>,
+    pub slot_group: Option<String>,
     pub slot_codes: Vec<String>,
     pub host_version_requirement: Option<String>,
     pub settings_path: Option<String>,
@@ -195,6 +196,7 @@ pub struct ExtensionCatalogGatewayEntryResponse {
     pub version: String,
     pub description: String,
     pub host_version_requirement: String,
+    pub slot_group: Option<String>,
     pub slot_codes: Vec<String>,
     pub keywords: Vec<String>,
     #[schema(value_type = Object)]

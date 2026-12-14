@@ -90,27 +90,48 @@ fn ac_003_every_console_route_is_owned_by_a_compiled_authorization_operation() {
     let settings = compile_core_settings_feature_registry().unwrap();
     let bindings = migrated_core_console_contract_bindings();
     let registry = compile_migrated_core_console_operation_registry(&settings, &bindings).unwrap();
-    let mut expected_operation_ids = BTreeSet::new();
+    let mut expected_profile_ids = BTreeSet::new();
 
     for binding in &bindings {
         match &binding.ownership {
             ConsoleRouteOwnership::Authenticated => {
-                expected_operation_ids.insert("core.authenticated");
+                expected_profile_ids.insert("core.authenticated");
             }
             ConsoleRouteOwnership::ConsoleOperation(operation_id) => {
-                expected_operation_ids.insert(operation_id.as_str());
+                // The two controls own separate routes but reuse the delete grant.
+                let profile = match operation_id.as_str() {
+                    "stop_application_deletion" | "resume_application_deletion" => {
+                        let operation = registry
+                            .inventory()
+                            .operations
+                            .iter()
+                            .find(|op| op.operation_id == *operation_id)
+                            .expect("deletion control must own a compiled operation");
+                        assert_eq!(
+                            operation.routes.as_slice(),
+                            std::slice::from_ref(&binding.route)
+                        );
+                        assert_eq!(
+                            operation.authorization_profile_id,
+                            access_control::APPLICATIONS_DELETE_OPERATION_ID
+                        );
+                        access_control::APPLICATIONS_DELETE_OPERATION_ID
+                    }
+                    id => id,
+                };
+                expected_profile_ids.insert(profile);
             }
         }
     }
 
-    expected_operation_ids.insert(access_control::WorkflowExtensionTarget::ID);
-    let compiled_operation_ids = registry
+    expected_profile_ids.insert(access_control::WorkflowExtensionTarget::ID);
+    let compiled_profile_ids = registry
         .inventory()
         .operations
         .iter()
         .map(|operation| operation.authorization_profile_id.as_str())
         .collect::<BTreeSet<_>>();
-    assert_eq!(compiled_operation_ids, expected_operation_ids);
+    assert_eq!(compiled_profile_ids, expected_profile_ids);
 }
 
 #[test]

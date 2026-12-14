@@ -17,6 +17,7 @@ fn decode(bytes: &[u8]) -> Result<Directory> {
     Ok(serde_json::from_slice(&zstd::stream::decode_all(bytes)?)?)
 }
 
+#[cfg(any(test, feature = "storage-maintenance"))]
 pub(super) async fn pack(
     tx: &mut Transaction<'_, Postgres>,
     run: Uuid,
@@ -78,7 +79,7 @@ pub(super) async fn reopen(
     run: Uuid,
     request: Uuid,
     new_section: Option<&Value>,
-) -> Result<bool> {
+) -> Result<()> {
     let bytes: Option<Vec<u8>> = sqlx::query_scalar("select packed_directory from client_trajectory_captures where request_id=$1 and flow_run_id=$2 and directory_packed for update").bind(request).bind(run).fetch_optional(&mut **tx).await?;
     if let Some(bytes) = bytes {
         let new_hash = new_section
@@ -90,9 +91,8 @@ pub(super) async fn reopen(
         sqlx::query("insert into client_trajectory_steps select * from jsonb_populate_recordset(null::client_trajectory_steps,$1)").bind(Json(dir.steps)).execute(&mut **tx).await?;
         sqlx::query("insert into client_trajectory_sections select * from jsonb_populate_recordset(null::client_trajectory_sections,$1)").bind(Json(dir.sections)).execute(&mut **tx).await?;
         sqlx::query("update client_trajectory_captures set directory_packed=false,packed_directory=null,legacy_section_locators=null,packed_step_ids='{}',packed_content_ids='{}',emitted_response_ids='{}',last_emitted_assistant_text=null,last_emitted_assistant_sequence=null where request_id=$1").bind(request).execute(&mut **tx).await?;
-        return Ok(true);
     }
-    Ok(false)
+    Ok(())
 }
 
 // Keep unpacked rows and their packed replacements in a single MVCC snapshot.

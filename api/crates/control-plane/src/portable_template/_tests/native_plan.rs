@@ -1,4 +1,5 @@
 use super::*;
+use std::collections::BTreeSet;
 use TemplateMergeDecision::*;
 
 fn history(package: &PortableTemplatePackage) -> Vec<TemplateResourceBaseline> {
@@ -28,6 +29,7 @@ fn plan(
         &BTreeMap::new(),
         baselines,
         &BTreeMap::new(),
+        &BTreeSet::new(),
     )
     .unwrap()
 }
@@ -272,4 +274,113 @@ fn native_identity_default_tabs_preserve_first_match_and_mapping_presence() {
     target.pages[0].tabs[0].blocks[0].runtime_descriptor["contribution"]["code"] = json!("other");
     map_existing_template_identities(&source, &target, &mut ids);
     assert!(!ids.contains_key("source-install"));
+}
+
+#[test]
+fn native_model_code_binding_requires_an_unoccupied_compatible_superset() {
+    let mut source = snapshot();
+    let mut required = model(1, "orders");
+    required.fields.push(
+        serde_json::from_value(json!({
+            "id": Uuid::from_u128(10), "code": "label", "title": "Label", "field_kind": "string",
+            "is_system": false, "is_required": false, "api_required": false, "is_unique": false,
+            "display_options": {}, "relation_options": {}
+        }))
+        .unwrap(),
+    );
+    source.data_models.push(required.clone());
+    let mut compatible = required.clone();
+    compatible.id = Uuid::from_u128(2);
+    compatible.fields[0].id = Uuid::from_u128(20);
+    compatible.fields.push(PortableModelField {
+        id: Uuid::from_u128(21),
+        code: "extra".into(),
+        ..compatible.fields[0].clone()
+    });
+    let mut target = snapshot();
+    target.data_models.push(compatible.clone());
+    let mut ids = BTreeMap::new();
+    let reference_only_fields = map_existing_template_identities(&source, &target, &mut ids);
+    assert_eq!(ids[&required.id.to_string()], compatible.id.to_string());
+    assert_eq!(
+        ids[&required.fields[0].id.to_string()],
+        compatible.fields[0].id.to_string()
+    );
+    let plan = plan_native_template(
+        &source,
+        &target,
+        &ids,
+        &[],
+        &BTreeMap::new(),
+        &reference_only_fields,
+    )
+    .unwrap();
+    let preview = preview_portable_template_with_merge_plan(&source, &target, &ids, &plan);
+    assert!(preview.valid, "{:?}", preview.failures);
+    assert_eq!(plan.len(), 2);
+    assert!(plan.iter().all(|item| item.decision == SkipUnknownBaseline));
+    let mut field_history = history(&target)
+        .into_iter()
+        .find(|b| b.target_id == compatible.fields[0].id.to_string())
+        .unwrap();
+    field_history.key.source_id = required.fields[0].id.to_string();
+    source.data_models[0].fields[0].title = "Upstream changed".into();
+    let plan = plan_native_template(
+        &source,
+        &target,
+        &ids,
+        &[field_history],
+        &BTreeMap::new(),
+        &reference_only_fields,
+    )
+    .unwrap();
+    assert!(plan.iter().all(|item| item.decision == SkipUnknownBaseline));
+
+    target.data_models[0].fields[0].is_system = true;
+    let plan = plan_native_template(
+        &source,
+        &target,
+        &ids,
+        &[],
+        &BTreeMap::new(),
+        &reference_only_fields,
+    )
+    .unwrap();
+    assert!(plan.iter().all(|item| item.decision == SkipUnknownBaseline));
+
+    let cases: [fn(&mut PortableDataModel); 4] = [
+        |model| model.fields.clear(),
+        |model| model.fields[0].field_kind = domain::ModelFieldKind::Boolean,
+        |model| model.template_code = "other".into(),
+        |model| model.builtin = true,
+    ];
+    for change in cases {
+        target.data_models[0] = compatible.clone();
+        change(&mut target.data_models[0]);
+        let mut ids = BTreeMap::new();
+        let reference_only_fields = map_existing_template_identities(&source, &target, &mut ids);
+        assert!(ids.is_empty());
+        let plan = plan_native_template(
+            &source,
+            &target,
+            &ids,
+            &[],
+            &BTreeMap::new(),
+            &reference_only_fields,
+        )
+        .unwrap();
+        let preview = preview_portable_template_with_merge_plan(&source, &target, &ids, &plan);
+        assert!(preview
+            .failures
+            .iter()
+            .any(|failure| failure == "portable_template_model_code_conflict:orders"));
+    }
+
+    target.data_models[0] = compatible.clone();
+    source
+        .data_models
+        .push(model(compatible.id.as_u128(), "other"));
+    let mut ids = BTreeMap::new();
+    map_existing_template_identities(&source, &target, &mut ids);
+    assert!(!ids.contains_key(&required.id.to_string()));
 }

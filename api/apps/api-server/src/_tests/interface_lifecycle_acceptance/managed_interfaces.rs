@@ -215,6 +215,15 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "system.theme.activate",
             "http.console.system-theme.activate.v1",
         ),
+        // ba02290d4: controls for an in-progress application deletion.
+        (
+            "applications.deletion.stop",
+            "http.console.applications.deletion.stop.v1",
+        ),
+        (
+            "applications.deletion.resume",
+            "http.console.applications.deletion.resume.v1",
+        ),
     ];
     let expected = |baseline: &str, added: &str, removed: &str, additions: &[&str]| {
         let mut ids = inventory[baseline]

@@ -23,6 +23,7 @@ pub(crate) enum CoreConsoleRouteSelector {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct CoreConsoleOperationSpec {
     pub(crate) root_workspace_only: bool,
+    pub(crate) authorization_profile_id: Option<&'static str>,
     pub(crate) operation_id: &'static str,
     pub(crate) policy_group: CoreConsolePolicyGroupSpec,
     pub(crate) authorization: CoreConsoleAuthorizationSpec,
@@ -35,6 +36,7 @@ const fn authenticated_routes(
 ) -> CoreConsoleOperationSpec {
     CoreConsoleOperationSpec {
         root_workspace_only: false,
+        authorization_profile_id: None,
         operation_id,
         policy_group: CoreConsolePolicyGroupSpec::Other(other_group_id),
         authorization: CoreConsoleAuthorizationSpec::Authenticated,
@@ -48,6 +50,7 @@ const fn authenticated_operation(
 ) -> CoreConsoleOperationSpec {
     CoreConsoleOperationSpec {
         root_workspace_only: false,
+        authorization_profile_id: Some(operation_id),
         operation_id,
         policy_group: CoreConsolePolicyGroupSpec::Other(other_group_id),
         authorization: CoreConsoleAuthorizationSpec::Authenticated,
@@ -61,6 +64,7 @@ const fn settings(
 ) -> CoreConsoleOperationSpec {
     CoreConsoleOperationSpec {
         root_workspace_only: false,
+        authorization_profile_id: Some(operation_id),
         operation_id,
         policy_group: CoreConsolePolicyGroupSpec::SettingsFeature(feature_id),
         authorization: CoreConsoleAuthorizationSpec::Simple,
@@ -81,6 +85,7 @@ const fn root_only_settings(
 const fn other(operation_id: &'static str, group_id: &'static str) -> CoreConsoleOperationSpec {
     CoreConsoleOperationSpec {
         root_workspace_only: false,
+        authorization_profile_id: Some(operation_id),
         operation_id,
         policy_group: CoreConsolePolicyGroupSpec::Other(group_id),
         authorization: CoreConsoleAuthorizationSpec::Simple,
@@ -96,6 +101,7 @@ const fn resource_action(
 ) -> CoreConsoleOperationSpec {
     CoreConsoleOperationSpec {
         root_workspace_only: false,
+        authorization_profile_id: Some(operation_id),
         operation_id,
         policy_group: CoreConsolePolicyGroupSpec::SettingsFeature(feature_id),
         authorization: CoreConsoleAuthorizationSpec::ResourceAction {
@@ -387,6 +393,10 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("extension_center.install", "system.extension-center"),
     settings("extension_center.install.upload", "system.extension-center"),
     settings("extension_center.update", "system.extension-center"),
+    settings("system_templates.catalog", "system.extension-center"),
+    settings("system_templates.download", "system.extension-center"),
+    settings("system_templates.preview", "system.extension-center"),
+    settings("system_templates.install", "system.extension-center"),
     other("js_dependencies.view", "other.js-dependencies"),
     settings("mcp.bundle_library.current.switch", "system.mcp-management"),
     settings("mcp.bundle_library.import", "system.mcp-management"),
@@ -742,11 +752,7 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("system.runtime_profile.view", "system.system-runtime"),
     settings("system.runtime_processes.view", "system.system-runtime"),
     settings("system.runtime_process.terminate", "system.system-runtime"),
-    settings("system_templates.catalog", "system.backups"),
     settings("system_templates.export", "system.backups"),
-    settings("system_templates.download", "system.backups"),
-    settings("system_templates.preview", "system.backups"),
-    settings("system_templates.install", "system.backups"),
     settings("system_backups.catalog", "system.backups"),
     settings("system_backups.create", "system.backups"),
     settings("system_backups.delete", "system.backups"),
@@ -768,4 +774,22 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
         ..settings("roles.application_scope.applications.list", "system.roles")
     },
     settings("roles.application_scope.replace", "system.roles"),
+    CoreConsoleOperationSpec {
+        authorization_profile_id: Some("applications.delete"),
+        ..resource_action(
+            "stop_application_deletion",
+            "system.applications",
+            "applications",
+            "delete",
+        )
+    },
+    CoreConsoleOperationSpec {
+        authorization_profile_id: Some("applications.delete"),
+        ..resource_action(
+            "resume_application_deletion",
+            "system.applications",
+            "applications",
+            "delete",
+        )
+    },
 ];

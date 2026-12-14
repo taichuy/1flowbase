@@ -19,6 +19,47 @@ impl ConsoleInterfacePort<ApplicationsInput, ApplicationsOutput> for Unavailable
 }
 
 #[test]
+fn deletion_controls_project_the_persisted_status_without_reactivating_the_application() {
+    for (input, variant, lifecycle_state) in [
+        (
+            ApplicationsInput::StopDeletion {
+                application_id: Uuid::nil(),
+            },
+            "StopDeletion",
+            "delete_paused",
+        ),
+        (
+            ApplicationsInput::ResumeDeletion {
+                application_id: Uuid::nil(),
+            },
+            "ResumeDeletion",
+            "deleting",
+        ),
+    ] {
+        assert_eq!(
+            input.project_for_managed_hook().unwrap()["variant"],
+            variant
+        );
+        let status = super::super::ApplicationDeletionStatusResponse {
+            lifecycle_state: lifecycle_state.into(),
+            deletion_total_units: 41,
+            deletion_completed_units: 17,
+        };
+        let payload = serde_json::json!({"lifecycle_state":lifecycle_state,"deletion_total_units":41,"deletion_completed_units":17});
+        assert_eq!(serde_json::json!(&status), payload);
+        let output = ApplicationsOutput::DeletionStatus(status)
+            .project_for_managed_hook()
+            .unwrap();
+        assert_eq!(output["0"], payload);
+        assert!(jsonschema::validator_for(
+            &ApplicationsOutput::managed_projection_schema().unwrap()
+        )
+        .unwrap()
+        .is_valid(&output));
+    }
+}
+
+#[test]
 fn schedule_creation_accepts_omitted_or_empty_timezone() {
     for input in [
         serde_json::json!({"cron": "0 9 * * *"}),

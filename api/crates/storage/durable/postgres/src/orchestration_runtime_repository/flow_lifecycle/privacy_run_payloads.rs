@@ -30,6 +30,7 @@ impl PgControlPlaneStore {
         .bind(workspace_id)
         .fetch_one(&mut *tx)
         .await?;
+        trace_pages::restore(&mut tx, flow_run_id, workspace_id).await?;
         let application_id: Uuid = row.try_get("application_id")?;
         let original_title: String = row.try_get("title")?;
         let original_input: Value = row.try_get("input_payload")?;

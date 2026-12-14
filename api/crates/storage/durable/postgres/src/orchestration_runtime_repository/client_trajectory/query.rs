@@ -118,19 +118,6 @@ impl PgControlPlaneStore {
                 })
             })
             .collect::<Result<Vec<_>>>()?;
-        let request_roots = index
-            .iter()
-            .filter(|p| p.category == "request")
-            .cloned()
-            .collect::<Vec<_>>();
-        let time_start = index
-            .iter()
-            .min_by_key(|p| timestamp(Some(&p.created_at)).ok().flatten())
-            .map(|p| p.created_at.clone());
-        let time_end = index
-            .iter()
-            .max_by_key(|p| timestamp(Some(&p.created_at)).ok().flatten())
-            .map(|p| p.created_at.clone());
         // Focus is validated against the complete membership before interactive filtering.
         let focus = query
             .focus_step_id
@@ -142,11 +129,29 @@ impl PgControlPlaneStore {
                     .ok_or(TrajectoryTargetNotFound)
             })
             .transpose()?;
+        let scope_len = index.len();
+        let mut request_roots = Vec::new();
+        let (mut earliest, mut latest) = (None, None);
+        let mut time_start: Option<String> = None;
+        let mut time_end: Option<String> = None;
         index.retain(|p| {
-            timestamp(Some(&p.created_at))
-                .ok()
-                .flatten()
-                .is_some_and(|time| from.is_none_or(|f| time >= f) && to.is_none_or(|t| time <= t))
+            let time = timestamp(Some(&p.created_at)).ok().flatten();
+            if query.index_only {
+                if p.category == "request" {
+                    request_roots.push(p.clone());
+                }
+                // Original domain: invalid times sort first, first minimum and last
+                // maximum win ties, preserving the exact persisted timestamp text.
+                if time_start.is_none() || time < earliest {
+                    earliest = time;
+                    time_start.get_or_insert_default().clone_from(&p.created_at);
+                }
+                if time >= latest {
+                    latest = time;
+                    time_end.get_or_insert_default().clone_from(&p.created_at);
+                }
+            }
+            time.is_some_and(|t| from.is_none_or(|a| t >= a) && to.is_none_or(|b| t <= b))
         });
         let keyword = query.keyword.as_deref().unwrap_or("").trim().to_lowercase();
         if !keyword.is_empty() {
@@ -193,23 +198,36 @@ impl PgControlPlaneStore {
         let integrity: String = sqlx::query_scalar("select case when count(*)=0 then 'not_recorded' when bool_or(status not in ('pending','complete') or dropped_count>0 or persist_failed_count>0) then 'incomplete' when bool_or(status='pending') then 'pending' else 'complete' end from client_trajectory_captures c where flow_run_id=$1 and ($2::uuid is null or node_run_id=$2 or exists(select 1 from client_trajectory_node_links l where l.request_id=c.request_id and l.node_run_id=$2)) and ($3::uuid is null or c.request_id=$3)")
             .bind(run).bind(node).bind(query.request_id).fetch_one(self.pool()).await?;
         let mut counts = BTreeMap::new();
-        for point in &index {
-            *counts.entry(point.category.clone()).or_insert(0) += 1;
+        if query.index_only {
+            for point in &index {
+                if let Some(count) = counts.get_mut(&point.category) {
+                    *count += 1;
+                } else {
+                    counts.insert(point.category.clone(), 1);
+                }
+            }
         }
         index.retain(|p| query.category.as_ref().is_none_or(|c| &p.category == c));
         if query.index_only {
+            if index.len() != scope_len {
+                if request_roots.len() <= 1 {
+                    request_roots
+                        .retain(|root| index.iter().any(|p| p.request_id == root.request_id));
+                } else {
+                    let mut requests = HashSet::with_capacity(request_roots.len());
+                    for point in &index {
+                        requests.insert(point.request_id);
+                    }
+                    request_roots.retain(|root| requests.contains(&root.request_id));
+                }
+            }
             return Ok(ClientTrajectoryPage {
                 items: vec![],
                 previous_cursor: None,
                 next_cursor: None,
                 integrity,
                 overview: Some(TrajectoryOverview {
-                    request_roots: Some(
-                        request_roots
-                            .into_iter()
-                            .filter(|root| index.iter().any(|p| p.request_id == root.request_id))
-                            .collect(),
-                    ),
+                    request_roots: Some(request_roots),
                     total_count: index.len() as i64,
                     category_counts: counts,
                     time_start,
@@ -228,32 +246,28 @@ impl PgControlPlaneStore {
                     .ok_or_else(|| anyhow!("invalid trajectory cursor"))
             })
             .transpose()?;
-        let mut candidates: Vec<_> = index
-            .iter()
-            .filter(|p| {
-                boundary.is_none_or(|b| {
-                    if previous {
-                        p.sequence < b
-                    } else {
-                        p.sequence > b
-                    }
-                }) && (query.cursor.is_some() || focus.is_none_or(|f| p.sequence >= f))
-            })
-            .collect();
-        if previous {
-            candidates.reverse();
-        }
-        candidates.truncate(limit);
-        if previous {
-            candidates.reverse();
-        }
+        // SQL orders by sequence and retain preserves that order. A cursor is
+        // exclusive in either direction; focus alone is inclusive.
+        let candidates = match boundary {
+            Some(b) if previous => {
+                let end = index.partition_point(|p| p.sequence < b);
+                &index[end.saturating_sub(limit)..end]
+            }
+            _ => {
+                let start = match boundary {
+                    Some(b) => index.partition_point(|p| p.sequence <= b),
+                    None => focus.map_or(0, |f| index.partition_point(|p| p.sequence < f)),
+                };
+                &index[start..(start + limit).min(index.len())]
+            }
+        };
         let ids: Vec<_> = candidates.iter().map(|p| p.id).collect();
         let first = candidates.first().map(|p| p.sequence);
         let last = candidates.last().map(|p| p.sequence);
         let previous_cursor = first
-            .filter(|first| index.iter().any(|p| p.sequence < *first))
+            .filter(|first| index.first().is_some_and(|p| p.sequence < *first))
             .map(|n| -n);
-        let next_cursor = last.filter(|last| index.iter().any(|p| p.sequence > *last));
+        let next_cursor = last.filter(|last| index.last().is_some_and(|p| p.sequence > *last));
         let items = if ids.is_empty() {
             vec![]
         } else {

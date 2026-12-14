@@ -87,3 +87,51 @@ where
         (self.reader, self.writer)
     }
 }
+
+#[derive(Debug, Error)]
+pub enum PluginDataClientError {
+    #[error(transparent)]
+    Transport(#[from] crate::MultiplexError),
+    #[error(transparent)]
+    Host(extension_contracts::PluginDataError),
+    #[error("invalid plugin data request")]
+    InvalidRequest,
+    #[error("invalid plugin data response")]
+    InvalidResponse,
+}
+
+impl crate::MultiplexEmitter {
+    /// Execute one PluginData v1 batch within this invocation's host-bound scope.
+    pub async fn plugin_data(
+        &self,
+        request: PluginDataRequest,
+    ) -> Result<PluginDataResponse, PluginDataClientError> {
+        request.validate().map_err(PluginDataClientError::Host)?;
+        let count = request.operations.len();
+        let payload =
+            serde_json::to_value(request).map_err(|_| PluginDataClientError::InvalidRequest)?;
+        let response = self
+            .callback(crate::MultiplexHostService::PluginDataV1, payload)
+            .await?;
+        decode_plugin_data(response, count)
+    }
+}
+
+pub(crate) fn decode_plugin_data(
+    value: serde_json::Value,
+    count: usize,
+) -> Result<PluginDataResponse, PluginDataClientError> {
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct Envelope {
+        result: Option<PluginDataResponse>,
+        error: Option<extension_contracts::PluginDataError>,
+    }
+    let envelope: Envelope =
+        serde_json::from_value(value).map_err(|_| PluginDataClientError::InvalidResponse)?;
+    match (envelope.result, envelope.error) {
+        (Some(batch), None) if batch.results.len() == count => Ok(batch),
+        (None, Some(error)) => Err(PluginDataClientError::Host(error)),
+        _ => Err(PluginDataClientError::InvalidResponse),
+    }
+}

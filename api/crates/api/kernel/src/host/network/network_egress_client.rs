@@ -103,6 +103,32 @@ pub struct NetworkEgressHttpRequestScope {
     route_scope: Option<NetworkEgressExecutionScope>,
 }
 
+/// Retain only the most recently used direct transport, not a growing tenant map.
+/// The client owns per-origin sockets, never request headers, cookies or response data.
+#[derive(Default)]
+pub struct ManagedPluginTransport {
+    direct: std::sync::Mutex<Option<(Uuid, Uuid, Client)>>,
+}
+
+impl ManagedPluginTransport {
+    fn direct(&self, workspace: Uuid, installation: Uuid) -> Result<Client> {
+        let mut last = self
+            .direct
+            .lock()
+            .map_err(|_| anyhow::anyhow!("managed transport unavailable"))?;
+        if let Some((w, i, client)) = last.as_ref() {
+            if (*w, *i) == (workspace, installation) {
+                return Ok(client.clone());
+            }
+        }
+        let client = Client::builder()
+            .redirect(reqwest::redirect::Policy::none())
+            .build()?;
+        *last = Some((workspace, installation, client.clone()));
+        Ok(client)
+    }
+}
+
 impl NetworkEgressHttpClientResolver {
     fn configured_backend(
         &self,
@@ -286,7 +312,7 @@ impl NetworkEgressHttpClientResolver {
         &self,
         workspace_id: Uuid,
         installation_id: Uuid,
-        timeout: Option<std::time::Duration>,
+        transport: &ManagedPluginTransport,
     ) -> Result<NetworkEgressHttpRequestScope> {
         let route_scope = self
             .acquire(
@@ -295,21 +321,25 @@ impl NetworkEgressHttpClientResolver {
             )
             .await?;
         ensure_rustls_ring_provider();
-        let mut builder = Client::builder().redirect(reqwest::redirect::Policy::none());
-        if let Some(timeout) = timeout {
-            builder = builder.connect_timeout(timeout).timeout(timeout);
-        }
-        if let Some(scope) = &route_scope {
-            builder = builder.proxy(Proxy::all(&scope.http_proxy_url)?);
-        }
-        let client = match builder.build() {
-            Ok(client) => client,
-            Err(error) => {
-                if let Some(scope) = route_scope {
-                    scope.release().await?;
+        // A configured proxy is lease-bound and must never enter the direct pool.
+        let client = if let Some(scope) = &route_scope {
+            let client = Proxy::all(&scope.http_proxy_url).and_then(|proxy| {
+                Client::builder()
+                    .redirect(reqwest::redirect::Policy::none())
+                    .proxy(proxy)
+                    .build()
+            });
+            match client {
+                Ok(client) => client,
+                Err(error) => {
+                    if let Some(scope) = route_scope {
+                        scope.release().await?;
+                    }
+                    return Err(error.into());
                 }
-                return Err(error.into());
             }
+        } else {
+            transport.direct(workspace_id, installation_id)?
         };
         Ok(NetworkEgressHttpRequestScope {
             client,

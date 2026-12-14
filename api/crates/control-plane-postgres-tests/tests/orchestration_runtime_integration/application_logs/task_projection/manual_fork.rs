@@ -63,11 +63,61 @@ async fn historical_task(
     context: ApplicationRunLogContext,
     tokens: i64,
 ) -> Uuid {
-    let id = create_task_shell(store, seeded, compiled, key, context).await;
+    let id = Uuid::now_v7();
+    let mut log_context = json!(context);
+    if let Some(source) = context.parent_thread_id.or(context.forked_from_thread_id) {
+        let parent: Uuid = sqlx::query_scalar(
+            "select id from flow_runs where application_id=$1 and api_key_id=$2
+             and log_context->>'thread_id'=$3",
+        )
+        .bind(seeded.application_id)
+        .bind(key)
+        .bind(source)
+        .fetch_one(store.pool())
+        .await
+        .unwrap();
+        log_context["parent_run_id"] = json!(parent);
+    }
+    sqlx::query(
+        "insert into flow_runs(id,application_id,flow_id,flow_draft_id,compiled_plan_id,
+            run_mode,status,input_payload,created_by,api_key_id,log_context)
+         values($1,$2,$3,$4,$5,'published_api_run','running',$6,$7,$8,$9)",
+    )
+    .bind(id)
+    .bind(seeded.application_id)
+    .bind(seeded.flow_id)
+    .bind(seeded.draft_id)
+    .bind(compiled.id)
+    .bind(json!({"node-1": context.prompt}))
+    .bind(seeded.actor_user_id)
+    .bind(key)
+    .bind(log_context)
+    .execute(store.pool())
+    .await
+    .unwrap();
     sqlx::query("insert into runtime_events(id,scope_id,flow_run_id,sequence,event_type,layer,source,trust_level,payload,visibility,durability) select gen_random_uuid(),scope_id,id,1,'provider_output_item_done','agent_transition','host','host_fact','{\"item\":{\"type\":\"message\",\"content\":\"done\"}}','workspace','durable' from flow_runs where id=$1").bind(id).execute(store.pool()).await.unwrap();
     sqlx::query("insert into runtime_usage_ledger(id,flow_run_id,total_tokens,usage_status) values(gen_random_uuid(),$1,$2,'recorded')").bind(id).bind(tokens).execute(store.pool()).await.unwrap();
     sqlx::query("insert into runtime_cost_ledger(id,flow_run_id,workspace_id,normalized_cost,cost_source,cost_status) select gen_random_uuid(),id,scope_id,$2::bigint,'local_token_pricing','rated' from flow_runs where id=$1").bind(id).bind(tokens).execute(store.pool()).await.unwrap();
     sqlx::query("update flow_runs set status='succeeded',output_payload='{\"answer\":\"done\"}',finished_at=now() where id=$1").bind(id).execute(store.pool()).await.unwrap();
+    sqlx::query(
+        "insert into application_run_log_summaries(flow_run_id,scope_id,application_id,run_mode,
+            status,title,input_payload,api_key_id,total_tokens,started_at,finished_at,created_at,
+            updated_at,parent_run_id,log_task_run_id,call_kind)
+         select id,scope_id,application_id,run_mode,status,log_context->>'thread_id',input_payload,
+            api_key_id,$2,started_at,finished_at,created_at,updated_at,
+            (log_context->>'parent_run_id')::uuid,id,log_context->>'call_kind'
+         from flow_runs where id=$1",
+    )
+    .bind(id)
+    .bind(tokens)
+    .execute(store.pool())
+    .await
+    .unwrap();
+    sqlx::query("select application_run_log_task_refresh($1)")
+        .bind(id)
+        .execute(store.pool())
+        .await
+        .unwrap();
     sqlx::query("insert into application_run_conversation_message_items(id,scope_id,application_id,flow_run_id,display_sequence,source_kind,role,content,can_open_detail,is_current,status,started_at,projection_version,native_message) select gen_random_uuid(),scope_id,application_id,id,1,'current_run','assistant','done',false,true,status,started_at,7,'{\"content\":\"done\"}' from flow_runs where id=$1").bind(id).execute(store.pool()).await.unwrap();
     id
 }
@@ -329,7 +379,7 @@ async fn manual_fork_forward_migration_repairs_populated_projection_without_rewr
     };
     prior.run(&pool).await.unwrap();
     let store = PgControlPlaneStore::new(pool);
-    let seeded = seed_runtime_base(&store).await;
+    let seeded = seed_historical_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
     let ids = fixture(&store, &seeded, &compiled, key, true).await;

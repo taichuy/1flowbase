@@ -91,26 +91,26 @@ impl PublicOutputContract {
     }
 
     pub fn build_node_payloads(&self, raw: RawNodeExecutionResult) -> Result<BuiltNodePayloads> {
-        let mut output_payload = Map::new();
-        let metrics_payload = raw.metrics_facts.clone();
-        let error_payload = raw.error_facts.clone();
-        let mut debug_payload = raw.debug_facts.clone();
-
-        merge_output_facts(&mut output_payload, raw.executor_output)?;
-
+        let mut debug_payload = raw.debug_facts;
         if !raw.provider_events.is_empty() {
-            insert_unique(
-                &mut debug_payload,
-                "provider_events".to_string(),
-                serde_json::to_value(raw.provider_events)?,
-                "debug",
-            )?;
+            let events = serde_json::to_value(raw.provider_events)?;
+            match debug_payload.entry("provider_events") {
+                serde_json::map::Entry::Vacant(entry) => {
+                    entry.insert(events);
+                }
+                serde_json::map::Entry::Occupied(entry) if entry.get() == &events => {}
+                _ => {
+                    return Err(anyhow!(
+                        "duplicate key `provider_events` in debug payload bucket"
+                    ))
+                }
+            }
         }
 
         Ok(BuiltNodePayloads {
-            output_payload: Value::Object(output_payload),
-            metrics_payload: Value::Object(metrics_payload),
-            error_payload: Value::Object(error_payload),
+            output_payload: Value::Object(raw.executor_output),
+            metrics_payload: Value::Object(raw.metrics_facts),
+            error_payload: Value::Object(raw.error_facts),
             debug_payload: Value::Object(debug_payload),
         })
     }
@@ -134,28 +134,9 @@ pub fn is_reserved_payload_key(key: &str) -> bool {
     key.starts_with("__")
 }
 
-fn merge_output_facts(target: &mut Map<String, Value>, facts: Map<String, Value>) -> Result<()> {
-    for (key, value) in facts {
-        insert_unique(target, key, value, "output")?;
+pub(crate) fn object_from_value(value: Value) -> Result<Map<String, Value>> {
+    match value {
+        Value::Object(map) => Ok(map),
+        _ => Err(anyhow!("payload bucket facts must be an object")),
     }
-    Ok(())
-}
-
-fn insert_unique(
-    target: &mut Map<String, Value>,
-    key: String,
-    value: Value,
-    bucket_name: &'static str,
-) -> Result<()> {
-    if target.get(&key) == Some(&value) {
-        return Ok(());
-    }
-
-    if target.contains_key(&key) {
-        return Err(anyhow!(
-            "duplicate key `{key}` in {bucket_name} payload bucket"
-        ));
-    }
-    target.insert(key, value);
-    Ok(())
 }

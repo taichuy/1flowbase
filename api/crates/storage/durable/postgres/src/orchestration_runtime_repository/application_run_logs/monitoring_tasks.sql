@@ -2,6 +2,7 @@ with recursive roots as (
     select t.*, t.created_by as user_id
     from application_run_log_tasks t
     where t.application_id = $1 and t.is_root
+      and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')
       and ($2::timestamptz is null or t.started_at >= $2)
       and ($3::timestamptz is null or t.started_at < $3)
 ), tree(root_id, task_id) as (

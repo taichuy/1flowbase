@@ -376,9 +376,9 @@ where
                     input_payload: Value::Object(input_payload),
                     output_payload: execution.output_payload.clone(),
                     error_payload: execution.error_payload.clone(),
-                    metrics_payload: execution.metrics_payload.clone(),
-                    debug_payload: execution.debug_payload.clone(),
-                    provider_events: execution.provider_events.clone(),
+                    metrics_payload: execution.metrics_payload,
+                    debug_payload: execution.debug_payload,
+                    provider_events: execution.provider_events,
                 };
                 node_traces.push(trace);
 
@@ -457,8 +457,8 @@ where
                     input_payload: Value::Object(resolved_inputs),
                     output_payload: execution.output_payload.clone(),
                     error_payload: execution.error_payload.clone(),
-                    metrics_payload: execution.metrics_payload.clone(),
-                    debug_payload: execution.debug_payload.clone(),
+                    metrics_payload: execution.metrics_payload,
+                    debug_payload: execution.debug_payload,
                     provider_events: Vec::new(),
                 };
                 node_traces.push(trace);
@@ -596,8 +596,8 @@ where
                     input_payload: Value::Object(resolved_inputs),
                     output_payload: execution.output_payload.clone(),
                     error_payload: execution.error_payload.clone(),
-                    metrics_payload: execution.metrics_payload.clone(),
-                    debug_payload: execution.debug_payload.clone(),
+                    metrics_payload: execution.metrics_payload,
+                    debug_payload: execution.debug_payload,
                     provider_events: Vec::new(),
                 });
 
@@ -853,8 +853,8 @@ where
                     input_payload: node_input_payload,
                     output_payload: execution.output_payload.clone(),
                     error_payload: execution.error_payload.clone(),
-                    metrics_payload: execution.metrics_payload.clone(),
-                    debug_payload: execution.debug_payload.clone(),
+                    metrics_payload: execution.metrics_payload,
+                    debug_payload: execution.debug_payload,
                     provider_events: Vec::new(),
                 });
 
@@ -919,8 +919,8 @@ where
                     input_payload: Value::Object(resolved_inputs),
                     output_payload: execution.output_payload.clone(),
                     error_payload: execution.error_payload.clone(),
-                    metrics_payload: execution.metrics_payload.clone(),
-                    debug_payload: execution.debug_payload.clone(),
+                    metrics_payload: execution.metrics_payload,
+                    debug_payload: execution.debug_payload,
                     provider_events: Vec::new(),
                 });
 

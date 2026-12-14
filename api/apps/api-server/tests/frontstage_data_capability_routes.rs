@@ -194,9 +194,11 @@ async fn fixture_state() -> (
         .unwrap(),
     );
     let runtime_backend = runtime_backend_slot.backend().unwrap();
-    let provider_runtime = Arc::new(
+    let provider_runtime = Arc::new(api_server::test_support::support::with_fixture_privacy(
         ApiRuntimeServices::new_with_runtime_backend(runtime_backend, extension_graph).unwrap(),
-    );
+        &store,
+        &config.provider_secret_master_key,
+    ));
     let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let registry = runtime_core::runtime_model_registry::RuntimeModelRegistry::default();
     registry.rebuild(store.list_runtime_model_metadata().await.unwrap());

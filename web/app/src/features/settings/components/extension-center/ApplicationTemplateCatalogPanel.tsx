@@ -9,7 +9,11 @@ import { useNavigate } from '@tanstack/react-router';
 import { Alert, Button, Flex, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../../../state/auth-store';
-import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
+import {
+  useConsoleOperationAccess,
+  useConsoleOperationAccessStatus
+} from '../../../../state/console-operation-access';
+import { LoadingState } from '../../../../shared/ui/loading-state/LoadingState';
 import { useApplicationTemplateCatalog } from '../../api/system-templates/useSystemTemplates';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
 import { SystemTemplateDialog } from '../system-templates/SystemTemplateDialog';
@@ -26,10 +30,17 @@ export function ApplicationTemplateCatalogPanel({
   const navigate = useNavigate();
   const { t } = useTranslation('settingsSystemTemplates');
   const can = useConsoleOperationAccess();
-  const canViewCatalog = can('system_templates.catalog');
+  const catalogAccessStatus = useConsoleOperationAccessStatus(
+    'system_templates.catalog'
+  );
+  const canViewCatalog = catalogAccessStatus === 'allowed';
   const canInstall = can('system_templates.install');
   const canPreview = can('system_templates.preview');
+  const canDownload = can('system_templates.download');
   const csrfToken = useAuthStore((state) => state.csrfToken);
+  const canInstallCatalog =
+    canInstall && canPreview && canDownload && Boolean(csrfToken);
+  const canUploadTemplate = canInstall && canPreview && Boolean(csrfToken);
   const catalog = useApplicationTemplateCatalog(canViewCatalog, { cursor, q });
   const { isFetching, hasNextPage, fetchNextPage } = catalog;
   const [searchText, setSearchText] = useState(q ?? '');
@@ -75,11 +86,11 @@ export function ApplicationTemplateCatalogPanel({
         hidden
         accept=".json,.zip,application/json,application/zip"
         aria-label={t('upload')}
-        disabled={!csrfToken || !canPreview || !canInstall}
+        disabled={!canUploadTemplate}
         onChange={(event) => {
           const selectedFile = event.target.files?.[0];
           event.target.value = '';
-          if (selectedFile && csrfToken && canPreview && canInstall) {
+          if (selectedFile && canUploadTemplate) {
             setSelected(undefined);
             setFile(selectedFile);
           }
@@ -102,7 +113,7 @@ export function ApplicationTemplateCatalogPanel({
       <Button
         icon={<UploadOutlined />}
         aria-label={t('upload')}
-        disabled={!csrfToken || !canPreview || !canInstall}
+        disabled={!canUploadTemplate}
         onClick={() => fileInput.current?.click()}
       >
         {t('upload')}
@@ -117,7 +128,9 @@ export function ApplicationTemplateCatalogPanel({
           activeCategory="application-templates"
           toolbar={headerToolbar}
         />
-        {!canViewCatalog ? (
+        {catalogAccessStatus === 'loading' ? (
+          <LoadingState compact />
+        ) : catalogAccessStatus === 'denied' ? (
           <Alert type="warning" showIcon title={t('access_denied')} />
         ) : (
           <>
@@ -147,7 +160,7 @@ export function ApplicationTemplateCatalogPanel({
               failed={catalog.isError}
               hasMore={catalog.hasNextPage}
               onLoadMore={loadMore}
-              canInstall={canInstall && Boolean(csrfToken)}
+              canInstall={canInstallCatalog}
               onInstall={(item: ApplicationTemplateCatalogItem) => {
                 setFile(undefined);
                 setSelected({
@@ -167,7 +180,7 @@ export function ApplicationTemplateCatalogPanel({
           mode="import"
           template={selected}
           file={file}
-          canInstall={canInstall && Boolean(csrfToken)}
+          canInstall={selected ? canInstallCatalog : canUploadTemplate}
           onClose={() => {
             setSelected(undefined);
             setFile(undefined);

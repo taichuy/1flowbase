@@ -41,7 +41,8 @@ use crate::{
     node_errors::build_node_type_not_implemented_error_payload,
     output_schema::value_is_llm_context_messages,
     payload_builder::{
-        is_reserved_payload_key, BuiltNodePayloads, PublicOutputContract, RawNodeExecutionResult,
+        is_reserved_payload_key, object_from_value, BuiltNodePayloads, PublicOutputContract,
+        RawNodeExecutionResult,
     },
 };
 

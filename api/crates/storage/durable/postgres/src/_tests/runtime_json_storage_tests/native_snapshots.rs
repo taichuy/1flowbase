@@ -237,8 +237,8 @@ async fn application_delete_reclaims_native_snapshots_without_touching_other_app
         "wrong workspace must roll back all cleanup"
     );
 
-    // A late failure must restore runs, manifests and references together.
-    sqlx::raw_sql("create function reject_fixture_application_delete() returns trigger language plpgsql as $$ begin raise exception 'fixture delete blocked'; end; $$; create trigger reject_fixture_application_delete before delete on applications for each row execute function reject_fixture_application_delete();")
+    // A failed logical freeze must restore runs, manifests and references together.
+    sqlx::raw_sql("create function reject_fixture_application_delete() returns trigger language plpgsql as $$ begin raise exception 'fixture delete blocked'; end; $$; create trigger reject_fixture_application_delete before update of lifecycle_state on applications for each row when (new.lifecycle_state = 'deleting') execute function reject_fixture_application_delete();")
         .execute(store.pool()).await.unwrap();
     assert!(ApplicationRepository::delete_application(&store, &command)
         .await
@@ -260,6 +260,7 @@ async fn application_delete_reclaims_native_snapshots_without_touching_other_app
     ApplicationRepository::delete_application(&store, &command)
         .await
         .unwrap();
+    while store.sweep_application_deletion_batch(16).await.unwrap() {}
     for table in [
         "applications",
         "flow_runs",

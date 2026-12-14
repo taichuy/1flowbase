@@ -19,7 +19,7 @@ async fn requested_model_snapshot_migration_backfills_summary_and_task() {
     };
     prior.run(&pool).await.unwrap();
     let store = PgControlPlaneStore::new(pool);
-    let seeded = seed_runtime_base(&store).await;
+    let seeded = seed_historical_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
     let run = Uuid::now_v7();
@@ -75,7 +75,7 @@ async fn issue_2032_rework_migrates_populated_five_tables_into_original_logs() {
     };
     prior.run(&pool).await.unwrap();
     let store = PgControlPlaneStore::new(pool);
-    let seeded = seed_runtime_base(&store).await;
+    let seeded = seed_historical_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
     let run = Uuid::now_v7();

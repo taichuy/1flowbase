@@ -354,6 +354,15 @@ pub trait OrchestrationRuntimeRepository: Send + Sync {
     ) -> anyhow::Result<ClientTrajectoryArchiveReceipt> {
         anyhow::bail!("append_client_trajectory_archive not implemented")
     }
+    /// `Some(first)` certifies that this call freshly committed all input frames
+    /// unchanged in order at consecutive request-local sequences starting at first.
+    /// Duplicates and adapters without that proof must return `None`.
+    async fn append_client_trajectory_archive_confirmed(
+        &self,
+        input: &AppendClientTrajectoryArchiveInput,
+    ) -> anyhow::Result<(ClientTrajectoryArchiveReceipt, Option<i64>)> {
+        Ok((self.append_client_trajectory_archive(input).await?, None))
+    }
     /// Final unbound recorder-owner completion. Delete only an unbound archive;
     /// bound trajectories must survive, and cleanup failure must reach the owner.
     async fn discard_unbound_client_trajectory_archive(

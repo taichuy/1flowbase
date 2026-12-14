@@ -12,6 +12,7 @@ mod pagination;
 mod paths;
 mod prefix_indexes;
 mod queries;
+mod search;
 
 fn runtime_metadata(model: &domain::ModelDefinitionRecord) -> ModelMetadata {
     ModelMetadata {

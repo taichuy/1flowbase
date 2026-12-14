@@ -19,7 +19,7 @@ impl PgControlPlaneStore {
             , raw_json_payloads) values ( $1, (
                     select applications.workspace_id
                     from flow_runs
-                    join applications on applications.id = flow_runs.application_id
+                    join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
                     where flow_runs.id = $2
                 ), $2, $3, $4, 'processing', ($5::jsonb -> 0), $6, jsonb_strip_nulls(jsonb_build_object('response_payload', ($5::jsonb -> 1))) )
             on conflict (callback_task_id) do nothing

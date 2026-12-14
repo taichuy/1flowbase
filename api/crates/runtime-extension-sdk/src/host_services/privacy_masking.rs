@@ -103,6 +103,16 @@ impl PrivacyMaskingClient {
         }
     }
 
+    pub async fn list_output_targets(&self) -> Result<Vec<PrivacyMaskingOutputTargetDto>> {
+        match self
+            .execute(PrivacyMaskingRequest::ListOutputTargets)
+            .await?
+        {
+            PrivacyMaskingResponse::OutputTargets { items } => Ok(items),
+            _ => Err(PrivacyMaskingClientError::InvalidResponse),
+        }
+    }
+
     pub async fn list_subjects(&self) -> Result<PrivacyMaskingSubjectsPage> {
         match self.execute(PrivacyMaskingRequest::ListSubjects).await? {
             PrivacyMaskingResponse::Subjects {

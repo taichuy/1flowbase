@@ -212,7 +212,7 @@ async fn raw_blocks_atomic_publication_faults_preserve_inline_originals_and_rece
         let error = store.seal_client_trajectory_archive_request(request).await.err().unwrap();
         assert!(format!("{error:#}").contains("controlled archive publication failure"));
         exact(&store.read_client_trajectory_archive(request, 0, 128).await.unwrap(), &expected);
-        let counts: (i64,i64) = sqlx::query_as("select (select count(*) from client_trajectory_archive_blocks where request_id=$1),(select count(*) from client_trajectory_archive_parts where request_id=$1 and codec_version=1 and block_id is null)")
+        let counts: (i64,i64) = sqlx::query_as("select (select count(*) from client_trajectory_archive_blocks where request_id=$1),(select count(*) from client_trajectory_archive_parts where request_id=$1 and codec_version=5 and block_id is null)")
             .bind(request).fetch_one(&pool).await.unwrap();
         assert_eq!(counts, (0,2), "rollback must remove inserted block and partial locator switches");
         assert_eq!(store.append_client_trajectory_archive(&input).await.unwrap().persisted_through, 2);
@@ -391,7 +391,7 @@ async fn raw_blocks_mixed_legacy_inline_pages_and_corrupt_source_rejection() {
     let inline = part(&store, request, b"still inline".to_vec()).await;
     let versions: Vec<i16> = sqlx::query_scalar("select codec_version from client_trajectory_archive_parts where request_id=$1 order by first_sequence")
         .bind(request).fetch_all(&pool).await.unwrap();
-    assert_eq!(versions, [3, 3, 0, 1]);
+    assert_eq!(versions, [3, 3, 0, 5]);
     let page = store
         .client_trajectory_section(flow, None, request, "raw", Some(1), 2)
         .await
@@ -435,7 +435,7 @@ async fn raw_blocks_mixed_legacy_inline_pages_and_corrupt_source_rejection() {
         .is_err());
     let intact: (i16,Option<Uuid>,i64) = sqlx::query_as("select codec_version,block_id,octet_length(bytes)::bigint from client_trajectory_archive_parts where part_id=$1")
         .bind(inline.part_id).fetch_one(&pool).await.unwrap();
-    assert_eq!(intact.0, 1);
+    assert_eq!(intact.0, 5);
     assert_eq!(intact.1, None);
     assert!(intact.2 > 0);
     sqlx::query("update client_trajectory_archive_parts set frame_directory=$2 where part_id=$1")
@@ -488,4 +488,69 @@ async fn raw_blocks_mixed_legacy_inline_pages_and_corrupt_source_rejection() {
         .read_client_trajectory_archive(request, 3, 1)
         .await
         .is_err());
+}
+
+#[tokio::test]
+async fn mixed_inline_versions_reject_bad_frames_before_sealing_and_survive_segments() {
+    use std::io::Write;
+    let (pool, flow) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let store = PgControlPlaneStore::new(pool.clone());
+    let request = Uuid::now_v7();
+    bound(&store, flow, request).await;
+    let first = part(&store, request, b"old\0wire".to_vec()).await;
+    // Emulate a rolling v1 writer without regenerating CAD1 or its checksum.
+    let mut old = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
+    old.write_all(&first.frames[0].bytes).unwrap();
+    sqlx::query(
+        "update client_trajectory_archive_parts set codec_version=1,bytes=$2 where part_id=$1",
+    )
+    .bind(first.part_id)
+    .bind(old.finish().unwrap())
+    .execute(&pool)
+    .await
+    .unwrap();
+    let second = part(&store, request, vec![0xff; 8193]).await;
+    part(&store, request, Vec::new()).await;
+    terminal(&store, request).await;
+    let bytes: Vec<u8> = sqlx::query_scalar(
+        "select bytes from client_trajectory_archive_parts where part_id=$1 and codec_version=5",
+    )
+    .bind(second.part_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        zstd::stream::decode_all(bytes.as_slice()).unwrap(),
+        second.frames[0].bytes
+    );
+    for sql in [
+        "update client_trajectory_archive_parts set bytes=bytes || bytes where part_id=$1",
+        "update client_trajectory_archive_parts set bytes=substring(bytes from 1 for octet_length(bytes)-1) where part_id=$1",
+        "update client_trajectory_archive_parts set raw_byte_length=8192 where part_id=$1",
+        "update client_trajectory_archive_parts set bytes=set_byte(bytes,0,0) where part_id=$1",
+    ] {
+        sqlx::query(sql).bind(second.part_id).execute(&pool).await.unwrap();
+        assert!(store.read_client_trajectory_archive(request,1,1).await.is_err(),"{sql}");
+        assert!(store.seal_and_publish_client_archive(request).await.is_err(),"{sql}");
+        sqlx::query("update client_trajectory_archive_parts set bytes=$2,raw_byte_length=8193 where part_id=$1").bind(second.part_id).bind(&bytes).execute(&pool).await.unwrap();
+    }
+    for sealed in [false, true] {
+        if sealed {
+            assert_eq!(
+                store
+                    .seal_and_publish_client_archive(request)
+                    .await
+                    .unwrap(),
+                3
+            );
+        }
+        let page = store
+            .read_client_trajectory_archive(request, 0, 3)
+            .await
+            .unwrap();
+        assert_eq!(page.len(), 3);
+        assert_eq!(page[0].bytes, first.frames[0].bytes);
+        assert_eq!(page[1].bytes, second.frames[0].bytes);
+        assert!(page[2].bytes.is_empty());
+    }
 }

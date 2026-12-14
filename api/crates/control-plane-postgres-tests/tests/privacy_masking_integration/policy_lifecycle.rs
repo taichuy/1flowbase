@@ -142,17 +142,41 @@ async fn atomic_lifecycle_fencing_purges_policies_on_disable_revoke_and_uninstal
 
 #[tokio::test]
 async fn managed_version_switch_atomically_rebinds_live_policies_and_invalidates_cache() {
+    verify_policy_switch("1flowbase", "privacy-masking").await;
+}
+
+#[tokio::test]
+async fn community_provider_switch_preserves_policies_without_name_conventions() {
+    verify_policy_switch("acme", "redactor").await;
+}
+
+async fn verify_policy_switch(publisher: &str, code: &str) {
     use control_plane::ports::ManagedInstallationSwitch;
     use control_plane_test_support::{
         managed_manifest_fixture, validate_installed_managed_manifest,
     };
 
     let (store, kernel, actor, workspace, other_workspace) = setup_store_and_workspaces().await;
-    let (current, _) = seed_active_privacy_plugin(&store, actor, "0.1.0").await;
-    let (target, _) =
-        seed_privacy_plugin(&store, actor, "0.2.0", PluginDesiredState::Disabled).await;
+    let (current, _) = seed_policy_provider(
+        &store,
+        actor,
+        "0.1.0",
+        PluginDesiredState::ActiveRequested,
+        publisher,
+        code,
+    )
+    .await;
+    let (target, _) = seed_policy_provider(
+        &store,
+        actor,
+        "0.2.0",
+        PluginDesiredState::Disabled,
+        publisher,
+        code,
+    )
+    .await;
     let target = store.get_installation(target).await.unwrap().unwrap();
-    let raw = managed_manifest_fixture("privacy-masking", &target.plugin_version);
+    let raw = managed_manifest_fixture(code, &target.plugin_version);
     let fingerprint =
         validate_installed_managed_manifest(&target, &raw).expect("valid fixture manifest");
     let root = std::env::temp_dir().join(format!("privacy-version-switch-{}", Uuid::now_v7()));
@@ -229,6 +253,60 @@ async fn managed_version_switch_atomically_rebinds_live_policies_and_invalidates
         .bind(installation_id)
         .fetch_one(store.pool())
     };
+    // A lookalike package must not receive the current publisher's policies.
+    sqlx::query("UPDATE extension_installations SET organization='unrelated' WHERE id=$1")
+        .bind(target.id)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let error = store
+        .lock_managed_installation_switch(&switch)
+        .await
+        .err()
+        .unwrap();
+    assert!(
+        error
+            .to_string()
+            .contains("managed_candidate_family_mismatch"),
+        "{error}"
+    );
+    sqlx::query("UPDATE extension_installations SET organization=$2 WHERE id=$1")
+        .bind(target.id)
+        .bind(publisher)
+        .execute(store.pool())
+        .await
+        .unwrap();
+
+    // An active but incompatible grant must not turn a switch into a silent disable.
+    sqlx::query("UPDATE plugin_contribution_authorizations SET permission_contract_version='2' WHERE installation_id=$1")
+        .bind(target.id).execute(store.pool()).await.unwrap();
+    let error = store
+        .lock_managed_installation_switch(&switch)
+        .await
+        .unwrap()
+        .commit(event())
+        .await
+        .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("privacy_policy_migration_incompatible"),
+        "{error}"
+    );
+    assert_eq!(policy_count(current).await.unwrap(), 2);
+    assert_eq!(policy_count(target.id).await.unwrap(), 0);
+    assert_eq!(
+        store
+            .get_installation(current)
+            .await
+            .unwrap()
+            .unwrap()
+            .desired_state,
+        PluginDesiredState::ActiveRequested
+    );
+    sqlx::query("UPDATE plugin_contribution_authorizations SET permission_contract_version='1' WHERE installation_id=$1")
+        .bind(target.id).execute(store.pool()).await.unwrap();
+
     // A duplicate audit ID fails after the snapshot transfer and deletion.
     let duplicate = event();
     sqlx::query("insert into audit_logs (id,target_type,target_id,event_code,payload) values ($1,$2,$3,$4,$5)")

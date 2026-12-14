@@ -287,6 +287,7 @@ async fn test_state_with_runtime_profile_state(
         &config.api_node_id,
         &config.provider_install_root,
     );
+    let services = with_fixture_privacy(services, &store, &config.provider_secret_master_key);
     let provider_runtime = Arc::new(services.with_fixture_resources(Arc::clone(&test_resources)));
     let api_provider_runtime = ApiProviderRuntime::new(provider_runtime.clone());
     let data_model_template_catalog = provider_runtime.data_model_template_catalog();
@@ -491,6 +492,30 @@ async fn test_app_with_runtime_profile_state(
     let app = crate::app_with_state_and_config(state, &config);
 
     (app, database_url)
+}
+
+/// Mirror the host's output masking path so tests reach the real ACL and model checks.
+pub fn with_fixture_privacy(
+    services: ApiRuntimeServices,
+    store: &storage_durable_postgres::MainDurableStore,
+    master_key: &str,
+) -> ApiRuntimeServices {
+    let kernel = Arc::new(
+        control_plane::privacy_masking::PrivacyMaskingKernel::new(
+            Arc::new(store.clone()),
+            master_key,
+        )
+        .expect("fixture privacy kernel"),
+    );
+    kernel
+        .set_output_catalog(Arc::new(
+            crate::openapi_interface::PrivacyOutputCatalogAdapter::new(
+                store.clone(),
+                services.data_model_template_catalog(),
+            ),
+        ))
+        .expect("fixture output catalog");
+    services.with_privacy_masking_kernel(kernel)
 }
 
 pub async fn test_app_with_database_url() -> (Router, String) {

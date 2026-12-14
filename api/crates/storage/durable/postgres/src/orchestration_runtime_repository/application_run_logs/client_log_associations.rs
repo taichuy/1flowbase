@@ -151,7 +151,7 @@ impl PgControlPlaneStore {
                 let candidate = Uuid::now_v7();
                 // This is the pre-existing LOG conversation, never the public
                 // conversation whose messages participate in model inference.
-                let conversation:Uuid=sqlx::query_scalar("insert into application_conversations(id,scope_id,application_id,api_key_id,external_user,external_conversation_id,client_protocol,client_thread_id,created_at,updated_at) select $1,workspace_id,id,$3,$4,$5,$8,$6,$7,$7 from applications where id=$2 on conflict(application_id,api_key_id,(coalesce(external_user,'')),client_protocol,client_thread_id) where client_thread_id is not null do update set updated_at=greatest(application_conversations.updated_at,excluded.updated_at) returning id")
+                let conversation:Uuid=sqlx::query_scalar("insert into application_conversations(id,scope_id,application_id,api_key_id,external_user,external_conversation_id,client_protocol,client_thread_id,created_at,updated_at) select $1,workspace_id,id,$3,$4,$5,$8,$6,$7,$7 from applications where lifecycle_state = 'active' and id=$2 on conflict(application_id,api_key_id,(coalesce(external_user,'')),client_protocol,client_thread_id) where client_thread_id is not null do update set updated_at=greatest(application_conversations.updated_at,excluded.updated_at) returning id")
                     .bind(candidate).bind(run.application_id).bind(key).bind(run.external_user.as_deref())
                     .bind(format!("log:{value_protocol}:{candidate}")).bind(thread).bind(run.started_at).bind(&value_protocol).fetch_one(&mut **tx).await?;
                 value["log_conversation_id"] = json!(conversation);

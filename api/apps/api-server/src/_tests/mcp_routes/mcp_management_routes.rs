@@ -907,6 +907,8 @@ async fn mcp_management_routes_read_empty_catalog_without_seeding_default_instan
     let tools = mcp_data(&app, &root_cookie, "/api/console/mcp/tools").await;
     assert_eq!(tools[0], get_tool_payload["data"]);
     assert_eq!(full["tools"], tools);
+    let export = mcp_data(&app, &root_cookie, "/api/console/mcp/export").await;
+    assert_eq!(export, full);
 
     let tool_page = mcp_data(&app, &root_cookie, "/api/console/mcp/tools/page?page_size=1&keyword=gEt%20%2Fapi%2Fconsole%2Fsystem%2Fruntime-profile&execution_target_kind=interface_wrapper&interface_id=get_runtime_profile&risk_level=low&status=enabled&des_id_required=false&tool_ids_json=%5B%22missing%22%2C%22sales%2Clookup%22%5D").await;
     assert_eq!(tool_page["total"], 1);

@@ -5,7 +5,7 @@ use crate::mcp_management::McpManagementService;
 use crate::ports::ApplicationRepository;
 use crate::ports::McpManagementRepository;
 use anyhow::{bail, Result};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use uuid::Uuid;
 
 pub struct PortableTemplateService<R> {
@@ -195,6 +195,15 @@ impl<
         actor_user_id: Uuid,
         package: &PortableTemplatePackage,
     ) -> Result<PortableTemplatePreview> {
+        let (preview, _) = self.preview_with_identities(actor_user_id, package).await?;
+        Ok(preview)
+    }
+
+    pub async fn preview_with_identities(
+        &self,
+        actor_user_id: Uuid,
+        package: &PortableTemplatePackage,
+    ) -> Result<(PortableTemplatePreview, BTreeMap<String, String>)> {
         let actor =
             ApplicationRepository::load_actor_context_for_user(&self.repository, actor_user_id)
                 .await?;
@@ -205,7 +214,6 @@ impl<
         let target = self.snapshot(actor_user_id).await?;
         let historical = identities.clone();
         let mut identities = identities;
-        map_existing_template_identities(package, &target, &mut identities);
         let baselines = self
             .repository
             .load_template_baselines(&template_baseline_scope(
@@ -228,14 +236,19 @@ impl<
                 identities.insert(baseline.key.source_id.clone(), baseline.target_id.clone());
             }
         }
-        map_existing_template_identities(package, &target, &mut identities);
-        let plan = plan_native_template(package, &target, &identities, &baselines, &historical)?;
-        Ok(preview_portable_template_with_merge_plan(
+        let reference_only_fields =
+            map_existing_template_identities(package, &target, &mut identities);
+        let plan = plan_native_template(
             package,
             &target,
             &identities,
-            &plan,
-        ))
+            &baselines,
+            &historical,
+            &reference_only_fields,
+        )?;
+        let preview =
+            preview_portable_template_with_merge_plan(package, &target, &identities, &plan);
+        Ok((preview, identities))
     }
 }
 

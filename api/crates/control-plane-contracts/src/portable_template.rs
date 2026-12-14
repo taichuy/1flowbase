@@ -278,7 +278,7 @@ pub use merge::*;
 
 mod projection;
 mod references;
-pub use projection::project_template_resources;
+pub use projection::{project_current_template_resources, project_template_resources};
 pub use references::{rewrite_template_text, rewrite_template_value};
 
 #[cfg(test)]

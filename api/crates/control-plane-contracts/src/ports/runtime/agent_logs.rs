@@ -429,3 +429,14 @@ pub struct ApplicationLogRecordTracePageInfo {
     pub next_cursor: Option<String>,
     pub page_size: i64,
 }
+
+/// Only the original receipt digest precedes this transform. All stored projections
+/// are built from the transformed event, never from a parallel plaintext audit copy.
+pub type AgentLogMask = Box<dyn Fn(&mut Value) -> anyhow::Result<()> + Send + Sync>;
+#[async_trait::async_trait]
+pub trait AgentLogPrivacy: Send + Sync {
+    async fn prepare_agent_log_mask(
+        &self,
+        workspace_id: Uuid,
+    ) -> anyhow::Result<Option<AgentLogMask>>;
+}

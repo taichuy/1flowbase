@@ -275,3 +275,54 @@ fn payload_builder_keeps_stream_events_in_process_payload_not_output_payload() {
         json!("text_delta")
     );
 }
+
+#[test]
+fn payload_builder_transfers_owned_buckets_without_copying_strings() {
+    let contract = PublicOutputContract::from_compiled_outputs(&[]).unwrap();
+    let mut raw = RawNodeExecutionResult::default();
+    let pointers = [
+        &mut raw.executor_output,
+        &mut raw.metrics_facts,
+        &mut raw.error_facts,
+        &mut raw.debug_facts,
+    ]
+    .map(|bucket| {
+        let data = "payload".repeat(1024);
+        let pointer = data.as_ptr();
+        bucket.insert("data".into(), Value::String(data));
+        pointer
+    });
+    let built = contract.build_node_payloads(raw).unwrap();
+    let buckets = [
+        built.output_payload,
+        built.metrics_payload,
+        built.error_payload,
+        built.debug_payload,
+    ];
+    assert_eq!(
+        buckets.map(|bucket| bucket["data"].as_str().unwrap().as_ptr()),
+        pointers
+    );
+}
+
+#[test]
+fn provider_events_accept_equal_debug_facts_but_reject_conflicts() {
+    let contract = PublicOutputContract::from_compiled_outputs(&[]).unwrap();
+    let events = vec![ProviderStreamEvent::TextDelta { delta: "ok".into() }];
+    let build = |value| {
+        contract.build_node_payloads(RawNodeExecutionResult {
+            debug_facts: object([("provider_events", value)]),
+            provider_events: events.clone(),
+            ..Default::default()
+        })
+    };
+    let same = json!(events);
+    assert_eq!(
+        build(same.clone()).unwrap().debug_payload["provider_events"],
+        same
+    );
+    assert_eq!(
+        build(json!([])).unwrap_err().to_string(),
+        "duplicate key `provider_events` in debug payload bucket"
+    );
+}

@@ -62,6 +62,17 @@ impl ApplicationRepository for ApplicationPublicApiTestRepository {
         anyhow::bail!("update_application not implemented")
     }
 
+    async fn set_scoped_application_deletion_paused(
+        &self,
+        _workspace_id: Uuid,
+        _application_id: Uuid,
+        _paused: bool,
+        _actor_user_id: Uuid,
+        _visibility: domain::ApplicationVisibilityPlan,
+    ) -> Result<(String, i64, i64)> {
+        Err(ControlPlaneError::NotFound("application").into())
+    }
+
     async fn delete_application(&self, _input: &DeleteApplicationInput) -> Result<()> {
         anyhow::bail!("delete_application not implemented")
     }

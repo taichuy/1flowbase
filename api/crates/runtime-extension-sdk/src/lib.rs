@@ -79,7 +79,7 @@ pub use notification::{
     complete_authorizable_notification, execute_authorizable_notification, execute_communication,
     execute_notification, notification_send_receipt, prepare_authorizable_notification,
 };
-pub use plugin_data::{PluginDataClient, RuntimeExtensionSdkError};
+pub use plugin_data::{PluginDataClient, PluginDataClientError, RuntimeExtensionSdkError};
 pub use simulator::PluginDataHostSimulator;
 
 pub use extension_contracts::{
@@ -168,8 +168,10 @@ pub use workspace_policy::{workspace_policy_input, workspace_policy_output};
 mod privacy_masking;
 pub use extension_contracts::{
     PrivacyMaskingAgentFlowSubjectDto, PrivacyMaskingBuiltinRuleDescriptorDto,
-    PrivacyMaskingCallerDto, PrivacyMaskingLogEntryDto, PrivacyMaskingLogMatchDto,
-    PrivacyMaskingModelInstanceSubjectDto, PrivacyMaskingPreviewHitDto, PrivacyMaskingRequest,
+    PrivacyMaskingCallerDto, PrivacyMaskingFieldRuleDto, PrivacyMaskingLogEntryDto,
+    PrivacyMaskingLogMatchDto, PrivacyMaskingModelInstanceSubjectDto,
+    PrivacyMaskingOutputBindingDto, PrivacyMaskingOutputTargetDto, PrivacyMaskingOutputTargetKind,
+    PrivacyMaskingPathStep, PrivacyMaskingPreviewHitDto, PrivacyMaskingRequest,
     PrivacyMaskingResponse, PrivacyMaskingRuleDto, PrivacyMaskingRuleKind, PrivacyMaskingRuleMode,
     PrivacyMaskingSubjectBindingDto, PrivacyMaskingSubjectKind, PrivacyMaskingWorkspacePolicyDto,
     PRIVACY_LOGS_READ_PERMISSION, PRIVACY_MASKING_CONTRACT_ID, PRIVACY_MASKING_CONTRACT_V1,

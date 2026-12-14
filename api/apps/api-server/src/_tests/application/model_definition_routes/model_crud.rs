@@ -311,16 +311,18 @@ async fn model_definition_routes_manage_models_and_fields_without_publish() {
         .await
         .unwrap();
 
-    assert_eq!(
-        missing_api_required_response.status(),
-        StatusCode::BAD_REQUEST
-    );
+    let status = missing_api_required_response.status();
     let missing_api_required_payload: serde_json::Value = serde_json::from_slice(
         &to_bytes(missing_api_required_response.into_body(), usize::MAX)
             .await
             .unwrap(),
     )
     .unwrap();
+    assert_eq!(
+        status,
+        StatusCode::BAD_REQUEST,
+        "{missing_api_required_payload}"
+    );
     assert_eq!(missing_api_required_payload["code"], json!("api_required"));
 
     let create_runtime_record = app
