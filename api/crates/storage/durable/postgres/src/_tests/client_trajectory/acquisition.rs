@@ -261,3 +261,85 @@ async fn client_thin_index_never_opens_large_request_body_or_preview() {
         "normal viewport rows keep the original lossless reader"
     );
 }
+
+#[tokio::test]
+async fn filtered_children_keep_request_order_and_exclusive_window_boundaries() {
+    let (pool, flow) = super::super::provider_protocol_capsule_store_tests::seeded_flow_run().await;
+    let store = PgControlPlaneStore::new(pool);
+    let requests = [Uuid::now_v7(), Uuid::now_v7(), Uuid::now_v7()];
+    let mut ids = Vec::new();
+    for (i, owner) in [0, 1, 2, 2, 0, 2].into_iter().enumerate() {
+        let request = requests[owner];
+        let category = if i < 3 {
+            begin(&store, flow, None, request).await;
+            "request"
+        } else {
+            "tool_call"
+        };
+        let id = Uuid::now_v7();
+        ids.push(id);
+        let mut point = step(flow, None, request, id, "emitted", category);
+        if i >= 3 {
+            point.created_at = format!("2026-09-22T00:00:0{i}Z");
+        }
+        append(
+            &store,
+            flow,
+            None,
+            request,
+            ClientTrajectoryFact::Step {
+                step: Box::new(point),
+            },
+        )
+        .await;
+    }
+    let read = |cursor, focus_step_id| ClientTrajectoryReadQuery {
+        cursor,
+        focus_step_id,
+        category: Some("tool_call".into()),
+        limit: 2,
+        ..Default::default()
+    };
+    let overview = store
+        .client_trajectory_query_page(
+            flow,
+            None,
+            ClientTrajectoryReadQuery {
+                index_only: true,
+                ..read(None, None)
+            },
+        )
+        .await
+        .unwrap()
+        .overview
+        .unwrap();
+    let roots = overview.request_roots.unwrap();
+    assert_eq!(
+        roots.iter().map(|r| r.id).collect::<Vec<_>>(),
+        [ids[0], ids[2]]
+    );
+    assert_eq!(overview.category_counts["request"], 3);
+    assert_eq!(overview.time_start.as_deref(), Some(AT));
+    assert_eq!(overview.time_end.as_deref(), Some("2026-09-22T00:00:05Z"));
+    let page = |query| store.client_trajectory_query_page(flow, None, query);
+    let last = page(read(None, Some(ids[5]))).await.unwrap();
+    assert_eq!(last.items.len(), 1);
+    assert_eq!(last.items[0].id, ids[5]);
+    assert_eq!(last.next_cursor, None);
+    assert_eq!(last.previous_cursor, Some(-overview.items[2].sequence));
+    let prev = page(read(last.previous_cursor, Some(ids[5])))
+        .await
+        .unwrap();
+    assert_eq!(
+        prev.items.iter().map(|p| p.id).collect::<Vec<_>>(),
+        ids[3..5]
+    );
+    assert_eq!(prev.previous_cursor, None);
+    assert_eq!(prev.next_cursor, Some(overview.items[1].sequence));
+    let next = page(read(prev.next_cursor, None)).await.unwrap();
+    assert_eq!(next.items[0].id, ids[5]);
+    let empty = page(read(Some(i64::MAX), None)).await.unwrap();
+    assert!(empty.items.is_empty());
+    assert_eq!((empty.previous_cursor, empty.next_cursor), (None, None));
+    assert!(page(read(Some(i64::MIN), None)).await.is_err());
+}
