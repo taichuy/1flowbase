@@ -10,15 +10,14 @@ pub fn merge_trace_node_run_detail(
     Some(merge_node_run_group(node_runs))
 }
 
-pub(super) fn callback_tasks_for_node_run_ids(
-    detail: &domain::ApplicationRunTraceProjectionSource,
+pub(super) fn callback_tasks_for_node_run_ids<'a>(
+    detail: &'a domain::ApplicationRunTraceProjectionSource,
     node_run_ids: &HashSet<Uuid>,
-) -> Vec<domain::CallbackTaskRecord> {
+) -> Vec<&'a domain::CallbackTaskRecord> {
     detail
         .callback_tasks
         .iter()
         .filter(|task| node_run_ids.contains(&task.node_run_id))
-        .cloned()
         .collect()
 }
 
@@ -33,7 +32,7 @@ pub(super) fn synthetic_tool_calls_not_in_callback_tasks(
     let callback_tool_call_keys = tool_tasks
         .iter()
         .flat_map(|task| tool_calls_from_callback_task(task))
-        .map(|tool_call| tool_call_dedup_key(&tool_call))
+        .map(tool_call_dedup_key)
         .collect::<HashSet<_>>();
 
     tool_calls_from_node_runs(node_runs)
@@ -54,11 +53,11 @@ fn tool_call_dedup_key(tool_call: &serde_json::Value) -> String {
 
 pub(super) fn tool_calls_from_callback_task(
     task: &domain::CallbackTaskRecord,
-) -> Vec<serde_json::Value> {
+) -> &[serde_json::Value] {
     task.request_payload
         .get("tool_calls")
         .and_then(serde_json::Value::as_array)
-        .cloned()
+        .map(Vec::as_slice)
         .unwrap_or_default()
 }
 

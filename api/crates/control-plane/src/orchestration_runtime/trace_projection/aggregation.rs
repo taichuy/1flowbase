@@ -284,7 +284,7 @@ pub(super) fn ordinary_tool_calls_not_linked_to_subagents<'a>(
 
     for task in tool_tasks {
         for tool_call in tool_calls_from_callback_task(task) {
-            if linked_subagent_trace_for_tool_call(detail, task, &tool_call).is_none() {
+            if linked_subagent_trace_for_tool_call(detail, task, tool_call).is_none() {
                 tool_calls.push(ToolCallProjection { task, tool_call });
             }
         }
@@ -303,7 +303,7 @@ pub(super) fn linked_subagent_traces_for_tool_tasks<'a>(
     for task in tool_tasks {
         for tool_call in tool_calls_from_callback_task(task) {
             if let Some(subagent_trace) =
-                linked_subagent_trace_for_tool_call(detail, task, &tool_call)
+                linked_subagent_trace_for_tool_call(detail, task, tool_call)
             {
                 if seen_flow_runs.insert(subagent_trace.source_flow_run.id) {
                     subagent_traces.push(subagent_trace);
@@ -313,13 +313,6 @@ pub(super) fn linked_subagent_traces_for_tool_tasks<'a>(
     }
 
     subagent_traces
-}
-
-pub(super) fn count_linked_subagent_tool_calls(
-    detail: &domain::ApplicationRunTraceProjectionSource,
-    tool_tasks: &[&domain::CallbackTaskRecord],
-) -> usize {
-    linked_subagent_traces_for_tool_tasks(detail, tool_tasks).len()
 }
 
 pub(super) fn subagent_primary_node_run_group(
@@ -393,7 +386,7 @@ pub(super) fn subagent_parent_tool_call_description(
             continue;
         }
         for tool_call in tool_calls_from_callback_task(task) {
-            if tool_call_id(&tool_call) != Some(subagent_trace.parent_tool_call_id.as_str()) {
+            if tool_call_id(tool_call) != Some(subagent_trace.parent_tool_call_id.as_str()) {
                 continue;
             }
 

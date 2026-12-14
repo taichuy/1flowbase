@@ -313,7 +313,7 @@ fn issue_2035_builder_projects_task_rounds_and_child_tasks_under_llm_node() {
     compact_run.application_id = Uuid::nil();
     let mut child_run = flow_run(child_run_id, now + time::Duration::seconds(30));
     child_run.title = "review diff".to_string();
-    let detail = domain::ApplicationRunDetail {
+    let mut detail = domain::ApplicationRunDetail {
         native_messages: Vec::new(),
         flow_run: flow_run(flow_run_id, now),
         node_runs: vec![llm(llm_node_run_id, flow_run_id, 0)],
@@ -420,4 +420,34 @@ fn issue_2035_builder_projects_task_rounds_and_child_tasks_under_llm_node() {
         .iter()
         .all(|node| node.parent_trace_node_id.is_some()
             || node.trace_node_id == llm_root.trace_node_id));
+
+    // No stitched history: tasks still attach to exactly one execution, not all
+    // runs with the same node id. A missing target falls back to the first LLM.
+    detail.node_runs[0].node_id = "first".into();
+    detail.node_runs.push(llm(Uuid::now_v7(), flow_run_id, 1));
+    detail.node_runs.push(llm(Uuid::now_v7(), flow_run_id, 2));
+    for (target, counts) in [("node-llm", [0, 2, 0]), ("missing", [2, 0, 0])] {
+        detail.flow_run.target_node_id = Some(target.into());
+        let projection = build_application_run_trace_projection(&detail).unwrap();
+        let roots = projection
+            .nodes
+            .iter()
+            .filter(|node| node.parent_trace_node_id.is_none())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            roots
+                .iter()
+                .map(|node| node.child_count)
+                .collect::<Vec<_>>(),
+            counts
+        );
+        for root in roots {
+            let children = projection
+                .nodes
+                .iter()
+                .filter(|node| node.parent_trace_node_id == Some(root.trace_node_id))
+                .count();
+            assert_eq!(children as i64, root.child_count);
+        }
+    }
 }
