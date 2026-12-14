@@ -105,15 +105,12 @@ fn mask_event(event: &mut Value, mask: impl Fn(&mut String)) -> anyhow::Result<(
             | "call_id"
             | "inherited" => (),
             "phase" if matches!(value.as_str(), Some("final_answer" | "cancelled")) => (),
-            "usage" if value.is_object() => pending.extend(
-                value
-                    .as_object_mut()
-                    .unwrap()
-                    .iter_mut()
-                    .filter_map(|(k, v)| {
-                        (!matches!(k.as_str(), "response_id" | "basis")).then_some(v)
-                    }),
-            ),
+            "usage" => match value {
+                Value::Object(usage) => pending.extend(usage.iter_mut().filter_map(|(k, v)| {
+                    (!matches!(k.as_str(), "response_id" | "basis")).then_some(v)
+                })),
+                other => pending.push(other),
+            },
             _ => pending.push(value),
         }
     }

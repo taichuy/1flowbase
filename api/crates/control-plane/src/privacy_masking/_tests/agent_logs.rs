@@ -28,6 +28,31 @@ async fn agent_logs_default_deny_content_union_and_no_fail_open() {
         assert!(!event.to_string().contains(needle));
     }
     let mask = kernel.prepare_agent_log_mask(ws).await.unwrap().unwrap();
+    // Only immediate metadata on a root usage object is exempt.
+    let masked = &event["usage"]["extra"];
+    assert!(masked.is_string() && masked != "private");
+    let mut usage = json!({
+        "usage": {"response_id":"private", "basis":"private", "extra":{"basis":"private"}},
+        "raw": {"usage":{"response_id":"private", "basis":"private"}}
+    });
+    mask(&mut usage).unwrap();
+    assert_eq!(usage["usage"]["response_id"], "private");
+    assert_eq!(usage["usage"]["basis"], "private");
+    assert_eq!(&usage["usage"]["extra"]["basis"], masked);
+    assert_eq!(&usage["raw"]["usage"]["response_id"], masked);
+    assert_eq!(&usage["raw"]["usage"]["basis"], masked);
+    for (value, expected) in [
+        (json!("private"), masked.clone()),
+        (
+            json!([{"response_id":"private"}]),
+            json!([{"response_id":masked}]),
+        ),
+    ] {
+        let mut event = json!({"usage":value});
+        mask(&mut event).unwrap();
+        assert_eq!(event["usage"], expected);
+    }
+    assert!(mask(&mut json!([])).is_err());
     let mut other = json!({"content":"abc private"});
     mask(&mut other).unwrap();
     assert!(!other.to_string().contains("private"));
