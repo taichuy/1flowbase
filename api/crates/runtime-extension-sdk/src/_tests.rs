@@ -129,3 +129,30 @@ mod execution_gate_client_tests;
 
 #[path = "_tests/host_services/authentication_exchange_client.rs"]
 mod authentication_exchange_client;
+
+#[test]
+fn plugin_data_multiplex_requires_exactly_one_outcome_and_complete_batch() {
+    use crate::plugin_data::{decode_plugin_data, PluginDataClientError};
+    use serde_json::json;
+    let result = PluginDataResponse {
+        results: vec![PluginDataOperationResult::Count { count: 2 }],
+        replayed: true,
+    };
+    let error = crate::PluginDataError::invalid("bad_target");
+    let ok = json!({"result":result});
+    assert_eq!(decode_plugin_data(ok.clone(), 1).unwrap(), result);
+    assert!(matches!(decode_plugin_data(json!({"error":error}), 1),
+        Err(PluginDataClientError::Host(e)) if e == error));
+    for (wire, count) in [
+        (ok.clone(), 2),
+        (ok, 0),
+        (json!({}), 1),
+        (json!({"error":error, "result":result}), 1),
+        (json!({"result":{"results":[null],"replayed":false}}), 1),
+    ] {
+        assert!(matches!(
+            decode_plugin_data(wire, count),
+            Err(PluginDataClientError::InvalidResponse)
+        ));
+    }
+}

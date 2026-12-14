@@ -142,17 +142,15 @@ async function compressInProcess(bytes: Buffer): Promise<CompressedPair> {
 }
 
 function createWorkerPool(size: number) {
-  const workers = Array.from(
-    { length: size },
-    () => new Worker(WORKER_SOURCE, { eval: true })
-  );
+  const workers: Worker[] = [];
   let nextId = 0;
-  let cursor = 0;
+  let closed = false;
   const inflight = new Map<
     number,
     { resolve: (pair: CompressedPair) => void; reject: (err: Error) => void }
   >();
-  for (const worker of workers) {
+  function createWorker() {
+    const worker = new Worker(WORKER_SOURCE, { eval: true });
     worker.on(
       'message',
       (msg: {
@@ -178,18 +176,22 @@ function createWorkerPool(size: number) {
       for (const [, pending] of inflight) pending.reject(err);
       inflight.clear();
     });
+    return worker;
   }
   return {
     compress(bytes: Buffer): Promise<CompressedPair> {
       return new Promise((resolvePair, rejectPair) => {
+        // A sibling read can finish after Promise.all rejected and disposal began.
+        if (closed) throw new Error('Compression worker pool is closed.');
+        const slot = nextId % size;
+        const worker = (workers[slot] ??= createWorker());
         const id = ++nextId;
         inflight.set(id, { resolve: resolvePair, reject: rejectPair });
-        const worker = workers[cursor % workers.length]!;
-        cursor += 1;
         worker.postMessage({ id, bytes });
       });
     },
     async dispose() {
+      closed = true;
       await Promise.all(workers.map((worker) => worker.terminate()));
     }
   };

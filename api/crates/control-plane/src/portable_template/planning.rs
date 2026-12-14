@@ -414,6 +414,13 @@ fn inspect_credentials(v: &serde_json::Value, failures: &mut Vec<String>) {
     }
 }
 
+pub(super) fn same_model_template(source: &PortableDataModel, target: &PortableDataModel) -> bool {
+    source.scope_kind == target.scope_kind
+        && source.template_provider == target.template_provider
+        && source.template_code == target.template_code
+        && source.template_version == target.template_version
+}
+
 pub fn preview_portable_template(
     package: &PortableTemplatePackage,
     target: &PortableTemplatePackage,
@@ -533,12 +540,7 @@ fn preview_portable_template_skipping(
             failures.push(format!("portable_template_model_code_conflict:{}", m.code));
         }
         if let Some(matched) = matched {
-            if !m.builtin
-                && (matched.scope_kind != m.scope_kind
-                    || matched.template_provider != m.template_provider
-                    || matched.template_code != m.template_code
-                    || matched.template_version != m.template_version)
-            {
+            if !m.builtin && !same_model_template(m, matched) {
                 failures.push(format!(
                     "portable_template_model_definition_conflict:{}",
                     m.id

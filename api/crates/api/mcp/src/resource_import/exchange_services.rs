@@ -117,12 +117,14 @@ impl HttpEgressPort for ApiFileImportPort {
                 .await?;
                 (state, domain::SYSTEM_SCOPE_ID, lease)
             };
-            let result = http_request(&state, workspace_id, binding, request).await;
+            let result =
+                http_request(&self.transport, &state, workspace_id, binding, request).await;
             finish_authority(result, lease.release().await)
         })
     }
 }
 async fn http_request(
+    transport: &api_host_kernel::network_egress_client::ManagedPluginTransport,
     state: &crate::app_state::ApiState,
     workspace_id: uuid::Uuid,
     binding: &HttpEgressBinding,
@@ -148,12 +150,16 @@ async fn http_request(
         .then(|| std::time::Duration::from_millis(remaining as u64));
     let scope = state
         .network_egress_http_clients()
-        .resolve_managed_plugin_request(workspace_id, installation_id, timeout)
+        .resolve_managed_plugin_request(workspace_id, installation_id, transport)
         .await
         .map_err(|_| HostServiceError::new("http_egress_unavailable"))?;
     let started = std::time::Instant::now();
     let result: anyhow::Result<HttpEgressResponse> = async {
         let mut builder = scope.http_client().request(method, &request.url);
+        // The deadline belongs to this invocation, never to a pooled connection.
+        if let Some(timeout) = timeout {
+            builder = builder.timeout(timeout);
+        }
         for (name, value) in &request.headers {
             builder = builder.header(name.as_str(), value.as_str());
         }

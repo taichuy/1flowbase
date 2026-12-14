@@ -349,8 +349,8 @@ impl TraceProjectionBuilder {
             .collect::<Vec<_>>();
         let tool_call_count = tool_tasks
             .iter()
-            .flat_map(|task| tool_calls_from_callback_task(task))
-            .count();
+            .map(|task| tool_calls_from_callback_task(task).len())
+            .sum::<usize>();
         let child_count = usize::from(tool_call_count > 0);
         self.nodes.push(ApplicationRunTraceNodeProjectionInput {
             trace_node_id,
@@ -388,11 +388,10 @@ impl TraceProjectionBuilder {
         if tool_call_count > 0 {
             let tool_calls = tool_tasks
                 .iter()
-                .flat_map(|task| {
+                .flat_map(|&task| {
                     tool_calls_from_callback_task(task)
-                        .into_iter()
-                        .map(|tool_call| ToolCallProjection { task, tool_call })
-                        .collect::<Vec<_>>()
+                        .iter()
+                        .map(move |tool_call| ToolCallProjection { task, tool_call })
                 })
                 .collect::<Vec<_>>();
             let tool_order_key = child_order_key(&order_key, 1);
@@ -405,7 +404,7 @@ impl TraceProjectionBuilder {
             );
             for (index, tool_call) in tool_calls.iter().enumerate() {
                 let tool_order = child_order_key(&tool_order_key, index + 1);
-                let call_id = callback_tool_call_id(&tool_call.tool_call, &tool_order);
+                let call_id = callback_tool_call_id(tool_call.tool_call, &tool_order);
                 let route_trace = node_runs
                     .iter()
                     .flat_map(|node| &node.tool_route_traces)
@@ -417,7 +416,7 @@ impl TraceProjectionBuilder {
                     &tool_group_locator,
                     route_trace,
                     tool_call.task,
-                    &tool_call.tool_call,
+                    tool_call.tool_call,
                 )?;
             }
         }

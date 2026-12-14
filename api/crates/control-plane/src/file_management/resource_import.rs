@@ -35,10 +35,18 @@ pub async fn authorize_file_service(
     if scope_id != domain::SYSTEM_SCOPE_ID {
         return Err(denied());
     }
-    let lease = authority
-        .lock_contribution_authority(&binding.subject)
-        .await
-        .map_err(|_| denied())?;
+    // HTTP holds the grant through the remote round trip. Share the read fence
+    // with other callbacks, while still blocking revocation and lifecycle changes.
+    let lease = if permission == "network.http.request" {
+        authority
+            .lock_managed_callback_authority(&binding.subject)
+            .await
+    } else {
+        authority
+            .lock_contribution_authority(&binding.subject)
+            .await
+    }
+    .map_err(|_| denied())?;
     validate_file_service_authority(
         binding,
         permission,

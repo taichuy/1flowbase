@@ -102,11 +102,7 @@ pub fn core_settings_feature_registrations() -> Vec<SettingsFeatureRegistration>
             api_routes: settings_api_routes(&[
                 ("GET", "/api/console/settings/system-backups"),
                 ("GET", "/api/console/settings/system-backups/catalog"),
-                ("GET", "/api/console/settings/system-templates/catalog"),
                 ("POST", "/api/console/settings/system-templates/export"),
-                ("POST", "/api/console/settings/system-templates/download"),
-                ("POST", "/api/console/settings/system-templates/preview"),
-                ("POST", "/api/console/settings/system-templates/install"),
 
                 ("POST", "/api/console/settings/system-backups"),
                 ("POST", "/api/console/settings/system-backups/import"),
@@ -230,6 +226,10 @@ pub fn core_settings_feature_registrations() -> Vec<SettingsFeatureRegistration>
                     "/api/console/settings/extension-center/install-upload",
                 ),
                 ("POST", "/api/console/settings/extension-center/update"),
+                ("GET", "/api/console/settings/system-templates/catalog"),
+                ("POST", "/api/console/settings/system-templates/download"),
+                ("POST", "/api/console/settings/system-templates/preview"),
+                ("POST", "/api/console/settings/system-templates/install"),
             ]),
         },
         SettingsFeatureRegistration {

@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, readdir, rm, stat, utimes, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import type { Worker } from 'node:worker_threads';
 import { brotliCompressSync, brotliDecompressSync, constants, gunzipSync, gzipSync } from 'node:zlib';
-import { expect, test } from 'vitest';
+import { expect, onTestFinished, test } from 'vitest';
 import { staticAssetCompressionPlugin } from '../compression';
 
 const brotliOptions = {
@@ -14,7 +15,8 @@ const brotliOptions = {
 };
 
 async function fixture() {
-  const directory = await mkdtemp(join(tmpdir(), 'flowbase-compression-'));
+  const root = await mkdtemp(join(tmpdir(), 'flowbase-compression-'));
+  const directory = join(root, 'dist');
   return {
     directory,
     async put(name: string, source: string | Uint8Array) {
@@ -30,13 +32,13 @@ async function fixture() {
       expect(plugin.generateBundle).toBeUndefined();
       expect(hook.order).toBe('post');
       expect(hook.sequential).toBe(true);
-      await (hook.handler as Function).call(
+      await Reflect.apply(
+        hook.handler,
         { error: (message: string) => { throw new Error(message); } },
-        { dir: directory },
-        {}
+        [{ dir: directory }, {}]
       );
     },
-    dispose: () => rm(directory, { recursive: true, force: true })
+    dispose: () => rm(root, { recursive: true, force: true })
   };
 }
 
@@ -47,6 +49,68 @@ async function expectVariants(file: string, bytes: Buffer) {
   expect(gunzipSync(await readFile(`${file}.gz`))).toEqual(bytes);
   expect(brotliDecompressSync(await readFile(`${file}.br`))).toEqual(bytes);
 }
+
+function observeWorkers() {
+  const workers: Worker[] = [];
+  const record = (worker: Worker) => workers.push(worker);
+  process.on('worker', record);
+  onTestFinished(() => {
+    process.off('worker', record);
+  });
+  return workers;
+}
+
+test('starts only the workers needed by cache misses and restores hot sidecars without workers', async () => {
+  const f = await fixture();
+  const workers = observeWorkers();
+  const run = async (count: number) => {
+    workers.length = 0;
+    await f.run();
+    expect(workers).toHaveLength(count);
+    expect(workers.every((worker) => worker.threadId === -1)).toBe(true);
+  };
+  try {
+    for (let i = 0; i < 19; i++) await f.put(`${i}.js`, Buffer.alloc(512, i));
+    await run(0); // Below the directory threshold, even without a cache.
+    const modules = join(f.directory, '..', 'node_modules');
+    await mkdir(modules);
+    const bytes = Buffer.alloc(512, 19);
+    const file = await f.put('entry.js', bytes);
+    await run(Math.min(availableParallelism(), 12));
+    await expectVariants(file, bytes);
+
+    await rm(`${file}.gz`);
+    await utimes(file, 1700000000, 1700000000);
+    await run(0);
+    await expectVariants(file, bytes);
+    expect((await stat(`${file}.gz`)).mtimeMs).toBe(1700000000000);
+
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    await rm(join(modules, '.cache', '1flowbase-static-compression-v1', `${digest}.br`));
+    await run(1);
+    await expectVariants(file, bytes);
+    await run(0);
+  } finally {
+    await f.dispose();
+  }
+});
+
+test('skips a directory of small files and terminates the active worker on a write failure', async () => {
+  const f = await fixture();
+  const workers = observeWorkers();
+  try {
+    for (let i = 0; i < 20; i++) await f.put(`${i}.js`, Buffer.alloc(511));
+    await f.run();
+    expect(workers).toHaveLength(0);
+
+    const file = await f.put('0.js', Buffer.alloc(512));
+    await mkdir(`${file}.gz`);
+    await expect(f.run()).rejects.toMatchObject({ path: `${file}.gz` });
+    expect(workers.map((worker) => worker.threadId)).toEqual([-1]);
+  } finally {
+    await f.dispose();
+  }
+});
 
 test('511/512 is a byte boundary for binary and multibyte UTF-8 originals', async () => {
   const f = await fixture();

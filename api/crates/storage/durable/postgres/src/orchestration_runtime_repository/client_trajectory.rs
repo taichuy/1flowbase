@@ -79,8 +79,8 @@ impl PgControlPlaneStore {
             ClientTrajectoryFact::Step { .. } | ClientTrajectoryFact::Section { .. }
         );
         let unsealing = matches!(&input.fact,ClientTrajectoryFact::Integrity{status,..} if status!="complete" && status!="incomplete");
-        let reopened = (writes_directory || unsealing)
-            && directory::reopen(
+        if writes_directory || unsealing {
+            directory::reopen(
                 &mut tx,
                 input.flow_run_id,
                 input.request_id,
@@ -90,6 +90,7 @@ impl PgControlPlaneStore {
                 },
             )
             .await?;
+        }
         let mut ownership_query = QueryBuilder::<Postgres>::new("select ");
         if let Some(node_run_id) = input.node_run_id {
             ownership_query
@@ -226,25 +227,10 @@ impl PgControlPlaneStore {
             sqlx::query("update application_run_log_tasks set projection_output=projection_output where id=(select coalesce(log_task_run_id,flow_run_id) from application_run_log_summaries where flow_run_id=$1) and projection_settled_at is not null")
                 .bind(input.flow_run_id).execute(&mut *tx).await?;
         }
-        if reopened && writes_directory {
-            anyhow::ensure!(
-                directory::pack(&mut tx, input.flow_run_id, input.request_id).await?,
-                "client directory no longer sealed"
-            );
-        }
+        // Committed parts and unpacked terminal directories *are* the durable
+        // work list. Never claim a pool connection or run heavy sealing on an
+        // HTTP worker. Late appends remain readable in their original layout.
         tx.commit().await?;
-        if matches!(&input.fact, ClientTrajectoryFact::Integrity { status, .. } if status != "pending")
-        {
-            // Physical sealing begins after the observational commit; it never
-            // changes receipt, capture integrity, or the durable ACK boundary.
-            let store = self.clone();
-            let request_id = input.request_id;
-            tokio::spawn(async move {
-                if let Err(error) = store.seal_and_publish_client_archive(request_id).await {
-                    tracing::warn!(%request_id, %error, "client raw block sealing deferred to explicit maintenance");
-                }
-            });
-        }
         Ok(())
     }
 

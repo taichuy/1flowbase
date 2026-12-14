@@ -304,13 +304,13 @@
     {
       "file": "web/app/src/features/settings/pages/settings-page/SettingsExtensionCenterSection.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "64abae476b221256588ca8a8ba13982eca4a66f2c68cc929efbf5e2fb642296d",
-      "reason": "The route composes catalog navigation and extension actions while its controller owns query and operation state; installed inventory remains usable without the remote catalog, and MCP is routed to its library instead of a generic installer. Rechecked 2026-12-08: The detail modal replaced the drawer but the route still composes its controller and projects installed/catalog status. The section and lifecycle contract tests pass.",
+      "sourceSha256": "bda847f628c3c7d4e762994c552314223b484b9b616f5a0db8bc732de8a07386",
+      "reason": "GenericExtensionCenterSection composes the grid, installed filters, dialogs and toolbar. Its controller owns query and operation state; the section only coordinates category and filter navigation. The section tests cover local inventory during a remote outage, update status, pagination without route changes, protocol filtering, and the MCP and language links to their distinct management owners.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/settings-extension-center-section.test.tsx",
-          "sha256": "2d87fb3d191685f20ffb50a92ad8964911a9dc4f1b27c4cfeec7b33764e374d3",
-          "witnesses": ["0c6778f3a91385479c9a9d1e6f988237cc2b6736c319c9ea53f31feb7b56708b","1f9dae496b0c147d2b9dfce7cd6e59b36b81055100afb2380816ce5901bea999","3027b7ef4616e2f61f95e88a9cb86dab8e2bbaa55a959fabba3ea0a05fde687c","4ab07f72b700d8d92ea74c2f833a0fba56f02635085a944242774dca30273b26","4bf9cfea6210b8804ae0137be25e3031e85744f05e593d00f1c44cc82b18d3f3","560294fe3b952f9a0c6eaad4b0dd959d5b20fb92ff7c7b3164e9475fca9d9e9d","56b2e709b788dfadcbfd899e66eb26f6a8c08a2ceb18789f957b6dcd3615d8f3","56c75c88408ab70a7fa5b2d779782b1307e6775292dc90a8dfcf62d11454098c","a3338f023c197e4fabacdb9a09afb3f328160379a3a72b41bf4d6b7af069a177","af5bdec1b1311695774bfca5b996927bc8a5586ef7a10d0f04e65f180ceea103","f8d704b926400609d228da648392f5871ef9cd35c089d8420059850b02a642a6"]
+          "sha256": "1bad1fd090649018c1305b3c9149c8cdbaf2e097f96d1469a817234de7cf330c",
+          "witnesses": ["2e142342bf44fd7adb771891fe196dbe61c6a705843af95ef37c3b75f022cfa6","2f5e573dd76260e822882448b63435becccf4f3dcbf3a02e01c0bcffea481296","3d1fdba6110990fab3026d672b8456879718c922d22d5072daa4d78b68bb7868","4b91eafb2cb8123e11694e235f06efe461e34377ba2f911b59490b7a066136fb","53ab9cde3d951be3451c2117de5765d08202009df074f18a78458acb0f5e5ce6","665f162b51462753b5db5319414b782a835bd7a84ce53ec71fc8b82a58ca5cb5","97dabb4e94ea6dd431f971a3db3dcd6ed1a26ddd601f8046c19edd795659568c","b4fd5a6322e35d677b1e8eafb262d76c85b9d005ee1757b535a8cea195df93e4","b75b631b68e70b649f706e58cb7485fa2220e919c6ebc5ffe4230ebd4cde2112","d472c877c479a75ac07603abd260a7dfa8c1826f7d75758122a75e641cee6805","d6ffa9825debe0511f93e13166e72c1b6e68aa44293ceb33a2f38b25972571d2"]
         }
       ],
       "targets": ["b530b3d98674d03625657249dbabe0f279eb0b81728e2ac15e46e2d720fe468b"]

@@ -56,6 +56,7 @@ describe('extension center client contract', () => {
           icon: null,
           protocol: null,
           plugin_type: 'runtime_extension',
+          slot_group: 'managed_service',
           slot_codes: [],
           host_version_requirement: null,
           settings_path: null,
@@ -201,11 +202,13 @@ describe('extension center client contract', () => {
       trust: 'official',
       warnings: [],
       compatibility: null,
+      slot_group: 'managed_service',
       slot_codes: ['data_source'],
       keywords: ['postgres', 'analytics'],
       mcp_instances: []
     } satisfies ConsoleExtensionCatalogEntry;
 
+    expect(entry.slot_group).toBe('managed_service');
     expect(entry.slot_codes).toEqual(['data_source']);
     expect(entry.keywords).toEqual(['postgres', 'analytics']);
   });

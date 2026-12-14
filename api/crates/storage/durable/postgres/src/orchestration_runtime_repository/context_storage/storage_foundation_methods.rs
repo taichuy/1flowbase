@@ -95,7 +95,7 @@ async fn put_canonical_runtime_content_with_creation(
             id, scope_id, application_id, content_hash, content, byte_size
         , raw_json_payloads)
         select $1, $2, applications.id, $3, ($4::jsonb -> 0), $5, jsonb_strip_nulls(jsonb_build_object('content', ($4::jsonb -> 1))) from applications
-         where applications.id = $6 and applications.scope_id = $2
+         where lifecycle_state = 'active' and applications.id = $6 and applications.scope_id = $2
         on conflict (application_id, content_hash) do nothing
         returning id
         "#,

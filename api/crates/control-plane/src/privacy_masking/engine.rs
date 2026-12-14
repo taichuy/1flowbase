@@ -43,6 +43,8 @@ pub enum PrivacyPolicyCompileError {
     CustomRegexMatchesEmpty(String),
     #[error("privacy_subject_binding_invalid: binding `{0}` requires non-empty subject_id")]
     InvalidSubjectBinding(String),
+    #[error("privacy_output_binding_invalid")]
+    InvalidOutput,
 }
 
 impl PrivacyPolicyCompileError {
@@ -56,6 +58,7 @@ impl PrivacyPolicyCompileError {
             Self::CustomRegexTooLong(_) => "privacy_custom_regex_too_long",
             Self::InvalidCustomRegex(_, _) => "privacy_custom_regex_invalid",
             Self::CustomRegexMatchesEmpty(_) => "privacy_custom_regex_matches_empty",
+            Self::InvalidOutput => "privacy_output_binding_invalid",
             Self::InvalidSubjectBinding(_) => "privacy_subject_binding_invalid",
         }
     }
@@ -165,6 +168,10 @@ pub(crate) struct CompiledRule {
 
 #[derive(Clone)]
 pub struct CompiledWorkspacePolicy {
+    pub(super) outputs: HashMap<
+        extension_contracts::PrivacyMaskingOutputTargetKind,
+        HashMap<String, CompiledOutputFields>,
+    >,
     pub installation_id: Option<Uuid>,
     pub policy_version: i64,
     pub enabled: bool,
@@ -258,7 +265,11 @@ impl CompiledWorkspacePolicy {
 
         let mut bindings = Vec::with_capacity(dto.subject_bindings.len());
         for binding in &dto.subject_bindings {
-            if binding.subject_id.trim().is_empty() {
+            if binding.subject_id.trim().is_empty()
+                || (binding.subject_kind == PrivacyMaskingSubjectKind::AgentLogs
+                    && (binding.restore_output
+                        || !PrivacyMaskingSubjectKind::valid_agent_log_id(&binding.subject_id)))
+            {
                 return Err(PrivacyPolicyCompileError::InvalidSubjectBinding(
                     binding.binding_id.clone(),
                 ));
@@ -273,14 +284,35 @@ impl CompiledWorkspacePolicy {
             .filter(|s| !s.is_empty())
             .collect();
 
-        Ok(Self {
+        let mut policy = Self {
+            outputs: HashMap::new(),
             installation_id,
             policy_version,
             enabled: dto.enabled,
             allowlist_lower,
             rules: compiled_rules,
             subject_bindings: bindings,
-        })
+        };
+        let mut seen = HashSet::new();
+        for binding in &dto.output_bindings {
+            if binding.target_id.trim().is_empty()
+                || binding.fields.is_empty()
+                || !seen.insert((binding.target_kind, &binding.target_id))
+            {
+                return Err(PrivacyPolicyCompileError::InvalidOutput);
+            }
+            let fields = policy
+                .compile_output_fields(&binding.fields)
+                .map_err(|_| PrivacyPolicyCompileError::InvalidOutput)?;
+            if binding.enabled && policy.enabled {
+                policy
+                    .outputs
+                    .entry(binding.target_kind)
+                    .or_default()
+                    .insert(binding.target_id.clone(), fields);
+            }
+        }
+        Ok(policy)
     }
 
     pub fn enabled_rule_count(&self) -> u32 {
@@ -288,7 +320,8 @@ impl CompiledWorkspacePolicy {
     }
 
     pub fn active_subject_count(&self) -> u32 {
-        self.subject_bindings.iter().filter(|b| b.enabled).count() as u32
+        (self.subject_bindings.iter().filter(|b| b.enabled).count()
+            + self.outputs.values().map(HashMap::len).sum::<usize>()) as u32
     }
 
     pub fn matching_binding(
@@ -418,48 +451,7 @@ pub(crate) fn mask_text_with_rules(
         Vec::new()
     };
 
-    let mut candidates: Vec<CandidateSpan<'_>> = Vec::new();
-    for &rule in rules {
-        match &rule.matcher {
-            CompiledRuleMatcher::Builtin { builtin_code } => {
-                let Some(spec) = find_builtin_spec(builtin_code) else {
-                    continue;
-                };
-                for pat in &spec.patterns {
-                    collect_pattern_matches(
-                        text,
-                        &pat.regex,
-                        pat.capture_group,
-                        pat.boundary,
-                        pat.validator,
-                        true,
-                        &existing_placeholders,
-                        allowlist_lower,
-                        rule,
-                        &mut candidates,
-                    );
-                }
-            }
-            CompiledRuleMatcher::Custom {
-                regex,
-                capture_group,
-            } => {
-                collect_pattern_matches(
-                    text,
-                    regex,
-                    *capture_group,
-                    BoundaryKind::None,
-                    BuiltinValidator::None,
-                    false,
-                    &existing_placeholders,
-                    allowlist_lower,
-                    rule,
-                    &mut candidates,
-                );
-            }
-        }
-    }
-
+    let mut candidates = matching_spans(text, allowlist_lower, rules, &existing_placeholders);
     if candidates.is_empty() {
         return text.to_string();
     }
@@ -569,3 +561,61 @@ fn collect_pattern_matches<'a>(
         out.push(CandidateSpan { start, end, rule });
     }
 }
+
+fn matching_spans<'a>(
+    text: &str,
+    allowlist_lower: &HashSet<String>,
+    rules: &[&'a CompiledRule],
+    existing_placeholders: &[(usize, usize)],
+) -> Vec<CandidateSpan<'a>> {
+    let mut candidates: Vec<CandidateSpan<'_>> = Vec::new();
+    for &rule in rules {
+        match &rule.matcher {
+            CompiledRuleMatcher::Builtin { builtin_code } => {
+                let Some(spec) = find_builtin_spec(builtin_code) else {
+                    continue;
+                };
+                for pat in &spec.patterns {
+                    collect_pattern_matches(
+                        text,
+                        &pat.regex,
+                        pat.capture_group,
+                        pat.boundary,
+                        pat.validator,
+                        true,
+                        existing_placeholders,
+                        allowlist_lower,
+                        rule,
+                        &mut candidates,
+                    );
+                }
+            }
+            CompiledRuleMatcher::Custom {
+                regex,
+                capture_group,
+            } => {
+                collect_pattern_matches(
+                    text,
+                    regex,
+                    *capture_group,
+                    BoundaryKind::None,
+                    BuiltinValidator::None,
+                    false,
+                    existing_placeholders,
+                    allowlist_lower,
+                    rule,
+                    &mut candidates,
+                );
+            }
+        }
+    }
+
+    candidates
+}
+
+#[path = "output.rs"]
+mod output;
+pub use output::{CompiledOutputFields, OutputMaskingError};
+
+#[path = "agent_logs.rs"]
+mod agent_logs;

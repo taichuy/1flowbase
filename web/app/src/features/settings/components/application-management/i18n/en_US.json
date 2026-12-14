@@ -36,5 +36,14 @@
     "not_found": "The application does not exist or has already been deleted",
     "session_expired": "Your session has expired. Sign in again and retry.",
     "request_failed": "The delete request failed. Refresh the list to check the application status before retrying."
+  },
+  "deletion": {
+    "confirm": "Delete “{{name}}”?",
+    "warning": "Deletion permanently freezes the application, immediately disables scheduled and event triggers and the public API, and cancels in-flight runs. History is removed in batches. You can stop or resume cleanup, but cannot restore the application.",
+    "deleting": "Deleting",
+    "paused": "Cleanup paused",
+    "stop": "Stop",
+    "resume": "Resume",
+    "change_failed": "Could not change cleanup status."
   }
 }

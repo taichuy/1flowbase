@@ -1,3 +1,6 @@
+#[path = "trace_projection/pages.rs"]
+pub(crate) mod trace_pages;
+
 impl PgControlPlaneStore {
     async fn list_application_run_trace_node_run_sections(
         &self,
@@ -328,6 +331,7 @@ impl PgControlPlaneStore {
         let scope_id =
             trace_projection_flow_run_scope_id_for_update(&mut tx, input.flow_run_id).await?;
 
+        trace_pages::restore(&mut tx, input.flow_run_id, scope_id).await?;
         trace_projection_write::write_projection(&mut tx, scope_id, input).await?;
 
         upsert_application_run_trace_projection_status_in_tx(
@@ -564,6 +568,8 @@ impl PgControlPlaneStore {
             select
                 contents.trace_node_id,
                 contents.content_kind,
+                contents.flow_run_id, contents.scope_id, contents.trace_anchor, contents.trace_digest,
+                anchor.trace_page,
                 runtime_original_json(contents.payload, contents.raw_json_payloads, 'payload') as payload,
                 runtime_original_json(contents.source_refs, contents.raw_json_payloads, 'source_refs') as source_refs,
                 coalesce(s.published_at, n.created_at) as created_at,
@@ -571,6 +577,12 @@ impl PgControlPlaneStore {
             from application_run_trace_node_contents contents
             join application_run_trace_nodes n
               on n.trace_node_id = contents.trace_node_id
+            left join application_run_trace_node_contents anchor
+              on anchor.trace_node_id = contents.trace_anchor
+             and anchor.flow_run_id = contents.flow_run_id
+             and anchor.scope_id = contents.scope_id and n.scope_id = contents.scope_id
+             and anchor.trace_digest = contents.trace_digest
+             and anchor.scope_id = (select scope_id from flow_runs where id = $1)
             {TRACE_PUBLICATION_JOIN}
             where n.flow_run_id = $1
               and contents.flow_run_id = $1
@@ -618,7 +630,7 @@ async fn trace_projection_flow_run_scope_id_for_update(
         r#"
         select flow_runs.scope_id
         from flow_runs
-        join applications on applications.id = flow_runs.application_id
+        join applications on applications.lifecycle_state = 'active' and applications.id = flow_runs.application_id
         where flow_runs.id = $1
         for no key update of flow_runs
         "#,
@@ -727,7 +739,10 @@ async fn upsert_application_run_trace_projection_status_in_tx(
 }
 
 // One publication per run, not one joined row for every attempted version.
-const TRACE_PUBLICATION_JOIN: &str = "left join lateral (
+const TRACE_PUBLICATION_JOIN: &str = "join (select r.id as visible_run_id from flow_runs r
+    join applications a on a.id=r.application_id where a.lifecycle_state='active') visible
+    on visible.visible_run_id=n.flow_run_id
+left join lateral (
     select projection_version, published_watermark as source_watermark, published_at
     from application_run_trace_projection_statuses where flow_run_id = n.flow_run_id and published_at is not null
     order by published_at desc, projection_version desc limit 1
@@ -850,7 +865,7 @@ fn map_application_run_trace_node_content_record(
     Ok(domain::ApplicationRunTraceNodeContentRecord {
         trace_node_id: row.get("trace_node_id"),
         content_kind: row.get("content_kind"),
-        payload: row.get("payload"),
+        payload: trace_pages::payload(&row)?,
         source_refs: row.get("source_refs"),
         created_at: row.get("created_at"),
         updated_at: row.get("updated_at"),

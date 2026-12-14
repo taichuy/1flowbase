@@ -741,7 +741,7 @@ async fn agent_logs_migration_preserves_native_task_and_flow_ownership() {
     .run(store.pool())
     .await
     .unwrap();
-    let seeded = seed_runtime_base(&store).await;
+    let seeded = seed_historical_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     // This database intentionally stops before Agent Logs migrations. Seed the
     // retained flow and its summary through the SQL contract available then;

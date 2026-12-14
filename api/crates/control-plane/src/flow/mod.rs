@@ -584,6 +584,25 @@ impl ApplicationRepository for InMemoryFlowRepository {
         ApplicationRepository::create_application(&self.applications, input).await
     }
 
+    async fn set_scoped_application_deletion_paused(
+        &self,
+        workspace_id: Uuid,
+        application_id: Uuid,
+        paused: bool,
+        actor_user_id: Uuid,
+        visibility: domain::ApplicationVisibilityPlan,
+    ) -> Result<(String, i64, i64)> {
+        self.applications
+            .set_scoped_application_deletion_paused(
+                workspace_id,
+                application_id,
+                paused,
+                actor_user_id,
+                visibility,
+            )
+            .await
+    }
+
     async fn delete_application(&self, input: &DeleteApplicationInput) -> Result<()> {
         ApplicationRepository::delete_application(&self.applications, input).await
     }

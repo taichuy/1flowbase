@@ -170,18 +170,18 @@ impl TraceProjectionBuilder {
             .callback_tasks
             .iter()
             .filter(|task| node_run_ids.contains(&task.node_run_id))
-            .cloned()
             .collect::<Vec<_>>();
         let tool_tasks = callback_tasks
             .iter()
+            .copied()
             .filter(|task| task.callback_kind == "llm_tool_calls")
             .collect::<Vec<_>>();
         let synthetic_tool_calls =
             synthetic_tool_calls_not_in_callback_tasks(node_runs, &tool_tasks);
         let total_tool_call_count = tool_tasks
             .iter()
-            .flat_map(|task| tool_calls_from_callback_task(task))
-            .count()
+            .map(|task| tool_calls_from_callback_task(task).len())
+            .sum::<usize>()
             + synthetic_tool_calls.len();
         let non_tool_callback_count = callback_tasks
             .iter()
@@ -231,11 +231,10 @@ impl TraceProjectionBuilder {
         if total_tool_call_count > 0 {
             let tool_calls = tool_tasks
                 .iter()
-                .flat_map(|task| {
+                .flat_map(|&task| {
                     tool_calls_from_callback_task(task)
-                        .into_iter()
-                        .map(|tool_call| ToolCallProjection { task, tool_call })
-                        .collect::<Vec<_>>()
+                        .iter()
+                        .map(move |tool_call| ToolCallProjection { task, tool_call })
                 })
                 .collect::<Vec<_>>();
             self.push_tool_group(

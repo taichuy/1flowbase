@@ -1111,3 +1111,131 @@ mod mcp_forks;
 
 #[path = "portable_template_install/themes.rs"]
 mod themes;
+
+#[tokio::test]
+async fn compatible_local_model_is_bound_without_becoming_template_history() {
+    let (store, workspace, actor) = support::seed_store().await;
+    let mut local = fixture();
+    local.pages.clear();
+    let model = &mut local.data_models[0];
+    model.title = "Local orders".into();
+    model.fields[0].title = "Local label".into();
+    model.fields.push(PortableModelField {
+        id: Uuid::new_v4(),
+        code: "extra".into(),
+        ..model.fields[0].clone()
+    });
+    let seeded = PortableTemplateInstallService::new(store.clone())
+        .install(actor.id, local.clone())
+        .await
+        .unwrap();
+    assert!(seeded.complete, "{:?}", seeded.failures);
+    let target_model = &seeded.id_map[&local.data_models[0].id.to_string()];
+    let target_field = &seeded.id_map[&local.data_models[0].fields[0].id.to_string()];
+    let snapshot = store
+        .portable_template_snapshot(actor.id, workspace.id)
+        .await
+        .unwrap();
+    let before = snapshot
+        .data_models
+        .iter()
+        .find(|model| &model.id.to_string() == target_model)
+        .unwrap();
+
+    let mut package = fixture();
+    let source_model = package.data_models[0].id.to_string();
+    let source_field = package.data_models[0].fields[0].id.to_string();
+    package.pages[0].tabs[0].document_payload["field"] = json!(source_field);
+    let mut document = workflow_document(Uuid::new_v4(), "draft definition");
+    document["meta"]["description"] = json!(format!("{source_model}:{source_field}"));
+    let application = Uuid::new_v4();
+    package.applications.push(PortableApplication {
+        id: application,
+        application_type: domain::ApplicationType::Workflow,
+        workflow_trigger_type: Some(domain::WorkflowTriggerType::Extension),
+        name: "Portable Workflow".into(),
+        description: String::new(),
+        icon: None,
+        icon_type: None,
+        icon_background: None,
+        flow_document: document,
+        mapping: None,
+        published: None,
+        schedule: None,
+        event_trigger: None,
+        dependency_issues: vec![],
+    });
+    let (preview, ids) = PortableTemplateService::new(store.clone())
+        .preview_with_identities(actor.id, &package)
+        .await
+        .unwrap();
+    assert!(preview.valid, "{:?}", preview.failures);
+    for (source, target) in [(&source_model, target_model), (&source_field, target_field)] {
+        assert_eq!(&ids[source], target);
+        let effect = preview
+            .effects
+            .iter()
+            .find(|entry| &entry.source_id == source)
+            .unwrap();
+        assert_eq!(effect.action, "skip");
+        assert_eq!(effect.reason.as_deref(), Some("unknown_baseline"));
+        assert_eq!(effect.target_id.as_ref(), Some(target));
+    }
+    let installed = PortableTemplateInstallService::new(store.clone())
+        .install(actor.id, package.clone())
+        .await
+        .unwrap();
+    assert!(installed.complete, "{:?}", installed.failures);
+    assert_eq!(&installed.id_map[&source_model], target_model);
+    assert_eq!(&installed.id_map[&source_field], target_field);
+    assert!(installed
+        .created
+        .iter()
+        .chain(&installed.updated)
+        .all(|item| item.kind != "data_model" && item.kind != "model_field"));
+    let after = store
+        .portable_template_snapshot(actor.id, workspace.id)
+        .await
+        .unwrap();
+    let model = after
+        .data_models
+        .iter()
+        .find(|model| model.id == before.id)
+        .unwrap();
+    assert_eq!(json!(before), json!(model));
+    let page_id = &installed.id_map[&package.pages[0].id.to_string()];
+    let tab = &after
+        .pages
+        .iter()
+        .find(|page| &page.id.to_string() == page_id)
+        .unwrap()
+        .tabs[0];
+    assert_eq!(tab.document_payload["model"], json!(target_model));
+    assert_eq!(tab.document_payload["field"], json!(target_field));
+    assert_eq!(
+        tab.blocks[0].runtime_descriptor["props"]["model_id"],
+        json!(target_model)
+    );
+    let app_id = &installed.id_map[&application.to_string()];
+    let app = after
+        .applications
+        .iter()
+        .find(|app| &app.id.to_string() == app_id)
+        .unwrap();
+    assert_eq!(
+        app.flow_document["meta"]["description"],
+        json!(format!("{target_model}:{target_field}"))
+    );
+    let history = store
+        .load_portable_template_identity_map(workspace.id)
+        .await
+        .unwrap();
+    assert!(!history.contains_key(&source_model) && !history.contains_key(&source_field));
+    let baselines = store
+        .load_template_baselines(&template_baseline_scope(workspace.id, &package))
+        .await
+        .unwrap();
+    assert!(baselines
+        .iter()
+        .all(|b| b.key.source_id != source_model && b.key.source_id != source_field));
+}

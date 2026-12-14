@@ -1,3 +1,4 @@
+pub mod application_deletion;
 pub mod application_log_deletion;
 pub mod billing;
 pub mod event_workflow;

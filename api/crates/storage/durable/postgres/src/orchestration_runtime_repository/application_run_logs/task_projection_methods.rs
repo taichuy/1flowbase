@@ -20,7 +20,7 @@ impl PgControlPlaneStore {
         task_run_id: Uuid,
     ) -> Result<Option<domain::ApplicationRunLogTask>> {
         sqlx::query(
-            "select id,application_id,scope_id,member_run_ids,parent_task_run_id,is_root,log_conversation_id,client_thread_id,client_turn_id,subagent_kind,status,outcome,coalesce(recovered.input_text,user_input) as user_input,recovered.input_original as user_input_original,recovered.input_raw_source as user_input_raw_source,recovered.input_raw_path as user_input_raw_path,recovered.input_raw_mode as user_input_raw_mode,final_output,final_output_run_id,invocation_count,compaction_count,started_at,finished_at from application_run_log_tasks left join lateral application_run_log_task_user_input_source(application_run_log_tasks.id) recovered on true where application_id = $1 and id = $2",
+            "select id,application_id,scope_id,member_run_ids,parent_task_run_id,is_root,log_conversation_id,client_thread_id,client_turn_id,subagent_kind,status,outcome,coalesce(recovered.input_text,user_input) as user_input,recovered.input_original as user_input_original,recovered.input_raw_source as user_input_raw_source,recovered.input_raw_path as user_input_raw_path,recovered.input_raw_mode as user_input_raw_mode,final_output,final_output_run_id,invocation_count,compaction_count,started_at,finished_at from application_run_log_tasks left join lateral application_run_log_task_user_input_source(application_run_log_tasks.id) recovered on true where application_id = $1 and id = $2 and exists (select 1 from applications where id = $1 and lifecycle_state = 'active')",
         )
         .bind(application_id)
         .bind(task_run_id)
@@ -70,7 +70,7 @@ impl PgControlPlaneStore {
             input.sort_order.as_deref(),
         );
         let total = sqlx::query_scalar::<_, i64>(
-            "select count(*)::bigint from application_run_log_tasks where application_id=$1 and source_kind='native' and is_root and ($2::timestamptz is null or created_at>=$2)",
+            "select count(*)::bigint from application_run_log_tasks where application_id=$1 and source_kind='native' and is_root and exists (select 1 from applications where id = $1 and lifecycle_state = 'active') and ($2::timestamptz is null or created_at>=$2)",
         )
         .bind(application_id)
         .bind(created_after)
@@ -78,7 +78,7 @@ impl PgControlPlaneStore {
         .await?;
         // SQL safety: Summary columns are static and order_by comes from the existing closed sort mapping; paging values remain bound.
         let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-            "select {} from application_run_log_tasks left join lateral application_run_log_task_user_input_source(application_run_log_tasks.id) recovered on true where application_id=$1 and source_kind='native' and is_root and ($2::timestamptz is null or created_at>=$2) order by {order_by} limit $3 offset $4",
+            "select {} from application_run_log_tasks left join lateral application_run_log_task_user_input_source(application_run_log_tasks.id) recovered on true where application_id=$1 and source_kind='native' and is_root and exists (select 1 from applications where id = $1 and lifecycle_state = 'active') and ($2::timestamptz is null or created_at>=$2) order by {order_by} limit $3 offset $4",
             APPLICATION_RUN_LOG_TASK_SUMMARY_COLUMNS
         )))
         .bind(application_id)

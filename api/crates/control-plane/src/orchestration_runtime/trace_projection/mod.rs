@@ -53,12 +53,12 @@ pub fn build_application_run_trace_projection_from_source(
     let stitched_context_target_index = stitched_context_target_index(detail, &current_node_groups);
 
     for (index, node_runs) in current_node_groups.iter().enumerate() {
-        let stitched_trace = if stitched_context_target_index == Some(index) {
-            detail.stitched_trace.as_slice()
-        } else {
-            &[]
-        };
-        builder.push_node_run_root(index, node_runs, detail, stitched_trace)?;
+        builder.push_node_run_root(
+            index,
+            node_runs,
+            detail,
+            stitched_context_target_index == Some(index),
+        )?;
     }
 
     if !detail.stitched_trace.is_empty() && stitched_context_target_index.is_none() {
@@ -115,18 +115,7 @@ fn visible_execution_groups<T>(node_runs: &[T], hidden: impl Fn(&T) -> bool) -> 
         .collect()
 }
 
-/// The task groups attach to the same LLM root the stitched context targets:
-/// the run's target LLM node, else its first LLM node. Returns its order key.
-fn task_groups_target_index(
-    detail: &domain::ApplicationRunTraceProjectionSource,
-) -> Option<String> {
-    if detail.task_rounds.is_empty() && detail.child_task_traces.is_empty() {
-        return None;
-    }
-    let groups = trace_visible_current_node_run_groups(detail);
-    stitched_context_target_index(detail, &groups).map(root_order_key)
-}
-
+/// Stitched history and task groups share the same target, even if one is empty.
 fn stitched_context_target_index(
     detail: &domain::ApplicationRunTraceProjectionSource,
     current_node_groups: &[&[domain::NodeRunRecord]],
@@ -197,7 +186,7 @@ struct TraceProjectionBuilder {
 
 struct ToolCallProjection<'a> {
     task: &'a domain::CallbackTaskRecord,
-    tool_call: serde_json::Value,
+    tool_call: &'a serde_json::Value,
 }
 
 struct SubagentNodeRunProjectionContext<'a> {
@@ -234,8 +223,13 @@ impl TraceProjectionBuilder {
         index: usize,
         node_runs: &[domain::NodeRunRecord],
         detail: &domain::ApplicationRunTraceProjectionSource,
-        stitched_trace: &[domain::ApplicationRunStitchedTrace],
+        is_target: bool,
     ) -> Result<()> {
+        let stitched_trace = if is_target {
+            detail.stitched_trace.as_slice()
+        } else {
+            &[]
+        };
         let first_node_run = &node_runs[0];
         let summary_node_run = node_run_group_summary(node_runs);
         let order_key = root_order_key(index);
@@ -252,15 +246,17 @@ impl TraceProjectionBuilder {
         let callback_tasks = callback_tasks_for_node_run_ids(detail, &node_run_ids);
         let tool_tasks: Vec<&domain::CallbackTaskRecord> = callback_tasks
             .iter()
+            .copied()
             .filter(|task| task.callback_kind == "llm_tool_calls")
             .collect();
         let synthetic_tool_calls =
             synthetic_tool_calls_not_in_callback_tasks(node_runs, &tool_tasks);
-        let linked_subagent_count = count_linked_subagent_tool_calls(detail, &tool_tasks);
+        let linked_subagent_traces = linked_subagent_traces_for_tool_tasks(detail, &tool_tasks);
+        let linked_subagent_count = linked_subagent_traces.len();
         let total_callback_tool_call_count = tool_tasks
             .iter()
-            .flat_map(|task| tool_calls_from_callback_task(task))
-            .count();
+            .map(|task| tool_calls_from_callback_task(task).len())
+            .sum::<usize>();
         let ordinary_tool_call_count = total_callback_tool_call_count
             .saturating_sub(linked_subagent_count)
             + synthetic_tool_calls.len();
@@ -268,9 +264,7 @@ impl TraceProjectionBuilder {
             .iter()
             .filter(|task| task.callback_kind != "llm_tool_calls")
             .count();
-        let task_group_count = if first_node_run.node_type == "llm"
-            && task_groups_target_index(detail) == Some(order_key.clone())
-        {
+        let task_group_count = if is_target {
             usize::from(!detail.task_rounds.is_empty())
                 + usize::from(!detail.child_task_traces.is_empty())
         } else {
@@ -317,45 +311,14 @@ impl TraceProjectionBuilder {
         self.contents
             .push(node_run_group_content(trace_node_id, node_runs, detail)?);
 
-        self.push_callback_children(
-            &order_key,
-            trace_node_id,
-            &stable_locator,
-            node_runs,
-            &callback_tasks,
-            detail,
-            stitched_trace,
-        )?;
-        Ok(())
-    }
-
-    #[allow(clippy::too_many_arguments)]
-    fn push_callback_children(
-        &mut self,
-        parent_order_key: &str,
-        parent_trace_node_id: Uuid,
-        parent_stable_locator: &str,
-        parent_node_runs: &[domain::NodeRunRecord],
-        callback_tasks: &[domain::CallbackTaskRecord],
-        detail: &domain::ApplicationRunTraceProjectionSource,
-        stitched_trace: &[domain::ApplicationRunStitchedTrace],
-    ) -> Result<()> {
         let mut child_index = 0_usize;
-        let tool_tasks: Vec<&domain::CallbackTaskRecord> = callback_tasks
-            .iter()
-            .filter(|task| task.callback_kind == "llm_tool_calls")
-            .collect();
-        let synthetic_tool_calls =
-            synthetic_tool_calls_not_in_callback_tasks(parent_node_runs, &tool_tasks);
         let ordinary_tool_calls = ordinary_tool_calls_not_linked_to_subagents(detail, &tool_tasks);
-        let linked_subagent_traces = linked_subagent_traces_for_tool_tasks(detail, &tool_tasks);
-
         if !stitched_trace.is_empty() {
             child_index += 1;
             self.push_stitched_context_child(
-                child_order_key(parent_order_key, child_index),
-                parent_trace_node_id,
-                parent_stable_locator,
+                child_order_key(&order_key, child_index),
+                trace_node_id,
+                &stable_locator,
                 stitched_trace,
             )?;
         }
@@ -363,20 +326,20 @@ impl TraceProjectionBuilder {
         if !ordinary_tool_calls.is_empty() {
             child_index += 1;
             self.push_tool_group(
-                child_order_key(parent_order_key, child_index),
-                parent_trace_node_id,
-                parent_stable_locator,
-                parent_node_runs,
+                child_order_key(&order_key, child_index),
+                trace_node_id,
+                &stable_locator,
+                node_runs,
                 &ordinary_tool_calls,
                 &synthetic_tool_calls,
             )?;
         } else if !synthetic_tool_calls.is_empty() {
             child_index += 1;
             self.push_synthetic_tool_group(
-                child_order_key(parent_order_key, child_index),
-                parent_trace_node_id,
-                parent_stable_locator,
-                parent_node_runs,
+                child_order_key(&order_key, child_index),
+                trace_node_id,
+                &stable_locator,
+                node_runs,
                 &synthetic_tool_calls,
             )?;
         }
@@ -384,9 +347,9 @@ impl TraceProjectionBuilder {
         if !linked_subagent_traces.is_empty() {
             child_index += 1;
             self.push_agent_group(
-                child_order_key(parent_order_key, child_index),
-                parent_trace_node_id,
-                parent_stable_locator,
+                child_order_key(&order_key, child_index),
+                trace_node_id,
+                &stable_locator,
                 detail,
                 &linked_subagent_traces,
             )?;
@@ -398,23 +361,18 @@ impl TraceProjectionBuilder {
         {
             child_index += 1;
             self.push_callback_task_node(
-                child_order_key(parent_order_key, child_index),
-                parent_trace_node_id,
-                parent_stable_locator,
+                child_order_key(&order_key, child_index),
+                trace_node_id,
+                &stable_locator,
                 task,
             )?;
         }
 
-        // Task-level groups attach to the LLM node that owns the client turn.
-        if parent_node_runs
-            .first()
-            .is_some_and(|node_run| node_run.node_type == "llm")
-            && task_groups_target_index(detail) == Some(parent_order_key.to_string())
-        {
+        if task_group_count > 0 {
             self.push_task_groups(
-                parent_order_key,
-                parent_trace_node_id,
-                parent_stable_locator,
+                &order_key,
+                trace_node_id,
+                &stable_locator,
                 child_index,
                 detail,
             )?;
@@ -450,12 +408,12 @@ impl TraceProjectionBuilder {
                 route_trace_for_tool_call(
                     parent_node_runs,
                     &callback_tool_call_id(
-                        &tool_call.tool_call,
+                        tool_call.tool_call,
                         &child_order_key(&order_key, tool_index),
                     ),
                 ),
                 tool_call.task,
-                &tool_call.tool_call,
+                tool_call.tool_call,
             )?;
         }
         for tool_call in synthetic_tool_calls {
@@ -644,18 +602,18 @@ impl TraceProjectionBuilder {
             .callback_tasks
             .iter()
             .filter(|task| node_run_ids.contains(&task.node_run_id))
-            .cloned()
             .collect::<Vec<_>>();
         let tool_tasks = callback_tasks
             .iter()
+            .copied()
             .filter(|task| task.callback_kind == "llm_tool_calls")
             .collect::<Vec<_>>();
         let synthetic_tool_calls =
             synthetic_tool_calls_not_in_callback_tasks(node_runs, &tool_tasks);
         let total_tool_call_count = tool_tasks
             .iter()
-            .flat_map(|task| tool_calls_from_callback_task(task))
-            .count()
+            .map(|task| tool_calls_from_callback_task(task).len())
+            .sum::<usize>()
             + synthetic_tool_calls.len();
         let child_count = i64::from(total_tool_call_count > 0);
 
@@ -700,11 +658,10 @@ impl TraceProjectionBuilder {
         if total_tool_call_count > 0 {
             let tool_calls = tool_tasks
                 .iter()
-                .flat_map(|task| {
+                .flat_map(|&task| {
                     tool_calls_from_callback_task(task)
-                        .into_iter()
-                        .map(|tool_call| ToolCallProjection { task, tool_call })
-                        .collect::<Vec<_>>()
+                        .iter()
+                        .map(move |tool_call| ToolCallProjection { task, tool_call })
                 })
                 .collect::<Vec<_>>();
             self.push_tool_group(

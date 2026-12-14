@@ -112,8 +112,24 @@ struct DataCapabilityContext {
 
 #[derive(Clone)]
 pub(crate) struct FrontstageDataExecutionDependencies {
+    pub(crate) privacy: Arc<control_plane::privacy_masking::PrivacyMaskingKernel>,
     pub(crate) store: storage_durable_postgres::MainDurableStore,
     pub(crate) runtime_engine: Arc<runtime_core::runtime_engine::RuntimeEngine>,
+}
+
+impl FrontstageDataExecutionDependencies {
+    async fn record_output(
+        &self,
+        workspace_id: uuid::Uuid,
+        model: String,
+        record: impl Serialize,
+    ) -> anyhow::Result<Value> {
+        let mut value = serde_json::to_value(record)?;
+        self.privacy
+            .redact_output(workspace_id, "", Some((&model, &[])), &mut value)
+            .await?;
+        Ok(json!({"model":model,"record":value}))
+    }
 }
 
 async fn resolve_data_capability_context(
@@ -200,6 +216,7 @@ pub(crate) fn register_data_model_query_handlers(
                 let input: FrontstageCapabilityInput = serde_json::from_value(input)
                     .map_err(|_| ControlPlaneError::InvalidInput("frontstage_capability_input"))?;
                 let context = resolve_data_capability_context(&dependencies, input).await?;
+                let workspace_id = context.actor.current_workspace_id;
                 let scope_grant = load_scope_grant(
                     &dependencies,
                     &context.actor,
@@ -222,13 +239,29 @@ pub(crate) fn register_data_model_query_handlers(
                     })
                     .await
                     .map_err(map_engine_error)?;
-                Ok(json!({
+                let mut output = json!({
                     "model": context.params.model,
                     "items": result.items,
                     "total": result.total,
                     "has_more": result.has_more,
                     "next_cursor": result.next_cursor,
-                }))
+                });
+                dependencies
+                    .privacy
+                    .redact_output(
+                        workspace_id,
+                        "",
+                        Some((
+                            &context.params.model,
+                            &[
+                                extension_contracts::PrivacyMaskingPathStep::Key("items".into()),
+                                extension_contracts::PrivacyMaskingPathStep::Each,
+                            ],
+                        )),
+                        &mut output,
+                    )
+                    .await?;
+                Ok(output)
             }
         },
     )?;
@@ -243,6 +276,7 @@ pub(crate) fn register_data_model_query_handlers(
                 let input: FrontstageCapabilityInput = serde_json::from_value(input)
                     .map_err(|_| ControlPlaneError::InvalidInput("frontstage_capability_input"))?;
                 let context = resolve_data_capability_context(&dependencies, input).await?;
+                let workspace_id = context.actor.current_workspace_id;
                 let record_id = require_record_id(&context.params)?;
                 let scope_grant = load_scope_grant(
                     &dependencies,
@@ -262,10 +296,9 @@ pub(crate) fn register_data_model_query_handlers(
                     .await
                     .map_err(map_engine_error)?
                     .ok_or(ControlPlaneError::NotFound("runtime_record"))?;
-                Ok(json!({
-                    "model": context.params.model,
-                    "record": record,
-                }))
+                dependencies
+                    .record_output(workspace_id, context.params.model, record)
+                    .await
             }
         },
     )?;
@@ -287,6 +320,7 @@ pub(crate) fn register_data_model_action_handlers(
                 let input: FrontstageCapabilityInput = serde_json::from_value(input)
                     .map_err(|_| ControlPlaneError::InvalidInput("frontstage_capability_input"))?;
                 let context = resolve_data_capability_context(&dependencies, input).await?;
+                let workspace_id = context.actor.current_workspace_id;
                 let values = require_values(&context.params)?;
                 let scope_grant = load_scope_grant(
                     &dependencies,
@@ -305,10 +339,9 @@ pub(crate) fn register_data_model_action_handlers(
                     })
                     .await
                     .map_err(map_engine_error)?;
-                Ok(json!({
-                    "model": context.params.model,
-                    "record": record,
-                }))
+                dependencies
+                    .record_output(workspace_id, context.params.model, record)
+                    .await
             }
         },
     )?;
@@ -323,6 +356,7 @@ pub(crate) fn register_data_model_action_handlers(
                 let input: FrontstageCapabilityInput = serde_json::from_value(input)
                     .map_err(|_| ControlPlaneError::InvalidInput("frontstage_capability_input"))?;
                 let context = resolve_data_capability_context(&dependencies, input).await?;
+                let workspace_id = context.actor.current_workspace_id;
                 let record_id = require_record_id(&context.params)?;
                 let values = require_values(&context.params)?;
                 let scope_grant = load_scope_grant(
@@ -343,10 +377,9 @@ pub(crate) fn register_data_model_action_handlers(
                     })
                     .await
                     .map_err(map_engine_error)?;
-                Ok(json!({
-                    "model": context.params.model,
-                    "record": record,
-                }))
+                dependencies
+                    .record_output(workspace_id, context.params.model, record)
+                    .await
             }
         },
     )?;
@@ -361,6 +394,7 @@ pub(crate) fn register_data_model_action_handlers(
                 let input: FrontstageCapabilityInput = serde_json::from_value(input)
                     .map_err(|_| ControlPlaneError::InvalidInput("frontstage_capability_input"))?;
                 let context = resolve_data_capability_context(&dependencies, input).await?;
+                let workspace_id = context.actor.current_workspace_id;
                 let record_id = require_record_id(&context.params)?;
                 let scope_grant = load_scope_grant(
                     &dependencies,
@@ -379,10 +413,9 @@ pub(crate) fn register_data_model_action_handlers(
                     })
                     .await
                     .map_err(map_engine_error)?;
-                Ok(json!({
-                    "model": context.params.model,
-                    "record": record,
-                }))
+                dependencies
+                    .record_output(workspace_id, context.params.model, record)
+                    .await
             }
         },
     )?;

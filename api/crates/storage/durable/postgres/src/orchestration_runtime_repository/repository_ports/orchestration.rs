@@ -378,6 +378,12 @@ log_operations::with_log_operations! {
         &self,
         input: &control_plane_contracts::ports::AppendClientTrajectoryArchiveInput,
     ) -> Result<control_plane_contracts::ports::ClientTrajectoryArchiveReceipt> {
+        Ok(self.append_client_trajectory_archive_part(input).await?.0)
+    }
+    async fn append_client_trajectory_archive_confirmed(
+        &self,
+        input: &control_plane_contracts::ports::AppendClientTrajectoryArchiveInput,
+    ) -> Result<(control_plane_contracts::ports::ClientTrajectoryArchiveReceipt, Option<i64>)> {
         self.append_client_trajectory_archive_part(input).await
     }
     async fn discard_unbound_client_trajectory_archive(&self, request_id: Uuid) -> Result<()> {
