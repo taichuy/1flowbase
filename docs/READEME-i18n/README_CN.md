@@ -265,7 +265,7 @@ node scripts/node/verify.js repo
 
 ## 协议
 
-社区版按 [Apache-2.0](../../LICENSE) 开源，允许商用。除系统设置开放的配置项外，社区希望保留 1flowbase 标识和链接。这项请求独立于许可证条款。付费多租户和商业白标授权尚未推出。详见[许可说明](https://1flowbase.taichuy.com/zh/license/?utm_source=github&utm_medium=readme_cn)。
+本项目基于 [Apache-2.0](../../LICENSE) 开源协议授权。
 
 ---
 
