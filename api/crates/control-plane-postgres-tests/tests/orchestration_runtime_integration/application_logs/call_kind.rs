@@ -267,7 +267,7 @@ async fn issue_2034_migration_backfills_call_kind_and_retires_placeholder_column
     };
     prior.run(&pool).await.unwrap();
     let store = PgControlPlaneStore::new(pool);
-    let seeded = seed_runtime_base(&store).await;
+    let seeded = seed_historical_runtime_base(&store).await;
     let compiled = seed_compiled_plan(&store, &seeded).await;
     let key = seed_application_api_key(&store, &seeded).await;
     let mut runs = Vec::new();

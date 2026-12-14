@@ -3,7 +3,7 @@ import { AppProviders, applicationManagementApi, applicationsApi, applicationsPu
 import { ApiClientError } from '@1flowbase/api-client';
 import { ApplicationManagementPanel } from '../../components/application-management/ApplicationManagementPanel';
 import { useAuthStore } from '../../../../state/auth-store';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, test } from 'vitest';
 
 describe('ApplicationManagementPanel', () => {
@@ -120,8 +120,12 @@ describe('ApplicationManagementPanel', () => {
       row.id,
       'csrf-123'
     );
+    await waitFor(() => expect(resume).toBeEnabled());
     const before = api.fetchSettingsApplicationManagement.mock.calls.length;
-    await new Promise((resolve) => setTimeout(resolve, 1750));
+    // Observe a full 1500 ms polling interval while the paused table settles.
+    await act(async () => {
+      await new Promise<void>((resolve) => setTimeout(resolve, 1750));
+    });
     expect(api.fetchSettingsApplicationManagement).toHaveBeenCalledTimes(
       before
     );

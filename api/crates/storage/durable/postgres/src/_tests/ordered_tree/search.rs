@@ -240,7 +240,11 @@ async fn prefix_search_sql_budget_and_relation_snapshot() {
                 let i: usize = title.strip_prefix("Hit").unwrap().parse().unwrap();
                 assert_eq!(
                     item.record["tags"],
-                    if i % 2 == 0 { json!([tag]) } else { json!([]) }
+                    if i.is_multiple_of(2) {
+                        json!([tag])
+                    } else {
+                        json!([])
+                    }
                 );
             }
         }

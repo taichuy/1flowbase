@@ -492,7 +492,7 @@ fn bench_inline_stage_assign() {
         (start, Instant::now(), timings)
     };
     let runs = thread::scope(|scope| {
-        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(&worker)).collect();
+        let handles: Vec<_> = (0..threads).map(|_| scope.spawn(worker)).collect();
         handles
             .into_iter()
             .map(|h| h.join().unwrap())

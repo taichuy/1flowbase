@@ -244,8 +244,7 @@ async fn selective_legacy_trace_restore_requires_exact_shape_and_whole_pages() -
     let error = repo
         .restore(reader(partial), "key", "key", true)
         .await
-        .err()
-        .expect("partial replacement must roll back");
+        .expect_err("partial replacement must roll back");
     assert!(
         format!("{error:#}").contains("partial trace page replacement"),
         "{error:#}"
@@ -300,8 +299,7 @@ async fn selective_legacy_trace_restore_requires_exact_shape_and_whole_pages() -
         let error = repo
             .restore(reader(bad), "key", "key", true)
             .await
-            .err()
-            .expect(damage);
+            .expect_err(damage);
         assert!(
             format!("{error:#}").contains("trace page"),
             "{damage}: {error:#}"
