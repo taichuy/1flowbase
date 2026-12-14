@@ -16,6 +16,16 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { settingsConsoleNavigationQueryKey } from '../api/console-navigation';
 import { SettingsExtensionCenterSection } from '../pages/settings-page/SettingsExtensionCenterSection';
 
+// Discover also loads the template shelf. Keep its real query and refresh lifecycle
+// but do not leave an unmocked network request in the shared QueryClient.
+const fetchTemplateShelf = vi.hoisted(() =>
+  vi.fn(async () => ({ application_templates: [], next_cursor: null, total: 0 }))
+);
+vi.mock('@1flowbase/api-client', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@1flowbase/api-client')>()),
+  getApplicationTemplateCatalog: fetchTemplateShelf
+}));
+
 describe('SettingsExtensionCenterSection', () => {
   setupExtensionCenterFixture();
 
@@ -439,8 +449,11 @@ describe('SettingsExtensionCenterSection', () => {
       await screen.findByRole('article', { name: /OpenAI Provider/ })
     ).toBeInTheDocument();
 
+    await waitFor(() => expect(fetchTemplateShelf).toHaveBeenCalled());
+    const initialCalls = fetchTemplateShelf.mock.calls.length;
     await click(screen.getByRole('button', { name: '刷新目录' }));
     await waitFor(() => {
+      expect(fetchTemplateShelf.mock.calls.length).toBeGreaterThan(initialCalls);
       expect(extensionsApi.fetchSettingsExtensionCatalog).toHaveBeenCalledWith(
         'runtime-extensions',
         { q: undefined, limit: 6, refresh: true }

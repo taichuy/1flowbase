@@ -4,8 +4,8 @@
     {
       "file": "web/app/src/features/settings/_tests/application-management-page/fixture.tsx",
       "rule": "react-doctor/only-export-components",
-      "sourceSha256": "69dedf8f9c57407708ba01004b0520ba64eee2d40821881c328169581356a843",
-      "reason": "This Vitest fixture exports hoisted API mocks and setup helpers. Its two direct consumers are the management and archive suites. Switching the fixture from embedded grants to policy identity and test-scoped grant seeding does not turn it into a production Fast Refresh boundary.",
+      "sourceSha256": "67ce7c6e47d9d8e77f0f2207b1b48608066e8f5edaa308944847e735e768a316",
+      "reason": "AppProviders wraps the test tree. setupApplicationManagementFixture installs Vitest hooks for auth, URL and API defaults; the five vi.hoisted exports let the management and archive suites control management, application, download, public API and member calls. Both suites import this test harness, not a production Fast Refresh boundary.",
       "evidence": [
         {
           "file": "web/app/src/features/settings/_tests/application-management-page/application-archives.test.tsx",
@@ -14,8 +14,8 @@
         },
         {
           "file": "web/app/src/features/settings/_tests/application-management-page/application-management-page.test.tsx",
-          "sha256": "8ab3c8530f5bd7e00b3670e1eec098ab5129ac3e09475425aab4f7eb138fb0ce",
-          "witnesses": ["096abe1f47d1a3a570dc0e191394d599268ab6ba912b7c787103a9994cba9f0e","0feef288bd87c73926a8ed0f7bd98d076e5dc9fe8d896eef937548f4fab40c36","1255d45a48fcda8cc9483374d39fb2eec3ca42865210a6eab535a79afc27e21b","1d9cc1b33810bfcb75720bce4eb3a018d4f4fd1d17f2953485dd1993af99cbf7","1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","505dfbc8bb63df2a9f08aaf92c1cd85dc181d2b2686db5a47a652465ebf3de49","515c8a1d4efa949d80ae3f736d3b3ce62abce2a620968313b0439eb1485d3896","538f989df11dde40fd9a3c46ac18d1355f8a587b2e4339c8bb1fb61fbec1eeb5","656dca249d9e08e51be65005db190059e57b7ae2db27b6194c32aa44077d2273","67b391b73bd3fbbd4ef1de1b19399a0d03ec8130350aae0e9e048be8df95f987","7769d1488d31a4c8a63decf51e1cdb1425591e040e384783dd302f631d1530df","b7a58a17dc8d29335514661db543af41046277bbf9136d9da0b7700ee5fc163d","c85ace7e00d87a98a82dcc4ad78d030e39c1987a9220fac7e16c6cbf1e6eb390","c9a2980eedfd36d41a1630276399c4930adf2eefdfd784440deff840bdd87a30","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31","f553259c5e7480dba1bd8a0b993cf55e8e2cdaba2a13ffe318b30ec9a4446835","fa427adc1c9ccd8ae08fd7c06dc8ddb44be9de5109877c4a182d79359a36d51e","facc226b9f06cc8a1589b437b4ab8a168f9c1f76070b74bc8a6539542aaf4f45"]
+          "sha256": "076520097969b93ca4a1fad9dfdc05656665fa87850a795f852ece8fc6851a76",
+          "witnesses": ["096abe1f47d1a3a570dc0e191394d599268ab6ba912b7c787103a9994cba9f0e","0feef288bd87c73926a8ed0f7bd98d076e5dc9fe8d896eef937548f4fab40c36","1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","24fa08d11d87ee62e564b4f21bb273e8b6400965846815f7e484dcf4f6c77a8e","4f608c4548d47af353748a8869d95d8c52c5b8c001025e9cee70eadd0a5eccdc","505dfbc8bb63df2a9f08aaf92c1cd85dc181d2b2686db5a47a652465ebf3de49","515c8a1d4efa949d80ae3f736d3b3ce62abce2a620968313b0439eb1485d3896","57d224c188479ff95ebd705e0464d84024b5eed9344325e5ff5a16cae7ef1cbd","656dca249d9e08e51be65005db190059e57b7ae2db27b6194c32aa44077d2273","67b391b73bd3fbbd4ef1de1b19399a0d03ec8130350aae0e9e048be8df95f987","7769d1488d31a4c8a63decf51e1cdb1425591e040e384783dd302f631d1530df","b8ed28d0e9522d71740e524d2744720ceb1b21e223913aa63371f7eb42ba7ec4","c39a7c5f0388da939ddd79fc173ef3ef2d0ef939523fdb518c7dcdd8b7175dfe","c9a2980eedfd36d41a1630276399c4930adf2eefdfd784440deff840bdd87a30","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31","f553259c5e7480dba1bd8a0b993cf55e8e2cdaba2a13ffe318b30ec9a4446835","f7b543527b597959a255fe776501526b82439f674710244ac864165ddefed9ac","fa427adc1c9ccd8ae08fd7c06dc8ddb44be9de5109877c4a182d79359a36d51e","fa875d26f99bac89be3fd916ebb7036dd8bcd4be76b1edb0025822699e85df32","facc226b9f06cc8a1589b437b4ab8a168f9c1f76070b74bc8a6539542aaf4f45"]
         }
       ],
       "targets": ["9faf6a271e874dd71540c9d08ab368385eb4af97c0302b4ac5265143b59d3871"]

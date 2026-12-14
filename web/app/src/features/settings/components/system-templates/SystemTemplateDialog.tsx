@@ -86,6 +86,20 @@ type InstallEffectRow = {
   reason?: string;
 };
 
+const effectDotVariant = (action: string, hasConflict: boolean) => {
+  if (hasConflict) return 'conflict';
+  switch (action) {
+    case 'create':
+      return 'create';
+    case 'update':
+      return 'update';
+    case 'skip':
+      return 'skip';
+    default:
+      return 'neutral';
+  }
+};
+
 export function SystemTemplateDialog({
   mode,
   file,
@@ -118,20 +132,6 @@ export function SystemTemplateDialog({
         return t('effect_create');
       default:
         return t('effect_unknown');
-    }
-  };
-
-  const effectDotVariant = (action: string, hasConflict: boolean) => {
-    if (hasConflict) return 'conflict';
-    switch (action) {
-      case 'create':
-        return 'create';
-      case 'update':
-        return 'update';
-      case 'skip':
-        return 'skip';
-      default:
-        return 'neutral';
     }
   };
 
