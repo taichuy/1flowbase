@@ -114,6 +114,8 @@ function resolveAABBCollisions(
   maxIterations = 8
 ): Set<string> {
   const shiftedIds = new Set<string>();
+  // Only positions change during relaxation. Measure a node on its first valid pair.
+  const sizes: ReturnType<typeof getNodeSize>[] = [];
 
   for (let iter = 0; iter < maxIterations; iter++) {
     let anyCollisionResolved = false;
@@ -130,11 +132,10 @@ function resolveAABBCollisions(
         const posB = positions[idB];
         if (!posB) continue;
 
+        const sizeA = (sizes[i] ??= getNodeSize(nodeA));
+        const sizeB = (sizes[j] ??= getNodeSize(nodeB));
         const dx =
-          Math.min(
-            posA.x + getNodeSize(nodeA).width,
-            posB.x + getNodeSize(nodeB).width
-          ) +
+          Math.min(posA.x + sizeA.width, posB.x + sizeB.width) +
           30 -
           Math.max(posA.x, posB.x);
 
@@ -142,13 +143,11 @@ function resolveAABBCollisions(
           continue;
         }
 
-        const heightA = getNodeSize(nodeA).height;
-        const heightB = getNodeSize(nodeB).height;
         const shiftId = posB.y < posA.y ? idA : idB;
         const shiftDistance =
           posB.y < posA.y
-            ? posB.y + heightB + gapY - posA.y
-            : posA.y + heightA + gapY - posB.y;
+            ? posB.y + sizeB.height + gapY - posA.y
+            : posA.y + sizeA.height + gapY - posB.y;
 
         if (shiftDistance > 0) {
           positions[shiftId] = {

@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import { createDefaultAgentFlowDocument } from '@1flowbase/flow-schema';
+import * as geometry from '../container-geometry';
 import { arrangeCanvasLeftToRight, shiftDownstreamNodesBFS } from '../layout';
 import { createLlmToolSourceHandleId } from '../../../llm-node-config';
 import { createEdgeDocument } from '../../edge-factory';
@@ -270,6 +271,31 @@ describe('Canvas left-to-right arrangement', () => {
     expect(
       arrangedAgain.graph.nodes.map((node) => [node.id, node.position])
     ).toEqual(arranged.graph.nodes.map((node) => [node.id, node.position]));
+  });
+
+  test('measures dense siblings per node rather than per pair on each layout', () => {
+    const document = createDefaultAgentFlowDocument({ flowId: 'dense' });
+    document.graph.edges = [];
+    document.graph.nodes = Array.from({ length: 12 }, (_, i) =>
+      createNodeDocument('if_else', `branch-${i}`, 0, 0)
+    );
+    const measure = vi.spyOn(geometry, 'getNodeSize');
+    try {
+      for (let pass = 0; pass < 2; pass++) {
+        measure.mockClear();
+        arrangeCanvasLeftToRight(document, null);
+        // Width, layer height, placement and collision resolution are linear
+        // measurement passes, even though overlap checks are pairwise.
+        expect(measure.mock.calls.length).toBeLessThanOrEqual(
+          4 * document.graph.nodes.length
+        );
+        expect(new Set(measure.mock.calls.map(([node]) => node)).size).toBe(
+          document.graph.nodes.length
+        );
+      }
+    } finally {
+      measure.mockRestore();
+    }
   });
 
   test('uses dynamic branch-node height when separating a dense sibling layer', () => {
