@@ -3,6 +3,7 @@ use std::sync::Arc;
 
 use control_plane::mcp_management::McpListItemsQuery;
 use interface_runtime::{InterfaceContract, UserPrincipal};
+use serde_json::Value;
 
 use super::*;
 use crate::routes::console_interface::{
