@@ -234,13 +234,6 @@ pub(super) fn project_node_variable_payload(
         .project_variable_payload(output_payload)
 }
 
-pub(super) fn object_from_value(value: Value) -> Result<Map<String, Value>> {
-    value
-        .as_object()
-        .cloned()
-        .ok_or_else(|| anyhow!("payload bucket facts must be an object"))
-}
-
 pub(super) fn build_llm_provider_route_payload(runtime: &CompiledLlmRuntime) -> Value {
     json!({
         "provider_instance_id": runtime.provider_instance_id,

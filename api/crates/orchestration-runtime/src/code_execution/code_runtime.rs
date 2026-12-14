@@ -10,7 +10,8 @@ use crate::{
     compiled_plan::{CompiledCodeDependency, CompiledCodeRuntime, CompiledNode, CompiledPlan},
     output_schema::{validate_output_value, ProtocolContextContractViolation},
     payload_builder::{
-        is_reserved_payload_key, BuiltNodePayloads, PublicOutputContract, RawNodeExecutionResult,
+        is_reserved_payload_key, object_from_value, BuiltNodePayloads, PublicOutputContract,
+        RawNodeExecutionResult,
     },
 };
 
@@ -417,9 +418,12 @@ where
         .await
     {
         Ok(mut output) => {
-            let raw_executor_output = object_from_value(output.output_payload.clone())?;
+            let raw_executor_output = output
+                .output_payload
+                .as_object()
+                .ok_or_else(|| anyhow!("payload bucket facts must be an object"))?;
             let output_contract_error =
-                validate_code_output_contract(node, &raw_executor_output).err();
+                validate_code_output_contract(node, raw_executor_output).err();
             let protocol_context_output_paths = protocol_context_output_paths(plan, &node.node_id)?;
             if let Err(error) = invoker
                 .protect_protocol_context_output(&mut output, &protocol_context_output_paths)
@@ -683,7 +687,7 @@ fn build_code_node_payloads(
         }
     }
 
-    let mut debug_payload = raw.debug_facts.clone();
+    let mut debug_payload = raw.debug_facts;
     if !raw.provider_events.is_empty() {
         debug_payload.insert(
             "provider_events".to_string(),
@@ -691,20 +695,17 @@ fn build_code_node_payloads(
         );
     }
 
-    let error_payload = Value::Object(raw.error_facts.clone());
-    let result_payload = if raw.error_facts.is_empty() {
-        Value::Object(raw.executor_output)
+    let success = raw.error_facts.is_empty();
+    let error_payload = Value::Object(raw.error_facts);
+    let (result, error) = if success {
+        (Value::Object(raw.executor_output), Value::Null)
     } else {
-        Value::Null
+        (Value::Null, error_payload.clone())
     };
-    let output_payload = json!({
-        "result": result_payload,
-        "error": if raw.error_facts.is_empty() {
-            Value::Null
-        } else {
-            error_payload.clone()
-        },
-    });
+    let output_payload = Value::Object(Map::from_iter([
+        ("result".into(), result),
+        ("error".into(), error),
+    ]));
 
     PublicOutputContract::from_compiled_outputs(&node.outputs)?;
     Ok(BuiltNodePayloads {
@@ -713,11 +714,4 @@ fn build_code_node_payloads(
         error_payload,
         debug_payload: Value::Object(debug_payload),
     })
-}
-
-fn object_from_value(value: Value) -> Result<Map<String, Value>> {
-    value
-        .as_object()
-        .cloned()
-        .ok_or_else(|| anyhow!("payload bucket facts must be an object"))
 }
