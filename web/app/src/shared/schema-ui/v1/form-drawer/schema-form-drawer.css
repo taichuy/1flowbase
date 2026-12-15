@@ -7,7 +7,7 @@
 }
 
 .schema-form-drawer__subtitle {
-  color: rgba(0, 0, 0, 0.45);
+  color: var(--text-secondary);
   font-size: 12px;
   font-weight: 400;
 }
@@ -15,13 +15,14 @@
 .schema-form-drawer__body {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 
 .schema-form-drawer__footer {
   align-items: center;
   display: flex;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
 }
 

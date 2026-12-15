@@ -251,35 +251,21 @@ function frontstagePageItems({
   });
 }
 
-function selectedFrontstagePageId(
+function selectedPageTrail(
   nodes: FrontstagePageTreeNode[],
   slug: string,
   pathname: string
-): string | undefined {
+): string[] {
   for (const node of nodes) {
     if (node.kind === 'page') {
       const path = `/${slug}/pages/${node.id}`;
-      if (pathname === path || pathname.startsWith(`${path}/`)) {
-        return node.id;
-      }
+      if (pathname === path || pathname.startsWith(`${path}/`)) return [node.id];
+    } else {
+      const trail = selectedPageTrail(node.children ?? [], slug, pathname);
+      if (trail.length) return [node.id, ...trail];
     }
-
-    const selectedChildId = selectedFrontstagePageId(
-      node.children ?? [],
-      slug,
-      pathname
-    );
-    if (selectedChildId) return selectedChildId;
   }
-
-  return undefined;
-}
-
-function frontstageGroupIds(nodes: FrontstagePageTreeNode[]): string[] {
-  return nodes.flatMap((node) => [
-    ...(node.kind === 'group' ? [node.id] : []),
-    ...frontstageGroupIds(node.children ?? [])
-  ]);
+  return [];
 }
 
 export function Navigation({
@@ -407,6 +393,10 @@ export function Navigation({
             translateText: runtimeI18n.t
           })
         ];
+  const mobileTrail = selectedTopbarNode?.slug
+    ? selectedPageTrail(selectedTopbarNode.children ?? [], selectedTopbarNode.slug, pathname)
+    : [];
+  const mobileSelectedFrontstagePageId = mobileTrail.at(-1);
   const mobilePrimaryItems: MenuProps['items'] =
     consoleNavigationQuery.data === undefined
       ? items
@@ -443,7 +433,7 @@ export function Navigation({
                     ? runtimeI18n.t(node.title.trim())
                     : i18nText('frontstage', 'auto.unnamed_page'),
                   useRouterLinks,
-                  pathname === path || pathname.startsWith(`${path}/`),
+                  node.id === selectedTopbarNode?.id && !mobileSelectedFrontstagePageId,
                   closeMobileNavigation
                 ),
                 children: childItems.length > 0 ? childItems : undefined
@@ -451,17 +441,11 @@ export function Navigation({
             ];
           })
         ];
-  const mobileSelectedFrontstagePageId = selectedTopbarNode?.slug
-    ? selectedFrontstagePageId(
-        selectedTopbarNode.children ?? [],
-        selectedTopbarNode.slug,
-        pathname
-      )
-    : undefined;
-
   return (
     <nav className="app-shell-navigation" aria-label="Primary">
       <Button
+        aria-expanded={isMobileNavigationOpen}
+        aria-haspopup="dialog"
         aria-label={t('auto.mobile_navigation_open')}
         className="app-shell-mobile-navigation-trigger"
         icon={<MenuOutlined />}
@@ -474,6 +458,7 @@ export function Navigation({
       <Menu
         className="app-shell-menu"
         mode="horizontal"
+        overflowedIndicatorPopupClassName="app-shell-scrollable-menu-popup app-shell-primary-overflow"
         selectedKeys={
           selectedDynamicRoute
             ? [selectedDynamicRoute.id]
@@ -506,6 +491,7 @@ export function Navigation({
           >
             <section aria-label={t('auto.mobile_navigation')}>
               <Menu
+                key={mobileSelectedFrontstagePageId ?? selectedTopbarNode?.id}
                 className="app-shell-mobile-navigation-menu"
                 mode="inline"
                 selectedKeys={
@@ -521,7 +507,7 @@ export function Navigation({
                   selectedTopbarNode
                     ? [
                         selectedTopbarNode.id,
-                        ...frontstageGroupIds(selectedTopbarNode.children ?? [])
+                        ...mobileTrail.slice(0, -1)
                       ]
                     : undefined
                 }

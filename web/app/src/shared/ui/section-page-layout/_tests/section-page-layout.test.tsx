@@ -407,8 +407,13 @@ describe('SectionPageLayout', () => {
       </SectionPageLayout>
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: '更多分区' }));
+    const trigger = await screen.findByRole('button', { name: '更多分区' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(await screen.findByRole('navigation', { name: '分区导航' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: '个人信息' }));
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('can hide compact navigation when another responsive selector owns it', async () => {

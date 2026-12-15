@@ -2,7 +2,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 24px;
+  gap: 12px;
   width: 100%;
   min-width: 0;
   min-height: 0;
@@ -11,13 +11,10 @@
 .data-table-layout__filter-region {
   flex: 0 0 auto;
   min-width: 0;
-  padding: 20px 24px;
+  padding: 12px 16px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  box-shadow:
-    0 1px 3px rgba(13, 23, 18, 0.08),
-    0 4px 12px rgba(13, 23, 18, 0.04);
+  border-radius: 12px;
 }
 
 .data-table-layout__table-region {
@@ -33,7 +30,7 @@
 .data-table-filter-form {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 32px;
+  gap: 12px 20px;
 }
 
 .data-table-filter-field {
@@ -59,6 +56,7 @@
 .data-table-filter-form__actions {
   display: flex;
   grid-column: 1 / -1;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
@@ -87,12 +85,38 @@
 
 @media (max-width: 991px) {
   .data-table-layout__filter-region {
-    padding: 16px;
+    padding: 12px;
   }
 }
 
 @media (max-width: 767px) {
   .data-table-filter-form {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Fill the remaining tracks instead of adding an empty row for the actions. */
+@media (min-width: 1200px) {
+  .data-table-filter-form__actions:nth-child(3n + 2) {
+    grid-column: 2 / -1;
+  }
+  .data-table-filter-form__actions:nth-child(3n) {
+    grid-column: 3 / -1;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1199px) {
+  .data-table-filter-form__actions:nth-child(even) {
+    grid-column: 2 / -1;
+  }
+}
+
+.data-table-filter-form__actions [aria-expanded='true'] .anticon-right {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .data-table-filter-form__actions .anticon-right {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

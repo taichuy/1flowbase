@@ -1,8 +1,7 @@
 .settings-section-surface {
   display: grid;
-  gap: 24px;
+  gap: 12px;
   min-width: 0;
-  animation: settings-section-surface-fade-in 0.3s ease-out;
 }
 
 .settings-section-surface--fill {
@@ -12,36 +11,21 @@
   min-height: 0;
 }
 
-@keyframes settings-section-surface-fade-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 .settings-section-surface__toolbar,
 .settings-section-surface__status {
   min-width: 0;
 }
 
 .settings-section-surface__toolbar {
-  padding: 20px 24px;
+  padding: 12px 16px;
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  box-shadow:
-    0 1px 3px rgba(13, 23, 18, 0.08),
-    0 4px 12px rgba(13, 23, 18, 0.04);
+  border-radius: 12px;
 }
 
 .settings-section-surface__body {
   display: grid;
-  gap: 24px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -62,6 +46,6 @@
 
 @media (max-width: 991px) {
   .settings-section-surface__toolbar {
-    padding: 16px;
+    padding: 12px;
   }
 }

@@ -1,13 +1,9 @@
+import { retryRouteModule } from '../../../app/bootstrap/route-module';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { Result } from 'antd';
-import {
-  Suspense,
-  lazy,
-  useCallback,
-  useLayoutEffect,
-  type ReactNode
-} from 'react';
+import { Suspense, useCallback, useLayoutEffect, type ReactNode } from 'react';
+import { lazyRetry as lazy } from '../../../app/bootstrap/lazy-retry';
 import { useTranslation } from 'react-i18next';
 
 import { ApiClientError } from '@1flowbase/api-client';
@@ -28,43 +24,69 @@ import './workflow-application-page.css';
 import { useAssistantRefreshTarget } from '../../../app-shell/assistant-client-tools/context';
 
 const AgentFlowEditorPage = lazy(() =>
-  import('../../agent-flow/pages/AgentFlowEditorPage').then((module) => ({
-    default: module.AgentFlowEditorPage
-  }))
+  import('../../agent-flow/pages/AgentFlowEditorPage')
+    .catch(
+      retryRouteModule(
+        import.meta.url,
+        '../../agent-flow/pages/AgentFlowEditorPage'
+      )
+    )
+    .then((module) => ({
+      default: module.AgentFlowEditorPage
+    }))
 );
 const WorkflowEditorPage = lazy(() =>
-  import('../../workflow/pages/WorkflowEditorPage').then((module) => ({
-    default: module.WorkflowEditorPage
-  }))
+  import('../../workflow/pages/WorkflowEditorPage')
+    .catch(
+      retryRouteModule(
+        import.meta.url,
+        '../../workflow/pages/WorkflowEditorPage'
+      )
+    )
+    .then((module) => ({
+      default: module.WorkflowEditorPage
+    }))
 );
 const ApplicationLogsPage = lazy(() =>
-  import('./ApplicationLogsPage').then((module) => ({
-    default: module.ApplicationLogsPage
-  }))
+  import('./ApplicationLogsPage')
+    .catch(retryRouteModule(import.meta.url, './ApplicationLogsPage'))
+    .then((module) => ({
+      default: module.ApplicationLogsPage
+    }))
 );
 const ApplicationApiPage = lazy(() =>
-  import('./ApplicationApiPage').then((module) => ({
-    default: module.ApplicationApiPage
-  }))
+  import('./ApplicationApiPage')
+    .catch(retryRouteModule(import.meta.url, './ApplicationApiPage'))
+    .then((module) => ({
+      default: module.ApplicationApiPage
+    }))
 );
 const ApplicationCollectorPage = lazy(() =>
-  import('./ApplicationCollectorPage').then((module) => ({
-    default: module.ApplicationCollectorPage
-  }))
+  import('./ApplicationCollectorPage')
+    .catch(retryRouteModule(import.meta.url, './ApplicationCollectorPage'))
+    .then((module) => ({
+      default: module.ApplicationCollectorPage
+    }))
 );
 const WorkflowExtensionApiPage = lazy(() =>
-  import('./WorkflowExtensionApiPage').then((module) => ({
-    default: module.WorkflowExtensionApiPage
-  }))
+  import('./WorkflowExtensionApiPage')
+    .catch(retryRouteModule(import.meta.url, './WorkflowExtensionApiPage'))
+    .then((module) => ({
+      default: module.WorkflowExtensionApiPage
+    }))
 );
 const ApplicationMonitoringPage = lazy(() =>
-  import('./ApplicationMonitoringPage').then((module) => ({
-    default: module.ApplicationMonitoringPage
-  }))
+  import('./ApplicationMonitoringPage')
+    .catch(retryRouteModule(import.meta.url, './ApplicationMonitoringPage'))
+    .then((module) => ({
+      default: module.ApplicationMonitoringPage
+    }))
 );
 const ApplicationStatisticsPage = lazy(() =>
   Promise.all([
-    import('./ApplicationStatisticsPage'),
+    import('./ApplicationStatisticsPage').catch(
+      retryRouteModule(import.meta.url, './ApplicationStatisticsPage')
+    ),
     ensureApplicationNamespaces(['settings'])
   ]).then(([module]) => ({
     default: module.ApplicationStatisticsPage

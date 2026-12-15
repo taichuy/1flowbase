@@ -90,7 +90,7 @@ export function SectionSidebarNav({
 
   return (
     <div className="section-page-layout__drawer-trigger">
-      <Button type="default" onClick={() => setDrawerOpen(true)}>
+      <Button aria-haspopup="dialog" aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)}>
         {t('auto.more_sections')}
       </Button>
       {drawerOpen ? (
@@ -105,7 +105,12 @@ export function SectionSidebarNav({
               aria-label={t('auto.section_navigation')}
               className="section-page-layout__nav"
             >
-              <Menu mode="inline" selectedKeys={[activeKey]} items={menuItems} />
+              <Menu
+                mode="inline"
+                selectedKeys={[activeKey]}
+                items={menuItems}
+                onClick={() => setDrawerOpen(false)}
+              />
             </nav>
           </LazyAntdDrawer>
         </Suspense>

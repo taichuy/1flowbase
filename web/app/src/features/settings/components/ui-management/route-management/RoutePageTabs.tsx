@@ -8,12 +8,13 @@ import {
   Form,
   Input,
   Modal,
-  Popconfirm,
+  Dropdown,
   Space,
   Spin,
   Tag,
   Tooltip
 } from 'antd';
+import MoreOutlined from '@ant-design/icons/es/icons/MoreOutlined';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import EditOutlined from '@ant-design/icons/es/icons/EditOutlined';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
@@ -53,6 +54,10 @@ export function RoutePageTabs({
   const [form] = Form.useForm<{ title: string; route_segment: string }>();
   const tabs = query.data ?? [];
   const pending = mutation.isPending;
+  const canEdit = can('frontstage.tabs.update');
+  const canDelete = can('frontstage.tabs.delete');
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const deleting = tabs.find((tab) => tab.id === deleteId);
   const run = async (action: Parameters<typeof mutation.mutateAsync>[0]) => {
     const operation = action.kind === 'create-tab' ? 'frontstage.tabs.create' : action.kind === 'delete-tab' ? 'frontstage.tabs.delete' : 'frontstage.tabs.update';
     if (!can(operation) || pending) return false;
@@ -140,77 +145,87 @@ export function RoutePageTabs({
                     : t('routes_default_path')}
                 </span>
               </div>
-              {(can('frontstage.tabs.update') || can('frontstage.tabs.delete')) ? (
+              {canEdit ? (
                 <Space size={2}>
-                  <Tooltip title={t('routes_up')}>
-                    <Button
-                      type="text"
-                      icon={<ArrowUpOutlined />}
-                      aria-label={`${t('routes_up')} ${tab.title ?? ''}`}
-                      disabled={!can('frontstage.tabs.update') || pending || index === 0}
-                      onClick={() =>
-                        void run({
-                          kind: 'reorder-tabs',
-                          pageId,
-                          updates: createTabRankUpdates(
-                            tabs,
-                            tab.id,
-                            tabs[index - 1].id
-                          )
-                        })
-                      }
-                    />
-                  </Tooltip>
-                  <Tooltip title={t('routes_down')}>
-                    <Button
-                      type="text"
-                      icon={<ArrowDownOutlined />}
-                      aria-label={`${t('routes_down')} ${tab.title ?? ''}`}
-                      disabled={!can('frontstage.tabs.update') || pending || index === tabs.length - 1}
-                      onClick={() =>
-                        void run({
-                          kind: 'reorder-tabs',
-                          pageId,
-                          updates: createTabRankUpdates(
-                            tabs,
-                            tab.id,
-                            tabs[index + 1].id
-                          )
-                        })
-                      }
-                    />
-                  </Tooltip>
                   <Tooltip title={t('routes_rename')}>
                     <Button
                       type="text"
                       icon={<EditOutlined />}
                       aria-label={`${t('routes_rename')} ${tab.title ?? ''}`}
-                      disabled={!can('frontstage.tabs.update') || pending}
+                      disabled={pending}
                       onClick={() => open(tab)}
                     />
                   </Tooltip>
-                  <Popconfirm
-                    title={t('routes_delete_tab_confirm')}
-                    description={t('routes_delete_tab_description')}
-                    onConfirm={() =>
-                      run({ kind: 'delete-tab', pageId, id: tab.id })
-                    }
-                    disabled={!can('frontstage.tabs.delete') || pending || tabs.length <= 1}
+                  <Dropdown
+                    trigger={['click']}
+                    disabled={pending}
+                    menu={{
+                      items: [
+                        ...([-1, 1] as const).map((step) => {
+                          const neighbor = tabs[index + step];
+                          return {
+                            key: String(step),
+                            icon: step < 0 ? <ArrowUpOutlined aria-hidden="true" /> : <ArrowDownOutlined aria-hidden="true" />,
+                            label: step < 0 ? t('routes_up') : t('routes_down'),
+                            disabled: !neighbor || pending,
+                            onClick: () => {
+                              if (neighbor) void run({
+                                kind: 'reorder-tabs',
+                                pageId,
+                                updates: createTabRankUpdates(tabs, tab.id, neighbor.id)
+                              });
+                            }
+                          };
+                        }),
+                        ...(canDelete ? [{
+                          key: 'delete',
+                          icon: <DeleteOutlined aria-hidden="true" />,
+                          label: t('delete'),
+                          disabled: pending || tabs.length <= 1,
+                          danger: true,
+                          onClick: () => setDeleteId(tab.id)
+                        }] : [])
+                      ]
+                    }}
                   >
                     <Button
                       type="text"
-                      danger
-                      icon={<DeleteOutlined />}
-                      aria-label={`${t('delete')} ${tab.title ?? ''}`}
-                      disabled={!can('frontstage.tabs.delete') || pending || tabs.length <= 1}
+                      icon={<MoreOutlined />}
+                      aria-label={`${t('routes_more')} ${tab.title ?? ''}`}
+                      disabled={pending}
                     />
-                  </Popconfirm>
+                  </Dropdown>
                 </Space>
+              ) : canDelete ? (
+                <Button
+                  type="text"
+                  danger
+                  icon={<DeleteOutlined />}
+                  aria-label={`${t('delete')} ${tab.title ?? ''}`}
+                  disabled={pending || tabs.length <= 1}
+                  onClick={() => setDeleteId(tab.id)}
+                />
               ) : null}
             </div>
           ))}
         </div>
       )}
+      <Modal
+        destroyOnHidden
+        title={t('routes_delete_tab_confirm')}
+        open={Boolean(deleting && canDelete)}
+        confirmLoading={pending}
+        okButtonProps={{ danger: true, disabled: !canDelete || tabs.length <= 1 }}
+        onCancel={() => { if (!pending) setDeleteId(null); }}
+        onOk={async () => {
+          if (!deleting || tabs.length <= 1 || pending) return;
+          await run({ kind: 'delete-tab', pageId, id: deleting.id });
+          setDeleteId(null);
+        }}
+      >
+        <strong>{deleting?.title || t('routes_unnamed_tab')}</strong>
+        <p>{t('routes_delete_tab_description')}</p>
+      </Modal>
       <Modal
         open={Boolean(editor)}
         title={editor === 'new' ? t('routes_add_tab') : t('routes_rename')}

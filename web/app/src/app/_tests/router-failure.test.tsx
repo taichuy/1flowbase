@@ -9,6 +9,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { lazyRetry, recoverStalePreloadOnce } from '../bootstrap/lazy-retry';
+import { retryRouteModule } from '../bootstrap/route-module';
 import { AppRouterProvider } from '../router';
 
 const capturedRoutes = vi.hoisted(
@@ -190,6 +191,56 @@ test('preload skew recovery reloads only once per scope within the window', () =
     clock.mockRestore();
     sessionStorage.clear();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
+});
+
+test('a route resource failure offers local retry without consuming the dev reload budget', () => {
+  vi.stubEnv('DEV', true);
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const reset = vi.fn();
+  sessionStorage.clear();
+  try {
+    render(<AppRouterProvider />);
+    const router = vi.mocked(createRouter).mock.results.at(-1)!.value;
+    const Fallback = router.options.defaultErrorComponent!;
+    const error = new TypeError('Failed to fetch dynamically imported module: /private.js');
+    router.options.defaultOnCatch!(error, { componentStack: '' });
+    expect(Object.keys(sessionStorage).some(key => key.startsWith('1flowbase.dev-runtime.reload:'))).toBe(false);
+    render(<Fallback error={error} reset={reset} />);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/generation|private.js|依赖图/);
+    fireEvent.click(screen.getByRole('button', { name: /Retry|重试/ }));
+    expect(reset).toHaveBeenCalledOnce();
+  } finally {
+    log.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
+
+test.each([false, true])('does not replay non-module failures in DEV=%s', async (dev) => {
+  vi.stubEnv('DEV', dev);
+  try {
+    const cause = new Error('Permission denied');
+    const load = vi.fn().mockRejectedValue(cause);
+    await expect(load().catch(retryRouteModule(window.location.href, './page'))).rejects.toBe(cause);
+    expect(load).toHaveBeenCalledOnce();
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+test.each([
+  [false, true, '/page'],
+  [true, false, '/page'],
+  [true, true, 'https://other.invalid/page']
+] as const)('no module replay for production, offline or foreign entries (%s, %s, %s)', async (dev, online, path) => {
+  vi.stubEnv('DEV', dev);
+  const connection = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(online);
+  try {
+    const error = new TypeError('Failed to fetch dynamically imported module: /page.tsx');
+    await expect(Promise.reject(error).catch(retryRouteModule(window.location.href, path))).rejects.toBe(error);
+  } finally {
+    connection.mockRestore();
     vi.unstubAllEnvs();
   }
 });

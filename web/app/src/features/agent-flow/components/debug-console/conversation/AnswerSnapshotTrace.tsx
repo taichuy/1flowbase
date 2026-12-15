@@ -1,4 +1,3 @@
-import DownOutlined from '@ant-design/icons/es/icons/DownOutlined';
 import FileTextOutlined from '@ant-design/icons/es/icons/FileTextOutlined';
 import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import { Tag, Typography } from 'antd';
@@ -31,33 +30,35 @@ export function AnswerSnapshotTrace({
 }) {
   const [expanded, setExpanded] = useState(false);
 
+  const [actionsTarget, setActionsTarget] = useState<HTMLDivElement | null>(null);
+
   return (
     <section
       aria-label="answer快照"
       className="agent-flow-editor__debug-answer-snapshot"
     >
-      <button
-        aria-expanded={expanded}
-        className="agent-flow-editor__debug-answer-snapshot-trigger"
-        onClick={() => setExpanded((current) => !current)}
-        type="button"
-      >
-        <span className="agent-flow-editor__debug-answer-snapshot-title">
-          <FileTextOutlined className="agent-flow-editor__debug-answer-snapshot-icon" />
-          <Typography.Text strong>answer快照</Typography.Text>
-          <Tag color={snapshot.complete ? 'success' : 'warning'}>
-            {snapshotStatus(snapshot)}
-          </Tag>
-        </span>
-        {expanded ? (
-          <DownOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        ) : (
+      <div className="agent-flow-editor__debug-answer-snapshot-header">
+        <button
+          aria-expanded={expanded}
+          className="agent-flow-editor__debug-answer-snapshot-trigger"
+          onClick={() => setExpanded((current) => !current)}
+          type="button"
+        >
+          <span className="agent-flow-editor__debug-answer-snapshot-title">
+            <FileTextOutlined className="agent-flow-editor__debug-answer-snapshot-icon" />
+            <Typography.Text strong>answer快照</Typography.Text>
+            <Tag color={snapshot.complete ? 'success' : 'warning'}>
+              {snapshotStatus(snapshot)}
+            </Tag>
+          </span>
           <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        )}
-      </button>
+        </button>
+        <div ref={setActionsTarget} />
+      </div>
       {expanded ? (
         <div className="agent-flow-editor__debug-answer-snapshot-body">
           <RuntimeDebugPayloadBlock
+            headerActionsTarget={actionsTarget}
             height="11rem"
             payload={snapshotPayload(snapshot)}
             title="answer快照"

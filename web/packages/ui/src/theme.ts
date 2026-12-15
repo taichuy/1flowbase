@@ -55,7 +55,18 @@ export const emeraldLightTheme: ThemeConfig = {
       activeBorderColor: '#00ab73',
       activeOutlineColor: 'rgba(0, 171, 115, 0.12)'
     },
+    Drawer: {
+      padding: 12,
+      paddingLG: 16,
+      footerPaddingInline: 16,
+      footerPaddingBlock: 12
+    },
     Tabs: {
+      horizontalMargin: '0 0 12px',
+      horizontalItemGutter: 20,
+      horizontalItemPadding: '9px 0',
+      horizontalItemPaddingSM: '7px 0',
+      horizontalItemPaddingLG: '11px 0',
       itemColor: '#55645d',
       itemHoverColor: '#16211d',
       itemSelectedColor: '#16211d',

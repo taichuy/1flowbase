@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazyRetry as lazy } from '../../../../../app/bootstrap/lazy-retry';
+import { Suspense, type ReactNode } from 'react';
 
 import { useNavigate } from '@tanstack/react-router';
 

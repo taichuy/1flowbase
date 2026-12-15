@@ -540,7 +540,9 @@ describe('Settings data models page', () => {
       expect(
         screen.getByRole('button', { name: /返\s*回/ })
       ).toBeInTheDocument();
-      expect(screen.getByLabelText('新建默认开放 API')).toBeInTheDocument();
+      expect(screen.getByText('开放 API', { selector: 'label' })).toBeVisible();
+      expect(screen.getByRole('switch', { name: '新建默认开放 API' })).toBeInTheDocument();
+      expect(screen.getAllByText('HubSpot')).toHaveLength(1);
       expect(
         screen.queryByLabelText('默认 API 暴露状态')
       ).not.toBeInTheDocument();

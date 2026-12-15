@@ -28,9 +28,9 @@
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
 }
 
 .app-shell-brand {
@@ -38,7 +38,8 @@
   flex-wrap: nowrap;
   align-items: center;
   gap: 12px;
-  min-width: max-content;
+  min-width: 0;
+  max-width: 32%;
   flex: none;
 }
 
@@ -52,6 +53,8 @@
 .app-shell-title.ant-typography {
   margin: 0 !important;
   color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 17px;
   line-height: 1;
   white-space: nowrap;
@@ -145,27 +148,54 @@
   border-bottom-width: 2px !important;
 }
 
+.app-shell-menu.ant-menu-horizontal > :is(.ant-menu-item-selected, .ant-menu-submenu-selected) {
+  background: var(--color-primary-soft) !important;
+  color: var(--text-primary) !important;
+}
+
+.app-shell-menu-link[aria-current="page"] {
+  font-weight: 600;
+}
+
+.app-shell-header :is(a, button, [role="menuitem"]):focus-visible,
+.app-shell-primary-overflow :focus-visible,
+.app-shell-mobile-navigation-drawer :focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -3px;
+}
+
 .app-shell-actions {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-end;
-  flex: none;
-  min-width: max-content;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
 }
 
 .app-shell-action-row.ant-space {
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
-  min-width: max-content;
+  min-width: 0;
 }
 
 .app-shell-action-row.ant-space > .ant-space-item {
   display: inline-flex;
   align-items: center;
   flex: none;
-  min-width: max-content;
+}
+
+/* Only utilities scroll; the navigation trigger and account stay reachable. */
+.app-shell-action-row.ant-space > .ant-space-item:first-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scroll-padding-inline: 8px;
 }
 
 .app-shell-secondary-actions {
@@ -503,7 +533,7 @@
 .app-shell-language-popup.ant-menu .ant-menu-item-selected,
 .app-shell-language-popup .ant-menu-item-selected {
   background: var(--color-primary-soft);
-  color: var(--color-primary-bright);
+  color: var(--text-primary);
 }
 
 .app-shell-settings-popup.ant-menu .ant-menu-item-selected::after,
@@ -604,6 +634,9 @@
 }
 
 .app-shell-account-label {
+  max-width: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 14px;
   font-weight: 500;
   line-height: 1.1;
@@ -698,8 +731,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     color: var(--text-primary);
     font-size: 18px;
@@ -710,6 +743,14 @@
     justify-content: flex-end;
     width: auto;
     max-width: none;
+  }
+
+  .app-shell-action-row.ant-space {
+    column-gap: 4px !important;
+  }
+
+  .app-shell-secondary-actions {
+    gap: 0;
   }
 
   .app-shell-mode-actions
@@ -782,18 +823,35 @@
 .app-shell-mobile-navigation-menu.ant-menu .ant-menu-submenu-title {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  height: auto;
+  min-height: 44px;
+  line-height: 1.5;
   margin: 2px 0;
   border-radius: 6px;
 }
 
 .app-shell-mobile-navigation-menu.ant-menu .ant-menu-item-selected {
   background: var(--color-primary-soft);
-  color: var(--color-primary-emphasis);
+  color: var(--text-primary);
+}
+
+.app-shell-mobile-navigation-menu .ant-menu-title-content,
+.app-shell-mobile-navigation-menu .app-shell-menu-link,
+.app-shell-mobile-navigation-brand .ant-typography {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.app-shell-primary-overflow .app-shell-menu-link {
+  max-width: 70vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }
 
 .app-shell-mobile-navigation-menu .app-shell-menu-link {
   justify-content: flex-start;
+  min-height: 44px;
 }
 
 .app-shell-mobile-navigation-drawer .app-shell-topbar-designer.ant-space {

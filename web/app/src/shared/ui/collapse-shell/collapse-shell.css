@@ -1,4 +1,6 @@
 .collapse-shell {
+  --collapse-padding: 9px 14px;
+  --collapse-feedback: 180ms cubic-bezier(0.22, 1, 0.36, 1);
   border-radius: 8px;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
@@ -9,42 +11,46 @@
 .collapse-shell > .ant-collapse-item {
   border-bottom: 1px solid var(--border-subtle) !important;
   background: transparent;
-  transition:
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    border-color 0.2s ease;
 }
 
 .collapse-shell > .ant-collapse-item:last-child {
   border-bottom: none !important;
 }
 
-.collapse-shell > .ant-collapse-item:hover {
-  background: transparent;
-}
-
 .collapse-shell > .ant-collapse-item > .ant-collapse-header {
-  background: transparent;
+  background-color: transparent;
   border-radius: 0 !important;
   color: var(--text-primary);
   transition:
-    background 0.2s ease,
-    box-shadow 0.2s ease,
-    color 0.2s ease;
+    background-color var(--collapse-feedback),
+    color var(--collapse-feedback);
+}
+
+@media (hover: hover) {
+  .collapse-shell > .ant-collapse-item:where(:not(.ant-collapse-item-disabled, .ant-collapse-item-active)) > .ant-collapse-header:hover {
+    background-color: color-mix(in srgb, var(--color-primary) 4%, transparent);
+  }
+}
+
+.collapse-shell > .ant-collapse-item > .ant-collapse-header:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapse-shell {
+    --collapse-padding: 9px 14px;
+  --collapse-feedback: 0s;
+  }
 }
 
 .collapse-shell > .ant-collapse-item > .ant-collapse-header .ant-collapse-arrow {
   color: var(--text-tertiary);
-  transition: color 0.2s ease;
+  transition: color var(--collapse-feedback);
 }
 
 .collapse-shell > .ant-collapse-item-active > .ant-collapse-header {
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-primary) 12%, transparent) 0%,
-    color-mix(in srgb, var(--color-primary-strong) 6%, transparent) 100%
-  );
-  box-shadow: none;
+  background-color: color-mix(in srgb, var(--color-primary) 9%, transparent);
   color: color-mix(in srgb, var(--text-primary) 78%, var(--color-primary-strong));
 }
 
@@ -52,9 +58,9 @@
   color: var(--color-primary);
 }
 
-.collapse-shell > .ant-collapse-item > .ant-collapse-content {
-  border-top: 1px solid color-mix(in srgb, var(--border-default) 70%, var(--color-primary));
-  background: var(--bg-surface);
+.collapse-shell > .ant-collapse-item-disabled > .ant-collapse-header,
+.collapse-shell > .ant-collapse-item-disabled > .ant-collapse-header .ant-collapse-arrow {
+  color: var(--text-disabled);
 }
 
 .collapse-shell__header-content,
@@ -62,23 +68,12 @@
   min-width: 0;
 }
 
-.collapse-shell--default > .ant-collapse-item > .ant-collapse-header {
-  padding: 16px 20px !important;
-}
-
-.collapse-shell--default > .ant-collapse-item > .ant-collapse-content > .ant-collapse-content-box {
-  padding: 20px !important;
-}
-
 .collapse-shell--compact {
+  --collapse-padding: 7px 12px;
   margin-top: 4px;
-  box-shadow: none;
 }
 
-.collapse-shell--compact > .ant-collapse-item > .ant-collapse-header {
-  padding: 12px 14px !important;
-}
-
-.collapse-shell--compact > .ant-collapse-item > .ant-collapse-content > .ant-collapse-content-box {
-  padding: 14px 14px 2px !important;
+.collapse-shell > .ant-collapse-item > .ant-collapse-header,
+.collapse-shell > .ant-collapse-item > .ant-collapse-panel > .ant-collapse-body {
+  padding: var(--collapse-padding) !important;
 }

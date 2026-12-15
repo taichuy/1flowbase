@@ -372,6 +372,7 @@ describe('debug conversation log panel', () => {
     fireEvent.click(answerSnapshot);
 
     expect(answerSnapshot).toHaveAttribute('aria-expanded', 'true');
+    expect(within(nodeDetail).getAllByText('answer快照')).toHaveLength(1);
     expect(
       within(nodeDetail).getByLabelText('answer快照 JSON')
     ).toHaveTextContent('LLM1 final');

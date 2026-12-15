@@ -2,9 +2,6 @@ import { useConsoleOperationAccess } from '../../../../state/console-operation-a
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import ArrowLeftOutlined from '@ant-design/icons/es/icons/ArrowLeftOutlined';
-import DatabaseOutlined from '@ant-design/icons/es/icons/DatabaseOutlined';
-import CloudServerOutlined from '@ant-design/icons/es/icons/CloudServerOutlined';
 import HomeOutlined from '@ant-design/icons/es/icons/HomeOutlined';
 import { Alert, Breadcrumb, Button, Flex, Tag, Typography, App } from 'antd';
 
@@ -551,7 +548,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
             gap={16}
             className={`data-model-panel__models${selectedSource.id === 'main' ? ' data-model-panel__models--main' : ''}`}
           >
-            <div className="data-model-panel__manager-head">
+            <Flex align="center" gap={10} wrap="wrap" className="data-model-panel__manager-head">
               <Breadcrumb
                 items={[
                   {
@@ -559,6 +556,7 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                       <Button
                         type="link"
                         icon={<HomeOutlined aria-hidden="true" />}
+                        aria-label={`${i18nText('settings', 'auto.back')} ${i18nText('settings', 'auto.data_source_management')}`}
                         className="data-model-panel__breadcrumb-link"
                         onClick={closeSourceManager}
                       >
@@ -566,58 +564,33 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                       </Button>
                     )
                   },
-                  { title: selectedSource.display_name }
+                  {
+                    title: (
+                      <span role="heading" aria-level={4} aria-current="page">
+                        {selectedSource.display_name}
+                      </span>
+                    )
+                  }
                 ]}
               />
-
-              <Flex
-                align="center"
-                className="data-model-panel__manager-title-row"
-                gap={12}
-                wrap="wrap"
+              <Tag
+                color={
+                  selectedSource.status === 'ready' ? 'success' : 'default'
+                }
+                style={{ borderRadius: 12, margin: 0 }}
               >
-                <Button
-                  aria-label={i18nText('settings', 'auto.back')}
-                  className="data-model-panel__back-button"
-                  icon={<ArrowLeftOutlined aria-hidden="true" />}
-                  onClick={closeSourceManager}
-                  type="text"
-                />
-                <div
-                  className={`data-model-panel__source-icon-wrapper ${selectedSource.backend.kind} small`}
-                >
-                  {selectedSource.backend.kind === 'core' ? (
-                    <DatabaseOutlined aria-hidden="true" />
-                  ) : (
-                    <CloudServerOutlined aria-hidden="true" />
-                  )}
-                </div>
-                <Typography.Title
-                  level={4}
-                  className="data-model-panel__section-title"
-                  style={{ margin: 0, lineHeight: '24px' }}
-                >
-                  {selectedSource.display_name}
-                </Typography.Title>
-                <Tag
-                  color={
-                    selectedSource.status === 'ready' ? 'success' : 'default'
-                  }
-                  style={{ borderRadius: 12, margin: 0 }}
-                >
-                  {selectedSource.status === 'ready'
-                    ? i18nText('settings', 'auto.ready')
-                    : selectedSource.status}
-                </Tag>
-                {selectedRuntimeExtensionDataSource ? (
-                  <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-                    <code className="data-model-panel__code-badge">
-                      {selectedRuntimeExtensionDataSource.backend.source_code}
-                    </code>
-                  </Typography.Text>
-                ) : null}
-              </Flex>
-            </div>
+                {selectedSource.status === 'ready'
+                  ? i18nText('settings', 'auto.ready')
+                  : selectedSource.status}
+              </Tag>
+              {selectedRuntimeExtensionDataSource ? (
+                <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+                  <code className="data-model-panel__code-badge">
+                    {selectedRuntimeExtensionDataSource.backend.source_code}
+                  </code>
+                </Typography.Text>
+              ) : null}
+            </Flex>
             {selectedRuntimeExtensionDataSource ? (
               <DataSourceResourcesPanel
                 dataSource={selectedRuntimeExtensionDataSource}

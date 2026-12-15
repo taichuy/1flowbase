@@ -1,3 +1,4 @@
+import { resolveAgentFlowNodeSchema } from '../../schema/node-schema-registry';
 import { describe, test, expect, vi } from 'vitest';
 import { domEvents } from './node-inspector.fixtures';
 import { authenticateEditor } from '../fixtures/editor-auth';
@@ -123,6 +124,27 @@ describe('NodeInspector core', () => {
     expect(screen.getByTestId('i18n-text-binding')).toHaveTextContent(
       'Welcome'
     );
+  });
+
+  test('omits empty and gated groups without hiding adjacent editable fields', async () => {
+    const schema = resolveAgentFlowNodeSchema('start');
+    const hidden = { operator: 'hasCapability', capability: 'unavailable' } as const;
+    const field = { kind: 'field', renderer: 'text', path: 'alias', label: 'Alias' } as const;
+    schema.detail.tabs.config.blocks = [
+      { kind: 'section', title: 'Restricted', visibleWhen: hidden, blocks: [field] },
+      { kind: 'section', title: 'Empty', blocks: [{ ...field, visibleWhen: hidden }] },
+      { kind: 'section', title: 'Identity', blocks: [field] }
+    ];
+    await renderWithProviders(
+      <AgentFlowEditorStoreProvider initialState={createInitialState()}>
+        <SelectionSeed nodeId="node-start" />
+        <NodeInspector schema={schema} />
+      </AgentFlowEditorStoreProvider>
+    );
+    expect(await screen.findByRole('heading', { name: 'Identity' })).toBeInTheDocument();
+    expect(screen.queryByText('Restricted')).not.toBeInTheDocument();
+    expect(screen.queryByText('Empty')).not.toBeInTheDocument();
+    expect(screen.getByTestId('inspector-field-alias')).toBeInTheDocument();
   });
 
   test('reads config sections through the node schema registry and adapter bridge', async () => {

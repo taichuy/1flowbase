@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 export type DataTableRowAction = {
   key: string;
   label: ReactNode;
+  ariaLabel?: string;
   icon?: ReactNode;
   disabled?: boolean;
   danger?: boolean;
@@ -30,6 +31,7 @@ export function DataTableRowActions({
       {inlineActions.map((action) => {
         const button = (
           <Button
+            aria-label={action.ariaLabel}
             disabled={action.disabled}
             danger={action.danger}
             href={action.href}
@@ -52,9 +54,14 @@ export function DataTableRowActions({
           menu={{
             items: overflowActions.map((action) => ({
               key: action.key,
+              'aria-label': action.ariaLabel,
               label:
                 action.href && !action.disabled ? (
                   <a href={action.href}>{action.label}</a>
+                ) : action.tooltip ? (
+                  <Tooltip title={action.tooltip}>
+                    <span>{action.label}</span>
+                  </Tooltip>
                 ) : (
                   action.label
                 ),

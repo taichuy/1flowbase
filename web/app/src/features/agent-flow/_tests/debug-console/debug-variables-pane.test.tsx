@@ -37,6 +37,12 @@ describe('DebugVariablesPane', () => {
 
     expect(screen.getByLabelText('变量值编辑框')).toHaveValue('input query');
 
+    const group = screen.getByRole('button', { name: /Input Variables/ });
+    fireEvent.click(group);
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByLabelText('变量值编辑框')).toHaveValue('input query');
+    fireEvent.click(group);
+    expect(group).toHaveAttribute('aria-expanded', 'true');
     fireEvent.click(screen.getAllByText('Start/query')[1]);
 
     expect(screen.getByLabelText('变量值编辑框')).toHaveValue('output query');

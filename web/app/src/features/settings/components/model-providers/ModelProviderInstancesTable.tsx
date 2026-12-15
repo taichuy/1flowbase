@@ -1,6 +1,7 @@
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
-import { Descriptions, Empty, Switch, Tag, Tooltip, Typography } from 'antd';
+import { Descriptions, Empty, Switch, Tag, Typography } from 'antd';
 
+import { DataTableRowActions } from '../../../../shared/ui/data-table/DataTableRowActions';
 import { CollapseShell } from '../../../../shared/ui/collapse-shell/CollapseShell';
 import type { SettingsModelProviderInstance } from '../../api/model-providers';
 import { ModelProviderTagList } from './ModelProviderTagList';
@@ -87,6 +88,7 @@ export function ModelProviderInstancesTable({
   onDelete: (instance: SettingsModelProviderInstance) => void;
 }) {
   const can = useConsoleOperationAccess();
+  const canEdit = can('model_providers.instances.update');
   if (instances.length === 0) {
     return (
       <section className="model-provider-panel__instances">
@@ -121,11 +123,11 @@ export function ModelProviderInstancesTable({
                 <div className="model-provider-panel__instance-inclusion-card">
                   <span className="model-provider-panel__instance-stat-label">
                     {i18nText("settings", "auto.inject_main_instance_alt")}</span>
-                  <div className="model-provider-panel__instance-inclusion-row">
+                  <div className="model-provider-panel__instance-inclusion-row" onKeyDown={(event) => event.stopPropagation()}>
                     <Switch
                       aria-label={i18nText("settings", "auto.inject_main_instance", { value1: instance.display_name })}
                       checked={instance.included_in_main}
-                      disabled={!can('model_providers.instances.update') || updatingInstanceId === instance.id}
+                      disabled={!canEdit || updatingInstanceId === instance.id}
                       onClick={(_, event) => {
                         event?.stopPropagation();
                       }}
@@ -136,23 +138,6 @@ export function ModelProviderInstancesTable({
                     <Typography.Text type="secondary">
                       {instance.included_in_main ? i18nText("settings", "auto.already_connected") : i18nText("settings", "auto.not_connected")}
                     </Typography.Text>
-                  </div>
-                </div>
-
-                <div className="model-provider-panel__instance-stats">
-                  <div className="model-provider-panel__instance-stat">
-                    <span className="model-provider-panel__instance-stat-label">
-                      {i18nText("settings", "auto.effective_model")}</span>
-                    <span className="model-provider-panel__instance-stat-value">
-                      {instance.enabled_model_ids.length}
-                    </span>
-                  </div>
-                  <div className="model-provider-panel__instance-stat">
-                    <span className="model-provider-panel__instance-stat-label">
-                      {i18nText("settings", "auto.cache_model")}</span>
-                    <span className="model-provider-panel__instance-stat-value">
-                      {instance.model_count}
-                    </span>
                   </div>
                 </div>
               </div>
@@ -180,13 +165,18 @@ export function ModelProviderInstancesTable({
                   },
                   {
                     key: 'enabled-models',
-                    label: i18nText("settings", "auto.effective_model"),
+                    label: `${i18nText('settings', 'auto.effective_model')} (${instance.enabled_model_ids.length})`,
                     children: (
                       <ModelProviderTagList
                         modelIds={instance.enabled_model_ids}
                         emptyText={i18nText("settings", "auto.not_set")}
                       />
                     )
+                  },
+                  {
+                    key: 'cache-count',
+                    label: i18nText('settings', 'auto.cache_model'),
+                    children: instance.model_count
                   },
                   {
                     key: 'refreshed-at',
@@ -200,69 +190,47 @@ export function ModelProviderInstancesTable({
                 ]}
               />
 
-              {(
-                <div className="model-provider-panel__instance-actions">
-                  <Tooltip
-                    title={i18nText(
-                      "settings",
-                      "auto.edit_model_provider_instance_tip"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      className="model-provider-panel__instance-action-btn"
-                      onClick={() => onEdit(instance)}
-                      aria-label={can('model_providers.instances.update') ? i18nText("settings", "auto.edit_api_key", { value1: instance.display_name }) : `${i18nText('settings', 'auto.view')} ${instance.display_name}`}
-                    >
-                      {i18nText('settings', can('model_providers.instances.update') ? 'auto.edit' : 'auto.view')}</button>
-                  </Tooltip>
-                  <Tooltip
-                    title={i18nText(
-                      "settings",
-                      "auto.detect_model_provider_instance_tip"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      className="model-provider-panel__instance-action-btn"
-                      disabled={!can('model_providers.instances.validate')}
-                      onClick={() => onRefreshCandidates(instance)}
-                      aria-label={i18nText("settings", "auto.refresh_candidate_model", { value1: instance.display_name })}
-                    >
-                      {i18nText("settings", "auto.detection")}</button>
-                  </Tooltip>
-                  <Tooltip
-                    title={i18nText(
-                      "settings",
-                      "auto.refresh_model_provider_instance_tip"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      className="model-provider-panel__instance-action-btn"
-                      disabled={!can('model_providers.instances.models.refresh')}
-                      onClick={() => onRefreshModels(instance)}
-                      aria-label={i18nText("settings", "auto.refresh_model_alt", { value1: instance.display_name })}
-                    >
-                      {i18nText("settings", "auto.refresh")}</button>
-                  </Tooltip>
-                  <Tooltip
-                    title={i18nText(
-                      "settings",
-                      "auto.delete_model_provider_instance_tip"
-                    )}
-                  >
-                    <button
-                      type="button"
-                      className="model-provider-panel__instance-action-btn model-provider-panel__instance-action-btn--danger"
-                      disabled={!can('model_providers.instances.delete')}
-                      onClick={() => onDelete(instance)}
-                      aria-label={i18nText("settings", "auto.delete_instance_alt", { value1: instance.display_name })}
-                    >
-                      {i18nText("settings", "auto.delete")}</button>
-                  </Tooltip>
-                </div>
-              )}
+              <div className="model-provider-panel__instance-actions">
+                <DataTableRowActions
+                  moreAriaLabel={`${i18nText('settings', 'auto.more')} ${instance.display_name}`}
+                  actions={[
+                    {
+                      key: 'edit',
+                      label: canEdit ? i18nText('settings', 'auto.edit') : i18nText('settings', 'auto.view'),
+                      ariaLabel: canEdit
+                        ? i18nText('settings', 'auto.edit_api_key', { value1: instance.display_name })
+                        : `${i18nText('settings', 'auto.view')} ${instance.display_name}`,
+                      tooltip: i18nText('settings', 'auto.edit_model_provider_instance_tip'),
+                      onClick: () => onEdit(instance)
+                    },
+                    {
+                      key: 'validate',
+                      label: i18nText('settings', 'auto.detection'),
+                      ariaLabel: i18nText('settings', 'auto.refresh_candidate_model', { value1: instance.display_name }),
+                      tooltip: i18nText('settings', 'auto.detect_model_provider_instance_tip'),
+                      disabled: !can('model_providers.instances.validate'),
+                      onClick: () => onRefreshCandidates(instance)
+                    },
+                    {
+                      key: 'refresh',
+                      label: i18nText('settings', 'auto.refresh'),
+                      ariaLabel: i18nText('settings', 'auto.refresh_model_alt', { value1: instance.display_name }),
+                      tooltip: i18nText('settings', 'auto.refresh_model_provider_instance_tip'),
+                      disabled: !can('model_providers.instances.models.refresh'),
+                      onClick: () => onRefreshModels(instance)
+                    },
+                    {
+                      key: 'delete',
+                      label: i18nText('settings', 'auto.delete'),
+                      ariaLabel: i18nText('settings', 'auto.delete_instance_alt', { value1: instance.display_name }),
+                      tooltip: i18nText('settings', 'auto.delete_model_provider_instance_tip'),
+                      danger: true,
+                      disabled: !can('model_providers.instances.delete'),
+                      onClick: () => onDelete(instance)
+                    }
+                  ]}
+                />
+              </div>
             </>
           )
         }))}

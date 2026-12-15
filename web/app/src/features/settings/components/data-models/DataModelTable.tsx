@@ -6,7 +6,6 @@ import { useState } from 'react';
 import {
   Button,
   Flex,
-  Form,
   Input,
   Grid,
   Modal,
@@ -323,7 +322,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
         <span className="data-model-panel__sr-only">
           {i18nText('settings', 'auto.data_sheet')}
         </span>
-        <Flex align="center" gap={12} wrap="wrap" className="data-model-panel__table-filters">
+        <Flex align="center" gap={20} wrap="wrap" className="data-model-panel__table-filters">
           {selectedSource && (
             <Input.Search
               key={selectedSource.id}
@@ -335,51 +334,37 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
             />
           )}
           {selectedSource && (
-            <Form
-              layout="inline"
-              style={{
-                margin: 0,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 12
-              }}
-            >
-              <Form.Item style={{ margin: 0 }}>
-                <Flex align="center" gap={6}>
-                  <label
-                    htmlFor="data-source-default-api-open"
-                    className="data-model-panel__sr-only"
-                  >
-                    {i18nText('settings', 'auto.default_open_api')}
-                  </label>
-                  <Switch
-                    id="data-source-default-api-open"
-                    aria-label={i18nText('settings', 'auto.default_open_api')}
-                    checked={isApiOpen(selectedSource.default_data_model_status)}
-                    checkedChildren={i18nText('settings', 'auto.open')}
-                    unCheckedChildren={i18nText('settings', 'auto.closed')}
-                    disabled={
-                      !can('data_sources.defaults.update') ||
-                      !selectedSource.capabilities.can_update_defaults ||
-                      updateDefaultsMutation.isPending
+            <Flex align="center" gap={8}>
+              <label
+                htmlFor="data-source-default-api-open"
+                className="data-model-panel__api-label"
+              >
+                {i18nText('settings', 'auto.open_api')}
+              </label>
+              <Switch
+                id="data-source-default-api-open"
+                aria-label={i18nText('settings', 'auto.default_open_api')}
+                checked={isApiOpen(selectedSource.default_data_model_status)}
+                disabled={
+                  !can('data_sources.defaults.update') ||
+                  !selectedSource.capabilities.can_update_defaults ||
+                  updateDefaultsMutation.isPending
+                }
+                onChange={(value) =>
+                  can('data_sources.defaults.update') && updateDefaultsMutation.mutate({
+                    source: selectedSource,
+                    patch: {
+                      default_data_model_status: apiOpenStatus(value)
                     }
-                    onChange={(value) =>
-                      can('data_sources.defaults.update') && updateDefaultsMutation.mutate({
-                        source: selectedSource,
-                        patch: {
-                          default_data_model_status: apiOpenStatus(value)
-                        }
-                      })
-                    }
-                  />
-                  <DataModelHelpTooltip
-                    decorative
-                    label={i18nText('settings', 'auto.default_open_api')}
-                    title={t(dataModelStatusHelpKey)}
-                  />
-                </Flex>
-              </Form.Item>
-            </Form>
+                  })
+                }
+              />
+              <DataModelHelpTooltip
+                decorative
+                label={i18nText('settings', 'auto.default_open_api')}
+                title={`${i18nText('settings', 'auto.default_open_api')} · ${t(dataModelStatusHelpKey)}`}
+              />
+            </Flex>
           )}
         </Flex>
         {selectedSource?.id === 'main' &&
@@ -459,56 +444,44 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
                   {model.fields.length} {i18nText('settings', 'auto.field')}
                 </Tag>
               </Flex>
-              <Flex gap={6} style={{ marginTop: 12 }} wrap="wrap">
+              <Flex align="center" gap={8} wrap="wrap">
                 {getStatusTag(model.status)}
-              </Flex>
-              <span
-                className="data-model-panel__mobile-actions"
-                style={{
-                  marginTop: 12,
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  width: '100%'
-                }}
-              >
-                {(
-                  <Space size={16}>
+                <Space size={16} className="data-model-panel__mobile-actions">
+                  <Button
+                    type="link"
+                    size="small"
+                    icon={<EditOutlined aria-hidden="true" />}
+                    style={{ padding: 0 }}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onEditModel(model);
+                    }}
+                  >
+                    {i18nText('settings', can('model_definitions.update') ? 'auto.edit' : 'auto.view')}
+                  </Button>
+                  {model.capabilities.can_delete ? (
                     <Button
+                      danger
                       type="link"
                       size="small"
-                      icon={<EditOutlined aria-hidden="true" />}
+                      icon={<DeleteOutlined aria-hidden="true" />}
                       style={{ padding: 0 }}
+                      aria-label={i18nText(
+                        'settings',
+                        'auto.delete_data_table',
+                        { value1: model.title }
+                      )}
+                      disabled={!can('delete_model')}
                       onClick={(event) => {
                         event.stopPropagation();
-                        onEditModel(model);
+                        setDeleteTarget(model);
                       }}
                     >
-                      {i18nText('settings', can('model_definitions.update') ? 'auto.edit' : 'auto.view')}
+                      {i18nText('settings', 'auto.delete')}
                     </Button>
-                    {model.capabilities.can_delete ? (
-                      <Button
-                        danger
-                        type="link"
-                        size="small"
-                        icon={<DeleteOutlined aria-hidden="true" />}
-                        style={{ padding: 0 }}
-                        aria-label={i18nText(
-                          'settings',
-                          'auto.delete_data_table',
-                          { value1: model.title }
-                        )}
-                        disabled={!can('delete_model')}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setDeleteTarget(model);
-                        }}
-                      >
-                        {i18nText('settings', 'auto.delete')}
-                      </Button>
-                    ) : null}
-                  </Space>
-                )}
-              </span>
+                  ) : null}
+                </Space>
+              </Flex>
             </div>
           ))}
         </div>

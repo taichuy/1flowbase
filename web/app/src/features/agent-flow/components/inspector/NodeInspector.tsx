@@ -160,17 +160,6 @@ function getFieldIssues(adapter: SchemaAdapter) {
   );
 }
 
-function shouldRenderFieldBlock(
-  block: Extract<SchemaBlock, { kind: 'field' }>,
-  adapter: SchemaAdapter,
-  capabilities: readonly string[]
-) {
-  return evaluateSchemaRule(block.visibleWhen, {
-    values: getRootValues(adapter),
-    capabilities
-  });
-}
-
 export function NodeInspector({
   schema,
   adapter
@@ -212,6 +201,13 @@ export function NodeInspector({
     return null;
   }
 
+  const ruleContext = {
+    values: getRootValues(activeAdapter),
+    capabilities: activeSchema.capabilities
+  };
+  const isVisible = (block: SchemaBlock) =>
+    evaluateSchemaRule(block.visibleWhen, ruleContext);
+
   return (
     <section ref={rootRef} className="agent-flow-node-detail__inspector">
       {configBlocks.map((block, blockIndex) => {
@@ -225,6 +221,10 @@ export function NodeInspector({
               capabilities={activeSchema.capabilities}
             />
           );
+        }
+
+        if (!isVisible(block) || !block.blocks.some(isVisible)) {
+          return null;
         }
 
         return (
@@ -245,6 +245,7 @@ export function NodeInspector({
             ) : null}
             <div className="agent-flow-editor__inspector-fields">
               {block.blocks.map((childBlock, index) => {
+                if (!isVisible(childBlock)) return null;
                 if (isFieldBlock(childBlock)) {
                   const fieldIssues = fieldIssuesByKey[childBlock.path] ?? [];
                   const hasError = fieldIssues.some(
@@ -255,16 +256,6 @@ export function NodeInspector({
                     childBlock,
                     activeAdapter
                   );
-
-                  if (
-                    !shouldRenderFieldBlock(
-                      childBlock,
-                      activeAdapter,
-                      activeSchema.capabilities
-                    )
-                  ) {
-                    return null;
-                  }
 
                   return (
                     <div
@@ -294,8 +285,9 @@ export function NodeInspector({
                           >
                             {childBlock.label}
                             {labelHelp ? (
-                              <Tooltip title={labelHelp}>
+                              <Tooltip title={labelHelp} trigger={['hover', 'focus']}>
                                 <QuestionCircleOutlined
+                                  tabIndex={0}
                                   aria-label={labelHelp}
                                   className="agent-flow-editor__inspector-field-help"
                                 />

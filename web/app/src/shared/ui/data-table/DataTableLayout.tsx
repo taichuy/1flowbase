@@ -1,3 +1,4 @@
+import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import { Button } from 'antd';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
@@ -90,6 +91,8 @@ export function DataTableFilterForm({
         {expandedFields ? (
           <Button
             aria-expanded={expanded}
+            type="text"
+            icon={<RightOutlined aria-hidden="true" />}
             htmlType="button"
             onClick={() => setExpanded((current) => !current)}
           >

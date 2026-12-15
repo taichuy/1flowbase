@@ -6,7 +6,6 @@ import {
   type MouseEvent as ReactMouseEvent
 } from 'react';
 import {
-  Collapse,
   Empty,
   Input,
   Button,
@@ -16,6 +15,7 @@ import {
   Typography
 } from 'antd';
 
+import { CollapseShell } from '../../../../../shared/ui/collapse-shell/CollapseShell';
 import type { AgentFlowVariableGroup } from '../../../api/runtime';
 import { i18nText } from '../../../../../shared/i18n/text';
 import './debug-variables-pane.css';
@@ -203,18 +203,17 @@ export function DebugVariablesPane({
         style={{ width: effectiveSidebarWidth }}
         data-testid="agent-flow-editor-variable-cache-sidebar"
       >
-        <Collapse
+        <CollapseShell
           defaultActiveKey={defaultGroupKeys}
-          expandIconPlacement="end"
+          expandIconPosition="end"
           className="agent-flow-editor__debug-variables-collapse"
-          ghost
-          size="small"
+          variant="compact"
           items={groups.map((group, groupIndex) => {
             const groupKey = `${groupIndex}:${group.title}`;
 
             return {
               key: groupKey,
-              label: (
+              header: (
                 <Typography.Text
                   ellipsis={{ tooltip: false }}
                   className="agent-flow-editor__debug-variables-group-title"

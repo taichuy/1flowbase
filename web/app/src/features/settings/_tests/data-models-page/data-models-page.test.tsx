@@ -160,6 +160,10 @@ describe('Settings data models page', () => {
     expect(
       await screen.findByRole('heading', { name: '主数据源' })
     ).toBeInTheDocument();
+    expect(screen.getByText('主数据源').closest('nav')).toContainElement(
+      screen.getByText('数据源管理')
+    );
+    expect(screen.getByText('开放 API', { selector: 'label' })).toBeVisible();
     expect(
       screen.queryByText(i18nText('settings', 'auto.id_label'))
     ).not.toBeInTheDocument();

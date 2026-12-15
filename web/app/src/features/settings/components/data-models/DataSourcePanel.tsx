@@ -78,14 +78,14 @@ export function DataSourcePanel({
     {
       title: i18nText('settings', 'auto.kind'),
       key: 'type',
-      width: 160,
+      width: '14%',
       render: (_, dataSource) => <Tag>{dataSourceTypeLabel(dataSource)}</Tag>
     },
     {
       title: i18nText('settings', 'auto.status'),
       dataIndex: 'status',
       key: 'status',
-      width: 120,
+      width: '17%',
       render: (status: string) => (
         <Tag color={status === 'ready' ? 'success' : 'default'}>
           {status === 'ready' ? i18nText('settings', 'auto.ready') : status}
@@ -96,7 +96,7 @@ export function DataSourcePanel({
       title: i18nText('settings', 'auto.enabled_alt'),
       dataIndex: 'enabled',
       key: 'enabled',
-      width: 100,
+      width: '15%',
       align: 'center',
       render: (enabled: boolean, dataSource) => (
         <Checkbox
@@ -109,13 +109,14 @@ export function DataSourcePanel({
     {
       title: i18nText('settings', 'auto.default_policy'),
       key: 'default_policy',
-      width: 180,
+      width: '26%',
       render: (_, dataSource) => <Tag>{defaultApiPolicyLabel(dataSource)}</Tag>
     },
     {
       title: i18nText('settings', 'auto.operation'),
       key: 'actions',
-      width: 100,
+      fixed: 'right',
+      width: 64,
       align: 'right',
       render: (_, dataSource) => (
         <Button
@@ -158,6 +159,7 @@ export function DataSourcePanel({
       </Flex>
 
       <Table
+        className="data-model-panel__sources-table"
         aria-label={i18nText('settings', 'auto.data_source_list')}
         rowKey="id"
         size="middle"
@@ -165,7 +167,7 @@ export function DataSourcePanel({
         columns={columns}
         dataSource={dataSources}
         pagination={false}
-        scroll={{ x: 900 }}
+        scroll={{ x: 690 }}
         onRow={(dataSource) => ({
           onClick: () => onOpenDataSource(dataSource.id),
           style: { cursor: 'pointer' }

@@ -74,6 +74,8 @@ function usage() {
   process.stdout.write(`用法：node scripts/node/check-style-boundary/cli.js <component|page|file|all-pages|all> [target]
 
 示例：
+  node scripts/node/check-style-boundary/cli.js aesthetics <scene-id|all-pages|all> <baseline|compare>
+  node scripts/node/check-style-boundary/cli.js aesthetics data-models <baseline|compare>  # 本地临时会话
   node scripts/node/check-style-boundary/cli.js component component.account-popup
   node scripts/node/check-style-boundary/cli.js page page.home
   node scripts/node/check-style-boundary/cli.js file web/app/src/styles/global.css
@@ -1114,7 +1116,17 @@ function ensureUploadsDir(repoRoot) {
 }
 
 async function main(argv) {
-  const options = parseCliArgs(argv);
+  const visual = argv[0] === 'aesthetics' && !argv.includes('--help');
+  if (visual && !['baseline', 'compare'].includes(argv[2])) {
+    throw new Error('Expected aesthetics <scene-id|all-pages|all|data-models> <baseline|compare>');
+  }
+  if (visual && argv[1] === 'data-models') {
+    const root = getRepoRoot();
+    return require('./aesthetics').run(root, loadPlaywright(root), argv[2]);
+  }
+  const options = visual
+    ? parseCliArgs(['all', 'all-pages'].includes(argv[1]) ? [argv[1]] : ['page', argv[1]])
+    : parseCliArgs(argv);
 
   if (options.help) {
     usage();
@@ -1181,6 +1193,13 @@ async function main(argv) {
         throw new Error(failureMessages.join('\n'));
       }
 
+      if (visual) {
+        const output = path.join(repoRoot, 'tmp/test-governance/aesthetics/scenes', scene.id);
+        fs.mkdirSync(output, { recursive: true });
+        await require('./visual-regions').capture(
+          result.page, scene.boundaryNodes, output, argv[2], scene.id
+        );
+      }
       process.stdout.write(`[1flowbase-style-boundary] PASS ${scene.id}\n`);
       await result.page.close();
     }

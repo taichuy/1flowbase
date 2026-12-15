@@ -164,6 +164,8 @@ export function NodeDetailPanel({
           </output>
         ) : null}
         <Tabs
+          animated={false}
+          tabBarGutter={20}
           activeKey={interactionLocked ? 'lastRun' : activeTab}
           onChange={(key) => onTabChange(key as 'config' | 'lastRun')}
           items={[

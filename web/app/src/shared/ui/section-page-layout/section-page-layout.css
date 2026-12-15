@@ -1,7 +1,7 @@
 .section-page-layout {
   --section-page-header-height: 56px;
   --section-page-rail-width: 180px;
-  --section-page-top-padding: 24px;
+  --section-page-top-padding: 16px;
 
   background: transparent;
   min-height: calc(100vh - var(--section-page-header-height));
@@ -177,11 +177,13 @@
 .section-page-layout__nav .ant-menu-submenu-title {
   display: flex;
   align-items: center;
-  min-height: 40px;
-  margin: 4px 16px;
+  height: auto;
+  min-height: 36px;
+  line-height: 36px;
+  margin: 2px 12px;
   border-radius: 8px;
-  width: calc(100% - 32px);
-  max-width: calc(100% - 32px);
+  width: calc(100% - 24px);
+  max-width: calc(100% - 24px);
   box-sizing: border-box;
   box-shadow: none !important;
   border-inline-end: 0;
@@ -199,13 +201,13 @@
 .section-page-layout__nav .ant-menu-item-selected:focus,
 .section-page-layout__nav .ant-menu-item-selected:focus-visible {
   background: var(--color-primary-soft) !important;
-  color: var(--color-primary-bright) !important;
+  color: var(--text-primary) !important;
   box-shadow: none !important;
 }
 
 .section-page-layout__nav .ant-menu-item-selected {
   background: var(--color-primary-soft);
-  color: var(--color-primary-bright);
+  color: var(--text-primary);
 }
 
 .section-page-layout__nav .ant-menu-item-selected::after {
@@ -223,7 +225,7 @@
 }
 
 .section-page-layout__mobile-tabs {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .section-page-layout__mobile-tabs .ant-tabs-nav {
@@ -231,11 +233,11 @@
 }
 
 .section-page-layout__drawer-trigger {
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .section-page-layout__drawer-trigger .ant-btn {
-  border-radius: 999px;
+  border-radius: var(--ant-border-radius, 8px);
 }
 
 .section-page-layout__footer {
@@ -297,5 +299,16 @@
 
   .section-page-layout--viewport .section-page-layout__sidebar-content {
     overflow: visible;
+  }
+}
+
+.section-page-layout__nav .ant-menu-item:has(:focus-visible) {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (pointer: coarse) {
+  .section-page-layout__nav .ant-menu-item {
+    min-height: 44px;
   }
 }
