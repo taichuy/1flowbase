@@ -79,13 +79,15 @@ describe('RolePermissionPanel', () => {
       'role-permission-layout__content'
     );
 
-    const layoutCss = fs.readFileSync(
-      path.resolve(
-        import.meta.dirname,
-        '../../components/role-permissions/role-permission-panel.css'
-      ),
-      'utf8'
-    );
+    const layoutCss = fs
+      .readFileSync(
+        path.resolve(
+          import.meta.dirname,
+          '../../components/role-permissions/role-permission-panel.css'
+        ),
+        'utf8'
+      )
+      .replace(/\r\n/g, '\n');
     const mobileRule = layoutCss.match(
       /@media \(max-width: 767px\) \{([\s\S]*?)\n\}/
     )?.[1];

@@ -41,7 +41,7 @@ export const settingsSections = {
       })),
   roles: () =>
     import('../../../components/RolePermissionPanel')
-      .catch(
+      .catch<typeof import('../../../components/RolePermissionPanel')>(
         retryRouteModule(
           import.meta.url,
           '../../../components/RolePermissionPanel'
