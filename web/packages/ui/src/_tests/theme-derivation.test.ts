@@ -30,6 +30,15 @@ const customSeed = {
 };
 
 describe('system theme derivation', () => {
+  it('uses the soft theme surface for selected rows across theme changes', () => {
+    for (const seed of [undefined, { ...customSeed, primary_color: '#4759CD' }]) {
+      const table = deriveSystemTheme(seed).antdTheme.components?.Table;
+      expect(table?.rowSelectedBg).toBe('var(--color-primary-soft)');
+      expect(table?.rowSelectedHoverBg).toContain('var(--color-primary-soft)');
+      expect(table?.rowSelectedHoverBg).not.toBe(table?.rowSelectedBg);
+    }
+  });
+
   it('preserves workspace spacing when only the theme color changes', () => {
     const base = deriveSystemTheme().antdTheme.components;
     const custom = deriveSystemTheme({ ...customSeed, primary_color: '#4759CD' }).antdTheme.components;

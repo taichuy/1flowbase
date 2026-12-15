@@ -73,6 +73,9 @@ export const emeraldLightTheme: ThemeConfig = {
       inkBarColor: '#00ab73'
     },
     Table: {
+      rowSelectedBg: 'var(--color-primary-soft)',
+      rowSelectedHoverBg:
+        'color-mix(in srgb, var(--color-primary-soft), var(--color-primary) 5%)',
       headerBg: '#f8fcf9',
       headerColor: '#55645d',
       borderColor: '#e8edea',

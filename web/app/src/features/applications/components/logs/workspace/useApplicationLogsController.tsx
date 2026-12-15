@@ -1064,9 +1064,12 @@ export function useApplicationLogsController({
       data-testid="application-logs-list"
     >
       {runsQuery.isPending ? (
-        <div className="application-logs-page__state" role="status">
+        <div
+          className="application-logs-page__state"
+          role="status"
+          aria-label={t('auto.logs_loading')}
+        >
           <Spin aria-hidden="true" />
-          <span>{t('auto.logs_loading')}</span>
         </div>
       ) : runsQuery.isError ? (
         <Alert

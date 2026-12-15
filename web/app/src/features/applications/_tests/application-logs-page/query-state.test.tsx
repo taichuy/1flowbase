@@ -242,7 +242,8 @@ describe('ApplicationLogsPage - query states', () => {
     );
 
     expect(screen.getByTestId('application-logs-page')).toBeInTheDocument();
-    expect(screen.getByText('正在加载日志')).toBeInTheDocument();
+    expect(screen.queryByText('正在加载日志')).not.toBeInTheDocument();
+    expect(screen.getByRole('status', { name: '正在加载日志' })).toBeVisible();
   });
 
   test('shows a retryable error state when run records fail to load', async () => {

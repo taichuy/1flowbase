@@ -61,22 +61,6 @@
   gap: 8px;
 }
 
-.data-table-layout__table-region
-  .data-table
-  .ant-table-tbody
-  > .ant-table-row.ant-table-row-selected
-  > .ant-table-cell {
-  background: rgba(var(--color-accent-rgb), 0.08);
-}
-
-.data-table-layout__table-region
-  .data-table
-  .ant-table-tbody
-  > .ant-table-row.ant-table-row-selected:hover
-  > .ant-table-cell {
-  background: rgba(var(--color-accent-rgb), 0.12);
-}
-
 @media (max-width: 1199px) {
   .data-table-filter-form {
     grid-template-columns: repeat(2, minmax(0, 1fr));
