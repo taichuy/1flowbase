@@ -1,3 +1,35 @@
+// Share the same point lookup between the observation and its delayed writer.
+// Only a genuine miss probes source existence; ordinary reads never load source payloads.
+macro_rules! trace_candidate_sql {
+    ($statement:literal) => {
+        concat!(r#"
+            with candidate as (
+                select f.id as run_id, f.created_at as run_created_at, f.updated_at as run_updated_at,
+                    q.lease_until, current_status.*,
+                    q.flow_run_id is null and current_status.flow_run_id is null as missing,
+                    case
+                        when current_status.flow_run_id is not null or q.flow_run_id is not null then null
+                        when exists (select 1 from application_run_trace_projection_statuses newer
+                            where newer.flow_run_id=f.id and newer.projection_version > $3)
+                            then 'trace_projection_newer_version'
+                        when not exists (select 1 from node_runs n where n.flow_run_id=f.id)
+                            and exists (select 1 from application_run_trace_nodes t
+                                where t.flow_run_id=f.id and t.node_kind='node_run'
+                                  and t.source_flow_run_id is null)
+                            then 'trace_projection_source_missing'
+                    end as blocked
+                from flow_runs f
+                left join application_run_trace_projection_statuses current_status
+                    on current_status.flow_run_id=f.id and current_status.projection_version=$3
+                left join application_run_trace_refresh_queue q on q.flow_run_id=f.id
+                where f.application_id=$1 and f.id=$2
+                  and (f.import_job_id is null or exists (
+                      select 1 from run_archive_import_jobs j where j.id=f.import_job_id and j.status='succeeded'))
+            )
+        "#, $statement)
+    };
+}
+
 impl PgControlPlaneStore {
     async fn list_trace_enrichment_events(
         &self,
@@ -33,6 +65,33 @@ impl PgControlPlaneStore {
         .await?;
 
         rows.into_iter().map(map_runtime_event_record).collect()
+    }
+
+    pub fn subscribe_trace_misses(&self) -> tokio::sync::broadcast::Receiver<(Uuid, Uuid, i32)> {
+        self.trace_misses.subscribe()
+    }
+
+    /// Writer only. A delayed observation must not bump an existing job's revision,
+    /// steal its lease, bypass retry delay or replace a newer projection.
+    pub async fn enqueue_missing_trace(
+        &self,
+        application_id: Uuid,
+        flow_run_id: Uuid,
+        projection_version: i32,
+    ) -> Result<bool> {
+        let result = sqlx::query(trace_candidate_sql!(
+            r#"
+            insert into application_run_trace_refresh_queue(flow_run_id)
+            select run_id from candidate where missing and blocked is null
+            on conflict (flow_run_id) do nothing
+        "#
+        ))
+        .bind(application_id)
+        .bind(flow_run_id)
+        .bind(projection_version)
+        .execute(self.pool())
+        .await?;
+        Ok(result.rows_affected() == 1)
     }
 
     async fn claim_application_run_trace_refresh(
@@ -84,28 +143,34 @@ impl PgControlPlaneStore {
         flow_run_id: Uuid,
         projection_version: i32,
     ) -> Result<Option<domain::ApplicationRunTraceProjectionStatusRecord>> {
-        let row = sqlx::query(
-            r#"
-            select f.id as flow_run_id, $3::integer as projection_version,
-                coalesce(s.status, 'pending') as status,
+        let row = sqlx::query(trace_candidate_sql!(r#"
+            select s.run_id as flow_run_id, $3::integer as projection_version,
+                s.missing and s.blocked is null as missing,
+                coalesce(s.status, case when s.blocked is not null then 'failed'
+                    when s.lease_until > now() then 'running' else 'pending' end) as status,
                 coalesce(s.source_watermark, '') as source_watermark,
                 coalesce(s.attempt_count, 0) as attempt_count,
-                s.last_attempt_at, s.last_success_at, s.last_error_code, s.last_error_stage,
-                s.last_error_source_kind, s.last_error_source_locator, s.last_error_message,
-                s.last_error_ref, coalesce(s.retriable, true) as retriable,
-                coalesce(s.created_at, f.created_at) as created_at,
-                coalesce(s.updated_at, f.updated_at) as updated_at
-            from flow_runs f left join application_run_trace_projection_statuses s
-                on s.flow_run_id=f.id and s.projection_version=$3
-            where f.application_id=$1 and f.id=$2
-        "#,
-        )
+                s.last_attempt_at, s.last_success_at, coalesce(s.last_error_code, s.blocked) as last_error_code,
+                s.last_error_stage, s.last_error_source_kind, s.last_error_source_locator, s.last_error_message,
+                s.last_error_ref, coalesce(s.retriable, s.blocked is null) as retriable,
+                coalesce(s.created_at, s.run_created_at) as created_at,
+                coalesce(s.updated_at, s.run_updated_at) as updated_at
+            from candidate s
+        "#))
         .bind(application_id)
         .bind(flow_run_id)
         .bind(projection_version)
         .fetch_optional(self.pool())
         .await?;
-        row.map(map_application_run_trace_projection_status_record)
-            .transpose()
+        let Some(row) = row else { return Ok(None) };
+        let missing: bool = row.get("missing");
+        let status = map_application_run_trace_projection_status_record(row)?;
+        if missing {
+            // Observational only: never wait for the worker or mutate the database here.
+            let _ = self
+                .trace_misses
+                .send((application_id, flow_run_id, projection_version));
+        }
+        Ok(Some(status))
     }
 }
