@@ -6,9 +6,11 @@ import { repriceApplicationLogs } from '../../../api/log-reprice';
 
 export function AgentLogsRepriceButton({
   applicationId,
+  csrfToken,
   onFinished
 }: {
   applicationId: string;
+  csrfToken: string | null;
   onFinished: () => Promise<void>;
 }) {
   const { t } = useTranslation('applications');
@@ -23,10 +25,10 @@ export function AgentLogsRepriceButton({
       result.incomplete_events > 0 ||
       result.skipped_events > 0);
   async function submit() {
-    if (state !== 'confirm') return;
+    if (!csrfToken || state !== 'confirm') return;
     setState('pending');
     try {
-      setState(await repriceApplicationLogs(applicationId));
+      setState(await repriceApplicationLogs(applicationId, csrfToken));
     } catch {
       setState('error');
     } finally {
@@ -35,7 +37,9 @@ export function AgentLogsRepriceButton({
   }
   return (
     <>
-      <Button onClick={() => setState('confirm')}>{t('auto.reprice')}</Button>
+      <Button disabled={!csrfToken} onClick={() => setState('confirm')}>
+        {t('auto.reprice')}
+      </Button>
       <Modal
         title={t('auto.reprice')}
         open={state !== 'closed'}
@@ -45,6 +49,7 @@ export function AgentLogsRepriceButton({
         closable={!pending}
         cancelButtonProps={{ disabled: pending }}
         confirmLoading={pending}
+        okButtonProps={{ disabled: !csrfToken }}
         okText={t('auto.reprice_confirm')}
         onOk={submit}
         footer={result || state === 'error' ? null : undefined}

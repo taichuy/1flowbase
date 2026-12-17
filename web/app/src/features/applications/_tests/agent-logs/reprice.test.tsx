@@ -10,13 +10,19 @@ async function confirm() {
   const refresh = vi.fn();
   render(
     <App>
-      <AgentLogsRepriceButton applicationId="app" onFinished={refresh} />
+      <AgentLogsRepriceButton
+        applicationId="app"
+        csrfToken="session-csrf"
+        onFinished={refresh}
+      />
     </App>
   );
   fireEvent.click(screen.getByRole('button', { name: '重算费用' }));
   expect(reprice).not.toHaveBeenCalled();
   fireEvent.click(await screen.findByText('确认重算'));
-  await waitFor(() => expect(reprice).toHaveBeenCalledWith('app'));
+  await waitFor(() =>
+    expect(reprice).toHaveBeenCalledWith('app', 'session-csrf')
+  );
   await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
 }
 test('confirmed application-wide reprice refreshes and reports partial counts', async () => {
@@ -41,4 +47,18 @@ test('failed request warns of possible partial updates and refreshes', async () 
   reprice.mockReset().mockRejectedValueOnce(new Error('internal'));
   await confirm();
   expect(await screen.findByText(/重算失败.*部分/)).toBeInTheDocument();
+});
+
+test('no active session prevents a reprice request', async () => {
+  await appI18n.changeLanguage('zh_Hans');
+  render(
+    <App>
+      <AgentLogsRepriceButton
+        applicationId="app"
+        csrfToken={null}
+        onFinished={vi.fn()}
+      />
+    </App>
+  );
+  expect(screen.getByRole('button', { name: '重算费用' })).toBeDisabled();
 });

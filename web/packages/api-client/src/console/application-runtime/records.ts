@@ -335,12 +335,14 @@ export interface ApplicationLogsRepriceResult {
 
 export function repriceConsoleApplicationLogs(
   applicationId: string,
+  csrfToken: string,
   baseUrl?: string
 ) {
   return apiFetch<ApplicationLogsRepriceResult>({
     path: `/api/console/applications/${applicationId}/logs/reprice`,
     method: 'POST',
     body: {},
+    csrfToken,
     baseUrl
   });
 }

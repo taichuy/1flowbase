@@ -163,9 +163,15 @@ test('main transcript paging has no child scope and conversations query retains 
 });
 
 test('reprice is application-wide; instructions are scoped to one turn', async () => {
-  await repriceConsoleApplicationLogs('app');
+  await repriceConsoleApplicationLogs(
+    'app',
+    'session-csrf',
+    'https://api.example'
+  );
   expect(apiFetch).toHaveBeenLastCalledWith({
     path: '/api/console/applications/app/logs/reprice',
+    csrfToken: 'session-csrf',
+    baseUrl: 'https://api.example',
     method: 'POST',
     body: {}
   });

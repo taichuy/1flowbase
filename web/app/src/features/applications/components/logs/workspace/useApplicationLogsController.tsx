@@ -1013,6 +1013,7 @@ export function useApplicationLogsController({
             applicationType === 'agent_logs' &&
             can('applications.logs.reprice') && (
               <AgentLogsRepriceButton
+                csrfToken={csrfToken}
                 key={`reprice:${applicationId}`}
                 applicationId={applicationId}
                 onFinished={async () => {
