@@ -1,5 +1,3 @@
-import { TurnInstructions } from './instructions/TurnInstructions';
-import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { ReadOnlyConversationInput } from '../../../agent-flow/components/debug-console/conversation/read-only/ReadOnlyConversationInput';
 import { ProviderTrajectory } from '../../../agent-flow/components/debug-console/trajectory/ProviderTrajectory';
 import type { ConversationLogTraceLoader } from '../../../agent-flow/components/debug-console/conversation-log-trace-model';
@@ -401,8 +399,15 @@ function mergeConversationItems({
   return [...byId.values()].sort(compareConversationItems);
 }
 
-function recordMessageId(recordId: string, sequence: number) {
-  return `record-${recordId}-${sequence}`;
+function instructionLabel(role: string) {
+  switch (role) {
+    case 'system':
+      return i18nText('applications', 'auto.message_system');
+    case 'developer':
+      return i18nText('applications', 'auto.message_developer');
+    case 'context':
+      return i18nText('applications', 'auto.message_context');
+  }
 }
 
 function useRunConversation({
@@ -483,22 +488,33 @@ function useRunConversation({
       recordId
         ? recordConversationItems.flatMap((record) => {
             const status = mapRunStatusToMessageStatus(record.status);
-            const turn = record.messages.map<AgentFlowDebugMessage>((item) => ({
-              id: recordMessageId(record.record_id, item.sequence),
-              role: item.role as AgentFlowDebugMessage['role'],
-              content:
-                item.role === 'assistant'
-                  ? markdownDisplayText(item.content)
-                  : item.content,
-              status: item.role === 'assistant' ? status : 'completed',
-              runId: record.native_run_id,
-              detailRunId: record.record_id,
-              canOpenDetail:
-                item.role === 'assistant' &&
-                record.available_views.includes('client_trajectory'),
-              rawOutput: null,
-              traceSummary: []
-            }));
+            // Keep the original key for the first event and disambiguate only ties.
+            const occurrences = new Map<number, number>();
+            const turn = record.messages.map<AgentFlowDebugMessage>((item) => {
+              const occurrence = occurrences.get(item.sequence) ?? 0;
+              occurrences.set(item.sequence, occurrence + 1);
+              const id = `record-${record.record_id}-${item.sequence}`;
+              return {
+                id: occurrence ? `${id}:${occurrence}` : id,
+                instructionLabel:
+                  record.source_kind === 'imported'
+                    ? instructionLabel(item.role)
+                    : undefined,
+                role: item.role as AgentFlowDebugMessage['role'],
+                content:
+                  item.role === 'assistant'
+                    ? markdownDisplayText(item.content)
+                    : item.content,
+                status: item.role === 'assistant' ? status : 'completed',
+                runId: record.native_run_id,
+                detailRunId: record.record_id,
+                canOpenDetail:
+                  item.role === 'assistant' &&
+                  record.available_views.includes('client_trajectory'),
+                rawOutput: null,
+                traceSummary: []
+              };
+            });
             const user = turn.find((message) => message.role === 'user');
             if (user && !turn.some((message) => message.role === 'assistant')) {
               turn.push({
@@ -709,22 +725,6 @@ function RunConversation({
     toggleConversationScope
   } = useRunConversation({ applicationId, recordId, runId });
 
-  const can = useConsoleOperationAccess();
-  const instructionHeaders = useMemo(() => {
-    const headers = new Map<string, string>();
-    if (!recordId || !can('get_log_record_instructions')) return headers;
-    for (const record of recordConversationItems) {
-      const first = record.messages[0];
-      if (record.source_kind === 'imported' && first) {
-        headers.set(
-          recordMessageId(record.record_id, first.sequence),
-          record.record_id
-        );
-      }
-    }
-    return headers;
-  }, [can, recordId, recordConversationItems]);
-
   function handleOpenMessageLog(message: AgentFlowDebugMessage) {
     if (message.canOpenDetail === false) {
       return;
@@ -765,16 +765,6 @@ function RunConversation({
       <AgentFlowDebugConsole
         ariaLabel={i18nText('applications', 'auto.run_details_preview')}
         closeLabel={i18nText('applications', 'auto.close_run_details')}
-        messageHeader={(message) => {
-          const turnId = instructionHeaders.get(message.id);
-          return turnId ? (
-            <TurnInstructions
-              key={`${applicationId}:${turnId}`}
-              applicationId={applicationId}
-              recordId={turnId}
-            />
-          ) : null;
-        }}
         assistantMessageActions={(message) => (
           <>
             {(traceLoader?.loadWorkflowTrajectory ||

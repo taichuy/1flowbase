@@ -54,7 +54,6 @@ function bubbleMessageStatus(
 }
 
 export function DebugConversationPane({
-  messageHeader,
   messageFooterStart,
   userMessageActions,
   userMessageMainRender,
@@ -78,7 +77,6 @@ export function DebugConversationPane({
   onSubmitPrompt,
   showComposer = true
 }: {
-  messageHeader?: (message: AgentFlowDebugMessage) => ReactNode;
   messageFooterStart?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageActions?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageMainRender?: (message: AgentFlowDebugMessage) => ReactNode;
@@ -160,13 +158,12 @@ export function DebugConversationPane({
     () =>
       messages.map((message) => ({
         key: message.id,
-        header: messageHeader?.(message),
-        role: message.role,
+        role: message.instructionLabel ? 'instruction' : message.role,
         content: message,
         status: bubbleMessageStatus(message),
         streaming: message.role === 'assistant' && message.status === 'running'
       })),
-    [messages, messageHeader]
+    [messages]
   );
   const bubbleRoles = useMemo(
     () => ({
@@ -195,6 +192,41 @@ export function DebugConversationPane({
             }
             onOpenResumeTimeline={onOpenResumeTimeline}
           />
+        )
+      },
+      instruction: {
+        placement: 'start' as const,
+        variant: 'outlined' as const,
+        rootClassName: 'agent-flow-editor__debug-message-actions-owner',
+        styles: { body: { minWidth: 0, maxWidth: '100%' } },
+        contentRender: (message: AgentFlowDebugMessage) => (
+          <Flex
+            vertical
+            gap={4}
+            role="group"
+            aria-label={message.instructionLabel}
+            style={{ textAlign: 'start' }}
+          >
+            <Typography.Text type="secondary">
+              {message.instructionLabel}
+            </Typography.Text>
+            <div
+              style={{
+                whiteSpace: 'pre-wrap',
+                overflowWrap: 'anywhere',
+                maxHeight: 'min(18rem, 40vh)',
+                overflowY: 'auto'
+              }}
+            >
+              {message.content}
+            </div>
+          </Flex>
+        ),
+        footerPlacement: 'outer-end' as const,
+        footer: (message: AgentFlowDebugMessage) => (
+          <MessageActions>
+            <MessageCopyButton text={message.content} />
+          </MessageActions>
         )
       },
       system: {

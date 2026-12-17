@@ -20,7 +20,6 @@ const api = vi.hoisted(() => ({
   fetchApplicationLogRecordTraceTree: vi.fn(),
   fetchApplicationLogRecordTraceChildren: vi.fn(),
   fetchApplicationLogRecord: vi.fn(),
-  fetchApplicationLogRecordInstructions: vi.fn(),
   fetchApplicationLogRecordConversationMessages: vi.fn(),
   fetchApplicationLogRecordClientTrajectory: vi.fn(),
   fetchApplicationLogRecordClientTrajectorySection: vi.fn()
@@ -334,75 +333,71 @@ vi.mock('../../../../shared/ui/clipboard/copy-text', () => ({
 }));
 vi.mock('../../../../state/console-operation-access', () => ({
   useConsoleOperationAccess: () => (code: string) =>
-    code === 'get_log_record_instructions' || code === 'applications.logs.reprice'
+    code === 'applications.logs.reprice'
 }));
-test('only imported turns lazily show additions and copy the visible ordered scope', async () => {
-  const history = {
-    items: [5, 6, 7].map((n) => ({
-      ...record,
-      record_id: `record-${n}`,
-      messages: [
-        { role: 'user', sequence: 1, content: `question ${n}` },
-        { role: 'assistant', sequence: 2, content: `answer ${n}` }
-      ]
-    })),
-    page: { has_before: false, has_after: false, newest_cursor: 'record-7' }
-  };
-  history.items[0].source_kind = 'native';
-  api.fetchApplicationLogRecordConversationMessages.mockResolvedValue(history);
-  api.fetchApplicationLogRecordInstructions
-    .mockResolvedValueOnce({ items: [] })
-    .mockResolvedValueOnce({
-      items: [
-        { record_id: 'record-5', sequence: 4, kind: 'base', content: 'prior' },
-        {
-          record_id: 'record-7',
-          sequence: 1,
-          kind: 'developer',
-          content: 'first'
-        },
-        {
-          record_id: 'record-7',
-          sequence: 2,
-          kind: 'context',
-          content: 'second'
-        }
-      ]
-    });
+test('imported events are separate, ordered plain text bubbles with individual copy even on sequence ties', async () => {
+  const events = [
+    { role: 'system', sequence: 1, content: '**literal system**' },
+    {
+      role: 'developer',
+      sequence: 1,
+      content: '[plain text](https://example.org)'
+    },
+    { role: 'context', sequence: 1, content: '<img src="invalid">' },
+    { role: 'context', sequence: 1, content: 'more context' },
+    ...record.messages
+  ];
+  api.fetchApplicationLogRecord.mockResolvedValue({
+    ...record,
+    messages: events
+  });
   renderWithClient(
     <ApplicationRunDetailPanel
       applicationId="app-1"
-      runId="record-7"
-      recordId="record-7"
+      runId="record-1"
+      recordId="record-1"
       onClose={vi.fn()}
     />
   );
-  const buttons = await screen.findAllByText('指令与上下文');
-  expect(buttons).toHaveLength(2);
-  expect(api.fetchApplicationLogRecordInstructions).not.toHaveBeenCalled();
-  fireEvent.click(buttons[0]);
-  expect(
-    await screen.findByText('当前范围没有记录的指令或上下文。')
-  ).toBeInTheDocument();
-  expect(api.fetchApplicationLogRecordInstructions).toHaveBeenCalledWith(
-    'app-1',
-    'record-6'
+  expect(await screen.findByText('Final answer')).toBeInTheDocument();
+  expect(screen.getByText('Question')).toBeInTheDocument();
+  expect(screen.queryByText('指令与上下文')).toBeNull();
+  const blocks = screen.getAllByRole('group', {
+    name: /^(系统|开发者|上下文)$/
+  });
+  expect(blocks.map((block) => block.getAttribute('aria-label'))).toEqual([
+    '系统',
+    '开发者',
+    '上下文',
+    '上下文'
+  ]);
+  const copies = screen.getAllByRole('button', { name: '复制' });
+  blocks.forEach((block, i) => {
+    expect(block).toHaveTextContent(events[i].content);
+    expect(block.querySelector('a,img,strong')).toBeNull();
+    fireEvent.click(copies[i]);
+    expect(copyText).toHaveBeenLastCalledWith(events[i].content);
+  });
+});
+
+test('native system messages keep their original Markdown rendering', async () => {
+  api.fetchApplicationLogRecord.mockResolvedValue({
+    ...record,
+    source_kind: 'native',
+    messages: [
+      { role: 'system', sequence: 1, content: '**native note**' },
+      ...record.messages
+    ]
+  });
+  renderWithClient(
+    <ApplicationRunDetailPanel
+      applicationId="app-1"
+      runId="record-1"
+      recordId="record-1"
+      onClose={vi.fn()}
+    />
   );
-  expect(screen.getByRole('button', { name: '复制当前内容' })).toBeDisabled();
-  fireEvent.click(buttons[0]);
-  await waitFor(() => expect(screen.queryByText('复制当前内容')).toBeNull());
-  fireEvent.click(buttons[1]);
-  expect(await screen.findByText('first')).toBeInTheDocument();
-  expect(api.fetchApplicationLogRecordInstructions).toHaveBeenCalledWith(
-    'app-1',
-    'record-7'
-  );
-  expect(screen.queryByText('prior')).toBeNull();
-  fireEvent.click(screen.getByText('复制当前内容'));
-  expect(copyText).toHaveBeenLastCalledWith('first\n\nsecond');
-  fireEvent.click(screen.getByText('截至本轮全部'));
-  expect(screen.getByText('prior')).toBeInTheDocument();
-  fireEvent.click(screen.getByText('复制当前内容'));
-  expect(copyText).toHaveBeenLastCalledWith('prior\n\nfirst\n\nsecond');
-  expect(screen.getByText('answer 7')).toBeInTheDocument();
+  expect(await screen.findByText('native note')).toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: '系统' })).toBeNull();
+  expect(screen.getByText('Question')).toBeInTheDocument();
 });

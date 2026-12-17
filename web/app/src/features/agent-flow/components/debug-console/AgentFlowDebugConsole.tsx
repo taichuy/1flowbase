@@ -15,7 +15,6 @@ import { DebugConversationPane } from './conversation/DebugConversationPane';
 import { i18nText } from '../../../../shared/i18n/text';
 
 export function AgentFlowDebugConsole({
-  messageHeader,
   messageFooterStart,
   userMessageActions,
   userMessageMainRender,
@@ -48,7 +47,6 @@ export function AgentFlowDebugConsole({
   onStopRun,
   onSubmitPrompt
 }: {
-  messageHeader?: (message: AgentFlowDebugMessage) => ReactNode;
   messageFooterStart?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageActions?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageMainRender?: (message: AgentFlowDebugMessage) => ReactNode;
@@ -135,7 +133,6 @@ export function AgentFlowDebugConsole({
         onClose={onClose}
       >
         <DebugConversationPane
-          messageHeader={messageHeader}
           messageFooterStart={messageFooterStart}
           userMessageActions={userMessageActions}
           userMessageMainRender={userMessageMainRender}

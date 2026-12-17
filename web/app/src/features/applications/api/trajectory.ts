@@ -1,5 +1,4 @@
 import {
-  getConsoleApplicationLogRecordInstructions,
   getConsoleApplicationLogRecordTraceTree,
   getConsoleApplicationLogRecordTraceChildren,
   type RecordClientTrajectoryCursor,
@@ -221,17 +220,6 @@ export function fetchConversationClientTrajectorySection(
     stepId,
     section,
     cursor,
-    getApplicationsApiBaseUrl()
-  );
-}
-
-export function fetchApplicationLogRecordInstructions(
-  applicationId: string,
-  recordId: string
-) {
-  return getConsoleApplicationLogRecordInstructions(
-    applicationId,
-    recordId,
     getApplicationsApiBaseUrl()
   );
 }
