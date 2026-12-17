@@ -526,6 +526,16 @@ pub fn application_api_orchestration_runtime_routes_compile_exact_operations() {
             ),
             (
                 "POST",
+                "/api/console/applications/:id/logs/reprice",
+                "applications.logs.reprice",
+            ),
+            (
+                "GET",
+                "/api/console/applications/:id/logs/records/:record_id/instructions",
+                "applications.view",
+            ),
+            (
+                "POST",
                 "/api/console/applications/:id/logs/deletion-preview",
                 "applications.logs.delete.preview",
             ),

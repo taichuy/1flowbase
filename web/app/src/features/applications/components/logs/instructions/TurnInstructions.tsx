@@ -104,8 +104,8 @@ function InstructionList({ applicationId, recordId }: Props) {
           {t('auto.instructions_empty')}
         </Typography.Text>
       )}
-      {visible.map((item) => (
-        <div key={`${item.record_id}:${item.sequence}`}>
+      {visible.map((item, index) => (
+        <div key={`${item.record_id}:${item.sequence}:${index}`}>
           <Typography.Text strong>{kinds[item.kind]}</Typography.Text>
           <div style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
             {item.content}

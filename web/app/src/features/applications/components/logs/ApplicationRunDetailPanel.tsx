@@ -712,7 +712,7 @@ function RunConversation({
   const can = useConsoleOperationAccess();
   const instructionHeaders = useMemo(() => {
     const headers = new Map<string, string>();
-    if (!recordId || !can('applications.view')) return headers;
+    if (!recordId || !can('get_log_record_instructions')) return headers;
     for (const record of recordConversationItems) {
       const first = record.messages[0];
       if (record.source_kind === 'imported' && first) {

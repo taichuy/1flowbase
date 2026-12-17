@@ -186,6 +186,7 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
             "applications.api.set_enabled",
             "applications.create",
             "applications.logs.delete",
+            "applications.logs.reprice",
             "applications.logs.delete.preview",
             "applications.logs.delete.jobs.create",
             "applications.logs.delete.jobs.get",
@@ -665,6 +666,7 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     "communications.messages.retry",
     // Log deletion is new destructive authority, never inferred from legacy application grants.
     "applications.logs.delete",
+    "applications.logs.reprice",
     "applications.logs.delete.preview",
     "applications.logs.delete.jobs.create",
     "applications.logs.delete.jobs.get",

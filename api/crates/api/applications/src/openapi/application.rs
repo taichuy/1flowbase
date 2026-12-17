@@ -83,6 +83,8 @@ struct Paths32;
     crate::routes::application_runtime::log_exchange::otlp_export,
     crate::routes::application_runtime::log_exchange::otlp_import,
     crate::routes::application_runtime::logs_delete::delete_logs,
+    crate::routes::application_runtime::log_reprice::reprice,
+    crate::routes::application_runtime::log_query::get_log_record_instructions,
     crate::routes::application_runtime::logs_delete::jobs::preview,
     crate::routes::application_runtime::logs_delete::jobs::create,
     crate::routes::application_runtime::logs_delete::jobs::get,

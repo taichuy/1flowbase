@@ -142,3 +142,36 @@ fn project(
         }
     }
 }
+
+// Preserve the v0.8 receipt for an identical rollout line, including when a
+// workstation is upgraded or downgraded. Never ignore a different raw or body.
+pub(super) fn receipt_event<'a>(
+    client: &str,
+    event: &AgentLogEvent,
+    payload: &'a Value,
+) -> std::borrow::Cow<'a, Value> {
+    use std::borrow::Cow;
+    if client != "codex" || event.kind != AgentLogEventKind::System {
+        return Cow::Borrowed(payload);
+    }
+    let raw = &event.raw["payload"];
+    let mut canonical = Cow::Borrowed(payload);
+    match (event.raw["type"].as_str(), event.name.as_deref()) {
+        (Some("session_meta"), Some("base_instructions"))
+            if event.content.is_some()
+                && raw["base_instructions"]["text"].as_str() == event.content.as_deref() =>
+        {
+            let value = canonical.to_mut();
+            value["kind"] = Value::from("context");
+            value["content"] = Value::Null;
+            value["name"] = Value::Null;
+        }
+        (Some("response_item"), Some(role @ ("developer" | "system")))
+            if raw["type"] == "message" && raw["role"] == role =>
+        {
+            canonical.to_mut()["name"] = Value::Null
+        }
+        _ => {}
+    }
+    canonical
+}

@@ -108,3 +108,35 @@ async fn agent_log_instructions_never_infer_context_from_prompt_text() {
         .unwrap()
         .is_empty());
 }
+
+#[tokio::test]
+async fn agent_log_instructions_upgraded_collector_replay_keeps_receipt_identity() {
+    let (store, scope, app) = setup().await;
+    let service = AgentLogsService::new(store);
+    let key = Uuid::now_v7();
+    let mut base = event("base", 1, Context, None);
+    base.raw = json!({"type":"session_meta","payload":{"base_instructions":{"text":"base"}}});
+    let mut dev = event("dev", 2, System, Some("dev"));
+    dev.raw = json!({"type":"response_item","payload":{"type":"message","role":"developer","content":"dev"}});
+    service
+        .ingest(app, scope, key, batch(vec![base.clone(), dev.clone()]))
+        .await
+        .unwrap();
+    base.name = Some("base_instructions".into());
+    base.kind = System;
+    base.content = Some("base".into());
+    dev.name = Some("developer".into());
+    assert_eq!(
+        service
+            .ingest(app, scope, key, batch(vec![base.clone(), dev]))
+            .await
+            .unwrap()
+            .duplicate_events,
+        2
+    );
+    base.content = Some("different".into());
+    assert!(service
+        .ingest(app, scope, key, batch(vec![base]))
+        .await
+        .is_err());
+}

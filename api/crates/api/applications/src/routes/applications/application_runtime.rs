@@ -58,6 +58,7 @@ pub mod interface_trace_exports;
 pub mod interface_trace_payloads;
 pub mod log_exchange;
 pub mod log_query;
+pub mod log_reprice;
 pub mod logs_delete;
 #[path = "application_runtime/response_projection/managed_detail_projection/mod.rs"]
 mod managed_detail_projection;
@@ -122,6 +123,8 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
         .route("/applications/:id/logs/conversations/:log_conversation_id/client-trajectory/query", console_post(log_query::conversation_trajectory::query_conversation_trajectory, ConsoleOperation(APPLICATIONS_VIEW_OPERATION_ID.to_string())))
         .route("/applications/:id/logs/conversations/:log_conversation_id/client-trajectory/:step_id", console_get(log_query::conversation_trajectory::get_conversation_trajectory_section, ConsoleOperation(APPLICATIONS_VIEW_OPERATION_ID.to_string())))
         .route("/applications/:id/logs/records/:record_id/client-trajectory/query", console_post(log_query::query_record_trajectory, ConsoleOperation(APPLICATIONS_VIEW_OPERATION_ID.to_string())))
+        .route("/applications/:id/logs/reprice", console_post(log_reprice::reprice, ConsoleOperation("applications.logs.reprice".to_string())))
+        .route("/applications/:id/logs/records/:record_id/instructions", console_get(log_query::get_log_record_instructions, ConsoleOperation(APPLICATIONS_VIEW_OPERATION_ID.to_string())))
         .route("/applications/:id/logs/deletion-preview", console_post(logs_delete::jobs::preview, ConsoleOperation("applications.logs.delete.preview".to_string())))
         .route("/applications/:id/logs/deletion-jobs", console_post(logs_delete::jobs::create, ConsoleOperation("applications.logs.delete.jobs.create".to_string())))
         .route("/applications/:id/logs/deletion-jobs/:job_id", console_get(logs_delete::jobs::get, ConsoleOperation("applications.logs.delete.jobs.get".to_string())))
