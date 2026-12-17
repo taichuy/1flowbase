@@ -6,7 +6,7 @@ import CopyOutlined from '@ant-design/icons/es/icons/CopyOutlined';
 import FileTextOutlined from '@ant-design/icons/es/icons/FileTextOutlined';
 import MessageOutlined from '@ant-design/icons/es/icons/MessageOutlined';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Empty, Spin, Tooltip } from 'antd';
+import { Alert, App, Button, Spin, Tooltip } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { AgentFlowDebugConsole } from '../../../agent-flow/components/debug-console/AgentFlowDebugConsole';
@@ -399,17 +399,6 @@ function mergeConversationItems({
   return [...byId.values()].sort(compareConversationItems);
 }
 
-function instructionLabel(role: string) {
-  switch (role) {
-    case 'system':
-      return i18nText('applications', 'auto.message_system');
-    case 'developer':
-      return i18nText('applications', 'auto.message_developer');
-    case 'context':
-      return i18nText('applications', 'auto.message_context');
-  }
-}
-
 function useRunConversation({
   applicationId,
   recordId,
@@ -496,10 +485,7 @@ function useRunConversation({
               const id = `record-${record.record_id}-${item.sequence}`;
               return {
                 id: occurrence ? `${id}:${occurrence}` : id,
-                instructionLabel:
-                  record.source_kind === 'imported'
-                    ? instructionLabel(item.role)
-                    : undefined,
+                imported: record.source_kind === 'imported',
                 role: item.role as AgentFlowDebugMessage['role'],
                 content:
                   item.role === 'assistant'
@@ -744,10 +730,19 @@ function RunConversation({
     });
   }
 
+  const loading = recordId
+    ? recordQuery.isLoading
+    : overviewQuery.isLoading || initialConversationQuery.isLoading;
+
   return (
-    <div className="application-run-detail__conversation-pane">
-      {(recordId ? recordQuery.isLoading : overviewQuery.isLoading) ? (
-        <Spin />
+    <div
+      className="application-run-detail__conversation-pane"
+      aria-busy={loading}
+    >
+      {loading ? (
+        <div className="application-run-detail__loading-mask">
+          <Spin />
+        </div>
       ) : null}
       {(
         recordId
@@ -758,9 +753,6 @@ function RunConversation({
           type="error"
           title={i18nText('agentFlow', 'auto.loading_failed')}
         />
-      ) : null}
-      {recordId && recordQuery.isSuccess && messages.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : null}
       <AgentFlowDebugConsole
         ariaLabel={i18nText('applications', 'auto.run_details_preview')}

@@ -158,7 +158,10 @@ export function DebugConversationPane({
     () =>
       messages.map((message) => ({
         key: message.id,
-        role: message.instructionLabel ? 'instruction' : message.role,
+        role:
+          message.role === 'developer' || message.role === 'context'
+            ? 'system'
+            : message.role,
         content: message,
         status: bubbleMessageStatus(message),
         streaming: message.role === 'assistant' && message.status === 'running'
@@ -194,42 +197,6 @@ export function DebugConversationPane({
           />
         )
       },
-      instruction: {
-        placement: 'start' as const,
-        variant: 'outlined' as const,
-        styles: {
-          root: { paddingBlock: 4 },
-          body: { minWidth: 0, maxWidth: '100%' },
-          content: { paddingBlock: 8, paddingInline: 12 }
-        },
-        contentRender: (message: AgentFlowDebugMessage) => (
-          <Flex
-            vertical
-            gap={4}
-            role="group"
-            className="agent-flow-editor__debug-instruction"
-            aria-label={message.instructionLabel}
-            style={{ textAlign: 'start' }}
-          >
-            <Flex align="center" justify="space-between" gap={12}>
-              <Typography.Text type="secondary">
-                {message.instructionLabel}
-              </Typography.Text>
-              <MessageCopyButton text={message.content} />
-            </Flex>
-            <div
-              style={{
-                whiteSpace: 'pre-wrap',
-                overflowWrap: 'anywhere',
-                maxHeight: 'min(18rem, 40vh)',
-                overflowY: 'auto'
-              }}
-            >
-              {message.content}
-            </div>
-          </Flex>
-        )
-      },
       system: {
         placement: 'start' as const,
         rootClassName:
@@ -250,6 +217,7 @@ export function DebugConversationPane({
             <DebugMarkdownContent
               className="agent-flow-editor__debug-message-content"
               content={message.content}
+              disableImages={message.imported}
             />
           </Flex>
         ),

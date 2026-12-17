@@ -1,6 +1,12 @@
 import '../../../../test/fixtures/rc-util-unique-ids';
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -335,16 +341,56 @@ vi.mock('../../../../state/console-operation-access', () => ({
   useConsoleOperationAccess: () => (code: string) =>
     code === 'applications.logs.reprice'
 }));
-test('imported events are separate, ordered plain text bubbles with individual copy even on sequence ties', async () => {
+test('initial loading masks the whole detail without replacing the conversation', async () => {
+  let finish!: (value: typeof record) => void;
+  api.fetchApplicationLogRecord.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    })
+  );
+  const { container } = renderWithClient(
+    <ApplicationRunDetailPanel
+      applicationId="app-1"
+      runId="record-1"
+      recordId="record-1"
+      onClose={vi.fn()}
+    />
+  );
+  const pane = container.querySelector(
+    '.application-run-detail__conversation-pane'
+  );
+  const messages = screen.getByTestId('debug-conversation-messages');
+  expect(pane).toHaveAttribute('aria-busy', 'true');
+  expect(
+    pane?.querySelector(':scope > .application-run-detail__loading-mask')
+  ).toBeTruthy();
+  finish(record);
+  expect(await screen.findByText('Final answer')).toBeInTheDocument();
+  expect(screen.getByTestId('debug-conversation-messages')).toBe(messages);
+  expect(pane).toHaveAttribute('aria-busy', 'false');
+  expect(
+    pane?.querySelector('.application-run-detail__loading-mask')
+  ).toBeNull();
+});
+
+test('imported events are separate, ordered Agent Flow system bubbles with individual copy even on sequence ties', async () => {
   const events = [
-    { role: 'system', sequence: 1, content: '**literal system**' },
+    { role: 'system', sequence: 1, content: '**system note**' },
     {
       role: 'developer',
       sequence: 1,
-      content: '[plain text](https://example.org)'
+      content: '## Developer note'
     },
-    { role: 'context', sequence: 1, content: '<img src="invalid">' },
-    { role: 'context', sequence: 1, content: 'more context' },
+    {
+      role: 'context',
+      sequence: 1,
+      content: '<img src="invalid"> ![alt](https://example.org/image.png)'
+    },
+    {
+      role: 'context',
+      sequence: 1,
+      content: '## Project context\n\n' + '- long paragraph\n'.repeat(80)
+    },
     ...record.messages
   ];
   api.fetchApplicationLogRecord.mockResolvedValue({
@@ -362,18 +408,18 @@ test('imported events are separate, ordered plain text bubbles with individual c
   expect(await screen.findByText('Final answer')).toBeInTheDocument();
   expect(screen.getByText('Question')).toBeInTheDocument();
   expect(screen.queryByText('指令与上下文')).toBeNull();
-  const blocks = screen.getAllByRole('group', {
-    name: /^(系统|开发者|上下文)$/
-  });
-  expect(blocks.map((block) => block.getAttribute('aria-label'))).toEqual([
-    '系统',
-    '开发者',
-    '上下文',
-    '上下文'
-  ]);
+  const blocks = document.querySelectorAll<HTMLElement>(
+    '.agent-flow-editor__debug-system-bubble'
+  );
+  expect(blocks).toHaveLength(4);
+  expect(blocks[0].querySelector('strong')).toHaveTextContent('system note');
+  expect(blocks[1].querySelector('h2')).toHaveTextContent('Developer note');
+  expect(blocks[2].querySelector('img')).toBeNull();
+  expect(blocks[3].querySelectorAll('li')).toHaveLength(80);
   blocks.forEach((block, i) => {
-    expect(block).toHaveTextContent(events[i].content);
-    expect(block.querySelector('a,img,strong')).toBeNull();
+    expect(
+      block.querySelector('[style*="max-height"], [style*="overflow-y"]')
+    ).toBeNull();
     fireEvent.click(within(block).getByRole('button', { name: '复制' }));
     expect(copyText).toHaveBeenLastCalledWith(events[i].content);
   });
