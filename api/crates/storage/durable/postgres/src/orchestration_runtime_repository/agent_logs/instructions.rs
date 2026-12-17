@@ -1,4 +1,5 @@
 use super::{AgentLogEvent, AgentLogEventKind, PgControlPlaneStore, Uuid};
+use control_plane_contracts::ports::{AgentLogMessage, ApplicationLogRecordOverview};
 use futures_util::TryStreamExt;
 use serde_json::Value;
 
@@ -16,6 +17,95 @@ impl PgControlPlaneStore {
         application_id: Uuid,
         record_id: Uuid,
     ) -> anyhow::Result<Option<Vec<AgentLogInstruction>>> {
+        let mut items = Vec::new();
+        let found = self
+            .visit_instructions(application_id, &[record_id], true, |id, codex, event| {
+                project(&mut items, id, codex, event)
+            })
+            .await?;
+        Ok(found.then_some(items))
+    }
+
+    /// Enrich an authorized page only. Never fan out to the history of each turn.
+    pub async fn include_agent_log_instructions(
+        &self,
+        application_id: Uuid,
+        turns: &mut [ApplicationLogRecordOverview],
+    ) -> anyhow::Result<()> {
+        let mut messages: std::collections::HashMap<_, _> = turns
+            .iter_mut()
+            .filter(|turn| turn.source_kind == "imported")
+            .map(|turn| (turn.record_id, &mut turn.messages))
+            .collect();
+        let ids: Vec<_> = messages.keys().copied().collect();
+        if ids.is_empty() {
+            return Ok(());
+        }
+        self.visit_instructions(application_id, &ids, false, |id, codex, event| {
+            if event.inherited {
+                return;
+            }
+            let Some(turn) = messages.get_mut(&id) else {
+                return;
+            };
+            let mut fragments = Vec::new();
+            project(&mut fragments, id, codex, event);
+            let Some(first) = fragments.first() else {
+                return;
+            };
+            let role = match first.kind.as_str() {
+                "base" | "system" => "system",
+                "developer" => "developer",
+                _ => "context",
+            };
+            // Older Codex collectors joined injected and human parts into one user
+            // message. Keep only its typed human parts when showing context separately.
+            if event.kind == AgentLogEventKind::User && role == "context" {
+                let payload = &event.raw["payload"];
+                let parts = payload["content"].as_array().into_iter().flatten();
+                let kinds = payload["internal_chat_message_metadata_passthrough"]
+                    ["content_item_kinds"]
+                    .as_array()
+                    .into_iter()
+                    .flatten();
+                let human = parts
+                    .zip(kinds)
+                    .filter(|(_, kind)| kind.as_str().is_some_and(|k| k.starts_with("user.")))
+                    .filter_map(|(part, _)| part["text"].as_str())
+                    .collect::<Vec<_>>()
+                    .join("\n");
+                turn.retain_mut(|m| {
+                    if m.role != "user" || m.sequence != event.sequence {
+                        return true;
+                    }
+                    m.content = human.clone();
+                    !m.content.trim().is_empty()
+                });
+            }
+            turn.push(AgentLogMessage {
+                role: role.into(),
+                sequence: event.sequence,
+                content: fragments
+                    .into_iter()
+                    .map(|part| part.content)
+                    .collect::<Vec<_>>()
+                    .join("\n"),
+            });
+        })
+        .await?;
+        for turn in messages.into_values() {
+            turn.sort_by_key(|m| (m.sequence, m.role == "user" || m.role == "assistant"));
+        }
+        Ok(())
+    }
+
+    async fn visit_instructions(
+        &self,
+        application_id: Uuid,
+        record_ids: &[Uuid],
+        include_history: bool,
+        mut visit: impl FnMut(Uuid, bool, &AgentLogEvent),
+    ) -> anyhow::Result<bool> {
         // Same turn order as conversation paging. Children can inherit a conversation
         // across session boundaries; an unowned turn must never join other NULL owners.
         let mut rows = sqlx::query_as::<_, (Uuid, Option<String>, Option<Value>)>(
@@ -24,7 +114,7 @@ impl PgControlPlaneStore {
             join applications app on app.id=a.application_id and app.lifecycle_state='active'
             join application_run_log_tasks t on t.application_id=a.application_id
                 and t.scope_id=a.scope_id and t.source_kind=a.source_kind
-                and (t.id=a.id or (t.log_conversation_id=a.log_conversation_id
+                and (t.id=a.id or ($3 and t.log_conversation_id=a.log_conversation_id
                     and t.source_id=a.source_id and t.source_client=a.source_client
                     and t.source_session_id=a.source_session_id
                     and (t.started_at,t.id)<(a.started_at,a.id)))
@@ -38,16 +128,17 @@ impl PgControlPlaneStore {
             ) f on true
             left join runtime_canonical_contents c on c.id=f.content_id
                 and c.application_id=t.application_id and c.scope_id=t.scope_id
-            where a.application_id=$1 and a.id=$2 and a.source_kind='imported'
+            where a.application_id=$1 and a.id=any($2) and a.source_kind='imported'
             order by t.started_at,t.id,f.event_sequence,f.event_id"#,
         )
         .bind(application_id)
-        .bind(record_id)
+        .bind(record_ids)
+        .bind(include_history)
         .fetch(self.pool());
-        let mut result = None;
+        let mut found = false;
         let mut split_context: Option<(Uuid, Option<i64>, Value)> = None;
         while let Some((id, client, body)) = rows.try_next().await? {
-            let items = result.get_or_insert_with(Vec::new);
+            found = true;
             let Some(body) = body else { continue };
             let event: AgentLogEvent = serde_json::from_value(body)?;
             // The collector emits Context then User for a mixed line, with the
@@ -61,12 +152,12 @@ impl PgControlPlaneStore {
                     continue;
                 }
             }
-            project(items, id, client.as_deref() == Some("codex"), &event);
+            visit(id, client.as_deref() == Some("codex"), &event);
             if event.kind == AgentLogEventKind::Context && event.raw["payload"]["role"] == "user" {
                 split_context = Some((id, event.sequence.checked_add(1), event.raw));
             }
         }
-        Ok(result)
+        Ok(found)
     }
 }
 

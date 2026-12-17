@@ -656,14 +656,14 @@ impl ApplicationRuntimeReadsAdapter {
                 record_id,
                 query,
             } => {
-                application_for_operation(
+                let app = application_for_operation(
                     &self.store,
                     actor,
                     application_id,
                     Operation::ListRecordConversationMessages,
                 )
                 .await?;
-                let page = self
+                let mut page = self
                     .store
                     .application_log_record_conversation_page(
                         application_id,
@@ -673,6 +673,31 @@ impl ApplicationRuntimeReadsAdapter {
                         query.limit.unwrap_or(5),
                     )
                     .await?;
+                // A transcript grant alone does not authorize reading instruction bodies.
+                if page.items.iter().any(|item| item.source_kind == "imported") {
+                    let access = ApplicationService::new(self.store.for_actor(actor.clone()))
+                        .visibility_plan_for_actor(actor, Operation::GetLogRecordInstructions)
+                        .await;
+                    let allowed = match access {
+                        Ok(plan) => app.kind().is_some_and(|kind| {
+                            plan.allows_application(actor.user_id, app.id, app.created_by, kind)
+                        }),
+                        Err(error)
+                            if matches!(
+                                error.downcast_ref::<ControlPlaneError>(),
+                                Some(ControlPlaneError::PermissionDenied(_))
+                            ) =>
+                        {
+                            false
+                        }
+                        Err(error) => return Err(error.into()),
+                    };
+                    if allowed {
+                        self.store
+                            .include_agent_log_instructions(application_id, &mut page.items)
+                            .await?;
+                    }
+                }
                 Ok(ApplicationRuntimeReadsOutput::RecordConversationPage(page))
             }
             ApplicationRuntimeReadsInput::GetRecord {

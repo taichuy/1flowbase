@@ -68,6 +68,63 @@ async fn agent_log_instructions_project_masked_facts_through_selected_turn() {
         .await
         .unwrap()
         .record_ids[0];
+    // Project only the page's own events; one context event with two
+    // fragments is one bubble, and a late system event stays after the user.
+    let mut page = store
+        .application_log_record_conversation_page(app, first, None, None, 5)
+        .await
+        .unwrap();
+    let plain = page.items.clone();
+    store
+        .include_agent_log_instructions(app, &mut page.items)
+        .await
+        .unwrap();
+    let messages = |id| {
+        page.items
+            .iter()
+            .find(|r| r.record_id == id)
+            .unwrap()
+            .messages
+            .iter()
+            .map(|m| json!([m.role, m.content]))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        json!(messages(first)),
+        json!([
+            ["system", "base"],
+            ["context", "project"],
+            ["user", "human"]
+        ])
+    );
+    assert_eq!(
+        json!(messages(id)),
+        json!([
+            ["developer", "developer"],
+            ["context", "environment\nextra"],
+            ["user", "answer"],
+            ["system", "system"]
+        ])
+    );
+    assert!(plain
+        .iter()
+        .flat_map(|r| &r.messages)
+        .all(|m| m.role == "user" || m.role == "assistant"));
+    let mut selected = vec![plain.into_iter().find(|r| r.record_id == id).unwrap()];
+    store
+        .include_agent_log_instructions(app, &mut selected)
+        .await
+        .unwrap();
+    assert_eq!(
+        json!(selected[0].messages),
+        json!(
+            page.items
+                .iter()
+                .find(|r| r.record_id == id)
+                .unwrap()
+                .messages
+        )
+    );
     let rows = store
         .agent_log_instructions(app, id)
         .await
