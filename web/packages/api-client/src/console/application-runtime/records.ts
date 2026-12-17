@@ -322,3 +322,43 @@ export function queryConsoleApplicationLogConversations(
     baseUrl
   });
 }
+
+export interface ApplicationLogsRepriceResult {
+  records: number;
+  usage_events: number;
+  changed_events: number;
+  rated_events: number;
+  unmatched_events: number;
+  incomplete_events: number;
+  skipped_events: number;
+}
+
+export function repriceConsoleApplicationLogs(
+  applicationId: string,
+  baseUrl?: string
+) {
+  return apiFetch<ApplicationLogsRepriceResult>({
+    path: `/api/console/applications/${applicationId}/logs/reprice`,
+    method: 'POST',
+    body: {},
+    baseUrl
+  });
+}
+
+export interface ApplicationLogInstruction {
+  record_id: string;
+  sequence: number;
+  kind: 'base' | 'system' | 'developer' | 'project' | 'environment' | 'context';
+  content: string;
+}
+
+export function getConsoleApplicationLogRecordInstructions(
+  applicationId: string,
+  recordId: string,
+  baseUrl?: string
+) {
+  return apiFetch<{ items: ApplicationLogInstruction[] }>({
+    path: `${recordPath(applicationId, recordId)}/instructions`,
+    baseUrl
+  });
+}

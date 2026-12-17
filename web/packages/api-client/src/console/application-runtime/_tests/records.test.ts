@@ -1,6 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest';
 import { apiFetch } from '../../../transport';
 import {
+  repriceConsoleApplicationLogs,
+  getConsoleApplicationLogRecordInstructions,
   getConsoleApplicationLogRecordTraceTree,
   getConsoleApplicationLogRecordTraceChildren,
   getConsoleApplicationLogRecordConversationMessages,
@@ -157,5 +159,18 @@ test('main transcript paging has no child scope and conversations query retains 
     method: 'POST',
     body: input,
     baseUrl: 'https://api.example'
+  });
+});
+
+test('reprice is application-wide; instructions are scoped to one turn', async () => {
+  await repriceConsoleApplicationLogs('app');
+  expect(apiFetch).toHaveBeenLastCalledWith({
+    path: '/api/console/applications/app/logs/reprice',
+    method: 'POST',
+    body: {}
+  });
+  await getConsoleApplicationLogRecordInstructions('app', 'turn');
+  expect(apiFetch).toHaveBeenLastCalledWith({
+    path: '/api/console/applications/app/logs/records/turn/instructions'
   });
 });

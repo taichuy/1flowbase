@@ -1,3 +1,4 @@
+import { AgentLogsRepriceButton } from '../reprice/AgentLogsRepriceButton';
 import { ApplicationLogsArchiveImportStatus } from './ApplicationLogsArchiveImportStatus';
 import {
   clearPersistedArchiveImportJob,
@@ -1008,6 +1009,25 @@ export function useApplicationLogsController({
               </Tooltip>
             </>
           ) : null}
+          {applicationId &&
+            applicationType === 'agent_logs' &&
+            can('applications.logs.reprice') && (
+              <AgentLogsRepriceButton
+                key={`reprice:${applicationId}`}
+                applicationId={applicationId}
+                onFinished={async () => {
+                  await Promise.all([
+                    refreshRunsFromDurable(),
+                    queryClient.invalidateQueries({
+                      queryKey: ['application-log-record', applicationId]
+                    }),
+                    queryClient.invalidateQueries({
+                      queryKey: ['application-log-record-conversation', applicationId]
+                    })
+                  ]);
+                }}
+              />
+            )}
           {applicationId && (
             <AgentLogsDeleteButton
               key={applicationId}

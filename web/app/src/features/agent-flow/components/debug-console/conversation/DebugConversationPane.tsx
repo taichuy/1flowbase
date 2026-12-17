@@ -54,6 +54,7 @@ function bubbleMessageStatus(
 }
 
 export function DebugConversationPane({
+  messageHeader,
   messageFooterStart,
   userMessageActions,
   userMessageMainRender,
@@ -77,6 +78,7 @@ export function DebugConversationPane({
   onSubmitPrompt,
   showComposer = true
 }: {
+  messageHeader?: (message: AgentFlowDebugMessage) => ReactNode;
   messageFooterStart?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageActions?: (message: AgentFlowDebugMessage) => ReactNode;
   userMessageMainRender?: (message: AgentFlowDebugMessage) => ReactNode;
@@ -158,12 +160,13 @@ export function DebugConversationPane({
     () =>
       messages.map((message) => ({
         key: message.id,
+        header: messageHeader?.(message),
         role: message.role,
         content: message,
         status: bubbleMessageStatus(message),
         streaming: message.role === 'assistant' && message.status === 'running'
       })),
-    [messages]
+    [messages, messageHeader]
   );
   const bubbleRoles = useMemo(
     () => ({
