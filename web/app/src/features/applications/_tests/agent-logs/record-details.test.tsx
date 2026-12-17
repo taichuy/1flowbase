@@ -334,7 +334,7 @@ vi.mock('../../../../shared/ui/clipboard/copy-text', () => ({
 }));
 vi.mock('../../../../state/console-operation-access', () => ({
   useConsoleOperationAccess: () => (code: string) =>
-    code === 'get_log_record_instructions'
+    code === 'get_log_record_instructions' || code === 'applications.logs.reprice'
 }));
 test('only imported turns lazily show additions and copy the visible ordered scope', async () => {
   const history = {
