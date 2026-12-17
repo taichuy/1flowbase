@@ -16,7 +16,8 @@ async fn price(store: &PgControlPlaneStore, rule: PricingRuleFixture<'_>) {
         cache_hit_token_unit_size,cache_hit_token_unit_price,cache_write_token_unit_size,cache_write_token_unit_price,
         currency_code,effective_from,timezone,weekday_mask,priority,enabled,source_kind,extensions,rules,local_time_start,local_time_end)
         values($1,$2,$3,1000,$4::numeric,1000,2.5,1000,0.1,1000,1.5,'USD',$5::timestamptz,'UTC',127,$6,$7,'manual','{}','[]',
-        case when $8 then '00:00'::time end,case when $8 then '00:01'::time end)"#)
+        case when $8 then ((now() at time zone 'UTC') + interval '12 hours')::time end,
+        case when $8 then ((now() at time zone 'UTC') + interval '13 hours')::time end)"#)
         .bind(Uuid::now_v7())
         .bind(rule.provider_code)
         .bind(rule.upstream_model_id)
@@ -29,6 +30,7 @@ async fn price(store: &PgControlPlaneStore, rule: PricingRuleFixture<'_>) {
 }
 fn usage_event(id: &str, model: &str) -> AgentLogEvent {
     let mut e = event(id, 10, AgentLogEventKind::Usage, None);
+    e.occurred_at = "2001-01-01T08:00:00Z".into();
     e.provider_code = Some("z-client-provider".into());
     e.model_id = Some(model.into());
     e.usage = Some(AgentLogUsage {
@@ -80,7 +82,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "99",
             priority: 100,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -93,7 +95,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "1.25",
             priority: 1,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -106,7 +108,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "999",
             priority: 9,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: true,
         },
     )
@@ -119,7 +121,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "999",
             priority: 1,
             enabled: false,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -132,7 +134,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "999",
             priority: 1,
             enabled: true,
-            effective_from: "2027-01-01",
+            effective_from: "2999-01-01",
             local_time_window: false,
         },
     )
@@ -145,11 +147,27 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             input_token_unit_price: "999",
             priority: 1,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
     .await;
+    // This rule was eligible at event time but expired before the import.
+    price(
+        &store,
+        PricingRuleFixture {
+            provider_code: "0-historical",
+            upstream_model_id: "priced-model",
+            input_token_unit_price: "77",
+            priority: 1,
+            enabled: true,
+            effective_from: "2000-01-01",
+            local_time_window: false,
+        },
+    )
+    .await;
+    sqlx::query("update model_pricing_rules set effective_to='2010-01-01' where provider_code='0-historical'")
+        .execute(store.pool()).await.unwrap();
     let at = time::OffsetDateTime::parse(
         "2026-10-07T08:00:00Z",
         &time::format_description::well_known::Rfc3339,
@@ -174,6 +192,17 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
         .unwrap()
         .record_ids[0];
     assert_cost(&store, app, id, "0.2045").await;
+    let mut current = usage_event("current", "priced-model");
+    current.source_task_id = "current-turn".into();
+    current.occurred_at = time::OffsetDateTime::now_utc()
+        .format(&time::format_description::well_known::Rfc3339)
+        .unwrap();
+    let current_id = service
+        .ingest(app, scope, Uuid::now_v7(), batch(vec![current]))
+        .await
+        .unwrap()
+        .record_ids[0];
+    assert_cost(&store, app, current_id, "0.2045").await;
     let original = store
         .record_client_trajectory_section(
             app,
@@ -191,6 +220,13 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
         .await
         .unwrap()
         .unwrap();
+    assert_eq!(original.items[0].value["occurred_at"], json!(e.occurred_at));
+    sqlx::query(
+        "update model_pricing_rules set input_token_unit_price=10 where provider_code='a-first'",
+    )
+    .execute(store.pool())
+    .await
+    .unwrap();
     assert_eq!(
         original.items[0].value["provider_code"],
         json!("z-client-provider")
@@ -203,6 +239,7 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
             .duplicate_events,
         1
     );
+    assert_cost(&store, app, id, "0.2045").await;
 }
 
 #[tokio::test]
@@ -216,7 +253,7 @@ async fn agent_logs_model_exact_missing_price_and_partial_usage_are_not_guessed(
             input_token_unit_price: "999",
             priority: 1,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -241,7 +278,7 @@ async fn agent_logs_model_exact_missing_price_and_partial_usage_are_not_guessed(
             input_token_unit_price: "1.25",
             priority: 1,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -255,6 +292,28 @@ async fn agent_logs_model_exact_missing_price_and_partial_usage_are_not_guessed(
         .unwrap()
         .record_ids[0];
     assert_eq!(cost(&store, app, id).await, None);
+    let mut skipped = usage_event("inherited", "priced-model");
+    skipped.source_task_id = "another-turn".into();
+    skipped.inherited = true;
+    let mut fallback = usage_event("fallback", "absent-model");
+    fallback.source_task_id = skipped.source_task_id.clone();
+    fallback.sequence = 11;
+    service
+        .ingest(app, scope, Uuid::now_v7(), batch(vec![skipped, fallback]))
+        .await
+        .unwrap();
+    let before = identity_snapshot(&store, app).await;
+    let summary = service.reprice_all(app, scope).await.unwrap();
+    assert_eq!(
+        serde_json::to_value(summary).unwrap(),
+        json!({
+            "records":3,"usage_events":4,"changed_events":1,"rated_events":1,
+            "unmatched_events":1,"incomplete_events":1,"skipped_events":1
+        })
+    );
+    assert_cost(&store, app, unknown, "0.2045").await;
+    assert_eq!(cost(&store, app, id).await, None);
+    assert_eq!(before, identity_snapshot(&store, app).await);
 }
 
 #[tokio::test]
@@ -268,7 +327,7 @@ async fn agent_logs_reprice_changes_only_costs_is_idempotent_and_includes_later_
             input_token_unit_price: "1.25",
             priority: 1,
             enabled: true,
-            effective_from: "2026-01-01",
+            effective_from: "2020-01-01",
             local_time_window: false,
         },
     )
@@ -342,21 +401,25 @@ async fn agent_logs_reprice_changes_only_costs_is_idempotent_and_includes_later_
         .record_ids[0];
     let before = identity_snapshot(&store, app).await;
     let service = AgentLogsService::new(store.clone());
+    let mut visited = Vec::new();
     let result = service
-        .reprice_next_record(app, scope, None)
+        .reprice_all_with_progress(app, scope, |receipt| {
+            visited.push(receipt.record_id);
+            Ok(())
+        })
         .await
-        .unwrap()
         .unwrap();
-    assert_eq!(result.record_id, id);
+    assert_eq!(visited, [id]);
+    assert_eq!(result.records, 1);
+    assert_eq!(result.rated_events, 1);
     assert_eq!(result.changed_events, 1);
     assert_cost(&store, app, id, "0.2045").await;
     assert_cost(&store, foreign, foreign_id, "0").await;
     assert_eq!(before, identity_snapshot(&store, app).await);
     assert_eq!(
         service
-            .reprice_next_record(app, scope, None)
+            .reprice_all(app, scope)
             .await
-            .unwrap()
             .unwrap()
             .changed_events,
         0

@@ -2,22 +2,39 @@
 use crate::ports::{AgentLogUsage, AgentLogUsageBasis, BillingRepository};
 use anyhow::Result;
 
+pub(super) enum Rating {
+    Rated(String),
+    Unmatched(Option<String>),
+    Incomplete,
+    Skipped,
+}
+
+impl Rating {
+    pub(super) fn cost(self) -> Option<String> {
+        match self {
+            Self::Rated(cost) => Some(cost),
+            Self::Unmatched(cost) => cost,
+            Self::Incomplete | Self::Skipped => None,
+        }
+    }
+}
+
 pub(super) async fn rate_usage<R: BillingRepository>(
     repository: &R,
     model_id: Option<&str>,
-    occurred_at: &str,
+    at: time::OffsetDateTime,
     usage: Option<&AgentLogUsage>,
     inherited: bool,
-) -> Result<Option<String>> {
-    let Some(usage) = usage else { return Ok(None) };
+) -> Result<Rating> {
+    let Some(usage) = usage else {
+        return Ok(Rating::Skipped);
+    };
     if inherited
         || (usage.basis == AgentLogUsageBasis::Cumulative
             && usage.response_id.as_deref().is_none_or(|id| id.is_empty()))
     {
-        return Ok(None);
+        return Ok(Rating::Skipped);
     }
-    let at =
-        time::OffsetDateTime::parse(occurred_at, &time::format_description::well_known::Rfc3339)?;
     // The repository orders exact IDs before the default, using the pricing list order.
     // Multiple eligible matches intentionally select the first; native billing is unchanged.
     for rule in repository
@@ -27,6 +44,14 @@ pub(super) async fn rate_usage<R: BillingRepository>(
         if !crate::billing::rule_matches_local_window(&rule, at)? {
             continue;
         }
+        // A default price still contributes to cost, but does not establish model coverage.
+        let rated = |cost| {
+            if rule.provider_code == "zero" && rule.upstream_model_id == "any" {
+                Rating::Unmatched(Some(cost))
+            } else {
+                Rating::Rated(cost)
+            }
+        };
         let all_zero = control_plane_contracts::billing::policy::parse_rules(&rule.rules)?
             .is_empty()
             && rule.input_token_unit_price.is_zero()
@@ -44,7 +69,7 @@ pub(super) async fn rate_usage<R: BillingRepository>(
             .into_iter()
             .any(|value| value.is_some())
         {
-            return Ok(Some("0".to_owned()));
+            return Ok(rated("0".to_owned()));
         }
         return match (
             usage.input_tokens,
@@ -57,7 +82,7 @@ pub(super) async fn rate_usage<R: BillingRepository>(
                 Some(output_tokens),
                 Some(input_cache_hit_tokens),
                 Some(cache_write_tokens),
-            ) => Ok(Some(
+            ) => Ok(rated(
                 crate::billing::rate_token_usage_at(
                     &rule,
                     &crate::billing::TokenUsage {
@@ -72,8 +97,8 @@ pub(super) async fn rate_usage<R: BillingRepository>(
                 .total_cost
                 .to_string(),
             )),
-            _ => Ok(None),
+            _ => Ok(Rating::Incomplete),
         };
     }
-    Ok(None)
+    Ok(Rating::Unmatched(None))
 }
