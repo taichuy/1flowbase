@@ -47,7 +47,7 @@ async fn agent_logs_reprice_requires_csrf_and_instructions_are_record_scoped() {
     let path = format!("/api/console/applications/{id}/logs/reprice");
     assert_eq!(
         post(&path, json!({}), false).await.unwrap().status(),
-        StatusCode::FORBIDDEN
+        StatusCode::UNAUTHORIZED
     );
     let priced = post(&path, json!({}), true).await.unwrap();
     assert_eq!(priced.status(), StatusCode::OK);

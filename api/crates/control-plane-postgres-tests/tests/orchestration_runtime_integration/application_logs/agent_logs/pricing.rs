@@ -233,13 +233,25 @@ async fn agent_logs_model_id_only_uses_stable_first_match_without_changing_nativ
     );
     assert_eq!(
         service
-            .ingest(app, scope, Uuid::now_v7(), batch(vec![e]))
+            .ingest(app, scope, Uuid::now_v7(), batch(vec![e.clone()]))
             .await
             .unwrap()
             .duplicate_events,
         1
     );
     assert_cost(&store, app, id, "0.2045").await;
+    let (delete, actor) = deletion::delete_service(&store, scope, app).await;
+    delete
+        .delete(&actor, app, AgentLogsDeleteScope::all_time())
+        .await
+        .unwrap();
+    let replay = service
+        .ingest(app, scope, Uuid::now_v7(), batch(vec![e]))
+        .await
+        .unwrap();
+    assert_eq!(replay.accepted_events, 1);
+    assert_ne!(replay.record_ids[0], id);
+    assert_cost(&store, app, replay.record_ids[0], "0.817").await;
 }
 
 #[tokio::test]
