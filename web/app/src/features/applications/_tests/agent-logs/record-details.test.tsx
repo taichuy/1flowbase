@@ -1,6 +1,6 @@
 import '../../../../test/fixtures/rc-util-unique-ids';
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -371,11 +371,10 @@ test('imported events are separate, ordered plain text bubbles with individual c
     '上下文',
     '上下文'
   ]);
-  const copies = screen.getAllByRole('button', { name: '复制' });
   blocks.forEach((block, i) => {
     expect(block).toHaveTextContent(events[i].content);
     expect(block.querySelector('a,img,strong')).toBeNull();
-    fireEvent.click(copies[i]);
+    fireEvent.click(within(block).getByRole('button', { name: '复制' }));
     expect(copyText).toHaveBeenLastCalledWith(events[i].content);
   });
 });

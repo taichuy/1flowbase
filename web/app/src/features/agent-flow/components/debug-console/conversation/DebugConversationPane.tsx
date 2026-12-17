@@ -197,19 +197,26 @@ export function DebugConversationPane({
       instruction: {
         placement: 'start' as const,
         variant: 'outlined' as const,
-        rootClassName: 'agent-flow-editor__debug-message-actions-owner',
-        styles: { body: { minWidth: 0, maxWidth: '100%' } },
+        styles: {
+          root: { paddingBlock: 4 },
+          body: { minWidth: 0, maxWidth: '100%' },
+          content: { paddingBlock: 8, paddingInline: 12 }
+        },
         contentRender: (message: AgentFlowDebugMessage) => (
           <Flex
             vertical
             gap={4}
             role="group"
+            className="agent-flow-editor__debug-instruction"
             aria-label={message.instructionLabel}
             style={{ textAlign: 'start' }}
           >
-            <Typography.Text type="secondary">
-              {message.instructionLabel}
-            </Typography.Text>
+            <Flex align="center" justify="space-between" gap={12}>
+              <Typography.Text type="secondary">
+                {message.instructionLabel}
+              </Typography.Text>
+              <MessageCopyButton text={message.content} />
+            </Flex>
             <div
               style={{
                 whiteSpace: 'pre-wrap',
@@ -221,12 +228,6 @@ export function DebugConversationPane({
               {message.content}
             </div>
           </Flex>
-        ),
-        footerPlacement: 'outer-end' as const,
-        footer: (message: AgentFlowDebugMessage) => (
-          <MessageActions>
-            <MessageCopyButton text={message.content} />
-          </MessageActions>
         )
       },
       system: {

@@ -189,6 +189,12 @@
   padding-inline-end: 0;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .agent-flow-editor__debug-instruction:not(:hover):not(:focus-within) button {
+    opacity: 0;
+  }
+}
+
 .agent-flow-editor__debug-assistant-bubble,
 .agent-flow-editor__debug-assistant-bubble .ant-bubble-body,
 .agent-flow-editor__debug-assistant-bubble .ant-bubble-content {
