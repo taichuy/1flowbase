@@ -5,6 +5,53 @@ use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
+#[cfg(test)]
+#[path = "_tests/remote_reader.rs"]
+mod tests;
+
+// The community feed combines direct vendors and resellers. Custom feeds own their scope.
+const COMMUNITY_INDEX: &str = "https://raw.githubusercontent.com/taichuy/1flowbase-official-plugins/main/model-pricing/catalog/v1/index.json";
+// Match the official plugin repository's scripts/model-pricing/sync.mjs PROVIDERS.
+// None checks shard eligibility; a concrete ID must also belong to the vendor's family.
+fn native_target(code: &str, model: Option<&str>) -> bool {
+    let prefixes: &[&str] = match code.to_ascii_lowercase().as_str() {
+        "zero" => return model.is_none_or(|id| id == "any"),
+        "openai" => return model.is_none_or(|id| !id.to_ascii_lowercase().starts_with("ft:")),
+        "anthropic" | "google" | "xai" => return true,
+        "mistral" => &[
+            "mistral",
+            "ministral",
+            "codestral",
+            "devstral",
+            "pixtral",
+            "magistral",
+            "voxtral",
+            "leanstral",
+            "labs-leanstral",
+            "open-mi",
+        ],
+        "cohere" => &["command", "c4ai", "aya", "north"],
+        "deepseek" => &["deepseek"],
+        "alibaba" => &["qwen", "qwq"],
+        "zai" => &["glm"],
+        "kimi" => &["kimi", "moonshot"],
+        "minimax" => &["minimax", "abab"],
+        "volcengine" => &["doubao"],
+        "tencent" => &["hy", "hunyuan"],
+        "stepfun" => &["step"],
+        _ => return false,
+    };
+    model.is_none_or(|id| {
+        let id = id.to_ascii_lowercase();
+        prefixes.iter().any(|prefix| id.starts_with(prefix))
+    })
+}
+
+pub struct PricingSyncPage {
+    number: usize,
+    entries: Option<Vec<SearchEntry>>,
+}
+
 #[derive(Debug, Deserialize)]
 struct Index {
     schema_version: String,
@@ -159,6 +206,59 @@ impl RemotePricingCatalogReader {
         })
     }
 
+    pub fn native_only(&self) -> bool {
+        self.index_url == COMMUNITY_INDEX
+    }
+
+    pub async fn sync_pages(
+        &self,
+        installed: &HashSet<(String, String)>,
+    ) -> Result<(Vec<PricingSyncPage>, usize), ApiError> {
+        if !self.native_only() {
+            return Ok((
+                (1..=self.page_count())
+                    .map(|number| PricingSyncPage {
+                        number,
+                        entries: None,
+                    })
+                    .collect(),
+                0,
+            ));
+        }
+        let mut pages = std::collections::BTreeMap::<usize, Vec<SearchEntry>>::new();
+        let mut unchanged = 0;
+        for entry in self.search_index(None).await?.entries {
+            if installed.contains(&(entry.provider_code.clone(), entry.upstream_model_id.clone())) {
+                unchanged += 1;
+            } else {
+                pages
+                    .entry(entry.catalog_page.page)
+                    .or_default()
+                    .push(entry);
+            }
+        }
+        Ok((
+            pages
+                .into_iter()
+                .map(|(number, entries)| PricingSyncPage {
+                    number,
+                    entries: Some(entries),
+                })
+                .collect(),
+            unchanged,
+        ))
+    }
+
+    pub async fn read_sync_page(
+        &self,
+        page: &PricingSyncPage,
+    ) -> Result<Vec<PricingRuleBody>, ApiError> {
+        match &page.entries {
+            Some(entries) => self.selected(&entries.iter().collect::<Vec<_>>()).await,
+            None => self.read_page(page.number).await,
+        }
+    }
+
     pub fn catalog_version(&self) -> &str {
         &self.index.catalog_version
     }
@@ -240,7 +340,7 @@ impl RemotePricingCatalogReader {
     }
 
     async fn search_index(&self, provider: Option<&str>) -> Result<SearchIndex, ApiError> {
-        let (search, expected_pages) = if self.index.search_shards.is_empty() {
+        let (mut search, expected_pages) = if self.index.search_shards.is_empty() {
             // A v2 source may still publish only the original complete metadata snapshot.
             let reference = self
                 .index
@@ -268,11 +368,9 @@ impl RemotePricingCatalogReader {
                 .search_shards
                 .iter()
                 .filter(|shard| {
-                    provider.is_none_or(|filter| {
-                        shard
-                            .provider_codes
-                            .iter()
-                            .any(|code| code.to_lowercase().contains(filter))
+                    shard.provider_codes.iter().any(|code| {
+                        (!self.native_only() || native_target(code, None))
+                            && provider.is_none_or(|filter| code.to_lowercase().contains(filter))
                     })
                 })
                 .collect();
@@ -329,6 +427,12 @@ impl RemotePricingCatalogReader {
         }) {
             return Err(invalid("pricing_catalog_search_count"));
         }
+        // Validate entire shards before removing adjacent resellers on mixed pages.
+        if self.native_only() {
+            search.entries.retain(|entry| {
+                native_target(&entry.provider_code, Some(&entry.upstream_model_id))
+            });
+        }
         Ok(search)
     }
 
@@ -378,7 +482,7 @@ impl RemotePricingCatalogReader {
     ) -> Result<usize, ApiError> {
         let provider = normalized_filter(provider);
         let model = normalized_filter(model);
-        if provider.is_none() && model.is_none() {
+        if !self.native_only() && provider.is_none() && model.is_none() {
             return Ok(self.index.total_rules);
         }
         Ok(self
@@ -401,7 +505,7 @@ impl RemotePricingCatalogReader {
         let model = normalized_filter(model);
         let page_size = page_size.clamp(1, 100);
         let offset = page.max(1).saturating_sub(1).saturating_mul(page_size);
-        if provider.is_none() && model.is_none() {
+        if !self.native_only() && provider.is_none() && model.is_none() {
             let end = offset.saturating_add(page_size);
             let mut start = 0usize;
             let mut selected = Vec::with_capacity(page_size);
@@ -468,31 +572,108 @@ fn matches_filters(entry: &SearchEntry, provider: Option<&str>, model: Option<&s
         && model.is_none_or(|m| entry.upstream_model_id.to_lowercase().contains(m))
 }
 
+// The observer is scoped to one sync future. Concurrent jobs and ordinary catalog
+// reads never share callbacks, even when Tokio moves a task across worker threads.
+tokio::task_local! {
+    static OBSERVER: Box<dyn Fn(PricingDownloadEvent) + Send + Sync>;
+}
+
+pub async fn observe_pricing_downloads<T>(
+    observer: impl Fn(PricingDownloadEvent) + Send + Sync + 'static,
+    work: impl std::future::Future<Output = T>,
+) -> T {
+    OBSERVER.scope(Box::new(observer), work).await
+}
+
+#[derive(Clone, serde::Serialize, utoipa::ToSchema)]
+pub struct PricingDownloadEvent {
+    pub document: String,
+    pub attempt: usize,
+    pub max_retries: usize,
+    pub retry_after_ms: Option<u64>,
+    pub reason: String,
+}
+
+fn retry_after(value: &str) -> Option<u64> {
+    if let Ok(seconds) = value.parse::<u64>() {
+        return Some(seconds);
+    }
+    let format = time::macros::format_description!(
+        "[weekday repr:short], [day] [month repr:short] [year] [hour]:[minute]:[second] GMT"
+    );
+    let at = time::PrimitiveDateTime::parse(value, format)
+        .ok()?
+        .assume_utc();
+    Some((at.unix_timestamp() - time::OffsetDateTime::now_utc().unix_timestamp()).max(0) as u64)
+}
+
 async fn fetch_document(
     client: &reqwest::Client,
     url: &str,
     size_limit: usize,
 ) -> Result<Vec<u8>, ApiError> {
-    let first = fetch_document_once(client, url, size_limit).await;
-    let retryable = first
-        .as_ref()
-        .err()
-        .and_then(|error| error.0.downcast_ref::<reqwest::Error>())
-        .is_some_and(|error| {
-            error.is_timeout()
-                || error.is_connect()
-                || error.is_body()
-                || error.is_decode()
-                || error
-                    .status()
-                    .is_some_and(|status| matches!(status.as_u16(), 429 | 502 | 503 | 504))
-        });
-    if retryable {
-        // Retry the same bounded document once; never retry invalid data or a write/commit.
-        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
-        fetch_document_once(client, url, size_limit).await
+    // Browsing retains its short retry budget. Only a user-started job waits for backoff.
+    let job = OBSERVER.try_with(|_| ()).is_ok();
+    let delays: &[u64] = if job {
+        &[1000, 2000, 4000]
     } else {
-        first
+        &[200, 400]
+    };
+    let mut attempt = 0;
+    loop {
+        let mut requested = None;
+        let error = match fetch_document_once(client, url, size_limit, &mut requested).await {
+            Ok(bytes) => return Ok(bytes),
+            Err(error) => error,
+        };
+        let http = error.0.downcast_ref::<reqwest::Error>();
+        let retryable = http.is_some_and(|e| {
+            e.is_timeout()
+                || e.is_connect()
+                || e.is_body()
+                || e.is_decode()
+                || e.status()
+                    .is_some_and(|s| matches!(s.as_u16(), 408 | 429 | 500 | 502 | 503 | 504))
+                || (e.is_request() && !e.is_redirect() && !e.is_builder())
+        });
+        // Don't violate a long server cooldown or suspend a job indefinitely.
+        let delay = delays
+            .get(attempt)
+            .filter(|_| retryable && requested.unwrap_or(0) <= 60)
+            .map(|base| (*base).max(requested.unwrap_or(0) * 1000));
+        let _ = OBSERVER.try_with(|notify| {
+            let document = url
+                .split(['?', '#'])
+                .next()
+                .unwrap_or_default()
+                .rsplit_once('/')
+                .map(|(base, file)| {
+                    let kind = base.rsplit('/').next().unwrap_or_default();
+                    if matches!(kind, "pages" | "search") {
+                        format!("{kind}/{file}")
+                    } else {
+                        file.to_owned()
+                    }
+                })
+                .unwrap_or_default();
+            notify(PricingDownloadEvent {
+                document,
+                attempt: attempt + usize::from(delay.is_some()),
+                max_retries: delays.len(),
+                retry_after_ms: delay,
+                reason: match http {
+                    Some(e) if e.is_timeout() => "timeout".into(),
+                    Some(e) => e
+                        .status()
+                        .map(|s| format!("HTTP {}", s.as_u16()))
+                        .unwrap_or_else(|| "network".into()),
+                    None => "invalid".into(),
+                },
+            });
+        });
+        let Some(ms) = delay else { return Err(error) };
+        tokio::time::sleep(std::time::Duration::from_millis(ms)).await;
+        attempt += 1;
     }
 }
 
@@ -500,8 +681,15 @@ async fn fetch_document_once(
     client: &reqwest::Client,
     url: &str,
     size_limit: usize,
+    requested: &mut Option<u64>,
 ) -> Result<Vec<u8>, ApiError> {
-    let mut response = client.get(url).send().await?.error_for_status()?;
+    let response = client.get(url).send().await?;
+    *requested = response
+        .headers()
+        .get(reqwest::header::RETRY_AFTER)
+        .and_then(|v| v.to_str().ok())
+        .and_then(retry_after);
+    let mut response = response.error_for_status()?;
     if response
         .content_length()
         .is_some_and(|size| size > size_limit as u64)

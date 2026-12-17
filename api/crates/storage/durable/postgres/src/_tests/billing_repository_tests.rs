@@ -854,6 +854,14 @@ async fn official_pricing_sync_stages_multiple_pages_and_discards_failed_or_aban
     assert_eq!(repeat.finish().await.unwrap().unchanged, 2);
     let before = store.get_pricing_rule(first.id).await.unwrap().unwrap();
     first.input_token_unit_price = Decimal::from(77);
+    // A target installed after the remote index was read must survive the commit too.
+    let mut missing = store.begin_missing_pricing_sync().await.unwrap();
+    missing.stage(&[first.clone()]).await.unwrap();
+    assert_eq!(missing.finish().await.unwrap().unchanged, 1);
+    assert_eq!(
+        store.get_pricing_rule(first.id).await.unwrap().unwrap(),
+        before
+    );
     let mut failed = store.begin_official_pricing_sync().await.unwrap();
     failed.stage(&[first.clone()]).await.unwrap();
     assert!(

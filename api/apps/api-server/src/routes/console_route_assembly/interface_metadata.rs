@@ -423,7 +423,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
 
         "network_egress_proxies.get" => Some("Read proxy configuration for editing"),
         "network_egress_proxies.update" => Some("Update proxy configuration"),
-        "billing.pricing_catalog.sync" => Some("Synchronize all official model prices"),
+        "billing.pricing_catalog.sync" => Some("Synchronize official model prices"),
         "extension_center.installed.delete" => Some(
             "Remove an installed extension artifact; runtime and capability plugins unload their family while preserving durable data",
         ),
@@ -695,7 +695,7 @@ pub(super) fn compile_console_interface_metadata(
             "members.departments.replace" => "Atomically replace a member's department assignments and require exactly one primary department when assignments exist.".to_owned(),
             "network_egress_proxies.get" => "Return public proxy configuration and configured secret field names without revealing stored credentials.".to_string(),
             "network_egress_proxies.update" => "Update the existing proxy configuration, preserve omitted secrets and keep member and route identities. The provider type cannot change.".to_string(),
-            "billing.pricing_catalog.sync" => "Fetch the complete official catalog and atomically update official prices and conditional rules, insert new models, and retire duplicate official records while preserving manual rules and historical IDs.".to_string(),
+            "billing.pricing_catalog.sync" => "Atomically install missing direct-provider prices from the default feed without changing installed prices. Custom feeds retain full official catalog merge behavior.".to_string(),
             "extension_center.managed_execution.view" => "Read exact retained and current execution targets, frozen reference counts and durable delivery status for the installed extension in the current workspace.".to_string(),
             "extension_center.lifecycle_deliveries.resume" => "Resume one paused delivery only when its full frozen target, original executable and current contribution authorization remain valid.".to_string(),
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),

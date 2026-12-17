@@ -4488,8 +4488,8 @@
           "method": "POST",
           "path": "/api/console/settings/billing/pricing-catalog/sync"
         },
-        "summary": "Synchronize all official model prices",
-        "description": "Fetch the complete official catalog and atomically update official prices and conditional rules, insert new models, and retire duplicate official records while preserving manual rules and historical IDs.",
+        "summary": "Synchronize official model prices",
+        "description": "Atomically install missing direct-provider prices from the default feed without changing installed prices. Custom feeds retain full official catalog merge behavior.",
         "authorization_operation_id": "billing.pricing_catalog.sync"
       },
       {

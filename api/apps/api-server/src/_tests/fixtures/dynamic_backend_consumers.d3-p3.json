@@ -2340,7 +2340,7 @@
       "billing.pricing_catalog.sync",
       "POST",
       "/api/console/settings/billing/pricing-catalog/sync",
-      "Synchronize all official model prices"
+      "Synchronize official model prices"
     ],
     [
       "billing.pricing_rules.create",
