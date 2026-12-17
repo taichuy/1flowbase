@@ -66,7 +66,18 @@ where
         app: Uuid,
         input: AgentLogsDeleteJobCreate,
     ) -> Result<AgentLogsDeleteJob> {
-        scope_valid(&input.scope)?;
+        if let AgentLogsDeleteScope::Selected { record_ids, .. }
+        | AgentLogsDeleteScope::SelectedConversations {
+            log_conversation_ids: record_ids,
+            ..
+        } = &input.scope
+        {
+            if record_ids.is_empty() {
+                return Err(ControlPlaneError::InvalidInput("agent_logs_delete_job_input").into());
+            }
+        } else {
+            scope_valid(&input.scope)?;
+        }
         if input.scope.batch_size().is_none() || input.job_id.is_nil() {
             return Err(ControlPlaneError::InvalidInput("agent_logs_delete_job_input").into());
         }

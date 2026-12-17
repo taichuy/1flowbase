@@ -115,10 +115,18 @@ export function getConsoleApplicationLogRecordClientTrajectorySection(
 }
 
 /** Imported turns are selected by started_at, using [from,to). */
-export type AgentLogsDeleteScope = (
+export type AgentLogsDateDeleteScope = (
   | { mode: 'all_time' }
   | { mode: 'time_range'; started_at_from: string; started_at_to: string }
 ) & { batch_size?: number; ingested_at_before?: string };
+export type AgentLogsDeleteScope =
+  | AgentLogsDateDeleteScope
+  | {
+      mode: 'selected_conversations';
+      log_conversation_ids: string[];
+      batch_size: number;
+    }
+  | { mode: 'selected'; record_ids: string[]; batch_size: number };
 export interface AgentLogsDeleteReceipt {
   deleted_records: number;
   has_more: boolean;
@@ -126,7 +134,7 @@ export interface AgentLogsDeleteReceipt {
 }
 export function deleteConsoleApplicationLogs(
   applicationId: string,
-  scope: AgentLogsDeleteScope,
+  scope: AgentLogsDateDeleteScope,
   csrfToken: string,
   baseUrl?: string
 ) {
@@ -163,7 +171,7 @@ const deletionPath = (applicationId: string) =>
   `/api/console/applications/${applicationId}/logs`;
 export function previewConsoleApplicationLogDeletion(
   applicationId: string,
-  scope: AgentLogsDeleteScope,
+  scope: AgentLogsDateDeleteScope,
   baseUrl?: string,
   signal?: AbortSignal
 ) {

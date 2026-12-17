@@ -337,6 +337,11 @@ export function useApplicationLogsController({
     [selectedRunIds, visibleRunIds]
   );
 
+  const selectedRecords = useMemo(() => {
+    const ids = new Set(selectedVisibleRunIds);
+    return runs.filter((run) => ids.has(run.id));
+  }, [runs, selectedVisibleRunIds]);
+
   useEffect(() => {
     setPage(1);
   }, [applicationId]);
@@ -955,9 +960,7 @@ export function useApplicationLogsController({
               exportingArchive={exportingSelectedRuns}
               applicationId={applicationId}
               applications={applications}
-              selectedRecords={runs.filter((run) =>
-                selectedVisibleRunIds.includes(run.id)
-              )}
+              selectedRecords={selectedRecords}
               onImported={() => {
                 void refreshRunsFromDurable();
               }}
@@ -1031,6 +1034,7 @@ export function useApplicationLogsController({
             )}
           {applicationId && (
             <AgentLogsDeleteButton
+              selectedRecords={selectedRecords}
               key={applicationId}
               applicationId={applicationId}
               applicationType={applicationType}
