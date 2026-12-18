@@ -2,7 +2,7 @@ use crate::ControlPlaneContractError as Error;
 use anyhow::Result;
 use extension_contracts::NotificationTypeDescriptor;
 use serde_json::Value;
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 
 /// Conservative, declaration-based compatibility for preserving a channel's durable state.
 /// Presentation and receive-tool descriptions may evolve; stored configuration, credentials,
@@ -13,10 +13,18 @@ pub fn compatible_notification_migration_types(
 ) -> Result<Vec<String>> {
     let current = descriptors(current_metadata)?;
     let target = descriptors(target_metadata)?;
-    Ok(current
+    let target_by_code: HashMap<_, _> = target
         .iter()
-        .filter(|old| target.iter().any(|new| compatible(old, new)))
-        .map(|descriptor| descriptor.type_code.clone())
+        .map(|new| (new.type_code.as_str(), new))
+        .collect();
+    Ok(current
+        .into_iter()
+        .filter(|old| {
+            target_by_code
+                .get(old.type_code.as_str())
+                .is_some_and(|new| compatible(old, new))
+        })
+        .map(|old| old.type_code)
         .collect())
 }
 

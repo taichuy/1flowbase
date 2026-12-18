@@ -177,3 +177,76 @@ fn migration_allows_additive_private_cache_keys_without_dropping_account_keys() 
         "removing declared fields needs an explicit migration"
     );
 }
+
+fn migration_fixture() -> [NotificationTypeDescriptor; 3] {
+    ["zulu", "alpha", "beta"].map(|name| {
+        let mut item = descriptor();
+        item.type_code = format!("example/notification/{name}");
+        item
+    })
+}
+
+#[test]
+fn migration_matches_ordered_intersection_for_target_permutations_and_subsets() {
+    let current = migration_fixture();
+    let metadata = json!({"notification_types":current});
+    let [a, b, c] = current.each_ref();
+    for order in [
+        [a, b, c],
+        [a, c, b],
+        [b, a, c],
+        [b, c, a],
+        [c, a, b],
+        [c, b, a],
+    ] {
+        for len in 0..=order.len() {
+            let target = &order[..len];
+            // Only the codes differ, so a linear membership scan is the oracle.
+            let expected: Vec<_> = current
+                .iter()
+                .filter(|old| target.iter().any(|new| old.type_code == new.type_code))
+                .map(|old| old.type_code.clone())
+                .collect();
+            assert_eq!(
+                compatible_notification_migration_types(
+                    &metadata,
+                    &json!({"notification_types":target}),
+                )
+                .unwrap(),
+                expected
+            );
+        }
+    }
+}
+
+#[test]
+fn migration_skips_only_the_incompatible_match_in_current_order() {
+    let [a, mut b, c] = migration_fixture();
+    let current = json!({"notification_types":[a,b,c]});
+    b.authorization = None;
+    let target = json!({"notification_types":[c,b,a]});
+    assert_eq!(
+        compatible_notification_migration_types(&current, &target).unwrap(),
+        vec![a.type_code, c.type_code]
+    );
+}
+
+#[test]
+fn migration_rejects_duplicate_codes_even_when_the_other_side_is_empty() {
+    use control_plane_contracts::ControlPlaneContractError;
+
+    let original = descriptor();
+    let mut changed = original.clone();
+    changed.authorization = None;
+    let duplicate = json!({"notification_types":[original,changed]});
+    let empty = json!({"notification_types":[]});
+    for (current, target) in [(&duplicate, &empty), (&empty, &duplicate)] {
+        let error = compatible_notification_migration_types(current, target).unwrap_err();
+        assert_eq!(
+            error.downcast_ref::<ControlPlaneContractError>(),
+            Some(&ControlPlaneContractError::Conflict(
+                "notification_type_metadata"
+            ))
+        );
+    }
+}
