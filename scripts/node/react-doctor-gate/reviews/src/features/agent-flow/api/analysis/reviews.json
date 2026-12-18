@@ -14,8 +14,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
-          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+          "sha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
+          "witnesses": ["9057f18b709be250c8e4c1f20997fcf0157a4383989a1073353507a84c80d026"]
         }
       ],
       "targets": ["de09166dfae8568ad5603985cdeb60f060409cdab91e63b214d66172933cc7a5"]
