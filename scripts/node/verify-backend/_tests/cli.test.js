@@ -248,43 +248,13 @@ test('verify-backend can build targeted shard commands for parallel CI', () => {
     shard: null,
   });
 
-  assert.deepEqual(
-    buildCommands({
-      cargoJobs: 4,
-      cargoTestThreads: 2,
-      repoRoot: '/repo-root',
-      env: {},
-      target: 'official-i18n-seed',
-    }).map((command) => ({ label: command.label, args: command.args })),
-    [
-      {
-        label: 'cargo-test-official-i18n-seed-integrity',
-        args: [
-          'test',
-          '-p',
-          'api-server',
-          '--jobs',
-          '4',
-          'ac_002_decodes_digest_verified_build_time_official_seed',
-          '--',
-          '--test-threads=2',
-        ],
-      },
-      {
-        label: 'cargo-test-official-i18n-seed-consumer-provenance',
-        args: [
-          'test',
-          '-p',
-          'api-server',
-          '--jobs',
-          '4',
-          '_tests::dynamic_backend_consumer_inventory::',
-          '--',
-          '--test-threads=2',
-        ],
-      },
-    ]
-  );
+  const seed = buildCommands({ cargoJobs: 4, cargoTestThreads: 2, target: 'official-i18n-seed' });
+  assert.equal(seed.length, 1);
+  assert.deepEqual(seed[0].args, [
+    'test', '-p', 'api-server', '--jobs', '4', '--test', 'api_private_contracts', '--',
+    '--test-threads=2', 'ac_002_decodes_digest_verified_build_time_official_seed',
+    '_tests::dynamic_backend_consumer_inventory::',
+  ]);
 });
 
 test('main routes backend verification through the heavy managed gate', async () => {
@@ -461,13 +431,12 @@ test('the actual backend CLI transfers runtime packages only when full CI owns t
 
 // AC009: a renamed filter must not turn the Seed gate into a successful no-op.
 test('official Seed gate rejects zero or absent executed-test summaries', async () => {
-  for (const stdout of [
-    'test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 500 filtered out;\n',
-    '',
-    'test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 500 filtered out;\n',
-  ]) {
+  const names = ['_tests::i18n_catalog::official_seed::ac_002_decodes_digest_verified_build_time_official_seed',
+    '_tests::dynamic_backend_consumer_inventory::inventory'];
+  for (const passed of [[], names.slice(0, 1), names.slice(1), names]) {
+    const stdout = [`running ${passed.length} tests`, ...passed.map(name => `test ${name} ... ok`),
+      `test result: ok. ${passed.length} passed; 0 failed; 0 ignored;`, ''].join('\n');
     const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'seed-execution-'));
-    let calls = 0;
     try {
       const status = await main(['official-i18n-seed'], {
         repoRoot, env: {},
@@ -477,14 +446,12 @@ test('official Seed gate rejects zero or absent executed-test summaries', async 
           return options.runCommandSequenceImpl({
             ...options,
             spawnSyncImpl() {
-              calls += 1;
-              return { status: 0, stdout, stderr: '' };
+              return { status: 0, stdout, stderr: 'Running src/private_contracts_test.rs (target/debug/deps/api_private_contracts-abc)\n' };
             },
           });
         },
       });
-      assert.equal(status, stdout.includes('4 passed') ? 0 : 1);
-      assert.equal(calls, status === 0 ? 2 : 1);
+      assert.equal(status, passed.length === names.length ? 0 : 1);
     } finally { fs.rmSync(repoRoot, { recursive: true, force: true }); }
   }
 });

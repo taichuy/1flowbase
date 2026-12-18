@@ -16,11 +16,8 @@ test('complete backend acceptance includes seed and feature-gated maintenance ev
   const workspace = all.filter((command) => command.args.includes('--workspace') && command.args[0] === 'test');
   assert.equal(workspace.length, 1);
   const seed = buildBackendCommands({ ...options, target: 'official-i18n-seed' });
-  for (const command of seed) {
-    assert.equal(all.some((entry) => entry.label === command.label), false);
-    const evidence = workspace[0].requiredTestTargets.find((entry) => entry.label === command.label);
-    assert.equal(evidence.packageName, command.args[2]);
-    assert.equal(evidence.filter, command.args[5]);
+  for (const target of seed[0].requiredTestTargets) {
+    assert.ok(workspace[0].requiredTestTargets.includes(target));
   }
   const commands = buildBackendCommands({ ...options, target: 'history-maintenance' });
   const tests = commands.filter((entry) => entry.args[0] === 'test');
