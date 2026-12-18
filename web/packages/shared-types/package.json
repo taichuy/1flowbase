@@ -5,7 +5,6 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "lint": "eslint src --ext .ts",
-    "test": "vitest run --passWithNoTests"
+    "lint": "eslint src --ext .ts"
   }
 }
