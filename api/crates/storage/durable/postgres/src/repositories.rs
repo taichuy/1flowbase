@@ -19,6 +19,7 @@ use crate::mappers::role_mapper::StoredRoleRow;
 #[derive(Clone)]
 pub struct PgControlPlaneStore {
     pool: PgPool,
+    pub(crate) trace_misses: tokio::sync::broadcast::Sender<(Uuid, Uuid, i32)>,
     pub(crate) application_deletion_wake: std::sync::Arc<tokio::sync::Notify>,
     pub(crate) portable_template_transaction: bool,
     pub(crate) managed_operations:
@@ -51,6 +52,11 @@ impl PgControlPlaneStore {
 
     pub fn new(pool: PgPool) -> Self {
         Self {
+            // Only wake hints, not jobs. A later status poll repeats a missed hint.
+            trace_misses: tokio::sync::broadcast::channel(
+                pool.options().get_max_connections() as usize
+            )
+            .0,
             pool,
             application_deletion_wake: Default::default(),
             portable_template_transaction: false,
@@ -179,6 +185,7 @@ impl PgControlPlaneStore {
     pub fn for_actor(&self, actor: ActorContext) -> Self {
         Self {
             pool: self.pool.clone(),
+            trace_misses: self.trace_misses.clone(),
             application_deletion_wake: self.application_deletion_wake.clone(),
             portable_template_transaction: self.portable_template_transaction,
             managed_operations: self.managed_operations.clone(),

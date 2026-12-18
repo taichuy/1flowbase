@@ -38,7 +38,7 @@
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
       "rule": "react-doctor/js-set-map-lookups",
-      "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
+      "sourceSha256": "a0f75b0f04d9b0c0d5b5b5818ef516855368d65cec76c5405d35e1814530eaa4",
       "reason": "The first includes is a substring check on a path string; the second checks a fixed three-role enum, not a list growing with asset count. Variable-length path membership already uses a Set. The malformed-declaration test exercises path and manifest validation.",
       "evidence": [
         {
@@ -47,21 +47,26 @@
           "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
         }
       ],
-      "targets": ["6307416d9d1db2e5b62ea634b611c3483a21757707179be2faac165ee1dff1fa"]
+      "targets": ["22ad178dfabea2e9a061ba6bbd3a896bfda87fcc6bfa616d171ed46d692ac5ce"]
     },
     {
-      "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",
+      "file": "web/app/src/shared/code-block/fetched-modules/browser-import.ts",
       "rule": "react-doctor/no-dynamic-import-path",
-      "sourceSha256": "7cfe88c23a977fb02abe1760d06040053c76680e9b3340cc21c8191b1a3a574a",
-      "reason": "The browser module URL denotes the Blob created from verified bytes, not an app chunk discoverable at build time. The owner suite tests actual ESM evaluation after integrity verification and refuses executable bytes that fail integrity; a literal import cannot represent this runtime asset.",
+      "sourceSha256": "b4f18c8070e64fc3a439bb793dbb40a073ea4b23d832799aa3b9454d711a8224",
+      "reason": "The browser imports a digest-verified Blob for plugin assets or the registered same-origin dev route with a retry epoch. Neither URL exists at build time. Static production route imports remain in router.tsx. The registry rejects failed integrity checks and router-failure excludes production, offline and foreign retries.",
       "evidence": [
         {
           "file": "web/app/src/shared/code-block/fetched-modules/_tests/registry.test.ts",
           "sha256": "f1305c8080dae4bf53b3a201e8053e0742031fce03d681dae87ea252c83ea943",
           "witnesses": ["105ef1b8ba69c3f2a7664260ac9be72190af1977eb3fe69f8b87ecf73f94df38","13d15df5e78b8015ebb9ab92c451553666ed486ad24cc92549b784e1738f895c","25ada9126710791be8b21e2478a9ddae7b14f2e2d467b94d8138556afb7f07a3","264cf9a79ed4cdea715bf39e99a384fea143fdd81d90efd3f8d6fc128620f354","2af0245e15f61951b23ba5b8f7f20b1b9fe221bff2424b150fc58ee189e2d197","34e8f60615a675ae10b5ff92beda4ffe90aa967f387eb19c47cd3111bca98868","350180adffa78f56736ed9486367a1f34aaa405d77f9ac93f6815943b69b3727","393ccd721915ff6feb7502e10e651d0527e8b99f8f95f5468fdb58b9e4e8eac1","45972f68af73903ee40bf64ca452a1cbe8cb1966b07c3ee275bba466b3fb115f","5abf555336ac10542cd2585cfc87360a5259b0ca77751d3972ac60ceaeccf2fe","813a566b8da32da3a4854f626f3616d4dc1ec7c274088a3bd617b7a2b08eeb38","9bb4ae84335a04c8bdfeff7c3a6d42d6de95747f4a0d9c33adbba202bf19b659","ad6fcf9afc1816c2b1ec7b3f07dda66385d346da60e86ef694e46d04f528e035","d8024288deed782ce950c12ac95666a2bfeca5a5a686586f3f6ff1a61d318054"]
+        },
+        {
+          "file": "web/app/src/app/_tests/router-failure.test.tsx",
+          "sha256": "9c16c3696a53ff7673617f506f0d6633ea39e5ea004a4cc4195f4f37669c356a",
+          "witnesses": ["38c07139fb0b664d6aa34293ac4ed4a45d585da42b61437973a2586b9ec2f0f2","463d139f7820c88a2caff2037ea6ed0e4ea9aaf4be82719c5b2d43b8805220e4","54a6c8e4a197c4e81ada0f2f22dea021734d01d40becd265f39ab676e29901ed","6e7943e72ac3e21c2cab1a17c3aab3ee9aefab052d9e7e73986b8710c09383d8","881da747fe97a232f3387dd432a343de262a6b4f9bf05a0aaeffab8d085e7cab","93975ef464aae739f58c068027e21b85e15de5b8b996b020e6b56ab85b1c5b60","a0cd72a8a385d0b0cbb7d298441bfd9fa8e36aebcd3c023c9e544b9e27381987"]
         }
       ],
-      "targets": ["6307416d9d1db2e5b62ea634b611c3483a21757707179be2faac165ee1dff1fa"]
+      "targets": ["22d63687fa3a3926dfdef8c16fc94ed023dcb93ceb301327ba727deb0bd65007"]
     },
     {
       "file": "web/app/src/shared/code-block/fetched-modules/registry.ts",

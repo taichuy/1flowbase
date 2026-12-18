@@ -1,6 +1,6 @@
 import BookOutlined from '@ant-design/icons/es/icons/BookOutlined';
 import CloseOutlined from '@ant-design/icons/es/icons/CloseOutlined';
-import { Button, ConfigProvider, Divider, Space, Tooltip } from 'antd';
+import { Button, ConfigProvider, Tooltip } from 'antd';
 
 import type { CanvasNodeSchema } from '../../../../shared/schema-ui/v1/contracts/canvas-node-schema';
 import { SchemaRenderer } from '../../../../shared/schema-ui/v1/runtime/SchemaRenderer';
@@ -61,9 +61,15 @@ export function NodeDetailHeader({
     >
       <div className="agent-flow-node-detail__header-top">
         <div className="agent-flow-node-detail__title-section">
-          <div className="agent-flow-node-detail__icon-wrapper">
-            {nodeTypeIcon}
-          </div>
+          <Tooltip title={i18nText('agentFlow', 'auto.locate_node')}>
+            <Button
+              aria-label={i18nText('agentFlow', 'auto.locate_node')}
+              className="agent-flow-node-detail__icon-wrapper"
+              icon={nodeTypeIcon}
+              type="text"
+              onClick={detailActions.locateSelectedNode}
+            />
+          </Tooltip>
           {aliasField ? (
             <ConfigProvider componentDisabled={readOnly}>
               <SchemaRenderer
@@ -74,7 +80,7 @@ export function NodeDetailHeader({
             </ConfigProvider>
           ) : null}
         </div>
-        <Space className="agent-flow-node-detail__actions" size={4}>
+        <div className="agent-flow-node-detail__actions">
           {onRunNode ? (
             <NodeRunButton
               disabled={previewActionsDisabled}
@@ -106,17 +112,13 @@ export function NodeDetailHeader({
             onCopy={detailActions.duplicateSelectedNode}
             onDelete={detailActions.deleteSelectedNode}
           />
-          <Divider
-            orientation="vertical"
-            className="agent-flow-node-detail__divider"
-          />
           <Button
             aria-label={i18nText('agentFlow', 'auto.close_node_details')}
             icon={<CloseOutlined />}
             type="text"
             onClick={onClose}
           />
-        </Space>
+        </div>
       </div>
       {descriptionField ? (
         <ConfigProvider componentDisabled={readOnly}>

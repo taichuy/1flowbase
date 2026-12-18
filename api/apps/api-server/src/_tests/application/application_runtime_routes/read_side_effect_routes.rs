@@ -423,8 +423,8 @@ async fn application_runtime_routes_trace_tree_and_node_last_run_do_not_material
         .is_some_and(|items| !items.is_empty()));
 
     for uri in [
-        trace_tree_uri,
-        trace_node_content_uri,
+        trace_tree_uri.clone(),
+        trace_node_content_uri.clone(),
         format!(
             "/api/console/applications/{application_id}/logs/runs/{flow_run_id_string}/nodes/node-llm"
         ),
@@ -448,4 +448,60 @@ async fn application_runtime_routes_trace_tree_and_node_last_run_do_not_material
 
     let after = runtime_read_payload_snapshot(&pool, flow_run_id).await;
     assert_eq!(after, before);
+
+    // Simulate a historical projection left behind by a version upgrade, with no
+    // subsequent fact writes. Only the HTTP observation can wake the real worker.
+    let version = control_plane::orchestration_runtime::trace_projection::APPLICATION_RUN_TRACE_PROJECTION_VERSION;
+    sqlx::query("delete from application_run_trace_refresh_queue where flow_run_id=$1")
+        .bind(flow_run_id)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let changed = sqlx::query("update application_run_trace_projection_statuses set projection_version=$2-1 where flow_run_id=$1 and projection_version=$2")
+        .bind(flow_run_id).bind(version).execute(&pool).await.unwrap();
+    assert_eq!(changed.rows_affected(), 1);
+    crate::workers::trace_projection::spawn_trace_projection_worker(
+        state.store.clone(),
+        state.system_maintenance.clone(),
+    );
+    let get = |uri: String| {
+        let request = Request::builder()
+            .uri(uri)
+            .header("cookie", &cookie)
+            .body(Body::empty())
+            .unwrap();
+        let response = app.clone().oneshot(request);
+        async move {
+            let response = response.await.unwrap();
+            assert_eq!(response.status(), StatusCode::OK);
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            serde_json::from_slice::<Value>(&body).unwrap()["data"].clone()
+        }
+    };
+    let pending = get(trace_tree_uri.clone()).await;
+    assert_eq!(pending["projection_status"]["projection_status"], "pending");
+    let restored = tokio::time::timeout(std::time::Duration::from_secs(15), async {
+        loop {
+            let tree = get(trace_tree_uri.clone()).await;
+            match tree["projection_status"]["projection_status"].as_str() {
+                Some("succeeded") => break tree,
+                Some("pending" | "running") => {
+                    tokio::time::sleep(std::time::Duration::from_millis(100)).await
+                }
+                other => panic!("unexpected projection state: {other:?}"),
+            }
+        }
+    })
+    .await
+    .expect("worker did not repair the version miss");
+    assert_eq!(restored["projection_status"]["projection_version"], version);
+    assert_eq!(restored["nodes"], trace_tree_payload["data"]["nodes"]);
+    assert_eq!(
+        get(trace_node_content_uri).await["payload"],
+        trace_node_content_payload["data"]["payload"]
+    );
+    assert_eq!(
+        runtime_read_payload_snapshot(&pool, flow_run_id).await,
+        before
+    );
 }

@@ -1,6 +1,6 @@
 {
   "packet": "D3-P3",
-  "projected_interface_count": 521,
+  "projected_interface_count": 523,
   "boundary": "Role-configurable interfaces projected by the roles console-policy catalog; authenticated-only interfaces are not DTO consumers.",
   "consumer_mapping": {
     "dto": "api/apps/api-server/src/routes/settings/identity_access/roles.rs",
@@ -415,6 +415,12 @@
       "GET",
       "/api/console/applications/:id/logs/records/:record_id/conversation/messages",
       "List source-neutral business turns around a selected log record"
+    ],
+    [
+      "get_log_record_instructions",
+      "GET",
+      "/api/console/applications/:id/logs/records/:record_id/instructions",
+      "Get log record instructions"
     ],
     [
       "get_record_trace_tree",
@@ -1827,6 +1833,12 @@
       "Query record trajectory"
     ],
     [
+      "applications.logs.reprice",
+      "POST",
+      "/api/console/applications/:id/logs/reprice",
+      "Reprice imported agent logs"
+    ],
+    [
       "export_application_runs_archive",
       "POST",
       "/api/console/applications/:id/logs/runs/archive",
@@ -2328,7 +2340,7 @@
       "billing.pricing_catalog.sync",
       "POST",
       "/api/console/settings/billing/pricing-catalog/sync",
-      "Synchronize all official model prices"
+      "Synchronize official model prices"
     ],
     [
       "billing.pricing_rules.create",

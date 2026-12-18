@@ -7,3 +7,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* On narrow screens selection itself reveals the batch tools. */
+@media (max-width: 767px) {
+  .data-table__toolbar .application-management-panel__empty-batch {
+    display: none;
+  }
+}

@@ -287,9 +287,15 @@ describe('NodeDetailPanel', () => {
   }, NODE_DETAIL_PANEL_TEST_TIMEOUT);
 
   test('opens the current execution read-only while the workflow is active', async () => {
+    function LocateTarget() {
+      const target = useAgentFlowEditorStore((state) => state.pendingLocateNodeId);
+      return <output data-testid="locate-target">{target}</output>;
+    }
+
     await renderWithProviders(
       <AgentFlowEditorStoreProvider initialState={createInitialState()}>
         <SelectionSeed nodeId="node-llm" />
+        <LocateTarget />
         <NodeDetailPanel
           activeTab="config"
           interactionLocked
@@ -307,6 +313,12 @@ describe('NodeDetailPanel', () => {
     );
     expect(screen.getByLabelText('节点别名')).toBeDisabled();
     expect(screen.getByRole('button', { name: '关闭节点详情' })).toBeEnabled();
+    const locate = screen.getByRole('button', { name: '定位节点' });
+    locate.focus();
+    expect(locate).toHaveFocus();
+    fireEvent.click(locate);
+    expect(screen.getByTestId('locate-target')).toHaveTextContent('node-llm');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   test(

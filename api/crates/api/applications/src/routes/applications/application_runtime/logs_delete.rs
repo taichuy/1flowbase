@@ -35,6 +35,16 @@ impl InterfaceContract for LogsDeleteInput {
                 "scope",
                 mp::union_schema(vec![
                     mp::object_schema([
+                        ("mode", mp::tag_schema("selected_conversations")),
+                        ("conversation_count", mp::count_schema()),
+                        ("batch_size", mp::count_schema()),
+                    ]),
+                    mp::object_schema([
+                        ("mode", mp::tag_schema("selected")),
+                        ("record_count", mp::count_schema()),
+                        ("batch_size", mp::count_schema()),
+                    ]),
+                    mp::object_schema([
                         ("mode", mp::tag_schema("all_time")),
                         (
                             "batch_size",
@@ -70,6 +80,8 @@ impl InterfaceContract for LogsDeleteInput {
             .map(|value| json!(value.get()))
             .unwrap_or(serde_json::Value::Null);
         let boundary = match &self.scope {
+            AgentLogsDeleteScope::SelectedConversations { .. }
+            | AgentLogsDeleteScope::Selected { .. } => &None,
             AgentLogsDeleteScope::AllTime {
                 ingested_at_before, ..
             }
@@ -82,6 +94,19 @@ impl InterfaceContract for LogsDeleteInput {
             None => serde_json::Value::Null,
         };
         let scope = match &self.scope {
+            AgentLogsDeleteScope::SelectedConversations {
+                log_conversation_ids,
+                ..
+            } => mp::object_value([
+                ("mode", json!("selected_conversations")),
+                ("conversation_count", json!(log_conversation_ids.len())),
+                ("batch_size", batch_size),
+            ]),
+            AgentLogsDeleteScope::Selected { record_ids, .. } => mp::object_value([
+                ("mode", json!("selected")),
+                ("record_count", json!(record_ids.len())),
+                ("batch_size", batch_size),
+            ]),
             AgentLogsDeleteScope::AllTime { .. } => mp::object_value([
                 ("mode", json!("all_time")),
                 ("batch_size", batch_size),

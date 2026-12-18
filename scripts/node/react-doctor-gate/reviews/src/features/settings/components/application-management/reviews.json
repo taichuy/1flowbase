@@ -28,8 +28,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
-          "sha256": "9b879cc21bd8457f4998b794baea1bd979e63931457e914c2addb2ffe811b9f2",
-          "witnesses": ["0528dbd5606ea4123d4f3ee027b448d5da3b410828193201b24cd4add602f42c"]
+          "sha256": "ae6b283fcc9e1e7316e0ba54ffa7d81d7862ca9a9c5ed18321374bec86e7b390",
+          "witnesses": ["815bba5e32719372b311c49160a7926bed6bf3504f8610b5b6fedc0453c9cd2a"]
         },
         {
           "file": "web/app/src/features/applications/api/applications.ts",
@@ -69,7 +69,7 @@
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "9b879cc21bd8457f4998b794baea1bd979e63931457e914c2addb2ffe811b9f2",
+      "sourceSha256": "ae6b283fcc9e1e7316e0ba54ffa7d81d7862ca9a9c5ed18321374bec86e7b390",
       "reason": "The panel owns one paginated management result: URL filters determine its rows, deleting rows enable polling, and selection drives permitted batch actions. The progress, filter and ordered deletion cases exercise that same table. Form editing and archive import already live in ApplicationFormDrawer and ApplicationManagementImportButton.",
       "evidence": [
         {
@@ -83,12 +83,12 @@
           "witnesses": ["1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31"]
         }
       ],
-      "targets": ["7c6924e1ab28320114a91d0e413582388cac15b882644caf7f8946866a2727ab"]
+      "targets": ["3113fce4b0f99836280a60015e3e75263f6c7c9b4b7c0e07d8f9497f146bad5d"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/prefer-useReducer",
-      "sourceSha256": "9b879cc21bd8457f4998b794baea1bd979e63931457e914c2addb2ffe811b9f2",
+      "sourceSha256": "ae6b283fcc9e1e7316e0ba54ffa7d81d7862ca9a9c5ed18321374bec86e7b390",
       "reason": "Editing filterDraft must not fetch until apply commits routeState. Selection can remain exportable without delete permission and loses only successful IDs on batch completion. The create flag and active detail ID open separate drawers; persisted deletion progress comes from the query, not a parallel local state machine.",
       "evidence": [
         {
@@ -102,12 +102,12 @@
           "witnesses": ["1fb8ee606457e7411477a2340c1d67711c8e2a7b654e780cd505f63ba8035575","efbcd4e733c745fd91acbb7e98c656917f8543831a8f63e4ebca8e12b2d1ca31"]
         }
       ],
-      "targets": ["7c6924e1ab28320114a91d0e413582388cac15b882644caf7f8946866a2727ab"]
+      "targets": ["3113fce4b0f99836280a60015e3e75263f6c7c9b4b7c0e07d8f9497f146bad5d"]
     },
     {
       "file": "web/app/src/features/settings/components/application-management/ApplicationManagementPanel.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "9b879cc21bd8457f4998b794baea1bd979e63931457e914c2addb2ffe811b9f2",
+      "sourceSha256": "ae6b283fcc9e1e7316e0ba54ffa7d81d7862ca9a9c5ed18321374bec86e7b390",
       "reason": "exportMutation sends selected application_ids to exportApplicationArchive and hands the returned snapshot to downloadApplicationArchive. The archive suite checks the selected ID and ZIP download. Neither step writes inventory, unlike copy and delete which await invalidateApplications.",
       "evidence": [
         {
@@ -121,7 +121,7 @@
           "witnesses": ["1b19c0dca44d7d17dd4b76b9ff1d08cf3a972f7fbd70d3329e8f29f059a75e74","1f124c7f23e23209b6904388a4a7fc27978191d5bd2ce591e5a5b05b8a1f7571","5b66e117c3d40241765267100bdea3a1f7a57772fafb146380eea4bfc9e17f57","d79149dc820a9acebab24f606a6e1809cff464c3f0b90f86c89d562f1bcd3e8b","e088c8d93f9938eeeb03047c798f2af78f6b6922cfd8782dbad64a004cca0bdf"]
         }
       ],
-      "targets": ["7c6924e1ab28320114a91d0e413582388cac15b882644caf7f8946866a2727ab"]
+      "targets": ["3113fce4b0f99836280a60015e3e75263f6c7c9b4b7c0e07d8f9497f146bad5d"]
     }
   ]
 }

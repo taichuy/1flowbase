@@ -9,7 +9,7 @@
 }
 
 .structured-list__header {
-  padding: 12px 16px;
+  padding: 9px 14px;
   border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 
@@ -26,13 +26,14 @@
   min-width: 0;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
+  gap: 8px 12px;
+  padding: 9px 0;
+  flex-wrap: wrap;
   border-bottom: 1px solid var(--ant-color-border-secondary);
 }
 
 .structured-list--bordered .structured-list__item {
-  padding-inline: 16px;
+  padding-inline: 14px;
 }
 
 .structured-list--small .structured-list__item {
@@ -46,7 +47,8 @@
 .structured-list__content,
 .structured-list__meta {
   min-width: 0;
-  flex: 1;
+  flex: 1 1 min(12rem, 100%);
+  overflow-wrap: anywhere;
 }
 
 .structured-list__meta {
@@ -57,7 +59,10 @@
 
 .structured-list__actions {
   display: inline-flex;
-  flex: none;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-inline-start: auto;
   align-items: center;
   gap: 8px;
 }

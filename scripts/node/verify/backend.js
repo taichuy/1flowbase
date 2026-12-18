@@ -184,22 +184,17 @@ function buildBackendTestCommands({
 }
 
 function buildOfficialI18nSeedGateCommands({ cargoJobs, cargoTestThreads, incremental = false }) {
-  return OFFICIAL_I18N_SEED_GATE_TARGETS.map((target) => ({
-    label: target.label,
+  const [{ packageName, testTarget }] = OFFICIAL_I18N_SEED_GATE_TARGETS;
+  return [{
+    label: 'cargo-test-official-i18n-seed',
     command: 'cargo',
-    args: [
-      'test',
-      '-p',
-      target.packageName,
-      '--jobs',
-      String(cargoJobs),
-      target.filter,
-      '--',
-      `--test-threads=${cargoTestThreads}`,
-    ],
+    args: ['test', '-p', packageName, '--jobs', String(cargoJobs), '--test', testTarget,
+      '--', `--test-threads=${cargoTestThreads}`, ...OFFICIAL_I18N_SEED_GATE_TARGETS.map(t => t.filter)],
     cwd: 'api',
+    requireExecutedTests: true,
+    requiredTestTargets: OFFICIAL_I18N_SEED_GATE_TARGETS,
     env: buildCargoCommandEnv({ cargoParallelism: cargoJobs, incremental, testProfile: true }),
-  }));
+  }];
 }
 
 function buildBackendFmtCommand({ cargoJobs, repoRoot }) {
@@ -322,7 +317,6 @@ function runBackendCommandSequence(sequenceOptions) {
       }
       if (!command.requireExecutedTests
         && !command.label.startsWith('cargo-test-image-llm-vision-')
-        && !command.label.startsWith('cargo-test-official-i18n-seed-')
         && !command.label.startsWith('cargo-test-history-maintenance-')) return;
       const counts = parseCargoTestCounts(`${result.stdout || ''}\n${result.stderr || ''}`);
       if (result.status === 0 && !(counts.passedCount > 0 && counts.failedCount === 0)) {

@@ -224,6 +224,15 @@ async fn root_2014_ac_001_complete_compiled_profiles() {
             "applications.deletion.resume",
             "http.console.applications.deletion.resume.v1",
         ),
+        // Imported log instructions and explicit estimate recalculation.
+        (
+            "applications.runtime.record-instructions.get",
+            "http.console.applications.runtime.record-instructions.get.v1",
+        ),
+        (
+            "applications.logs.reprice",
+            "http.console.applications.logs.reprice.v1",
+        ),
     ];
     let expected = |baseline: &str, added: &str, removed: &str, additions: &[&str]| {
         let mut ids = inventory[baseline]

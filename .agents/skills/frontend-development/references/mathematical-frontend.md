@@ -63,3 +63,25 @@ Step 4: Verify Extremes & Degenerate Cases
    - 画布网格量化、泳道不动点与 2D AABB+MTV 消解：[layout.ts](../../../../web/app/src/features/agent-flow/lib/document/transforms/layout.ts)
 3. **伪 3D 透视投影与阻尼波包动效示例**：[leaf-motion.ts](../../../../web/app/src/features/auth/components/hero/leaf-motion.ts)、[HeroArtwork.tsx](../../../../web/app/src/features/auth/components/hero/HeroArtwork.tsx)（深度 $z$ 线性尺度与椭圆纵轴压缩、指数阻尼、DPR 适配与 `MutationObserver` 读取主题变量）。
 4. **场景共现商图、Tarjan 无环门禁与分层 SPT 预热示例**：[scenario-chunk-planner.ts](../../../../web/app/build/scenario-chunk-planner.ts)、[sign-in-visual-boundary.ts](../../../../web/app/build/sign-in-visual-boundary.ts)、[authenticated-prewarm.ts](../../../../web/app/src/features/auth/lib/authenticated-prewarm.ts)（改动懒加载/分包时跑 `pnpm --dir web/app build` 与 `node scripts/node/vite-lazy-deps-gate/cli.js` 验证 `Cyclic SCCs = 0`）。
+
+## 状态投影
+
+视觉反馈来源于真实状态，不用动画驱动业务结果或虚构进度。连续操作、键盘操作和减少动效时，用户仍能辨认最终状态并完成任务。表现方式由场景决定。
+
+### 后台信息密度
+
+以任务可达性、信息可读性和权限边界为准。密度、留白和操作数用于解释差异，不设统一最优值。未经授权不改变操作语义或必要路径，不把个别页面的取舍推广为通用规则。
+
+### 通用视觉回归
+
+- `failures` 只用于已确认的契约破坏；`advisories` 提供复核线索，允许保留合理差异；`delta` 记录变化，不作评分。新增阻断项前检查合理反例，有反例时限定适用条件或仅提示。工具无法取得有效证据时报告检查失败，不据此判断设计优劣。
+- 改前 `node scripts/node/check-style-boundary/cli.js aesthetics component.collapse-shell baseline`，改后用 `compare`。目标可换为任一已登记页面或组件 ID（如 `page.settings-applications`），显式批量用 `all-pages` / `all`。原有边界断言照常执行，普通检查不增加截图分析开销。产物在 `tmp/test-governance/aesthetics/scenes/<id>/`。基线会覆盖，先保留原始证据；缺基线或视口不同不得对比。
+- 页面只声明区域和任务契约，不复制算法。清单 `boundaryNodes` 的稳定 id 与 selector（首个匹配元素）定义对照区域；另测整个 viewport。按语义分开表头、导航、标题、操作区；不要只量整屏。离屏或缺失区域不计为零。截图测的是矩形内实际像素，遮挡、字体和动态数据会影响结果。
+- `*.regions.json` 的 `zones` 顺序为左上、右上、左下、右下。`edgeDensity` 是单位面积的相邻像素 OKLab 色差总量，`center` 是以边缘强度加权的归一化位置，纯色无重心。`effectiveZones = (Σm)²/Σm²` 描述边缘质量 m 集中在几个象限；`featureSpread` 是色差向量二阶矩的二阶主子式之和开方，反映不同颜色/亮度方向的竞争，不等于人的注视点或 MIT 完整模型。`deltaEOK` 比较区域平均色，不能单独识别背景色，色块互换也可能抵消。
+- 视觉或语义差异结合实际任务判断。只有明确且可验证的业务、交互或组件契约才写入场景断言。不要为了消除提示删除入口或修改业务语义。
+
+### 实页对照：数据源与主数据源
+
+- 本地 3100 / 7800 已就绪、主数据源有表且允许临时管理会话时，改前执行 `node scripts/node/check-style-boundary/cli.js aesthetics data-models baseline`，改后将 `baseline` 换为 `compare`。基线会覆盖；不要在失败后重录以消除差异。截图与 JSON 只留 `tmp/test-governance/aesthetics/data-models/`，含实际页面信息，不提交。
+- 对照相同数据、权限和视口。检查首行操作中心可命中、无页面级横溢出及主数据源返回再进入路径。表格内部允许横滚。控件签名、表头色差与间距差异只提示，不替代操作验证。
+- 首屏完整行数按滚动视口纵向裁剪计算；均高、行高变异系数与文本字号熵仅描述分布，单行不推断规则度，不作美学总分。结合原图检查长文案、分组、可读性及原有路径，不以压缩或隐藏控件换取更高密度。

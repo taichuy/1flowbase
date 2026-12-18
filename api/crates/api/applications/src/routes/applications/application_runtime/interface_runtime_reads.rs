@@ -51,6 +51,10 @@ pub(crate) enum ApplicationRuntimeReadsInput {
     QueryRecords {
         query: log_query::LogRecordsQuery,
     },
+    RecordInstructions {
+        application_id: Uuid,
+        record_id: Uuid,
+    },
     QueryConversationTrajectory {
         application_id: Uuid,
         log_conversation_id: Uuid,
@@ -197,6 +201,7 @@ pub(crate) enum ApplicationRuntimeReadsOutput {
     RecordTraceChildren(control_plane::ports::ApplicationLogRecordTraceChildren),
     Records(control_plane::ports::ApplicationLogRecordsPage),
     RecordTrajectoryQuery(control_plane::ports::RecordClientTrajectoryQueryPage),
+    RecordInstructions(log_query::RecordedInstructions),
     ConversationTrajectoryQuery(control_plane::ports::ConversationClientTrajectoryQueryPage),
     RecordClientTrajectoryPage(control_plane::ports::RecordClientTrajectoryPage),
     Record(control_plane::ports::ApplicationLogRecordOverview),
@@ -590,6 +595,26 @@ impl ApplicationRuntimeReadsAdapter {
             ApplicationRuntimeReadsInput::QueryRecords { query } => Ok(
                 ApplicationRuntimeReadsOutput::Records(self.query_log_records(actor, query).await?),
             ),
+            ApplicationRuntimeReadsInput::RecordInstructions {
+                application_id,
+                record_id,
+            } => {
+                application_for_operation(
+                    &self.store,
+                    actor,
+                    application_id,
+                    Operation::GetLogRecordInstructions,
+                )
+                .await?;
+                let items = self
+                    .store
+                    .agent_log_instructions(application_id, record_id)
+                    .await?
+                    .ok_or(ControlPlaneError::NotFound("log_record"))?;
+                Ok(ApplicationRuntimeReadsOutput::RecordInstructions(
+                    log_query::RecordedInstructions { items },
+                ))
+            }
             ApplicationRuntimeReadsInput::QueryConversationTrajectory {
                 application_id,
                 log_conversation_id,
@@ -631,14 +656,14 @@ impl ApplicationRuntimeReadsAdapter {
                 record_id,
                 query,
             } => {
-                application_for_operation(
+                let app = application_for_operation(
                     &self.store,
                     actor,
                     application_id,
                     Operation::ListRecordConversationMessages,
                 )
                 .await?;
-                let page = self
+                let mut page = self
                     .store
                     .application_log_record_conversation_page(
                         application_id,
@@ -648,6 +673,31 @@ impl ApplicationRuntimeReadsAdapter {
                         query.limit.unwrap_or(5),
                     )
                     .await?;
+                // A transcript grant alone does not authorize reading instruction bodies.
+                if page.items.iter().any(|item| item.source_kind == "imported") {
+                    let access = ApplicationService::new(self.store.for_actor(actor.clone()))
+                        .visibility_plan_for_actor(actor, Operation::GetLogRecordInstructions)
+                        .await;
+                    let allowed = match access {
+                        Ok(plan) => app.kind().is_some_and(|kind| {
+                            plan.allows_application(actor.user_id, app.id, app.created_by, kind)
+                        }),
+                        Err(error)
+                            if matches!(
+                                error.downcast_ref::<ControlPlaneError>(),
+                                Some(ControlPlaneError::PermissionDenied(_))
+                            ) =>
+                        {
+                            false
+                        }
+                        Err(error) => return Err(error.into()),
+                    };
+                    if allowed {
+                        self.store
+                            .include_agent_log_instructions(application_id, &mut page.items)
+                            .await?;
+                    }
+                }
                 Ok(ApplicationRuntimeReadsOutput::RecordConversationPage(page))
             }
             ApplicationRuntimeReadsInput::GetRecord {
@@ -909,6 +959,7 @@ pub(crate) const DECLARATIONS: &[ConsoleInterfaceDeclaration] = &[
     ConsoleInterfaceDeclaration { interface_id:"applications.runtime.record.trace-tree.children.list", binding_id:"http.console.applications.runtime.record.trace-tree.children.list.v1", method:"GET", path:"/api/console/applications/:id/logs/records/:record_id/trace-tree/:trace_node_id/children", mutating:false },
 
     ConsoleInterfaceDeclaration { interface_id:"applications.runtime.current-context.get", binding_id:"http.console.applications.runtime.current-context.get.v1", method:"GET", path:"/api/console/applications/logs/current-context", mutating:false },
+    ConsoleInterfaceDeclaration { interface_id:"applications.runtime.record-instructions.get", binding_id:"http.console.applications.runtime.record-instructions.get.v1", method:"GET", path:"/api/console/applications/:id/logs/records/:record_id/instructions", mutating:false },
     ConsoleInterfaceDeclaration { interface_id:"applications.runtime.conversation-trajectory.query", binding_id:"http.console.applications.runtime.conversation-trajectory.query.v1", method:"POST", path:"/api/console/applications/:id/logs/conversations/:log_conversation_id/client-trajectory/query", mutating:false },
     ConsoleInterfaceDeclaration { interface_id:"applications.runtime.conversation-trajectory.section", binding_id:"http.console.applications.runtime.conversation-trajectory.section.v1", method:"GET", path:"/api/console/applications/:id/logs/conversations/:log_conversation_id/client-trajectory/:step_id", mutating:false },
     ConsoleInterfaceDeclaration { interface_id:"applications.runtime.records.query-fields", binding_id:"http.console.applications.runtime.records.query-fields.v1", method:"GET", path:"/api/console/applications/logs/query-fields", mutating:false },

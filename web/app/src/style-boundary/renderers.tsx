@@ -1,3 +1,6 @@
+import { DebugVariablesPane } from '../features/agent-flow/components/debug-console/variables/DebugVariablesPane';
+import { AnswerSnapshotTrace } from '../features/agent-flow/components/debug-console/conversation/AnswerSnapshotTrace';
+import { CollapseShell } from '../shared/ui/collapse-shell/CollapseShell';
 import { ApplicationTemplateCatalogList } from '../features/settings/components/extension-center/ApplicationTemplateCatalogList';
 import { CommunicationChatStyleBoundaryScene } from './scene-fixtures/notifications/communications';
 import { seedStyleBoundaryCommunicationChatFetch } from './scene-fixtures/notifications/communications-fetch';
@@ -361,7 +364,7 @@ export const renderers: Record<string, StyleBoundaryRuntimeScene['render']> = {
     return (
       <div
         className="style-boundary-agent-flow-node-detail"
-        style={{ width: 1280, height: 800 }}
+        style={{ width: 'min(100%, 1280px)', height: 'min(100dvh, 800px)' }}
       >
         <AgentFlowEditorShell
           applicationId="app-1"
@@ -385,6 +388,39 @@ export const renderers: Record<string, StyleBoundaryRuntimeScene['render']> = {
         items={getAccountPopupChildren()}
       />
     </div>
+  ),
+  'component.debug-disclosure': () => (
+    <div style={{ maxWidth: 640 }}>
+      <div style={{ height: 240 }}>
+        <DebugVariablesPane
+          sidebarWidth={180}
+          groups={['Input', 'Output', 'Context'].map((title) => ({
+            title,
+            items: [{ key: title, label: `${title}/query`, value: title }]
+          }))}
+        />
+      </div>
+      <AnswerSnapshotTrace
+        snapshot={{
+          kind: 'answer',
+          text: 'Result',
+          outputPayload: {},
+          complete: true,
+          materializedFrom: 'answer',
+          answerNodeId: null,
+          answerNodeRunId: null
+        }}
+      />
+    </div>
+  ),
+  'component.collapse-shell': () => (
+    <CollapseShell
+      defaultActiveKey={['input']}
+      items={[
+        { key: 'input', header: 'Input', children: 'Query' },
+        { key: 'output', header: 'Output', children: 'Result' }
+      ]}
+    />
   ),
   'component.account-trigger': () => (
     <Menu
@@ -469,6 +505,10 @@ export const renderers: Record<string, StyleBoundaryRuntimeScene['render']> = {
   'page.application-detail': () => {
     seedStyleBoundaryApplicationFetch();
     return renderRouterScene('/applications/app-1/orchestration');
+  },
+  'page.application-monitoring': () => {
+    seedStyleBoundaryApplicationFetch();
+    return renderRouterScene('/applications/app-1/monitoring');
   },
   'page.application-api': () => {
     seedStyleBoundaryApplicationFetch();

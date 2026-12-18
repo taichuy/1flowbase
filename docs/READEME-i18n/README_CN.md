@@ -1,300 +1,134 @@
 # 1flowbase
 
 <p align="center">
-  <img src="../../web/app/public/icon.svg" alt="1flowbase Logo" width="72" height="72">
+  <img src="../../web/app/public/icon.svg" alt="1flowbase Logo" width="120" height="120">
 </p>
 
 <p align="center">
   <a href="../../README.md">English</a> | <b>简体中文</b>
 </p>
 
-**1flowbase** 是基于 Rust 和 PostgreSQL 的开源自托管 AI 网关与应用底座。把编程助手的会话保存在一起，统一接入多个模型，再把核对过的结论写进业务系统。
-
-| 先解决一个问题 | 如何验证 |
-| --- | --- |
-| [备份 Claude Code 和 Codex 历史记录](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/?utm_source=github&utm_medium=readme_cn&utm_content=history) | 保留当前模型配置，导入已有会话，在自己的 PostgreSQL 中找到来自两个客户端的记录。 |
-| [让多个客户端共用一个 AI 网关](https://1flowbase.taichuy.com/zh/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme_cn&utm_content=gateway) | 填表发布模型，用 `/v1/models` 核对模型 ID，再从 Claude Code 或 Codex 发送一条测试请求。 |
-
-**看一条可追溯的决定。** 打开[模拟工单 EXP-042](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme_cn&utm_content=decision)查看两条会话。导出 50,000 行时直接下载，50,001 行时返回后台任务编号。负责人确认规则后，将两条来源附到项目记录。
-
-[快速开始](#快速开始) · [下载原生包](https://github.com/taichuy/1flowbase/releases/latest) · [隐私脱敏演示](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn&utm_content=privacy_demo#privacy) · [接入 MCP](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/?utm_source=github&utm_medium=readme_cn&utm_content=mcp)
-
-给仓库点个 Star，方便下次找到安装包和接入指南。
-
 <p align="center">
-  <a href="https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn"><b>官方网站</b></a> ·
-  <a href="https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn">在线文档</a> ·
-  <a href="https://1flowbase.taichuy.com/zh/templates/?utm_source=github&utm_medium=readme_cn">场景模板</a> ·
-  <a href="https://1flowbase.taichuy.com/zh/alternatives/?utm_source=github&utm_medium=readme_cn">选型对比</a> ·
-  <a href="https://1flowbase.taichuy.com/zh/blog/?utm_source=github&utm_medium=readme_cn">工程博客</a> ·
-  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>下载跨平台原生包</b></a>
+  <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub Stars"></a>
+  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="Apache-2.0 许可证"></a>
+  <a href="https://github.com/taichuy/1flowbase/releases/latest"><img src="https://img.shields.io/badge/Rust-原生包-ea580c" alt="Rust 原生包"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/architecture/"><img src="https://img.shields.io/badge/PostgreSQL-18-0f766e" alt="PostgreSQL 18"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/"><img src="https://img.shields.io/badge/部署-自托管-2563eb" alt="自托管部署"></a>
+  <br>
+  <a href="https://1flowbase.taichuy.com/zh/templates/ai-gateway-form-router/"><img src="https://img.shields.io/badge/OpenAI_%26_Claude-网关-111827" alt="OpenAI 与 Claude 网关"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/"><img src="https://img.shields.io/badge/MCP-渐进式工具发现-7c3aed" alt="MCP 渐进式工具发现"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/agent-logs-local/"><img src="https://img.shields.io/badge/Agent_Logs-会话归档-0369a1" alt="Agent Logs 会话归档"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/fusion-workflow/"><img src="https://img.shields.io/badge/Workflow-多模型编排-4338ca" alt="Workflow 多模型编排"></a>
+  <a href="https://1flowbase.taichuy.com/zh/docs/privacy-masking/"><img src="https://img.shields.io/badge/流式可逆-隐私脱敏-059669" alt="流式可逆隐私脱敏"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
-  <a href="../../LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
-  <img src="https://img.shields.io/badge/Rust-Native-ea580c" alt="Rust native packages">
-  <img src="https://img.shields.io/badge/流式可逆-隐私脱敏-059669" alt="流式可逆隐私脱敏">
-  <img src="https://img.shields.io/badge/OpenAI_%26_Claude-三协议网关-111827" alt="三协议网关">
-  <img src="https://img.shields.io/badge/4元工具-渐进式_MCP-7c3aed" alt="渐进式 MCP">
-  <img src="https://img.shields.io/badge/PostgreSQL-18_应用底座-0f766e" alt="PostgreSQL 应用底座">
-  <img src="https://img.shields.io/badge/self--hosted-1flowbase-2563eb" alt="Self-hosted">
+  <strong>社区交流</strong> ·
+  <a href="../assets/community/wechat.jpg">微信</a> ·
+  <a href="../assets/community/taichuy_doc_wechat_office.png">微信公众号</a> ·
+  <a href="https://x.com/Tacihu2021">X（Twitter）</a>
 </p>
 
-<p align="center">
-  <strong>交流与社区：</strong>
-  <a href="../assets/community/wechat.jpg" target="_blank">微信</a> |
-  <a href="../assets/community/taichuy_doc_wechat_office.png" target="_blank">微信公众号（文档）</a> |
-  <a href="https://x.com/Tacihu2021" target="_blank">Twitter</a>
-</p>
+**搭一次业务应用，团队在页面上用，AI Agent 通过 MCP 用。**
 
-<p align="center">
-  <img src="../../docs/assets/why-1flowbase_cn.png" alt="1flowbase 功能与架构">
-</p>
+1flowbase 是一个开源、可自托管的 AI 工作平台。你可以用 PostgreSQL 数据表、React 页面和工作流搭建内部工具，把选定的查询和操作开放给 Claude Code、Codex 等助手，再把它们的工作记录与实际业务结果放在一起复盘。
 
+比如，搭一个网站增长看板。你在页面上看上周发布了什么，Codex 通过 MCP 查同一份记录和 Umami 流量。下一次让 Claude Code 改网站时，它能先查到哪些做法试过、结果怎样、还有哪些问题没解决。
 
+[下载原生包](https://github.com/taichuy/1flowbase/releases/latest) · [Docker 部署](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme_cn) · [官网交互导图](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn#why-loop) · [中文文档](https://1flowbase.taichuy.com/zh/docs/) · [官方插件源码](https://github.com/taichuy/1flowbase-official-plugins)
 
-## 为编程助手设计的应用底座
+[![从业务目标和历史经验开始，Agent 执行任务，团队对照工作轨迹和业务指标，将复盘结论留给下一次任务](../assets/1flowbase-work-loop-zh.gif)](https://1flowbase.taichuy.com/zh/#why-loop)
 
-用户在控制台操作业务数据，编程助手通过获准使用的 MCP 工具调用对应接口。应用可以按角色控制工具和数据的访问范围。
+## 我们怎么用 1flowbase 维护这个开源项目
 
-<p align="center">
-  <img src="../../docs/assets/architecture_yewu_cn.png" alt="1flowbase 功能与架构">
-</p>
+### 从 GitHub 增长榜里找值得研究的项目
 
-## 技术架构
+GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得先把每天看到的结果留下来。
 
-<p align="center">
-  <img src="../../docs/assets/architecture_jishu_cn.png" alt="1flowbase 功能与架构">
-</p>
+我们把项目、每日榜单和观察记录存进 1flowbase 业务表，给 Agent 开放只读查询。整理这份 README 时，我们通过 1flowbase Gateway 查了历史数据。你也可以在自己的工作区搭一张类似的表，然后让 Agent 回答这样的问题：
 
+> 查过去 30 天的 GitHub Trending 记录。找出多次上榜的 Agent 工具，列出日期、排名和原始链接，再读它们的 README，看看第一屏怎样解释产品用途。
 
+榜单是我们自己采集的工作区数据。新安装的实例需要接入数据源或导入记录。你也可以用同样的结构跟踪竞品发布、客户反馈或工单。
 
+<details>
+<summary>查看这次查询的结果 · 25 个有记录的日期，103 个仓库</summary>
 
+2026 年 11 月 18 日至 12 月 17 日，工作区共保存了 369 条 GitHub Trending 日榜观察。以下天数只统计有记录的日期，README 内容按调研时的版本概括。
 
-**1flowbase 是一个可自托管的 AI Gateway 与 AI 应用运行时。**
+| 项目 | 有记录的上榜天数 | 从 README 首屏能看懂什么 |
+| --- | ---: | --- |
+| [Context Mode](https://github.com/mksglu/context-mode) | 7 | 怎样减少工具输出占用的 Agent 上下文 |
+| [LangBot](https://github.com/langbot-app/LangBot) | 4 | 怎样把 AI 助手接入团队正在用的聊天软件 |
+| [Hindsight](https://github.com/hindsightai/hindsight) | 3 | 怎样让 Agent 从已有经历中学习 |
 
-从统一接入模型开始，在同一个运行时里沉淀会话数据，并继续构建 **Workflow、API、业务数据与 React 应用**。所有能力以 API 为基础，并可通过 MCP 交给 Agent 理解、构建和管理。
+</details>
 
-**分发智能，沉淀数据，构建应用。**
+### 做 SEO 时，把发布记录和搜索结果放在一起
 
----
+假设你改了安装指南的标题。一周后网站流量上升，值得把同样的写法推广到其他页面吗？
 
-## 项目理念
+1. **先查历史。** 在业务表里用页面 URL 关联目标关键词、旧标题、发布时间和会话来源。让 Agent 先查上次改动及其依据。
+2. **记录执行过程。** 用 [Agent Logs](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/) 采集 Claude Code 或 Codex 的对话、工具调用和可用的 Token 数据。把实际发布版本补进记录。
+3. **核对结果。** 从 Google Search Console 导出同一页面和查询词的展示、点击与点击率。用 [Umami 插件](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/umami) 查看落地页访问、来源和已配置的下载事件。
+4. **把结论留给下次。** 如果新增访客主要来自 GitHub，搜索点击没有改善，就把来源变化和待验证问题写进[团队知识库](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/)。下一次任务可以通过 MCP 查回这些依据。
 
-- **会话记录**。在 PostgreSQL 中查看网关对话和采集器导入的本地会话。请按业务需要设置保留策略与访问权限，分别验证网关外发脱敏和本地记录。
-- **一个“模型”可以是一条 Workflow**：高能力模型负责规划、判断与审计，低成本模型负责执行，组合后作为虚拟模型统一发布；模型本身也可以作为另一个模型的 Tool。
-- **三种协议，一个入口**：支持 Anthropic Messages、OpenAI Chat Completions、OpenAI Responses 之间的转换，应用层不随供应商变化而改动。
-- **为 Agent 而设计**：GUI 能做的运行时操作都建立在 API 之上，API 再通过 MCP 暴露给 Agent。MCP Gateway 采用 `list / get / call` 渐进式工具发现，避免把大量 Tool 一次性塞进上下文。
-- **低代码效率 + 原生 React 自由度**：业务数据表可动态创建；UI 使用 React 代码区块编写，可直接使用整个 React 生态，而不是封闭的拖拽编辑器。
+Search Console 提供搜索表现，Umami 记录到站后的行为。两份数据需要按页面和时间对照。单凭流量变化无法判断某次改动的效果。
 
-```text
-Human → GUI ─┐
-             ├→ API → AI Gateway / Workflow / Data / React UI → AI Application
-Agent → MCP ─┘
-```
+## 同一条业务记录，三种使用方式
 
----
-
-## 快速开始
-
-### Windows、macOS 和 Linux 原生包
-
-从 [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest) 下载原生便携包。压缩包自带 Rust 服务、管理后台和 PostgreSQL 18，无需预装 Docker、Node.js 或数据库。
-
-- **Windows (x64)**：`1flowbase-windows-x64.zip`
-- **macOS (Apple Silicon / Intel)**：`1flowbase-macos-arm64.tar.gz` / `1flowbase-macos-x64.tar.gz`
-- **Linux (x64 / arm64)**：`1flowbase-linux-x64.tar.gz` / `1flowbase-linux-arm64.tar.gz`
-
-完整解压到可写目录，首次启动前在程序旁的 `.env` 设置自己的 `BOOTSTRAP_ROOT_PASSWORD`。Windows 双击 `1flowbase.exe`，macOS 和 Linux 以普通用户运行 `./start.sh`。默认地址为 `http://127.0.0.1:7800`。
-
-按 Ctrl+C 停止服务，等待数据库退出。升级前单独备份 `.env` 和 `data/`。详见[原生版运行与升级说明](../../docker/native/README_CN.md)。
-
-完整启动说明与阿里云镜像加速配置见 [快速安装与部署文档](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme_cn)。
-
-### 方式二：Docker 一键部署
-
-需要 Docker 和 Docker Compose。建议先阅读 [Shell 脚本](../../scripts/shell/docker-deploy.sh)或 [PowerShell 脚本](../../scripts/powershell/docker-deploy.ps1)。Docker 默认地址为 `http://localhost:3100`。
-
-**Linux / macOS**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/shell/docker-deploy.sh | sh
-```
-
-**Windows PowerShell**
-
-```powershell
-irm https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/powershell/docker-deploy.ps1 | iex
-```
-
-**Windows CMD**
-
-```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/powershell/docker-deploy.ps1 | iex"
-```
-
-按提示完成配置即可启动。完整保存会话会产生较大数据量，高流量生产环境请提前评估存储容量、保留周期、备份与合规策略。
-
-### Git 源码启动
-
-**环境要求**
-
-- Node.js `>=24.22.1`
-- pnpm `12.21.0`（执行 `corepack enable` 和 `corepack install --global pnpm@12.21.0`）
-- Rust stable 工具链（Cargo），版本 `1.99` 或更高
-- Docker 与 Docker Compose（用于 PostgreSQL 等中间件）
-
-**启动**
-
-在仓库根目录执行：
-
-```bash
-git clone https://github.com/taichuy/1flowbase.git
-cd 1flowbase
-```
-
-Linux 且有用户 systemd manager 时，首次源码构建前建议应用开发资源配置，
-并把安装后的用户级包装器放到 PATH 前面：
-
-```bash
-bash scripts/shell/apply-resource-limits.sh
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Rust 通常使用可用 CPU 和内存的一半，在容量允许时尽量满足 2 个逻辑 CPU、8 GiB
-的构建预算。低配机器允许超过半机，内存仍保留系统和服务余量。这是预算目标，
-不是已经验证的最低硬件要求；支持显式本地覆盖。Windows/macOS 使用同一 CPU 策略，
-Linux systemd 内存配额不适用于这两个平台。详见[资源配置](../../scripts/README.md#dev-runtime)。
-
-首次开发先预编译 Rust 测试目标，再启动服务：
-
-```bash
-node scripts/node/reset-rust-cache/cli.js --warmup-only
-node scripts/node/dev-up.js
-```
-
-`--warmup-only` 先获取锁定依赖，再串行预编译构建和测试目标，保留已有缓存及运行中的服务，
-不会执行测试。之后日常启动直接运行 `dev-up`，复用已有缓存即可。
-
-`dev-up` 会启动 Docker 中间件、安装前端依赖、构建并运行后端，再启动前端。其他常用命令：
-
-```bash
-node scripts/node/dev-up.js status
-node scripts/node/dev-up.js stop
-node scripts/node/dev-up.js restart --frontend-only
-node scripts/node/dev-up.js restart --backend-only
-```
-
-日志写入 `tmp/logs/`。更多常用脚本见 [scripts/README.md](../../scripts/README.md)。
-
----
-
-## 与其他工具对比
-
-| 当前任务 | 可以先评估 | 再看 1flowbase 的哪部分 |
+| 谁在操作 | 使用入口 | 以网站增长看板为例 |
 | --- | --- | --- |
-| 统一模型入口 | New API、Magpie、LiteLLM 或 OpenRouter 的渠道与协议 | [网关配置、对话留存和工作流发布](https://1flowbase.taichuy.com/zh/alternatives/new-api-sub2api-magpie/?utm_source=github&utm_medium=readme_cn) |
-| 保存跨工具上下文 | Claude-Mem 的会话观察和 Mem0 的应用记忆 | [原始记录、人工确认的决定和权限](https://1flowbase.taichuy.com/zh/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme_cn) |
-| 知识检索与自动化 | Dify 的知识与工作流、n8n 的系统连接 | [在问答后维护业务记录](https://1flowbase.taichuy.com/zh/alternatives/dify/?utm_source=github&utm_medium=readme_cn) |
-| 业务应用 | NocoBase 的应用开发，或用 Supabase 搭建数据后端 | [原生部署、动态建表与 React 区块](https://1flowbase.taichuy.com/zh/alternatives/nocobase/?utm_source=github&utm_medium=readme_cn) |
+| 团队成员 | **GUI** · 数据表、表单与 React 页面 | 查看趋势，确认发布版本，填写复盘结论 |
+| 现有程序 | **API** · 为业务表开启接口 | 定期写入榜单快照、指标和来源链接 |
+| AI Agent | **MCP** · 挂载经授权的工具 | 查询历史，比较变化，起草下次修改建议 |
 
----
+你可以先让 Agent 只读。需要它写入时，再开放指定操作并配置角色权限。反复执行的步骤可以编排成工作流，按时间、事件或接口请求触发。
 
-## Roadmap
+[查看应用功能](https://1flowbase.taichuy.com/zh/features/) · [接入 MCP](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/) · [验证工具权限](https://1flowbase.taichuy.com/zh/docs/mcp-tool-checks/)
 
-- 开箱即用的应用模板（AI Gateway、多模型路由、企业 AI Gateway、AI 教育平台、Agent 应用后端）
-- 优化官方 MCP Tool 描述，让 Codex 等 Coding Agent 无需阅读源码即可构建应用
-- 完善 AI 会话数据的生命周期管理
+## 让 Agent 使用业务数据时，哪些内容会发给外部模型？
 
----
+以客服工单为例。团队希望模型总结问题，同时让内部项目编号留在自己的系统里。
 
-## 使用教程、场景模板与选型对比
+在扩展中心启用 [隐私脱敏插件](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/privacy-masking)，把规则 `EXP-[0-9]{3}` 绑定到发送请求的工作流或模型供应商实例。用一条模拟工单检查三处内容。
 
-- [1flowbase 对比 New API、Sub2API 与 Magpie：会话记录、工作流和隐私脱敏](https://1flowbase.taichuy.com/zh/alternatives/new-api-sub2api-magpie/?utm_source=github&utm_medium=readme_cn)
-- [1flowbase 对比 NocoBase：Rust 跨平台原生包与 AI 应用底座](https://1flowbase.taichuy.com/zh/alternatives/nocobase/?utm_source=github&utm_medium=readme_cn)
-- [企业大模型隐私脱敏合规网关方案（SSE 流式还原与审计边界）](https://1flowbase.taichuy.com/zh/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme_cn)
-- [一套开源网关管齐 Claude Code、OpenClaw 与 Codex：三级轨迹、Token 账单与渐进式 MCP](https://1flowbase.taichuy.com/zh/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme_cn)
-- [跨 Agent 日志汇总与结构化 PostgreSQL 记忆库模板](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme_cn)
-- [让 GLM-5.2 在 Claude Code 里看图](https://1flowbase.taichuy.com/zh/docs/glm-vision/?utm_source=github&utm_medium=readme_cn)
-- [完整在线文档目录](https://1flowbase.taichuy.com/zh/docs/?utm_source=github&utm_medium=readme_cn) · [官网交互演示](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn)
+| 位置 | 示例内容 |
+| --- | --- |
+| 用户发送 | 请查一下 `EXP-042` 的交付进度 |
+| 受控测试上游应收到 | 请查一下 `{{PROJECT_k7df5q2m}}` 的交付进度 |
+| 开启还原、模型原样返回占位符且映射有效时 | 客户端再次看到 `EXP-042` |
 
----
+即使占位符被拆到不同的 SSE 分片里，插件也能拼接后再尝试还原。实际占位符随配置变化。先在受控上游核对请求正文，再检查客户端显示和审计记录。
 
-## 仓库目录布局
+> 规则只覆盖绑定路径和命中的字段。本地文件、历史记录和独立采集器上传的原始会话仍需单独管理。使用外部模型前请检查授权范围和日志保留策略。
 
-```text
-web/          前端根目录，基于 pnpm + Turbo 运作
-api/          Rust 后端 Workspace 工作区
-api/apps/     后端服务入口
-api/crates/   共享后端 Crate 包
-api/plugins/  插件源码工作区、HostExtension 清单与模板
-docker/       本地中间件编排与自托管服务栈
-scripts/      仓库级开发、测试、验证与调试脚本
-```
+[查看脱敏配置与测试](https://1flowbase.taichuy.com/zh/docs/privacy-masking/) · [查看网关实现](https://github.com/taichuy/1flowbase/blob/main/docs/architecture/privacy-masking.md)
 
----
+## 也可以从一个独立功能开始
 
-## 参与贡献
+| 你想完成的工作 | 可以直接使用或参考的实现 |
+| --- | --- |
+| 统一模型入口 | [自托管 AI Gateway](https://1flowbase.taichuy.com/zh/templates/ai-gateway-form-router/) 支持 OpenAI Responses、Chat Completions 和 Anthropic Messages。用[智能路由](https://1flowbase.taichuy.com/zh/docs/smart-routing/)按任务选择模型。 |
+| 让多个模型共同回答 | [Fusion 工作流](https://1flowbase.taichuy.com/zh/docs/fusion-workflow/)并行调用多个模型，汇总后发布成一个模型接口。 |
+| 归档 Claude Code 和 Codex 历史 | [本地采集器](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/)可以沿用现有网关。查看对话和工具轨迹，按来源提供的用量估算费用。网关路由与重试需要对应的[调用记录](https://1flowbase.taichuy.com/zh/docs/token-bom/)。 |
+| 把工作流接进微信 | [微信助手模板](https://1flowbase.taichuy.com/zh/templates/wechat-ai-assistant-event-cli/)演示如何接收截图并交给模型解释。 |
 
-非常欢迎社区贡献。在提交 Pull Request 之前，请运行以下验证脚本：
+## 在本机运行
 
-```bash
-node scripts/node/verify.js repo
-```
+1. 从 [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest) 下载对应系统的原生包，完整解压到可写目录。包含 Rust 服务、管理后台和 PostgreSQL 18。
+2. 首次启动前，在 `.env` 中将 `BOOTSTRAP_ROOT_PASSWORD` 改为自己的强密码。
+3. Windows 双击 `1flowbase.exe`。macOS 或 Linux 在解压目录运行 `./start.sh`。
+4. 打开 <http://127.0.0.1:7800>，用 `root` 和设置的密码登录。使用 Docker Compose 时，请按[部署指南](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/)操作，默认后台端口为 `3100`。
 
-项目开发指导准则：
+**第一次试用**，可以在工作区建一张「页面改动」表，填入一条测试记录，包含页面、改动、发布日期和待验证问题。开启查询 API，按 [MCP 指南](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/) 只挂载这张表的查询工具，连接 Claude Code 或 Codex，然后问：
 
-- [AGENTS.md](../../AGENTS.md)
-- [web/AGENTS.md](../../web/AGENTS.md)
-- [api/AGENTS.md](../../api/AGENTS.md)
+> 查询「页面改动」表。上次改了哪个页面？还有什么没验证？请引用原始记录，不要修改数据。
 
----
+把回答和页面上的记录对照。两边能读到同一条数据后，再接入真实业务。
 
-## 友情链接
+## 继续阅读与参与
 
-- [Linux.do](https://linux.do/) - 学 AI，上 L 站。
-- [Aionui](https://github.com/iOfficeAI/AionUi) - 手机远程控制 AI 干活。
-- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - 专为 AI 智能体设计的 Office 套件。
-- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek 网页对话浏览器扩展插件。
-- [MuseAI](https://github.com/yejiming/MuseAI) - 本地 AI 伴侣、文字冒险与穿书互动应用。
-- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - 专为前端工程设计的 AI Agent 系统。
-- [RedBox](https://github.com/Jamailar/RedBox) - 面向小红书创作者的本地化 AI 创作工作台。
+准备自己搭建类似系统？可以从 [Rust 与 PostgreSQL 架构](https://1flowbase.taichuy.com/zh/docs/architecture/)、[插件开发指南](https://1flowbase.taichuy.com/zh/docs/plugin-extensions/)和[官方插件仓库](https://github.com/taichuy/1flowbase-official-plugins)开始。欢迎 Star 收藏，或在 [Issues](https://github.com/taichuy/1flowbase/issues) 分享你希望 Agent 接入的业务场景。
 
----
-
-## 协议
-
-社区版按 [Apache-2.0](../../LICENSE) 开源，允许商用。除系统设置开放的配置项外，社区希望保留 1flowbase 标识和链接。这项请求独立于许可证条款。付费多租户和商业白标授权尚未推出。详见[许可说明](https://1flowbase.taichuy.com/zh/license/?utm_source=github&utm_medium=readme_cn)。
-
----
-
-## 贡献者
-
-<p align="center">
-  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
-  </a>
-</p>
-
----
-
-## Star 增长历史
-
-<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
- </picture>
-</a>
-
----
-
-<div align="center">
-
-**如果你希望 Agent 跨 AI、MCP、应用后端与 React 界面搭建并运营自托管应用，欢迎给 1flowbase 点一个 Star。**
-
-[报告 Bug](https://github.com/taichuy/1flowbase/issues) · [提出新需求](https://github.com/taichuy/1flowbase/issues)
-
-</div>
+[贡献指南](https://github.com/taichuy/1flowbase/blob/main/CONTRIBUTING.md) · [Apache License 2.0](https://github.com/taichuy/1flowbase/blob/main/LICENSE)

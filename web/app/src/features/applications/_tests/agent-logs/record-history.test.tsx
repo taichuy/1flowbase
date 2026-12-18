@@ -250,3 +250,26 @@ test('late older page from the previous record cannot change the active record h
   expect(result.current.hasNextPage).toBe(false);
   expect(result.current.isFetchingNextPage).toBe(false);
 });
+
+test('sequence ties only suffix later occurrences within the same record', async () => {
+  const history = page([6, 7], false);
+  history.items[1].messages.splice(1, 0, {
+    role: 'context',
+    sequence: 1,
+    content: 'another event'
+  });
+  api.fetchApplicationLogRecordConversationMessages.mockResolvedValue(history);
+  mount();
+  expect(await screen.findByText('answer 7')).toBeInTheDocument();
+  const ids = screen.getAllByRole('article').map((item) => item.dataset.testid);
+  expect(new Set(ids).size).toBe(7);
+  expect(ids).toEqual([
+    'record-record-6-1',
+    'record-record-6-2',
+    'record-record-6-8',
+    'record-record-7-1',
+    expect.any(String),
+    'record-record-7-2',
+    'record-record-7-8'
+  ]);
+});

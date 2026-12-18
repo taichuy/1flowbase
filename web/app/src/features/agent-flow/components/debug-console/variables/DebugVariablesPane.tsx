@@ -1,12 +1,12 @@
 import {
   useEffect,
-  useMemo,
+  useLayoutEffect,
+  useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent
 } from 'react';
 import {
-  Collapse,
   Empty,
   Input,
   Button,
@@ -16,6 +16,7 @@ import {
   Typography
 } from 'antd';
 
+import { CollapseShell } from '../../../../../shared/ui/collapse-shell/CollapseShell';
 import type { AgentFlowVariableGroup } from '../../../api/runtime';
 import { i18nText } from '../../../../../shared/i18n/text';
 import './debug-variables-pane.css';
@@ -56,9 +57,28 @@ export interface SelectedVariableInfo {
 const DEFAULT_SIDEBAR_WIDTH = 270;
 const MIN_SIDEBAR_WIDTH = 140;
 
-type SelectableVariableItem = AgentFlowVariableGroup['items'][number] & {
-  selectionKey: string;
+type VariableItem = AgentFlowVariableGroup['items'][number];
+
+type Selection = {
+  key: string;
+  draft?: { source: unknown; artifactRef?: string; text: string };
 };
+
+function variableKey(groupIndex: number, itemIndex: number, item: VariableItem) {
+  return `${groupIndex}:${itemIndex}:${item.key}`;
+}
+
+function resolveSelection(groups: AgentFlowVariableGroup[], key?: string) {
+  let first: { item: VariableItem; selectionKey: string } | undefined;
+  for (const [groupIndex, group] of groups.entries()) {
+    for (const [itemIndex, item] of group.items.entries()) {
+      const selectionKey = variableKey(groupIndex, itemIndex, item);
+      if (!key || key === selectionKey) return { item, selectionKey };
+      first ??= { item, selectionKey };
+    }
+  }
+  return first;
+}
 
 export function DebugVariablesPane({
   groups,
@@ -81,76 +101,48 @@ export function DebugVariablesPane({
   onSidebarResizeStart?: (event: ReactMouseEvent<HTMLDivElement>) => void;
   onSidebarResizeKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
 }) {
-  const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const [selectedValueText, setSelectedValueText] = useState('');
-  const effectiveSidebarWidth = useMemo(() => {
-    const minWidth = sidebarMinWidth ?? MIN_SIDEBAR_WIDTH;
-    const maxWidth = sidebarMaxWidth ?? Number.POSITIVE_INFINITY;
-    const baseWidth = sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH;
-
-    return Math.max(minWidth, Math.min(baseWidth, maxWidth));
-  }, [sidebarWidth, sidebarMaxWidth, sidebarMinWidth]);
-  const allItems = useMemo<SelectableVariableItem[]>(
-    () =>
-      groups.flatMap((group, groupIndex) =>
-        group.items.map((item, itemIndex) => ({
-          ...item,
-          selectionKey: `${groupIndex}:${itemIndex}:${item.key}`
-        }))
-      ),
-    [groups]
-  );
-  const selectedItem = useMemo(
-    () =>
-      selectedKey
-        ? allItems.find((item) => item.selectionKey === selectedKey)
-        : null,
-    [selectedKey, allItems]
+  const [selection, setSelection] = useState<Selection>();
+  const selected = resolveSelection(groups, selection?.key);
+  const selectedItem = selected?.item;
+  const selectedKey = selected?.selectionKey;
+  const draft = selection?.draft;
+  const value = selectedItem?.value;
+  const artifactRef = selectedItem?.artifactRef;
+  // Forget removed selections and obsolete edits, even if their source returns later.
+  if (selection && selection.key !== selectedKey) {
+    setSelection(undefined);
+  } else if (
+    draft &&
+    selectedKey &&
+    (!Object.is(draft.source, value) || draft.artifactRef !== artifactRef)
+  ) {
+    setSelection({ key: selectedKey });
+  }
+  const selectedValueText = draft?.text ?? formatValue(value);
+  const effectiveSidebarWidth = Math.max(
+    sidebarMinWidth ?? MIN_SIDEBAR_WIDTH,
+    Math.min(sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH, sidebarMaxWidth ?? Infinity)
   );
 
+  const pendingLoad = useRef<{ request?: symbol }>({});
+  useLayoutEffect(() => {
+    const load = pendingLoad.current;
+    return () => {
+      load.request = undefined;
+    };
+  }, [selectedKey, artifactRef, value]);
+
+  // The cache header also observes runtime refreshes/removals without a click.
+  const key = selectedItem?.key;
+  const label = selectedItem?.label;
+  const isReadOnly = selectedItem?.isReadOnly;
   useEffect(() => {
-    const nextKey = allItems.at(0)?.selectionKey ?? null;
-
-    if (allItems.length === 0) {
-      if (selectedKey !== null) {
-        setSelectedKey(null);
-      }
-      return;
-    }
-
-    if (selectedKey === null) {
-      setSelectedKey(nextKey);
-      return;
-    }
-
-    const exists = allItems.some((item) => item.selectionKey === selectedKey);
-    if (!exists) {
-      setSelectedKey(nextKey);
-    }
-  }, [allItems, selectedKey]);
-
-  useEffect(() => {
-    if (!selectedItem) {
-      setSelectedValueText('');
-      return;
-    }
-
-    setSelectedValueText(formatValue(selectedItem.value));
-  }, [selectedItem]);
-
-  // 通知父级选中项变化
-  useEffect(() => {
-    if (selectedItem) {
-      onSelectedChange?.({
-        label: selectedItem.label,
-        value: selectedItem.value,
-        key: selectedItem.key,
-        isReadOnly: selectedItem.isReadOnly
-      });
-    } else {
-      onSelectedChange?.(null);
-    }
-  }, [selectedKey, selectedItem, onSelectedChange]);
+    onSelectedChange?.(
+      key !== undefined && label !== undefined
+        ? { key, label, value, isReadOnly }
+        : null
+    );
+  }, [selectedKey, key, label, value, isReadOnly, onSelectedChange]);
 
   function handleVariableValueBlur() {
     if (!selectedItem || selectedItem.isReadOnly) {
@@ -163,19 +155,27 @@ export function DebugVariablesPane({
   }
 
   async function handleLoadFullValue() {
-    if (!selectedItem?.artifactRef || !onLoadFullValue) {
+    if (!selectedKey || !selectedItem?.artifactRef || !onLoadFullValue) {
       return;
     }
 
+    const request = Symbol();
+    pendingLoad.current.request = request;
     const fullValue = await onLoadFullValue(selectedItem.artifactRef);
-    setSelectedValueText(formatValue(fullValue));
-    onSelectedValueChange?.(selectedItem.key, fullValue);
-    onSelectedChange?.({
-      label: selectedItem.label,
-      value: fullValue,
-      key: selectedItem.key,
-      isReadOnly: selectedItem.isReadOnly
-    });
+    // Only the still-selected request may commit after the async read.
+    if (pendingLoad.current.request === request) {
+      setSelection({
+        key: selectedKey,
+        draft: { source: value, artifactRef, text: formatValue(fullValue) }
+      });
+      onSelectedValueChange?.(selectedItem.key, fullValue);
+      onSelectedChange?.({
+        label: selectedItem.label,
+        value: fullValue,
+        key: selectedItem.key,
+        isReadOnly: selectedItem.isReadOnly
+      });
+    }
   }
 
   if (groups.length === 0) {
@@ -203,18 +203,17 @@ export function DebugVariablesPane({
         style={{ width: effectiveSidebarWidth }}
         data-testid="agent-flow-editor-variable-cache-sidebar"
       >
-        <Collapse
+        <CollapseShell
           defaultActiveKey={defaultGroupKeys}
-          expandIconPlacement="end"
+          expandIconPosition="end"
           className="agent-flow-editor__debug-variables-collapse"
-          ghost
-          size="small"
+          variant="compact"
           items={groups.map((group, groupIndex) => {
             const groupKey = `${groupIndex}:${group.title}`;
 
             return {
               key: groupKey,
-              label: (
+              header: (
                 <Typography.Text
                   ellipsis={{ tooltip: false }}
                   className="agent-flow-editor__debug-variables-group-title"
@@ -225,7 +224,7 @@ export function DebugVariablesPane({
               children: (
                 <div className="agent-flow-editor__debug-variables-group">
                   {group.items.map((item, itemIndex) => {
-                    const selectionKey = `${groupIndex}:${itemIndex}:${item.key}`;
+                    const selectionKey = variableKey(groupIndex, itemIndex, item);
 
                     return (
                       <button
@@ -235,7 +234,11 @@ export function DebugVariablesPane({
                         className={`agent-flow-editor__debug-variables-item ${
                           selectedKey === selectionKey ? 'is-selected' : ''
                         }`}
-                        onClick={() => setSelectedKey(selectionKey)}
+                        onClick={() => {
+                          if (selectionKey !== selectedKey) {
+                            setSelection({ key: selectionKey });
+                          }
+                        }}
                       >
                         <Tooltip title={item.label} placement="top">
                           <span className="agent-flow-editor__debug-variables-item-text">
@@ -275,7 +278,7 @@ export function DebugVariablesPane({
         role="separator"
       />
       <div className="agent-flow-editor__debug-variables-detail">
-        {selectedItem ? (
+        {selectedItem && selectedKey ? (
           <>
             {selectedItem.isTruncated && selectedItem.artifactRef ? (
               <Space
@@ -292,13 +295,18 @@ export function DebugVariablesPane({
               </Space>
             ) : null}
             <Input.TextArea
-              key={selectedItem.selectionKey}
+              key={selectedKey}
               style={{ height: '100%' }}
               aria-label={i18nText('agentFlow', 'auto.variable_value_edit_box')}
               className="agent-flow-editor__debug-variables-detail-value"
               disabled={selectedItem.isReadOnly || selectedItem.isTruncated}
               onBlur={handleVariableValueBlur}
-              onChange={(event) => setSelectedValueText(event.target.value)}
+              onChange={(event) =>
+                setSelection({
+                  key: selectedKey,
+                  draft: { source: value, artifactRef, text: event.target.value }
+                })
+              }
               value={selectedValueText}
               placeholder={
                 selectedItem.isReadOnly

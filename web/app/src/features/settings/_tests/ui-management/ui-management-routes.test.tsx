@@ -498,10 +498,12 @@ test('tab rename and reorder share the existing tab contract; delete refreshes t
       screen.queryByRole('dialog', { name: '重命名' })
     ).not.toBeInTheDocument()
   );
-  await waitFor(() =>
-    expect(tabsPanel.getByRole('button', { name: '上移 Reports' })).toBeEnabled()
-  );
-  fireEvent.click(tabsPanel.getByRole('button', { name: '上移 Reports' }));
+  const more = tabsPanel.getByRole('button', { name: '更多操作 Reports' });
+  expect(tabsPanel.queryByRole('button', { name: '删除 Reports' })).not.toBeInTheDocument();
+  await waitFor(() => expect(more).toBeEnabled());
+  fireEvent.click(more);
+  expect(await screen.findByRole('menuitem', { name: '下移' })).toHaveAttribute('aria-disabled', 'true');
+  fireEvent.click(screen.getByRole('menuitem', { name: '上移' }));
   await waitFor(() =>
     expect(api.updateTab).toHaveBeenCalledWith(
       'a',
@@ -518,10 +520,10 @@ test('tab rename and reorder share the existing tab contract; delete refreshes t
     'csrf',
     expect.any(String)
   );
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: '删除 Reports' })).toBeEnabled()
-  );
-  fireEvent.click(screen.getByRole('button', { name: '删除 Reports' }));
+  await waitFor(() => expect(more).toBeEnabled());
+  fireEvent.click(more);
+  fireEvent.click(await screen.findByRole('menuitem', { name: '删除' }));
+  expect(api.deleteTab).not.toHaveBeenCalled();
   await screen.findByText('删除此标签页？');
   api.listTabs.mockResolvedValue([first]);
   fireEvent.click(screen.getByRole('button', { name: /确\s*定/ }));
@@ -598,16 +600,17 @@ test('a partially rejected tab reorder stays locked until all writes settle, the
   fireEvent.click(await screen.findByRole('button', { name: '编辑 Page A' }));
   fireEvent.click(screen.getByRole('tab', { name: '页面 Tabs' }));
   const tabsPanel = await findReportsTabPanel();
-  fireEvent.click(tabsPanel.getByRole('button', { name: '上移 Reports' }));
+  fireEvent.click(tabsPanel.getByRole('button', { name: '更多操作 Reports' }));
+  fireEvent.click(await screen.findByRole('menuitem', { name: '上移' }));
   await waitFor(() => expect(api.updateTab).toHaveBeenCalledTimes(2));
   await waitFor(() =>
-    expect(screen.getByRole('button', { name: '上移 Reports' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '更多操作 Reports' })).toBeDisabled()
   );
   expect(api.listTabs).toHaveBeenCalledTimes(1);
   await act(async () => finish());
   await screen.findByText('操作失败，请重试。');
   expect(api.listTabs).toHaveBeenCalledTimes(2);
-  expect(screen.getByRole('button', { name: '上移 Reports' })).toBeEnabled();
+  expect(screen.getByRole('button', { name: '更多操作 Reports' })).toBeEnabled();
 });
 
 test.each(['page', 'group'])(
@@ -696,6 +699,23 @@ test('readonly route visibility is an indicator without a mutation action', asyn
     screen.queryByRole('button', { name: '隐藏此节点 Page A' })
   ).not.toBeInTheDocument();
   expect(api.update).not.toHaveBeenCalled();
+});
+
+test('route groups toggle immediately without transient rows in the virtual list', async () => {
+  api.list.mockResolvedValue([{ ...nodes[0], kind: 'group', children: [nodes[1]] }]);
+  render(<AppProviders><RouteManagementTab /></AppProviders>);
+  await screen.findByText('Page B');
+  const group = row('a').closest('.navigation-management-tree__item')!;
+  const toggle = group.querySelector('.navigation-management-tree__switcher')!;
+  const observer = new MutationObserver(() => {});
+  observer.observe(group.parentElement!, { childList: true, subtree: true });
+  fireEvent.click(toggle);
+  expect(row('b')).toBeNull();
+  fireEvent.click(toggle);
+  expect(row('b')).toBeInTheDocument();
+  const inserted = observer.takeRecords().flatMap(({ addedNodes }) => Array.from(addedNodes));
+  observer.disconnect();
+  expect(inserted.some(node => node instanceof Element && node.matches('.ant-tree-treenode-motion'))).toBe(false);
 });
 
 test('open links use the topbar route and nested page route in a new tab, including readonly', async () => {

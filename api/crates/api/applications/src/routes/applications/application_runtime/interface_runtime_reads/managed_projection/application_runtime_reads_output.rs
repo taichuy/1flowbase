@@ -1010,6 +1010,7 @@ impl InterfaceContract for ApplicationRuntimeReadsOutput {
             Self::CurrentContext(response) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(usize::from(response.record_id.is_some())))]),
             Self::QueryFields(fields) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(fields.record_fields.len()+fields.trajectory_fields.len()))]),
             Self::Conversations(page) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(page.items.len()))]),
+            Self::RecordInstructions(page) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(page.items.len()))]),
             Self::RecordTraceTree(tree) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(tree.nodes.len()))]),
             Self::RecordTraceChildren(page) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(page.items.len()))]),
             Self::Records(page) => mp::object_value([("variant",serde_json::json!("LogQueryResult")),("item_count",serde_json::json!(page.items.len()))]),
@@ -1060,6 +1061,9 @@ impl crate::openapi_interface::contract::ApiOutput for ApplicationRuntimeReadsOu
                 crate::routes::applications_group::event_projection::runtime::document(value)
             }
             Self::Conversations(value) => {
+                crate::routes::applications_group::event_projection::runtime::document(value)
+            }
+            Self::RecordInstructions(value) => {
                 crate::routes::applications_group::event_projection::runtime::document(value)
             }
             Self::RecordTraceTree(value) => {

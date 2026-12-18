@@ -4,6 +4,8 @@ use super::*;
 fn input(scope: AgentLogsDeleteScope) -> AgentLogsDeleteJobCreate {
     let mut scope = scope;
     match &mut scope {
+        AgentLogsDeleteScope::SelectedConversations { .. }
+        | AgentLogsDeleteScope::Selected { .. } => {}
         AgentLogsDeleteScope::AllTime { batch_size, .. }
         | AgentLogsDeleteScope::TimeRange { batch_size, .. } => {
             *batch_size = std::num::NonZeroU32::new(1)
@@ -428,4 +430,93 @@ async fn workflow_observation_cleanup_busy_admission_does_not_create_a_hidden_jo
         .await
         .unwrap()
         .is_none());
+}
+
+#[tokio::test]
+async fn selected_logs_keep_unchecked_task_at_same_timestamp() {
+    let (store, scope, app) = setup().await;
+    let at = "2026-10-07T00:00:00Z";
+    let keep = ingest_turn(&store, scope, app, "keep", at).await;
+    let remove = ingest_turn(&store, scope, app, "remove", at).await;
+    let (service, actor) = delete_service(&store, scope, app).await;
+    let selected = |record_ids| {
+        input(AgentLogsDeleteScope::Selected {
+            record_ids,
+            batch_size: std::num::NonZeroU32::new(100).unwrap(),
+        })
+    };
+    assert!(service
+        .start_deletion(&actor, app, selected(vec![]))
+        .await
+        .is_err());
+    let job = service
+        .start_deletion(&actor, app, selected(vec![remove]))
+        .await
+        .unwrap();
+    assert_eq!(job.total_records, 1);
+    store
+        .advance_agent_logs_delete_job(job.job_id)
+        .await
+        .unwrap();
+    assert!(store
+        .application_log_record(app, remove)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(store
+        .application_log_record(app, keep)
+        .await
+        .unwrap()
+        .is_some());
+}
+
+#[tokio::test]
+async fn checked_conversation_removes_all_its_tasks_and_keeps_other_conversations() {
+    let (store, scope, app) = setup().await;
+    let at = "2026-10-07T00:00:00Z";
+    let first = ingest_turn(&store, scope, app, "first", at).await;
+    let second = ingest_turn(&store, scope, app, "second", at).await;
+    let mut other = event("other", 0, AgentLogEventKind::User, Some("keep"));
+    other.source_session_id = "other-session".into();
+    other.occurred_at = at.into();
+    let keep = AgentLogsService::new(store.clone())
+        .ingest(app, scope, Uuid::now_v7(), batch(vec![other]))
+        .await
+        .unwrap()
+        .record_ids[0];
+    let conversation: Uuid =
+        sqlx::query_scalar("select log_conversation_id from application_run_log_tasks where id=$1")
+            .bind(first)
+            .fetch_one(store.pool())
+            .await
+            .unwrap();
+    let (service, actor) = delete_service(&store, scope, app).await;
+    let job = service
+        .start_deletion(
+            &actor,
+            app,
+            input(AgentLogsDeleteScope::SelectedConversations {
+                log_conversation_ids: vec![conversation],
+                batch_size: std::num::NonZeroU32::new(100).unwrap(),
+            }),
+        )
+        .await
+        .unwrap();
+    assert_eq!(job.total_records, 2);
+    store
+        .advance_agent_logs_delete_job(job.job_id)
+        .await
+        .unwrap();
+    for id in [first, second] {
+        assert!(store
+            .application_log_record(app, id)
+            .await
+            .unwrap()
+            .is_none());
+    }
+    assert!(store
+        .application_log_record(app, keep)
+        .await
+        .unwrap()
+        .is_some());
 }

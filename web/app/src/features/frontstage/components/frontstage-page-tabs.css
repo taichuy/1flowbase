@@ -13,7 +13,7 @@
   border: 1px solid transparent;
   border-radius: 6px;
   transition:
-    background 150ms ease,
+    background-color 150ms ease,
     border-color 150ms ease;
 }
 
@@ -56,5 +56,19 @@
 @media (max-width: 991px) {
   .frontstage-page-tabs {
     --frontstage-page-content-inline: 14px;
+  }
+}
+
+@media (any-hover: none) {
+  .frontstage-page-tabs__label-actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frontstage-page-tabs__label,
+  .frontstage-page-tabs__label-actions {
+    transition: none;
   }
 }

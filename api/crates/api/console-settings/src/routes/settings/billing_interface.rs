@@ -1,5 +1,6 @@
 use crate::openapi_interface::json_contract::{self, JsonApiInput, JsonApiOutput};
 mod managed_projection;
+mod sync_jobs;
 
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
@@ -52,7 +53,8 @@ pub enum BillingInput {
     GetPricingCatalog(PricingCatalogQuery),
     #[serde(serialize_with = "json_contract::body")]
     ImportPricingCatalog(ImportCatalogBody),
-    SyncPricingCatalog,
+    #[serde(serialize_with = "json_contract::query")]
+    SyncPricingCatalog(super::billing::PricingSyncQuery),
     #[serde(serialize_with = "json_contract::query")]
     ListCreditAccounts(PageQuery),
     GetCreditAccount {
@@ -108,12 +110,13 @@ pub struct BillingDependencies {
     pub network_egress: crate::network_egress_client::NetworkEgressHttpClientResolver,
 }
 
-struct BillingAdapter(BillingDependencies);
+#[derive(Clone)]
+struct BillingAdapter(Arc<BillingDependencies>, sync_jobs::Registry);
 
 pub fn port(
     dependencies: BillingDependencies,
 ) -> Arc<dyn ConsoleInterfacePort<BillingInput, BillingOutput>> {
-    Arc::new(BillingAdapter(dependencies))
+    Arc::new(BillingAdapter(Arc::new(dependencies), Default::default()))
 }
 
 impl BillingAdapter {
@@ -398,40 +401,11 @@ impl BillingAdapter {
                     page_size,
                 }))
             }
-            BillingInput::SyncPricingCatalog => {
-                let (catalog, request) = self
-                    .open_pricing_catalog(actor.current_workspace_id)
+            BillingInput::SyncPricingCatalog(query) => {
+                let result = self
+                    .sync_command(actor.current_workspace_id, actor.user_id, query)
                     .await?;
-                let staged: Result<
-                    Box<dyn control_plane::ports::OfficialPricingCatalogSync>,
-                    ApiError,
-                > = async {
-                    let mut session = self.0.store.begin_official_pricing_sync().await?;
-                    for first in (1..=catalog.page_count()).step_by(4) {
-                        let mut requests = Vec::new();
-                        for number in first..=first.saturating_add(3).min(catalog.page_count()) {
-                            requests.push(catalog.read_page(number));
-                        }
-                        // Keep at most four remote pages in flight and stage each independently.
-                        for page in futures_util::future::try_join_all(requests).await? {
-                            let rules = page
-                                .into_iter()
-                                .map(|body| body_to_rule(body, actor.user_id, None))
-                                .collect::<Result<Vec<_>, _>>()?;
-                            session.stage(&rules).await?;
-                        }
-                    }
-                    Ok(session)
-                }
-                .await;
-                // Release the egress owner before committing; release failures also discard staging.
-                let summary = request.finish(staged).await?.finish().await?;
-                // Also invalidate on a retry after a previous cache invalidation failure.
-                self.0
-                    .cache_store
-                    .clear_cache_domain("model-pricing")
-                    .await?;
-                Ok(BillingOutput::Imported(serde_json::to_value(summary)?))
+                Ok(BillingOutput::Imported(result))
             }
             BillingInput::ImportPricingCatalog(body) => {
                 let (catalog, request) = self

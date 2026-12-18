@@ -137,7 +137,7 @@ pub struct BillingPricingCatalogImportResponse {
 }
 
 /// Wire fields of `control_plane::ports::PricingCatalogSyncSummary`.
-#[derive(ToSchema)]
+#[derive(ToSchema, Serialize, Clone)]
 pub struct BillingPricingCatalogSyncResponse {
     pub inserted: usize,
     pub updated: usize,
@@ -663,15 +663,65 @@ pub async fn import_pricing_catalog(
     Ok(Json(ApiSuccess::new(response)))
 }
 
+#[derive(Deserialize, Serialize, IntoParams)]
+#[into_params(parameter_in=Query)]
+#[serde(deny_unknown_fields)]
+pub struct PricingSyncQuery {
+    /// Omit for a synchronous merge. Start returns a job; status and cancel require its ID.
+    #[param(inline)]
+    pub action: Option<SyncAction>,
+    pub job_id: Option<Uuid>,
+}
+#[derive(Deserialize, Serialize, ToSchema, Copy, Clone)]
+#[serde(rename_all = "snake_case")]
+pub enum SyncAction {
+    Start,
+    Status,
+    Cancel,
+}
+
+#[derive(Serialize, ToSchema, Copy, Clone, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum SyncPhase {
+    Index,
+    Downloading,
+    Cancelling,
+    Committing,
+    Completed,
+    Cancelled,
+    Failed,
+}
+
+#[derive(Clone, Serialize, ToSchema)]
+pub struct PricingSyncStatus {
+    pub job_id: Uuid,
+    pub phase: SyncPhase,
+    pub completed_pages: usize,
+    pub total_pages: usize,
+    pub downloaded: usize,
+    pub unchanged: usize,
+    pub retry: Option<crate::model_pricing_catalog::PricingDownloadEvent>,
+    pub error: Option<String>,
+    pub summary: Option<BillingPricingCatalogSyncResponse>,
+}
+#[derive(ToSchema)]
+#[serde(untagged)]
+pub enum PricingSyncResult {
+    Summary(BillingPricingCatalogSyncResponse),
+    Job(PricingSyncStatus),
+}
+
 #[utoipa::path(
     post,
     path = "/api/console/settings/billing/pricing-catalog/sync",
     operation_id = "billing.pricing_catalog.sync",
-    summary = "Synchronize all official model prices",
-    description = "Fetch the complete official catalog and atomically update official prices and conditional rules, insert new models, and retire duplicate official records while preserving manual rules and historical IDs.",
-    responses((status = 200, body = BillingPricingCatalogSyncResponse), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
+    summary = "Synchronize official model prices",
+    description = "Atomically install missing direct-provider prices from the default feed without changing installed prices. Custom feeds retain full official catalog merge behavior.",
+    params(PricingSyncQuery),
+    responses((status = 200, body = PricingSyncResult), (status = 404, body = crate::error_response::ErrorBody), (status = 400, body = crate::error_response::ErrorBody), (status = 401, body = crate::error_response::ErrorBody), (status = 403, body = crate::error_response::ErrorBody), (status = 500, body = crate::error_response::ErrorBody))
 )]
 pub async fn sync_pricing_catalog(
+    Query(query): Query<PricingSyncQuery>,
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
 ) -> Result<Json<ApiSuccess<Value>>, ApiError> {
@@ -679,7 +729,7 @@ pub async fn sync_pricing_catalog(
         state,
         headers,
         "http.console.settings.billing.pricing-catalog.sync.v1",
-        super::billing_interface::BillingInput::SyncPricingCatalog,
+        super::billing_interface::BillingInput::SyncPricingCatalog(query),
         true,
     )
     .await?

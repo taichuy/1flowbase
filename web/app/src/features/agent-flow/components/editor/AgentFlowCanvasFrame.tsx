@@ -462,7 +462,7 @@ export function AgentFlowCanvasFrame({
 
   function handleResetVariableCache() {
     debugSession.resetVariableCache();
-    setSelectedVariable(null);
+    // The pane owns selection and publishes changes only when the selected item changes.
     message.success(i18nText('agentFlow', 'auto.variable_cache_reset'));
   }
 

@@ -3,7 +3,6 @@ import ThoughtChain, {
   type ThoughtChainItemType
 } from '@ant-design/x/es/thought-chain';
 import { useEffect, useMemo, useState } from 'react';
-import DownOutlined from '@ant-design/icons/es/icons/DownOutlined';
 import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import { Typography } from 'antd';
 
@@ -223,11 +222,7 @@ export function DebugWorkflowProcess({
             {i18nText('agentFlow', 'auto.workflow')}
           </Typography.Text>
         </span>
-        {expanded ? (
-          <DownOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        ) : (
-          <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        )}
+        <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
       </button>
       {expanded ? (
         <ThoughtChain

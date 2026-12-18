@@ -1,6 +1,6 @@
 {
   "name": "@1flowbase/block-renderer",
-  "version": "0.6.14",
+  "version": "0.6.15",
   "private": true,
   "type": "module",
   "main": "./src/index.tsx",
@@ -25,6 +25,6 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "lint": "eslint src --ext .ts,.tsx",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   }
 }

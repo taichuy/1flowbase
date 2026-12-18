@@ -198,3 +198,16 @@ fn agent_logs_delete_job_state_machine_never_claims_uncommitted_or_stopped_compl
         assert!(serde_json::from_value::<AgentLogsDeleteJobCreate>(value).is_err());
     }
 }
+
+#[test]
+fn selected_logs_never_become_unbounded_date_deletions() {
+    let scope: AgentLogsDeleteScope = serde_json::from_value(json!({
+        "mode":"selected", "record_ids":[uuid::Uuid::now_v7()], "batch_size":100
+    }))
+    .unwrap();
+    assert!(scope.bounds().is_err());
+    assert!(serde_json::from_value::<AgentLogsDeleteScope>(json!({
+        "mode":"all_time", "record_ids":[]
+    }))
+    .is_err());
+}

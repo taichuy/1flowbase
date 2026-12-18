@@ -36,6 +36,7 @@ operations! {
         GetApplicationRunTraceTree => "get_application_run_trace_tree",
         GetApplicationRuntimeActivity => "get_application_runtime_activity",
         GetClientTrajectorySection => "get_client_trajectory_section",
+        GetLogRecordInstructions => "get_log_record_instructions",
         GetConversationTrajectorySection => "get_conversation_trajectory_section",
         GetCurrentRunContext => "get_current_run_context",
         GetDebugVariableSnapshot => "get_debug_variable_snapshot",
@@ -93,6 +94,7 @@ operations! {
     }
     simple {
         ApplicationsApiSetEnabled => "applications.api.set_enabled",
+        ApplicationsLogsReprice => "applications.logs.reprice",
         ApplicationsLogsDelete => "applications.logs.delete",
         ApplicationsLogsDeleteJobsCreate => "applications.logs.delete.jobs.create",
         ApplicationsLogsDeleteJobsGet => "applications.logs.delete.jobs.get",

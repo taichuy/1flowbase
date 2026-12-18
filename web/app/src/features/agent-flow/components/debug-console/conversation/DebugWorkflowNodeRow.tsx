@@ -1,5 +1,4 @@
 import CheckCircleFilled from '@ant-design/icons/es/icons/CheckCircleFilled';
-import DownOutlined from '@ant-design/icons/es/icons/DownOutlined';
 import LoadingOutlined from '@ant-design/icons/es/icons/LoadingOutlined';
 import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import WarningFilled from '@ant-design/icons/es/icons/WarningFilled';
@@ -259,11 +258,7 @@ export function DebugWorkflowNodeItem({
         type="button"
       >
         <DebugWorkflowNodeRow item={item} />
-        {expanded ? (
-          <DownOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        ) : (
-          <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        )}
+        <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
       </button>
       {expanded ? children : null}
     </div>

@@ -59,8 +59,10 @@ describe('ModelProvidersPage - instances modal', () => {
         ).toHaveBeenCalledWith('provider-1', 'csrf-123');
       });
 
+      expect(screen.queryByRole('button', { name: '刷新模型 OpenAI Production' })).not.toBeInTheDocument();
+      fireEvent.click(within(modal).getByRole('button', { name: '更多 OpenAI Production' }));
       fireEvent.click(
-        screen.getByRole('button', { name: '刷新模型 OpenAI Production' })
+        await screen.findByRole('menuitem', { name: '刷新模型 OpenAI Production' })
       );
       await waitFor(() => {
         expect(
@@ -68,8 +70,10 @@ describe('ModelProvidersPage - instances modal', () => {
         ).toHaveBeenCalledWith('provider-1', 'csrf-123');
       });
 
+      expect(screen.queryByRole('button', { name: '删除实例 OpenAI Production' })).not.toBeInTheDocument();
+      fireEvent.click(within(modal).getByRole('button', { name: '更多 OpenAI Production' }));
       fireEvent.click(
-        screen.getByRole('button', { name: '删除实例 OpenAI Production' })
+        await screen.findByRole('menuitem', { name: '删除实例 OpenAI Production' })
       );
       await waitFor(() => {
         expect(
@@ -100,19 +104,25 @@ describe('ModelProvidersPage - instances modal', () => {
           tooltip: '验证当前配置，并预览可用候选模型'
         },
         {
+          overflow: true,
           buttonName: '刷新模型 OpenAI Production',
           tooltip: '同步该来源实例的模型缓存'
         },
         {
+          overflow: true,
           buttonName: '删除实例 OpenAI Production',
           tooltip: '删除该来源实例'
         }
       ];
 
       for (const action of actions) {
-        fireEvent.mouseEnter(
-          within(modal).getByRole('button', { name: action.buttonName })
-        );
+        if (action.overflow && !screen.queryByRole('menuitem', { name: '刷新模型 OpenAI Production' })) {
+          fireEvent.click(within(modal).getByRole('button', { name: '更多 OpenAI Production' }));
+        }
+        const target = action.overflow
+          ? await screen.findByRole('menuitem', { name: action.buttonName })
+          : within(modal).getByRole('button', { name: action.buttonName });
+        fireEvent.mouseEnter(action.overflow ? within(target).getByText(/刷新|删除/) : target);
         expect(
           await screen.findByText(action.tooltip, undefined, { timeout: 10000 })
         ).toBeInTheDocument();

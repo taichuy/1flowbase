@@ -19,22 +19,16 @@ async fn main() -> Result<()> {
         .await
         .map_err(|_| anyhow!("database connection failed"))?;
     let service = AgentLogsService::new(PgControlPlaneStore::new(pool.clone()));
-    let mut cursor = None;
-    let mut records = 0;
-    let mut changed_events = 0;
-    while let Some(receipt) = service
-        .reprice_next_record(application_id, scope_id, cursor)
-        .await?
-    {
-        cursor = Some(receipt.record_id);
-        records += 1;
-        changed_events += receipt.changed_events;
-        println!("{}", serde_json::to_string(&receipt)?);
-    }
+    let summary = service
+        .reprice_all_with_progress(application_id, scope_id, |receipt| {
+            println!("{}", serde_json::to_string(receipt)?);
+            Ok(())
+        })
+        .await?;
     pool.close().await;
-    println!(
-        "{}",
-        serde_json::json!({"application_id":application_id,"records":records,"changed_events":changed_events,"status":"complete"})
-    );
+    let mut output = serde_json::to_value(summary)?;
+    output["application_id"] = serde_json::json!(application_id);
+    output["status"] = serde_json::json!("complete");
+    println!("{output}");
     Ok(())
 }

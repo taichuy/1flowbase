@@ -29,6 +29,7 @@ pub(super) fn contributions(
                 "applications.runtime.records.query-fields",
                 "applications.runtime.records.query",
                 "applications.runtime.conversations.query",
+                "applications.runtime.record-instructions.get",
                 "applications.runtime.conversation-trajectory.query",
                 "applications.runtime.conversation-trajectory.section",
                 "applications.runtime.record.trace-tree.get",
@@ -199,6 +200,12 @@ pub(super) fn contributions(
                 state.store.clone(),
                 state.file_storage_registry.clone(),
             )?,
+        ),
+        InterfaceRegistryContribution::new(
+            "api-server.console-application-log-reprice",
+            &["applications.logs.reprice"],
+            &["api-server.console-application-log-reprice"],
+            crate::routes::application_runtime::log_reprice::compile_registry(state.store.clone())?,
         ),
         InterfaceRegistryContribution::new(
             "api-server.console-application-log-deletion-jobs",

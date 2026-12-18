@@ -2,6 +2,7 @@ import { useConsoleOperationAccess } from '../../../../state/console-operation-a
 import { useCallback, useMemo, useState } from 'react';
 import DeleteOutlined from '@ant-design/icons/es/icons/DeleteOutlined';
 import EditOutlined from '@ant-design/icons/es/icons/EditOutlined';
+import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
 import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -522,6 +523,13 @@ export function PricingRulesPanel(_props: { canManage?: boolean } = {}) {
                 onClick={() => openEditor()}
               >
                 {i18nText('settings', 'auto.billing_add_rule')}
+              </Button>
+              <Button
+                icon={<ReloadOutlined />}
+                loading={rulesQuery.isFetching}
+                onClick={() => void rulesQuery.refetch()}
+              >
+                {i18nText('settings', 'auto.refresh')}
               </Button>
               <DataTableColumnSettings
                 columns={columns}

@@ -389,6 +389,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "applications.logs.otlp.export" => Some("OTLP JSON file"),
         "applications.logs.otlp.import" => Some("OTLP JSON facts"),
         "applications.logs.delete" => Some("Delete imported agent log records"),
+        "applications.logs.reprice" => Some("Reprice imported agent logs"),
         "applications.logs.delete.preview" => Some("Count imported logs in a deletion scope"),
         "applications.logs.delete.jobs.create" => Some("Start a persistent log deletion"),
         "applications.logs.delete.jobs.get" => Some("Read log deletion progress"),
@@ -422,7 +423,7 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
 
         "network_egress_proxies.get" => Some("Read proxy configuration for editing"),
         "network_egress_proxies.update" => Some("Update proxy configuration"),
-        "billing.pricing_catalog.sync" => Some("Synchronize all official model prices"),
+        "billing.pricing_catalog.sync" => Some("Synchronize official model prices"),
         "extension_center.installed.delete" => Some(
             "Remove an installed extension artifact; runtime and capability plugins unload their family while preserving durable data",
         ),
@@ -673,7 +674,7 @@ pub(super) fn compile_console_interface_metadata(
 
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),
-            "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read the latest five main-session turns initially. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected user and final assistant messages, native system context when available, and each real record trajectory locator. Imported summaries omit system context. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),
+            "applications.runtime.record.conversation.messages.list" | "list_record_conversation_messages" => "Read the latest five main-session turns initially. Normalize child anchors to their canonical main conversation. Page older or newer main turns with before/after cursors bound to this authorized conversation; child and foreign cursors are rejected. Return projected user and final assistant messages, native system context when available, and each real record trajectory locator. Imported turns include recorded system, developer and context messages in event order only when instruction access is granted. Subagent events are available through the canonical conversation timeline with their original provenance.".to_owned(),
             "applications.runtime.conversations.query" => "Query canonical conversations in readable applications of the current workspace. Filter main task facts, aggregate each member task once, and return exact totals with numbered paging and the latest main record locator. Sort only declared fields.".to_owned(),
             "applications.runtime.record.trace-tree.get" => "Read one selected task root as trace metadata with explicit record_id, parent identity, own usage and lazy child counts. No transcripts, raw bodies or fabricated native flow identities.".to_owned(),
             "applications.runtime.record.trace-tree.children.list" => "Page direct child metadata for a descendant of the selected record in the same source namespace. Cursors are bound to the selected record and node. Load content through each child's explicit record_id.".to_owned(),
@@ -683,6 +684,7 @@ pub(super) fn compile_console_interface_metadata(
             "applications.runtime.records.query" => "Query Native and imported task snapshots in the current workspace using authorized application selection, AND/OR field predicates, optional title/input/final-output SQL contains and stable keyset paging. No exact count or raw archive search.".to_owned(),
             "applications.runtime.record.client-trajectory.query" => "Filter steps of an authorized log record, restore explicitly selected semantic section bodies for substring search, and return real step/section/sequence hit locators. Raw protocol sections remain available through the section reader.".to_owned(),
             "applications.logs.otlp.export" => "Export complete native AgentFlow or imported AgentLogs source facts as standard OTLP JSON using an independent Console operation. Exactly one nonempty record or conversation selector is required. Historical export does not require reception enabled.".to_owned(),
+            "applications.logs.reprice" => "Recalculate imported usage estimates at one server time without changing billing ledgers or event times.".to_owned(),
             "applications.logs.otlp.import" => "Import standard OTLP JSON source facts into an AgentLogs application using an independent Console operation and enabled reception. Preserve source identity and truthful partial-commit receipts; never create executable flow runs.".to_owned(),
             "applications.logs.delete" => "Delete complete imported turns from an agent_logs application only, using explicit all_time mode or a half-open [started_at_from,started_at_to) RFC3339 time_range. Optional positive batch_size limits each transaction; omit it for full-scope atomic deletion. Repeat while has_more with the first receipt ingested_at_before to exclude later imports. Preserve the application, keys, credits and other applications.".to_owned(),
             "console.departments.access" => "Return current organization operation eligibility from effective workspace role policies.".to_owned(),
@@ -693,7 +695,7 @@ pub(super) fn compile_console_interface_metadata(
             "members.departments.replace" => "Atomically replace a member's department assignments and require exactly one primary department when assignments exist.".to_owned(),
             "network_egress_proxies.get" => "Return public proxy configuration and configured secret field names without revealing stored credentials.".to_string(),
             "network_egress_proxies.update" => "Update the existing proxy configuration, preserve omitted secrets and keep member and route identities. The provider type cannot change.".to_string(),
-            "billing.pricing_catalog.sync" => "Fetch the complete official catalog and atomically update official prices and conditional rules, insert new models, and retire duplicate official records while preserving manual rules and historical IDs.".to_string(),
+            "billing.pricing_catalog.sync" => "Atomically install missing direct-provider prices from the default feed without changing installed prices. Custom feeds retain full official catalog merge behavior.".to_string(),
             "extension_center.managed_execution.view" => "Read exact retained and current execution targets, frozen reference counts and durable delivery status for the installed extension in the current workspace.".to_string(),
             "extension_center.lifecycle_deliveries.resume" => "Resume one paused delivery only when its full frozen target, original executable and current contribution authorization remain valid.".to_string(),
             "extension_center.managed_executions.retire" => "Reject retirement while the target is current or retains frozen invocations, future publications, admitted work or unfinished durable deliveries; preserve every delivery record.".to_string(),

@@ -11,6 +11,7 @@ import { StrictMode, type ComponentProps, type ReactNode } from 'react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
 import type { AgentFlowRunContext } from '../../../api/runtime';
+import { AnswerSnapshotTrace } from '../../../components/debug-console/conversation/AnswerSnapshotTrace';
 import { AgentFlowDebugConsole } from '../../../components/debug-console/AgentFlowDebugConsole';
 import { ConversationLogPanel } from '../../../components/debug-console/ConversationLogPanel';
 import { appI18n } from '../../../../../shared/i18n/app-i18n';
@@ -330,6 +331,30 @@ describe('debug conversation log panel', () => {
     );
   });
 
+  test('localizes the answer snapshot region, status and expanded payload', async () => {
+    const previous = appI18n.language;
+    try {
+      await appI18n.changeLanguage('en_US');
+      const snapshot = {
+        kind: 'answer' as const,
+        text: 'result',
+        outputPayload: {},
+        complete: false,
+        materializedFrom: 'waiting_prefix',
+        answerNodeId: null,
+        answerNodeRunId: null
+      };
+      const { rerender } = render(<AnswerSnapshotTrace snapshot={snapshot} />);
+      const region = within(screen.getByRole('region', { name: 'Answer snapshot' }));
+      fireEvent.click(region.getByRole('button', { name: /Answer snapshot.*Waiting/ }));
+      expect(region.getByLabelText('Answer snapshot JSON')).toHaveTextContent('result');
+      rerender(<AnswerSnapshotTrace snapshot={{ ...snapshot, complete: true }} />);
+      expect(region.getByText('Completed')).toBeInTheDocument();
+    } finally {
+      await appI18n.changeLanguage(previous);
+    }
+  });
+
   test('renders waiting answer snapshots inside the waiting LLM trace row', () => {
     renderConsole({
       messages: [
@@ -372,6 +397,7 @@ describe('debug conversation log panel', () => {
     fireEvent.click(answerSnapshot);
 
     expect(answerSnapshot).toHaveAttribute('aria-expanded', 'true');
+    expect(within(nodeDetail).getAllByText('answer快照')).toHaveLength(1);
     expect(
       within(nodeDetail).getByLabelText('answer快照 JSON')
     ).toHaveTextContent('LLM1 final');

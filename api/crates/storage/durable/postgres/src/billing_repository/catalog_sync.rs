@@ -19,10 +19,38 @@ pub(super) async fn merge(
 struct SyncSession {
     transaction: sqlx::Transaction<'static, sqlx::Postgres>,
     failed: bool,
+    missing_only: bool,
 }
 
 pub(super) async fn begin(
     pool: &PgPool,
+) -> Result<Box<dyn control_plane_contracts::ports::OfficialPricingCatalogSync>> {
+    start(pool, false).await
+}
+
+impl super::PgControlPlaneStore {
+    pub async fn installed_pricing_targets(
+        &self,
+    ) -> Result<std::collections::HashSet<(String, String)>> {
+        Ok(sqlx::query_as(
+            "select distinct provider_code, upstream_model_id from model_pricing_rules",
+        )
+        .fetch_all(self.pool())
+        .await?
+        .into_iter()
+        .collect())
+    }
+
+    pub async fn begin_missing_pricing_sync(
+        &self,
+    ) -> Result<Box<dyn control_plane_contracts::ports::OfficialPricingCatalogSync>> {
+        start(self.pool(), true).await
+    }
+}
+
+async fn start(
+    pool: &PgPool,
+    missing_only: bool,
 ) -> Result<Box<dyn control_plane_contracts::ports::OfficialPricingCatalogSync>> {
     let mut transaction = pool.begin().await?;
     // A connection-local staging table avoids durable staging migrations and per-run cleanup jobs.
@@ -31,6 +59,7 @@ pub(super) async fn begin(
     Ok(Box::new(SyncSession {
         transaction,
         failed: false,
+        missing_only,
     }))
 }
 
@@ -90,7 +119,7 @@ impl control_plane_contracts::ports::OfficialPricingCatalogSync for SyncSession 
                 .into_iter()
                 .map(|(_, _, value)| serde_json::from_value(value))
                 .collect::<std::result::Result<Vec<PricingRule>, _>>()?;
-            let batch = merge_batch(&mut self.transaction, &rules).await?;
+            let batch = merge_batch(&mut self.transaction, &rules, self.missing_only).await?;
             summary.inserted += batch.inserted;
             summary.updated += batch.updated;
             summary.unchanged += batch.unchanged;
@@ -104,6 +133,7 @@ impl control_plane_contracts::ports::OfficialPricingCatalogSync for SyncSession 
 async fn merge_batch(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     rules: &[PricingRule],
+    missing_only: bool,
 ) -> Result<PricingCatalogSyncSummary> {
     let mut targets = BTreeSet::new();
     let mut ids = BTreeSet::new();
@@ -126,6 +156,12 @@ async fn merge_batch(
     }
     let mut summary = PricingCatalogSyncSummary::default();
     for incoming in rules {
+        // Recheck under the target lock: an installation may have raced the remote read.
+        if missing_only && sqlx::query_scalar::<_,bool>("select exists(select 1 from model_pricing_rules where provider_code=$1 and upstream_model_id=$2)")
+            .bind(&incoming.provider_code).bind(&incoming.upstream_model_id).fetch_one(&mut **transaction).await? {
+            summary.unchanged += 1;
+            continue;
+        }
         // SQL safety: Only static pricing projections and predicates are concatenated; catalog selectors remain bound.
         let existing = sqlx::query(sqlx::AssertSqlSafe(PRICING_SELECT.to_owned() +
             " where source_kind='official' and provider_code=$1 and upstream_model_id=$2 order by (source_catalog_id=$3) desc nulls last, enabled desc, created_at, id for update"))

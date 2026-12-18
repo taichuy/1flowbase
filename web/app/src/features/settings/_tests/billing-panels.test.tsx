@@ -34,7 +34,8 @@ const billingApi = vi.hoisted(() => ({
   deleteSettingsPricingRule: vi.fn(),
   getSettingsPricingCatalog: vi.fn(),
   importSettingsPricingCatalog: vi.fn(),
-  syncSettingsPricingCatalog: vi.fn(),
+  pricingSyncJob: vi.fn(),
+  settingsPricingTargetsQueryKey: () => ['settings', 'billing', 'pricing-targets', {}],
   listSettingsCreditAccounts: vi.fn(),
   listSettingsCreditLedger: vi.fn(),
   executeSettingsCreditCommand: vi.fn()
@@ -404,6 +405,14 @@ describe('billing settings panels', () => {
         })
       )
     );
+    const list = billingApi.listSettingsPricingRules;
+    const previous = list.mock.calls.at(-1)?.[0];
+    const calls = list.mock.calls.length;
+    const refresh = screen.getByRole('button', { name: /刷\s*新/ });
+    await waitFor(() => expect(refresh).not.toHaveClass('ant-btn-loading'));
+    fireEvent.click(refresh);
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(calls + 1));
+    expect(list).toHaveBeenLastCalledWith(previous);
   });
 
   test.each([
@@ -422,7 +431,7 @@ describe('billing settings panels', () => {
     else expect(screen.getByRole('button', { name: /同\s*步/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /刷新远程目录/ })).toBeEnabled();
     expect(billingApi.importSettingsPricingCatalog).not.toHaveBeenCalled();
-    expect(billingApi.syncSettingsPricingCatalog).not.toHaveBeenCalled();
+    expect(billingApi.pricingSyncJob).not.toHaveBeenCalled();
   });
 
   test('loads, refreshes, and installs the remote official catalog without update semantics', async () => {
@@ -573,23 +582,48 @@ describe('billing settings panels', () => {
     expect(within(dialog).getByLabelText('金额（USD）')).toHaveValue('9.75');
   });
 
-  test('syncs all official pricing independently of visible catalog filters and reports results', async () => {
+  test('shows server progress, retries in one dialog and cancels the running job', async () => {
     authenticate();
-    billingApi.syncSettingsPricingCatalog.mockResolvedValue({
-      inserted: 2,
-      updated: 20,
-      unchanged: 1,
-      retired: 0
+    const running = { job_id: 'id', phase: 'downloading', completed_pages: 2, total_pages: 4, downloaded: 36, unchanged: 5,
+      retry: { document: 'pages/128.json', attempt: 2, max_retries: 3, retry_after_ms: 2000, reason: 'timeout' } };
+    billingApi.pricingSyncJob.mockImplementation(async (_csrf, action) => action === 'cancel' ? { ...running, phase: 'cancelled', retry: null } : running);
+    await renderWithProviders(<PricingCatalogPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /^同\s*步$/ }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(await dialog.findByText(/pages\/128.json/)).toBeInTheDocument();
+    expect(dialog.getByText(/2 \/ 4/)).toBeInTheDocument();
+    fireEvent.click(dialog.getByRole('button', { name: '取消同步' }));
+    expect(await dialog.findByText('同步已取消')).toBeInTheDocument();
+    expect(billingApi.pricingSyncJob).toHaveBeenCalledWith('csrf-123', 'cancel', 'id');
+  });
+
+  test('an immediately completed restart supersedes the cached failure for the same job', async () => {
+    billingApi.pricingSyncJob
+      .mockResolvedValueOnce({ job_id: 'restart', phase: 'index' })
+      .mockResolvedValueOnce({ job_id: 'restart', phase: 'failed', error: 'invalid' })
+      .mockResolvedValueOnce({
+        job_id: 'restart', phase: 'completed',
+        summary: { inserted: 1, updated: 0, unchanged: 0, retired: 0 }
+      });
+    await renderWithProviders(<PricingCatalogPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /^同\s*步$/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '重新同步' }, { timeout: 3000 }));
+    expect(await screen.findByText('模型价格同步完成')).toBeVisible();
+    expect(billingApi.pricingSyncJob.mock.calls.map(([, action]) => action)).toEqual([
+      'start', 'status', 'start'
+    ]);
+  });
+
+  test('polls a manual job and reports the committed result', async () => {
+    authenticate();
+    billingApi.pricingSyncJob.mockResolvedValueOnce({job_id:'id',phase:'index'}).mockResolvedValue({
+      job_id:'id',phase:'completed',summary:{inserted:2,updated:20,unchanged:1,retired:0}
     });
     await renderWithProviders(<PricingCatalogPanel />);
     fireEvent.click(await screen.findByRole('button', { name: /^同\s*步$/ }));
-    expect(await screen.findByText('模型价格同步完成')).toBeInTheDocument();
-    expect(
-      screen.getByText('新增: 2；更新: 20；未变化: 1；停用重复项: 0')
-    ).toBeInTheDocument();
-    expect(billingApi.syncSettingsPricingCatalog).toHaveBeenCalledWith(
-      'csrf-123'
-    );
+    expect(await screen.findByText('模型价格同步完成', {}, { timeout: 3000 })).toBeInTheDocument();
+    expect(screen.getByText('新增: 2；更新: 20；未变化: 1；停用重复项: 0')).toBeInTheDocument();
+    expect(billingApi.pricingSyncJob).toHaveBeenCalledWith('csrf-123','status','id');
   });
   test('credit users are queried without passing the React Query context as a department filter', async () => {
     await renderWithProviders(<CreditManagementPanel canManage={false} />);

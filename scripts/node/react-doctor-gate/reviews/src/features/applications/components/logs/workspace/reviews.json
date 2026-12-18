@@ -153,8 +153,8 @@
     [
       {
         "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-        "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
-        "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
+        "sha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
+        "witnesses": ["421ba77c591aff76fcd6ba32541aab74b5c109b8fff913f8b50b5c109decb999"]
       },
       {
         "file": "web/app/src/features/applications/_tests/application-logs-page/all-applications.test.tsx",
@@ -212,78 +212,78 @@
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "32c2bc4416f088885f6fbf1880a1e61d3c01f2d0ed3582bd4e025f4053a7c163",
+      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
       "reason": "At line 103 pendingInput is cleared on the first observed terminal job_id, not when the onFinished prop changes; the completed ref rejects repeats even if the parent recreates the callback. The controller caller keys this button by applicationId, so a route scope switch does not reuse the pending input. Archive-target preference persistence and cursor fixture changes are unrelated.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
-          "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
+          "sha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
+          "witnesses": ["421ba77c591aff76fcd6ba32541aab74b5c109b8fff913f8b50b5c109decb999"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
-          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
+          "sha256": "36240b480843cb52bac55187ec19fb37c3efd6248472dac76fc7c182ccffbc59",
+          "witnesses": ["1f96cbf15b2393fbe933b1904e89d2ff04c1481e7da6a0f96623d0a488357458","30ecc1df4cc5c4e7095affb049360fec84a510387b6b94fa53704de2e15aedc4","3a46f20358e5d6f9ad35faa691987c51f417320fa16d61c02b1a466e5937ee11","51de4d7050483f3e7a3763b3be5c305d4a4a1310973594728f6fa7e00d0c6939","592d96be6cb14de52ac2e6873c20a3e5e62b67d08cb97254db1f5fbb41aa70e0","59c1394dea5bc118f02ff7f11d8fafef73e502a1016626ecdf1a28a011a5fc14","73e8183b7ed9c1f6eacd45703d0dd42203c7bb4160ed3d8019eea1dacec588b1","85d3c3d825948da9945cf13785fdebdd6d4f4ac738573dd79189c6d9d94e63ac","937f8829f9711162ef6be696b20b227f0f0f3f9ed9ef683e0a6f728b29bbb3fe","9d0705544cfd8c0a7c2bb55e4966a20979186f45809971abc6d8d991ed0b8340","aacb266ad77ecb56f04fa4d578cb16c8602a85f4f810d2914b55df00e812d2c6","abba7b7bd78f23b5ee3959aedb15d8b1b6601836c1c2201324a59582ea34068a","b175f5e7331e90449857e67aac595e4c9595756a99565f2c4db6623bbee239a0","c994db4894d7b65ca4c4b40006c42941c18852183204f89beef6870f75a6d591","d60d5bc02afa0b6b300059ba941ab640007586b6d68602564aa41e3b005b4e30","ea09747a7746f6795d6f1d3de7fc4cc5973446bf902da8346a66b61f1d17962b"]
         }
       ],
-      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
+      "targets": ["265b5574f3cfc80a311d122c589d13d30aea1a734fa266e9291c2cad4d27ae1d"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-chain-state-updates",
-      "sourceSha256": "32c2bc4416f088885f6fbf1880a1e61d3c01f2d0ed3582bd4e025f4053a7c163",
+      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
       "reason": "Adopting trackedId selects a per-job query; adoption only occurs for active jobs. The second effect clears pending retry input once per terminal job_id, after a distinct server observation, not as a synchronous state-to-state derivation. The restored-job case injects a terminal keyed-query result and then starts a new job without reviving the stale latest snapshot; the auth setup edit does not change that sequence.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
-          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
+          "sha256": "1f76deb1be62980ac5bac86ee61ee2dcf4d66bca0971ce981454b1cd0c4631e9",
+          "witnesses": ["1f13701014254751c4409ec7586a885b5b82e3e7504df56f6f1f3f29dd415bdd","2d18a8051faee315251af0cbc789a48f824fa6b5ef7c2699fa13e7f4ad39421a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
-          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
+          "sha256": "36240b480843cb52bac55187ec19fb37c3efd6248472dac76fc7c182ccffbc59",
+          "witnesses": ["1f96cbf15b2393fbe933b1904e89d2ff04c1481e7da6a0f96623d0a488357458","30ecc1df4cc5c4e7095affb049360fec84a510387b6b94fa53704de2e15aedc4","3a46f20358e5d6f9ad35faa691987c51f417320fa16d61c02b1a466e5937ee11","51de4d7050483f3e7a3763b3be5c305d4a4a1310973594728f6fa7e00d0c6939","592d96be6cb14de52ac2e6873c20a3e5e62b67d08cb97254db1f5fbb41aa70e0","59c1394dea5bc118f02ff7f11d8fafef73e502a1016626ecdf1a28a011a5fc14","73e8183b7ed9c1f6eacd45703d0dd42203c7bb4160ed3d8019eea1dacec588b1","85d3c3d825948da9945cf13785fdebdd6d4f4ac738573dd79189c6d9d94e63ac","937f8829f9711162ef6be696b20b227f0f0f3f9ed9ef683e0a6f728b29bbb3fe","9d0705544cfd8c0a7c2bb55e4966a20979186f45809971abc6d8d991ed0b8340","aacb266ad77ecb56f04fa4d578cb16c8602a85f4f810d2914b55df00e812d2c6","abba7b7bd78f23b5ee3959aedb15d8b1b6601836c1c2201324a59582ea34068a","b175f5e7331e90449857e67aac595e4c9595756a99565f2c4db6623bbee239a0","c994db4894d7b65ca4c4b40006c42941c18852183204f89beef6870f75a6d591","d60d5bc02afa0b6b300059ba941ab640007586b6d68602564aa41e3b005b4e30","ea09747a7746f6795d6f1d3de7fc4cc5973446bf902da8346a66b61f1d17962b"]
         }
       ],
-      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
+      "targets": ["265b5574f3cfc80a311d122c589d13d30aea1a734fa266e9291c2cad4d27ae1d"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-derived-state",
-      "sourceSha256": "32c2bc4416f088885f6fbf1880a1e61d3c01f2d0ed3582bd4e025f4053a7c163",
+      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
       "reason": "trackedId latches an active job_id from the latest query or the locally submitted durable ID before acknowledgement. That switches the query from latest to a particular job; recomputing from the current result would lose the ID while that query is pending or interrupted. Restore and lost-acknowledgement assertions remain intact after switching the fixture to setAuthenticated.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
-          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
+          "sha256": "1f76deb1be62980ac5bac86ee61ee2dcf4d66bca0971ce981454b1cd0c4631e9",
+          "witnesses": ["1f13701014254751c4409ec7586a885b5b82e3e7504df56f6f1f3f29dd415bdd","2d18a8051faee315251af0cbc789a48f824fa6b5ef7c2699fa13e7f4ad39421a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e"]
         },
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
-          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
+          "sha256": "36240b480843cb52bac55187ec19fb37c3efd6248472dac76fc7c182ccffbc59",
+          "witnesses": ["1f96cbf15b2393fbe933b1904e89d2ff04c1481e7da6a0f96623d0a488357458","30ecc1df4cc5c4e7095affb049360fec84a510387b6b94fa53704de2e15aedc4","3a46f20358e5d6f9ad35faa691987c51f417320fa16d61c02b1a466e5937ee11","51de4d7050483f3e7a3763b3be5c305d4a4a1310973594728f6fa7e00d0c6939","592d96be6cb14de52ac2e6873c20a3e5e62b67d08cb97254db1f5fbb41aa70e0","59c1394dea5bc118f02ff7f11d8fafef73e502a1016626ecdf1a28a011a5fc14","73e8183b7ed9c1f6eacd45703d0dd42203c7bb4160ed3d8019eea1dacec588b1","85d3c3d825948da9945cf13785fdebdd6d4f4ac738573dd79189c6d9d94e63ac","937f8829f9711162ef6be696b20b227f0f0f3f9ed9ef683e0a6f728b29bbb3fe","9d0705544cfd8c0a7c2bb55e4966a20979186f45809971abc6d8d991ed0b8340","aacb266ad77ecb56f04fa4d578cb16c8602a85f4f810d2914b55df00e812d2c6","abba7b7bd78f23b5ee3959aedb15d8b1b6601836c1c2201324a59582ea34068a","b175f5e7331e90449857e67aac595e4c9595756a99565f2c4db6623bbee239a0","c994db4894d7b65ca4c4b40006c42941c18852183204f89beef6870f75a6d591","d60d5bc02afa0b6b300059ba941ab640007586b6d68602564aa41e3b005b4e30","ea09747a7746f6795d6f1d3de7fc4cc5973446bf902da8346a66b61f1d17962b"]
         }
       ],
-      "targets": ["cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
+      "targets": ["265b5574f3cfc80a311d122c589d13d30aea1a734fa266e9291c2cad4d27ae1d"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "32c2bc4416f088885f6fbf1880a1e61d3c01f2d0ed3582bd4e025f4053a7c163",
+      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
       "reason": "The reported trackedId/query/job inputs and onFinished callback feed two observations: adopt a server job without a local create event, then notify once when its queried status becomes terminal. Neither can move into a button click or mutation-success callback: an external job can be restored, and a lost create response can still be reconciled. The same restore, reconnect and terminal assertions remain after the auth setup change.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
-          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
+          "sha256": "36240b480843cb52bac55187ec19fb37c3efd6248472dac76fc7c182ccffbc59",
+          "witnesses": ["1f96cbf15b2393fbe933b1904e89d2ff04c1481e7da6a0f96623d0a488357458","30ecc1df4cc5c4e7095affb049360fec84a510387b6b94fa53704de2e15aedc4","3a46f20358e5d6f9ad35faa691987c51f417320fa16d61c02b1a466e5937ee11","51de4d7050483f3e7a3763b3be5c305d4a4a1310973594728f6fa7e00d0c6939","592d96be6cb14de52ac2e6873c20a3e5e62b67d08cb97254db1f5fbb41aa70e0","59c1394dea5bc118f02ff7f11d8fafef73e502a1016626ecdf1a28a011a5fc14","73e8183b7ed9c1f6eacd45703d0dd42203c7bb4160ed3d8019eea1dacec588b1","85d3c3d825948da9945cf13785fdebdd6d4f4ac738573dd79189c6d9d94e63ac","937f8829f9711162ef6be696b20b227f0f0f3f9ed9ef683e0a6f728b29bbb3fe","9d0705544cfd8c0a7c2bb55e4966a20979186f45809971abc6d8d991ed0b8340","aacb266ad77ecb56f04fa4d578cb16c8602a85f4f810d2914b55df00e812d2c6","abba7b7bd78f23b5ee3959aedb15d8b1b6601836c1c2201324a59582ea34068a","b175f5e7331e90449857e67aac595e4c9595756a99565f2c4db6623bbee239a0","c994db4894d7b65ca4c4b40006c42941c18852183204f89beef6870f75a6d591","d60d5bc02afa0b6b300059ba941ab640007586b6d68602564aa41e3b005b4e30","ea09747a7746f6795d6f1d3de7fc4cc5973446bf902da8346a66b61f1d17962b"]
         },
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
-          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
+          "sha256": "1f76deb1be62980ac5bac86ee61ee2dcf4d66bca0971ce981454b1cd0c4631e9",
+          "witnesses": ["1f13701014254751c4409ec7586a885b5b82e3e7504df56f6f1f3f29dd415bdd","2d18a8051faee315251af0cbc789a48f824fa6b5ef7c2699fa13e7f4ad39421a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e"]
         }
       ],
-      "targets": ["77a5bef9894a1e056289b1cf48ab247698adefc30da579ad5aa1c041fb082fc5","cec4a3d87be71d63d6c71dd679f01203ad51a29cb4987e83c9a588dfe9fbf801"]
+      "targets": ["265b5574f3cfc80a311d122c589d13d30aea1a734fa266e9291c2cad4d27ae1d","77a5bef9894a1e056289b1cf48ab247698adefc30da579ad5aa1c041fb082fc5"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
@@ -314,13 +314,13 @@
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/exhaustive-deps",
-      "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+      "sourceSha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
       "reason": "initialSearchState = useMemo(readApplicationLogsSearchState, []) intentionally captures the initial URL once, before seeding editable detail/trace state. The imported module helper has no React closure dependencies. Subsequent browser location changes are handled by the separately registered popstate listener using the current application owner, not by remounting initial state. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
-          "sha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
-          "witnesses": ["d3f3fad0619820ae8758db7e80822bb73e192087ca1afa19d9e61e4879abd0b8"]
+          "sha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
+          "witnesses": ["421ba77c591aff76fcd6ba32541aab74b5c109b8fff913f8b50b5c109decb999"]
         },
         {
           "file": "web/app/src/features/applications/components/logs/workspace/application-logs-controls.ts",
@@ -333,31 +333,31 @@
           "witnesses": ["624e0536618954282ba79d9af1b99d05b1d0416589c3c43b1a72dd24d330ac89","638b013015cf016700c8f1ed194f7a03db2dc5437d1d889a15e084fd1ef5f102","6d253fef6f620bc28254691706d333acd15e21cd8898fbaee80b670d51e7136f","741a888b69a8988309192b6fd94b01445abe50a6fec42674d02d8c2deba866a8","92370e3364384519b52caa9ef59661b763695f449052dcd34cb516e1727ac216","9362f6d08f6db381906a0fc101444795f3edbc1892c10fd8bf5e662a3cb53ac1","cf73e5e817ad439105e07155b4148985f7aae4625af6fba05c05002272853743"]
         }
       ],
-      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
+      "targets": ["f6ab730af0a1d758709f3000aa00b9d8e721d88a7bedc5ff56ec76ff9a521271"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-cascading-set-state",
-      "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+      "sourceSha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
       "reason": "The effect applies one external lifecycle transition to independent local state; it does not create a self-triggering update cycle. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidenceSet": 3,
-      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
+      "targets": ["f6ab730af0a1d758709f3000aa00b9d8e721d88a7bedc5ff56ec76ff9a521271"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-adjust-state-on-prop-change",
-      "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+      "sourceSha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
       "reason": "An explicit owner/session/record input change invalidates retained local resource/draft state; preserving it would leak the previous owner. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidenceSet": 3,
-      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
+      "targets": ["f6ab730af0a1d758709f3000aa00b9d8e721d88a7bedc5ff56ec76ff9a521271"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
       "rule": "react-doctor/no-derived-state-effect",
-      "sourceSha256": "0724cdd752e07a08a5b9b193dc9cfdbd7e8c29d2d3a609e9991a76788ddd4cba",
+      "sourceSha256": "fbc480c6ff88a2f45be39c6b39f6850c87d192efadf62c23a814d8f5853f8672",
       "reason": "The effect synchronizes a resource or independently editable draft with its external owner. ApplicationLogsWorkspace owns server filters, table selection, URL/popstate synchronization and three independent overlays. Existing extracted overlay helpers own detail/trace/timeline rendering. Viewport resize clamps existing rectangles; application changes reset pagination; popstate applies external browser state. These have external event/resource owners. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidenceSet": 3,
-      "targets": ["7d5a2ea599705071780938b82510052183eebad1ca8b440ecdb9621d84a3908f"]
+      "targets": ["f6ab730af0a1d758709f3000aa00b9d8e721d88a7bedc5ff56ec76ff9a521271"]
     },
     {
       "file": "web/app/src/features/applications/components/logs/workspace/useApplicationLogsController.tsx",
@@ -437,21 +437,21 @@
     {
       "file": "web/app/src/features/applications/components/logs/workspace/AgentLogsDeleteButton.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "32c2bc4416f088885f6fbf1880a1e61d3c01f2d0ed3582bd4e025f4053a7c163",
+      "sourceSha256": "51e96cd7ca191e9ef78b58e99f28e52ef44f033e994bd81ccaf465ee8ae3010b",
       "reason": "AgentLogsDeleteButton is the presentation of the existing useDeletionJobController in this file. That hook alone owns preview and job queries, captured time bounds, stable job_id for ambiguous retries, create/stop mutations and terminal onFinished deduplication. The component composes one deletion modal with form, server job details, progress and action slots; it does not execute the deletion loop or own another resource. Exact create/stop grants guard mutation entry. log-deletion tests cover stable-id retry, server-observed running jobs, stop, terminal refresh and durable Agent Flow deletion without the legacy delete endpoint. Declaration length does not identify a competing owner. Source reassessed 2026-11-03; execution remains centralized QA. P21b reassessed 2026-11-17: Deletion extends the existing job controller to workflow and displays an extra non-Agent-Flow warning. Its adopted backend job, stable retry id, polling, stop and terminal callback deduplication remain in useDeletionJobController. Logs controller passes applicationType to columns and exposes the same delete action across supported application owners; external URL/popstate, viewport clamping, independent overlays and ordered archive export retain their existing owners. Deletion test delta asserts workflow application type and warning. Status-tag claims are held rather than renewed.",
       "evidence": [
         {
           "file": "web/app/src/features/applications/_tests/agent-logs/log-deletion.test.tsx",
-          "sha256": "2a60ee8d39e4d35cc4b25765d3cf8d03db34ae8356dfea42e43ffa1df026a57e",
-          "witnesses": ["0df9c3eb5e3466410cf24a7762d343ae59419b1fb377128d7fd0d6762fa6d1ba","3ac362c23d87bf06e91cbf78d5c170da86323af3252e81874364b97e22c5db4a","3c891b030aaf01e4ca5cd58a4bb07e1e1be37686027aa2df9ce2c03467644f14","46dc9f165c051c52078f6a0045bba99698fb666115b927c0b62c4678dad445f5","574d4006a902bfceecb392fdd8752cff0bdf6642aaf6f1697bcb87542ab3c5af","5b4fe2c51b39828ae8c3a125374a45d654954f0c700218f8424511314f842f97","67c7efeb1cf9ccc63b4dca7ba1baf22fedd86c9b73047759f19f77a8dbcb6234","7aa5ed7f0079f0ba4486e88a681a390beb2f1bbeaa4743a960c25f8d23421a89","971e0d4cab651514287d2fc1b3d2f483a9bab092642a373ad64381ea924500c1","a38c3f22e5066d1814842e72a4328c030b9323aa5f5b5dbb9eda58094b6fe98c","b975582e7c70506258e7cdb11e812904cc2547a1bb1aa560566ef7324bafc631","edf0e2794cf5189782c68c0f445545e92925fc2912e435308b40cdc4542305a9","f3ce6f819147371fc02eefb0174e3269392a427a0601fc9b1e25e3aba2b085f5","fec910f9f996ff613d7f0a7164029a8a67fb453222fb1b9d1b2a1406d549f4ac"]
+          "sha256": "36240b480843cb52bac55187ec19fb37c3efd6248472dac76fc7c182ccffbc59",
+          "witnesses": ["1f96cbf15b2393fbe933b1904e89d2ff04c1481e7da6a0f96623d0a488357458","30ecc1df4cc5c4e7095affb049360fec84a510387b6b94fa53704de2e15aedc4","3a46f20358e5d6f9ad35faa691987c51f417320fa16d61c02b1a466e5937ee11","51de4d7050483f3e7a3763b3be5c305d4a4a1310973594728f6fa7e00d0c6939","592d96be6cb14de52ac2e6873c20a3e5e62b67d08cb97254db1f5fbb41aa70e0","59c1394dea5bc118f02ff7f11d8fafef73e502a1016626ecdf1a28a011a5fc14","73e8183b7ed9c1f6eacd45703d0dd42203c7bb4160ed3d8019eea1dacec588b1","85d3c3d825948da9945cf13785fdebdd6d4f4ac738573dd79189c6d9d94e63ac","937f8829f9711162ef6be696b20b227f0f0f3f9ed9ef683e0a6f728b29bbb3fe","9d0705544cfd8c0a7c2bb55e4966a20979186f45809971abc6d8d991ed0b8340","aacb266ad77ecb56f04fa4d578cb16c8602a85f4f810d2914b55df00e812d2c6","abba7b7bd78f23b5ee3959aedb15d8b1b6601836c1c2201324a59582ea34068a","b175f5e7331e90449857e67aac595e4c9595756a99565f2c4db6623bbee239a0","c994db4894d7b65ca4c4b40006c42941c18852183204f89beef6870f75a6d591","d60d5bc02afa0b6b300059ba941ab640007586b6d68602564aa41e3b005b4e30","ea09747a7746f6795d6f1d3de7fc4cc5973446bf902da8346a66b61f1d17962b"]
         },
         {
           "file": "web/app/src/features/applications/api/log-deletion.ts",
-          "sha256": "ac6fdbf16ae8831a15403980c94a09863b18163ad86240f2c321a6e92a365f1b",
-          "witnesses": ["68c75b35d8e51c281c5d780997c724f2693e8332f2a6a45cf9ba48d4f012cb8a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e","f9f17ee857d12ff192db21259e3d78370450f0ea4af336250f88968473f3cd5f"]
+          "sha256": "1f76deb1be62980ac5bac86ee61ee2dcf4d66bca0971ce981454b1cd0c4631e9",
+          "witnesses": ["1f13701014254751c4409ec7586a885b5b82e3e7504df56f6f1f3f29dd415bdd","2d18a8051faee315251af0cbc789a48f824fa6b5ef7c2699fa13e7f4ad39421a","973e98d88c1a7683cdf377dc13790f85f68e67c75a0c2181dad882f545f42fc3","aa8cf3ecc850bacc77ef596b30238543e464b66022a1e157fdcc4ec408b0df7d","da7c3eff173984be9623fbf15069ef24c7cb61d50b2a6d50ce07665493392bcc","e3af7bf9270b97f4fe580a85b8cbedc2ef0476c9bcbec720434d07ccb330298e"]
         }
       ],
-      "targets": ["a9a0dc6f9cbf8acd96fb5309f40208e182b57d5fa2b64271398b1754435cf8bd"]
+      "targets": ["2aa0a575f2907ea6a1580e2b872796d83ee1cb8baceacbce4bce4310c9ca1fce"]
     }
   ]
 }

@@ -19,7 +19,8 @@ import { ApiClientError } from '@1flowbase/api-client';
 import type {
   AgentLogsDeleteJob,
   AgentLogsDeleteJobCreate,
-  AgentLogsDeleteScope
+  AgentLogsDeleteScope,
+  AgentLogsDateDeleteScope
 } from '@1flowbase/api-client';
 import { useConsoleOperationAccess } from '../../../../../state/console-operation-access';
 import { useAuthStore } from '../../../../../state/auth-store';
@@ -32,6 +33,8 @@ import {
   stopApplicationLogDeletion
 } from '../../../api/log-deletion';
 import { LogDeleteDateRangeInput } from './LogDeleteDateRangeInput';
+
+const defaultBatchSize = 100;
 
 type Values = {
   date: '7' | '30' | '90' | '365' | 'all' | 'custom';
@@ -46,6 +49,7 @@ function useDeletionJobController({
   onFinished
 }: {
   applicationId: string;
+  selectedRecords: { id: string; log_conversation_id: string | null }[];
   applicationType?: 'agent_logs' | 'agent_flow' | 'workflow';
   onFinished: () => Promise<void>;
 }) {
@@ -56,6 +60,7 @@ function useDeletionJobController({
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [selection, setSelection] = useState<string[]>([]);
   const [form] = Form.useForm<Values>();
   const date = Form.useWatch('date', form);
   const dates = Form.useWatch('dates', form);
@@ -104,7 +109,7 @@ function useDeletionJobController({
       void onFinished();
     }
   }, [job, onFinished]);
-  const scope = useMemo<AgentLogsDeleteScope | null>(() => {
+  const scope = useMemo<AgentLogsDateDeleteScope | null>(() => {
     if (!date) return null;
     if (date === 'all') return { mode: 'all_time' };
     if (
@@ -133,6 +138,7 @@ function useDeletionJobController({
     enabled:
       can('applications.logs.delete.preview') &&
       open &&
+      !selection.length &&
       !trackedId &&
       !job &&
       !!scope,
@@ -185,21 +191,37 @@ function useDeletionJobController({
       );
     }
   });
-  function submit(values: Values) {
-    if (
-      !canStart ||
-      !scope ||
-      !csrfToken ||
-      trackedId ||
-      !preview.data?.total_records ||
-      observed.isPending ||
-      observed.isError
-    )
-      return;
-    const input = {
-      job_id: crypto.randomUUID(),
-      scope: { ...scope, batch_size: values.batch_size }
-    };
+  const canSubmit =
+    canStart &&
+    !!csrfToken &&
+    !trackedId &&
+    !job &&
+    !observed.isPending &&
+    !observed.isError &&
+    (selection.length > 0 ||
+      (!!scope &&
+        !!preview.data?.total_records &&
+        !preview.isFetching &&
+        !preview.isError));
+  function submit(values?: Values) {
+    if (!canSubmit) return;
+    const target: AgentLogsDeleteScope | null = selection.length
+      ? applicationType === 'agent_logs'
+        ? {
+            mode: 'selected_conversations',
+            log_conversation_ids: selection,
+            batch_size: defaultBatchSize
+          }
+        : {
+            mode: 'selected',
+            record_ids: selection,
+            batch_size: defaultBatchSize
+          }
+      : scope && values
+        ? { ...scope, batch_size: values.batch_size }
+        : null;
+    if (!target) return;
+    const input = { job_id: crypto.randomUUID(), scope: target };
     setPendingInput(input);
     setTrackedId(input.job_id);
     start.mutate(input);
@@ -234,6 +256,9 @@ function useDeletionJobController({
   return {
     canStart,
     canStop,
+    selection,
+    setSelection,
+    canSubmit,
     setAnchor,
     setOpen,
     csrfToken,
@@ -263,6 +288,9 @@ export function AgentLogsDeleteButton(
   const {
     canStart,
     canStop,
+    selection,
+    setSelection,
+    canSubmit,
     setAnchor,
     setOpen,
     csrfToken,
@@ -284,21 +312,43 @@ export function AgentLogsDeleteButton(
     percent,
     applicationType
   } = useDeletionJobController(props);
+  const ids = props.selectedRecords.map((row) =>
+    applicationType === 'agent_logs' ? row.log_conversation_id : row.id
+  );
+  const missingId = ids.some((id) => !id);
+  const selectedMode = job
+    ? job.scope.mode === 'selected' ||
+      job.scope.mode === 'selected_conversations'
+    : selection.length > 0;
+  function openDeletion() {
+    if (!pendingInput && !active(job)) {
+      if (missingId) return;
+      if (job) reset();
+      setSelection(ids.filter((id): id is string => !!id));
+      setAnchor(dayjs());
+    }
+    setOpen(true);
+  }
   return (
     <>
       <Button
         danger
         icon={<DeleteOutlined aria-hidden="true" />}
-        onClick={() => {
-          setAnchor(dayjs());
-          setOpen(true);
-        }}
-        disabled={!csrfToken || (!canStart && !canStop)}
+        onClick={openDeletion}
+        disabled={
+          !csrfToken ||
+          (!canStart && !canStop) ||
+          (missingId && !pendingInput && !active(job))
+        }
       >
-        {t('log_deletion.button')}
+        {t('auto.delete')}
       </Button>
       <Modal
-        title={t('log_deletion.button')}
+        title={
+          selectedMode
+            ? t('log_deletion.selected_title')
+            : t('log_deletion.batch_title')
+        }
         open={open}
         onCancel={() => setOpen(false)}
         footer={
@@ -322,7 +372,9 @@ export function AgentLogsDeleteButton(
               </Button>
             )}
             {job && !active(job) && (
-              <Button onClick={reset}>{t('log_deletion.new_deletion')}</Button>
+              <Button disabled={missingId} onClick={openDeletion}>
+                {t('log_deletion.new_deletion')}
+              </Button>
             )}
             {pendingInput && start.isError && (
               <Button
@@ -337,19 +389,10 @@ export function AgentLogsDeleteButton(
               <Button
                 danger
                 type="primary"
-                disabled={
-                  !canStart ||
-                  !csrfToken ||
-                  !scope ||
-                  !preview.data?.total_records ||
-                  preview.isFetching ||
-                  preview.isError ||
-                  observed.isPending ||
-                  observed.isError
-                }
-                onClick={() => form.submit()}
+                disabled={!canSubmit}
+                onClick={() => (selection.length ? submit() : form.submit())}
               >
-                {t('log_deletion.button')}
+                {t('auto.delete')}
               </Button>
             )}
           </Space>
@@ -362,18 +405,26 @@ export function AgentLogsDeleteButton(
             items={[
               {
                 key: 'scope',
-                label: t('log_deletion.date'),
+                label: t('log_deletion.scope'),
                 children:
-                  job.scope.mode === 'all_time'
-                    ? t('auto.all')
-                    : t('log_deletion.fixed_range', {
-                        started_at_from: dayjs(
-                          job.scope.started_at_from
-                        ).format('YYYY-MM-DD HH:mm:ss'),
-                        started_at_to: dayjs(job.scope.started_at_to).format(
-                          'YYYY-MM-DD HH:mm:ss'
-                        )
+                  job.scope.mode === 'selected_conversations'
+                    ? t('log_deletion.selected_count', {
+                        count: job.scope.log_conversation_ids.length
                       })
+                    : job.scope.mode === 'selected'
+                      ? t('log_deletion.selected_count', {
+                          count: job.scope.record_ids.length
+                        })
+                      : job.scope.mode === 'all_time'
+                        ? t('auto.all')
+                        : t('log_deletion.fixed_range', {
+                            started_at_from: dayjs(
+                              job.scope.started_at_from
+                            ).format('YYYY-MM-DD HH:mm:ss'),
+                            started_at_to: dayjs(
+                              job.scope.started_at_to
+                            ).format('YYYY-MM-DD HH:mm:ss')
+                          })
               },
               {
                 key: 'batch_size',
@@ -382,11 +433,15 @@ export function AgentLogsDeleteButton(
               }
             ]}
           />
+        ) : selection.length ? (
+          <Typography.Paragraph>
+            {t('log_deletion.confirm_selected', { count: selection.length })}
+          </Typography.Paragraph>
         ) : (
           <Form
             form={form}
             layout="vertical"
-            initialValues={{ date: '7', batch_size: 100 }}
+            initialValues={{ date: '7', batch_size: defaultBatchSize }}
             onFinish={submit}
             disabled={processing || !!job}
           >
@@ -467,15 +522,17 @@ export function AgentLogsDeleteButton(
             </Form.Item>
           </Form>
         )}
-        <Alert
-          type="warning"
-          showIcon
-          title={
-            applicationType !== 'agent_logs'
-              ? t('log_deletion.native_warning')
-              : t('log_deletion.warning')
-          }
-        />
+        {!selectedMode && (
+          <Alert
+            type="warning"
+            showIcon
+            title={
+              applicationType !== 'agent_logs'
+                ? t('log_deletion.native_warning')
+                : t('log_deletion.warning')
+            }
+          />
+        )}
         {job && (
           <div role="status" style={{ marginTop: 16 }}>
             <Typography.Paragraph>

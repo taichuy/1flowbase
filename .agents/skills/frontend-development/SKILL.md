@@ -33,6 +33,8 @@ description: 实现或审查 1flowbase web/ 页面、局部样式隔离、动态
 | 定位 feature、选型高频 `shared/ui` 共享组件与外层组合约定 | [codebase-map](references/codebase-map.md) |
 | 页面微观排布、温润圆角、有框/无框按钮、双层筛选与局部样式隔离 | [visual-baseline](references/visual-baseline.md) → 按行号读 `DESIGN.md` 命中节 |
 | 触碰动态主题设置、`styles/*`、`shared/theme/*` 或 `web/packages/*` 公共包 | [theme-and-packages](references/theme-and-packages.md) |
+| 美学评估、局部拥挤、色调或重心变化 | [通用视觉回归](references/mathematical-frontend.md#通用视觉回归)：按风险选择对照证据；审美提示不阻断，也不指定设计解法 |
+| 展开、选中、异步执行反馈 | 先查 [DESIGN §4.5](../../../DESIGN.md#45-动效与过渡)，再按 [状态投影](references/mathematical-frontend.md#状态投影) 选最小实现与反例 |
 | 多分支魔数、防抖拖拽、碰撞布局、物理动效、虚拟化或分包调度的通用数学建模 | [mathematical-frontend](references/mathematical-frontend.md) → [design-rules](../_shared/design-rules.md) |
 | 判断代码目录落点、请求编排层级或是否满足跨 feature 上提条件 | [placement-rules](references/placement-rules.md) |
 | 导航入口、L0–L3 层级、Drawer/Inspector 选择或同类对象交互一致性 | [interaction-architecture-gate](references/interaction-architecture-gate.md) |

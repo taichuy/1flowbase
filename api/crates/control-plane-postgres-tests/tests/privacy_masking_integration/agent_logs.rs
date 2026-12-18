@@ -124,6 +124,20 @@ async fn protected_agent_logs_keep_source_receipts_but_never_persist_matching_co
     .await
     .unwrap();
     assert!(!found, "plaintext reached the database");
+    let mut instructions = batch.clone();
+    instructions.source_client = "codex".into();
+    let meta = &mut instructions.events[0];
+    meta.event_id = "meta".into();
+    meta.source_task_id = "turn".into();
+    meta.kind = control_plane::ports::AgentLogEventKind::Context;
+    meta.content = None;
+    meta.usage = None;
+    meta.raw = json!({"type":"session_meta","payload":{"base_instructions":{"text":secret}}});
+    let turn = service
+        .ingest(app.id, ws, key, instructions)
+        .await
+        .unwrap()
+        .record_ids[0];
     policy.enabled = false;
     kernel
         .sync_workspace_policy(installation, ws, Some(actor), &policy)
@@ -137,6 +151,13 @@ async fn protected_agent_logs_keep_source_receipts_but_never_persist_matching_co
             .duplicate_events,
         1
     );
+    let items = store
+        .agent_log_instructions(app.id, turn)
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0].content, event.content.as_deref().unwrap());
     batch.events[0].content = Some("changed@acme.org".into());
     assert!(service.ingest(app.id, ws, key, batch).await.is_err());
 }
