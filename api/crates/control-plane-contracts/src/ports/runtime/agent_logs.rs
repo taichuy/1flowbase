@@ -267,6 +267,14 @@ impl RecordClientTrajectoryCursor {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(tag = "mode", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AgentLogsDeleteScope {
+    SelectedConversations {
+        log_conversation_ids: Vec<Uuid>,
+        batch_size: std::num::NonZeroU32,
+    },
+    Selected {
+        record_ids: Vec<Uuid>,
+        batch_size: std::num::NonZeroU32,
+    },
     AllTime {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         batch_size: Option<std::num::NonZeroU32>,
@@ -291,12 +299,16 @@ impl AgentLogsDeleteScope {
     }
     pub fn batch_size(&self) -> Option<std::num::NonZeroU32> {
         match self {
+            Self::SelectedConversations { batch_size, .. } | Self::Selected { batch_size, .. } => {
+                Some(*batch_size)
+            }
             Self::AllTime { batch_size, .. } | Self::TimeRange { batch_size, .. } => *batch_size,
         }
     }
     /// Reuse the first receipt's boundary so later imports are outside this operation.
     pub fn ingested_at_before(&self) -> anyhow::Result<Option<time::OffsetDateTime>> {
         let value = match self {
+            Self::SelectedConversations { .. } | Self::Selected { .. } => return Ok(None),
             Self::AllTime {
                 ingested_at_before, ..
             }
@@ -315,6 +327,9 @@ impl AgentLogsDeleteScope {
     /// Imported turns are selected by task start time, using [from, to).
     pub fn bounds(&self) -> anyhow::Result<Option<(time::OffsetDateTime, time::OffsetDateTime)>> {
         match self {
+            Self::SelectedConversations { .. } | Self::Selected { .. } => {
+                anyhow::bail!("agent_logs_delete_selection_requires_job")
+            }
             Self::AllTime { .. } => Ok(None),
             Self::TimeRange {
                 started_at_from,

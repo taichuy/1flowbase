@@ -1,13 +1,14 @@
-import { lazy } from 'react';
+import { lazyRetry as lazy } from '../../../../../app/bootstrap/lazy-retry';
 
+import { retryRouteModule } from '../../../../../app/bootstrap/route-module';
 import type { SettingsSectionKey } from '../../../lib/settings-sections';
 
 import { settingsSections } from './settings-section-registry';
 
 const loadSettingsPage = () =>
-  import('../../SettingsPage').then(({ SettingsPage }) => ({
-    default: SettingsPage
-  }));
+  import('../../SettingsPage')
+    .catch(retryRouteModule(import.meta.url, '../../SettingsPage'))
+    .then(({ SettingsPage }) => ({ default: SettingsPage }));
 
 export const SettingsRoutePage = lazy(loadSettingsPage);
 

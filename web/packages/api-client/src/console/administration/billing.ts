@@ -217,7 +217,8 @@ export function listConsolePricingTargets(
 ) {
   const search = new URLSearchParams();
   if (filter.provider_code) search.set('provider_code', filter.provider_code);
-  if (filter.provider_query) search.set('provider_query', filter.provider_query);
+  if (filter.provider_query)
+    search.set('provider_query', filter.provider_query);
   if (filter.upstream_model_id) {
     search.set('upstream_model_id', filter.upstream_model_id);
   }
@@ -349,5 +350,44 @@ export function syncConsolePricingCatalog(csrfToken: string, baseUrl?: string) {
     method: 'POST',
     csrfToken,
     baseUrl
+  });
+}
+
+export interface ConsolePricingSyncStatus {
+  job_id: string;
+  phase:
+    | 'index'
+    | 'downloading'
+    | 'cancelling'
+    | 'committing'
+    | 'completed'
+    | 'failed'
+    | 'cancelled';
+  completed_pages: number;
+  total_pages: number;
+  downloaded: number;
+  unchanged: number;
+  retry: {
+    document: string;
+    attempt: number;
+    max_retries: number;
+    retry_after_ms: number | null;
+    reason: string;
+  } | null;
+  error: 'network' | 'invalid' | 'conflict' | 'cache' | 'internal' | null;
+  summary: ConsolePricingCatalogSyncSummary | null;
+}
+
+export function pricingSyncJob(
+  csrfToken: string,
+  action: 'start' | 'status' | 'cancel',
+  job_id?: string
+) {
+  const query = new URLSearchParams({ action });
+  if (job_id) query.set('job_id', job_id);
+  return apiFetch<ConsolePricingSyncStatus>({
+    path: `/api/console/settings/billing/pricing-catalog/sync?${query}`,
+    method: 'POST',
+    csrfToken
   });
 }

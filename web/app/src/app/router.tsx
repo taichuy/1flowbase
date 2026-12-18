@@ -60,8 +60,9 @@ import {
   loadFrontstageWorkspacePageModule
 } from './bootstrap/authenticated-shell-preload';
 import { SettingsRoutePage } from '../features/settings/pages/settings-page/shell/settings-section-loaders';
+import { resetRouteModuleRetry, retryRouteModule } from './bootstrap/route-module';
 import { bootFailureCopy } from './bootstrap/boot-failure-copy';
-import { recoverDevModuleGraph } from './bootstrap/dev-module-recovery';
+import { matchesModuleLoadError, recoverDevModuleGraph } from './bootstrap/dev-module-recovery';
 import {
   installPreloadSkewRecovery,
   lazyRetry as lazy,
@@ -82,6 +83,7 @@ function loadApplicationDetailPage() {
 
 const ApplicationDetailPage = lazy(() =>
   loadApplicationDetailPage()
+    .catch(retryRouteModule(import.meta.url, '../features/applications/pages/ApplicationDetailPage'))
     .catch((error: unknown) => {
       applicationDetailPageFlight = undefined;
       throw error;
@@ -1062,12 +1064,24 @@ const routeTree = rootRoute.addChildren([
   mcpAuthorizeRoute
 ]);
 
-function RouteErrorFallback({ error }: { error: unknown }) {
+function RouteErrorFallback({ error, reset }: { error: unknown; reset: () => void }) {
+  const canRetry = import.meta.env.DEV && matchesModuleLoadError(error);
   const { language, title, detail, retry } = bootFailureCopy(error);
   return (
     <div className="application-bootstrap-failure" role="alert" lang={language}>
       <strong>{title}</strong>
       <span>{detail}</span>
+      {canRetry ? (
+        <button
+          type="button"
+          onClick={() => {
+            resetRouteModuleRetry();
+            reset();
+          }}
+        >
+          {language.startsWith('zh') ? '重试当前页面' : 'Retry this page'}
+        </button>
+      ) : null}
       <button type="button" onClick={() => window.location.reload()}>{retry}</button>
     </div>
   );
@@ -1080,8 +1094,8 @@ function createAppRouter() {
     defaultOnCatch: (error) => {
       console.error('[1flowbase-router] route error', error);
       if (import.meta.env.DEV) {
-        recoverDevModuleGraph(error);
-      } else if (/dynamically imported module|importing a module script failed|chunkloaderror|loading (?:css )?chunk .+ failed/iu.test(String(error))) {
+        if (!matchesModuleLoadError(error)) recoverDevModuleGraph(error);
+      } else if (matchesModuleLoadError(error)) {
         recoverStalePreloadOnce();
       }
     },

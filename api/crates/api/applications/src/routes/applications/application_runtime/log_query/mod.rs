@@ -190,3 +190,42 @@ pub(super) fn records_filter(
     )?;
     Ok(domain::ResourceFilterExpr::all(vec![base, keyword]))
 }
+
+#[derive(serde::Serialize, ToSchema)]
+pub(crate) struct RecordedInstructions {
+    #[schema(value_type=Vec<RecordedInstructionSchema>,inline)]
+    pub items: Vec<storage_durable_postgres::orchestration_runtime_repository::AgentLogInstruction>,
+}
+#[derive(ToSchema)]
+#[allow(dead_code)]
+struct RecordedInstructionSchema {
+    record_id: Uuid,
+    sequence: i64,
+    kind: String,
+    content: String,
+}
+
+#[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/instructions",
+    summary="Get log record instructions",description="Read masked instruction fragments recorded through this imported turn in the same source session. These are not a reconstruction of unrecorded model inputs.",
+    params(("id"=Uuid,Path),("record_id"=Uuid,Path)),responses((status=200,body=RecordedInstructions)))]
+pub(crate) async fn get_log_record_instructions(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path((application_id, record_id)): Path<(Uuid, Uuid)>,
+) -> Result<Json<ApiSuccess<RecordedInstructions>>, ApiError> {
+    let output = crate::routes::console_interface::invoke_non_create(
+        Arc::clone(&state),
+        "http.console.applications.runtime.record-instructions.get.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::Protocol { state, headers },
+        interface_runtime_reads::ApplicationRuntimeReadsInput::RecordInstructions {
+            application_id,
+            record_id,
+        },
+    )
+    .await?;
+    let interface_runtime_reads::ApplicationRuntimeReadsOutput::RecordInstructions(page) = output
+    else {
+        unreachable!("record instructions binding output")
+    };
+    Ok(Json(ApiSuccess::new(page)))
+}

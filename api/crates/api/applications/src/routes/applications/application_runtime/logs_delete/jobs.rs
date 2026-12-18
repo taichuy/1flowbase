@@ -28,6 +28,25 @@ pub(crate) enum JobInput {
         job_id: Uuid,
     },
 }
+
+fn job_scope_schema() -> serde_json::Value {
+    let mut schema = json!(<super::LogsDeleteScopeSchema as utoipa::PartialSchema>::schema());
+    for (mode, field) in [
+        ("selected", "record_ids"),
+        ("selected_conversations", "log_conversation_ids"),
+    ] {
+        schema["oneOf"].as_array_mut().expect("date scopes").push(json!({
+        "type":"object", "additionalProperties":false, "required":["mode",field,"batch_size"],
+        "properties":{
+            "mode":{"type":"string","enum":[mode]},
+            (field):{"type":"array","minItems":1,"items":{"type":"string","format":"uuid"}},
+            "batch_size":{"type":"integer","minimum":1,"maximum":u32::MAX}
+        }
+    }));
+    }
+    schema
+}
+
 impl InterfaceContract for JobInput {
     const CONTRACT_ID: &'static str = "console-application-log-deletion-job-input";
     const CONTRACT_VERSION: &'static str = "1";
@@ -85,7 +104,7 @@ struct LogsDeletionJobSchema;
 impl utoipa::ToSchema for LogsDeletionJobSchema {}
 impl utoipa::PartialSchema for LogsDeletionJobSchema {
     fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
-        let scope = <super::LogsDeleteScopeSchema as utoipa::PartialSchema>::schema();
+        let scope = job_scope_schema();
         serde_json::from_value(json!({
             "type":"object", "additionalProperties":false,
             "required":["job_id","application_id","scope","ingested_at_before","status","total_records","deleted_records","stop_requested","error_code","created_at","updated_at"],
@@ -319,11 +338,11 @@ struct CreateJobSchema;
 impl utoipa::ToSchema for CreateJobSchema {}
 impl utoipa::PartialSchema for CreateJobSchema {
     fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
-        let scope = <super::LogsDeleteScopeSchema as utoipa::PartialSchema>::schema();
+        let scope = job_scope_schema();
         serde_json::from_value(json!({"type":"object","additionalProperties":false,"required":["job_id","scope"],"properties":{"job_id":{"type":"string","format":"uuid"},"scope":scope}})).expect("static deletion start schema")
     }
 }
-#[utoipa::path(post,operation_id="applications.logs.delete.jobs.create",path="/api/console/applications/{id}/logs/deletion-jobs",summary="Start a persistent batched log deletion",description="Delete imported Agent Logs records or complete terminal Agent Flow and Workflow tasks in durable batches. Freeze tasks and native execution members at creation. Preserve cost, credit and usage ledgers, billing sessions, application credentials and live tasks. A changed native workset fails its batch atomically.",request_body=CreateJobSchema,params(("id"=String,Path)),responses((status=200,body=JobOutput),(status=409,description="Another deletion is active or job identity conflicts")))]
+#[utoipa::path(post,operation_id="applications.logs.delete.jobs.create",path="/api/console/applications/{id}/logs/deletion-jobs",summary="Start a persistent batched log deletion",description="Delete imported Agent Logs records or complete terminal Agent Flow and Workflow tasks in durable batches. Use selected with record_ids for tasks or selected_conversations with log_conversation_ids for imported conversations. Freeze tasks and native execution members at creation. Preserve cost, credit and usage ledgers, billing sessions, application credentials and live tasks. A changed native workset fails its batch atomically.",request_body=CreateJobSchema,params(("id"=String,Path)),responses((status=200,body=JobOutput),(status=409,description="Another deletion is active or job identity conflicts")))]
 pub(crate) async fn create(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,

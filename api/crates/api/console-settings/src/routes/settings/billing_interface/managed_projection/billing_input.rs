@@ -396,9 +396,11 @@ impl InterfaceContract for BillingInput {
                     ]),
                 ),
             ]),
-            Self::SyncPricingCatalog => {
-                mp::object_value([("variant", serde_json::json!("SyncPricingCatalog"))])
-            }
+            Self::SyncPricingCatalog(query) => mp::object_value([
+                ("variant", serde_json::json!("SyncPricingCatalog")),
+                ("action", serde_json::json!(query.action)),
+                ("job_id", serde_json::json!(query.job_id)),
+            ]),
             Self::ImportPricingCatalog(_field_0) => mp::object_value([
                 (
                     "variant",

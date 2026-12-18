@@ -26,6 +26,8 @@ import './move-page-modal.css';
 const ROOT_KEY = '__frontstage_root__';
 const PROJECTION_KEY = '__frontstage_move_projection__';
 const DRAG_TYPE = 'application/x-frontstage-move-page';
+const MANAGEMENT_TITLE_HEIGHT = 36;
+const MANAGEMENT_ROW_HEIGHT = MANAGEMENT_TITLE_HEIGHT + 1; // Bottom border in route-management.css
 function getNodeTitle(node: FrontStageTreeNode) {
   return (
     node.title ||
@@ -383,7 +385,7 @@ export function NavigationMoveTree({
                 indentSize: management ? 28 : 20,
                 ...(management
                   ? {
-                      titleHeight: 36,
+                      titleHeight: MANAGEMENT_TITLE_HEIGHT,
                       nodeHoverBg: 'var(--bg-hover)',
                       nodeSelectedBg: 'var(--bg-selected)'
                     }
@@ -422,8 +424,10 @@ export function NavigationMoveTree({
                 width: management ? '100%' : 'calc(100% - 24px)'
               }
             }}
+            // Keep virtual rows in sync with the lazily materialized children.
+            motion={management ? false : undefined}
             height={height}
-            itemHeight={management ? 36 : 32}
+            itemHeight={management ? MANAGEMENT_ROW_HEIGHT : 32}
             disabled={pending}
             expandedKeys={expandedKeys}
             autoExpandParent={false}

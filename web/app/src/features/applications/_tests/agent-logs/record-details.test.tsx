@@ -1,6 +1,13 @@
 import '../../../../test/fixtures/rc-util-unique-ids';
 import type { ReactNode } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within
+} from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { App } from 'antd';
 import { beforeEach, expect, test, vi } from 'vitest';
@@ -219,6 +226,7 @@ test('original detail panel shows zero fee with existing formatting and uses rec
     />
   );
   expect(await screen.findByText('0 $')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: '重算费用' })).not.toBeInTheDocument();
   expect(screen.getByText('codex')).toBeInTheDocument();
 });
 test('empty record and API error remain observable in existing detail surface', async () => {
@@ -307,6 +315,7 @@ test('first-layer existing log table opens the original record conversation and 
     />
   );
   expect(await screen.findByText('0 $')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: '重算费用' })).toBeInTheDocument();
   expect(native.fetchApplicationLogConversations).toHaveBeenCalled();
   expect(native.fetchApplicationRuns).not.toHaveBeenCalled();
   expect(screen.getByText('codex')).toBeInTheDocument();
@@ -323,4 +332,120 @@ test('first-layer existing log table opens the original record conversation and 
   expect(native.fetchApplicationRunConversationMessages).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: '总轨迹' }));
   expect(await screen.findByTestId('trajectory-window')).toBeInTheDocument();
+});
+
+const copyText = vi.hoisted(() => vi.fn());
+vi.mock('../../../../shared/ui/clipboard/copy-text', () => ({
+  copyTextToClipboard: copyText
+}));
+vi.mock('../../../../state/console-operation-access', () => ({
+  useConsoleOperationAccess: () => (code: string) =>
+    code === 'applications.logs.reprice'
+}));
+test('initial loading masks the whole detail without replacing the conversation', async () => {
+  let finish!: (value: typeof record) => void;
+  api.fetchApplicationLogRecord.mockReturnValueOnce(
+    new Promise((resolve) => {
+      finish = resolve;
+    })
+  );
+  const { container } = renderWithClient(
+    <ApplicationRunDetailPanel
+      applicationId="app-1"
+      runId="record-1"
+      recordId="record-1"
+      onClose={vi.fn()}
+    />
+  );
+  const pane = container.querySelector(
+    '.application-run-detail__conversation-pane'
+  );
+  const messages = screen.getByTestId('debug-conversation-messages');
+  expect(pane).toHaveAttribute('aria-busy', 'true');
+  expect(
+    pane?.querySelector(':scope > .application-run-detail__loading-mask')
+  ).toBeVisible();
+  finish(record);
+  expect(await screen.findByText('Final answer')).toBeInTheDocument();
+  expect(screen.getByTestId('debug-conversation-messages')).toBe(messages);
+  expect(pane).toHaveAttribute('aria-busy', 'false');
+  expect(
+    pane?.querySelector('.application-run-detail__loading-mask')
+  ).toBeNull();
+});
+
+test('imported events are separate, ordered Agent Flow system bubbles with individual copy even on sequence ties', async () => {
+  const events = [
+    { role: 'system', sequence: 1, content: '**system note**' },
+    {
+      role: 'developer',
+      sequence: 1,
+      content: '## Developer note'
+    },
+    {
+      role: 'context',
+      sequence: 1,
+      content: '<img src="invalid"> ![alt](https://example.org/image.png)'
+    },
+    {
+      role: 'context',
+      sequence: 1,
+      content: '## Project context\n\n' + '- long paragraph\n'.repeat(80)
+    },
+    ...record.messages
+  ];
+  api.fetchApplicationLogRecord.mockResolvedValue({
+    ...record,
+    messages: events
+  });
+  renderWithClient(
+    <ApplicationRunDetailPanel
+      applicationId="app-1"
+      runId="record-1"
+      recordId="record-1"
+      onClose={vi.fn()}
+    />
+  );
+  expect(await screen.findByText('Final answer')).toBeInTheDocument();
+  expect(screen.getByText('Question')).toBeInTheDocument();
+  expect(screen.queryByText('指令与上下文')).not.toBeInTheDocument();
+  const blocks = document.querySelectorAll<HTMLElement>(
+    '.agent-flow-editor__debug-system-bubble'
+  );
+  expect(blocks).toHaveLength(4);
+  expect(blocks[0].querySelector('strong')).toHaveTextContent('system note');
+  expect(blocks[1].querySelector('h2')).toHaveTextContent('Developer note');
+  expect(blocks[2].querySelector('img')).toBeNull();
+  expect(blocks[3].querySelectorAll('li')).toHaveLength(80);
+  for (const [i, block] of blocks.entries()) {
+    expect(
+      block.querySelector('[style*="max-height"], [style*="overflow-y"]')
+    ).toBeNull();
+    await act(async () => {
+      fireEvent.click(within(block).getByRole('button', { name: '复制' }));
+    });
+    expect(copyText).toHaveBeenLastCalledWith(events[i].content);
+  }
+});
+
+test('native system messages keep their original Markdown rendering', async () => {
+  api.fetchApplicationLogRecord.mockResolvedValue({
+    ...record,
+    source_kind: 'native',
+    messages: [
+      { role: 'system', sequence: 1, content: '**native note**' },
+      ...record.messages
+    ]
+  });
+  renderWithClient(
+    <ApplicationRunDetailPanel
+      applicationId="app-1"
+      runId="record-1"
+      recordId="record-1"
+      onClose={vi.fn()}
+    />
+  );
+  expect(await screen.findByText('native note')).toBeInTheDocument();
+  expect(screen.queryByRole('group', { name: '系统' })).not.toBeInTheDocument();
+  expect(screen.getByText('Question')).toBeInTheDocument();
 });

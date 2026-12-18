@@ -22,9 +22,8 @@
 
 .resizable-drawer__keyboard-resize-handle {
   position: absolute;
-  top: -24px;
-  bottom: -24px;
-  left: -32px;
+  inset-block: -16px;
+  left: -24px;
   z-index: 2;
   width: 16px;
   pointer-events: none;
@@ -43,4 +42,25 @@
 
 .resizable-drawer__keyboard-resize-handle:focus-visible::after {
   background: var(--color-primary);
+}
+
+.resizable-drawer .ant-drawer-header {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+.resizable-drawer .ant-drawer-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.resizable-drawer .ant-drawer-body {
+  overscroll-behavior-y: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resizable-drawer__drag-handle::after,
+  .resizable-drawer__keyboard-resize-handle::after {
+    transition: none;
+  }
 }

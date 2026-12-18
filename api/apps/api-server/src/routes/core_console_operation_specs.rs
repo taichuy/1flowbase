@@ -201,6 +201,7 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("applications.logs.otlp.export", "system.applications"),
     settings("applications.logs.otlp.import", "system.applications"),
     settings("applications.logs.delete", "system.applications"),
+    settings("applications.logs.reprice", "system.applications"),
     settings("applications.logs.delete.preview", "system.applications"),
     settings(
         "applications.logs.delete.jobs.create",

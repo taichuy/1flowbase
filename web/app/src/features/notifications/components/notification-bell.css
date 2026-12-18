@@ -13,7 +13,7 @@
 }
 
 /* Only the inbox trigger uses this menu slot; match the settings trigger's footprint. */
-.notification-bell-menu > .ant-menu-item {
+.notification-bell-menu.ant-menu.ant-menu-horizontal > .ant-menu-item {
   top: 0;
   display: inline-flex;
   align-items: center;

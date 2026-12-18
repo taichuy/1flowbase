@@ -163,6 +163,10 @@ describe('Settings data models page', () => {
 
     await switchSourceThroughHistory('source-1');
     expect(await screen.findByRole('heading', { name: '远端资源' })).toBeVisible();
+    const heading = await screen.findByRole('heading', { name: 'HubSpot', level: 4 });
+    expect(heading).toBeVisible();
+    expect(heading.tagName).toBe('H4');
+    expect(heading).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByText('history-contact')).not.toBeInTheDocument();
@@ -540,7 +544,9 @@ describe('Settings data models page', () => {
       expect(
         screen.getByRole('button', { name: /返\s*回/ })
       ).toBeInTheDocument();
-      expect(screen.getByLabelText('新建默认开放 API')).toBeInTheDocument();
+      expect(screen.getByText('开放 API', { selector: 'label' })).toBeVisible();
+      expect(screen.getByRole('switch', { name: '新建默认开放 API' })).toBeInTheDocument();
+      expect(screen.getAllByText('HubSpot')).toHaveLength(1);
       expect(
         screen.queryByLabelText('默认 API 暴露状态')
       ).not.toBeInTheDocument();

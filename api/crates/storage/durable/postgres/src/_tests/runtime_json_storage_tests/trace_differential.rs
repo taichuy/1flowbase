@@ -626,3 +626,105 @@ async fn trace_pages_idle_replay_backup_privacy_and_refresh() -> anyhow::Result<
     );
     Ok(())
 }
+
+#[tokio::test]
+async fn trace_version_miss_is_read_only_and_worker_enqueue_is_idempotent() {
+    use domain::ApplicationRunTraceProjectionStatus as Status;
+    let (store, run, app, _) = seed().await;
+    let mut hints = store.subscribe_trace_misses();
+    let old = projection(run, &[Uuid::now_v7()]);
+    store
+        .replace_application_run_trace_projection(&old)
+        .await
+        .unwrap();
+    sqlx::query("delete from application_run_trace_refresh_queue where flow_run_id=$1")
+        .bind(run)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    let reader = store.clone();
+    let read = |version| reader.get_application_run_trace_read_status(app, run, version);
+    assert_eq!(read(15).await.unwrap().unwrap().status, Status::Succeeded);
+    assert!(reader
+        .get_application_run_trace_read_status(Uuid::now_v7(), run, 16)
+        .await
+        .unwrap()
+        .is_none());
+    assert!(hints.try_recv().is_err());
+    assert_eq!(read(16).await.unwrap().unwrap().status, Status::Pending);
+    assert_eq!(hints.try_recv().unwrap(), (app, run, 16));
+    assert!(store
+        .claim_application_run_trace_refresh()
+        .await
+        .unwrap()
+        .is_none());
+    assert!(!store
+        .enqueue_missing_trace(Uuid::now_v7(), run, 16)
+        .await
+        .unwrap());
+    let (a, b) = tokio::join!(
+        store.enqueue_missing_trace(app, run, 16),
+        store.enqueue_missing_trace(app, run, 16)
+    );
+    assert_ne!(a.unwrap(), b.unwrap());
+    assert_eq!(read(16).await.unwrap().unwrap().status, Status::Pending);
+    let job = store
+        .claim_application_run_trace_refresh()
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(read(16).await.unwrap().unwrap().status, Status::Running);
+    assert!(hints.try_recv().is_err());
+    assert!(!store.enqueue_missing_trace(app, run, 16).await.unwrap());
+    store
+        .replace_application_run_trace_projection(&ReplaceApplicationRunTraceProjectionInput {
+            projection_version: 16,
+            ..old
+        })
+        .await
+        .unwrap();
+    store
+        .finish_application_run_trace_refresh(&job, true)
+        .await
+        .unwrap();
+    assert!(!store.enqueue_missing_trace(app, run, 16).await.unwrap());
+    assert_eq!(read(16).await.unwrap().unwrap().status, Status::Succeeded);
+    assert!(hints.try_recv().is_err());
+}
+
+#[tokio::test]
+async fn trace_miss_does_not_downgrade_or_erase_nodes_without_source() {
+    use domain::ApplicationRunTraceProjectionStatus as Status;
+    let (store, run, app, _) = seed().await;
+    let mut hints = store.subscribe_trace_misses();
+    let mut old = projection(run, &[Uuid::now_v7()]);
+    old.nodes[0].node_kind = "node_run".into();
+    store
+        .replace_application_run_trace_projection(&old)
+        .await
+        .unwrap();
+    sqlx::query("delete from application_run_trace_refresh_queue where flow_run_id=$1")
+        .bind(run)
+        .execute(store.pool())
+        .await
+        .unwrap();
+    for (version, code) in [
+        (14, "trace_projection_newer_version"),
+        (16, "trace_projection_source_missing"),
+    ] {
+        let status = store
+            .get_application_run_trace_read_status(app, run, version)
+            .await
+            .unwrap()
+            .unwrap();
+        assert_eq!(status.status, Status::Failed);
+        assert_eq!(status.last_error_code.as_deref(), Some(code));
+        assert!(!status.retriable);
+        assert!(!store
+            .enqueue_missing_trace(app, run, version)
+            .await
+            .unwrap());
+    }
+    assert!(hints.try_recv().is_err());
+    assert_eq!(physical_contents(&store, run).await.len(), 1);
+}

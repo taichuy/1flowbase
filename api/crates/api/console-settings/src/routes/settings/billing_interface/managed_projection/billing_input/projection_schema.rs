@@ -4,7 +4,17 @@ impl BillingInput {
     pub(super) fn managed_projection_schema_impl() -> Option<serde_json::Value> {
         use crate::extension_bus::managed_projection as mp;
         Some(mp::union_schema(vec![
-            mp::object_schema([("variant", mp::tag_schema("SyncPricingCatalog"))]),
+            mp::object_schema([
+                ("variant", mp::tag_schema("SyncPricingCatalog")),
+                (
+                    "action",
+                    serde_json::json!({"anyOf":[mp::text_schema(),{"type":"null"}]}),
+                ),
+                (
+                    "job_id",
+                    serde_json::json!({"anyOf":[mp::text_schema(),{"type":"null"}]}),
+                ),
+            ]),
             mp::object_schema([
                 ("variant", mp::tag_schema("ListPricingRules")),
                 (

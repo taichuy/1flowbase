@@ -1,4 +1,4 @@
-select t.id as record_id, coalesce(m.run_ids, '{}'::uuid[]) as native_run_ids
+select t.id as record_id, t.log_conversation_id, t.source_kind, coalesce(m.run_ids, '{}'::uuid[]) as native_run_ids
 from application_run_log_tasks t
 join applications a on a.lifecycle_state = 'active' and a.id=t.application_id and a.scope_id=t.scope_id
 left join lateral (

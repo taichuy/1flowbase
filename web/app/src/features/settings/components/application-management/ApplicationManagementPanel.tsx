@@ -1085,7 +1085,7 @@ export function ApplicationManagementPanel() {
                       : undefined
                   }
                 >
-                  <span>
+                  <span className={selectedApplicationIds.length ? undefined : 'application-management-panel__empty-batch'}>
                     <Button
                       danger
                       aria-label={i18nText(
@@ -1122,6 +1122,7 @@ export function ApplicationManagementPanel() {
                 />
               ) : null}
               <Button
+                className={selectedApplicationIds.length ? undefined : 'application-management-panel__empty-batch'}
                 icon={<ExportOutlined />}
                 disabled={selectedApplicationIds.length === 0}
                 loading={exportMutation.isPending}

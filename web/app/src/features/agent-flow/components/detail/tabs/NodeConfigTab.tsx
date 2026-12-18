@@ -27,7 +27,7 @@ export function NodeConfigTab({
       <ConfigProvider componentDisabled={readOnly}>
         <fieldset
           disabled={readOnly}
-          style={{ border: 0, padding: 0, margin: 0 }}
+          style={{ minWidth: 0, border: 0, padding: 0, margin: 0 }}
         >
           <NodeInspector schema={activeSchema} adapter={activeAdapter} />
         </fieldset>

@@ -10,6 +10,8 @@ export {
   getConsolePricingCatalog as getSettingsPricingCatalog,
   importConsolePricingCatalog as importSettingsPricingCatalog,
   syncConsolePricingCatalog as syncSettingsPricingCatalog,
+  pricingSyncJob,
+  type ConsolePricingSyncStatus,
   listConsoleCreditAccounts as listSettingsCreditAccounts,
   listConsoleCreditLedger as listSettingsCreditLedger,
   listConsolePricingRules as listSettingsPricingRules,

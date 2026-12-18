@@ -14,6 +14,7 @@ pub fn spawn_trace_projection_worker(
     store: storage_durable_postgres::MainDurableStore,
     maintenance: Arc<control_plane::system_recovery::SystemMaintenance>,
 ) {
+    let mut misses = store.subscribe_trace_misses();
     tokio::spawn(async move {
         let shutdown = crate::shutdown_signal();
         tokio::pin!(shutdown);
@@ -22,14 +23,23 @@ pub fn spawn_trace_projection_worker(
         );
         let mut worked = true;
         loop {
-            tokio::select! {
+            let hint = tokio::select! {
                 biased;
                 _ = &mut shutdown => return,
-                _ = backoff.after_poll(worked) => {},
-            }
+                // Lag only loses wakeups. A pending reader will observe the miss again.
+                hint = misses.recv() => hint.ok(),
+                _ = backoff.after_poll(worked) => None,
+            };
             let settled = if let Ok(_permit) =
                 maintenance.try_enter_write(SystemWriteOwner::TraceProjectionPersistence)
             {
+                if let Some((app, run, version)) =
+                    hint.filter(|h| h.2 == APPLICATION_RUN_TRACE_PROJECTION_VERSION)
+                {
+                    if let Err(error) = store.enqueue_missing_trace(app, run, version).await {
+                        tracing::warn!(%error, %run, "trace miss scheduling failed; next poll will retry");
+                    }
+                }
                 store.settle_next_application_log_projection().await
             } else {
                 Ok(false)

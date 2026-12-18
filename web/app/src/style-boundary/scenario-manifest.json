@@ -81,6 +81,67 @@
     ]
   },
   {
+    "id": "component.debug-disclosure",
+    "kind": "component",
+    "title": "Debug variable groups and answer snapshot",
+    "impactFiles": [
+      "web/app/src/shared/ui/collapse-shell/collapse-shell.css",
+      "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
+      "web/app/src/features/agent-flow/components/debug-console/variables/debug-variables-pane.css",
+      "web/app/src/features/agent-flow/components/debug-console/conversation/AnswerSnapshotTrace.tsx",
+      "web/app/src/features/agent-flow/components/debug-console/conversation/debug-message.css"
+    ],
+    "boundaryNodes": [
+      {
+        "id": "variable-groups",
+        "selector": ".agent-flow-editor__debug-variables-collapse",
+        "propertyAssertions": [
+          { "property": "flex-shrink", "expected": "0" }
+        ]
+      },
+      {
+        "id": "compact-header",
+        "selector": ".agent-flow-editor__debug-variables-collapse .ant-collapse-item:first-child > .ant-collapse-header",
+        "propertyAssertions": [
+          { "property": "padding", "expected": "7px 12px" }
+        ]
+      },
+      {
+        "id": "snapshot-arrow",
+        "selector": ".agent-flow-editor__debug-answer-snapshot-trigger > .agent-flow-editor__debug-workflow-collapse",
+        "propertyAssertions": [
+          { "property": "flex-shrink", "expected": "0" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "component.collapse-shell",
+    "kind": "component",
+    "title": "Collapse Shell",
+    "impactFiles": [
+      "web/app/src/shared/ui/collapse-shell/CollapseShell.tsx",
+      "web/app/src/shared/ui/collapse-shell/collapse-shell.css"
+    ],
+    "boundaryNodes": [
+      {
+        "id": "expanded-header",
+        "selector": ".collapse-shell > .ant-collapse-item-active > .ant-collapse-header",
+        "propertyAssertions": [
+          { "property": "padding", "expected": "9px 14px" },
+          { "property": "transition-property", "expected": "background-color, color" }
+        ]
+      },
+      {
+        "id": "expanded-body",
+        "selector": ".collapse-shell > .ant-collapse-item-active > .ant-collapse-panel > .ant-collapse-body",
+        "propertyAssertions": [
+          { "property": "padding", "expected": "9px 14px" }
+        ]
+      }
+    ]
+  },
+  {
     "id": "component.account-trigger",
     "kind": "component",
     "title": "Account Trigger",
@@ -111,6 +172,7 @@
     "kind": "component",
     "title": "Schema Form Drawer",
     "impactFiles": [
+      "web/packages/ui/src/theme.ts",
       "web/app/src/shared/schema-ui/v1/contracts/plugin-form-schema.ts",
       "web/app/src/shared/schema-ui/v1/form-drawer/SchemaFormDrawer.tsx",
       "web/app/src/shared/schema-ui/v1/form-drawer/schema-form-drawer.css",
@@ -119,6 +181,14 @@
       "web/app/src/shared/schema-ui/v1/i18n/en_US.json",
       "web/app/src/shared/schema-ui/v1/i18n/zh_Hans.json",
       "web/app/src/style-boundary/renderers.tsx"
+    ],
+    "comparisonAssertions": [
+      {
+        "id": "shared-drawer-insets",
+        "subjectSelector": ".schema-form-drawer .ant-drawer-header",
+        "referenceSelector": ".schema-form-drawer .ant-drawer-body",
+        "properties": ["padding-inline-start", "padding-inline-end"]
+      }
     ],
     "boundaryNodes": [
       {
@@ -597,6 +667,14 @@
       "web/app/src/features/agent-flow/store/editor/index.ts",
       "web/app/src/style-boundary/registry.tsx"
     ],
+    "comparisonAssertions": [
+      {
+        "id": "shared-inspector-insets",
+        "subjectSelector": ".agent-flow-node-detail__header",
+        "referenceSelector": ".agent-flow-node-detail .ant-tabs-nav",
+        "properties": ["padding-inline-start", "padding-inline-end"]
+      }
+    ],
     "boundaryNodes": [
       {
         "id": "editor-detail-dock",
@@ -778,6 +856,23 @@
     ]
   },
   {
+    "id": "page.application-monitoring",
+    "kind": "page",
+    "title": "Application monitoring",
+    "impactFiles": [
+      "web/app/src/features/applications/pages/ApplicationMonitoringPage.tsx",
+      "web/app/src/features/applications/pages/application-monitoring-page.css",
+      "web/app/src/style-boundary/scene-fixtures/application-runtime-activity.ts"
+    ],
+    "boundaryNodes": [
+      {
+        "id": "health-group",
+        "selector": ".runtime-activity-group:first-child .runtime-activity-group__metrics",
+        "propertyAssertions": [{ "property": "display", "expected": "grid" }]
+      }
+    ]
+  },
+  {
     "id": "page.application-api",
     "kind": "page",
     "title": "Application API Page",
@@ -933,6 +1028,7 @@
     "kind": "page",
     "title": "Subsystem Page",
     "impactFiles": [
+      "web/app/src/shared/ui/structured-list/structured-list.css",
       "web/app/src/styles/tokens.css",
       "web/app/src/styles/globals.css",
       "web/app/src/styles/antd-defaults.css",
@@ -1613,6 +1709,7 @@
     "kind": "page",
     "title": "Settings System Runtime Page",
     "impactFiles": [
+      "web/packages/ui/src/theme.ts",
       "web/app/src/styles/tokens.css",
       "web/app/src/styles/globals.css",
       "web/app/src/styles/antd-defaults.css",
@@ -1721,6 +1818,19 @@
       "web/packages/api-client/src/console/applications.ts"
     ],
     "boundaryNodes": [
+      {
+        "id": "horizontal-utilities",
+        "selector": ".app-shell-action-row.ant-space > .ant-space-item:first-child",
+        "propertyAssertions": [
+          { "property": "overflow-x", "expected": "auto" },
+          { "property": "overflow-y", "expected": "hidden" }
+        ]
+      },
+      {
+        "id": "aligned-notification-trigger",
+        "selector": ".notification-bell-menu > .ant-menu-item",
+        "propertyAssertions": [{ "property": "top", "expected": "0px" }]
+      },
       {
         "id": "shell-header",
         "selector": ".app-shell-header",

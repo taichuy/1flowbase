@@ -46,6 +46,8 @@ mod field_projection;
 mod hierarchy;
 #[path = "agent_logs/input_titles.rs"]
 mod input_titles;
+#[path = "agent_logs/instructions.rs"]
+mod instructions;
 #[path = "agent_logs/pricing.rs"]
 mod pricing;
 async fn setup() -> (PgControlPlaneStore, Uuid, Uuid) {

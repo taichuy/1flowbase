@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 
 import { DataModelTable } from '../../components/data-models/DataModelTable';
 import './data-models-page.fixtures';
 import { contactsModel, setDataModelsPageBreakpoint } from './support';
 
-test('mobile card keyboard selection stays separate from the nested edit action click', () => {
+test('mobile model selection uses a native button separate from keyboard and click edit actions', () => {
   const mobile = { xs: true, md: false };
   setDataModelsPageBreakpoint(mobile);
   const select = vi.fn();
@@ -31,15 +31,13 @@ test('mobile card keyboard selection stays separate from the nested edit action 
       />
     </QueryClientProvider>
   );
-  const card = screen
-    .getByText('Contacts')
-    .closest<HTMLElement>('[role="button"]')!;
-  fireEvent.click(within(card).getByRole('button', { name: '编辑' }));
+  const open = screen.getByRole('button', { name: 'Contacts' });
+  expect(open.tagName).toBe('BUTTON');
+  const editButton = screen.getByRole('button', { name: '编辑' });
+  for (const key of ['Enter', ' ']) fireEvent.keyDown(editButton, { key });
+  fireEvent.click(editButton);
   expect(edit).toHaveBeenCalledExactlyOnceWith(contactsModel);
   expect(select).not.toHaveBeenCalled();
-  for (const key of ['Enter', ' ']) {
-    select.mockClear();
-    fireEvent.keyDown(card, { key });
-    expect(select).toHaveBeenCalledExactlyOnceWith(contactsModel);
-  }
+  fireEvent.click(open);
+  expect(select).toHaveBeenCalledExactlyOnceWith(contactsModel);
 });

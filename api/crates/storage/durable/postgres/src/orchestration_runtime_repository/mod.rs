@@ -73,6 +73,7 @@ use uuid::Uuid;
 
 use crate::repositories::PgControlPlaneStore;
 
+pub use agent_logs::instructions::AgentLogInstruction;
 mod agent_logs;
 mod agent_logs_delete;
 mod client_trajectory;

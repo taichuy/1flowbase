@@ -1,298 +1,134 @@
 # 1flowbase
 
 <p align="center">
-  <img src="web/app/public/icon.svg" alt="1flowbase Logo" width="72" height="72">
+  <img src="web/app/public/icon.svg" alt="1flowbase logo" width="120" height="120">
 </p>
 
 <p align="center">
   <b>English</b> | <a href="docs/READEME-i18n/README_CN.md">简体中文</a>
 </p>
 
-**1flowbase** is a self-hosted AI gateway and application platform built with Rust and PostgreSQL. Keep your coding sessions in one place, route models through a shared API and turn reviewed decisions into project records.
-
-| Start with a task | What to check |
-| --- | --- |
-| [Back up Claude Code and Codex history](https://1flowbase.taichuy.com/docs/agent-logs-local/?utm_source=github&utm_medium=readme&utm_content=history) | Keep your current provider. Import existing transcripts and find a turn from each client in your own PostgreSQL database. |
-| [Route models through one gateway](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/?utm_source=github&utm_medium=readme&utm_content=gateway) | Publish a model from a form. Check its ID at `/v1/models`, then send a test request from Claude Code or Codex. |
-
-**Try a sample decision.** [Open EXP-042](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme&utm_content=decision) and check the two synthetic conversations. An export of 50,000 rows downloads immediately. An export of 50,001 rows returns a job ID. A reviewer confirms the rule and links both sources.
-
-[Quick start](#quick-start) · [Native packages](https://github.com/taichuy/1flowbase/releases/latest) · [Privacy masking demo](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme&utm_content=privacy_demo#privacy) · [MCP setup](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme&utm_content=mcp)
-
-Star this repository to find the packages and setup guides again.
-
 <p align="center">
-  <a href="https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme"><b>Official Website</b></a> ·
-  <a href="https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme">Documentation</a> ·
-  <a href="https://1flowbase.taichuy.com/templates/?utm_source=github&utm_medium=readme">Templates</a> ·
-  <a href="https://1flowbase.taichuy.com/alternatives/?utm_source=github&utm_medium=readme">Comparisons</a> ·
-  <a href="https://1flowbase.taichuy.com/blog/?utm_source=github&utm_medium=readme">Engineering Blog</a> ·
-  <a href="https://github.com/taichuy/1flowbase/releases/latest"><b>Download Native Packages</b></a>
+  <a href="https://github.com/taichuy/1flowbase"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub Stars"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="Apache-2.0 license"></a>
+  <a href="https://github.com/taichuy/1flowbase/releases/latest"><img src="https://img.shields.io/badge/Rust-Native-ea580c" alt="Native Rust package"></a>
+  <a href="https://1flowbase.taichuy.com/docs/architecture/"><img src="https://img.shields.io/badge/PostgreSQL-18-0f766e" alt="PostgreSQL 18"></a>
+  <a href="https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/"><img src="https://img.shields.io/badge/Deploy-Self--hosted-2563eb" alt="Self-hosted deployment"></a>
+  <br>
+  <a href="https://1flowbase.taichuy.com/templates/ai-gateway-form-router/"><img src="https://img.shields.io/badge/OpenAI_%26_Claude-Gateway-111827" alt="OpenAI and Claude gateway"></a>
+  <a href="https://1flowbase.taichuy.com/docs/quickstart-mcp/"><img src="https://img.shields.io/badge/MCP-Progressive_Discovery-7c3aed" alt="Progressive MCP tool discovery"></a>
+  <a href="https://1flowbase.taichuy.com/docs/agent-logs-local/"><img src="https://img.shields.io/badge/Agent_Logs-Archive-0369a1" alt="Agent Logs session archive"></a>
+  <a href="https://1flowbase.taichuy.com/docs/fusion-workflow/"><img src="https://img.shields.io/badge/Workflow-Multi--model-4338ca" alt="Multi-model workflow"></a>
+  <a href="https://1flowbase.taichuy.com/docs/privacy-masking/"><img src="https://img.shields.io/badge/Streaming-PII_Masking-059669" alt="Reversible streaming PII masking"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/taichuy/1flowbase/stargazers"><img src="https://img.shields.io/github/stars/taichuy/1flowbase?style=social" alt="GitHub stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/taichuy/1flowbase" alt="License"></a>
-  <img src="https://img.shields.io/badge/Rust-Native-ea580c" alt="Rust native packages">
-  <img src="https://img.shields.io/badge/Streaming-PII_Masking-059669" alt="Streaming PII Masking">
-  <img src="https://img.shields.io/badge/OpenAI_%26_Claude-Gateway-111827" alt="OpenAI and Claude Gateway">
-  <img src="https://img.shields.io/badge/Progressive-MCP_Gateway-7c3aed" alt="Progressive MCP Gateway">
-  <img src="https://img.shields.io/badge/PostgreSQL-18_App_Runtime-0f766e" alt="PostgreSQL App Runtime">
-  <img src="https://img.shields.io/badge/self--hosted-1flowbase-2563eb" alt="Self-hosted">
+  <strong>Community</strong> ·
+  <a href="docs/assets/community/wechat.jpg">WeChat</a> ·
+  <a href="docs/assets/community/taichuy_doc_wechat_office.png">WeChat Official Account</a> ·
+  <a href="https://x.com/Tacihu2021">X (Twitter)</a>
 </p>
 
-<p align="center">
-  <strong>Community:</strong>
-  <a href="docs/assets/community/wechat.jpg" target="_blank">WeChat</a> |
-  <a href="docs/assets/community/taichuy_doc_wechat_office.png" target="_blank">WeChat Official Account</a> |
-  <a href="https://x.com/Tacihu2021" target="_blank">Twitter</a>
-</p>
+**Build one app. Your team uses the UI. Your AI agents use MCP.**
 
-<p align="center">
-  <img src="docs/assets/why-1flowbase_en.png" alt="Why 1flowbase">
-</p>
+1flowbase is an open-source, self-hosted platform for building internal tools that people and AI agents can use together. Build with PostgreSQL tables, React pages, and workflows. Choose which queries and actions to share with Claude Code, Codex, and other agents, then compare what they did with the results you care about.
 
-## An Application Foundation Designed for Agents
+Take a website growth dashboard. You can review last week’s releases in the UI while Codex queries the same records and checks traffic in Umami through MCP. The next time you ask Claude Code to update the site, it can look up what you tried, what happened, and which questions are still open.
 
-People work in the console. Agents call authorized APIs through MCP. Configure the operations available to each client and verify access as the intended user.
+[Download a native package](https://github.com/taichuy/1flowbase/releases/latest) · [Deploy with Docker](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) · [Interactive diagram](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme#why-loop) · [Documentation](https://1flowbase.taichuy.com/docs/) · [Official plugins](https://github.com/taichuy/1flowbase-official-plugins)
 
-<p align="center">
-  <img src="docs/assets/architecture_yewu_en.png" alt="1flowbase Business Architecture">
-</p>
+[![An agent works toward a goal. The team compares its activity with business metrics and saves the findings for the next task.](docs/assets/1flowbase-work-loop-en.gif)](https://1flowbase.taichuy.com/#why-loop)
 
-## Technical Architecture
+## How we use 1flowbase to maintain this project
 
-<p align="center">
-  <img src="docs/assets/architecture_jishu_en.png" alt="1flowbase Technical Architecture">
-</p>
+### Find projects worth studying on GitHub Trending
 
-**1flowbase is a self-hosted AI Gateway and AI application runtime.**
+GitHub Trending changes every day. To see which tools keep showing up, we save daily snapshots.
 
-Start by unifying model access, retain conversation data in the same runtime, and keep building **Workflows, APIs, business data, and React applications** on top of it. Every capability is API-based and can be exposed to Agents through MCP to understand, build, and manage.
+We store repositories, rankings, and observations in 1flowbase tables and give agents read-only access. While writing this README, we queried those records through 1flowbase Gateway. With a similar table in your workspace, you can ask an agent:
 
-**Dispatch intelligence, retain data, build applications.**
+> Check the last 30 days of GitHub Trending records. Find agent tools that appeared more than once. List the dates, ranks, and source links. Then read each README and explain how the opening tells readers what the project does.
 
----
+We collected this data in our own workspace. On a fresh installation, connect a data source or import your own records. The same approach works for tracking competitor releases, customer feedback, or support tickets.
 
-## Philosophy
+<details>
+<summary>See our results across 25 days of data and 103 repositories</summary>
 
-- **Conversation history.** Review gateway conversations and supported local sessions in PostgreSQL. Retention and access require explicit decisions. Configure privacy masking separately for outbound requests and check what is saved locally.
-- **A "model" can be a Workflow**: High-capability models plan, judge, and audit; low-cost models execute. The combination is published as a single virtual model, and a model can itself be used as a Tool by another model.
-- **Three protocols, one entry point**: Conversion between Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses, so your application layer doesn't change when providers do.
-- **Designed for Agents**: Every runtime operation available in the GUI is built on APIs, which are exposed to Agents via MCP. The MCP Gateway uses progressive `list / get / call` tool discovery instead of stuffing every Tool into the context at once.
-- **Low-code efficiency + native React freedom**: Business tables can be created dynamically; UIs are written as React code blocks with access to the entire React ecosystem, not a closed drag-and-drop editor.
+From November 18 through December 17, 2026, we recorded 369 entries from GitHub’s daily Trending list. Counts below cover only dates with saved snapshots. The summaries reflect the READMEs we reviewed at the time.
 
-```text
-Human → GUI ─┐
-             ├→ API → AI Gateway / Workflow / Data / React UI → AI Application
-Agent → MCP ─┘
-```
+| Project | Days observed on the list | What the opening explains |
+| --- | ---: | --- |
+| [Context Mode](https://github.com/mksglu/context-mode) | 7 | How to keep tool output from filling an agent’s context window |
+| [LangBot](https://github.com/langbot-app/LangBot) | 4 | How to bring AI assistants into the chat apps your team already uses |
+| [Hindsight](https://github.com/hindsightai/hindsight) | 3 | How agents can learn from past experience |
 
----
+</details>
 
-## Quick Start
+### Review SEO changes alongside search performance
 
-### Native packages for Windows, macOS and Linux
+Suppose you rewrite the title of your installation guide. A week later, traffic is up. Should you use the same approach on other pages?
 
-The [native archives](https://github.com/taichuy/1flowbase/releases/latest) include the Rust service, web console and PostgreSQL 18. No Docker, Node.js or separate database installation is required.
+1. **Check the history.** Use the page URL to link the target query, previous title, publication date, and source conversation in a table. Ask the agent what changed last time and why.
+2. **Record the work.** Use [Agent Logs](https://1flowbase.taichuy.com/docs/agent-logs-local/) to capture conversations, tool calls, and available token usage from Claude Code or Codex. Add the version that actually went live.
+3. **Check the results.** Export impressions, clicks, and click-through rate for the same page and query from Google Search Console. Use the [Umami plugin](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/umami) to check landing page visits, referrers, and any download events you’ve configured.
+4. **Save what you learned.** If most new visitors came from GitHub and search clicks stayed flat, record that finding and any open questions in a [shared knowledge base](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/). The next agent can retrieve the evidence through MCP.
 
-- **Windows (x64)**: `1flowbase-windows-x64.zip`
-- **macOS (Apple Silicon / Intel)**: `1flowbase-macos-arm64.tar.gz` / `1flowbase-macos-x64.tar.gz`
-- **Linux (x64 / arm64)**: `1flowbase-linux-x64.tar.gz` / `1flowbase-linux-arm64.tar.gz`
+Search Console measures search performance. Umami tracks what visitors do on your site. Compare the same pages and dates across both sources. A traffic increase alone can’t tell you whether the new title worked.
 
-Extract the whole archive into a writable directory. Set your own `BOOTSTRAP_ROOT_PASSWORD` in the adjacent `.env` before first launch. Open `1flowbase.exe` on Windows or run `./start.sh` as a regular user on macOS or Linux. The console opens at `http://127.0.0.1:7800`.
+## One record, three ways to use it
 
-Stop with Ctrl+C and wait for PostgreSQL to exit. Back up `.env` and `data/` separately before upgrading. See the [native upgrade guide](docker/native/README.md).
-
-See the [Quick Install & Deployment Guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) for native startup and Docker configuration.
-
-### Option 2: 1-Line Docker Deploy
-
-Install Docker and Compose first. Review the [shell script](scripts/shell/docker-deploy.sh) or [PowerShell script](scripts/powershell/docker-deploy.ps1) before running it. Docker defaults to `http://localhost:3100`.
-
-**Linux / macOS**
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/shell/docker-deploy.sh | sh
-```
-
-**Windows PowerShell**
-
-```powershell
-irm https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/powershell/docker-deploy.ps1 | iex
-```
-
-**Windows CMD**
-
-```cmd
-powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/taichuy/1flowbase/main/scripts/powershell/docker-deploy.ps1 | iex"
-```
-
-Follow the prompts to finish configuration and start 1flowbase. Storing full conversations can generate large data volumes; for high-traffic production, plan storage capacity, retention, backup, and compliance in advance.
-
-### Git
-
-**Requirements**
-
-- Node.js `>=24.22.1`
-- pnpm `12.21.0` (run `corepack enable` and `corepack install --global pnpm@12.21.0`)
-- Rust stable toolchain (Cargo), version `1.99` or newer
-- Docker with Docker Compose (for middleware such as PostgreSQL)
-
-**Start**
-
-Run from the repository root:
-
-```bash
-git clone https://github.com/taichuy/1flowbase.git
-cd 1flowbase
-```
-
-Before the first source build on Linux with a user systemd manager, apply the
-development resource profile and put its user-level wrappers on PATH:
-
-```bash
-bash scripts/shell/apply-resource-limits.sh
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Rust normally uses half the available CPU and memory, targeting at least 2 logical
-CPUs and 8 GiB when capacity permits. Smaller machines may exceed the half-machine
-share; memory still leaves OS/service headroom. These are build budget targets,
-not verified minimum hardware requirements. Explicit local settings remain supported.
-Windows/macOS use the same CPU policy; Linux systemd memory limits do not apply there.
-See [resource configuration](scripts/README.md#dev-runtime) for limits and overrides.
-
-For first-time development, precompile the Rust test targets, then start the services:
-
-```bash
-node scripts/node/reset-rust-cache/cli.js --warmup-only
-node scripts/node/dev-up.js
-```
-
-`--warmup-only` fetches locked dependencies and compiles build/test targets in sequence
-without deleting existing caches or stopping services; it does not execute tests.
-For subsequent daily starts, run `dev-up` directly to reuse the caches.
-
-`dev-up` starts the Docker middleware, installs frontend dependencies, builds and runs the backend, and starts the frontend. Other common commands:
-
-```bash
-node scripts/node/dev-up.js status
-node scripts/node/dev-up.js stop
-node scripts/node/dev-up.js restart --frontend-only
-node scripts/node/dev-up.js restart --backend-only
-```
-
-Logs are written to `tmp/logs/`. For more scripts, see [scripts/README.md](scripts/README.md).
-
----
-
-## Comparison
-
-| Your task | Also evaluate | What to test in 1flowbase |
+| Who | How they connect | What they do on the growth dashboard |
 | --- | --- | --- |
-| Model routing | LiteLLM for a proxy, SDK and MCP gateway, or OpenRouter for hosted model access | [Model routing, privacy rules and editable records](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme) |
-| Agent memory | Claude-Mem for session observations or Mem0 for application memory | [Source sessions, reviewed decisions and permissions](https://1flowbase.taichuy.com/alternatives/claude-mem-mem0/?utm_source=github&utm_medium=readme) |
-| Knowledge and automation | Dify for knowledge workflows or n8n for integrations | [Publish a multi-model workflow as one endpoint](https://1flowbase.taichuy.com/docs/fusion-workflow/?utm_source=github&utm_medium=readme) |
-| Internal applications | NocoBase and Retool for applications, Supabase for a data backend | [Native setup, dynamic tables and React blocks](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme) |
+| Team members | **GUI** with tables, forms, and React pages | Review trends, confirm the live version, and record findings |
+| Existing software | **API** enabled for a table | Write regular snapshots, metrics, and source links |
+| AI agents | **MCP** with authorized tools | Query past work, compare changes, and suggest the next edit |
 
----
+Start with read-only access. When an agent needs to write data, expose the specific actions it needs and grant the appropriate role permissions. Turn recurring steps into workflows triggered by schedules, events, or API requests.
 
-## Roadmap
+[Explore features](https://1flowbase.taichuy.com/features/) · [Connect via MCP](https://1flowbase.taichuy.com/docs/quickstart-mcp/) · [Verify tool permissions](https://1flowbase.taichuy.com/docs/mcp-tool-checks/)
 
-- Out-of-the-box application templates (AI Gateway, multi-model router, enterprise AI Gateway, AI education platform, Agent application backend)
-- Better official MCP Tool descriptions so Coding Agents like Codex can build applications without reading the source code
-- Lifecycle management for AI conversation data
+## What does an external model see?
 
----
+Suppose your support team wants a model to summarize tickets while keeping internal project IDs private.
 
-## Tutorials, Templates & Comparisons
+Enable the [privacy masking plugin](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/privacy-masking) in the extension center. Bind the rule `EXP-[0-9]{3}` to the workflow or model provider instance that sends the request. Use a sample ticket to check what appears at each step.
 
-- [1flowbase vs LiteLLM: Self-Hosted AI Gateways](https://1flowbase.taichuy.com/alternatives/litellm-security-alternative/?utm_source=github&utm_medium=readme)
-- [1flowbase vs NocoBase / Retool: Rust + PostgreSQL Applications](https://1flowbase.taichuy.com/alternatives/nocobase-retool/?utm_source=github&utm_medium=readme)
-- [Self-Hosted Enterprise AI Privacy Masking Gateway (Streaming SSE Restoration)](https://1flowbase.taichuy.com/templates/enterprise-ai-privacy-gateway/?utm_source=github&utm_medium=readme)
-- [One Self-Hosted Gateway for Claude Code, OpenClaw & Codex (3-Tier Traces & Progressive MCP)](https://1flowbase.taichuy.com/blog/claude-code-openclaw-codex-ai-gateway-logs-mcp/?utm_source=github&utm_medium=readme)
-- [Cross-Agent Memory Wiki Template (Structured PostgreSQL Context)](https://1flowbase.taichuy.com/templates/cross-agent-memory-wiki/?utm_source=github&utm_medium=readme)
-- [Make GLM-5.2 See Images in Claude Code with 1flowbase](https://1flowbase.taichuy.com/docs/glm-vision/?utm_source=github&utm_medium=readme)
-- [Full Documentation Directory](https://1flowbase.taichuy.com/docs/?utm_source=github&utm_medium=readme) · [Interactive Product Tour](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme)
+| Step | Example |
+| --- | --- |
+| User sends | Check the delivery status of `EXP-042`. |
+| A test endpoint you control should receive | Check the delivery status of `{{PROJECT_k7df5q2m}}`. |
+| Client receives the reply | The client sees `EXP-042` again if restoration is enabled, the model returns the placeholder unchanged, and the mapping is still valid. |
 
----
+The plugin can reassemble a placeholder split across server-sent event (SSE) chunks before attempting to restore it. The exact placeholder depends on your configuration. Verify the request body at your test endpoint first, then check the client and audit logs.
 
-## Repository Layout
+> Masking applies only to matching fields on routes covered by the policy. Manage local files, historical records, and raw sessions uploaded by independent collectors separately. Review access permissions and log retention before using external models.
 
-```text
-web/          Frontend root, powered by pnpm + Turbo
-api/          Rust backend workspace
-api/apps/     Backend service entry points
-api/crates/   Shared backend crates
-api/plugins/  Plugin source workspace, HostExtension manifests and templates
-docker/       Local middleware orchestration and self-hosted service stack
-scripts/      Repository-level development, testing, verification, and debugging scripts
-```
+[Configure and test masking](https://1flowbase.taichuy.com/docs/privacy-masking/) · [Explore the gateway implementation](docs/architecture/privacy-masking.md)
 
----
+## Start with a single feature
 
-## Contributing
+| What you want to do | Where to start |
+| --- | --- |
+| Use one endpoint for multiple models | The [self-hosted AI gateway](https://1flowbase.taichuy.com/templates/ai-gateway-form-router/) supports OpenAI Responses, Chat Completions, and Anthropic Messages. Use [smart routing](https://1flowbase.taichuy.com/docs/smart-routing/) to select a model by task. |
+| Combine answers from several models | A [Fusion workflow](https://1flowbase.taichuy.com/docs/fusion-workflow/) runs models in parallel, combines their answers, and exposes the workflow as a single model endpoint. |
+| Archive Claude Code and Codex history | Keep your existing gateway and use the [local collector](https://1flowbase.taichuy.com/docs/agent-logs-local/). Review conversations, tool calls, and cost estimates based on reported usage. Routing and retry details require the corresponding [gateway traces](https://1flowbase.taichuy.com/docs/token-bom/). |
+| Connect a workflow to WeChat | The [WeChat assistant template](https://1flowbase.taichuy.com/templates/wechat-ai-assistant-event-cli/) shows how to receive a screenshot and ask a model to explain it. |
 
-Community contributions are very welcome. Before submitting a Pull Request, please run the following verification script:
+## Run locally
 
-```bash
-node scripts/node/verify.js repo
-```
+1. Download the native package for your platform from [GitHub Releases](https://github.com/taichuy/1flowbase/releases/latest). Extract the entire archive to a writable directory. It includes the Rust service, admin console, and PostgreSQL 18.
+2. Before the first launch, set `BOOTSTRAP_ROOT_PASSWORD` in `.env` to a strong password.
+3. On Windows, double-click `1flowbase.exe`. On macOS or Linux, run `./start.sh` from the extracted directory.
+4. Open <http://127.0.0.1:7800> and sign in as `root` with the password you set. If you use Docker Compose, follow the [deployment guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/). The console defaults to port `3100` for Docker.
 
-Development guidelines:
+**Try a read-only query.** Create a table called `Page changes` in your workspace. Add one test record with the page URL, what changed, the publication date, and an open question. Enable the query API and follow the [MCP guide](https://1flowbase.taichuy.com/docs/quickstart-mcp/) to expose only the table’s query tool. Connect Claude Code or Codex and ask:
 
-- [AGENTS.md](./AGENTS.md)
-- [web/AGENTS.md](./web/AGENTS.md)
-- [api/AGENTS.md](./api/AGENTS.md)
+> Check the Page changes table. Which page did we update most recently? What do we still need to verify? Cite the original record and leave the data unchanged.
 
----
+Compare the answer with the record in the UI. Once both show the same data, try connecting a real data source.
 
-## Friends
+## Learn more and contribute
 
-- [Linux.do](https://linux.do/) - Learn AI, on L Station.
-- [openai](https://openai.com/form/codex-for-oss/) - Thanks to the early OpenAI Developer Program for supporting this project.
-- [Aionui](https://github.com/iOfficeAI/AionUi) - Remotely control AI from your phone.
-- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - Office suite designed for AI Agents.
-- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek web chat browser extension.
-- [MuseAI](https://github.com/yejiming/MuseAI) - Local AI companion, text adventure, and interactive fiction app.
-- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - AI Agent system designed for frontend engineering.
-- [RedBox](https://github.com/Jamailar/RedBox) - Localized AI creation workspace for Xiaohongshu creators.
+Building a similar system? Explore the [Rust and PostgreSQL architecture](https://1flowbase.taichuy.com/docs/architecture/), [plugin development guide](https://1flowbase.taichuy.com/docs/plugin-extensions/), and [official plugin repository](https://github.com/taichuy/1flowbase-official-plugins). Star this repository to find it again, or [open an issue](https://github.com/taichuy/1flowbase/issues) to share a workflow you’d like your agents to use.
 
----
-
-## License
-
-The community edition is licensed under [Apache 2.0](./LICENSE) and permits commercial use. The community asks users to keep the logo and links outside the options available in system settings. This request is separate from the license terms. Paid multi-tenancy and commercial white-label support are planned. See the [license guide](https://1flowbase.taichuy.com/license/?utm_source=github&utm_medium=readme).
-
----
-
-## Contributors
-
-<p align="center">
-  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
-  </a>
-</p>
-
----
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
- </picture>
-</a>
-
----
-
-<div align="center">
-
-**If you want Agents to build and operate self-hosted applications across AI, MCP, application backends, and React interfaces — give 1flowbase a Star.**
-
-[Report a Bug](https://github.com/taichuy/1flowbase/issues) · [Request a Feature](https://github.com/taichuy/1flowbase/issues)
-
-</div>
+[Contributing](CONTRIBUTING.md) · [Apache License 2.0](LICENSE)

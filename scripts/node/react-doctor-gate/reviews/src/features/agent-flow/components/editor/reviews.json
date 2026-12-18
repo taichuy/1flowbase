@@ -280,8 +280,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
-          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+          "sha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
+          "witnesses": ["9057f18b709be250c8e4c1f20997fcf0157a4383989a1073353507a84c80d026"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
@@ -299,8 +299,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
-          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+          "sha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
+          "witnesses": ["9057f18b709be250c8e4c1f20997fcf0157a4383989a1073353507a84c80d026"]
         },
         {
           "file": "web/app/src/features/agent-flow/_tests/editor/draft-sync.test.tsx",
@@ -313,7 +313,7 @@
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/jsx-no-new-function-as-prop",
-      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "sourceSha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
       "reason": "The selected-value handler is passed to a plain, non-memoized cache panel and forwarded to a plain, non-memoized DebugVariablesPane. It is invoked only on blur or explicit full-value loading and is not a dependency of an effect or subscription. Its identity does not invalidate a memoized render or reconnect an external resource.",
       "evidence": [
         {
@@ -323,16 +323,16 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
-          "sha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-          "witnesses": ["8949c00a73f32447e466b9c54e4388b9739389536135a360fe92aa73b5ae1f76","f97d9bfd0bd54d85e25acafb85a781c86edc2459027c436bb152d6b3898f06e9"]
+          "sha256": "f4c2c260ffd0efee2e7ba23e3f8a4017e37b3e11d3e6c497d3bb0e16f29506ba",
+          "witnesses": ["8dfc0c92c1e04fad2e4ff721434598258a84b80c52877702483c0a89e03d7844","f97d9bfd0bd54d85e25acafb85a781c86edc2459027c436bb152d6b3898f06e9"]
         }
       ],
-      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
+      "targets": ["8a809e4516ad1fd5f416aaeccc0ae93093298de5587d4405dec417771b159eb2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/no-giant-component",
-      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "sourceSha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
       "reason": "CanvasFrame owns page composition; dock resize and layout are owned by useCanvasDockLayout, node preview planning and receipt handling by useCanvasNodePreview, and node catalog reconciliation by useNodeVariableCatalog. Saved diagnostics are projected from the editor store rather than a second frame-owned analysis snapshot. The composed page witness verifies that selecting/editing does not request analysis and that a save receipt updates issues and the publish gate. Declaration length alone does not show that these owners need to move.",
       "evidence": [
         {
@@ -356,12 +356,12 @@
           "witnesses": ["00e03e3b9e92fa0bed7a958e9223ae215bbc101bb67f029af9527202fe2de06d","02fd5498cda4cebcbb7c8df09bb038607427432a42581d8779ca2400ca50e945","0a898649dc12e3b5a0dc20a1b8ac5d8d244356c88d6a503c74196b0047f0d0cf","1455d150cb05409025ff97faf143765e5c523eac97f7adf7214e7542c57fb591","18a71550835d9f3659ba2ea2ec0e2ca35491bd34db465191dc6a733999c634c7","29840e400895a63adbf000ac32d5f20a7eb8400d2a4d675dd1f2071275720fe4","29851597cb15e53e284386fd810e9f5e457b2f6ec870099c31e8b89b14f82e0d","36eb59c7c6a6942b6ac2c18eeac62b8bc15e5010f573fc7af0291f3e81531d1e","3b640c9efa5a90cbf9b19f134c2cc362094514dc7c64d174814de8bc4e7ad0db","3c7552a26d9026a3a6e8114b30e04d94aca5b39d6ac18868ab3afdc3ca57cc3a","3ca2b2f4ec9c0e12f234b94a05e426c294e8a266374d42a9c4feb57fdaa2c917","3da68fc1272d215728b2fe5510157f61e2f876f77d46f4279b2e7322a4c195e1","46dcf483e0ff68a5fa8da4b0e42bc0d9979243fedfae09c51125991cb3885ca9","77c5d78ab39de4c8c9b22b84a2cec5bf92aabf9278d2695457b5722318be3f91","80a95535e25a511aa71e429b6e4ce1984ae9634f69ead7fa9659364973bb8664","8ea56039489e60620641ce41d0295dfc8b52df0f6683787c45165f4dd51c6850","90578d31e64bf9b9e131c0223ae136daa8a5441559a3bb60458269bd2fb418ec","982bf1b525abf54f11b9dc89a345e6cc94bc1fa875d7a4e747db8997cc583bdc","9e52824244d12520f6bd7c790375a13abfb7d4bdb75ec8d3939de578415689ae","9fbb26fea7b4750c0bf9c9e122b4f9e041807dc572535ffdedb038ee90cf66cd","e87a02e33260e78b6d230a8aa98764fe740ea86deade461000896bda47004bbd","ef295d7581ec315d65919e89a961a5bc2c71e0f017d0a245b89e2f23b1f26e61","f13f08f3e47a7decda169215abbd9e70940ea12a66230a7faee556aa7a55ffd3","f2db7e3f3db433ab1140090226546545532506a5f610e31953d0677b958fd6d4","fe20eab9137d0537b56449f734af61906fcd40b3f7735ef3d5089552b66892c5"]
         }
       ],
-      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
+      "targets": ["8a809e4516ad1fd5f416aaeccc0ae93093298de5587d4405dec417771b159eb2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/prefer-tag-over-role",
-      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "sourceSha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
       "reason": "This vertical separator is the focusable Inspector splitter, not a static rule. Its ArrowLeft and ArrowRight handlers change the actual dock width and its mouse handler retains drag resizing. A static hr without these custom widget semantics fails the composed resize witness.",
       "evidence": [
         {
@@ -380,12 +380,12 @@
           "witnesses": ["00e03e3b9e92fa0bed7a958e9223ae215bbc101bb67f029af9527202fe2de06d","02fd5498cda4cebcbb7c8df09bb038607427432a42581d8779ca2400ca50e945","0a898649dc12e3b5a0dc20a1b8ac5d8d244356c88d6a503c74196b0047f0d0cf","1455d150cb05409025ff97faf143765e5c523eac97f7adf7214e7542c57fb591","18a71550835d9f3659ba2ea2ec0e2ca35491bd34db465191dc6a733999c634c7","29840e400895a63adbf000ac32d5f20a7eb8400d2a4d675dd1f2071275720fe4","29851597cb15e53e284386fd810e9f5e457b2f6ec870099c31e8b89b14f82e0d","36eb59c7c6a6942b6ac2c18eeac62b8bc15e5010f573fc7af0291f3e81531d1e","3b640c9efa5a90cbf9b19f134c2cc362094514dc7c64d174814de8bc4e7ad0db","3c7552a26d9026a3a6e8114b30e04d94aca5b39d6ac18868ab3afdc3ca57cc3a","3ca2b2f4ec9c0e12f234b94a05e426c294e8a266374d42a9c4feb57fdaa2c917","3da68fc1272d215728b2fe5510157f61e2f876f77d46f4279b2e7322a4c195e1","46dcf483e0ff68a5fa8da4b0e42bc0d9979243fedfae09c51125991cb3885ca9","77c5d78ab39de4c8c9b22b84a2cec5bf92aabf9278d2695457b5722318be3f91","80a95535e25a511aa71e429b6e4ce1984ae9634f69ead7fa9659364973bb8664","8ea56039489e60620641ce41d0295dfc8b52df0f6683787c45165f4dd51c6850","90578d31e64bf9b9e131c0223ae136daa8a5441559a3bb60458269bd2fb418ec","982bf1b525abf54f11b9dc89a345e6cc94bc1fa875d7a4e747db8997cc583bdc","9e52824244d12520f6bd7c790375a13abfb7d4bdb75ec8d3939de578415689ae","9fbb26fea7b4750c0bf9c9e122b4f9e041807dc572535ffdedb038ee90cf66cd","e87a02e33260e78b6d230a8aa98764fe740ea86deade461000896bda47004bbd","ef295d7581ec315d65919e89a961a5bc2c71e0f017d0a245b89e2f23b1f26e61","f13f08f3e47a7decda169215abbd9e70940ea12a66230a7faee556aa7a55ffd3","f2db7e3f3db433ab1140090226546545532506a5f610e31953d0677b958fd6d4","fe20eab9137d0537b56449f734af61906fcd40b3f7735ef3d5089552b66892c5"]
         }
       ],
-      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
+      "targets": ["8a809e4516ad1fd5f416aaeccc0ae93093298de5587d4405dec417771b159eb2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
       "rule": "react-doctor/query-mutation-missing-invalidation",
-      "sourceSha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
+      "sourceSha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
       "reason": "The permission-checked export requests an archive and downloads the returned bytes; it does not update an application or cache-backed catalog. The editor fixture asserts the exact archive request and browser download. The backend archive handler establishes the read-only contract; a POST method is not proof of a write.",
       "evidence": [
         {
@@ -398,7 +398,7 @@
           "sha256": "97db922a27898caf8d587f5433f8017d88195f7d1ab63964dd28ee21873dc09c"
         }
       ],
-      "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]
+      "targets": ["8a809e4516ad1fd5f416aaeccc0ae93093298de5587d4405dec417771b159eb2"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/editor/AgentFlowEditorAssembly.tsx",
@@ -491,8 +491,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
-          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+          "sha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
+          "witnesses": ["9057f18b709be250c8e4c1f20997fcf0157a4383989a1073353507a84c80d026"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/editor/canvas-frame/use-canvas-dock-layout.ts",
@@ -529,8 +529,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/editor/AgentFlowCanvasFrame.tsx",
-          "sha256": "de553d29369ae12811405cf23376beab7f4cb1043bf28c6dfdd44cee199f49da",
-          "witnesses": ["37ad781d02c91d7f5ad0f9f69b9a439503c13f98c131b6839f3373e595199167"]
+          "sha256": "3ea040bc471e2c35b5f946fc8cb7e53117df3d32994928faf73e21b2ad09d430",
+          "witnesses": ["9057f18b709be250c8e4c1f20997fcf0157a4383989a1073353507a84c80d026"]
         }
       ],
       "targets": ["5da3a41edd142fa347baab5b340e9653913c7749907a3a6d9c3546ba6c1864a0"]

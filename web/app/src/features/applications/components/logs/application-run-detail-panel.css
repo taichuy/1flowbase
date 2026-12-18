@@ -82,6 +82,22 @@
   background: #f8fafd;
 }
 
+.application-run-detail__loading-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--ant-color-bg-container) 75%, transparent);
+  /* Keep the detail close button usable during slow requests. */
+  pointer-events: none;
+}
+
+.application-run-detail__conversation-pane[aria-busy='true']
+  .agent-flow-editor__debug-messages {
+  visibility: hidden;
+}
+
 .application-run-detail__timeline {
   display: flex;
   flex: 0 0 320px;

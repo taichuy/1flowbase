@@ -13,8 +13,8 @@
 }
 
 .data-table-mobile__record {
-  margin-bottom: 12px;
-  padding: 16px;
+  margin-bottom: 8px;
+  padding: 12px;
   border: 1px solid var(--ant-color-border-secondary);
   border-radius: var(--ant-border-radius-lg);
   background: var(--ant-color-bg-container);
@@ -25,7 +25,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .data-table-mobile__title {
@@ -63,7 +63,7 @@
 .data-table-mobile__actions {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: 8px;
   border-top: 1px solid var(--ant-color-border-secondary);
   padding-top: 8px;
 }

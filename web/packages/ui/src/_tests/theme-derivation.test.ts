@@ -30,6 +30,25 @@ const customSeed = {
 };
 
 describe('system theme derivation', () => {
+  it('uses the soft theme surface for selected rows across theme changes', () => {
+    for (const seed of [undefined, { ...customSeed, primary_color: '#4759CD' }]) {
+      const table = deriveSystemTheme(seed).antdTheme.components?.Table;
+      expect(table?.rowSelectedBg).toBe('var(--color-primary-soft)');
+      expect(table?.rowSelectedHoverBg).toContain('var(--color-primary-soft)');
+      expect(table?.rowSelectedHoverBg).not.toBe(table?.rowSelectedBg);
+    }
+  });
+
+  it('preserves workspace spacing when only the theme color changes', () => {
+    const base = deriveSystemTheme().antdTheme.components;
+    const custom = deriveSystemTheme({ ...customSeed, primary_color: '#4759CD' }).antdTheme.components;
+    expect(base?.Drawer?.paddingLG).toBe(16);
+    expect(custom?.Drawer).toEqual(base?.Drawer);
+    expect(custom?.Tabs?.horizontalItemPadding).toBe('9px 0');
+    expect(custom?.Tabs?.horizontalItemGutter).toBe(base?.Tabs?.horizontalItemGutter);
+    expect(custom?.Tabs?.inkBarColor).not.toBe(base?.Tabs?.inkBarColor);
+  });
+
   it('preserves the exact built-in Ant Design theme and CSS values', () => {
     const result = deriveSystemTheme();
     expect(result.antdTheme).toBe(emeraldLightTheme);

@@ -1,3 +1,4 @@
+import { runtimeActivity } from './scene-fixtures/application-runtime-activity';
 import { seedConsoleOperationAccessForTests } from '../state/console-operation-access';
 import { getStyleBoundaryOriginalFetch } from './scene-fixtures/original-fetch';
 
@@ -213,6 +214,12 @@ export function seedStyleBoundaryApplicationFetch() {
     const url = getStyleBoundaryRequestUrl(input);
     const method = getStyleBoundaryMethod(input, init);
     const requestUrl = parseStyleBoundaryRequestUrl(url);
+    if (
+      method.toUpperCase() === 'GET' &&
+      requestUrl.pathname === '/api/console/applications/app-1/monitoring/runtime-activity'
+    ) {
+      return createStyleBoundaryJsonResponse({ data: runtimeActivity(), meta: null });
+    }
     const commonResponse = getStyleBoundaryCommonResponse(requestUrl, method);
 
     if (commonResponse) {

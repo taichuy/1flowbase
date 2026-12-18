@@ -26,7 +26,12 @@ function MonitoringPanel({
 }) {
   return (
     <section className="application-monitoring-panel">
-      <Typography.Title level={5}>{title}</Typography.Title>
+      <Typography.Title
+        className="application-monitoring-panel__heading"
+        level={5}
+      >
+        {title}
+      </Typography.Title>
       {children}
     </section>
   );
@@ -52,26 +57,6 @@ function runtimeHealthLabel(
   }
 }
 
-function runtimeHealthTone(
-  state: ApplicationRuntimeActivity['health']['state']
-): 'blue' | 'green' | 'gold' | 'red' | 'purple' | 'cyan' {
-  switch (state) {
-    case 'healthy':
-      return 'green';
-    case 'busy':
-      return 'cyan';
-    case 'slow':
-      return 'gold';
-    case 'unstable':
-      return 'purple';
-    case 'failing':
-    case 'failing_now':
-      return 'red';
-    default:
-      return 'blue';
-  }
-}
-
 function runtimeTrendLabel(
   trend: ApplicationRuntimeActivity['health']['throughput_trend']
 ) {
@@ -89,16 +74,16 @@ function runtimeTrendLabel(
 function RuntimeActivityMetric({
   label,
   value,
-  tone = 'blue'
+  health
 }: {
   label: string;
   value: string | number;
-  tone?: 'blue' | 'green' | 'gold' | 'red' | 'purple' | 'cyan';
+  health?: ApplicationRuntimeActivity['health']['state'];
 }) {
   return (
-    <div className={`runtime-activity-metric runtime-activity-metric--${tone}`}>
-      <span className="runtime-activity-metric__label">{label}</span>
-      <span className="runtime-activity-metric__value">{value}</span>
+    <div className="runtime-activity-metric" data-health={health}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -111,14 +96,9 @@ function RuntimeActivityGroup({
   title: string;
 }) {
   return (
-    <section className="runtime-activity-group">
-      <Typography.Text
-        className="runtime-activity-group__title"
-        type="secondary"
-      >
-        {title}
-      </Typography.Text>
-      <div className="runtime-activity-group__metrics">{children}</div>
+    <section className="runtime-activity-group" aria-label={title}>
+      <h6>{title}</h6>
+      <dl className="runtime-activity-group__metrics">{children}</dl>
     </section>
   );
 }
@@ -190,37 +170,40 @@ export function RuntimeActivityPanel({
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.runtime_health')}
             value={runtimeHealthLabel(health.state)}
-            tone={runtimeHealthTone(health.state)}
+            health={health.state}
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.active_total')}
             value={formatInteger(active.total)}
-            tone="blue"
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.process_peak')}
             value={formatInteger(activity.peaks.process_peak_concurrency)}
-            tone="blue"
           />
         </RuntimeActivityGroup>
 
         <RuntimeActivityGroup
-          title={i18nText('applications', 'auto.runtime_group_protocol')}
+          title={i18nText('applications', 'auto.runtime_group_five_minutes')}
         >
           <RuntimeActivityMetric
-            label="HTTP"
-            value={formatInteger(active.http_requests)}
-            tone="cyan"
+            label={i18nText('applications', 'auto.five_minute_failure_rate')}
+            value={formatPercent(health.failure_rate_5m)}
           />
           <RuntimeActivityMetric
-            label="SSE"
-            value={formatInteger(active.sse_connections)}
-            tone="green"
+            label={i18nText('applications', 'auto.five_minute_disconnect_rate')}
+            value={formatPercent(health.disconnect_rate_5m)}
           />
           <RuntimeActivityMetric
-            label="WebSocket"
-            value={formatInteger(active.websocket_connections)}
-            tone="purple"
+            label={i18nText('applications', 'auto.completed_five_minutes')}
+            value={formatInteger(fiveMinutes.completed)}
+          />
+          <RuntimeActivityMetric
+            label={i18nText('applications', 'auto.five_minute_throughput')}
+            value={formatDecimal(health.throughput_5m_per_minute, 1)}
+          />
+          <RuntimeActivityMetric
+            label={i18nText('applications', 'auto.throughput_trend')}
+            value={runtimeTrendLabel(health.throughput_trend)}
           />
         </RuntimeActivityGroup>
 
@@ -233,57 +216,39 @@ export function RuntimeActivityPanel({
               'auto.application_executions_active'
             )}
             value={formatInteger(active.application_executions)}
-            tone="gold"
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.tool_calls_active')}
             value={formatInteger(active.tool_calls)}
-            tone="purple"
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.model_requests_active')}
             value={formatInteger(active.model_requests)}
-            tone="blue"
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.waiting_active')}
             value={active.waiting == null ? '-' : formatInteger(active.waiting)}
-            tone="gold"
           />
           <RuntimeActivityMetric
             label={i18nText('applications', 'auto.slow_active_executions')}
             value={formatInteger(pressure.slow_active_executions)}
-            tone="gold"
           />
         </RuntimeActivityGroup>
 
         <RuntimeActivityGroup
-          title={i18nText('applications', 'auto.runtime_group_five_minutes')}
+          title={i18nText('applications', 'auto.runtime_group_protocol')}
         >
           <RuntimeActivityMetric
-            label={i18nText('applications', 'auto.five_minute_failure_rate')}
-            value={formatPercent(health.failure_rate_5m)}
-            tone="red"
+            label="HTTP"
+            value={formatInteger(active.http_requests)}
           />
           <RuntimeActivityMetric
-            label={i18nText('applications', 'auto.five_minute_disconnect_rate')}
-            value={formatPercent(health.disconnect_rate_5m)}
-            tone="purple"
+            label="SSE"
+            value={formatInteger(active.sse_connections)}
           />
           <RuntimeActivityMetric
-            label={i18nText('applications', 'auto.completed_five_minutes')}
-            value={formatInteger(fiveMinutes.completed)}
-            tone="green"
-          />
-          <RuntimeActivityMetric
-            label={i18nText('applications', 'auto.five_minute_throughput')}
-            value={formatDecimal(health.throughput_5m_per_minute, 1)}
-            tone="green"
-          />
-          <RuntimeActivityMetric
-            label={i18nText('applications', 'auto.throughput_trend')}
-            value={runtimeTrendLabel(health.throughput_trend)}
-            tone="cyan"
+            label="WebSocket"
+            value={formatInteger(active.websocket_connections)}
           />
         </RuntimeActivityGroup>
       </div>

@@ -111,14 +111,40 @@ pub(in crate::orchestration_runtime_repository) async fn create(
         .fetch_one(&mut *tx)
         .await?;
     sqlx::query("insert into application_log_deletion_jobs(id,application_id,scope_id,requested_scope,ingested_at_before,status) values($1,$2,$3,$4,$5,'queued')").bind(input.job_id).bind(app).bind(scope_id).bind(serde_json::to_value(&input.scope)?).bind(boundary).execute(&mut *tx).await?;
-    let (from, to) = input
-        .scope
-        .bounds()?
-        .map_or((None, None), |(from, to)| (Some(from), Some(to)));
-    // SQL safety: static SQL composition only; the job and scope remain bound.
-    let total=sqlx::query(sqlx::AssertSqlSafe(format!(
-        "insert into application_log_deletion_records(job_id,record_id,native_run_ids) select $6,record_id,native_run_ids from ({CANDIDATES_SQL}) candidates"
-    ))).bind(app).bind(scope_id).bind(from).bind(to).bind(boundary).bind(input.job_id).execute(&mut *tx).await?.rows_affected();
+    // Checked conversations own all their imported tasks, not just the table's anchor task.
+    let (from, to, ids, predicate) = match &input.scope {
+        AgentLogsDeleteScope::Selected { record_ids, .. } => {
+            (None, None, Some(record_ids.as_slice()), "record_id=any($7)")
+        }
+        AgentLogsDeleteScope::SelectedConversations {
+            log_conversation_ids,
+            ..
+        } => (
+            None,
+            None,
+            Some(log_conversation_ids.as_slice()),
+            "source_kind='imported' and log_conversation_id=any($7)",
+        ),
+        scope => match scope.bounds()? {
+            Some((from, to)) => (Some(from), Some(to), None, "$7::uuid[] is null"),
+            None => (None, None, None, "$7::uuid[] is null"),
+        },
+    };
+    // SQL safety: both fragments are compiled-in SQL; all user values are bound.
+    let total = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "insert into application_log_deletion_records(job_id,record_id,native_run_ids)
+         select $6,record_id,native_run_ids from ({CANDIDATES_SQL}) candidates where {predicate}"
+    )))
+    .bind(app)
+    .bind(scope_id)
+    .bind(from)
+    .bind(to)
+    .bind(boundary)
+    .bind(input.job_id)
+    .bind(ids)
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
     sqlx::query("update application_log_deletion_jobs set total_records=$2,status=case when $2=0 then 'succeeded' else 'queued' end where id=$1").bind(input.job_id).bind(i64::try_from(total)?).execute(&mut *tx).await?;
     let job = map_job(
         sqlx::query(sqlx::AssertSqlSafe(format!(

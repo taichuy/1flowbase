@@ -1,4 +1,3 @@
-import DownOutlined from '@ant-design/icons/es/icons/DownOutlined';
 import RightOutlined from '@ant-design/icons/es/icons/RightOutlined';
 import ToolOutlined from '@ant-design/icons/es/icons/ToolOutlined';
 import { Badge, Tag, Tooltip, Typography } from 'antd';
@@ -512,11 +511,7 @@ function LlmToolCallbackItem({
             {executionStatusLabel(callback.executionStatus)}
           </Tag>
         )}
-        {expanded ? (
-          <DownOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        ) : (
-          <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        )}
+        <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
       </button>
       {expanded ? (
         <div className="agent-flow-editor__debug-llm-tool-detail">
@@ -912,11 +907,7 @@ function LlmToolTraceTreeContent({
             <Typography.Text type="secondary">{summaryText}</Typography.Text>
           )}
         </span>
-        {traceTreeState.toolsExpanded ? (
-          <DownOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        ) : (
-          <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
-        )}
+        <RightOutlined className="agent-flow-editor__debug-workflow-collapse" />
       </button>
       {traceTreeState.toolsExpanded ? (
         <div className="agent-flow-editor__debug-llm-tools-body">

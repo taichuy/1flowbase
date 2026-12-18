@@ -345,6 +345,13 @@ describe('Navigation', () => {
         slug: 'teacher',
         children: [
           {
+            id: 'group-archive',
+            title: '存档',
+            kind: 'group',
+            placement: 'sidebar',
+            children: [{ id: 'old', title: '旧课', kind: 'page', placement: 'sidebar' }]
+          },
+          {
             id: 'group-materials',
             title: '教学材料',
             kind: 'group',
@@ -366,7 +373,11 @@ describe('Navigation', () => {
     renderNavigation('/teacher/pages/page-lesson-one');
 
     const trigger = await screen.findByRole('button', { name: '打开导航' });
+    await screen.findByRole('link', { name: '教师' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
     fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
 
     const drawer = await screen.findByRole('dialog', { name: '1flowbase' });
     expect(within(drawer).getByText('1flowbase')).toBeInTheDocument();
@@ -382,12 +393,16 @@ describe('Navigation', () => {
     expect(teacherSubmenu).not.toBeNull();
     expect(within(teacherSubmenu!).getByText('教学材料')).toBeInTheDocument();
     const lessonLink = within(drawer).getByRole('link', { name: '第一课' });
-    expect(lessonLink).toBeInTheDocument();
+    expect(within(drawer).getByText('存档').closest('[aria-expanded]')).toHaveAttribute(
+      'aria-expanded', 'false'
+    );
+    expect(Array.from(drawer.querySelectorAll('a[aria-current="page"]'))).toEqual([lessonLink]);
     expect(lessonLink.closest('.ant-menu-item')).toHaveClass(
       'ant-menu-item-selected'
     );
     lessonLink.addEventListener('click', (event) => event.preventDefault());
     fireEvent.click(lessonLink);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await waitFor(() => {
       expect(
         screen.queryByRole('dialog', { name: '1flowbase' })

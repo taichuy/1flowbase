@@ -44,7 +44,8 @@ function job(overrides: Partial<AgentLogsDeleteJob> = {}): AgentLogsDeleteJob {
   };
 }
 function renderButton(
-  applicationType: 'agent_logs' | 'agent_flow' | 'workflow' = 'agent_logs'
+  applicationType: 'agent_logs' | 'agent_flow' | 'workflow' = 'agent_logs',
+  selectedRecordIds: string[] = []
 ) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
@@ -56,12 +57,16 @@ function renderButton(
         <AgentLogsDeleteButton
           applicationId="app-1"
           applicationType={applicationType}
+          selectedRecords={selectedRecordIds.map((id) => ({
+            id,
+            log_conversation_id: `conversation-${id}`
+          }))}
           onFinished={onFinished}
         />
       </App>
     </QueryClientProvider>
   );
-  fireEvent.click(screen.getByRole('button', { name: '删除日志' }));
+  fireEvent.click(screen.getByRole('button', { name: /^删\s*除$/ }));
   return { ...view, onFinished, client };
 }
 async function choose(label: string) {
@@ -76,7 +81,7 @@ async function ready() {
   await waitFor(() =>
     expect(
       within(screen.getByRole('dialog')).getByRole('button', {
-        name: '删除日志'
+        name: /^删\s*除$/
       })
     ).toBeEnabled()
   );
@@ -84,7 +89,9 @@ async function ready() {
 async function start() {
   await ready();
   fireEvent.click(
-    within(screen.getByRole('dialog')).getByRole('button', { name: '删除日志' })
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^删\s*除$/
+    })
   );
 }
 beforeEach(async () => {
@@ -216,7 +223,9 @@ test('custom date preview includes the entire end day and requires both dates', 
   await choose('自定义日期');
   expect(await screen.findByText('请选择开始和结束日期')).toBeInTheDocument();
   expect(
-    within(screen.getByRole('dialog')).getByRole('button', { name: '删除日志' })
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^删\s*除$/
+    })
   ).toBeDisabled();
   for (const [index, date] of ['2026-10-07', '2026-10-08'].entries()) {
     const input = within(screen.getByRole('dialog')).getAllByRole('textbox')[
@@ -247,7 +256,9 @@ test('zero or failed count prevents destructive start', async () => {
   renderButton();
   expect(await screen.findByText('待删除 0 条日志')).toBeInTheDocument();
   expect(
-    within(screen.getByRole('dialog')).getByRole('button', { name: '删除日志' })
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^删\s*除$/
+    })
   ).toBeDisabled();
   api.previewConsoleApplicationLogDeletion.mockRejectedValue(
     new Error('count transport')
@@ -294,7 +305,7 @@ test('restores a running job, polls absolute progress and keeps running when the
     within(screen.getByRole('dialog')).getByRole('button', { name: /关\s*闭/ })
   );
   currentJob = job({ deleted_records: 150 });
-  fireEvent.click(screen.getByRole('button', { name: '删除日志' }));
+  fireEvent.click(screen.getByRole('button', { name: /^删\s*除$/ }));
   expect(
     await screen.findByText('已删除 150 / 205 条日志', {}, { timeout: 4000 })
   ).toBeInTheDocument();
@@ -376,7 +387,9 @@ test('invalid batch size cannot create a job', async () => {
     target: { value: '1.5' }
   });
   fireEvent.click(
-    within(screen.getByRole('dialog')).getByRole('button', { name: '删除日志' })
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^删\s*除$/
+    })
   );
   expect(
     await screen.findByText('请输入有效的正整数（不超过 4294967295）')
@@ -393,13 +406,15 @@ test('initial lookup interruption reconnects before allowing a new deletion', as
     await screen.findByText('任务查询暂不可用，正在重新查询真实进度。')
   ).toBeInTheDocument();
   expect(
-    within(screen.getByRole('dialog')).getByRole('button', { name: '删除日志' })
+    within(screen.getByRole('dialog')).getByRole('button', {
+      name: /^删\s*除$/
+    })
   ).toBeDisabled();
   await waitFor(
     () =>
       expect(
         within(screen.getByRole('dialog')).getByRole('button', {
-          name: '删除日志'
+          name: /^删\s*除$/
         })
       ).toBeEnabled(),
     { timeout: 4000 }
@@ -485,3 +500,48 @@ test.each(['agent_flow', 'workflow'] as const)(
     expect(api.deleteConsoleApplicationLogs).not.toHaveBeenCalled();
   }
 );
+
+test('checked logs require confirmation and never submit a date scope', async () => {
+  const ids = ['record-a', 'record-c'];
+  renderButton('agent_logs', ids);
+  expect(
+    screen.getByText('是否删除勾选的 2 条日志？删除后无法恢复。')
+  ).toBeInTheDocument();
+  expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+  expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
+  await ready();
+  expect(api.createConsoleApplicationLogDeletionJob).not.toHaveBeenCalled();
+  await start();
+  await waitFor(() =>
+    expect(api.createConsoleApplicationLogDeletionJob).toHaveBeenCalledOnce()
+  );
+  expect(
+    api.createConsoleApplicationLogDeletionJob.mock.calls[0][1].scope
+  ).toEqual({
+    mode: 'selected_conversations',
+    log_conversation_ids: ['conversation-record-a', 'conversation-record-c'],
+    batch_size: 100
+  });
+  expect(api.previewConsoleApplicationLogDeletion).not.toHaveBeenCalled();
+});
+
+test('native selection sends task ids only, even after a cancelled confirmation', async () => {
+  renderButton('workflow', ['task-id']);
+  fireEvent.click(
+    within(screen.getByRole('dialog')).getByRole('button', { name: /关\s*闭/ })
+  );
+  expect(api.createConsoleApplicationLogDeletionJob).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: /^删\s*除$/ }));
+  await start();
+  await waitFor(() =>
+    expect(api.createConsoleApplicationLogDeletionJob).toHaveBeenCalledOnce()
+  );
+  expect(
+    api.createConsoleApplicationLogDeletionJob.mock.calls[0][1].scope
+  ).toEqual({
+    mode: 'selected',
+    record_ids: ['task-id'],
+    batch_size: 100
+  });
+  expect(api.previewConsoleApplicationLogDeletion).not.toHaveBeenCalled();
+});

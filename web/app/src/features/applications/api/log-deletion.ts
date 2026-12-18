@@ -3,7 +3,7 @@ import {
   getConsoleApplicationLogDeletionJob,
   previewConsoleApplicationLogDeletion,
   stopConsoleApplicationLogDeletionJob,
-  type AgentLogsDeleteScope,
+  type AgentLogsDateDeleteScope,
   type AgentLogsDeleteJobCreate
 } from '@1flowbase/api-client';
 import { getApplicationsApiBaseUrl } from './applications';
@@ -17,11 +17,11 @@ export const logDeletionJobKey = (applicationId: string, jobId?: string) =>
   ] as const;
 export const logDeletionPreviewKey = (
   applicationId: string,
-  scope: AgentLogsDeleteScope | null
+  scope: AgentLogsDateDeleteScope | null
 ) => ['applications', applicationId, 'log-deletion-preview', scope] as const;
 export function previewApplicationLogDeletion(
   applicationId: string,
-  scope: AgentLogsDeleteScope,
+  scope: AgentLogsDateDeleteScope,
   signal?: AbortSignal
 ) {
   return previewConsoleApplicationLogDeletion(

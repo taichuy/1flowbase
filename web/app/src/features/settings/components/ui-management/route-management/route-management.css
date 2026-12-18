@@ -98,19 +98,19 @@
 .route-node-drawer__heading {
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .route-node-drawer__icon {
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
-  flex: 0 0 64px;
-  border-radius: 16px;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 10px;
   background: var(--bg-hover);
   color: var(--color-primary);
-  font-size: 30px;
+  font-size: 22px;
 }
 .route-node-drawer__heading h3 {
   font-size: 20px;
@@ -138,7 +138,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 14px 12px;
+  padding: 8px 12px;
   border-bottom: 1px solid var(--border-subtle);
 }
 .route-page-tabs__row:last-child {
@@ -153,7 +153,6 @@
   overflow-wrap: anywhere;
 }
 .route-page-tabs__label > span:last-child {
-  flex-basis: 100%;
   font-size: 12px;
   color: var(--text-secondary);
 }

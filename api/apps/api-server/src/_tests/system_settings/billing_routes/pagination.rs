@@ -256,7 +256,8 @@ async fn pricing_sync_later_page_failure_installs_no_earlier_page() {
     {
         let hits = f.hits.lock().unwrap();
         assert_eq!(hits.first().unwrap(), "/index.json");
-        assert_eq!(hits.len(), 6);
+        assert_eq!(hits.len(), 9);
+        assert_eq!(hits.iter().filter(|p| *p == "/pages/5.json").count(), 4);
         for number in 1..=5 {
             assert!(hits
                 .iter()
@@ -405,7 +406,7 @@ async fn pricing_reader_retries_an_interrupted_body_and_bounds_persistent_failur
         let result = RemotePricingCatalogReader::open(&fixture_http_client(), &url).await;
         task.abort();
         assert_eq!(result.is_ok(), recover);
-        assert_eq!(hits.load(Ordering::SeqCst), 2);
+        assert_eq!(hits.load(Ordering::SeqCst), if recover { 2 } else { 3 });
     }
 }
 

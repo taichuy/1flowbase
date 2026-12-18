@@ -158,7 +158,10 @@ export function DebugConversationPane({
     () =>
       messages.map((message) => ({
         key: message.id,
-        role: message.role,
+        role:
+          message.role === 'developer' || message.role === 'context'
+            ? 'system'
+            : message.role,
         content: message,
         status: bubbleMessageStatus(message),
         streaming: message.role === 'assistant' && message.status === 'running'
@@ -214,6 +217,7 @@ export function DebugConversationPane({
             <DebugMarkdownContent
               className="agent-flow-editor__debug-message-content"
               content={message.content}
+              disableImages={message.imported}
             />
           </Flex>
         ),

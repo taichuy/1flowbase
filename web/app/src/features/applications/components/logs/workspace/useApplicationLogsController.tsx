@@ -1,3 +1,4 @@
+import { AgentLogsRepriceButton } from '../reprice/AgentLogsRepriceButton';
 import { ApplicationLogsArchiveImportStatus } from './ApplicationLogsArchiveImportStatus';
 import {
   clearPersistedArchiveImportJob,
@@ -335,6 +336,11 @@ export function useApplicationLogsController({
     () => selectedRunIds.filter((runId) => visibleRunIds.has(runId)),
     [selectedRunIds, visibleRunIds]
   );
+
+  const selectedRecords = useMemo(() => {
+    const ids = new Set(selectedVisibleRunIds);
+    return runs.filter((run) => ids.has(run.id));
+  }, [runs, selectedVisibleRunIds]);
 
   useEffect(() => {
     setPage(1);
@@ -954,9 +960,7 @@ export function useApplicationLogsController({
               exportingArchive={exportingSelectedRuns}
               applicationId={applicationId}
               applications={applications}
-              selectedRecords={runs.filter((run) =>
-                selectedVisibleRunIds.includes(run.id)
-              )}
+              selectedRecords={selectedRecords}
               onImported={() => {
                 void refreshRunsFromDurable();
               }}
@@ -1008,8 +1012,29 @@ export function useApplicationLogsController({
               </Tooltip>
             </>
           ) : null}
+          {applicationId &&
+            applicationType === 'agent_logs' &&
+            can('applications.logs.reprice') && (
+              <AgentLogsRepriceButton
+                csrfToken={csrfToken}
+                key={`reprice:${applicationId}`}
+                applicationId={applicationId}
+                onFinished={async () => {
+                  await Promise.all([
+                    refreshRunsFromDurable(),
+                    queryClient.invalidateQueries({
+                      queryKey: ['application-log-record', applicationId]
+                    }),
+                    queryClient.invalidateQueries({
+                      queryKey: ['application-log-record-conversation', applicationId]
+                    })
+                  ]);
+                }}
+              />
+            )}
           {applicationId && (
             <AgentLogsDeleteButton
+              selectedRecords={selectedRecords}
               key={applicationId}
               applicationId={applicationId}
               applicationType={applicationType}
@@ -1064,9 +1089,12 @@ export function useApplicationLogsController({
       data-testid="application-logs-list"
     >
       {runsQuery.isPending ? (
-        <div className="application-logs-page__state" role="status">
+        <div
+          className="application-logs-page__state"
+          role="status"
+          aria-label={t('auto.logs_loading')}
+        >
           <Spin aria-hidden="true" />
-          <span>{t('auto.logs_loading')}</span>
         </div>
       ) : runsQuery.isError ? (
         <Alert

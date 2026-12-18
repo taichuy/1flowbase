@@ -1,3 +1,8 @@
+.agent-flow-editor__debug-variables-sidebar > .agent-flow-editor__debug-variables-collapse {
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
 button.agent-flow-editor__debug-variables-item {
   width: 100%;
   border: 0;

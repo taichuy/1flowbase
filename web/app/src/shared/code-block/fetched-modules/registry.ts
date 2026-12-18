@@ -1,3 +1,4 @@
+import { importBrowserModule } from './browser-import';
 import type {
   ConsoleFrontendBlockRuntimeCodeModule,
   ConsolePluginSettingsCodeModule
@@ -30,7 +31,7 @@ export function createFetchedNativeReactModuleRegistry({
   hostBindingsByModule,
   hostRegistryFactory,
   fetchAsset,
-  importModule = (url) => import(/* @vite-ignore */ url),
+  importModule = importBrowserModule,
   createObjectURL = (blob) => URL.createObjectURL(blob),
   revokeObjectURL = (url) => URL.revokeObjectURL(url)
 }: {

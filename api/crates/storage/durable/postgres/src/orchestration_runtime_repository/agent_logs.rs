@@ -1,4 +1,5 @@
 pub(super) mod deletion_jobs;
+pub(super) mod instructions;
 use super::*;
 pub(super) mod reader;
 pub(super) mod reprice;
@@ -62,10 +63,10 @@ pub(super) async fn ingest(
     let mut records = BTreeSet::new();
     let mut changed_records = BTreeSet::new();
     for (event, cost) in batch.events.iter().zip(costs) {
-        // Receipt identity is over the ORIGINAL event, even after policy changes.
+        // Compare pre-mask facts. A newly derived instruction label is not a new event.
         let mut payload = serde_json::to_value(event)?;
         let (hash, _) = canonical_runtime_json_identity(
-            &json!({"source_client":batch.source_client,"event":payload}),
+            &json!({"source_client":batch.source_client,"event":instructions::receipt_event(&batch.source_client,event,&payload)}),
         )?;
         let existing:Option<(String,Uuid)>=sqlx::query_as("select payload_hash,record_id from application_log_upload_receipts where application_id=$1 and source_id=$2 and event_id=$3")
             .bind(application_id).bind(&batch.source_id).bind(&event.event_id).fetch_optional(&mut *tx).await?;

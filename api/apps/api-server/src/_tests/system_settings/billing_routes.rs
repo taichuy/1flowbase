@@ -525,6 +525,58 @@ async fn remote_pricing_catalog_validates_v2_rules_duplicates_and_checksums() {
     }
 }
 
+#[tokio::test]
+async fn pricing_catalog_sync_job_reports_real_progress_and_accepts_cancellation() {
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!("http://{}/index.json", listener.local_addr().unwrap());
+    let remote = Router::new().route(
+        "/index.json",
+        get(|| async { StatusCode::SERVICE_UNAVAILABLE }),
+    );
+    let server = tokio::spawn(async move { axum::serve(listener, remote).await.unwrap() });
+    let app = test_app_with_model_pricing_catalog_url(url).await;
+    let (cookie, csrf) = login_and_capture_cookie(&app, "root", "change-me").await;
+    let command = |query: String| {
+        let app = app.clone();
+        let req = Request::builder()
+            .method("POST")
+            .uri(format!(
+                "/api/console/settings/billing/pricing-catalog/sync?{query}"
+            ))
+            .header("cookie", &cookie)
+            .header("x-csrf-token", &csrf)
+            .body(Body::empty())
+            .unwrap();
+        async move {
+            let res = app.oneshot(req).await.unwrap();
+            assert_eq!(res.status(), StatusCode::OK);
+            response_json(res).await["data"].clone()
+        }
+    };
+    let first = command("action=start".into()).await;
+    let id = first["job_id"].as_str().unwrap();
+    assert_eq!(command("action=start".into()).await["job_id"], id);
+    let status = format!("action=status&job_id={id}");
+    for _ in 0..40 {
+        let snapshot = command(status.clone()).await;
+        if snapshot["retry"].is_object() {
+            assert_eq!(snapshot["retry"]["max_retries"], 3);
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+    }
+    assert!(command(status.clone()).await["retry"].is_object());
+    command(format!("action=cancel&job_id={id}")).await;
+    for _ in 0..40 {
+        if command(status.clone()).await["phase"] == "cancelled" {
+            server.abort();
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(25)).await;
+    }
+    panic!("cancellation did not finish");
+}
+
 // AC: syncing the complete catalog is authenticated and repeatable without duplicates.
 #[tokio::test]
 async fn pricing_catalog_sync_requires_auth_and_is_idempotent() {
@@ -582,6 +634,8 @@ async fn pricing_catalog_sync_fetches_all_pages_and_rejects_ungranted_member() {
     );
     let mut remote = Router::new();
     let mut references = Vec::new();
+    let release = std::sync::Arc::new(tokio::sync::Notify::new());
+    let hits = [0, 1].map(|_| std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0)));
     for page_number in 1..=2 {
         let mut rule = serde_json::to_value(&template[0]).unwrap();
         let id = uuid::Uuid::now_v7().to_string();
@@ -591,11 +645,25 @@ async fn pricing_catalog_sync_fetches_all_pages_and_rejects_ungranted_member() {
         rule["upstream_model_id"] = json!(format!("model-{page_number}"));
         let page = json!({"schema_version":"1flowbase.model-pricing-page/v2", "catalog_version":"sync-test", "currency_code":"USD", "page":page_number, "rules":[rule]});
         references.push(json!({"page":page_number,"rule_count":1,"checksum":format!("sha256:{:x}", base16ct::HexDisplay(&Sha256::digest(serde_json::to_vec(&page).unwrap()))),"locator":format!("{base}/pages/{page_number}.json")}));
+        let count = hits[page_number - 1].clone();
+        let release = release.clone();
         remote = remote.route(
             &format!("/model-pricing/catalog/v1/pages/{page_number}.json"),
             get(move || {
                 let page = page.clone();
-                async move { Json(page) }
+                let release = release.clone();
+                let attempt = count.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                async move {
+                    if page_number == 2 && attempt == 0 {
+                        Err(StatusCode::TOO_MANY_REQUESTS)
+                    } else {
+                        // Keep the second page pending until the client observes the staged first page.
+                        if page_number == 2 {
+                            release.notified().await;
+                        }
+                        Ok(Json(page))
+                    }
+                }
             }),
         );
     }
@@ -625,7 +693,7 @@ async fn pricing_catalog_sync_fetches_all_pages_and_rejects_ungranted_member() {
             .oneshot(
                 Request::builder()
                     .method("POST")
-                    .uri("/api/console/settings/billing/pricing-catalog/sync")
+                    .uri("/api/console/settings/billing/pricing-catalog/sync?action=start")
                     .header("cookie", request_cookie)
                     .header("x-csrf-token", request_csrf)
                     .body(Body::empty())
@@ -635,7 +703,33 @@ async fn pricing_catalog_sync_fetches_all_pages_and_rejects_ungranted_member() {
             .unwrap();
         assert_eq!(response.status(), status);
         if status == StatusCode::OK {
-            assert_eq!(response_json(response).await["data"]["inserted"], 2);
+            let initial = response_json(response).await;
+            let id = initial["data"]["job_id"].as_str().unwrap();
+            let mut progress = false;
+            let last=tokio::time::timeout(std::time::Duration::from_secs(10),async {
+                loop {
+                    let res=app.clone().oneshot(Request::builder().method("POST")
+                      .uri(format!("/api/console/settings/billing/pricing-catalog/sync?action=status&job_id={id}"))
+                      .header("cookie",&cookie).header("x-csrf-token",&csrf).body(Body::empty()).unwrap()).await.unwrap();
+                    assert_eq!(res.status(),StatusCode::OK);
+                    let data=response_json(res).await["data"].clone();
+                    if data["phase"]=="completed" || data["phase"]=="failed" {break data;}
+                    if data["completed_pages"] == 1 && data["retry"]["document"] == "pages/2.json" {
+                        assert_eq!(data["retry"]["attempt"], 1);
+                        progress = true;
+                        release.notify_one();
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+                }
+            }).await.unwrap();
+            assert!(progress, "{last}");
+            assert_eq!(last["summary"]["inserted"], 2);
+            assert_eq!(last["completed_pages"], 2);
+            assert_eq!(
+                hits.each_ref()
+                    .map(|h| h.load(std::sync::atomic::Ordering::Relaxed)),
+                [1, 2]
+            );
         }
     }
     let response = app

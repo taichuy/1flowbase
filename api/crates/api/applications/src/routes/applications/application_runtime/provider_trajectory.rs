@@ -228,7 +228,7 @@ pub struct RecordConversationQuery {
 /// List source-neutral business turns around a selected log record.
 /// Returns projected user and final assistant messages with opaque record cursors
 /// isolated to the application and source session. Native records can also include
-/// system context; imported summaries omit it. The initial page is the latest
+/// system context; imported instructions require a separate read grant. The initial page is the latest
 /// five main-session turns. Child anchors resolve to their canonical main conversation.
 #[utoipa::path(get,path="/api/console/applications/{id}/logs/records/{record_id}/conversation/messages",params(("id"=Uuid,Path),("record_id"=Uuid,Path),("before"=Option<Uuid>,Query),("after"=Option<Uuid>,Query),("limit"=Option<i64>,Query)),responses((status=200,body=super::log_query::schemas::RecordConversationPageSchema)))]
 pub async fn list_record_conversation_messages(

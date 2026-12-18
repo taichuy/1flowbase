@@ -112,7 +112,8 @@ export interface AgentFlowVariableGroup {
 
 export interface AgentFlowDebugMessage {
   id: string;
-  role: 'system' | 'user' | 'assistant';
+  role: 'system' | 'developer' | 'context' | 'user' | 'assistant';
+  imported?: boolean;
   content: string;
   pageReferences?: AgentFlowPageReference[];
   status: AgentFlowDebugMessageStatus;

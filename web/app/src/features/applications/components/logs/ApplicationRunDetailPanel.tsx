@@ -6,7 +6,7 @@ import CopyOutlined from '@ant-design/icons/es/icons/CopyOutlined';
 import FileTextOutlined from '@ant-design/icons/es/icons/FileTextOutlined';
 import MessageOutlined from '@ant-design/icons/es/icons/MessageOutlined';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, App, Button, Empty, Spin, Tooltip } from 'antd';
+import { Alert, App, Button, Spin, Tooltip } from 'antd';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { AgentFlowDebugConsole } from '../../../agent-flow/components/debug-console/AgentFlowDebugConsole';
@@ -477,22 +477,30 @@ function useRunConversation({
       recordId
         ? recordConversationItems.flatMap((record) => {
             const status = mapRunStatusToMessageStatus(record.status);
-            const turn = record.messages.map<AgentFlowDebugMessage>((item) => ({
-              id: `record-${record.record_id}-${item.sequence}`,
-              role: item.role as AgentFlowDebugMessage['role'],
-              content:
-                item.role === 'assistant'
-                  ? markdownDisplayText(item.content)
-                  : item.content,
-              status: item.role === 'assistant' ? status : 'completed',
-              runId: record.native_run_id,
-              detailRunId: record.record_id,
-              canOpenDetail:
-                item.role === 'assistant' &&
-                record.available_views.includes('client_trajectory'),
-              rawOutput: null,
-              traceSummary: []
-            }));
+            // Keep the original key for the first event and disambiguate only ties.
+            const occurrences = new Map<number, number>();
+            const turn = record.messages.map<AgentFlowDebugMessage>((item) => {
+              const occurrence = occurrences.get(item.sequence) ?? 0;
+              occurrences.set(item.sequence, occurrence + 1);
+              const id = `record-${record.record_id}-${item.sequence}`;
+              return {
+                id: occurrence ? `${id}:${occurrence}` : id,
+                imported: record.source_kind === 'imported',
+                role: item.role as AgentFlowDebugMessage['role'],
+                content:
+                  item.role === 'assistant'
+                    ? markdownDisplayText(item.content)
+                    : item.content,
+                status: item.role === 'assistant' ? status : 'completed',
+                runId: record.native_run_id,
+                detailRunId: record.record_id,
+                canOpenDetail:
+                  item.role === 'assistant' &&
+                  record.available_views.includes('client_trajectory'),
+                rawOutput: null,
+                traceSummary: []
+              };
+            });
             const user = turn.find((message) => message.role === 'user');
             if (user && !turn.some((message) => message.role === 'assistant')) {
               turn.push({
@@ -722,10 +730,19 @@ function RunConversation({
     });
   }
 
+  const loading = recordId
+    ? recordQuery.isLoading
+    : overviewQuery.isLoading || initialConversationQuery.isLoading;
+
   return (
-    <div className="application-run-detail__conversation-pane">
-      {(recordId ? recordQuery.isLoading : overviewQuery.isLoading) ? (
-        <Spin />
+    <div
+      className="application-run-detail__conversation-pane"
+      aria-busy={loading}
+    >
+      {loading ? (
+        <div className="application-run-detail__loading-mask">
+          <Spin />
+        </div>
       ) : null}
       {(
         recordId
@@ -736,9 +753,6 @@ function RunConversation({
           type="error"
           title={i18nText('agentFlow', 'auto.loading_failed')}
         />
-      ) : null}
-      {recordId && recordQuery.isSuccess && messages.length === 0 ? (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} />
       ) : null}
       <AgentFlowDebugConsole
         ariaLabel={i18nText('applications', 'auto.run_details_preview')}

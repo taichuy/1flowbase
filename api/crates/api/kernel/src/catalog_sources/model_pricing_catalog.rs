@@ -21,7 +21,9 @@ struct CatalogSourceMetadata {
 
 #[path = "model_pricing_catalog/remote_reader.rs"]
 mod remote_reader;
-pub use remote_reader::RemotePricingCatalogReader;
+pub use remote_reader::{
+    observe_pricing_downloads, PricingDownloadEvent, RemotePricingCatalogReader,
+};
 
 #[derive(Debug, Default, Serialize, PartialEq, Eq)]
 pub struct PricingRuleInstallSummary {

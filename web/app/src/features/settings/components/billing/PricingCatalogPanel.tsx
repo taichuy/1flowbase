@@ -19,13 +19,14 @@ import { useUserPreferenceDataTableConfiguration } from '../../../../shared/ui/d
 import {
   getSettingsPricingCatalog,
   importSettingsPricingCatalog,
-  syncSettingsPricingCatalog,
   settingsPricingCatalogQueryKey,
   settingsPricingRulesQueryKey,
   type SettingsPricingCatalog
 } from '../../api/billing';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
 import './pricing-catalog-panel.css';
+import { PricingSyncDialog } from './PricingSyncDialog';
+import { usePricingSync } from './use-pricing-sync';
 import { formatPricingRate } from './pricing-rate-display';
 
 const PAGE_SIZE = 20;
@@ -88,20 +89,7 @@ export function PricingCatalogPanel() {
     onSuccess: () =>
       client.invalidateQueries({ queryKey: settingsPricingRulesQueryKey })
   });
-  const syncing = useMutation({
-    mutationFn: () => {
-      if (!csrf) throw new Error('missing csrf token');
-      return syncSettingsPricingCatalog(csrf);
-    },
-    onSuccess: async () => {
-      await Promise.all([
-        client.invalidateQueries({ queryKey: settingsPricingRulesQueryKey }),
-        client.invalidateQueries({
-          queryKey: settingsPricingCatalogQueryKey(filter).slice(0, -1)
-        })
-      ]);
-    }
-  });
+  const syncing = usePricingSync(csrf);
   const columns = useMemo<Array<DataTableColumn<PricingCatalogRule>>>(
     () => [
       {
@@ -208,6 +196,7 @@ export function PricingCatalogPanel() {
   return (
     <SettingsSectionSurface heightMode="fill">
       <section className="pricing-catalog-panel">
+        <PricingSyncDialog sync={syncing} />
         <ExtensionCenterHeader activeCategory="model-pricing" />
         <DataTableLayout
           filters={
@@ -261,31 +250,6 @@ export function PricingCatalogPanel() {
               ) : undefined}
             />
           ) : null}
-          {syncing.isError ? (
-            <Alert
-              showIcon
-              type="error"
-              title={i18nText(
-                'settingsBilling',
-                'auto.billing_catalog_sync_failed'
-              )}
-            />
-          ) : null}
-          {syncing.data ? (
-            <Alert
-              showIcon
-              type="success"
-              title={i18nText(
-                'settingsBilling',
-                'auto.billing_catalog_sync_complete'
-              )}
-              description={i18nText(
-                'settingsBilling',
-                'auto.billing_catalog_sync_summary',
-                { ...syncing.data }
-              )}
-            />
-          ) : null}
           {importing.data ? (
             <Alert
               showIcon
@@ -322,11 +286,11 @@ export function PricingCatalogPanel() {
               <Flex justify="flex-end" gap={8} wrap>
                 <Button
                   type="primary"
-                  loading={syncing.isPending}
-                  disabled={importing.isPending || !can('billing.pricing_catalog.sync')}
+                  loading={syncing.active && syncing.open}
+                  disabled={!csrf || importing.isPending || !can('billing.pricing_catalog.sync')}
                   onClick={() => {
                     importing.reset();
-                    syncing.mutate();
+                    syncing.begin();
                   }}
                 >
                   {i18nText('settingsBilling', 'auto.billing_catalog_sync')}
@@ -347,7 +311,7 @@ export function PricingCatalogPanel() {
                   )}
                 </Button>
                 <Button
-                  disabled={!can('billing.pricing_catalog.import') || !canInstall || rows.length === 0 || syncing.isPending}
+                  disabled={!can('billing.pricing_catalog.import') || !canInstall || rows.length === 0 || syncing.active}
                   loading={importing.isPending}
                   onClick={() => importing.mutate()}
                 >

@@ -29,8 +29,8 @@
       },
       {
         "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
-        "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
-        "witnesses": ["211392a036b98a8aa4058c45dd6c054cf86261341a7f553442b28ed7586e2e8c"]
+        "sha256": "a51bc98a963b90229e715e24988f3d7a804222594227be3c1b4425a9c2c1bdd9",
+        "witnesses": ["9f01ff0cb5c7d7fe1ab9ac46e131c731e98c920c833aaeb73eb58aa86329bbf6"]
       },
       {
         "file": "web/app/src/features/agent-flow/schema/node-schema-fragments.ts",
@@ -43,18 +43,18 @@
     {
       "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
       "rule": "react-doctor/no-array-index-as-key",
-      "sourceSha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
+      "sourceSha256": "a51bc98a963b90229e715e24988f3d7a804222594227be3c1b4425a9c2c1bdd9",
       "reason": "The active node type supplies a fixed schema layout from buildCommonConfigBlocks. This fallback SchemaRenderer branch is not user-sortable/filterable data; field blocks that can be hidden keep path keys. No current producer reorders these structural schema slots within one node-type editor. NodeInspector consumes the fixed per-node-type config layout from node-schema-registry/buildCommonConfigBlocks. Editable field children are already keyed by childBlock.path; the index fallbacks are structural/view blocks in the fixed schema, not an editable/reordered record list. The current registry constructs the order from the builtin contract and has no interactive insertion/reordering of these blocks. P21d reassessed 2026-11-17: NodeInspector source is unchanged. Current config layout is fixed by the node schema registry; editable field children use childBlock.path, while index fallback applies to structural/schema-view blocks. Changed fixtures add analysis-aware provider and backend envelopes while preserving branch/code-schema/protocol/schema-key assertions. There is no user-driven insertion/reorder of those structural blocks in this producer; this does not certify unrelated editable index-key lists.",
       "evidenceSet": 0,
-      "targets": ["7613cf328c7bd90c6d6fdd853181bfdd36e02ba157583706353603eccc3a4977"]
+      "targets": ["14ec09effbdd86dc3ef9146077f835423a7471a81a51a9922ec11fa0cc6ec689"]
     },
     {
       "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
       "rule": "react-doctor/no-array-index-key",
-      "sourceSha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
+      "sourceSha256": "a51bc98a963b90229e715e24988f3d7a804222594227be3c1b4425a9c2c1bdd9",
       "reason": "The active node type supplies a fixed schema layout from buildCommonConfigBlocks. This fallback SchemaRenderer branch is not user-sortable/filterable data; field blocks that can be hidden keep path keys. No current producer reorders these structural schema slots within one node-type editor. NodeInspector consumes the fixed per-node-type config layout from node-schema-registry/buildCommonConfigBlocks. Editable field children are already keyed by childBlock.path; the index fallbacks are structural/view blocks in the fixed schema, not an editable/reordered record list. The current registry constructs the order from the builtin contract and has no interactive insertion/reordering of these blocks. P21d reassessed 2026-11-17: NodeInspector source is unchanged. Current config layout is fixed by the node schema registry; editable field children use childBlock.path, while index fallback applies to structural/schema-view blocks. Changed fixtures add analysis-aware provider and backend envelopes while preserving branch/code-schema/protocol/schema-key assertions. There is no user-driven insertion/reorder of those structural blocks in this producer; this does not certify unrelated editable index-key lists.",
       "evidenceSet": 0,
-      "targets": ["7613cf328c7bd90c6d6fdd853181bfdd36e02ba157583706353603eccc3a4977"]
+      "targets": ["14ec09effbdd86dc3ef9146077f835423a7471a81a51a9922ec11fa0cc6ec689"]
     }
   ]
 }

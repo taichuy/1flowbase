@@ -331,6 +331,31 @@ describe('node last run runtime', () => {
     });
   });
 
+  test('reset keeps an unchanged Start selection editable across cache reopen', async () => {
+    vi.spyOn(runtimeApi, 'deleteDebugVariableCacheEntries').mockResolvedValue({ ok: true });
+    const save = vi.spyOn(runtimeApi, 'upsertDebugVariableCacheEntry').mockResolvedValue({ ok: true });
+    renderReactFlowScene(
+      <AgentFlowEditorShell
+        applicationId="app-1"
+        applicationName="Support Agent"
+        initialState={createInitialState()}
+      />
+    );
+    const open = () => fireEvent.click(screen.getByRole('button', { name: /查看缓存/ }));
+    open();
+    const editor = await screen.findByLabelText('变量值编辑框');
+    expect(editor).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: '重置所有变量缓存' }));
+    fireEvent.change(editor, { target: { value: 'after reset' } });
+    fireEvent.blur(editor);
+    expect(save).toHaveBeenCalledWith('app-1', {
+      node_id: 'node-start', variable_key: 'query', value: 'after reset'
+    }, 'csrf-123');
+    fireEvent.click(screen.getByRole('button', { name: '关闭变量缓存' }));
+    open();
+    expect(await screen.findByLabelText('变量值编辑框')).toHaveValue('after reset');
+  }, 30_000);
+
   test('runs node preview and refreshes last-run cards', async () => {
     vi.spyOn(runtimeApi, 'fetchDebugVariableSnapshot')
       .mockResolvedValueOnce({

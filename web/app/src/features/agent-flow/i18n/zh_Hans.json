@@ -1,4 +1,9 @@
 {
+  "answer_snapshot": {
+    "title": "answer快照",
+    "completed": "已完成",
+    "waiting": "等待中"
+  },
   "analysis": {
     "candidates_after_save": "变量候选将在保存后更新。",
     "unavailable": "暂时无法分析变量与输出。请保存草稿后重试。"

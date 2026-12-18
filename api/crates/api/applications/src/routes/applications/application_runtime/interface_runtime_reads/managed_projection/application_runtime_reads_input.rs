@@ -246,7 +246,8 @@ impl InterfaceContract for ApplicationRuntimeReadsInput {
             | Self::QueryRecordTrajectory { .. } => {
                 mp::object_value([("variant", serde_json::json!("LogQuery"))])
             }
-            Self::RecordTraceTree { .. }
+            Self::RecordInstructions { .. }
+            | Self::RecordTraceTree { .. }
             | Self::RecordTraceChildren { .. }
             | Self::RecordConversationPage { .. }
             | Self::GetRecord { .. }
@@ -805,7 +806,11 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationRuntimeReadsInp
                     },
                 )
             }
-            Self::RecordTraceTree {
+            Self::RecordInstructions {
+                application_id,
+                record_id,
+            }
+            | Self::RecordTraceTree {
                 application_id,
                 record_id,
             } => crate::routes::applications_group::event_projection::request(
