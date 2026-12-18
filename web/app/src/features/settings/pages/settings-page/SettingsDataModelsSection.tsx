@@ -566,9 +566,9 @@ export function SettingsDataModelsSection(_props: { canManage?: boolean } = {}) 
                   },
                   {
                     title: (
-                      <span role="heading" aria-level={4} aria-current="page">
+                      <h4 className="data-model-panel__source-heading" aria-current="page">
                         {selectedSource.display_name}
-                      </span>
+                      </h4>
                     )
                   }
                 ]}

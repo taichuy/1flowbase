@@ -24,6 +24,13 @@
   overflow-wrap: anywhere;
 }
 
+.data-model-panel__source-heading {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
 .data-model-panel__table-filters {
   min-width: 0;
   flex: 1 1 auto;
@@ -269,7 +276,15 @@
   gap: 2px;
 }
 
+/* Extend the title button across the card without nesting its sibling actions. */
+.data-model-panel__mobile-open::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 .data-model-panel__mobile-actions {
+  position: relative;
   margin-inline-start: auto;
 }
 
@@ -451,6 +466,7 @@
 }
 
 .data-model-panel__mobile-item--clickable {
+  position: relative;
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
 }

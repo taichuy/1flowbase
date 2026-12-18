@@ -9,6 +9,10 @@ import {
   type ConsolePricingSyncStatus
 } from '../../api/billing';
 
+function pricingSyncQueryKey(id: ConsolePricingSyncStatus['job_id'] | undefined) {
+  return ['settings', 'billing', 'pricing-sync', id] as const;
+}
+
 function finished(job?: ConsolePricingSyncStatus) {
   return job && ['completed', 'failed', 'cancelled'].includes(job.phase);
 }
@@ -22,14 +26,18 @@ export function usePricingSync(csrf: string | null) {
       if (!job.job_id) throw new Error('Missing sync job ID');
       return job;
     },
+    onSuccess: (job) => {
+      client.setQueryData(pricingSyncQueryKey(job.job_id), job);
+    },
     retry: false
   });
   const id = start.data?.job_id;
-  const queryKey = ['settings', 'billing', 'pricing-sync', id] as const;
+  const queryKey = pricingSyncQueryKey(id);
   const status = useQuery({
     queryKey,
     queryFn: () => pricingSyncJob(csrf!, 'status', id),
     enabled: Boolean(open && csrf && id && !finished(start.data)),
+    staleTime: 0,
     refetchInterval: (query) =>
       finished(query.state.data) || query.state.status === 'error'
         ? false

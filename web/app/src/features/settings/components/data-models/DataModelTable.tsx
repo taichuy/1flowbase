@@ -412,15 +412,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
           {models.map((model) => (
             <div
               key={model.id}
-              role="button"
-              tabIndex={0}
               className="data-model-panel__mobile-item data-model-panel__mobile-item--clickable"
-              onClick={() => onSelectModel(model)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' || event.key === ' ') {
-                  onSelectModel(model);
-                }
-              }}
             >
               <Flex
                 align="center"
@@ -428,7 +420,13 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
                 style={{ width: '100%' }}
               >
                 <Space orientation="vertical" size={2}>
-                  <Typography.Text strong>{model.title}</Typography.Text>
+                  <button
+                    type="button"
+                    className="data-model-panel__link-button data-model-panel__mobile-open"
+                    onClick={() => onSelectModel(model)}
+                  >
+                    <Typography.Text strong>{model.title}</Typography.Text>
+                  </button>
                   <Typography.Text type="secondary" style={{ fontSize: 12 }}>
                     {model.code}
                   </Typography.Text>
@@ -452,10 +450,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
                     size="small"
                     icon={<EditOutlined aria-hidden="true" />}
                     style={{ padding: 0 }}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      onEditModel(model);
-                    }}
+                    onClick={() => onEditModel(model)}
                   >
                     {i18nText('settings', can('model_definitions.update') ? 'auto.edit' : 'auto.view')}
                   </Button>
@@ -472,10 +467,7 @@ export function DataModelTable(props: Parameters<typeof useDataModelTableControl
                         { value1: model.title }
                       )}
                       disabled={!can('delete_model')}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setDeleteTarget(model);
-                      }}
+                      onClick={() => setDeleteTarget(model)}
                     >
                       {i18nText('settings', 'auto.delete')}
                     </Button>

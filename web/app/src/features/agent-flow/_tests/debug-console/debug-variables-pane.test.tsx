@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, test, vi } from 'vitest';
 
 import type { AgentFlowVariableGroup } from '../../api/runtime';
@@ -70,10 +70,13 @@ describe('DebugVariablesPane', () => {
     const editor = () => screen.getByLabelText('变量值编辑框');
     const { rerender } = render(pane([a, b]));
     expect(editor()).toHaveValue('first');
+    expect(onSelectedChange).toHaveBeenCalledExactlyOnceWith({ ...a, isReadOnly: undefined });
     fireEvent.click(screen.getByRole('button', { name: 'Second' }));
     fireEvent.change(editor(), { target: { value: '{"draft":true}' } });
     expect(onSelectedValueChange).not.toHaveBeenCalled();
     expect(onSelectedChange).toHaveBeenLastCalledWith({ ...b, isReadOnly: undefined });
+    rerender(pane([{ ...a }, { ...b }]));
+    expect(editor()).toHaveValue('{"draft":true}');
     fireEvent.blur(editor());
     expect(onSelectedValueChange).toHaveBeenCalledExactlyOnceWith('query', { draft: true });
 
@@ -84,9 +87,37 @@ describe('DebugVariablesPane', () => {
     rerender(pane([a]));
     expect(editor()).toHaveValue(a.value);
     expect(onSelectedChange).toHaveBeenLastCalledWith({ ...a, isReadOnly: undefined });
+    rerender(pane([a, b]));
+    expect(editor()).toHaveValue(a.value);
     rerender(pane([]));
     expect(screen.queryByLabelText('变量值编辑框')).not.toBeInTheDocument();
     expect(onSelectedChange).toHaveBeenLastCalledWith(null);
+  });
+
+  test('ignores a late artifact after selecting another variable', async () => {
+    const pending = Promise.resolve('late value');
+    const commit = vi.fn();
+    const notify = vi.fn();
+    render(
+      <DebugVariablesPane
+        groups={[{
+          title: 'Outputs',
+          items: [
+            { key: 'a', label: 'A', value: 'preview', artifactRef: 'ref', isTruncated: true },
+            { key: 'b', label: 'B', value: 'current' }
+          ]
+        }]}
+        onLoadFullValue={() => pending}
+        onSelectedValueChange={commit}
+        onSelectedChange={notify}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: '加载完整值' }));
+    fireEvent.click(screen.getByRole('button', { name: 'B' }));
+    await act(async () => { await pending; });
+    expect(screen.getByRole('textbox')).toHaveValue('current');
+    expect(commit).not.toHaveBeenCalled();
+    expect(notify).toHaveBeenLastCalledWith(expect.objectContaining({ key: 'b' }));
   });
 
   test('loads full runtime artifact value on explicit action', async () => {

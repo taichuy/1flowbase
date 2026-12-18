@@ -1,4 +1,9 @@
 {
+  "answer_snapshot": {
+    "title": "Answer snapshot",
+    "completed": "Completed",
+    "waiting": "Waiting"
+  },
   "analysis": {
     "candidates_after_save": "Variable suggestions will update after saving.",
     "unavailable": "Variable and output analysis is unavailable. Save the draft to refresh."

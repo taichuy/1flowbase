@@ -597,6 +597,23 @@ describe('billing settings panels', () => {
     expect(billingApi.pricingSyncJob).toHaveBeenCalledWith('csrf-123', 'cancel', 'id');
   });
 
+  test('an immediately completed restart supersedes the cached failure for the same job', async () => {
+    billingApi.pricingSyncJob
+      .mockResolvedValueOnce({ job_id: 'restart', phase: 'index' })
+      .mockResolvedValueOnce({ job_id: 'restart', phase: 'failed', error: 'invalid' })
+      .mockResolvedValueOnce({
+        job_id: 'restart', phase: 'completed',
+        summary: { inserted: 1, updated: 0, unchanged: 0, retired: 0 }
+      });
+    await renderWithProviders(<PricingCatalogPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: /^同\s*步$/ }));
+    fireEvent.click(await screen.findByRole('button', { name: '重新同步' }, { timeout: 3000 }));
+    expect(await screen.findByText('模型价格同步完成')).toBeVisible();
+    expect(billingApi.pricingSyncJob.mock.calls.map(([, action]) => action)).toEqual([
+      'start', 'status', 'start'
+    ]);
+  });
+
   test('polls a manual job and reports the committed result', async () => {
     authenticate();
     billingApi.pricingSyncJob.mockResolvedValueOnce({job_id:'id',phase:'index'}).mockResolvedValue({

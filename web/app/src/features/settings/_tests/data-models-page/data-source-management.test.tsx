@@ -163,6 +163,10 @@ describe('Settings data models page', () => {
 
     await switchSourceThroughHistory('source-1');
     expect(await screen.findByRole('heading', { name: '远端资源' })).toBeVisible();
+    const heading = await screen.findByRole('heading', { name: 'HubSpot', level: 4 });
+    expect(heading).toBeVisible();
+    expect(heading.tagName).toBe('H4');
+    expect(heading).toHaveAttribute('aria-current', 'page');
     expect(await screen.findByRole('button', { name: /预览/ })).toBeVisible();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByText('history-contact')).not.toBeInTheDocument();
