@@ -5871,6 +5871,46 @@
         "summary": "UI management templates default set",
         "description": "Select the identified template as the UI default.",
         "authorization_operation_id": "ui_management.templates.default.set"
+      },
+      {
+        "interface_id": "applications.logs.reprice",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/applications/:id/logs/reprice"
+        },
+        "summary": "Reprice imported agent logs",
+        "description": "Recalculate imported usage estimates at one server time without changing billing ledgers or event times.",
+        "authorization_operation_id": "applications.logs.reprice"
+      },
+      {
+        "interface_id": "get_log_record_instructions",
+        "route": {
+          "method": "GET",
+          "path": "/api/console/applications/:id/logs/records/:record_id/instructions"
+        },
+        "summary": "Get log record instructions",
+        "description": "Read masked instruction fragments recorded through this imported turn in the same source session. These are not a reconstruction of unrecorded model inputs.",
+        "authorization_operation_id": "get_log_record_instructions"
+      },
+      {
+        "interface_id": "stop_application_deletion",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/applications/:id/deletion/stop"
+        },
+        "summary": "Stop application deletion",
+        "description": "Pause background deletion without reactivating the application.",
+        "authorization_operation_id": "stop_application_deletion"
+      },
+      {
+        "interface_id": "resume_application_deletion",
+        "route": {
+          "method": "POST",
+          "path": "/api/console/applications/:id/deletion/resume"
+        },
+        "summary": "Resume application deletion",
+        "description": "Resume background deletion of a frozen application.",
+        "authorization_operation_id": "resume_application_deletion"
       }
     ],
     "operations": [
@@ -19180,6 +19220,108 @@
         "authorization": {
           "kind": "simple"
         }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "applications.logs.reprice",
+        "authorization_profile_id": "applications.logs.reprice",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.14"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 66,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/api/console/applications/:id/logs/reprice"
+          }
+        ],
+        "authorization": {
+          "kind": "simple"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "get_log_record_instructions",
+        "authorization_profile_id": "applications.view",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.14"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 78023,
+        "routes": [
+          {
+            "method": "GET",
+            "path": "/api/console/applications/:id/logs/records/:record_id/instructions"
+          }
+        ],
+        "authorization": {
+          "kind": "resource_action",
+          "resource_code": "applications",
+          "action_code": "view"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "stop_application_deletion",
+        "authorization_profile_id": "applications.delete",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.14"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 417,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/api/console/applications/:id/deletion/stop"
+          }
+        ],
+        "authorization": {
+          "kind": "resource_action",
+          "resource_code": "applications",
+          "action_code": "delete"
+        }
+      },
+      {
+        "root_workspace_only": false,
+        "operation_id": "resume_application_deletion",
+        "authorization_profile_id": "applications.delete",
+        "owner": {
+          "kind": "core",
+          "owner_id": "boot-core",
+          "version": "0.6.14"
+        },
+        "lifecycle": "active",
+        "policy_group": {
+          "settings_feature": "system.applications"
+        },
+        "order": 418,
+        "routes": [
+          {
+            "method": "POST",
+            "path": "/api/console/applications/:id/deletion/resume"
+          }
+        ],
+        "authorization": {
+          "kind": "resource_action",
+          "resource_code": "applications",
+          "action_code": "delete"
+        }
       }
     ],
     "resources": [
@@ -25065,6 +25207,46 @@
       },
       "ownership": {
         "kind": "authenticated"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/applications/:id/logs/reprice"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "applications.logs.reprice"
+      }
+    },
+    {
+      "route": {
+        "method": "GET",
+        "path": "/api/console/applications/:id/logs/records/:record_id/instructions"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "applications.view"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/applications/:id/deletion/stop"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "stop_application_deletion"
+      }
+    },
+    {
+      "route": {
+        "method": "POST",
+        "path": "/api/console/applications/:id/deletion/resume"
+      },
+      "ownership": {
+        "kind": "console_operation",
+        "operation_id": "resume_application_deletion"
       }
     }
   ],
