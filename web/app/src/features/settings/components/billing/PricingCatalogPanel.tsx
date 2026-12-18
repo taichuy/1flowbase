@@ -25,7 +25,8 @@ import {
 } from '../../api/billing';
 import { SettingsSectionSurface } from '../SettingsSectionSurface';
 import './pricing-catalog-panel.css';
-import { PricingSyncDialog, usePricingSync } from './PricingSyncDialog';
+import { PricingSyncDialog } from './PricingSyncDialog';
+import { usePricingSync } from './use-pricing-sync';
 import { formatPricingRate } from './pricing-rate-display';
 
 const PAGE_SIZE = 20;

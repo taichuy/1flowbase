@@ -226,7 +226,7 @@ test('original detail panel shows zero fee with existing formatting and uses rec
     />
   );
   expect(await screen.findByText('0 $')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: '重算费用' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '重算费用' })).not.toBeInTheDocument();
   expect(screen.getByText('codex')).toBeInTheDocument();
 });
 test('empty record and API error remain observable in existing detail surface', async () => {
@@ -408,7 +408,7 @@ test('imported events are separate, ordered Agent Flow system bubbles with indiv
   );
   expect(await screen.findByText('Final answer')).toBeInTheDocument();
   expect(screen.getByText('Question')).toBeInTheDocument();
-  expect(screen.queryByText('指令与上下文')).toBeNull();
+  expect(screen.queryByText('指令与上下文')).not.toBeInTheDocument();
   const blocks = document.querySelectorAll<HTMLElement>(
     '.agent-flow-editor__debug-system-bubble'
   );
@@ -446,6 +446,6 @@ test('native system messages keep their original Markdown rendering', async () =
     />
   );
   expect(await screen.findByText('native note')).toBeInTheDocument();
-  expect(screen.queryByRole('group', { name: '系统' })).toBeNull();
+  expect(screen.queryByRole('group', { name: '系统' })).not.toBeInTheDocument();
   expect(screen.getByText('Question')).toBeInTheDocument();
 });
