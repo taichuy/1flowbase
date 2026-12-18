@@ -389,8 +389,8 @@
         },
         {
           "file": "web/app/src/features/settings/components/data-models/DataSourcePanel.tsx",
-          "sha256": "40392462dc2fe18e4fbe04d677b37de89f98fd01e95657c52259c9d9000a6113",
-          "witnesses": ["febb0b59a618793214cfd6b70c6cd46d40058bd163790b4e2a31d9d05643c063"]
+          "sha256": "2e80c04dc7335eef5f1ff168fcc4601fb23a2ad644df9cb619f8b090fef146f9",
+          "witnesses": ["8779c10ae342bde7321f28fca5e4a6e2690743cac0bc2bde3d018f9560a577ac"]
         },
         {
           "file": "web/app/src/shared/i18n/text.ts",
@@ -418,8 +418,8 @@
         },
         {
           "file": "web/app/src/features/settings/pages/settings-page/SettingsDataModelsSection.tsx",
-          "sha256": "a103036a19e331a89703a0af6d32e0cfb4bdb5fb752f1a39d9506c8d18eb38fc",
-          "witnesses": ["882e65f4dd9709e0c890916d7ba470da08b9641ba98cc33642e99fbd0238e869"]
+          "sha256": "8e080c32dfdafc1352c4732b84aec960915655fac2ecb9d80f46e632ae527343",
+          "witnesses": ["168c4fb2c916d2f2b2f9c05e9f2f1ff0e99795dc0af38289c1e480eeaef57be2"]
         }
       ],
       "targets": ["1eb94afb7d75b0a6f785671b404f459269663df36cdf58943f27b1d9d0669e61"]

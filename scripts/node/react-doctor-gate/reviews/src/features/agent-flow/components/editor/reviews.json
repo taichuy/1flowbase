@@ -323,8 +323,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/debug-console/variables/DebugVariablesPane.tsx",
-          "sha256": "755add0b00255741f7cd1d834b673af9ae545082e8055e8d69592f48064bb0f8",
-          "witnesses": ["8949c00a73f32447e466b9c54e4388b9739389536135a360fe92aa73b5ae1f76","f97d9bfd0bd54d85e25acafb85a781c86edc2459027c436bb152d6b3898f06e9"]
+          "sha256": "f4c2c260ffd0efee2e7ba23e3f8a4017e37b3e11d3e6c497d3bb0e16f29506ba",
+          "witnesses": ["8dfc0c92c1e04fad2e4ff721434598258a84b80c52877702483c0a89e03d7844","f97d9bfd0bd54d85e25acafb85a781c86edc2459027c436bb152d6b3898f06e9"]
         }
       ],
       "targets": ["75c69e1d7b9f3a788230e9322b7a87b99dbc75978a02c653865b9a141b7b42e1"]

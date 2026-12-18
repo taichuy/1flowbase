@@ -1,3 +1,4 @@
+import { importBrowserModule } from '../../shared/code-block/fetched-modules/browser-import';
 import { matchesModuleLoadError } from './dev-module-recovery';
 
 // The browser module map shares one URL across prefetch, React replays and
@@ -22,6 +23,6 @@ export function retryRouteModule(owner: string, path: string) {
     const entry = new URL(`${path}.tsx`, owner);
     if (entry.origin !== window.location.origin) throw error;
     entry.searchParams.set('route-retry', String(epoch));
-    return import(/* @vite-ignore */ entry.href);
+    return importBrowserModule(entry.href);
   };
 }

@@ -9,8 +9,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/agent-flow/components/detail/NodeDetailHeader.tsx",
-          "sha256": "321b97b6adbe20ee39405d6355322adcf57e5a492e8596cac3ffc1e07141297b",
-          "witnesses": ["a8101a44201d2fa2fb4c32437d2ecaf273784809a6569d7b1d5d6fc0aa00149b"]
+          "sha256": "ae3f73290f4f195ed695b86d3da78d23a033f052f3a03587da5d10516834b240",
+          "witnesses": ["1e27f98ec96c8ad36ef8455b03f78ba0ea540b5d67e25c2ebf06f1ad57c466ad"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/detail/tabs/NodeLastRunTab.tsx",
@@ -19,8 +19,8 @@
         },
         {
           "file": "web/app/src/features/agent-flow/components/inspector/NodeInspector.tsx",
-          "sha256": "bdc0498ac34563491e0f7ab057f138f941f574a2535144c83cca09b3538a42cc",
-          "witnesses": ["211392a036b98a8aa4058c45dd6c054cf86261341a7f553442b28ed7586e2e8c"]
+          "sha256": "a51bc98a963b90229e715e24988f3d7a804222594227be3c1b4425a9c2c1bdd9",
+          "witnesses": ["9f01ff0cb5c7d7fe1ab9ac46e131c731e98c920c833aaeb73eb58aa86329bbf6"]
         },
         {
           "file": "web/app/src/features/agent-flow/components/nodes/AgentFlowNodeCard.tsx",

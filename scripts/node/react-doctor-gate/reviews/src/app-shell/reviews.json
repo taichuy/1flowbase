@@ -16,8 +16,8 @@
     [
       {
         "file": "web/app/src/app-shell/_tests/navigation.test.tsx",
-        "sha256": "efbaceede971c00f529c884e45b8446e4bc1c565a45850eacabbf749387781d4",
-        "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","e32245b508136f20473c46c00e0beaa9aaace92710dea9544b7c9ffd22a933e3","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
+        "sha256": "35e731ffe8180d4010bb86fcb2354cf2a7bc58050e03e41aadbbac9ed5026aa1",
+        "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","a69f8d1c24da77ff55d253db7429ec05858695bd9606b5059bb4a2afae54d4f6","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
       },
       {
         "file": "web/app/src/features/frontstage/hooks/runtime-i18n/use-block-i18n.ts",
@@ -35,8 +35,8 @@
       "evidence": [
         {
           "file": "web/app/src/app-shell/_tests/navigation.test.tsx",
-          "sha256": "efbaceede971c00f529c884e45b8446e4bc1c565a45850eacabbf749387781d4",
-          "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","e32245b508136f20473c46c00e0beaa9aaace92710dea9544b7c9ffd22a933e3","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
+          "sha256": "35e731ffe8180d4010bb86fcb2354cf2a7bc58050e03e41aadbbac9ed5026aa1",
+          "witnesses": ["09591362a3c823b86068f08bb0852e0684d627d5519578fdeafecd637246088f","108dd79f0e6791cfc71a83e8ac43a060a7275d0bdbcb656f5ac0cfb68941632f","2f80753ee841d9db1ff8fe98b3bb5b7b61115514df68995b2260b8dba5615756","6337fb3fc573326c1a7a4ec07e9dc877f55a1e81efa3614c497d5b0b6942a1ec","64cd4e1b57678e4ffbbacecee513319fe83172b40d61263a6f98e9d293db16e8","68f555bb736c2e0bc3d9429186d4809f5c2ad10218a22f1a66d5112fa8124439","73f6724881e954ab267ff755053fece7aa9b2640a5c977bd05d91778b4c5d588","8f9ae4a6888031dbd4e34eb63bcc9777211685a58ab712deae793b7e2dfcc65f","a69f8d1c24da77ff55d253db7429ec05858695bd9606b5059bb4a2afae54d4f6","f33f613659ddc0dea573ae1e5fb7e3bbcbcf8589c189ded0d465e71ab6e7a3dc","f4c4d105adf4b727976db871db8ca954322d2376b5d8e2542e76195cad1ecec5"]
         },
         {
           "file": "web/app/src/app-shell/_tests/topbar-navigation-drag.test.tsx",
@@ -81,10 +81,10 @@
     {
       "file": "web/app/src/app-shell/Navigation.tsx",
       "rule": "react-doctor/no-event-handler",
-      "sourceSha256": "ddccb47893f08b313c27dd914d60d823a8f38de1ba508d11eb37ffa19de883c8",
+      "sourceSha256": "6fcebfe4f1167ad0b800f0e3ff8dc2460378d72c041b3b18e32d70193103d58e",
       "reason": "The mount timer in the non-Vitest branch defers runtime i18n demand, then enables the catalog for the current workspace even after a direct/restored entry with no menu click. The effect owns timer cleanup when the shell unmounts; a click-only trigger never enables demand in that case. The navigation tests cover label consumption, not the production timer (the Vitest initializer bypasses it). Rechecked 2026-12-08: The sole source change since the green release conditionally renders a trimmed logo in the mobile drawer. Deferred workspace demand on restored entry and Navigation witnesses still pass.",
       "evidenceSet": 1,
-      "targets": ["246c949f0bcd17906f56b81ed1d84e63b3a9170ccd4f811ee6496a097a4d84b0"]
+      "targets": ["d91bc8062f6807ce4afc1bb22ff144dd8e1010adef3e5c93f74009d4296a2a33"]
     },
     {
       "file": "web/app/src/app-shell/shell-surfaces/ShellSpotlightOverlay.tsx",
@@ -95,14 +95,10 @@
         {
           "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
           "sha256": "be8f9f42e7f0f7e45952eb4d27694db6b89887d18fa9405e9e1761fe21e97fe7",
-          "witnesses": [
-            "d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"
-          ]
+          "witnesses": ["d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"]
         }
       ],
-      "targets": [
-        "c8acc38ab8f126c848652ef970aedd18a4dce7cf01d3fa7dbbd3cf4037624f2a"
-      ]
+      "targets": ["c8acc38ab8f126c848652ef970aedd18a4dce7cf01d3fa7dbbd3cf4037624f2a"]
     },
     {
       "file": "web/app/src/app-shell/shell-surfaces/PublishedShellSurface.tsx",
@@ -113,14 +109,10 @@
         {
           "file": "web/app/src/app-shell/shell-surfaces/_tests/published-shell-surface.test.tsx",
           "sha256": "be8f9f42e7f0f7e45952eb4d27694db6b89887d18fa9405e9e1761fe21e97fe7",
-          "witnesses": [
-            "d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"
-          ]
+          "witnesses": ["d92e4631a9a22ffb3230e1a113c542b67e81b5a08b66a7a66e5ea2927a624cdc"]
         }
       ],
-      "targets": [
-        "f030b46b512f604265320df547dc8532dce1815bcc425c296e07857e834a7d06"
-      ]
+      "targets": ["f030b46b512f604265320df547dc8532dce1815bcc425c296e07857e834a7d06"]
     }
   ]
 }

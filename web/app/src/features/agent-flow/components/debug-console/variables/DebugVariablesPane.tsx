@@ -124,10 +124,11 @@ export function DebugVariablesPane({
     Math.min(sidebarWidth ?? DEFAULT_SIDEBAR_WIDTH, sidebarMaxWidth ?? Infinity)
   );
 
-  const pendingLoad = useRef<symbol | null>(null);
+  const pendingLoad = useRef<{ request?: symbol }>({});
   useLayoutEffect(() => {
+    const load = pendingLoad.current;
     return () => {
-      pendingLoad.current = null;
+      load.request = undefined;
     };
   }, [selectedKey, artifactRef, value]);
 
@@ -159,20 +160,22 @@ export function DebugVariablesPane({
     }
 
     const request = Symbol();
-    pendingLoad.current = request;
+    pendingLoad.current.request = request;
     const fullValue = await onLoadFullValue(selectedItem.artifactRef);
-    if (pendingLoad.current !== request) return;
-    setSelection({
-      key: selectedKey,
-      draft: { source: value, artifactRef, text: formatValue(fullValue) }
-    });
-    onSelectedValueChange?.(selectedItem.key, fullValue);
-    onSelectedChange?.({
-      label: selectedItem.label,
-      value: fullValue,
-      key: selectedItem.key,
-      isReadOnly: selectedItem.isReadOnly
-    });
+    // Only the still-selected request may commit after the async read.
+    if (pendingLoad.current.request === request) {
+      setSelection({
+        key: selectedKey,
+        draft: { source: value, artifactRef, text: formatValue(fullValue) }
+      });
+      onSelectedValueChange?.(selectedItem.key, fullValue);
+      onSelectedChange?.({
+        label: selectedItem.label,
+        value: fullValue,
+        key: selectedItem.key,
+        isReadOnly: selectedItem.isReadOnly
+      });
+    }
   }
 
   if (groups.length === 0) {

@@ -1,6 +1,7 @@
 import '../../../../test/fixtures/rc-util-unique-ids';
 import type { ReactNode } from 'react';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -363,7 +364,7 @@ test('initial loading masks the whole detail without replacing the conversation'
   expect(pane).toHaveAttribute('aria-busy', 'true');
   expect(
     pane?.querySelector(':scope > .application-run-detail__loading-mask')
-  ).toBeTruthy();
+  ).toBeVisible();
   finish(record);
   expect(await screen.findByText('Final answer')).toBeInTheDocument();
   expect(screen.getByTestId('debug-conversation-messages')).toBe(messages);
@@ -416,13 +417,15 @@ test('imported events are separate, ordered Agent Flow system bubbles with indiv
   expect(blocks[1].querySelector('h2')).toHaveTextContent('Developer note');
   expect(blocks[2].querySelector('img')).toBeNull();
   expect(blocks[3].querySelectorAll('li')).toHaveLength(80);
-  blocks.forEach((block, i) => {
+  for (const [i, block] of blocks.entries()) {
     expect(
       block.querySelector('[style*="max-height"], [style*="overflow-y"]')
     ).toBeNull();
-    fireEvent.click(within(block).getByRole('button', { name: '复制' }));
+    await act(async () => {
+      fireEvent.click(within(block).getByRole('button', { name: '复制' }));
+    });
     expect(copyText).toHaveBeenLastCalledWith(events[i].content);
-  });
+  }
 });
 
 test('native system messages keep their original Markdown rendering', async () => {
