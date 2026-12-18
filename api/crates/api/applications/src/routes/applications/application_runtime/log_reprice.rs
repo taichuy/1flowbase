@@ -59,11 +59,9 @@ impl ApiInput for RepriceInput {
 #[derive(Serialize)]
 #[serde(transparent)]
 pub(crate) struct RepriceOutput(AgentLogsRepriceSummary);
-impl InterfaceContract for RepriceOutput {
-    const CONTRACT_ID: &'static str = "console-application-log-reprice-output";
-    const CONTRACT_VERSION: &'static str = "1";
-    fn managed_projection_schema() -> Option<serde_json::Value> {
-        Some(mp::object_schema(
+impl RepriceOutput {
+    fn counters_schema() -> serde_json::Value {
+        mp::object_schema(
             [
                 "records",
                 "usage_events",
@@ -74,7 +72,14 @@ impl InterfaceContract for RepriceOutput {
                 "skipped_events",
             ]
             .map(|key| (key, mp::count_schema())),
-        ))
+        )
+    }
+}
+impl InterfaceContract for RepriceOutput {
+    const CONTRACT_ID: &'static str = "console-application-log-reprice-output";
+    const CONTRACT_VERSION: &'static str = "1";
+    fn managed_projection_schema() -> Option<serde_json::Value> {
+        Some(Self::counters_schema())
     }
     fn project_for_managed_hook(&self) -> Option<serde_json::Value> {
         serde_json::to_value(self).ok()
@@ -83,8 +88,7 @@ impl InterfaceContract for RepriceOutput {
 impl utoipa::ToSchema for RepriceOutput {}
 impl utoipa::PartialSchema for RepriceOutput {
     fn schema() -> utoipa::openapi::RefOr<utoipa::openapi::schema::Schema> {
-        serde_json::from_value(Self::managed_projection_schema().unwrap())
-            .expect("reprice counters schema")
+        serde_json::from_value(Self::counters_schema()).expect("reprice counters schema")
     }
 }
 impl ApiOutput for RepriceOutput {

@@ -658,7 +658,9 @@ async fn pricing_catalog_sync_fetches_all_pages_and_rejects_ungranted_member() {
                         Err(StatusCode::TOO_MANY_REQUESTS)
                     } else {
                         // Keep the second page pending until the client observes the staged first page.
-                        if page_number == 2 { release.notified().await; }
+                        if page_number == 2 {
+                            release.notified().await;
+                        }
                         Ok(Json(page))
                     }
                 }
