@@ -31,8 +31,9 @@ fn page_spool() -> std::io::Result<tokio::fs::File> {
 }
 
 type Owner = (Uuid, Uuid);
+type PricingSyncJobs = BTreeMap<Uuid, (Owner, Arc<Job>)>;
 #[derive(Default, Clone)]
-pub(super) struct Registry(Arc<Mutex<BTreeMap<Uuid, (Owner, Arc<Job>)>>>);
+pub(super) struct Registry(Arc<Mutex<PricingSyncJobs>>);
 struct Job {
     status: Mutex<PricingSyncStatus>,
     cancel: Notify,
