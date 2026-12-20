@@ -121,7 +121,9 @@ Search Console 提供搜索表现，Umami 记录到站后的行为。两份数�
 3. Windows 双击 `1flowbase.exe`。macOS 或 Linux 在解压目录运行 `./start.sh`。
 4. 打开 <http://127.0.0.1:7800>，用 `root` 和设置的密码登录。使用 Docker Compose 时，请按[部署指南](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/)操作，默认后台端口为 `3100`。
 
-**第一次试用**，可以在工作区建一张「页面改动」表，填入一条测试记录，包含页面、改动、发布日期和待验证问题。开启查询 API，按 [MCP 指南](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/) 只挂载这张表的查询工具，连接 Claude Code 或 Codex，然后问：
+**第一次用，想跟着做一遍？** [用三笔虚构订单建表和做录入页](https://1flowbase.taichuy.com/zh/docs/first-order-table/?utm_source=github&utm_medium=readme_cn&utm_campaign=order_walkthrough&utm_content=after_install)。刷新后确认 1048 已发货，再用客服和访客两个身份验证 MCP 能读到什么。
+
+**换成自己的场景**，可以在工作区建一张「页面改动」表，填入一条测试记录，包含页面、改动、发布日期和待验证问题。开启查询 API，按 [MCP 指南](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/) 只挂载这张表的查询工具，连接 Claude Code 或 Codex，然后问：
 
 > 查询「页面改动」表。上次改了哪个页面？还有什么没验证？请引用原始记录，不要修改数据。
 

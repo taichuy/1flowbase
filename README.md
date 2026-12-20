@@ -121,6 +121,8 @@ The plugin can reassemble a placeholder split across server-sent event (SSE) chu
 3. On Windows, double-click `1flowbase.exe`. On macOS or Linux, run `./start.sh` from the extracted directory.
 4. Open <http://127.0.0.1:7800> and sign in as `root` with the password you set. If you use Docker Compose, follow the [deployment guide](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/). The console defaults to port `3100` for Docker.
 
+**Prefer a guided example?** [Build an order table and form](https://1flowbase.taichuy.com/docs/first-order-table/?utm_source=github&utm_medium=readme&utm_campaign=order_walkthrough&utm_content=after_install) with three fictional orders. Refresh the page, check that 1048 shipped, then compare what Support and a guest can read through MCP.
+
 **Try a read-only query.** Create a table called `Page changes` in your workspace. Add one test record with the page URL, what changed, the publication date, and an open question. Enable the query API and follow the [MCP guide](https://1flowbase.taichuy.com/docs/quickstart-mcp/) to expose only the table’s query tool. Connect Claude Code or Codex and ask:
 
 > Check the Page changes table. Which page did we update most recently? What do we still need to verify? Cite the original record and leave the data unchanged.
