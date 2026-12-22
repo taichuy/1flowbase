@@ -66,7 +66,7 @@ function topbarPageRoutes(
       {
         id: node.id,
         path: `/${node.slug}`,
-        label_key: node.title?.trim() || i18nText('frontstage', 'auto.unnamed_page')
+        label_key: node.title?.trim() || i18nText('appShell', 'auto.unnamed_page')
       }
     ];
   });
@@ -123,7 +123,7 @@ function topbarNavigationItems({
                 path,
                 node.title?.trim()
                   ? translateText(node.title.trim())
-                  : i18nText('frontstage', 'auto.unnamed_page'),
+                  : i18nText('appShell', 'auto.unnamed_page'),
                 useRouterLinks,
                 pathname === path || pathname.startsWith(`${path}/`)
               )}
@@ -134,7 +134,7 @@ function topbarNavigationItems({
             path,
             node.title?.trim()
               ? translateText(node.title.trim())
-              : i18nText('frontstage', 'auto.unnamed_page'),
+              : i18nText('appShell', 'auto.unnamed_page'),
             useRouterLinks,
             pathname === path || pathname.startsWith(`${path}/`)
           )
@@ -220,7 +220,7 @@ function frontstagePageItems({
   return nodes.map((node) => {
     const title = node.title?.trim()
       ? translateText(node.title.trim())
-      : i18nText('frontstage', 'auto.unnamed_page');
+      : i18nText('appShell', 'auto.unnamed_page');
     if (node.kind === 'group') {
       return {
         key: node.id,
@@ -284,18 +284,6 @@ export function Navigation({
   const workspaceId = useAuthStore(
     (state) => state.actor?.current_workspace_id
   );
-  const [runtimeI18nReady, setRuntimeI18nReady] = useState(() =>
-    Boolean(import.meta.env.VITEST)
-  );
-  useEffect(() => {
-    if (runtimeI18nReady) return undefined;
-    const timer = setTimeout(() => setRuntimeI18nReady(true), 1_500);
-    return () => clearTimeout(timer);
-  }, [runtimeI18nReady]);
-  const runtimeI18n = useBlockI18n(
-    workspaceId ?? '',
-    Boolean(workspaceId && runtimeI18nReady)
-  );
   const canUseDesignMode = useConsoleOperationAccessStatus('frontstage.page.design') === 'allowed';
   const isDesignMode = useFrontstageDesignModeStore(
     (state) => state.isDesignMode
@@ -313,6 +301,12 @@ export function Navigation({
     enabled: Boolean(workspaceId),
     retry: false
   });
+  // Consume the scoped catalog as soon as the tree can display labels, even
+  // on the first render with a prefetched tree and catalog.
+  const runtimeI18n = useBlockI18n(
+    workspaceId ?? '',
+    Boolean(workspaceId && frontstageNavigationQuery.data)
+  );
   useEffect(() => {
     // Shell mount alone is not business readiness: menus and translated dynamic
     // labels must have committed successfully before this semantic milestone.
@@ -431,7 +425,7 @@ export function Navigation({
                   path,
                   node.title?.trim()
                     ? runtimeI18n.t(node.title.trim())
-                    : i18nText('frontstage', 'auto.unnamed_page'),
+                    : i18nText('appShell', 'auto.unnamed_page'),
                   useRouterLinks,
                   node.id === selectedTopbarNode?.id && !mobileSelectedFrontstagePageId,
                   closeMobileNavigation

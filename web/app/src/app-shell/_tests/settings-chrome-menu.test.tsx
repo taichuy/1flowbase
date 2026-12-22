@@ -25,7 +25,7 @@ vi.mock(
 
 import { AppProviders } from '../../app/AppProviders';
 import { settingsSectionDefinitions } from '../../features/settings/lib/settings-sections';
-import { appI18n } from '../../shared/i18n/app-i18n';
+import { appI18n, applicationI18nLoader } from '../../shared/i18n/app-i18n';
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
 import { SettingsChromeMenu } from '../SettingsChromeMenu';
 import { createSettingsChromeMenuItems } from '../settings-chrome-menu-items';
@@ -97,6 +97,44 @@ describe('createSettingsChromeMenuItems', () => {
     );
   });
 
+  test('waits for the settings dictionary and retries without changing the active language', async () => {
+    await appI18n.changeLanguage('zh_Hans');
+    const settings = appI18n.getResourceBundle('zh_Hans', 'settings');
+    appI18n.removeResourceBundle('zh_Hans', 'settings');
+    const client = new QueryClient();
+    let rejectLoad!: (error: Error) => void;
+    const pending = new Promise<void>((_, reject) => {
+      rejectLoad = reject;
+    });
+    const demand = vi
+      .spyOn(applicationI18nLoader, 'demandPrimary')
+      .mockReturnValueOnce(pending);
+    const activate = vi.spyOn(applicationI18nLoader, 'activatePrimary');
+    const view = render(
+      <QueryClientProvider client={client}>
+        <SettingsChromeMenu pathname="/" useRouterLinks={false} />
+      </QueryClientProvider>
+    );
+    try {
+      await waitFor(() => expect(client.isFetching()).toBe(0));
+      const trigger = screen.getByLabelText('设置');
+      fireEvent.mouseEnter(trigger);
+      expect(await screen.findByText('控制台导航加载中')).toBeInTheDocument();
+      expect(screen.queryByText('auto.data_source')).toBeNull();
+      await act(async () => rejectLoad(new Error('offline')));
+      expect(await screen.findByText('控制台导航加载失败')).toBeInTheDocument();
+      fireEvent.focus(trigger);
+      expect(await screen.findByText('数据源')).toBeInTheDocument();
+      expect(activate).not.toHaveBeenCalled();
+    } finally {
+      view.unmount();
+      demand.mockRestore();
+      activate.mockRestore();
+      appI18n.addResourceBundle('zh_Hans', 'settings', settings);
+      client.clear();
+    }
+  });
+
   test('renders visible labels for settings submenu links', async () => {
     await appI18n.changeLanguage('zh_Hans');
     const settingsItem = getSettingsItem();
@@ -138,8 +176,7 @@ describe('createSettingsChromeMenuItems', () => {
 
     expect(settingsItem).toMatchObject({
       key: 'settings',
-      popupClassName:
-        'app-shell-settings-popup app-shell-scrollable-menu-popup'
+      popupClassName: 'app-shell-settings-popup app-shell-scrollable-menu-popup'
     });
     expect(children).toHaveLength(settingsSectionDefinitions.length);
     expect(

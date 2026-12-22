@@ -399,7 +399,7 @@
     "publication_not_applicable": "Not applicable (log applications)"
   },
   "log_deletion": {
-    "button": "Delete",
+    "button": "$t(auto.delete)",
     "batch_title": "Batch delete logs",
     "selected_title": "Delete selected logs",
     "confirm_selected": "Delete the {{count}} selected logs? This cannot be undone.",

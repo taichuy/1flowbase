@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { seedAccessFixture } from '../../test/fixtures/console-access';
 vi.mock('../../shared/api/system-metadata', () => ({
   useSystemMetadata: () => ({
@@ -200,6 +201,54 @@ describe('Navigation', () => {
     expect(
       await within(drawer).findByRole('link', { name: 'Overview' })
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('uses shell copy for untitled topbar pages before frontstage loads', async () => {
+    resetAuthStore();
+    useAuthStore.getState().setAuthenticated({
+      csrfToken: 'csrf',
+      me: null,
+      actor: {
+        id: 'navigation-actor',
+        account: 'member',
+        effective_display_role: 'member',
+        current_workspace_id: 'navigation-workspace'
+      }
+    });
+    frontstageNavigationApi.fetchFrontstagePageTree.mockResolvedValueOnce([
+      {
+        id: 'blank',
+        title: '',
+        kind: 'page',
+        placement: 'topbar',
+        slug: 'blank'
+      }
+    ]);
+    const bundles = (['zh_Hans', 'en_US'] as const).map((locale) => {
+      const data = appI18n.getResourceBundle(locale, 'frontstage');
+      appI18n.removeResourceBundle(locale, 'frontstage');
+      return { locale, data };
+    });
+    const client = new QueryClient();
+    const view = render(
+      <QueryClientProvider client={client}>
+        <Navigation pathname="/me" useRouterLinks={false} />
+      </QueryClientProvider>
+    );
+    try {
+      expect(
+        await screen.findByRole('link', { name: '未命名页面' })
+      ).toHaveAttribute('href', '/blank');
+      await act(() => appI18n.changeLanguage('en_US'));
+      expect(
+        await screen.findByRole('link', { name: 'Unnamed page' })
+      ).toHaveAttribute('href', '/blank');
+    } finally {
+      view.unmount();
+      client.clear();
+      for (const { locale, data } of bundles)
+        appI18n.addResourceBundle(locale, 'frontstage', data);
+    }
   });
 
   test('marks navigation interactive only after both menus and runtime labels are ready', async () => {
