@@ -43,7 +43,7 @@
 
 ### 从 GitHub 增长榜里找值得研究的项目
 
-GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得先把每天看到的结果留下来。
+GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得先把每天看到的结果留下来。每条记录存日期、仓库全名、排名和来源链接，同一仓库同一天只计一次。
 
 我们把项目、每日榜单和观察记录存进 1flowbase 业务表，给 Agent 开放只读查询。整理这份 README 时，我们通过 1flowbase Gateway 查了历史数据。你也可以在自己的工作区搭一张类似的表，然后让 Agent 回答这样的问题：
 
@@ -73,7 +73,7 @@ GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得�
 3. **核对结果。** 从 Google Search Console 导出同一页面和查询词的展示、点击与点击率。用 [Umami 插件](https://github.com/taichuy/1flowbase-official-plugins/tree/main/runtime-extensions/%40taichuy/umami) 查看落地页访问、来源和已配置的下载事件。
 4. **把结论留给下次。** 如果新增访客主要来自 GitHub，搜索点击没有改善，就把来源变化和待验证问题写进[团队知识库](https://1flowbase.taichuy.com/zh/templates/cross-agent-memory-wiki/)。下一次任务可以通过 MCP 查回这些依据。
 
-Search Console 提供搜索表现，Umami 记录到站后的行为。两份数据需要按页面和时间对照。单凭流量变化无法判断某次改动的效果。
+Search Console 提供搜索表现，Umami 记录到站后的行为。两份数据需要按页面和时间对照。单凭流量变化无法判断某次改动的效果。[用两周样例数据算一遍点击率和到站后的操作](https://1flowbase.taichuy.com/zh/blog/measure-seo-changes-with-search-console-and-umami/?utm_source=github&utm_medium=readme_cn&utm_campaign=hands_on&utm_content=seo_review)。
 
 ## 同一条业务记录，三种使用方式
 
@@ -111,8 +111,10 @@ Search Console 提供搜索表现，Umami 记录到站后的行为。两份数�
 | --- | --- |
 | 统一模型入口 | [自托管 AI Gateway](https://1flowbase.taichuy.com/zh/templates/ai-gateway-form-router/) 支持 OpenAI Responses、Chat Completions 和 Anthropic Messages。用[智能路由](https://1flowbase.taichuy.com/zh/docs/smart-routing/)按任务选择模型。 |
 | 让多个模型共同回答 | [Fusion 工作流](https://1flowbase.taichuy.com/zh/docs/fusion-workflow/)并行调用多个模型，汇总后发布成一个模型接口。 |
-| 归档 Claude Code 和 Codex 历史 | [本地采集器](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/)可以沿用现有网关。查看对话和工具轨迹，按来源提供的用量估算费用。网关路由与重试需要对应的[调用记录](https://1flowbase.taichuy.com/zh/docs/token-bom/)。 |
+| 归档 Claude Code 和 Codex 历史 | 保留原模型供应商和网关，用[本地采集器](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/?utm_source=github&utm_medium=readme_cn&utm_campaign=hands_on&utm_content=archive)各同步一条 `EXP-042` 测试会话。网关脱敏不会自动处理独立采集器上传的日志。[用量明细](https://1flowbase.taichuy.com/zh/docs/token-bom/)取决于客户端提供的数据。 |
 | 把工作流接进微信 | [微信助手模板](https://1flowbase.taichuy.com/zh/templates/wechat-ai-assistant-event-cli/)演示如何接收截图并交给模型解释。 |
+
+[跟着五个案例操作，逐项核对结果](https://1flowbase.taichuy.com/zh/use-cases/?utm_source=github&utm_medium=readme_cn&utm_campaign=hands_on&utm_content=examples)
 
 ## 在本机运行
 
@@ -132,3 +134,32 @@ Search Console 提供搜索表现，Umami 记录到站后的行为。两份数�
 准备自己搭建类似系统？可以从 [Rust 与 PostgreSQL 架构](https://1flowbase.taichuy.com/zh/docs/architecture/)、[插件开发指南](https://1flowbase.taichuy.com/zh/docs/plugin-extensions/)和[官方插件仓库](https://github.com/taichuy/1flowbase-official-plugins)开始。欢迎 Star 收藏，或在 [Issues](https://github.com/taichuy/1flowbase/issues) 分享你希望 Agent 接入的业务场景。
 
 [贡献指南](https://github.com/taichuy/1flowbase/blob/main/CONTRIBUTING.md) · [Apache License 2.0](https://github.com/taichuy/1flowbase/blob/main/LICENSE)
+
+## 致谢与友情链接
+
+- [Linux.do](https://linux.do/) - 学 AI，上 L 站。
+- [OpenAI](https://openai.com/form/codex-for-oss/) - 感谢早期 OpenAI 开发者计划对本项目的支持。
+- [AionUi](https://github.com/iOfficeAI/AionUi) - 手机远程控制 AI 干活。
+- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - 专为 AI 智能体设计的 Office 套件。
+- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek 网页对话浏览器扩展插件。
+- [MuseAI](https://github.com/yejiming/MuseAI) - 本地 AI 伴侣、文字冒险与穿书互动应用。
+- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - 专为前端工程设计的 AI Agent 系统。
+- [Beav（原 RedBox）](https://github.com/Jamailar/Beav) - 面向小红书创作者的本地化 AI 创作工作台。
+
+## 贡献者
+
+<p align="center">
+  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
+  </a>
+</p>
+
+## Star 增长历史
+
+<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left" />
+ </picture>
+</a>
