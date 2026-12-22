@@ -3,7 +3,10 @@ pub use api_host_kernel::routes::notifications::events::*;
 use axum::{
     extract::State,
     http::HeaderMap,
-    response::sse::{Event, KeepAlive, Sse},
+    response::{
+        sse::{Event, KeepAlive, Sse},
+        IntoResponse,
+    },
 };
 use std::{convert::Infallible, sync::Arc};
 
@@ -20,7 +23,7 @@ use std::{convert::Infallible, sync::Arc};
 pub async fn events(
     State(state): State<Arc<ApiState>>,
     headers: HeaderMap,
-) -> Result<Sse<impl futures_util::Stream<Item = Result<Event, Infallible>>>, ApiError> {
+) -> Result<impl IntoResponse, ApiError> {
     let context = crate::middleware::require_session::require_session(&state, &headers).await?;
     let receiver = state
         .notification_events
@@ -38,5 +41,9 @@ pub async fn events(
                 (receiver, false),
             ))
         });
-    Ok(Sse::new(stream).keep_alive(KeepAlive::default()))
+    // Only the recipient-scoped subscription crosses the response boundary.
+    Ok((
+        axum::Extension(api_host_kernel::generation_dispatch::GenerationIndependentBody),
+        Sse::new(stream).keep_alive(KeepAlive::default()),
+    ))
 }

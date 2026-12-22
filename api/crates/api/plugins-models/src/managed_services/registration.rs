@@ -170,21 +170,23 @@ pub async fn load_installations(
                 }
             }
         }
-        registrations.services.push(ManagedServiceRegistration {
-            root_workspace_only: service.root_workspace_only,
-            resource_imports,
-            installation_id: installation.id,
-            publisher_namespace: manifest.publisher_namespace,
-            data_models: manifest.data_models,
-            plugin_code: code,
-            plugin_version: manifest.version,
-            display_name: manifest.display_name,
-            description: manifest.description,
-            declaration: manifest
-                .managed_service
-                .context("system service declaration missing")?,
-            pages: manifest.settings_pages,
-        });
+        registrations.services.push(ManagedServiceRegistration::new(
+            api_host_kernel::managed_services::registration::ManagedServiceDefinition {
+                root_workspace_only: service.root_workspace_only,
+                resource_imports,
+                installation_id: installation.id,
+                publisher_namespace: manifest.publisher_namespace,
+                data_models: manifest.data_models,
+                plugin_code: code,
+                plugin_version: manifest.version,
+                display_name: manifest.display_name,
+                description: manifest.description,
+                declaration: manifest
+                    .managed_service
+                    .context("system service declaration missing")?,
+                pages: manifest.settings_pages,
+            },
+        ));
     }
     Ok(registrations)
 }

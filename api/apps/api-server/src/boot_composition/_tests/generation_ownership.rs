@@ -274,6 +274,57 @@ async fn admitted_http_first_internal_dispatch_uses_old_generation_after_publica
 }
 
 #[tokio::test]
+async fn notification_subscription_outlives_publication_without_retaining_the_old_generation() {
+    use crate::_tests::support::{login_and_capture_cookie, test_config};
+    use control_plane::notifications::NotificationEventPublisher;
+    use futures_util::StreamExt;
+
+    let (state, _) = test_api_state_with_database_url().await;
+    let config = test_config();
+    let initial = crate::app_with_state_and_config(state.clone(), &config);
+    let publisher = ManagedGenerationPublisher::new(&state, config, vec![], initial).unwrap();
+    let ingress = publisher.ingress();
+    let (cookie, _) = login_and_capture_cookie(&ingress, "root", "change-me").await;
+    let user: Uuid = sqlx::query_scalar("select id from users where account='root'")
+        .fetch_one(state.store.pool())
+        .await
+        .unwrap();
+    let workspace = state.bootstrap_workspace_id;
+    let old = Arc::downgrade(&publisher.current_generation().unwrap().owner);
+    let old_state = Arc::downgrade(&state);
+    let response = ingress
+        .oneshot(
+            Request::builder()
+                .uri("/api/console/notifications/events")
+                .header("cookie", cookie)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    let mut events = response.into_body().into_data_stream();
+    let initial = events.next().await.unwrap().unwrap();
+    assert!(initial.starts_with(b"event: notification.changed"));
+    drop(state);
+    publisher.publish(publisher.prepare(vec![], BTreeMap::new()).await.unwrap());
+    assert!(old.upgrade().is_none());
+    assert!(old_state.upgrade().is_none());
+    publisher
+        .current_generation()
+        .unwrap()
+        .state
+        .notification_events
+        .publish(workspace, &[user]);
+    let next = tokio::time::timeout(std::time::Duration::from_secs(2), events.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    assert_eq!(next, initial);
+}
+
+#[tokio::test]
 async fn streaming_body_and_atomic_host_callback_each_keep_selected_generation_until_release() {
     let (state, _) = test_api_state_with_database_url().await;
     let owner = state
@@ -456,14 +507,14 @@ async fn failed_candidate_catalog_releases_partial_assembly_and_preserves_servin
             .fork_generation(BTreeMap::new())
             .unwrap(),
     );
-    let service = crate::managed_services::ManagedServiceRegistration { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
+    let service = crate::managed_services::ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
         display_name: "Fixture plugin".into(), description: "Fixture plugin operations".into(),
         installation_id: Uuid::now_v7(), plugin_code: "invalid-candidate".into(), plugin_version: "1.0.0".into(), pages: vec![],
         declaration: serde_json::from_value(json!({
             "scope":"system", "feature":{"feature_id":"invalid-candidate.settings","label":"Invalid candidate","description":"Reject candidate","route_id":"invalid-candidate","path":"/settings/invalid-candidate"},
             "operations":[{"interface_id":"invalid-candidate.list","contribution_id":"invalid-candidate.list","method":"GET","path":"/api/console/managed-services/invalid-candidate/items","summary":"List items","description":"Reject invalid schema", "input_schema":{"type":"object"},"output_schema":{"type":"invalid-json-schema-type"}}]
         })).unwrap(),
-    };
+    });
     candidate.console_surface_registry = Arc::new(
         candidate
             .console_surface_registry

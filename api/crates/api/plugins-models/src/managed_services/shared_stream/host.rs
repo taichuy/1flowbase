@@ -1,4 +1,5 @@
 use super::super::{
+    event_projection::{policies, OperationPolicy},
     interface::{ManagedServiceInput, ManagedServiceOutput},
     stream::{StreamEvent, StreamInput},
     ManagedServiceRegistration,
@@ -25,7 +26,7 @@ use tokio::sync::{mpsc, watch};
 pub(super) struct ManagedSource {
     pub state: Arc<ApiState>,
     pub registration: Arc<ManagedServiceRegistration>,
-    pub operation: Arc<ManagedServiceOperation>,
+    pub operation: Arc<OperationPolicy>,
     pub key: SourceKey,
 }
 pub(super) struct SharedPreparation;
@@ -43,17 +44,15 @@ impl<I: InterfaceContract> ConsoleInvocationPreparation<I> for SharedPreparation
 pub(super) fn operation(
     registration: &ManagedServiceRegistration,
     id: &str,
-) -> Result<ManagedServiceOperation, ApiError> {
-    registration
-        .declaration
-        .operations
+) -> Result<Arc<OperationPolicy>, ApiError> {
+    policies(registration)
         .iter()
         .find(|op| op.interface_id == id)
         .cloned()
         .ok_or_else(|| Error::Conflict("managed_service_shared_source").into())
 }
 pub(super) fn input(
-    operation: &ManagedServiceOperation,
+    operation: &Arc<OperationPolicy>,
     payload: Value,
     stream: Option<StreamInput>,
 ) -> ManagedServiceInput {
@@ -61,9 +60,7 @@ pub(super) fn input(
         interface_id: operation.interface_id.clone(),
         payload,
         stream,
-        event_policy: Arc::new(super::super::event_projection::OperationPolicy::new(
-            operation,
-        )),
+        event_policy: operation.clone(),
     }
 }
 pub(super) fn set_pointer(
@@ -159,12 +156,11 @@ impl ManagedSource {
     pub fn new(
         state: Arc<ApiState>,
         registration: impl Into<Arc<ManagedServiceRegistration>>,
-        operation: impl Into<Arc<ManagedServiceOperation>>,
+        operation: Arc<OperationPolicy>,
         principal: &UserPrincipal,
         payload: &Value,
     ) -> Result<Self, ApiError> {
         let registration = registration.into();
-        let operation = operation.into();
         let permission = operation
             .record_permission
             .as_ref()

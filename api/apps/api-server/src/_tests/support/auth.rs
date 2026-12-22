@@ -560,7 +560,7 @@ pub async fn test_app_with_commercial_branding_fixture(
         .expect("test API state should be uniquely owned before router construction");
     raw.provider_install_root = provider_install_root;
     if let Some(version) = active_version {
-        let active_service = crate::managed_services::ManagedServiceRegistration {
+        let active_service = crate::managed_services::ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition {
             root_workspace_only: true,
             resource_imports: Vec::new(),
             installation_id: Uuid::now_v7(),
@@ -593,7 +593,7 @@ pub async fn test_app_with_commercial_branding_fixture(
                 }]
             }))
             .expect("valid commercial-license fixture declaration"),
-        };
+        });
         let interface_snapshot = raw
             .extension_boot_snapshot
             .as_ref()

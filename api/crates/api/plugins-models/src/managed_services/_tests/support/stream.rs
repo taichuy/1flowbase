@@ -51,7 +51,7 @@ impl SocketSession {
         Self {
             state: context.state,
             generation: context.generation,
-            operation: context.operation,
+            operation: crate::managed_services::event_projection::test_policy(&context.operation),
             client_validator,
             headers: context.headers,
             session: context.session,

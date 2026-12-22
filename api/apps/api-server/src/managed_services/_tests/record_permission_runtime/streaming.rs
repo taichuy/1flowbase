@@ -46,8 +46,7 @@ async fn start(f: &Fixture, root: bool, record: &str) -> Active<stream::SocketLe
             .unwrap();
     let (input, input_receiver) = mpsc::channel(1);
     let (unused_events, _) = mpsc::channel::<RuntimeManagedDuplexEvent>(1);
-    let event_policy =
-        Arc::new(crate::managed_services::event_projection::OperationPolicy::new(operation));
+    let event_policy = crate::managed_services::event_projection::test_policy(operation);
     let server = console_interface::invoke_server_stream::<
         ManagedServiceInput,
         StreamEvent,
