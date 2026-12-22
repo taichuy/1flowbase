@@ -40,6 +40,21 @@ import {
 export type Application = ConsoleApplicationSummary;
 export type ApplicationDetail = ConsoleApplicationDetail;
 export type ApplicationCatalog = ConsoleApplicationCatalog;
+
+export function findApplicationKind(
+  catalog: ApplicationCatalog | undefined,
+  application: {
+    application_type?: ConsoleApplicationDetail['application_type'];
+    workflow_trigger_type?: ConsoleApplicationDetail['workflow_trigger_type'];
+  }
+) {
+  return catalog?.kinds.find(
+    (option) =>
+      option.application_type === application.application_type &&
+      option.workflow_trigger_type ===
+        (application.workflow_trigger_type ?? null)
+  );
+}
 export type ApplicationEnvironmentVariable =
   ConsoleApplicationEnvironmentVariable;
 export interface ApplicationEnvironmentVariableInput {
@@ -62,7 +77,8 @@ export interface CreateApplicationTagInput {
 }
 
 export const applicationsQueryKey = ['applications'] as const;
-export const applicationCatalogQueryKey = ['applications', 'catalog'] as const;
+export const applicationCatalogQueryKey = ['applications', 'catalog', 'basic'] as const;
+export const collectorCatalogQueryKey = ['applications', 'catalog', 'collectors'] as const;
 export const applicationDetailQueryKey = (applicationId: string) =>
   ['applications', applicationId] as const;
 export const applicationEnvironmentVariablesQueryKey = (
@@ -92,7 +108,11 @@ export function fetchApplications(): Promise<Application[]> {
 }
 
 export function fetchApplicationCatalog(): Promise<ApplicationCatalog> {
-  return getConsoleApplicationCatalog(getApplicationsApiBaseUrl());
+  return getConsoleApplicationCatalog(getApplicationsApiBaseUrl(), 'basic');
+}
+
+export function fetchCollectorCatalog(): Promise<ApplicationCatalog> {
+  return getConsoleApplicationCatalog(getApplicationsApiBaseUrl(), 'collectors');
 }
 
 export function fetchApplicationDetail(

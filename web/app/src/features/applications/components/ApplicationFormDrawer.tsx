@@ -67,12 +67,12 @@ export function ApplicationFormDrawer({
     queryKey: applicationCatalogQueryKey,
     queryFn: fetchApplicationCatalog,
     enabled: open,
+    // The management page refreshes this shared query; opening a drawer only consumes it.
+    staleTime: Infinity,
     retry: false
   });
-  const defaultApplicationType = catalogQuery.data?.types[0]?.value;
-  const defaultWorkflowTriggerType =
-    catalogQuery.data?.workflow_triggers[0]?.value;
   const application = detailQuery.data ?? null;
+  const defaultKind = catalogQuery.data?.kinds[0]?.value;
   const isExtension =
     isEdit && application?.workflow_trigger_type === 'extension';
   const isSchedule =
@@ -122,54 +122,33 @@ export function ApplicationFormDrawer({
   });
 
   useEffect(() => {
-    if (!open) {
-      form.resetFields();
-      pendingCreated.current = null;
-      return;
-    }
-    if (!isEdit) {
-      if (!defaultApplicationType || !defaultWorkflowTriggerType) {
-        return;
-      }
+    if (!open) pendingCreated.current = null;
+  }, [open]);
 
-      form.setFieldsValue({
-        application_type: defaultApplicationType,
-        trigger_type: defaultWorkflowTriggerType,
-        extension_subpath: '',
-        extension_http_method: 'POST',
-        extension_response_mode: 'sync',
-        event: {
-          contract_id: '',
-          trigger_phase: 'published',
-          input_mapping: {}
-        },
-        schedule_enabled: false,
-        schedule_cron: DEFAULT_SCHEDULE_CRON,
-        schedule_timezone: undefined,
-        schedule_input_payload: {},
-        name: '',
-        description: '',
-        tag_ids: []
-      });
-      return;
-    }
-    if (!application || !defaultWorkflowTriggerType) return;
-    form.setFieldsValue({
-      application_type: application.application_type,
-      trigger_type:
-        application.workflow_trigger_type ?? defaultWorkflowTriggerType,
-      name: application.name,
-      description: application.description,
-      tag_ids: application.tags.map((tag) => tag.id)
-    });
-  }, [
-    application,
-    defaultApplicationType,
-    defaultWorkflowTriggerType,
-    form,
-    isEdit,
-    open
-  ]);
+  const initialValues: Partial<ApplicationFormValues> =
+    isEdit && application
+      ? {
+          name: application.name,
+          description: application.description,
+          tag_ids: application.tags.map((tag) => tag.id)
+        }
+      : {
+          kind: defaultKind,
+          extension_subpath: '',
+          extension_http_method: 'POST',
+          extension_response_mode: 'sync',
+          event: {
+            contract_id: '',
+            trigger_phase: 'published',
+            input_mapping: {}
+          },
+          schedule_enabled: false,
+          schedule_cron: DEFAULT_SCHEDULE_CRON,
+          schedule_input_payload: {},
+          name: '',
+          description: '',
+          tag_ids: []
+        };
 
   useEffect(() => {
     const extension = mappingQuery.data?.extension;
@@ -208,6 +187,7 @@ export function ApplicationFormDrawer({
   }, [orchestrationQuery.data]);
 
   const mutation = useApplicationFormMutation({
+    kinds: catalogQuery.data?.kinds,
     csrfToken,
     intent,
     isEvent,
@@ -222,6 +202,7 @@ export function ApplicationFormDrawer({
   const loading = catalogQuery.isPending || (isEdit && detailQuery.isPending);
   const triggerLoadFailed =
     catalogQuery.isError ||
+    (!isEdit && !defaultKind) ||
     mappingQuery.isError ||
     scheduleQuery.isError ||
     eventQuery.isError ||
@@ -258,6 +239,9 @@ export function ApplicationFormDrawer({
         <Typography.Text type="secondary">{t('auto.loading')}</Typography.Text>
       ) : (
         <Form<ApplicationFormValues>
+          key={applicationId}
+          initialValues={initialValues}
+          clearOnDestroy
           id={APPLICATION_FORM_ID}
           form={form}
           layout="vertical"

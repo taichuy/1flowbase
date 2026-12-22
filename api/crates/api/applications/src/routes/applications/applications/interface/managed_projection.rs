@@ -304,6 +304,8 @@ pub(super) fn output_schema() -> Value {
     };
     let tag_cat = obj_s! { "id": mp::text_schema(), "name": bytes_s(), "application_count": json!({"type": "integer"}) };
     let catalog = obj_s! {
+        "kinds": arr_s(obj_s! { "value": enum_s(&domain::ApplicationKind::ALL.map(|k| k.as_str())), "label": bytes_s(),
+            "application_type": enum_s(APP_TYPES), "workflow_trigger_type": opt_s(enum_s(TRIGGER_TYPES)) }),
         "collectors": collector_projection_schema(),
         "types": arr_s(obj_s! { "value": enum_s(APP_TYPES), "label": bytes_s() }),
         "workflow_triggers": arr_s(obj_s! { "value": enum_s(TRIGGER_TYPES), "label": bytes_s() }),
@@ -341,6 +343,10 @@ fn project_summary(i: &ApplicationSummaryResponse) -> Option<Value> {
 
 fn project_catalog(cat: &ApplicationCatalogResponse) -> Option<Value> {
     Some(obj_v! {
+        "kinds": arr_v(&cat.kinds, |k| Some(obj_v! {
+            "value": tag_v(k.value.as_str()), "label": bytes_v(&k.label), "application_type": app_type_v(&k.application_type),
+            "workflow_trigger_type": k.workflow_trigger_type.as_ref().map_or(Value::Null, trigger_v)
+        }))?,
         "collectors": collector_projection(&cat.collectors)?,
         "types": arr_v(&cat.types, |t| Some(obj_v! { "value": app_type_v(&t.value), "label": bytes_v(&t.label) }))?,
         "workflow_triggers": arr_v(&cat.workflow_triggers, |t| Some(obj_v! { "value": trigger_v(&t.value), "label": bytes_v(&t.label) }))?,

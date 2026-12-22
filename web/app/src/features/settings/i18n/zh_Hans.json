@@ -44,8 +44,6 @@
     "translation_catalog_load_failed": "无法加载翻译目录。",
     "application_management": "应用管理",
     "backups": "备份与恢复",
-    "workflow_trigger_schedule": "定时任务",
-    "workflow_trigger_extension": "接口扩展",
     "unpublished": "未发布",
     "acl_namespace": "ACL 命名空间",
     "memory_statistics_chart": "内存统计图表",
@@ -1087,8 +1085,7 @@
     "extension_upload_clear": "清空列表",
     "extension_upload_ready": "待上传",
     "extension_upload_remove": "移除",
-    "authentication_secret_kept": "已配置，留空保留原密钥",
-    "workflow_trigger_event": "事件触发"
+    "authentication_secret_kept": "已配置，留空保留原密钥"
   },
   "organization": {
     "title": "组织",

@@ -2,10 +2,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RefObject } from 'react';
 import type {
   ReplaceConsoleWorkflowEventTriggerInput,
-  ConsoleApplicationType,
+  ConsoleApplicationKindOption,
   ConsoleWorkflowExtensionHttpMethod,
-  ConsoleWorkflowExtensionResponseMode,
-  ConsoleWorkflowTriggerType
+  ConsoleWorkflowExtensionResponseMode
 } from '@1flowbase/api-client';
 import {
   saveWorkflowEventTrigger,
@@ -29,8 +28,7 @@ export type ApplicationFormIntent =
     };
 
 export interface ApplicationFormValues {
-  application_type: ConsoleApplicationType;
-  trigger_type: ConsoleWorkflowTriggerType;
+  kind: string;
   extension_subpath: string;
   extension_http_method: Extract<
     ConsoleWorkflowExtensionHttpMethod,
@@ -48,6 +46,7 @@ export interface ApplicationFormValues {
 }
 
 export function useApplicationFormMutation({
+  kinds,
   csrfToken,
   intent,
   isEvent,
@@ -55,6 +54,7 @@ export function useApplicationFormMutation({
   pendingCreated,
   onSaved
 }: {
+  kinds: ConsoleApplicationKindOption[] | undefined;
   csrfToken: string;
   intent: ApplicationFormIntent;
   isEvent: boolean;
@@ -74,28 +74,28 @@ export function useApplicationFormMutation({
         input_mapping: values.event?.input_mapping ?? {}
       };
       if (intent.kind === 'create') {
-        const workflow = values.application_type === 'workflow';
+        const kind = kinds?.find((option) => option.value === values.kind);
+        if (!kind) throw new Error('Invalid application kind');
         const created =
           pendingCreated.current ??
           (await createApplication(
             {
-              application_type: values.application_type,
-              workflow_trigger_type: workflow ? values.trigger_type : null,
-              workflow_trigger_config: workflow
-                ? values.trigger_type === 'schedule'
+              application_type: kind.application_type,
+              workflow_trigger_type: kind.workflow_trigger_type,
+              workflow_trigger_config:
+                kind.workflow_trigger_type === 'schedule'
                   ? {
                       cron: values.schedule_cron,
                       timezone: values.schedule_timezone ?? '',
                       input_payload: {}
                     }
-                  : values.trigger_type === 'extension'
+                  : kind.workflow_trigger_type === 'extension'
                     ? {
                         subpath: values.extension_subpath,
                         http_method: values.extension_http_method,
                         response_mode: values.extension_response_mode
                       }
-                    : null
-                : null,
+                    : null,
               name: values.name,
               description: values.description,
               icon: null,
@@ -105,7 +105,7 @@ export function useApplicationFormMutation({
             csrfToken
           ));
         pendingCreated.current = created;
-        if (workflow && values.trigger_type === 'event')
+        if (kind.workflow_trigger_type === 'event')
           await saveWorkflowEventTrigger(created.id, event, csrfToken);
         if (values.tag_ids.length > 0) {
           await updateApplication(

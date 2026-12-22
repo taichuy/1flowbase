@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../test/fixtures/application-kinds';
 import { seedAccessFixture } from '../../test/fixtures/console-access';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -45,6 +46,7 @@ vi.mock('@1flowbase/api-client', () => ({
   }),
   getConsoleApplicationCatalog: vi.fn().mockResolvedValue({
     types: [{ value: 'agent_flow', label: 'AgentFlow' }],
+    kinds: applicationKinds,
     workflow_triggers: [
       {
         value: 'extension',

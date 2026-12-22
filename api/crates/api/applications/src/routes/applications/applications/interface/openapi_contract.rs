@@ -131,6 +131,16 @@ impl crate::openapi_interface::contract::ApiInput for ApplicationsInput {
         let id_path = |id: &Uuid| serde_json::json!({"application_id": id});
         let null = serde_json::Value::Null;
         let (path_params, body) = match self {
+            Self::Catalog {
+                scope: Some(scope), ..
+            } => {
+                return Ok(request(
+                    operation,
+                    empty(),
+                    serde_json::json!({"scope": scope}),
+                    null,
+                ));
+            }
             Self::List | Self::Catalog { .. } => (empty(), null),
             Self::Create(body) => (empty(), to_value(body)?),
             Self::CreateTag(body) => (empty(), to_value(body)?),

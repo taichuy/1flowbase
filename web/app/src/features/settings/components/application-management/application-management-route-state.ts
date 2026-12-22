@@ -1,9 +1,13 @@
-import type { ConsoleApplicationType } from '@1flowbase/api-client';
+import type {
+  ConsoleApplicationType,
+  ConsoleWorkflowTriggerType
+} from '@1flowbase/api-client';
 
 export interface ApplicationManagementRouteState {
   page: number;
   pageSize: number;
   application_type?: ConsoleApplicationType;
+  workflow_trigger_type?: ConsoleWorkflowTriggerType;
   publication_status?: 'published' | 'unpublished' | 'not_applicable';
   created_by?: string;
   tag_id?: string;
@@ -25,6 +29,7 @@ export function readApplicationManagementRouteState(): ApplicationManagementRout
   const parsedPage = Number.parseInt(search.get('page') ?? '1', 10);
   const pageSize = Number(search.get('page_size'));
   const applicationType = search.get('application_type');
+  const trigger = search.get('workflow_trigger_type');
   const publicationStatus = search.get('publication_status');
 
   return {
@@ -35,6 +40,11 @@ export function readApplicationManagementRouteState(): ApplicationManagementRout
       applicationType === 'workflow' ||
       applicationType === 'agent_logs'
         ? applicationType
+        : undefined,
+    workflow_trigger_type:
+      applicationType === 'workflow' &&
+      (trigger === 'schedule' || trigger === 'event' || trigger === 'extension')
+        ? trigger
         : undefined,
     publication_status:
       publicationStatus === 'published' ||
@@ -58,6 +68,8 @@ export function pushApplicationManagementRouteState(
   if (state.page > 1) search.set('page', String(state.page));
   if (state.application_type)
     search.set('application_type', state.application_type);
+  if (state.workflow_trigger_type)
+    search.set('workflow_trigger_type', state.workflow_trigger_type);
   if (state.publication_status)
     search.set('publication_status', state.publication_status);
   if (state.created_by) search.set('created_by', state.created_by);

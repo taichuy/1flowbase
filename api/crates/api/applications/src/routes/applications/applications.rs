@@ -5,7 +5,7 @@ use access_control::{
     APPLICATIONS_UPDATE_OPERATION_ID, APPLICATIONS_VIEW_OPERATION_ID,
 };
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
     Json, Router,
 };
@@ -248,10 +248,30 @@ pub struct ApplicationCollectorResponse {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
+pub struct ApplicationKindOptionResponse {
+    pub value: domain::ApplicationKind,
+    pub label: String,
+    pub application_type: ApplicationTypeDto,
+    pub workflow_trigger_type: Option<WorkflowTriggerTypeDto>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ApplicationCatalogScope {
+    Basic,
+    Collectors,
+}
+
+#[derive(Deserialize)]
+pub struct ApplicationCatalogQuery {
+    scope: Option<ApplicationCatalogScope>,
+}
+
+#[derive(Debug, Default, Serialize, ToSchema)]
 pub struct ApplicationCatalogResponse {
+    pub kinds: Vec<ApplicationKindOptionResponse>,
     pub collectors: Vec<ApplicationCollectorResponse>,
     pub types: Vec<ApplicationTypeOptionResponse>,
-    /// Closed Workflow trigger set: extension and schedule only.
     pub workflow_triggers: Vec<WorkflowTriggerTypeOptionResponse>,
     pub tags: Vec<ApplicationTagCatalogResponse>,
 }
@@ -688,7 +708,8 @@ pub async fn list_applications(
     get,
     path = "/api/console/applications/catalog",
     summary = "Get Application type and Workflow trigger catalogs",
-    description = "Returns the closed Agent Flow/Workflow type set, the closed extension/schedule Workflow trigger set, and Application tags.",
+    description = "Returns application kinds, types, workflow triggers, tags and collectors by default. Unrequested sections are empty arrays.",
+    params(("scope" = Option<String>, Query, description = "basic for application metadata without collector checks; collectors for the collector inventory only. Omit for both.")),
     responses(
         (status = 200, body = ApplicationCatalogResponse),
         (status = 401, body = crate::error_response::ErrorBody),
@@ -697,6 +718,7 @@ pub async fn list_applications(
 )]
 pub async fn get_application_catalog(
     State(state): State<Arc<ApiState>>,
+    Query(query): Query<ApplicationCatalogQuery>,
     headers: HeaderMap,
 ) -> Result<Json<ApiSuccess<ApplicationCatalogResponse>>, ApiError> {
     let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers);
@@ -704,7 +726,10 @@ pub async fn get_application_catalog(
         Arc::clone(&state),
         "http.console.applications.catalog.get.v1",
         crate::extension_bus::ConsoleAuthenticationCredential::Protocol { state, headers },
-        interface::ApplicationsInput::Catalog { locale },
+        interface::ApplicationsInput::Catalog {
+            locale,
+            scope: query.scope,
+        },
     )
     .await?;
     let interface::ApplicationsOutput::Catalog(catalog) = output else {

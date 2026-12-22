@@ -144,6 +144,7 @@ fn managed_hook_projection_validates_forty_agent_logs_and_agent_flow_application
     output_contract.validate(&projected_apps).unwrap();
 
     let projected_catalog = ApplicationsOutput::Catalog(ApplicationCatalogResponse {
+        kinds: application_kind_catalog(&domain::CatalogLocale::source()),
         collectors: Vec::new(),
         types: vec![
             ApplicationTypeOptionResponse {
@@ -197,4 +198,34 @@ fn managed_hook_projection_validates_forty_agent_logs_and_agent_flow_application
         32
     );
     input_contract.validate(&projected_env_input).unwrap();
+}
+
+#[test]
+fn application_kinds_cover_each_creation_pair_once() {
+    let options = application_kind_catalog(&domain::CatalogLocale::new("zh_Hans").unwrap());
+    assert_eq!(
+        options.iter().map(|o| o.label.as_str()).collect::<Vec<_>>(),
+        ["LLM 网关", "定时任务", "事件触发", "API 扩展", "日志采集"]
+    );
+    let english = application_kind_catalog(&domain::CatalogLocale::new("en_US").unwrap());
+    assert_eq!(english[0].label, "LLM Gateway");
+    assert_eq!(english[0].value.as_str(), "agent_flow");
+    assert_eq!(options[0].value.as_str(), "agent_flow");
+    assert_eq!(options[4].value.as_str(), "agent_logs");
+    let mut kinds = options.iter().map(|o| o.value).collect::<Vec<_>>();
+    kinds.sort();
+    assert_eq!(kinds, domain::ApplicationKind::ALL);
+    for o in options {
+        assert_eq!(
+            serde_json::to_value(o.application_type).unwrap(),
+            o.value.application_type().as_str()
+        );
+        assert_eq!(
+            o.workflow_trigger_type
+                .map(|t| serde_json::to_value(t).unwrap()),
+            o.value
+                .workflow_trigger_type()
+                .map(|t| serde_json::json!(t.as_str()))
+        );
+    }
 }
