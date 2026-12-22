@@ -1,3 +1,4 @@
+import { ExtensionActivity, RecoveringOperations } from '../../hooks/useExtensionActivity';
 import { Suspense, lazy, useRef, type RefObject } from 'react';
 import ReloadOutlined from '@ant-design/icons/es/icons/ReloadOutlined';
 import SearchOutlined from '@ant-design/icons/es/icons/SearchOutlined';
@@ -200,7 +201,6 @@ function ExtensionCenterGridArea({
   rows,
   updateStates,
   activeOperationKey,
-  activatingInstallationId,
   deletingInstalledExtensionId,
   accessibleSettingsPaths,
   scrollRootRef,
@@ -229,7 +229,6 @@ function ExtensionCenterGridArea({
   rows: ExtensionRow[];
   updateStates: Record<string, UpdateState>;
   activeOperationKey: string | null;
-  activatingInstallationId: string | null;
   deletingInstalledExtensionId: string | null;
   accessibleSettingsPaths: ReadonlySet<string>;
   scrollRootRef: RefObject<HTMLElement | null>;
@@ -308,7 +307,6 @@ function ExtensionCenterGridArea({
             row={row}
             updateState={updateStates[extensionKey(row)] ?? 'unchecked'}
             activeOperationKey={activeOperationKey}
-            activatingInstallationId={activatingInstallationId}
             deletingInstalledExtensionId={deletingInstalledExtensionId}
             accessibleSettingsPaths={accessibleSettingsPaths}
             onSelect={onSelect}
@@ -442,7 +440,7 @@ function GenericExtensionCenterSection({
     deletingInstalledExtensionId,
     deletingVersionId,
     toggleInstalledExtensionActivation,
-    activatingInstallationId,
+    activity,
     submitOperation,
     handleInstallOrUpdateCatalog,
     resolveInstalledUpdate,
@@ -507,7 +505,7 @@ function GenericExtensionCenterSection({
     ? t('extension_market.search_installed_placeholder')
     : t('extension_market.search_discover_placeholder');
 
-  return (
+  const content = (
     <SettingsSectionSurface heightMode="fill">
       <div className="ext-center">
         <ExtensionCenterHeader
@@ -656,7 +654,9 @@ function GenericExtensionCenterSection({
             </div>
           ) : null}
 
-          {isDiscoverAllMode ? (
+          {initialLoading && activity.size > 0 ? (
+            <RecoveringOperations />
+          ) : isDiscoverAllMode ? (
             <DiscoverAllShelvesView
               q={q}
               csrfToken={csrfToken}
@@ -678,7 +678,6 @@ function GenericExtensionCenterSection({
               rows={rows}
               updateStates={updateStates}
               activeOperationKey={activeOperationKey}
-              activatingInstallationId={activatingInstallationId}
               deletingInstalledExtensionId={deletingInstalledExtensionId}
               accessibleSettingsPaths={accessibleSettingsPaths}
               scrollRootRef={scrollRootRef}
@@ -735,7 +734,6 @@ function GenericExtensionCenterSection({
       <ExtensionDetailModal
         selected={selected}
         csrfToken={csrfToken}
-        activatingInstallationId={activatingInstallationId}
         deletingInstalledExtensionId={deletingInstalledExtensionId}
         deletingVersionId={deletingVersionId}
         onClose={() => setSelected(null)}
@@ -769,5 +767,10 @@ function GenericExtensionCenterSection({
         </Suspense>
       ) : null}
     </SettingsSectionSurface>
+  );
+  return (
+    <ExtensionActivity.Provider value={activity}>
+      {content}
+    </ExtensionActivity.Provider>
   );
 }

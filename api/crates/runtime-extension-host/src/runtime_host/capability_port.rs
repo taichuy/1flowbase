@@ -18,7 +18,23 @@ impl CapabilityRuntimePort for RuntimeExtensionHost {
         request: RuntimeManagedActivation,
     ) -> Result<extension_contracts::extension_bus::ManagedExecutionHandle, RuntimeBackendError>
     {
+        let mut mounted = Vec::with_capacity(1);
+        self.activate_managed_package(vec![request], &mut mounted)
+            .await?;
+        mounted
+            .pop()
+            .ok_or_else(|| RuntimeBackendError::InvalidRequest("missing managed mount".into()))
+    }
+
+    async fn activate_managed_package(
+        &self,
+        requests: Vec<RuntimeManagedActivation>,
+        mounted: &mut Vec<extension_contracts::ManagedExecutionHandle>,
+    ) -> Result<(), RuntimeBackendError> {
         self.ensure_activating()?;
+        let Some(request) = requests.first() else {
+            return Ok(());
+        };
         if request.artifact.as_str() != request.identity.installation_id().as_str() {
             return Err(RuntimeBackendError::InvalidRequest(
                 "managed artifact must belong to the bound installation".into(),
@@ -26,17 +42,19 @@ impl CapabilityRuntimePort for RuntimeExtensionHost {
         }
         let hash_permit = self.admit_managed_hash()?;
         let package_root = self.artifact_resolver.resolve(&request.artifact).await?;
-        let identity = request.identity.clone();
-        let binding = tokio::task::spawn_blocking(move || {
+        let target_id = request.identity.contribution_id().as_str().to_string();
+        let (requests, bindings) = tokio::task::spawn_blocking(move || {
             let _permit = hash_permit;
-            crate::package_loader::PackageLoader::load_managed(package_root, &request)
+            let bindings =
+                crate::package_loader::PackageLoader::load_managed_batch(&package_root, &requests);
+            (requests, bindings)
         })
         .await
         .map_err(|error| RuntimeBackendError::Execution {
-            target_id: identity.contribution_id().as_str().to_string(),
+            target_id,
             message: error.to_string(),
-        })?
-        .map_err(RuntimeBackendError::from)?;
+        })?;
+        let bindings = bindings.map_err(RuntimeBackendError::from)?;
         let mut workers = self.managed_workers.write().await;
         let lifecycle = self.lifecycle.read().map_err(|_| {
             RuntimeBackendError::InvalidRequest("runtime lifecycle lock is poisoned".into())
@@ -47,9 +65,14 @@ impl CapabilityRuntimePort for RuntimeExtensionHost {
         ) {
             return Err(RuntimeBackendError::Unavailable(*lifecycle));
         }
-        workers
-            .mount(identity, binding)
-            .map_err(RuntimeBackendError::from)
+        for (request, binding) in requests.into_iter().zip(bindings) {
+            mounted.push(
+                workers
+                    .mount(request.identity, binding)
+                    .map_err(RuntimeBackendError::from)?,
+            );
+        }
+        Ok(())
     }
 
     async fn deactivate_managed_contribution(

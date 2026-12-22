@@ -4,9 +4,21 @@ export function extensionOperationErrorText(
   error: unknown,
   t: (key: string) => string
 ) {
+  if (
+    error instanceof TypeError ||
+    (error instanceof DOMException &&
+      ['AbortError', 'TimeoutError'].includes(error.name)) ||
+    (error instanceof ApiClientError &&
+      [0, 408, 502, 503, 504].includes(error.status) &&
+      (!error.code || error.code === String(error.status)))
+  ) {
+    return t('extension_market.checking_status');
+  }
   if (!(error instanceof ApiClientError))
     return t('auto.extension_operation_failed');
   switch (error.code) {
+    case 'extension_active_task':
+      return t('extension_market.busy');
     case 'extension_artifact_not_published':
       return t('auto.extension_artifact_not_published');
     case 'extension_artifact_network_unavailable':
@@ -29,6 +41,8 @@ export function extensionOperationErrorText(
     case 'managed_archive_identity_conflict':
       return t('auto.extension_archive_identity_conflict');
     default:
-      return error.message;
+      return error.status >= 500
+        ? t('auto.extension_operation_failed')
+        : error.message;
   }
 }

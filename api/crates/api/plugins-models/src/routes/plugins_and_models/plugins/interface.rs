@@ -409,17 +409,32 @@ impl PluginInterfaceAdapter {
                 body,
             } => {
                 let installation_id = parse_uuid(&body.installation_id, "installation_id")?;
-                Ok(PluginInterfaceOutput::Task(to_task_response(
-                    api_host_kernel::plugin_execution::switch_version(
-                        &self.service(actor, "plugins.families.switch"),
+                let catalog_id = extension_center::installed_catalog_id(
+                    &self.0.store,
+                    &self.0.api_node_id,
+                    installation_id,
+                )
+                .await?;
+                let guard = self
+                    .0
+                    .provider_runtime
+                    .reserve_plugin_operation(catalog_id, domain::PluginTaskKind::SwitchVersion)?;
+                let service = self.service(actor, "plugins.families.switch");
+                let actor_user_id = actor.user_id;
+                let task = extension_center::run_owned(&self.0.store, async move {
+                    let _guard = guard;
+                    Ok(api_host_kernel::plugin_execution::switch_version(
+                        &service,
                         SwitchPluginVersionCommand {
-                            actor_user_id: actor.user_id,
+                            actor_user_id,
                             provider_code,
                             target_installation_id: installation_id,
                         },
                     )
-                    .await?,
-                )?))
+                    .await?)
+                })
+                .await?;
+                Ok(PluginInterfaceOutput::Task(to_task_response(task)?))
             }
             PluginInterfaceInput::DeleteFamily { provider_code } => {
                 Ok(PluginInterfaceOutput::Task(to_task_response(

@@ -1,3 +1,7 @@
+import {
+  ExtensionProgress,
+  useFamilyActivity
+} from '../../hooks/useExtensionActivity';
 import { useState, type ReactNode } from 'react';
 import { Badge, Button, Switch, Tooltip } from 'antd';
 import { useTranslation } from 'react-i18next';
@@ -42,7 +46,6 @@ function ExtensionCardPrimaryControl({
   rowKey,
   updateState,
   activeOperationKey,
-  activatingInstallationId,
   onToggleActivation,
   onOpenApplicationFlow,
   onInstallOrUpdateCatalog
@@ -52,7 +55,6 @@ function ExtensionCardPrimaryControl({
   rowKey: string;
   updateState: UpdateState;
   activeOperationKey: string | null;
-  activatingInstallationId: string | null;
   onToggleActivation?: (installationId: string, enabled: boolean) => void;
   onOpenApplicationFlow?: (row: SettingsInstalledExtension) => void;
   onInstallOrUpdateCatalog?: (
@@ -60,6 +62,7 @@ function ExtensionCardPrimaryControl({
     update: boolean
   ) => void;
 }) {
+  const busy = useFamilyActivity(rowKey);
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
 
@@ -68,6 +71,7 @@ function ExtensionCardPrimaryControl({
       const checked =
         row.status !== 'uninstalled' && row.desired_state !== 'disabled';
       const disabled =
+        Boolean(busy) ||
         row.status === 'uninstalled' ||
         !can(
           row.desired_state === 'disabled'
@@ -80,7 +84,7 @@ function ExtensionCardPrimaryControl({
           aria-label={`${name} ${t('auto.enabled')}`}
           checked={checked}
           disabled={disabled}
-          loading={activatingInstallationId === row.id}
+          loading={busy === 'enable' || busy === 'disable'}
           onChange={(enabled) => onToggleActivation?.(row.id, enabled)}
         />
       );
@@ -163,8 +167,9 @@ function ExtensionCardPrimaryControl({
               ? 'primary'
               : 'default'
           }
-          loading={activeOperationKey === rowKey}
+          loading={busy === 'install' || busy === 'upgrade'}
           disabled={
+            Boolean(busy) ||
             !can(
               isCatalogInstalled
                 ? 'extension_center.update'
@@ -335,6 +340,7 @@ function ExtensionCardLinks({
   onUninstallInstalled?: (installationId: string) => void;
   onNavigateSettingsPath?: (path: string) => void;
 }) {
+  const busy = useFamilyActivity(rowKey);
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
   const installed = isInstalledRow(row);
@@ -365,8 +371,9 @@ function ExtensionCardLinks({
                 size="small"
                 type="link"
                 className="ext-card__link-btn"
-                loading={activeOperationKey === rowKey}
+                loading={busy === 'install' || busy === 'upgrade'}
                 disabled={
+                  Boolean(busy) ||
                   !can('extension_center.update') ||
                   updateState !== 'update_available' ||
                   (activeOperationKey !== null && activeOperationKey !== rowKey)
@@ -380,11 +387,13 @@ function ExtensionCardLinks({
         </span>
       ) : null}
 
-      {installed && isFamilyUninstallRow(row) && row.status === 'uninstalled' ? (
+      {installed &&
+      isFamilyUninstallRow(row) &&
+      row.status === 'uninstalled' ? (
         <button
           type="button"
           className="ext-card__text-btn"
-          disabled={!can('extension_center.install')}
+          disabled={Boolean(busy) || !can('extension_center.install')}
           onClick={() => onReinstallInstalled?.(row)}
         >
           {t('auto.reinstall')}
@@ -423,6 +432,7 @@ function ExtensionCardLinks({
           type="button"
           className="ext-card__text-btn ext-card__text-btn--danger"
           disabled={
+            Boolean(busy) ||
             !can('extension_center.installed.delete') ||
             (deletingInstalledExtensionId !== null &&
               deletingInstalledExtensionId !== row.id)
@@ -448,7 +458,6 @@ export function ExtensionCard({
   row,
   updateState,
   activeOperationKey,
-  activatingInstallationId,
   deletingInstalledExtensionId,
   accessibleSettingsPaths,
   onSelect,
@@ -463,7 +472,6 @@ export function ExtensionCard({
   row: ExtensionRow;
   updateState: UpdateState;
   activeOperationKey: string | null;
-  activatingInstallationId: string | null;
   deletingInstalledExtensionId: string | null;
   accessibleSettingsPaths?: ReadonlySet<string>;
   onSelect: (row: ExtensionRow) => void;
@@ -482,6 +490,7 @@ export function ExtensionCard({
   const [failedIconSrc, setFailedIconSrc] = useState<string | null>(null);
 
   const rowKey = extensionKey(row);
+  const activity = useFamilyActivity(rowKey);
   const name = extensionName(row);
   const identifier = extensionIdentifierLabel(row);
   const description = extensionDescription(row);
@@ -565,7 +574,6 @@ export function ExtensionCard({
             rowKey={rowKey}
             updateState={updateState}
             activeOperationKey={activeOperationKey}
-            activatingInstallationId={activatingInstallationId}
             onToggleActivation={onToggleActivation}
             onOpenApplicationFlow={onOpenApplicationFlow}
             onInstallOrUpdateCatalog={onInstallOrUpdateCatalog}
@@ -581,7 +589,11 @@ export function ExtensionCard({
         <div className="ext-card__meta">
           <span className="ext-card__kind">{kindLabel}</span>
           <span>v{extensionVersion(row)}</span>
-          <ExtensionCardRuntimeStatus row={row} />
+          {activity ? (
+            <ExtensionProgress kind={activity} />
+          ) : (
+            <ExtensionCardRuntimeStatus row={row} />
+          )}
         </div>
 
         <ExtensionCardLinks

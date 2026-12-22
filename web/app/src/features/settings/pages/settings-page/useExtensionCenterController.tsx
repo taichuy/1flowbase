@@ -1,4 +1,8 @@
 import {
+  useExtensionActivity,
+  usePluginMutationKey
+} from '../../hooks/useExtensionActivity';
+import {
   useCallback,
   useEffect,
   useMemo,
@@ -356,6 +360,11 @@ export function useExtensionCenterController({
   ]);
 
   const invalidateExtensionApplicationState = useCallback(async () => {
+    // An initial inventory read can be blocked behind a publication after it has
+    // selected the old version. Invalidation alone reuses that in-flight read.
+    await queryClient.cancelQueries({
+      queryKey: ['settings', 'extension-center', 'installed']
+    });
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: settingsConsoleNavigationQueryKey
@@ -386,11 +395,23 @@ export function useExtensionCenterController({
     []
   );
 
+  const activity = useExtensionActivity(
+    invalidateExtensionApplicationState,
+    activeOperationKey
+  );
+  const mutationKey = usePluginMutationKey();
+  const handleMutationError = async (error: unknown) => {
+    message.error(extensionOperationErrorText(error, t));
+    await invalidateExtensionApplicationState();
+  };
   const operationMutation = useMutation({
+    mutationKey,
     mutationFn: async ({
       operation,
       overrides = {}
     }: {
+      catalog_id: string;
+      task_kind: string;
       operation: ExtensionOperation;
       overrides?: ExtensionOverrides;
     }) => {
@@ -485,6 +506,8 @@ export function useExtensionCenterController({
           onOk: () =>
             operationMutation.mutateAsync({
               operation,
+              catalog_id: operation.entry.id,
+              task_kind: operation.update ? 'upgrade' : 'install',
               overrides: {
                 ...(acknowledgedWarnings.length > 0
                   ? {
@@ -518,6 +541,10 @@ export function useExtensionCenterController({
           );
         } else if (i18nActivation === 'activated') {
           message.success(t('auto.translation_catalog_activated'));
+        } else if (result?.installation.category === 'host-extensions') {
+          message.info(t('auto.extension_activation_requires_restart'));
+        } else if (result?.installation.desired_state === 'disabled') {
+          message.info(t('extension_market.installed_disabled'));
         } else {
           message.success(
             operation.entry.category === 'i18n' &&
@@ -546,14 +573,29 @@ export function useExtensionCenterController({
         setActiveOperationKey(null);
       }
     },
-    onError: (error) => {
-      setActiveOperationKey(null);
-      message.error(extensionOperationErrorText(error, t));
+    onError: async (error) => {
+      try {
+        await handleMutationError(error);
+      } finally {
+        setActiveOperationKey(null);
+      }
     }
   });
 
+  const familyFor = (installationId: string) =>
+    installedEntries.find(
+      (row) =>
+        row.id === installationId ||
+        row.installed_versions.some((version) => version.id === installationId)
+    );
+  type Removal = {
+    installationId: string;
+    catalog_id: string;
+    task_kind: 'uninstall';
+  };
   const deleteInstalledExtensionMutation = useMutation({
-    mutationFn: async (installationId: string) => {
+    mutationKey,
+    mutationFn: async ({ installationId }: Removal) => {
       if (!csrfToken) throw new Error('csrf token required');
       return deleteSettingsInstalledExtension(installationId, csrfToken);
     },
@@ -562,11 +604,12 @@ export function useExtensionCenterController({
       message.success(t('auto.extension_operation_completed'));
       await invalidateExtensionApplicationState();
     },
-    onError: (error) => message.error(extensionOperationErrorText(error, t))
+    onError: handleMutationError
   });
 
   const deleteInstalledVersionMutation = useMutation({
-    mutationFn: async (installationId: string) => {
+    mutationKey,
+    mutationFn: async ({ installationId }: Removal) => {
       if (!csrfToken) throw new Error('csrf token required');
       return deleteSettingsInstalledExtensionVersion(installationId, csrfToken);
     },
@@ -574,15 +617,18 @@ export function useExtensionCenterController({
       message.success(t('auto.extension_operation_completed'));
       await invalidateExtensionApplicationState();
     },
-    onError: (error) => message.error(extensionOperationErrorText(error, t))
+    onError: handleMutationError
   });
 
   const activationMutation = useMutation({
+    mutationKey,
     mutationFn: async ({
       installationId,
       enabled
     }: {
       installationId: string;
+      catalog_id: string;
+      task_kind: string;
       enabled: boolean;
     }) => {
       if (!csrfToken) throw new Error('csrf token required');
@@ -590,33 +636,69 @@ export function useExtensionCenterController({
         ? enableSettingsInstalledExtension(installationId, csrfToken)
         : disableSettingsInstalledExtension(installationId, csrfToken);
     },
-    onSuccess: async () => {
-      message.success(t('auto.extension_operation_completed'));
+    onSuccess: async (task) => {
+      if (task.status_message === 'pending_restart') {
+        message.info(t('auto.extension_activation_requires_restart'));
+      } else if (task.status === 'succeeded') {
+        message.success(t('auto.extension_operation_completed'));
+      } else if (['failed', 'canceled', 'timed_out'].includes(task.status)) {
+        message.error(t('auto.extension_operation_failed'));
+      }
       await invalidateExtensionApplicationState();
     },
-    onError: (error) => message.error(extensionOperationErrorText(error, t))
+    onError: handleMutationError
   });
 
-  const deleteInstalledExtension = deleteInstalledExtensionMutation.mutate;
-  const deleteInstalledVersionAsync =
-    deleteInstalledVersionMutation.mutateAsync;
+  const removal = (installationId: string): Removal | undefined => {
+    const family = familyFor(installationId);
+    if (!family || activity.has(family.catalog_id)) return;
+    return {
+      installationId,
+      catalog_id: family.catalog_id,
+      task_kind: 'uninstall'
+    };
+  };
+  const deleteInstalledExtension = (installationId: string) => {
+    const request = removal(installationId);
+    if (request) deleteInstalledExtensionMutation.mutate(request);
+  };
+  const deleteInstalledVersionAsync = async (installationId: string) => {
+    const request = removal(installationId);
+    if (request) return deleteInstalledVersionMutation.mutateAsync(request);
+  };
   const deletingInstalledExtensionId =
     deleteInstalledExtensionMutation.isPending
-      ? deleteInstalledExtensionMutation.variables
+      ? deleteInstalledExtensionMutation.variables.installationId
       : null;
   const deletingVersionId = deleteInstalledVersionMutation.isPending
-    ? deleteInstalledVersionMutation.variables
+    ? deleteInstalledVersionMutation.variables.installationId
     : null;
-  const toggleInstalledExtensionActivation = activationMutation.mutate;
-  const activatingInstallationId = activationMutation.isPending
-    ? (activationMutation.variables?.installationId ?? null)
-    : null;
+  const toggleInstalledExtensionActivation = (
+    { installationId, enabled }: { installationId: string; enabled: boolean },
+    options?: { onSuccess: () => void }
+  ) => {
+    const family = familyFor(installationId);
+    if (!family || activity.has(family.catalog_id)) return;
+    activationMutation.mutate(
+      {
+        installationId,
+        enabled,
+        catalog_id: family.catalog_id,
+        task_kind: enabled ? 'enable' : 'disable'
+      },
+      options
+    );
+  };
   const runOperation = operationMutation.mutate;
 
   const submitOperation = useCallback(
     (operation: ExtensionOperation) => {
       setActiveOperationKey(operation.entry.id);
-      runOperation({ operation });
+      runOperation({
+        operation,
+        catalog_id: operation.entry.id,
+        task_kind: operation.update ? 'upgrade' : 'install'
+      });
     },
     [runOperation]
   );
@@ -885,7 +967,7 @@ export function useExtensionCenterController({
     deletingInstalledExtensionId,
     deletingVersionId,
     toggleInstalledExtensionActivation,
-    activatingInstallationId,
+    activity,
     submitOperation,
     handleInstallOrUpdateCatalog,
     resolveInstalledUpdate,

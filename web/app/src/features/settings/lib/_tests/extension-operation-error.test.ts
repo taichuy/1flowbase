@@ -4,9 +4,18 @@ import { extensionOperationErrorText } from '../extension-operation-error';
 
 test.each([
   ['permission_denied', 'auto.extension_operation_permission_denied'],
-  ['console_operation_permission_denied', 'auto.extension_operation_permission_denied'],
-  ['contribution_permission_not_delegable', 'auto.extension_capability_not_supported'],
-  ['managed_activation_not_configured', 'auto.extension_activation_unavailable'],
+  [
+    'console_operation_permission_denied',
+    'auto.extension_operation_permission_denied'
+  ],
+  [
+    'contribution_permission_not_delegable',
+    'auto.extension_capability_not_supported'
+  ],
+  [
+    'managed_activation_not_configured',
+    'auto.extension_activation_unavailable'
+  ],
   [
     'managed_contribution_authorization_required',
     'auto.extension_contribution_authorization_required'
@@ -36,3 +45,19 @@ test('preserves the server reason for errors without a localized explanation', (
     )
   ).toBe('linux-arm64 is incompatible with linux-amd64');
 });
+
+test.each([
+  [409, 'extension_active_task', 'extension_market.busy'],
+  [500, '500', 'auto.extension_operation_failed'],
+  [504, '504', 'extension_market.checking_status']
+] as const)(
+  'handles %s without exposing proxy or host diagnostics',
+  (status, code, key) => {
+    const error = new ApiClientError({
+      status,
+      code,
+      message: 'internal failure'
+    });
+    expect(extensionOperationErrorText(error, (value) => value)).toBe(key);
+  }
+);
