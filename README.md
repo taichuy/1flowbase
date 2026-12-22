@@ -132,3 +132,32 @@ Compare the answer with the record in the UI. Once both show the same data, try 
 Building a similar system? Explore the [Rust and PostgreSQL architecture](https://1flowbase.taichuy.com/docs/architecture/), [plugin development guide](https://1flowbase.taichuy.com/docs/plugin-extensions/), and [official plugin repository](https://github.com/taichuy/1flowbase-official-plugins). Star this repository to find it again, or [open an issue](https://github.com/taichuy/1flowbase/issues) to share a workflow you’d like your agents to use.
 
 [Contributing](CONTRIBUTING.md) · [Apache License 2.0](LICENSE)
+
+## Friends
+
+- [Linux.do](https://linux.do/) - Learn AI, on L Station.
+- [openai](https://openai.com/form/codex-for-oss/) - Thanks to the early OpenAI Developer Program for supporting this project.
+- [Aionui](https://github.com/iOfficeAI/AionUi) - Remotely control AI from your phone.
+- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - Office suite designed for AI Agents.
+- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek web chat browser extension.
+- [MuseAI](https://github.com/yejiming/MuseAI) - Local AI companion, text adventure, and interactive fiction app.
+- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - AI Agent system designed for frontend engineering.
+- [RedBox](https://github.com/Jamailar/RedBox) - Localized AI creation workspace for Xiaohongshu creators.
+
+## Contributors
+
+<p align="center">
+  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
+  </a>
+</p>
+
+## Star History
+
+<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+ </picture>
+</a>

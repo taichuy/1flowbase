@@ -132,3 +132,32 @@ Search Console 提供搜索表现，Umami 记录到站后的行为。两份数�
 准备自己搭建类似系统？可以从 [Rust 与 PostgreSQL 架构](https://1flowbase.taichuy.com/zh/docs/architecture/)、[插件开发指南](https://1flowbase.taichuy.com/zh/docs/plugin-extensions/)和[官方插件仓库](https://github.com/taichuy/1flowbase-official-plugins)开始。欢迎 Star 收藏，或在 [Issues](https://github.com/taichuy/1flowbase/issues) 分享你希望 Agent 接入的业务场景。
 
 [贡献指南](https://github.com/taichuy/1flowbase/blob/main/CONTRIBUTING.md) · [Apache License 2.0](https://github.com/taichuy/1flowbase/blob/main/LICENSE)
+
+## 友情链接
+
+- [Linux.do](https://linux.do/) - 学 AI，上 L 站。
+- [OpenAI](https://openai.com/form/codex-for-oss/) - 感谢早期 OpenAI 开发者计划对本项目的支持。
+- [Aionui](https://github.com/iOfficeAI/AionUi) - 手机远程控制 AI 干活。
+- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - 专为 AI 智能体设计的 Office 套件。
+- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek 网页对话浏览器扩展插件。
+- [MuseAI](https://github.com/yejiming/MuseAI) - 本地 AI 伴侣、文字冒险与穿书互动应用。
+- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - 专为前端工程设计的 AI Agent 系统。
+- [RedBox](https://github.com/Jamailar/RedBox) - 面向小红书创作者的本地化 AI 创作工作台。
+
+## 贡献者
+
+<p align="center">
+  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
+  </a>
+</p>
+
+## Star 增长历史
+
+<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+ </picture>
+</a>
