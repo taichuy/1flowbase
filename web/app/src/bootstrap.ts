@@ -1,3 +1,4 @@
+import { installMobileBridge } from './features/frontstage/lib/native-modules/mobile/runtime';
 import { discardDocumentScene } from './features/auth/components/hero/document-motion';
 import { startLoginEntryDiscovery } from './features/auth/api/login-entry-discovery';
 import { startAuthSessionDiscovery } from './features/auth/api/auth-session-discovery';
@@ -6,6 +7,9 @@ import {
   recoverDevModuleGraph,
   resetDevModuleRecovery
 } from './app/bootstrap/dev-module-recovery';
+
+const disposeMobileBridge = installMobileBridge(window);
+import.meta.hot?.dispose(disposeMobileBridge);
 
 void import('./shared/theme/theme-cache')
   .then(({ hydrateThemeFromCache }) => hydrateThemeFromCache())

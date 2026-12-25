@@ -603,6 +603,8 @@ pub(super) fn compile_console_interface_metadata(
             }
         };
         let summary = match interface_id.as_str() {
+            "get_mobile_navigation" => "Read visible mobile navigation".to_owned(),
+            "system.mobile_navigation.save" => "Save workspace mobile navigation".to_owned(),
             "system.branding.get" => "Read system settings".to_owned(),
             "system.branding.save" => "Save system settings".to_owned(),
             "system.theme.list" => "List system theme presets".to_owned(),
@@ -613,6 +615,8 @@ pub(super) fn compile_console_interface_metadata(
             _ => static_english_interface_summary(&interface_id),
         };
         let description = match interface_id.as_str() {
+            "get_mobile_navigation" => "Read visible mobile shortcuts and the default home page for this workspace.".to_owned(),
+            "system.mobile_navigation.save" => "Replace the mobile home page, home icon and ordered shortcut references in the current workspace.".to_owned(),
             "patch_me" => "Update the signed-in user's profile and preferred locale. Requires the independent personal profile operation; does not change passwords or sign-in methods.".to_owned(),
             "patch_me_meta" => "Merge personal preferences into the signed-in user's metadata. Requires the independent personal preference operation.".to_owned(),
             "assistant_update_settings" => "Update the signed-in user's assistant target and model preferences. Requires the independent assistant preference operation.".to_owned(),

@@ -1,11 +1,24 @@
 import { describe, expect, test } from 'vitest';
 
 import {
+  getWindowWorkspaceViewport,
   clampWindowWorkspaceRect,
   fitWindowWorkspaceRect
 } from '../window-workspace-geometry';
 
 describe('Window Workspace geometry', () => {
+  test('keeps the Android dock clear of the assistant without reserving Web header space', () => {
+    const dock = document.createElement('footer');
+    dock.setAttribute('data-window-workspace-bottom-inset', '');
+    dock.getBoundingClientRect = () => new DOMRect(0, 630, 390, 60);
+    document.body.appendChild(dock);
+    try {
+      expect(getWindowWorkspaceViewport()).toMatchObject({ top: 0, height: 630 });
+    } finally {
+      dock.remove();
+    }
+  });
+
   test('AC-010 keeps the title reachable without forcing the full window into the viewport', () => {
     expect(
       clampWindowWorkspaceRect(

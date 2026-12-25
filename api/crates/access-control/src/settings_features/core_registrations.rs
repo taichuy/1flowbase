@@ -34,7 +34,7 @@ pub fn core_settings_feature_registrations() -> Vec<SettingsFeatureRegistration>
             owner: SettingsFeatureOwner { kind: SettingsFeatureOwnerKind::Core, owner_id: "boot-core".to_owned(), version: env!("CARGO_PKG_VERSION").to_owned() },
             lifecycle: SettingsFeatureLifecycle::Active,
             console_surface: SettingsFeatureConsoleSurface { route_id: "settings.system".to_owned(), surface_key: "system".to_owned(), path: "/settings/system".to_owned(), label_key: "system_settings.title".to_owned(), description_key: "console.policy_groups.settings.system.branding.description".to_owned(), order: 2000 },
-            api_routes: settings_api_routes(&[("GET", "/api/console/settings/system"), ("PUT", "/api/console/settings/system")]),
+            api_routes: settings_api_routes(&[("GET", "/api/console/settings/system"), ("PUT", "/api/console/settings/system"), ("PUT", "/api/console/settings/mobile-navigation")]),
         },
         SettingsFeatureRegistration {
             root_workspace_only: false,

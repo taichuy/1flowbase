@@ -1,3 +1,6 @@
+import { rendererFor } from '../shared/surface';
+import { useMobileNavigation } from '../features/frontstage/api/mobile-navigation';
+import { mobilePages } from '../features/frontstage/api/mobile-pages';
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { Button } from 'antd';
@@ -21,6 +24,8 @@ export function HomeRedirect() {
     (state) => state.actor?.current_workspace_id
   );
   const navigationScope = useAuthStore(selectNavigationQueryScope);
+  const mobileHome = rendererFor('shell.home') === 'mobile';
+  const { query: mobile } = useMobileNavigation(mobileHome);
   const pageTreeQuery = useQuery({
     queryKey: frontstagePageTreeQueryKey(workspaceId ?? '', navigationScope),
     queryFn: () => fetchFrontstagePageTree(workspaceId ?? ''),
@@ -30,7 +35,7 @@ export function HomeRedirect() {
   });
 
   if (!workspaceId) return <Navigate to="/me" replace />;
-  if (pageTreeQuery.isPending)
+  if (pageTreeQuery.isPending || (mobileHome && mobile.isPending))
     return <WorkspaceShellSkeleton mode="below-topbar" />;
   if (pageTreeQuery.isError) {
     return (
@@ -46,8 +51,13 @@ export function HomeRedirect() {
     );
   }
 
+  if (mobileHome && mobile.data?.home_page_id) {
+    const home = mobilePages(pageTreeQuery.data).get(mobile.data.home_page_id);
+    if (home) return <Navigate to={home.path} replace />;
+  }
   const firstPage = pageTreeQuery.data.find(
-    (node) => node.placement === 'topbar' && node.slug
+    (node) =>
+      node.placement === 'topbar' && node.slug && (!mobileHome || !node.is_hidden)
   );
   if (!firstPage?.slug) return <Navigate to="/me" replace />;
   return <Navigate to="/$slug" params={{ slug: firstPage.slug }} replace />;

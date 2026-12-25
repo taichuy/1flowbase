@@ -3,6 +3,31 @@
     "before": "之前",
     "after": "之后"
   },
+  "dock": {
+    "previous": "返回",
+    "close": "关闭",
+    "search_workspace": "搜索工作空间",
+    "current_workspace": "当前工作空间",
+    "other_workspaces": "其他工作空间",
+    "no_workspace": "没有匹配的工作空间",
+    "security": "安全设置",
+
+    "more": "更多",
+    "language": "语言",
+    "settings": "系统设置",
+    "help": "帮助中心",
+    "confirm_logout": "确认退出当前账号？",
+    "cancel": "取消",
+    "profile": "个人资料",
+
+    "home": "首页",
+    "inbox": "消息",
+    "me": "我的",
+    "refresh": "刷新",
+    "share": "分享页面",
+    "server": "服务端设置",
+    "unavailable": "暂时无法调用设备功能"
+  },
   "auto": {
     "console_navigation_load_failed": "控制台导航加载失败",
     "console_navigation_loading": "控制台导航加载中",

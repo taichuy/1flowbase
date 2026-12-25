@@ -744,6 +744,7 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("user_api_keys.manage", "system.api-key-authentication"),
     settings("system.release_status.view", "system.system-runtime"),
     settings("system.branding.get", "system.branding"),
+    settings("system.mobile_navigation.save", "system.branding"),
     settings("system.branding.save", "system.branding"),
     settings("system.theme.list", "system.theme"),
     settings("system.theme.create", "system.theme"),

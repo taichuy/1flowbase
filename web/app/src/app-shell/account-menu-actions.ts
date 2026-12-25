@@ -1,4 +1,3 @@
-import type { MenuProps } from 'antd';
 import type { ConsoleMe, ConsoleSessionActor } from '@1flowbase/api-client';
 
 import { signOut } from '../features/auth/api/session-actions';
@@ -19,8 +18,8 @@ export function createAccountMenuClickHandler({
   csrfToken,
   setAnonymous,
   navigateTo
-}: AccountMenuClickHandlerOptions): MenuProps['onClick'] {
-  return ({ key }) => {
+}: AccountMenuClickHandlerOptions) {
+  return ({ key }: { key: string }) => {
     if (key === 'profile') {
       void navigateTo('/me');
       return;

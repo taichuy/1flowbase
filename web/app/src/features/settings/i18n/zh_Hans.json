@@ -1161,6 +1161,26 @@
     "activated": "主题已启用。",
     "deleted": "主题套餐已删除。"
   },
+  "mobile_settings": {
+    "title": "移动端设置",
+    "description": "仅应用于当前工作空间的 Android APP。首页和快捷导航使用现有前台页面，权限随页面同步。",
+    "home": "首页",
+    "page": "默认首页",
+    "default": "跟随系统默认页",
+    "home_icon": "首页图标",
+    "shortcuts": "快捷导航",
+    "help": "在左上角菜单旁横向展示。拖动排序，名称留空时使用页面标题。",
+    "add": "添加前台页面",
+    "label": "显示名称",
+    "icon": "图标",
+    "up": "上移",
+    "down": "下移",
+    "remove": "移除",
+    "saved": "移动端设置已保存",
+    "target": "页面",
+    "inherit": "跟随页面",
+    "default_icon": "默认图标"
+  },
   "system_settings": {
     "title": "系统设置",
     "description": "配置系统品牌与登录页展示内容，保存后应用到整个系统。",

@@ -54,13 +54,14 @@ import {
   resetFrontstageDesignModeStore,
   useFrontstageDesignModeStore
 } from '../../state/frontstage-design-mode-store';
+import { MobileAccountPage } from '../AccountMenu';
 import { AppShellFrame } from '../AppShellFrame';
 
-async function renderShell(pathname: string) {
+async function renderShell(pathname: string, content = <main>Content</main>) {
   return await renderSettled(
     <AppProviders>
       <AppShellFrame pathname={pathname}>
-        <main>Content</main>
+        {content}
       </AppShellFrame>
     </AppProviders>
   );
@@ -145,6 +146,65 @@ describe('AppShellFrame', () => {
         policy_fingerprint: 'fixture-policy'
       }
     });
+  });
+
+  test('keeps ordinary Web on the original header and hamburger', async () => {
+    await renderShell('/');
+    expect(screen.getByRole('banner').querySelector('.app-shell-mobile-navigation-trigger')).toBeTruthy();
+    expect(document.querySelector('.app-dock')).toBeNull();
+  });
+
+  test('Android keeps the menu above and Home in the dock', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/');
+      expect(screen.getByRole('banner').querySelector('.app-dock-nav button')).toBeTruthy();
+      const dock = document.querySelector('.app-dock')!;
+      expect(dock).toHaveTextContent('Home');
+      expect(dock).not.toHaveTextContent('Navigation');
+      expect(dock).toHaveTextContent('AI');
+      expect(dock.querySelector('[data-guide-target="topbar-ui-mode"]')).toBeNull();
+      expect(dock).not.toHaveTextContent('Design');
+      expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href','/me');
+      await domEvents.click(screen.getByRole('button', { name: 'More' }));
+      await waitFor(() => expect(screen.getByText('Share page')).toBeVisible());
+      expect(screen.queryByText('Server settings')).toBeNull();
+    } finally { ua.mockRestore(); }
+  });
+
+  test('Android Me is a page with account details, a full-page language selector', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/me', <MobileAccountPage routed={false} />);
+      expect(await screen.findByText('Server settings')).toBeVisible();
+      expect(screen.getByText('Root')).toBeVisible();
+      expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
+      expect(screen.queryByText('Content')).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('link',{name:'Me'})).toHaveAttribute('aria-current','page');
+      await domEvents.click(screen.getByText('Language'));
+      expect(await screen.findByRole('heading', {name:'Language'})).toBeVisible();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(document.querySelector('.app-dock')).toBeNull();
+      await domEvents.click(screen.getByRole('button',{name:'Close'}));
+      expect(await screen.findByText('Server settings')).toBeVisible();
+      await domEvents.click(screen.getByText('Language'));
+      await domEvents.click(screen.getByText('Chinese'));
+      await waitFor(()=>expect(patchUserPreferences).toHaveBeenCalled());
+    } finally { ua.mockRestore(); }
+  });
+
+  test('Android logout asks before ending the session', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/me', <MobileAccountPage routed={false} />);
+      await domEvents.click(await screen.findByText('Log out'));
+      expect(await screen.findByRole('dialog')).toHaveTextContent('Log out of this account?');
+      await domEvents.click(screen.getByText('Cancel'));
+      expect(useAuthStore.getState().actor?.account).toBe('root');
+    } finally {
+      ua.mockRestore();
+    }
   });
 
   test('translates primary navigation labels at render time', async () => {

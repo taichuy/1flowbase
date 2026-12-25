@@ -115,3 +115,40 @@ test('does not fetch or loop back to home without a workspace', async () => {
   expect(await screen.findByRole('link')).toHaveAttribute('href', '/me');
   expect(fetchTree).not.toHaveBeenCalled();
 });
+
+const mobileApi = vi.hoisted(() => vi.fn());
+vi.mock('@1flowbase/api-client/auth', async (original) => ({
+  ...(await original<typeof import('@1flowbase/api-client/auth')>()),
+  apiFetch: mobileApi
+}));
+
+test.each([
+  ['chosen', '/tasks'],
+  ['removed', '/work'],
+  ['hidden', '/work']
+])(
+  'Android resolves %s home from visible pages',
+  async (home_page_id, path) => {
+    const ua = vi
+      .spyOn(navigator, 'userAgent', 'get')
+      .mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      mobileApi.mockResolvedValue({ home_page_id, shortcuts: [] });
+      fetchTree.mockResolvedValue([
+        {
+          id: 'hidden',
+          kind: 'page',
+          placement: 'topbar',
+          slug: 'private',
+          is_hidden: true
+        },
+        { id: 'first', kind: 'page', placement: 'topbar', slug: 'work' },
+        { id: 'chosen', kind: 'page', placement: 'topbar', slug: 'tasks' }
+      ]);
+      renderRedirect();
+      expect(await screen.findByRole('link')).toHaveAttribute('href', path);
+    } finally {
+      ua.mockRestore();
+    }
+  }
+);

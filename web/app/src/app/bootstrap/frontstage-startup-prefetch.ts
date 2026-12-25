@@ -1,3 +1,4 @@
+import { rendererFor } from '../../shared/surface';
 import {
   getConsoleFrontstageBootstrap,
   type ConsoleFrontstageBootstrapQuery,
@@ -908,6 +909,7 @@ export async function prepareAuthenticatedStartupMount(
 
     if (settled?.targetPath) {
       if (
+        rendererFor('shell.home') !== 'mobile' &&
         !options.getPathname &&
         typeof window !== 'undefined' &&
         (window.location.pathname === '/' ||

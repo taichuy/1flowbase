@@ -1161,6 +1161,26 @@
     "activated": "Theme activated.",
     "deleted": "Theme preset deleted."
   },
+  "mobile_settings": {
+    "title": "Mobile settings",
+    "description": "Applies to the Android app in this workspace only. Home and shortcuts use existing pages and their permissions.",
+    "home": "Home",
+    "page": "Home page",
+    "default": "Use the default page",
+    "home_icon": "Home icon",
+    "shortcuts": "Quick navigation",
+    "help": "Shown next to the menu. Drag to reorder. Leave a label blank to use the page title.",
+    "add": "Add a page",
+    "label": "Label",
+    "icon": "Icon",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove",
+    "saved": "Mobile settings saved",
+    "target": "Page",
+    "inherit": "Use page icon",
+    "default_icon": "Default icon"
+  },
   "system_settings": {
     "title": "System settings",
     "description": "Configure system branding and sign-in content. Saved changes apply across the system.",

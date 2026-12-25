@@ -12,7 +12,7 @@ import { i18nText } from '../shared/i18n/text';
 
 const LazySpin = lazy(() => import('antd/es/spin'));
 
-const HELP_LINKS = [
+export const helpLinks = () => [
   {
     key: 'github',
     label: 'github',
@@ -118,7 +118,7 @@ export function HelpChromeMenu() {
           ),
           popupClassName: 'app-shell-help-popup',
           children: [
-            ...HELP_LINKS.map((item) => ({
+            ...helpLinks().map((item) => ({
               key: item.key,
               label: (
                 <HelpPopupLink

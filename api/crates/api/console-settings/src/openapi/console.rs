@@ -44,6 +44,8 @@ struct Paths68;
 
 #[derive(OpenApi)]
 #[openapi(paths(
+    crate::routes::branding::mobile::get_mobile_navigation,
+    crate::routes::branding::mobile::save_mobile_navigation,
     crate::routes::branding::get_system_settings,
     crate::routes::branding::save_system_settings,
     crate::routes::branding::public_interface::get_system_metadata,

@@ -269,9 +269,11 @@ function selectedPageTrail(
 }
 
 export function Navigation({
+  dock = false,
   pathname,
   useRouterLinks
 }: {
+  dock?: boolean;
   pathname: string;
   useRouterLinks: boolean;
 }) {
@@ -436,12 +438,12 @@ export function Navigation({
           })
         ];
   return (
-    <nav className="app-shell-navigation" aria-label="Primary">
+    <nav className={dock ? "app-dock-nav" : "app-shell-navigation"} aria-label="Primary">
       <Button
         aria-expanded={isMobileNavigationOpen}
         aria-haspopup="dialog"
         aria-label={t('auto.mobile_navigation_open')}
-        className="app-shell-mobile-navigation-trigger"
+        className={dock ? 'app-handset-menu' : 'app-shell-mobile-navigation-trigger'}
         icon={<MenuOutlined />}
         onClick={() => {
           setHasOpenedMobile(true);
@@ -449,7 +451,7 @@ export function Navigation({
         }}
         type="text"
       />
-      <Menu
+      {!dock && <Menu
         className="app-shell-menu"
         mode="horizontal"
         overflowedIndicatorPopupClassName="app-shell-scrollable-menu-popup app-shell-primary-overflow"
@@ -461,7 +463,7 @@ export function Navigation({
               : []
         }
         items={items}
-      />
+      />}
       {hasOpenedMobile ? (
         <Suspense fallback={null}>
           <LazyAntdDrawer

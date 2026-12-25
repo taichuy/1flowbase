@@ -39,6 +39,7 @@ import {
   ANTD_STYLE_EXPORTS,
   loadAntdStyleModuleForArtifact
 } from './antd-style-runtime';
+import { mobile } from './mobile/runtime';
 import { loadAntdImgCropModule } from './image-crop/antd-img-crop-runtime';
 import { ensureApplicationNamespaces } from '../../../../shared/i18n/app-i18n';
 
@@ -274,6 +275,7 @@ const registrations: readonly NativeReactFrontendModuleRegistration[] = [
     ANTD_STYLE_EXPORTS,
     loadAntdStyleModuleForArtifact
   ),
+  registration('@1flowbase/mobile', ['mobile'], async () => ({ module: { mobile } })),
   registration('@1flowbase/ui', UI_MODULE_EXPORTS, async () => ({
     module: await import('@1flowbase/ui')
   })),
