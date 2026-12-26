@@ -2,10 +2,6 @@ import {
   takeDocumentSessionDiscovery,
   discardDocumentSessionDiscovery
 } from './document-start-discovery';
-import {
-  clearEarlyConsoleStartupState,
-  startEarlyConsoleStartupFlight
-} from './early-console-startup-flight';
 import type { AuthSnapshot } from '../../../state/auth-store';
 import { fetchCurrentMe, fetchCurrentSession } from './session';
 
@@ -15,6 +11,21 @@ export type AuthSessionDiscovery =
   | { status: 'unavailable' };
 
 let discoveryFlight: Promise<AuthSessionDiscovery> | undefined;
+let startupGeneration = 0;
+
+// Snapshot storage and console requests are not part of anonymous discovery.
+// Start them alongside shell loading; a discovery reset retires a pending module import.
+export function prepareConsoleStartup(snapshot: AuthSnapshot, path?: string) {
+  if (import.meta.env.VITEST) return;
+  const generation = ++startupGeneration;
+  void import('./early-console-startup-flight')
+    .then((flight) => {
+      if (generation === startupGeneration)
+        flight.startEarlyConsoleStartupFlight(snapshot, path);
+    })
+    .catch(() => undefined);
+}
+
 let resetPrewarmCallback: (() => void) | undefined;
 
 export function startAuthSessionDiscovery(): Promise<AuthSessionDiscovery> {
@@ -25,7 +36,13 @@ export function startAuthSessionDiscovery(): Promise<AuthSessionDiscovery> {
 export function resetAuthSessionDiscovery() {
   discoveryFlight = undefined;
   resetPrewarmCallback?.();
-  clearEarlyConsoleStartupState();
+  const generation = ++startupGeneration;
+  void import('./early-console-startup-flight')
+    .then((flight) => {
+      if (generation === startupGeneration)
+        flight.clearEarlyConsoleStartupState();
+    })
+    .catch(() => undefined);
   discardDocumentSessionDiscovery();
 }
 
@@ -40,7 +57,7 @@ function finishAuthenticated(
     availableRoles: session.available_roles
   };
   if (!import.meta.env.VITEST) {
-    startEarlyConsoleStartupFlight(snapshot);
+    prepareConsoleStartup(snapshot);
     void Promise.all([
       import('../../../app/bootstrap/frontstage-startup-prefetch').then((m) => {
         resetPrewarmCallback = m.discardPrewarmedAuthenticatedQueryClient;

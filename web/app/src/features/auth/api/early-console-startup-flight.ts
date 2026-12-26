@@ -8,7 +8,7 @@ import { selectNavigationQueryScope } from '../../../state/navigation-query-scop
 import type { AuthSnapshot } from '../../../state/auth-store';
 import { getAuthApiBaseUrl } from './session';
 
-// Minimal zero-AntD early producer inside `auth-anonymous`; consumer/LRU lives in `shell-core`.
+// Minimal zero-AntD early producer loaded after authentication; consumer/LRU lives in `shell-core`.
 const NON_FS_RE =
   /^(?:api|v1|sign-in|mcp|me|settings|applications|models|plugins|files|notifications|assistant|terminal)$/u;
 

@@ -23,6 +23,21 @@ async function renderDocumentScene(root: string): Promise<string> {
   }
 }
 
+export function openingStyles(root: string) {
+  const frameCSS = readFileSync(
+    path.join(root, 'src/features/auth/pages/sign-in-frame.css'),
+    'utf8'
+  );
+  const loadingCSS = readFileSync(
+    path.join(
+      root,
+      'src/features/auth/components/anonymous-loading/anonymous-loading.css'
+    ),
+    'utf8'
+  );
+  return `${frameCSS}\n${loadingCSS}`;
+}
+
 // Build the real scene's input/drawing loop as a closed graph: no React, theme,
 // router or deferred UI dependency. Auth discovery starts in the same HTML wave.
 export async function motionDocument(
@@ -58,17 +73,6 @@ export async function motionDocument(
     output.output[0].dynamicImports.length
   )
     throw new Error('Document motion must be one self-contained script');
-  const frameCSS = readFileSync(
-    path.join(root, 'src/features/auth/pages/sign-in-frame.css'),
-    'utf8'
-  );
-  const loadingCSS = readFileSync(
-    path.join(
-      root,
-      'src/features/auth/components/anonymous-loading/anonymous-loading.css'
-    ),
-    'utf8'
-  );
   // preprocessCSS is deliberately non-minifying in Vite 8.3. Use the public
   // build pipeline so inline CSS receives the same target-aware minifier as
   // emitted styles, without importing a transitive dependency or trimming CSS.
@@ -110,7 +114,7 @@ export async function motionDocument(
     [data-opening-brand]:not([hidden]) { display: contents }
   `;
   const [styles, openingScene] = await Promise.all([
-    minifyStyle(`${frameCSS}\n${loadingCSS}\n${documentCSS}`),
+    minifyStyle(`${openingStyles(root)}\n${documentCSS}`),
     renderDocumentScene(root)
   ]);
   let scene = openingScene;
@@ -126,7 +130,7 @@ export async function motionDocument(
   // is redundant. Keep base/reset and failure/retry styles for load failures.
   html = html
     .replace(
-      /<style\s+data-document-skeleton(?:="")?[^>]*>[\s\S]*?<\/style>/gu,
+      /<style\s+data-document-(?:skeleton|opening)(?:="")?[^>]*>[\s\S]*?<\/style>/gu,
       ''
     )
     .replace(

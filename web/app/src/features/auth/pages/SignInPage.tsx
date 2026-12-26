@@ -17,7 +17,7 @@ import {
 import { AnonymousLoadingState as LoadingState } from '../components/anonymous-loading/AnonymousLoadingState';
 import { AUTH_ERROR_ICON_PATH } from '../components/anonymous-loading/AnonymousLoadingView';
 import { useAuthStore } from '../../../state/auth-store';
-import { startEarlyConsoleStartupFlight } from '../api/early-console-startup-flight';
+import { prepareConsoleStartup } from '../api/auth-session-discovery';
 import {
   fetchCurrentMe,
   fetchCurrentSession,
@@ -115,6 +115,12 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
     selectedLoginEntry,
     effectiveLoginEntry
   } = useLoginEntrySelection(loginEntryId, Boolean(effectiveInviteToken));
+  const choices =
+    effectiveLoginEntry?.entry_action === 'external_login'
+      ? [effectiveLoginEntry]
+      : !effectiveLoginEntry && loginEntries.length > 1
+        ? loginEntries
+        : [];
   const isDefaultPassword = useMemo(
     () =>
       Boolean(
@@ -194,7 +200,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           /^\/(?![/\\])/.test(previous.path)
             ? previous.path
             : '/';
-        startEarlyConsoleStartupFlight(snapshot, target);
+        prepareConsoleStartup(snapshot, target);
         if (target !== '/') window.history.replaceState(null, '', target);
         setAuthenticated(snapshot);
         if (target === '/') navigate({ to: '/' });
@@ -247,10 +253,9 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
             <AuthError>{t('external_auth.failed')}</AuthError>
           ) : null}
           {loading ? <LoadingState compact /> : null}
-          {!loading &&
-          effectiveLoginEntry?.entry_action === 'external_login' ? (
+          {!loading && choices.length > 0 ? (
             <div className="auth-sign-in-selector">
-              {loginEntrySelector ? (
+              {effectiveLoginEntry && loginEntrySelector ? (
                 <button
                   className="auth-sign-in-selector-button"
                   type="button"
@@ -260,39 +265,26 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
                   {t('external_auth.other_methods')}
                 </button>
               ) : null}
-              <button
-                className="auth-sign-in-selector-button"
-                type="button"
-                disabled={isStarting}
-                aria-busy={startingEntryId === effectiveLoginEntry.id}
-                onClick={() => activateLoginEntry(effectiveLoginEntry)}
-              >
-                {effectiveLoginEntry.title}
-              </button>
-            </div>
-          ) : null}
-          {!loading && loginEntries.length > 1 && !effectiveLoginEntry ? (
-            <div className="auth-sign-in-selector">
-              {loginEntries.map((instance) => (
-                <button
-                  key={instance.id}
-                  className="auth-sign-in-selector-button"
-                  type="button"
-                  disabled={isStarting}
-                  aria-busy={startingEntryId === instance.id}
-                  onPointerEnter={() => {
-                    if (instance.entry_action === 'render_ui')
-                      prefetchPublicAuthEntry(instance.public_ui_block);
-                  }}
-                  onFocus={() => {
-                    if (instance.entry_action === 'render_ui')
-                      prefetchPublicAuthEntry(instance.public_ui_block);
-                  }}
-                  onClick={() => activateLoginEntry(instance)}
-                >
-                  {instance.title}
-                </button>
-              ))}
+              {choices.map((instance) => {
+                const prefetch =
+                  instance.entry_action === 'render_ui'
+                    ? () => prefetchPublicAuthEntry(instance.public_ui_block)
+                    : undefined;
+                return (
+                  <button
+                    key={instance.id}
+                    className="auth-sign-in-selector-button"
+                    type="button"
+                    disabled={isStarting}
+                    aria-busy={startingEntryId === instance.id}
+                    onPointerEnter={prefetch}
+                    onFocus={prefetch}
+                    onClick={() => activateLoginEntry(instance)}
+                  >
+                    {instance.title}
+                  </button>
+                );
+              })}
             </div>
           ) : null}
           {!loading &&

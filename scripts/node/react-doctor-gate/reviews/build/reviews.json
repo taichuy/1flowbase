@@ -520,10 +520,10 @@
     {
       "file": "web/app/build/sign-in-motion-document.ts",
       "rule": "react-doctor/async-await-in-loop",
-      "sourceSha256": "8d5a83753eda9e7fccfd214b5cb639efa20e71a7beea19dcbe859a3acc2ae009",
+      "sourceSha256": "84c8ab72364b6ff9964cdce29dd7b928c5d7402d86bac7d6d385d726bf456b3c",
       "reason": "The static document generator replaces matching style tags in the accumulating markup. The ordered build-only replacements bound minifier concurrency and preserve the CSS association and order in the served motion document. The build fixture requires both head styles to survive minification in input order; dropping the style replacement breaks that witness. It does not measure resource use or imply all asynchronous style transforms must be serial. Rechecked 2026-12-08: Document CSS now joins the minifier input. Both sequential replacements still operate on accumulated markup and the ordered style fixture passes.",
       "evidenceSet": 3,
-      "targets": ["13d4170d72d7e098747b91be7306b4afc20e60f751835594960497f9fd1145f6"]
+      "targets": ["ff7ff05db3ee21958c1313a95d2387fc8367dde1b7fe80a59cf8b562186f6e4b"]
     },
     {
       "file": "web/app/build/scenario-demand/manifest.ts",

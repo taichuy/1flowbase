@@ -55,7 +55,7 @@ const preReactImports = new Map([
   ["app/src/app/bootstrap/boot-failure-copy.ts", ["./dev-module-recovery", "../../shared/i18n/initial-locale"]],
   [`${auth}/components/hero/document-motion.ts`, []],
   [`${auth}/api/login-entry-discovery.ts`, ["./session", "./document-start-discovery"]],
-  [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery", "./early-console-startup-flight"]],
+  [`${auth}/api/auth-session-discovery.ts`, ["./session", "./document-start-discovery"]],
   [`${auth}/api/document-start-discovery.ts`, ["./session"]],
   [`${auth}/api/early-console-startup-flight.ts`, ["./session", "./bootstrap-snapshot", "../../../state/navigation-query-scope"]],
   [`${auth}/api/bootstrap-snapshot.ts`, []],
@@ -76,7 +76,7 @@ const preReactImports = new Map([
 
 const preReactDeferred = new Map([
   [bootstrapFile, ["./app/AnonymousAppRuntime", "./main", "./shared/theme/theme-cache"]],
-  [`${auth}/api/auth-session-discovery.ts`, ["../../../app/bootstrap/AuthenticatedStartup", "../../../app/bootstrap/frontstage-startup-prefetch"]],
+  [`${auth}/api/auth-session-discovery.ts`, ["../../../app/bootstrap/AuthenticatedStartup", "../../../app/bootstrap/frontstage-startup-prefetch", "./early-console-startup-flight"]],
 ]);
 
 function readWebSource(file) {

@@ -6,24 +6,10 @@ import {
 } from '../../../shared/utils/runtime-concurrency-profile';
 import { canPrefetchPublicAuth } from './public-auth-loading';
 
+import { createLowPriorityPreload, hasModulePreload } from './preload-link';
+
 let prewarmEpoch = 0;
 const pendingDeltaLinks = new Set<HTMLLinkElement>();
-
-function hasModulePreload(resolvedHref: string): boolean {
-  for (const el of document.querySelectorAll<HTMLLinkElement>('link[rel="modulepreload"]')) {
-    if (el.href === resolvedHref) return true;
-  }
-  return false;
-}
-
-function createLowPriorityPreload(href: string): HTMLLinkElement {
-  return Object.assign(document.createElement('link'), {
-    rel: 'modulepreload',
-    href,
-    crossOrigin: 'anonymous',
-    fetchPriority: 'low'
-  });
-}
 
 export function pauseAuthenticatedPrewarm(
   options: { removePendingLinks?: boolean } = {}
@@ -36,75 +22,6 @@ export function pauseAuthenticatedPrewarm(
     for (const link of pendingDeltaLinks) link.remove();
   }
   pendingDeltaLinks.clear();
-}
-
-function prioritizeActiveLocaleInQueue(queue: readonly string[]): string[] {
-  const docLang = document.documentElement.lang;
-  const rawLang =
-    docLang && !/^en$/iu.test(docLang) ? docLang : navigator.language || docLang;
-  const inactiveRe = /^en\b/iu.test(rawLang)
-    ? /\/i18n-shell-zh-[^/]+\.js$/u
-    : /\/i18n-shell-en-[^/]+\.js$/u;
-  const primary: string[] = [];
-  const tail: string[] = [];
-  let inTail = false;
-  for (const href of queue) {
-    if (inactiveRe.test(href)) continue;
-    inTail ||= /\/(?:frontstage-canvas|native-host)-/u.test(href);
-    (inTail ? tail : primary).push(href);
-  }
-  return primary.concat(tail);
-}
-
-function streamTransitionDeltaPreloads(
-  isActive: () => boolean,
-  epoch: number,
-  profile: RuntimeConcurrencyProfile
-): void {
-  if (typeof window.fetch !== 'function') return;
-  void window
-    .fetch('/authenticated-prewarm.json', { credentials: 'same-origin' })
-    .then((res) =>
-      res.ok && isActive() && prewarmEpoch === epoch ? res.json() : null
-    )
-    .then((manifest: { files?: readonly string[] } | null) => {
-      if (!isActive() || prewarmEpoch !== epoch || !Array.isArray(manifest?.files)) return;
-      const seen = new Set<string>();
-      const rawQueue: string[] = [];
-      for (const f of manifest.files) {
-        if (f.endsWith('.js') && !seen.has(f)) {
-          seen.add(f);
-          rawQueue.push(`/${f.replace(/^\/+/u, '')}`);
-        }
-      }
-      const ordered = prioritizeActiveLocaleInQueue(rawQueue);
-      let cursor = 0;
-      let inFlight = 0;
-      const limit = Math.max(1, profile.prewarmConcurrencyLimit);
-      const pump = () => {
-        while (
-          inFlight < limit &&
-          cursor < ordered.length &&
-          isActive() &&
-          prewarmEpoch === epoch &&
-          canPrefetchPublicAuth()
-        ) {
-          const href = ordered[cursor++]!;
-          if (hasModulePreload(new URL(href, document.baseURI).href)) continue;
-          inFlight += 1;
-          const link = createLowPriorityPreload(href);
-          pendingDeltaLinks.add(link);
-          link.onload = link.onerror = () => {
-            pendingDeltaLinks.delete(link);
-            inFlight = Math.max(0, inFlight - 1);
-            pump();
-          };
-          document.head.append(link);
-        }
-      };
-      pump();
-    })
-    .catch(() => undefined);
 }
 
 export function useAuthenticatedPrewarm(
@@ -145,7 +62,17 @@ export function useAuthenticatedPrewarm(
           'load',
           () => {
             performance.mark?.('anonymous:authenticated-prewarm-end');
-            streamTransitionDeltaPreloads(isActive, epoch, profile);
+            void import('./prewarm-queue')
+              .then(({ streamTransitionDeltaPreloads }) => {
+                const active = () => isActive() && prewarmEpoch === epoch;
+                if (active())
+                  streamTransitionDeltaPreloads(
+                    active,
+                    pendingDeltaLinks,
+                    profile
+                  );
+              })
+              .catch(() => undefined);
           },
           { once: true }
         );

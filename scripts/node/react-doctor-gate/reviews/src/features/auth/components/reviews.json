@@ -98,8 +98,8 @@
       "evidence": [
         {
           "file": "web/app/src/features/auth/pages/SignInPage.tsx",
-          "sha256": "411ce5ed73c77aa6c08fc1372bafb345d13d5d509de53fe4a35830bc1adc19da",
-          "witnesses": ["b60027c565bf431ead40fcf411b86ef6e1e8f13220e95ba05986a328ef1d3bd2"]
+          "sha256": "ad6eee986f71775438f37174600bc123f879cf93dc122ef97c5027c34700ed24",
+          "witnesses": ["180d1aa029fa23dcbdb15071fe28d1321ed8db9a276b08a116828ce9fb6095e8"]
         },
         {
           "file": "web/app/src/features/auth/lib/public-system-metadata.ts",
@@ -167,8 +167,8 @@
       "evidence": [
         {
           "file": "web/app/build/sign-in-motion-document.ts",
-          "sha256": "fc6e847a721ea2071f88128ac6a062068418753cb32417457db49fb85e337960",
-          "witnesses": ["dc3aba308c328938c86d6b52413ae0bd018d77f8f717eea238d48b8867bc2231"]
+          "sha256": "84c8ab72364b6ff9964cdce29dd7b928c5d7402d86bac7d6d385d726bf456b3c",
+          "witnesses": ["3b27f7b54a38911d0f1279ecb4cff09cb8d0da4289a55e66b296ab9bc7e378b8","d83776c7385e73a30f2c344498660468f2fc6a03770f001e358bfe54cbfefcd5"]
         },
         {
           "file": "web/app/build/_tests/sign-in-motion-document.test.ts",
