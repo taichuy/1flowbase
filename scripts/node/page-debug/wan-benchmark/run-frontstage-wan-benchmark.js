@@ -321,7 +321,7 @@ async function measurePass({
     const settleDeadline = Date.now() + 8_000;
     while (Date.now() < settleDeadline) {
       const pendingNonStream = [...inFlight.values()].filter(
-        (r) => !r.pathname.includes('/notifications/events') && !r.pathname.includes('/websocket'),
+        (r) => !r.pathname.includes('/websocket'),
       );
       if (pendingNonStream.length === 0) break;
       await new Promise((r) => setTimeout(r, 120));

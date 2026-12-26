@@ -1,8 +1,5 @@
 import { getStyleBoundaryRuntimeResponse } from './runtime-snapshots';
-import {
-  seedStyleBoundaryNotificationEvents,
-  getStyleBoundaryNotificationResponse
-} from './notifications/data';
+import { getStyleBoundaryNotificationResponse } from './notifications/data';
 import { settingsI18nCatalogTestNavigation } from '../../features/settings/pages/i18n-catalog/_tests/i18n-catalog-test-fixture';
 
 export function createStyleBoundaryJsonResponse(data: unknown, status = 200) {
@@ -262,7 +259,6 @@ export function seedStyleBoundaryCommonFetch() {
     return;
   }
 
-  seedStyleBoundaryNotificationEvents();
   const fallbackFetch = globalThis.fetch.bind(globalThis);
 
   globalThis.fetch = async (input, init) => {

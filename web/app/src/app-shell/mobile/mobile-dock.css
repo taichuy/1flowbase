@@ -1,4 +1,5 @@
 .app-shell-handset.app-shell {
+  min-height: 100vh;
   min-height: 100dvh;
 }
 
@@ -7,6 +8,7 @@
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }
@@ -14,6 +16,10 @@
   min-height: 0;
   overflow: auto;
   contain: layout paint;
+  container-type: size;
+  --flowbase-viewport-height: 100cqh;
+  /* Project 768..1024px onto the desktop 16px inset. */
+  --flowbase-page-inset: clamp(0px, 6.25vw - 48px, 16px);
 }
 .app-shell-handset[data-page-host] > :is(.app-handset-header, .app-dock) {
   position: relative;
@@ -127,6 +133,7 @@
   font-size: 24px;
 }
 .app-shell-handset[data-tab] {
+  height: 100vh;
   height: 100dvh;
   overflow: hidden;
 }

@@ -5,7 +5,7 @@
       "file": "web/app/src/style-boundary/scene-fixtures/notifications.tsx",
       "rule": "react-doctor/no-multi-comp",
       "sourceSha256": "9e66420c5ba1e0fa5d0b7b849ce96c0486078f2129541b7f06c915f22398e79e",
-      "reason": "This fixture exports three deliberately separate scene entry points: notification settings, notification logs and notification inbox. The style registry consumes them independently; their React state is not shared merely by module colocation. NotificationSceneEventSource moved unchanged into notifications/data.ts and the inbox effect still owns observer cleanup and restoration of the prior EventSource constructor. The count diagnostic is not evidence of a production component ownership conflict. Reassessed 2026-10-29: The fixture delta follows communications endpoints, adds structured log extra/detail and delegates command-binding responses; scene mounting and React component boundary contracts remain unchanged.",
+      "reason": "This fixture exports three deliberately separate scene entry points: notification settings, notification logs and notification inbox. The style registry consumes them independently; their React state is not shared merely by module colocation. The inbox effect selects a channel and disconnects its observer on cleanup. The count diagnostic is not evidence of a production component ownership conflict. Reassessed 2026-10-29: The fixture delta follows communications endpoints, adds structured log extra/detail and delegates command-binding responses; scene mounting and React component boundary contracts remain unchanged.",
       "evidence": [
         {
           "file": "web/app/src/style-boundary/_tests/registry.test.tsx",

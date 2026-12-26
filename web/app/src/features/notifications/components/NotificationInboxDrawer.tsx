@@ -85,7 +85,6 @@ export function NotificationInboxContent({
 
   return (
     <>
-      {!inbox.connected && <Alert type="info" title={t('reconnecting')} />}
       {failed && <Alert type="error" showIcon title={t('inbox_failed')} />}
       <div
         ref={observeWorkspace}

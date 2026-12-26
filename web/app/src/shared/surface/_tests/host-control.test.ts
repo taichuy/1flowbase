@@ -66,3 +66,49 @@ test('private port accepts ordered snapshots, acks pressure once and handles bac
   dispose();
   expect(hostState()).toBeUndefined();
 });
+
+test('accepts same-origin top-window handshake (GeckoView) and rejects forged/cross-origin sources', () => {
+  let connect!: (event: unknown) => void;
+  const target = {
+    top: null as unknown,
+    location: { origin: 'https://flow.example' },
+    addEventListener: (key: string, fn: typeof connect) => {
+      if (key === 'message') connect = fn;
+    },
+    removeEventListener: vi.fn()
+  };
+  target.top = target;
+  const dispose = installHostControl(target as unknown as Window);
+
+  const rejectedPorts = [
+    { source: target, origin: '' },
+    { source: target, origin: 'null' },
+    { source: target, origin: 'https://evil.example' },
+    { source: {}, origin: 'https://flow.example' }
+  ];
+  for (const variant of rejectedPorts) {
+    const port = { postMessage: vi.fn(), close: vi.fn(), onmessage: null };
+    connect({
+      isTrusted: true,
+      data: '1flowbase.host.v1',
+      ports: [port],
+      ...variant
+    });
+    expect(port.onmessage).toBeNull();
+  }
+
+  const accepted = { postMessage: vi.fn(), close: vi.fn(), onmessage: null };
+  connect({
+    isTrusted: true,
+    source: target,
+    origin: 'https://flow.example',
+    data: '1flowbase.host.v1',
+    ports: [accepted]
+  });
+  expect(accepted.onmessage).toBeTypeOf('function');
+  expect(JSON.parse(accepted.postMessage.mock.calls[0][0])).toMatchObject({
+    type: 'host.ready',
+    protocolVersion: 1
+  });
+  dispose();
+});

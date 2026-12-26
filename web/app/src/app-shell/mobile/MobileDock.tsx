@@ -1,6 +1,6 @@
 import { pageActivation } from '../../features/frontstage/lib/runtime-cache/page-activation';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { Component, useState, type ErrorInfo } from 'react';
 import { useHostBack } from './host-back';
 import { accountPresentation } from '../../shared/surface';
 import { Link } from '@tanstack/react-router';
@@ -26,6 +26,61 @@ import { MobileTabPage } from './MobileTabs';
 import { mobile } from '../../features/frontstage/lib/native-modules/mobile/runtime';
 import { Navigation } from '../Navigation';
 import './mobile-dock.css';
+
+class MobileViewportErrorBoundary extends Component<
+  {
+    resetKey: string;
+    message: string;
+    retryLabel: string;
+    children: ReactNode;
+  },
+  { hasError: boolean }
+> {
+  override state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  override componentDidUpdate(prevProps: { resetKey: string }) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+      this.setState({ hasError: false });
+    }
+  }
+
+  override componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Error is isolated to the page viewport so the mobile dock stays usable.
+  }
+
+  override render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          role="alert"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 12,
+            padding: '48px 20px',
+            textAlign: 'center',
+            color: 'var(--text-secondary)'
+          }}
+        >
+          <span>{this.props.message}</span>
+          <Button
+            type="primary"
+            onClick={() => this.setState({ hasError: false })}
+          >
+            {this.props.retryLabel}
+          </Button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 export function MobileDock({
   children,
@@ -178,7 +233,13 @@ export function MobileDock({
         className="app-shell-content"
         data-flowbase-page-viewport={!profile ? '' : undefined}
       >
-        {children}
+        <MobileViewportErrorBoundary
+          resetKey={`${pathname}:${tab ?? ''}`}
+          message={t('dock.unavailable')}
+          retryLabel={t('dock.refresh')}
+        >
+          {children}
+        </MobileViewportErrorBoundary>
         {inbox.authenticated && <MobileTabPage key={scope} inbox={inbox} />}
       </Layout.Content>
       {!(profile && panel && accountPresentation[panel] === 'page') && (

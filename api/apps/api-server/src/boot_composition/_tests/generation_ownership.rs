@@ -274,54 +274,49 @@ async fn admitted_http_first_internal_dispatch_uses_old_generation_after_publica
 }
 
 #[tokio::test]
-async fn notification_subscription_outlives_publication_without_retaining_the_old_generation() {
-    use crate::_tests::support::{login_and_capture_cookie, test_config};
-    use control_plane::notifications::NotificationEventPublisher;
-    use futures_util::StreamExt;
-
+async fn independent_body_outlives_publication_without_retaining_the_old_generation() {
     let (state, _) = test_api_state_with_database_url().await;
-    let config = test_config();
-    let initial = crate::app_with_state_and_config(state.clone(), &config);
-    let publisher = ManagedGenerationPublisher::new(&state, config, vec![], initial).unwrap();
-    let ingress = publisher.ingress();
-    let (cookie, _) = login_and_capture_cookie(&ingress, "root", "change-me").await;
-    let user: Uuid = sqlx::query_scalar("select id from users where account='root'")
-        .fetch_one(state.store.pool())
-        .await
+    let owner = state
+        .extension_boot_snapshot
+        .as_ref()
+        .unwrap()
+        .publish_complete_catalog(&state)
         .unwrap();
-    let workspace = state.bootstrap_workspace_id;
-    let old = Arc::downgrade(&publisher.current_generation().unwrap().owner);
+    let initial = Router::new().route(
+        "/independent",
+        get(|| async {
+            (
+                axum::Extension(api_host_kernel::generation_dispatch::GenerationIndependentBody),
+                Body::from_stream(futures_util::stream::once(async {
+                    Ok::<_, std::io::Error>(Bytes::from_static(b"done"))
+                })),
+            )
+        }),
+    );
+    let publisher =
+        ManagedGenerationPublisher::new(&state, default_test_config(), vec![], initial).unwrap();
+    let old = Arc::downgrade(&owner);
+    drop(owner);
     let old_state = Arc::downgrade(&state);
-    let response = ingress
+    let response = publisher
+        .ingress()
         .oneshot(
             Request::builder()
-                .uri("/api/console/notifications/events")
-                .header("cookie", cookie)
+                .uri("/independent")
                 .body(Body::empty())
                 .unwrap(),
         )
         .await
         .unwrap();
     assert_eq!(response.status(), 200);
-    let mut events = response.into_body().into_data_stream();
-    let initial = events.next().await.unwrap().unwrap();
-    assert!(initial.starts_with(b"event: notification.changed"));
     drop(state);
     publisher.publish(publisher.prepare(vec![], BTreeMap::new()).await.unwrap());
     assert!(old.upgrade().is_none());
     assert!(old_state.upgrade().is_none());
-    publisher
-        .current_generation()
-        .unwrap()
-        .state
-        .notification_events
-        .publish(workspace, &[user]);
-    let next = tokio::time::timeout(std::time::Duration::from_secs(2), events.next())
-        .await
-        .unwrap()
-        .unwrap()
-        .unwrap();
-    assert_eq!(next, initial);
+    assert_eq!(
+        to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+        "done"
+    );
 }
 
 #[tokio::test]

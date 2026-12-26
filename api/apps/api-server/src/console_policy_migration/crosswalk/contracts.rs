@@ -79,7 +79,6 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
     core_authenticated_other(
         "core.authenticated",
         &[
-            "notifications.events.subscribe",
             "notifications.channels.list",
             "notifications.messages.list",
             "notifications.messages.read",

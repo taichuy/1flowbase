@@ -69,9 +69,6 @@ pub trait NotificationProviderPort: Send + Sync {
         input: Value,
     ) -> Result<Value>;
 }
-pub trait NotificationEventPublisher: Send + Sync {
-    fn publish(&self, workspace_id: Uuid, recipient_user_ids: &[Uuid]);
-}
 
 #[derive(Clone, Serialize)]
 pub struct NotificationTypeCatalogEntry {
@@ -131,7 +128,6 @@ pub struct NotificationService<R> {
     master_key: String,
     provider: Option<Arc<dyn NotificationProviderPort>>,
     commands: Option<Arc<dyn CommunicationCommandProviderPort>>,
-    events: Option<Arc<dyn NotificationEventPublisher>>,
     communication_lifecycle_observer: Option<Arc<dyn CommunicationLifecycleObserver>>,
 }
 
@@ -149,7 +145,6 @@ impl<R> NotificationService<R> {
             master_key,
             provider: None,
             commands: None,
-            events: None,
             communication_lifecycle_observer: None,
         }
     }
@@ -162,10 +157,6 @@ impl<R> NotificationService<R> {
     }
     pub fn with_provider(mut self, provider: Arc<dyn NotificationProviderPort>) -> Self {
         self.provider = Some(provider);
-        self
-    }
-    pub fn with_events(mut self, events: Arc<dyn NotificationEventPublisher>) -> Self {
-        self.events = Some(events);
         self
     }
     pub fn with_communication_lifecycle_observer(
@@ -458,22 +449,16 @@ where
     }
     pub async fn unread(&self, actor: &ActorContext, id: Uuid) -> Result<SystemNotificationRecord> {
         self.ensure_actor(actor).await?;
-        let record = self
-            .repository
+        self.repository
             .mark_system_notification_unread(actor.current_workspace_id, actor.user_id, id)
             .await?
-            .ok_or(Error::NotFound("notification_message"))?;
-        self.publish(actor.current_workspace_id, &[actor.user_id]);
-        Ok(record)
+            .ok_or_else(|| Error::NotFound("notification_message").into())
     }
     pub async fn read_channel(&self, actor: &ActorContext, instance_id: Uuid) -> Result<u64> {
         self.ensure_actor(actor).await?;
-        let count = self
-            .repository
+        self.repository
             .mark_notification_channel_read(actor.current_workspace_id, actor.user_id, instance_id)
-            .await?;
-        self.publish(actor.current_workspace_id, &[actor.user_id]);
-        Ok(count)
+            .await
     }
     pub async fn messages(
         &self,
@@ -493,27 +478,16 @@ where
     }
     pub async fn read(&self, actor: &ActorContext, id: Uuid) -> Result<SystemNotificationRecord> {
         self.ensure_actor(actor).await?;
-        let record = self
-            .repository
+        self.repository
             .mark_system_notification_read(actor.current_workspace_id, actor.user_id, id)
             .await?
-            .ok_or(Error::NotFound("notification_message"))?;
-        self.publish(actor.current_workspace_id, &[actor.user_id]);
-        Ok(record)
+            .ok_or_else(|| Error::NotFound("notification_message").into())
     }
     pub async fn read_all(&self, actor: &ActorContext) -> Result<u64> {
         self.ensure_actor(actor).await?;
-        let count = self
-            .repository
+        self.repository
             .mark_all_system_notifications_read(actor.current_workspace_id, actor.user_id)
-            .await?;
-        self.publish(actor.current_workspace_id, &[actor.user_id]);
-        Ok(count)
-    }
-    fn publish(&self, workspace_id: Uuid, users: &[Uuid]) {
-        if let Some(events) = &self.events {
-            events.publish(workspace_id, users);
-        }
+            .await
     }
 }
 
@@ -815,7 +789,6 @@ where
                     &input.content,
                 )
                 .await?;
-            self.publish(actor.current_workspace_id, &users);
             json!({"notification_ids":records.iter().map(|record|record.id).collect::<Vec<_>>(),"recipient_count":records.len()})
         } else {
             let mut config = instance

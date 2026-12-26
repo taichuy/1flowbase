@@ -678,7 +678,10 @@ describe('FrontStagePage - runtime canvas state', () => {
     const assemblyContentSlot = screen.getByTestId(
       'block-slot-assembly-content'
     );
-    fireEvent.click(assemblyContentSlot);
+    await act(async () => {
+      fireEvent.click(assemblyContentSlot);
+      await vi.dynamicImportSettled();
+    });
     fireEvent.click(
       await within(assemblyContentSlot).findByRole('button', {
         name: i18nText('frontstage', 'auto.edit_block')

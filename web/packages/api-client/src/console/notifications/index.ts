@@ -1,5 +1,5 @@
 import type { ConsolePluginFormSchema } from '../modeling/model-providers';
-import { apiFetch, apiFetchVoid, getDefaultApiBaseUrl } from '../../transport';
+import { apiFetch, apiFetchVoid } from '../../transport';
 
 export interface NotificationAuthorizationDescriptor {
   supports_delivery_window?: boolean;
@@ -342,23 +342,5 @@ export const getNotificationSendLog = (id: string, signal?: AbortSignal) =>
     path: `${managementPath}/logs/${encodeURIComponent(id)}`,
     signal
   });
-/** The session cookie is the same credential used by apiFetch. Every open,
- * including reconnect, requests a fresh HTTP snapshot from the consumer. */
-export function subscribeNotificationChanges(
-  onRefresh: () => void,
-  onConnectionChange: (connected: boolean) => void,
-  baseUrl = getDefaultApiBaseUrl()
-) {
-  const source = new EventSource(`${baseUrl}${path}/events`, {
-    withCredentials: true
-  });
-  source.onopen = () => {
-    onConnectionChange(true);
-    onRefresh();
-  };
-  source.onerror = () => onConnectionChange(false);
-  source.addEventListener('notification.changed', onRefresh);
-  return () => source.close();
-}
 
 export * from './communications';

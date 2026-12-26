@@ -302,6 +302,29 @@
   }
 }
 
+[data-flowbase-page-viewport] .section-page-layout--viewport,
+[data-flowbase-page-viewport]
+  .section-page-layout--viewport
+  :is(
+    .section-page-layout__shell,
+    .section-page-layout__content,
+    .section-page-layout__content > *
+  ) {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+
+[data-flowbase-page-viewport] .section-page-layout--viewport {
+  min-height: var(--flowbase-viewport-height);
+}
+
+[data-flowbase-page-viewport]
+  .section-page-layout--viewport
+  .section-page-layout__content {
+  padding: var(--flowbase-page-inset) 0;
+}
+
 .section-page-layout__nav .ant-menu-item:has(:focus-visible) {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;

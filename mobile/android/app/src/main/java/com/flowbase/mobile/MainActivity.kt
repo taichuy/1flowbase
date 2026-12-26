@@ -6,25 +6,30 @@ import android.app.AlertDialog
 import android.app.DownloadManager
 import android.window.OnBackInvokedDispatcher
 import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.view.WindowInsets
-import android.webkit.*
+import org.mozilla.geckoview.*
+import org.mozilla.geckoview.GeckoSession.NavigationDelegate
 import android.widget.*
 
 class MainActivity : Activity() {
     private val prefs by lazy { getSharedPreferences("connection", MODE_PRIVATE) }
     private val bridge = MobileBridge(this) { configure() }
     private lateinit var root: FrameLayout
-    private var browser: WebView? = null
+    private var browser: GeckoView? = null
+    private var session: GeckoSession? = null
+    private var transport: GeckoBridgePort? = null
+    private val prompts = GeckoPromptDelegate(this)
+    private val runtime get() = sharedRuntime ?: GeckoRuntime.create(applicationContext,
+        GeckoRuntimeSettings.Builder().remoteDebuggingEnabled(debug).consoleOutput(debug).build()
+    ).also { sharedRuntime = it }
     private var form: View? = null
-    private var pick: ValueCallback<Array<Uri>>? = null
-    private var document = 0
-    private var pickingDocument = -1
+    private var switching = false
+    private var canGoBack = false
     private var failed = false
     private val state = HostState()
     private val backDispatcher = HostBackDispatcher(::trace, ::nativeBack)
@@ -33,7 +38,7 @@ class MainActivity : Activity() {
     private var committed: String? = null
     private var recovering = false
     private var pendingRecovery = false
-    private val debug get() = applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0
+    private val debug by lazy { applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0 }
     private fun trace(message: String) { if (debug) android.util.Log.i("FlowHost", message) }
 
     private val site get() = prefs.getString("site", null)?.let(::server)
@@ -58,7 +63,6 @@ class MainActivity : Activity() {
             if (state.running) control.snapshot()
         }
         network.start()
-        if (debug) WebView.setWebContentsDebuggingEnabled(true)
         site?.let { open(it) } ?: configure()
     }
 
@@ -71,16 +75,7 @@ class MainActivity : Activity() {
             else AlertDialog.Builder(this).setTitle("切换服务端？")
                 .setMessage("将清理当前登录会话和网页存储，连接到 $next。")
                 .setNegativeButton("取消", null).setPositiveButton("切换") { _, _ ->
-                    pendingRecovery = false
-                    browser?.clearCache(true)
-                    dispose()
-                    root.removeAllViews()
-                    root.addView(ProgressBar(this))
-                    WebStorage.getInstance().deleteAllData()
-                    CookieManager.getInstance().removeAllCookies {
-                        CookieManager.getInstance().flush()
-                        if (!isDestroyed && !isFinishing) save(next)
-                    }
+                    switchSite(current, next)
                 }.show()
         }
         form = page
@@ -88,8 +83,27 @@ class MainActivity : Activity() {
         root.addView(page)
         state.settingsVisible = true
         backDispatcher.cancel()
-        if (state.foreground) { control.snapshot(); browser?.onPause() }
+        if (state.foreground) { control.snapshot(); session?.setActive(false) }
         if (!failed) browser?.visibility = View.INVISIBLE
+    }
+
+    private fun switchSite(current: String, next: String) {
+        switching = true
+        pendingRecovery = false
+        dispose()
+        root.removeAllViews()
+        root.addView(ProgressBar(this))
+        fun finishSwitch(success: Boolean) {
+            if (isDestroyed || isFinishing) return
+            switching = false
+            save(if (success) next else current)
+            if (!success) {
+                configure()
+                Toast.makeText(this, "清理站点数据失败，请重试", Toast.LENGTH_SHORT).show()
+            }
+        }
+        runtime.storageController.clearData(StorageController.ClearFlags.ALL)
+            .accept({ finishSwitch(true) }, { finishSwitch(false) })
     }
 
     private fun dismissForm() {
@@ -110,115 +124,134 @@ class MainActivity : Activity() {
 
     private fun open(origin: String, target: String = origin) {
         root.removeAllViews()
-        val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(column)
-        val web = WebView(this)
+        val web = GeckoView(this)
         browser = web
+        val ua = "${GeckoSession.getDefaultUserAgent()} FlowbaseAndroid/2"
+        val page = GeckoSession(GeckoSessionSettings.Builder().userAgentOverride(ua).build())
+        session = page
+        canGoBack = false
+        val port = GeckoBridgePort(page, origin, control, bridge, ::trace)
+        transport = port
         val progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
         root.addView(progress, -1, dp(2))
-        column.addView(web, LinearLayout.LayoutParams(-1, 0, 1f))
-        val error = LinearLayout(this).apply {
+        root.addView(web, 0)
+        var retryUrl = target
+        val errorView = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = android.view.Gravity.CENTER
-            addView(button("无法打开工作空间，点此重试") { recovering = false; web.loadUrl(target) })
+            addView(button("无法打开工作空间，点此重试") {
+                dispose()
+                recovering = false
+                open(origin, retryUrl)
+            })
             addView(button("服务端设置") { configure() })
         }
-        column.addView(error, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(errorView)
         fun showFailure(value: Boolean) {
             failed = value
-            error.visibility = if (value) View.VISIBLE else View.GONE
+            errorView.visibility = if (value) View.VISIBLE else View.GONE
             web.visibility = if (value) View.GONE else if (form != null) View.INVISIBLE else View.VISIBLE
-            if (value) closeDocument()
+            if (value) {
+                progress.visibility = View.INVISIBLE
+                port.closeDocument()
+                prompts.close()
+            }
         }
         showFailure(false)
-        web.settings.apply {
-            // Presentation hint only. Native capabilities still require a scoped port.
-            userAgentString = "$userAgentString FlowbaseAndroid/2"
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            allowFileAccess = false
-            allowContentAccess = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-        }
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, false)
-        web.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (!request.isForMainFrame) return false
-                val uri = request.url
-                if (sameSite(origin, uri.toString())) return false
-                if (request.hasGesture() && uri.scheme in listOf("https", "http", "mailto", "tel")) {
-                    runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+        page.promptDelegate = prompts
+        page.navigationDelegate = object : NavigationDelegate {
+            override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
+                if (sameSite(origin, request.uri)) {
+                    if (request.target != NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
+                    page.loadUri(request.uri)
+                } else if (request.hasUserGesture && !request.isRedirect && state.running) {
+                    val uri = Uri.parse(request.uri)
+                    if (uri.scheme in listOf("https", "http", "mailto", "tel")) {
+                        runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                    }
                 }
-                return true
+                return GeckoResult.deny()
             }
-            override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) {
-                if (browser !== view) return
-                closeDocument()
-                showFailure(!sameSite(origin, url))
-                if (failed) view.stopLoading()
+            override fun onLocationChange(session: GeckoSession, url: String?,
+                perms: List<GeckoSession.PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
+                if (sameSite(origin, url)) committed = url
             }
-            override fun onPageFinished(view: WebView, url: String) {
-                if (browser !== view || failed || !sameSite(origin, url) || !sameSite(origin, view.url)) return
-                bridge.attach(view, origin)
-                control.attach(view, origin, document)
-                trace("finished document=$document")
+            override fun onCanGoBack(session: GeckoSession, value: Boolean) {
+                canGoBack = value
             }
-            override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-                if (browser === view && !failed && sameSite(origin, url)) committed = url
-            }
-            override fun onPageCommitVisible(view: WebView, url: String) {
-                if (browser !== view || failed || !sameSite(origin, url)) return
-                committed = url
-                if (recovering) {
-                    // A commit followed by an immediate crash is still the same recovery cycle.
-                    val generation = document
-                    view.postDelayed({ if (browser === view && document == generation) recovering = false }, RECOVERY_STABLE_MS)
+            override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
+                if (uri != null && sameSite(origin, uri)) {
+                    retryUrl = uri
+                    trace("load failed code=${error.code}")
+                    showFailure(true)
                 }
-            }
-            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
-                if (view !== browser) return true
-                trace("renderer gone crash=${detail.didCrash()} recovering=$recovering")
-                dispose()
-                pendingRecovery = true
-                if (state.running) root.post { if (pendingRecovery && state.running) resumeBrowser() }
-                return true
-            }
-            override fun onReceivedError(view: WebView, req: WebResourceRequest, error: WebResourceError) {
-                // HTTP response documents (including 401/403/404) belong to the site.
-                // Leave SSL handling at WebView's default cancel; never bypass certificate errors.
-                if (browser === view && req.isForMainFrame && sameSite(origin, req.url.toString()) &&
-                    error.errorCode in transportErrors) showFailure(true)
+                return null
             }
         }
-        web.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView, value: Int) {
-                if (view !== browser) return
+        page.progressDelegate = object : GeckoSession.ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) {
+                port.closeDocument()
+                prompts.close()
+                showFailure(false)
+                progress.progress = 0
+                progress.visibility = View.VISIBLE
+            }
+            override fun onProgressChange(session: GeckoSession, value: Int) {
                 progress.progress = value
-                progress.visibility = if (value == 100) View.INVISIBLE else View.VISIBLE
             }
-            override fun onShowFileChooser(view: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
-                if (pickingDocument != -1 || browser !== view || !sameSite(origin, view.url) || form != null) return false
-                val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType(params.acceptTypes.singleOrNull()?.takeIf { '/' in it } ?: "*/*")
-                    .putExtra(Intent.EXTRA_ALLOW_MULTIPLE, params.mode == FileChooserParams.MODE_OPEN_MULTIPLE)
-                return runCatching {
-                    startActivityForResult(intent, FILE)
-                    pick = callback; pickingDocument = document; true
-                }.getOrDefault(false)
+            override fun onPageStop(session: GeckoSession, success: Boolean) {
+                progress.visibility = View.INVISIBLE
+                if (success && recovering) web.postDelayed({
+                    if (page === this@MainActivity.session) recovering = false
+                }, RECOVERY_STABLE_MS)
             }
         }
-        web.setDownloadListener { url, _, _, _, _ ->
-            if (!sameSite(origin, url)) return@setDownloadListener
-            AlertDialog.Builder(this).setTitle("下载文件？").setMessage(Uri.parse(url).path)
-                .setNegativeButton("取消", null).setPositiveButton("下载") { _, _ ->
-                    val request = DownloadManager.Request(Uri.parse(url))
-                        .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                        .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "flowbase-${System.currentTimeMillis()}")
-                    runCatching { getSystemService(DownloadManager::class.java).enqueue(request) }
-                        .onFailure { Toast.makeText(this, "无法启动下载", Toast.LENGTH_SHORT).show() }
-                }.show()
+        page.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onCrash(session: GeckoSession) = rendererGone(session, "crash")
+            override fun onKill(session: GeckoSession) = rendererGone(session, "kill")
+            override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
+                response.body?.close()
+                if (state.running && sameSite(origin, response.uri)) {
+                    confirmDownload(page, Uri.parse(response.uri))
+                }
+            }
         }
-        web.loadUrl(target)
+        page.open(runtime)
+        web.setSession(page)
+        page.setActive(state.running)
+        runtime.webExtensionController.ensureBuiltIn("resource://android/assets/flowbase_bridge/",
+            "bridge@mobile.flowbase.com").accept({ extension ->
+            if (session === page && extension != null) {
+                port.bind(extension)
+                trace("GeckoView UA=$ua")
+                page.loadUri(target)
+            }
+        }, {
+            if (session === page) {
+                trace("extension failed ${it?.javaClass?.simpleName}")
+                showFailure(true)
+            }
+        })
+    }
+
+    private fun rendererGone(page: GeckoSession, reason: String) {
+        if (page !== session) return
+        trace("renderer $reason recovering=$recovering")
+        dispose()
+        pendingRecovery = true
+        root.post { if (pendingRecovery && state.running) resumeBrowser() }
+    }
+
+    private fun confirmDownload(page: GeckoSession, uri: Uri) {
+        AlertDialog.Builder(this).setTitle("下载文件？").setMessage(uri.path)
+            .setNegativeButton("取消", null).setPositiveButton("下载") { _, _ ->
+                if (page !== session) return@setPositiveButton
+                val request = DownloadManager.Request(uri)
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_DOWNLOADS, "flowbase-${System.currentTimeMillis()}")
+                runCatching { getSystemService(DownloadManager::class.java).enqueue(request) }
+                    .onFailure { Toast.makeText(this, "无法启动下载", Toast.LENGTH_SHORT).show() }
+            }.show()
     }
 
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
@@ -226,14 +259,7 @@ class MainActivity : Activity() {
         val response = data?.takeIf { result == RESULT_OK }
         when (code) {
             MobileBridge.PHOTO -> bridge.onPhoto(response)
-            FILE -> {
-                val files = response?.clipData?.let { clip ->
-                    (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }.toTypedArray()
-                } ?: response?.data?.let { arrayOf(it) }
-                pick?.onReceiveValue(files?.takeIf { document == pickingDocument && it.all { uri -> uri.scheme == "content" } })
-                pick = null
-                pickingDocument = -1
-            }
+            GeckoPromptDelegate.FILE -> prompts.onFileResult(response)
         }
     }
 
@@ -241,21 +267,24 @@ class MainActivity : Activity() {
     override fun onBackPressed() = back()
 
     private fun back() {
-        if (form != null || browser == null || failed) nativeBack() else control.requestBack()
+        if (switching) return
+        if (form != null || failed) nativeBack() else control.requestBack()
     }
 
     private fun nativeBack() {
-        val web = browser
+        val web = session
         when {
             form != null && site != null -> dismissForm()
-            web != null && web.canGoBack() -> web.goBack()
+            web != null && canGoBack -> web.goBack()
             web != null -> {
                 // Also reachable on the sign-in screen and on older Web deployments.
-                val link = web.url?.takeIf { sameSite(site ?: "", it) }?.let {
+                val link = committed?.let {
                     Uri.parse(it).buildUpon().clearQuery().fragment(null).build().toString()
                 }
                 val actions = linkedMapOf<String, () -> Unit>(
-                    "刷新" to { if (failed) site?.let { web.loadUrl(it) } else web.reload() },
+                    "刷新" to {
+                        if (failed) site?.let { origin -> dispose(); open(origin) } else web.reload()
+                    },
                     "服务端设置" to { configure() }
                 )
                 if (!failed && link != null) actions["分享"] = { bridge.share(link) }
@@ -272,7 +301,7 @@ class MainActivity : Activity() {
             if (isFinishing || isDestroyed) return
             pendingRecovery = false
             val origin = site ?: return configure()
-            val target = committed?.takeIf { sameSite(origin, it) } ?: origin
+            val target = committed ?: origin
             if (recovering) {
                 root.removeAllViews()
                 root.addView(LinearLayout(this).apply {
@@ -283,10 +312,9 @@ class MainActivity : Activity() {
                 return
             }
             recovering = true
-            trace("rebuild sameSite=${sameSite(origin, target)}")
             open(origin, target)
         }
-        browser?.onResume()
+        session?.setActive(true)
         control.snapshot()
     }
     override fun onStart() {
@@ -294,16 +322,12 @@ class MainActivity : Activity() {
         state.foreground = true
         state.resumeSeq++
         trace("start ${state.resumeSeq}")
-        if (form == null) resumeBrowser()
-    }
-    override fun onPause() {
-        CookieManager.getInstance().flush()
-        super.onPause()
+        if (state.running) resumeBrowser()
     }
     override fun onStop() {
         state.foreground = false
         backDispatcher.cancel()
-        if (form == null) { control.snapshot(); browser?.onPause() }
+        if (form == null) { control.snapshot(); session?.setActive(false) }
         trace("stop")
         super.onStop()
     }
@@ -318,19 +342,19 @@ class MainActivity : Activity() {
         super.onLowMemory()
         onTrimMemory(TRIM_MEMORY_RUNNING_CRITICAL)
     }
-    private fun closeDocument() {
-        document++
-        control.close()
-        bridge.close()
-        pick?.onReceiveValue(null)
-        pick = null
-    }
     private fun dispose() {
-        val old = browser ?: return
+        val old = session ?: return
+        session = null
+        old.navigationDelegate = null
+        old.progressDelegate = null
+        old.contentDelegate = null
+        old.promptDelegate = null
+        transport?.close()
+        transport = null
+        prompts.close()
+        browser?.releaseSession()
         browser = null
-        closeDocument()
-        (old.parent as? android.view.ViewGroup)?.removeView(old)
-        old.destroy()
+        if (old.isOpen) old.close()
     }
     override fun onDestroy() {
         pendingRecovery = false
@@ -339,9 +363,7 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
     companion object {
-        private const val FILE = 12
+        private var sharedRuntime: GeckoRuntime? = null
         private const val RECOVERY_STABLE_MS = 5000L
-        private val transportErrors = setOf(WebViewClient.ERROR_HOST_LOOKUP, WebViewClient.ERROR_CONNECT,
-            WebViewClient.ERROR_TIMEOUT, WebViewClient.ERROR_IO, WebViewClient.ERROR_FAILED_SSL_HANDSHAKE)
     }
 }

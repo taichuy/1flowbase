@@ -434,11 +434,6 @@ fn health_and_upgrade_capabilities_use_the_existing_control_owner_without_busine
             "/api/console/assistant/runs/websocket",
             ApiEventUnavailableReason::ProtocolControl,
         ),
-        (
-            "GET",
-            "/api/console/notifications/events",
-            ApiEventUnavailableReason::ProtocolControl,
-        ),
     ] {
         assert_eq!(
             unbound_control_reason(method, path, None, None),

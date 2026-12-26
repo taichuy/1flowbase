@@ -39,11 +39,16 @@ export function installHostControl(target: Window) {
     applied = 0;
   }
   function connect(e: MessageEvent) {
+    const trustedOrigin =
+      (e.source === null &&
+        ['', 'null', target.location.origin].includes(e.origin)) ||
+      (e.source === target &&
+        target.location.origin !== 'null' &&
+        e.origin === target.location.origin);
     if (
       target !== target.top ||
       !e.isTrusted ||
-      e.source !== null ||
-      !['', 'null', target.location.origin].includes(e.origin) ||
+      !trustedOrigin ||
       e.data !== '1flowbase.host.v1' ||
       e.ports.length !== 1
     )

@@ -31,8 +31,7 @@ vi.mock('@1flowbase/api-client', async (importOriginal) => {
     ...actual,
     getConsoleNavigation,
     fetchConsoleShellSurfaces: vi.fn().mockResolvedValue({ items: [] }),
-    getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 }),
-    subscribeNotificationChanges: vi.fn(() => () => {})
+    getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 })
   };
 });
 
@@ -473,7 +472,7 @@ describe('AppShellFrame', () => {
       '.app-shell-actions .app-shell-design-menu.ant-menu-horizontal'
     );
     expect(appShellCss).toMatch(
-      /\.app-shell-language-label,\n {2}\.app-shell-account-label,[\s\S]*?display: none;/
+      /\.app-shell-language-label,\r?\n {2}\.app-shell-account-label,[\s\S]*?display: none;/
     );
     expect(appShellCss).toMatch(
       /@media \(max-width: 991px\) \{[\s\S]*?\.app-shell-header\.ant-layout-header \{[\s\S]*?overflow-x: auto;/
@@ -496,7 +495,7 @@ describe('AppShellFrame', () => {
       /\.app-shell-menu\.ant-menu-horizontal \{([\s\S]*?)\n\}/
     )?.[1];
     const menuItemRule = appShellCss.match(
-      /\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-item,\n\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-overflow-item \{([\s\S]*?)\n\}/
+      /\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-item,\r?\n\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-overflow-item \{([\s\S]*?)\n\}/
     )?.[1];
 
     expect(navigationSource).not.toContain('disabledOverflow');

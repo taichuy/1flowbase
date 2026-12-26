@@ -22,8 +22,7 @@ export {
   markNotificationRead,
   markAllNotificationsRead,
   markNotificationChannelRead,
-  markNotificationUnread,
-  subscribeNotificationChanges
+  markNotificationUnread
 } from '@1flowbase/api-client';
 export const notificationQueryKey = (scope: string) =>
   ['notifications', scope] as const;

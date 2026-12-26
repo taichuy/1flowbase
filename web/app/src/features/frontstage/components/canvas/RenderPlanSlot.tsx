@@ -44,6 +44,7 @@ import {
 import type { FrontstageRuntimeDemandPriority } from '../../lib/page-canvas/runtime-demand';
 import { resolveFrontstageViewportDemandPriority } from '../../lib/page-canvas/runtime-demand';
 
+import { frontstageScrollOwner } from '../../lib/page-canvas/geometry/use-canvas-viewport-height';
 import type { FrontstageIntrinsicMeasurementContext } from '../../lib/page-canvas/auto-height-layout';
 import type { FrontstageNativePreparationSource } from '../../lib/page-canvas/native-runtime-preparation';
 
@@ -82,6 +83,7 @@ type RenderPlanSlotProps = {
   ) => void;
   intrinsicHeight?: number;
   allocatedHeightEpoch?: number;
+  localViewport?: boolean;
   fillsPageViewport?: boolean;
   onRuntimeDemandChange?: (
     blockId: string,
@@ -222,6 +224,7 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
   onAutoHeightChange,
   intrinsicHeight,
   allocatedHeightEpoch,
+  localViewport = false,
   fillsPageViewport = false,
   onRuntimeDemandChange,
   onRuntimeRetry,
@@ -329,9 +332,7 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
       field: 'visible' | 'withinEnterMargin' | 'withinExitMargin',
       rootMargin: string
     ) => {
-      const root = node.closest<HTMLElement>(
-        '[data-flowbase-frontstage-scroll-owner]'
-      );
+      const root = frontstageScrollOwner(node);
       const observer = new IntersectionObserver(
         ([entry]) => {
           viewportDemand.current[field] = entry?.isIntersecting === true;
@@ -425,10 +426,15 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
   } else {
     borderStyle = isSelected
       ? { border: '2px solid var(--color-accent)' }
-      : { border: '1px solid transparent' };
+      : {
+          border:
+            'calc(var(--flowbase-page-inset, 16px) / 16) solid transparent'
+        };
   }
 
   const isToolbarVisible = !!(isDesignMode && (isHovered || isSelected));
+  const pageFlow = localViewport && !isDesignMode;
+  const expandSlot = pageFlow && fillsPageViewport;
   const contentViewportStyle: CSSProperties = {
     width: '100%',
     maxWidth: '100%',
@@ -439,14 +445,15 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
         ? FRONTSTAGE_DESIGN_PREVIEW_MIN_HEIGHT
         : undefined,
     boxSizing: 'border-box',
-    overflow: fillsPageViewport
-      ? 'auto'
-      : isDesignMode
-        ? 'clip'
-        : isFixedHeight
-          ? 'auto'
+    overflow:
+      !pageFlow && (fillsPageViewport || (isFixedHeight && !isDesignMode))
+        ? 'auto'
+        : isDesignMode
+          ? 'clip'
           : 'visible',
-    padding: isDesignMode ? '40px 24px 20px' : 12,
+    padding: isDesignMode
+      ? '40px 24px 20px'
+      : 'calc(var(--flowbase-page-inset, 16px) * 0.75)',
     ...(isDesignMode
       ? {
           position: 'relative',
@@ -542,11 +549,19 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
           height: fillsPageViewport
             ? '100%'
             : `calc(100% - ${FRONTSTAGE_GRID_ROW_GAP}px)`,
-          overflow: isFixedHeight ? 'hidden' : 'visible',
+          // A stretched grid track takes the larger of the allocation and intrinsic content.
+          ...(expandSlot && {
+            display: 'grid',
+            gridTemplateColumns: 'minmax(0, 1fr)',
+            height: 'auto',
+            minHeight: '100%',
+            '--frontstage-block-app-height': '100%'
+          }),
+          overflow: isFixedHeight && !pageFlow ? 'hidden' : 'visible',
           ...borderStyle,
           position: 'relative',
           transition: 'border-color 0.15s, background 0.15s',
-          contentVisibility: 'auto',
+          contentVisibility: pageFlow ? 'visible' : 'auto',
           containIntrinsicSize: `auto ${Math.max(
             1,
             intrinsicHeight ?? FRONTSTAGE_DEFAULT_AUTO_HEIGHT_PX
@@ -672,9 +687,8 @@ const blockFrameBaseStyle: CSSProperties = {
   height: '100%',
   minWidth: 0,
   boxSizing: 'border-box',
-  borderRadius: 8,
+  borderRadius: 'calc(var(--flowbase-page-inset, 16px) / 2)',
   background: '#fff',
-  overflow: 'hidden',
   boxShadow: '0 14px 40px rgba(var(--color-accent-rgb), 0.05)'
 };
 

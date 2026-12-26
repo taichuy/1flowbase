@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   NotificationChannel,
   NotificationReadStatus
 } from '@1flowbase/api-client';
+import { hostState, subscribeHost } from '../../../shared/surface/host-control';
 import { useAuthStore } from '../../../state/auth-store';
 import {
   ensureConsoleOperationAccess,
@@ -17,8 +18,7 @@ import {
   notificationChannelsOptions,
   notificationMessagesOptions,
   notificationQueryKey,
-  notificationUnreadOptions,
-  subscribeNotificationChanges
+  notificationUnreadOptions
 } from '../api/queries';
 
 const writeOperations = {
@@ -31,13 +31,11 @@ const firstPage = (): CursorState => ({ previous: [] });
 type InboxLifecycle = {
   scope: string;
   authenticated: boolean;
-  activeBackground: boolean;
   client: ReturnType<typeof useQueryClient>;
   resetWrite: () => void;
 };
 type InboxState = {
   lifecycle: InboxLifecycle;
-  connected: boolean;
   selected?: NotificationChannel;
   read_status: NotificationReadStatus;
   channels: CursorState;
@@ -45,7 +43,6 @@ type InboxState = {
 };
 const initialState = (lifecycle: InboxLifecycle): InboxState => ({
   lifecycle,
-  connected: false,
   read_status: 'all',
   channels: firstPage(),
   messages: firstPage()
@@ -63,15 +60,6 @@ export function useNotificationInbox(open: boolean) {
   const canMarkRead = authenticated;
   const csrfToken = useAuthStore((state) => state.csrfToken) ?? '';
   const client = useQueryClient();
-  const [backgroundReady, setBackgroundReady] = useState(() =>
-    Boolean(import.meta.env.VITEST)
-  );
-  useEffect(() => {
-    if (backgroundReady) return undefined;
-    const timer = setTimeout(() => setBackgroundReady(true), 1_500);
-    return () => clearTimeout(timer);
-  }, [backgroundReady]);
-  const activeBackground = open || backgroundReady;
   const write = useMutation({
     mutationFn: async ({
       id,
@@ -99,23 +87,20 @@ export function useNotificationInbox(open: boolean) {
   });
   const resetWrite = write.reset;
   const [stored, setStored] = useState(() =>
-    initialState({ scope, authenticated, activeBackground, client, resetWrite })
+    initialState({ scope, authenticated, client, resetWrite })
   );
   let state = stored;
   const previous = stored.lifecycle;
-  // Reset before queries observe old selection or cursors. Keep the same reset
-  // boundary as the subscription, even when auth changes without a new scope.
+  // Reset before queries observe old selection or cursors, even within the same scope.
   if (
     previous.scope !== scope ||
     previous.authenticated !== authenticated ||
-    previous.activeBackground !== activeBackground ||
     previous.client !== client ||
     previous.resetWrite !== resetWrite
   ) {
     state = initialState({
       scope,
       authenticated,
-      activeBackground,
       client,
       resetWrite
     });
@@ -126,11 +111,17 @@ export function useNotificationInbox(open: boolean) {
     setStored((current) =>
       current.lifecycle === lifecycle ? change(current) : current
     );
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: notificationQueryKey(scope) });
+  const refresh = useCallback(
+    () =>
+      client.invalidateQueries(
+        { queryKey: notificationQueryKey(scope) },
+        { cancelRefetch: false }
+      ),
+    [client, scope]
+  );
   const unread = useQuery({
     ...notificationUnreadOptions(scope),
-    enabled: authenticated && activeBackground
+    enabled: authenticated
   });
   const channels = useQuery({
     ...notificationChannelsOptions(scope, {
@@ -162,22 +153,29 @@ export function useNotificationInbox(open: boolean) {
       (item) => item.instance_id === state.selected?.instance_id
     ) ?? state.selected;
   useEffect(() => {
-    const { activeBackground, authenticated, client, scope } = lifecycle;
     resetWrite();
-    if (!authenticated || !activeBackground) return;
-    return subscribeNotificationChanges(
-      () =>
-        void client.invalidateQueries({
-          queryKey: notificationQueryKey(scope)
-        }),
-      (connected) =>
-        setStored((current) =>
-          current.lifecycle === lifecycle && current.connected !== connected
-            ? { ...current, connected }
-            : current
-        )
-    );
   }, [lifecycle, resetWrite]);
+  useEffect(() => {
+    if (authenticated && open) void refresh();
+  }, [authenticated, open, refresh]);
+  useEffect(() => {
+    if (!authenticated) return;
+    let resumeSeq = hostState()?.state.resumeSeq ?? 0;
+    const unsubscribe = subscribeHost(({ state }) => {
+      if (state.foreground && state.resumeSeq > resumeSeq) {
+        resumeSeq = state.resumeSeq;
+        void refresh();
+      }
+    });
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') void refresh();
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      unsubscribe();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [authenticated, refresh]);
   const paginate = (
     section: 'channels' | 'messages',
     direction: 'next' | 'previous'
@@ -222,7 +220,6 @@ export function useNotificationInbox(open: boolean) {
     selected,
     write,
     refresh,
-    connected: state.connected,
     read_status: state.read_status,
     setReadStatus: (read_status: NotificationReadStatus) => {
       resetWrite();

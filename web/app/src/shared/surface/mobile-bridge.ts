@@ -78,12 +78,17 @@ function receive(data: unknown) {
 
 export function installMobileBridge(target: Window) {
   function connect(event: MessageEvent) {
-    // Android targets the exact page origin, but has no sending WindowProxy.
+    // WebView posts with source === null; GeckoView built-in extension posts from top window with exact origin.
+    const trustedOrigin =
+      (event.source === null &&
+        ['', 'null', target.location.origin].includes(event.origin)) ||
+      (event.source === target &&
+        target.location.origin !== 'null' &&
+        event.origin === target.location.origin);
     if (
       target !== target.top ||
       !event.isTrusted ||
-      event.source !== null ||
-      !['', 'null', target.location.origin].includes(event.origin) ||
+      !trustedOrigin ||
       event.data !== '1flowbase.mobile.v1' ||
       event.ports.length !== 1
     )

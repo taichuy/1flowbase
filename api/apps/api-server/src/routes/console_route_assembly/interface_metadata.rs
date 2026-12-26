@@ -384,7 +384,6 @@ pub(super) fn static_english_interface_summary(interface_id: &str) -> String {
         "notifications.messages.unread_count" => Some("Count my unread notifications"),
         "notifications.messages.read" => Some("Mark my notification read"),
         "notifications.messages.read_all" => Some("Mark all my notifications read"),
-        "notifications.events.subscribe" => Some("Subscribe to notification refresh signals"),
 
         "files.access_links.create" => Some("Create a temporary public file link"),
         "applications.logs.otlp.export" => Some("OTLP JSON file"),
@@ -675,7 +674,6 @@ pub(super) fn compile_console_interface_metadata(
             "notifications.messages.unread_count" => "Count only unread messages owned by the authenticated recipient in the current workspace.".to_owned(),
             "notifications.messages.read" => "Mark only the authenticated recipient message read, preserving the original read timestamp on repeated calls.".to_owned(),
             "notifications.messages.read_all" => "Mark all unread messages of the authenticated recipient in the current workspace read.".to_owned(),
-            "notifications.events.subscribe" => "Open an authenticated recipient-scoped protocol stream carrying only inbox refresh signals; reconnect readers load database facts.".to_owned(),
 
             "files.access_links.create" => "Check the current caller file record read permission and create an ephemeral, time-limited link usable without login. Does not modify the stored stable access path.".to_owned(),
             "get_current_run_context" => "Resolve client-declared MCP thread and turn metadata against readable log applications in the current workspace. Return explicit missing, invalid, conflicting, absent or ambiguous states without guessing a run identity.".to_owned(),

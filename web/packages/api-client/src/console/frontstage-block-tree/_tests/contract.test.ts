@@ -33,6 +33,20 @@ describe('frontstage block tree client contract', () => {
     );
   });
 
+  test('keeps the tab and limit on WebViews without URLSearchParams.size', async () => {
+    const size = vi.spyOn(URLSearchParams.prototype, 'size', 'get');
+    try {
+      size.mockReturnValue(undefined as unknown as number);
+      await expect(
+        listConsoleFrontstageBlockRoots('page', { tab_id: 'tab/1', limit: 25 })
+      ).resolves.toMatchObject({
+        path: '/api/console/frontstage/pages/page/blocks?tab_id=tab%2F1&limit=25'
+      });
+    } finally {
+      size.mockRestore();
+    }
+  });
+
   test('AC-001/003 uses exact auth-scoped page routes without a workspace URL segment', async () => {
     await expect(
       listConsoleFrontstageBlockRoots('page/1', {

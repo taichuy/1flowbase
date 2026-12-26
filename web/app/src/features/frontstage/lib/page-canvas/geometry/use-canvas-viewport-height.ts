@@ -1,5 +1,12 @@
 import { useLayoutEffect, useState } from 'react';
 
+export function frontstageScrollOwner(node: HTMLElement) {
+  return (
+    node.closest<HTMLElement>('[data-flowbase-page-viewport]') ??
+    node.closest<HTMLElement>('[data-flowbase-frontstage-scroll-owner]')
+  );
+}
+
 /** Allocate the remaining page viewport, independent of the block's content. */
 export function useFrontstageCanvasViewportHeight(
   canvas: HTMLElement | null,
@@ -10,7 +17,7 @@ export function useFrontstageCanvasViewportHeight(
 
   useLayoutEffect(() => {
     const owner = canvas?.closest<HTMLElement>(
-      '[data-flowbase-frontstage-scroll-owner]'
+      '[data-flowbase-frontstage-scroll-owner], [data-flowbase-page-viewport]'
     );
     const view = canvas?.ownerDocument.defaultView;
     if (!enabled || !canvas || !owner || !view) {
