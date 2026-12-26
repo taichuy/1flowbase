@@ -6,6 +6,12 @@ pub(super) fn contributions(
 ) -> Result<Vec<InterfaceRegistryContribution>, RegistryCompilationError> {
     Ok(vec![
         InterfaceRegistryContribution::new(
+            "api-server.mobile-navigation",
+            &["console.mobile_navigation.get", "system.mobile_navigation.save"],
+            &["api-server.mobile-navigation"],
+            crate::routes::branding::mobile::compile_registry(state.store.clone())?,
+        ),
+        InterfaceRegistryContribution::new(
             "api-server.system-branding",
             &["system.branding.get", "system.branding.save"],
             &["api-server.system-branding"],

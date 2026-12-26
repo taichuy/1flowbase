@@ -32,6 +32,23 @@ const FRONTSTAGE_NATIVE_REACT_MODULE_EXTRA_LIBS = [
 ];
 
 describe('frontend Monaco module declarations', () => {
+  test('mobile exposes only the supported commands with precise payloads and results', () => {
+    expect(typeCheckSource({
+      extraLibs: FRONTEND_DECLARATIONS,
+      source: `import { mobile } from '@1flowbase/mobile';
+const available: boolean = mobile.supports('camera.capture');
+const image: Promise<string> = mobile.camera.capture();
+const shared: Promise<true> = mobile.share({ text: 'hello' });
+const opened: Promise<true> = mobile.settings.open();
+// @ts-expect-error unknown capability
+mobile.supports('camera');
+// @ts-expect-error text is required
+mobile.share({ url: 'example' });
+// @ts-expect-error JPEG is a string, not an acknowledgement
+const wrong: Promise<boolean> = mobile.camera.capture();`
+    })).toEqual([]);
+  });
+
   test('resizable drawer module exposes typed shared drawer props', () => {
     expect(
       typeCheckSource({

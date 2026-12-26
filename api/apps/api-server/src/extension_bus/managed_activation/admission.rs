@@ -492,24 +492,32 @@ impl ManagedExtensionComposition {
         created: &mut Vec<ManagedExecutionHandle>,
         partition: &mut Partition,
     ) -> Result<()> {
+        let mut requests = Vec::with_capacity(p.manifest.module.contributions.len());
         for c in &p.manifest.module.contributions {
             let identity = execution_identity(workspace, p, c)?;
-            if partition.activated.contains_key(&identity) {
-                continue;
-            }
-            let handle = self
-                .backend
-                .activate_managed_contribution(RuntimeManagedActivation {
+            if !partition.activated.contains_key(&identity) {
+                requests.push(RuntimeManagedActivation {
                     plugin_id: p.installation.plugin_id.clone(),
                     artifact: RuntimeArtifactReference::new(p.installation.id.to_string())?,
-                    identity: identity.clone(),
-                })
-                .await?;
+                    identity,
+                });
+            }
+        }
+        let mut mounted = Vec::with_capacity(requests.len());
+        let result = self
+            .backend
+            .activate_managed_package(requests, &mut mounted)
+            .await;
+        // Always register a partially mounted prefix for the existing rollback path.
+        for handle in mounted {
             if !owned.contains(&handle) {
                 created.push(handle.clone());
             }
-            partition.activated.insert(identity, handle);
+            partition
+                .activated
+                .insert(handle.identity().clone(), handle);
         }
+        result?;
         Ok(())
     }
 }

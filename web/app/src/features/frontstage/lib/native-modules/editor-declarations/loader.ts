@@ -18,34 +18,40 @@ function isImmutableDeclarationResourceUrl(url: string): boolean {
   return IMMUTABLE_DECLARATION_RESOURCE_RE.test(pathname);
 }
 
+type ResourceFlights = Map<string, Promise<readonly BlockSourceExtraLib[]>>;
+// Plugin projections differ in local declarations, not in immutable index files.
+const sharedResources = new WeakMap<NativeDeclarationIndex, ResourceFlights>();
+
 export function createNativeDeclarationLoader(
   index: NativeDeclarationIndex,
   frontendDeclarations: readonly BlockSourceExtraLib[],
   fetchResource: (
     url: string
-  ) => Promise<readonly BlockSourceExtraLib[]> = async (url) => {
-    const response = isImmutableDeclarationResourceUrl(url)
-      ? await fetch(url, { cache: 'force-cache' })
-      : await fetch(url);
-    if (!response.ok)
-      throw new Error(`Declaration resource failed (${response.status})`);
-    return response.json();
-  }
+  ) => Promise<readonly BlockSourceExtraLib[]> = fetchDeclaration
 ): BlockSourceDeclarationLoader {
-  const flights = new Map<string, Promise<readonly BlockSourceExtraLib[]>>();
+  const flights: ResourceFlights = new Map();
+  const shared =
+    sharedResources.get(index) ??
+    new Map<string, Promise<readonly BlockSourceExtraLib[]>>();
+  if (fetchResource === fetchDeclaration) sharedResources.set(index, shared);
   const frontend = new Map(
     frontendDeclarations.map((file) => [file.source, file])
   );
   const fetchOnce = (id: string) => {
-    let flight = flights.get(id);
+    const url = index.resources[id];
+    if (!url) throw new Error(`Missing declaration resource ${id}`);
+    const cache =
+      fetchResource === fetchDeclaration &&
+      isImmutableDeclarationResourceUrl(url)
+        ? shared
+        : flights;
+    let flight = cache.get(url);
     if (!flight) {
-      const url = index.resources[id];
-      if (!url) throw new Error(`Missing declaration resource ${id}`);
       flight = fetchResource(url);
-      flights.set(id, flight);
+      cache.set(url, flight);
       const attempt = flight;
       void attempt.catch(() => {
-        if (flights.get(id) === attempt) flights.delete(id);
+        if (cache.get(url) === attempt) cache.delete(url);
       });
     }
     return flight;
@@ -88,4 +94,15 @@ export function createNativeDeclarationLoader(
     loadAll: () =>
       loadSources([...Object.keys(index.roots), ...frontend.keys()])
   };
+}
+
+async function fetchDeclaration(
+  url: string
+): Promise<readonly BlockSourceExtraLib[]> {
+  const response = isImmutableDeclarationResourceUrl(url)
+    ? await fetch(url, { cache: 'force-cache' })
+    : await fetch(url);
+  if (!response.ok)
+    throw new Error(`Declaration resource failed (${response.status})`);
+  return response.json();
 }

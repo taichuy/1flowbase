@@ -1,6 +1,8 @@
+import { rendererFor } from '../shared/surface';
 import { useSystemMetadata } from '../shared/api/system-metadata';
 import { NotificationBell } from '../features/notifications/components/NotificationBell';
-import { useLayoutEffect, type PropsWithChildren } from 'react';
+import { onlineManager } from '@tanstack/react-query';
+import { useSyncExternalStore, useLayoutEffect, type PropsWithChildren } from 'react';
 
 import { AppShell } from '@1flowbase/ui';
 import { Link } from '@tanstack/react-router';
@@ -19,6 +21,8 @@ import { SettingsChromeMenu } from './SettingsChromeMenu';
 import { getSecondaryChromeRoutes } from '../routes/route-helpers';
 import { EmbeddedAgentAssistant } from '../features/agent-flow/components/embedded-assistant/EmbeddedAgentAssistant';
 import './app-shell.css';
+import { MobileNavigation } from './mobile/MobilePage';
+import { MobileDock } from './mobile/MobileDock';
 
 function renderActionLink(
   pathname: string,
@@ -65,6 +69,40 @@ function AppShellFrameContent({
     }
   }, []);
 
+  // Only the matching native shell opts in. Narrow browsers keep the Web header.
+  if (rendererFor('shell.frame') === 'mobile') {
+    return (
+      <MobileNavigation routed={useRouterLinks}>
+        <MobileDock pathname={pathname} useRouterLinks={useRouterLinks}>
+          {children}
+        </MobileDock>
+      </MobileNavigation>
+    );
+  }
+
+  const tools = (
+    <>
+      {secondaryActions.map((route) => (
+        <span key={route.id}>
+          {route.id === 'settings' ? (
+            <SettingsChromeMenu
+              pathname={pathname}
+              useRouterLinks={useRouterLinks}
+            />
+          ) : (
+            renderActionLink(
+              route.path,
+              t(route.navLabelKey!),
+              useRouterLinks,
+              route.selectedMatchers.some((match) => match(pathname))
+            )
+          )}
+        </span>
+      ))}
+      {metadata?.hide_help_menu ? null : <HelpChromeMenu />}
+      <LanguageChromeMenu />
+    </>
+  );
   return (
     <AppShell
       title={metadata?.system_name ?? ''}
@@ -83,25 +121,7 @@ function AppShellFrameContent({
               />
             </span>
             <NotificationBell />
-            {secondaryActions.map((route) => (
-              <span key={route.id}>
-                {route.id === 'settings' ? (
-                  <SettingsChromeMenu
-                    pathname={pathname}
-                    useRouterLinks={useRouterLinks}
-                  />
-                ) : (
-                  renderActionLink(
-                    route.path,
-                    t(route.navLabelKey!),
-                    useRouterLinks,
-                    route.selectedMatchers.some((match) => match(pathname))
-                  )
-                )}
-              </span>
-            ))}
-            {metadata?.hide_help_menu ? null : <HelpChromeMenu />}
-            <LanguageChromeMenu />
+            {tools}
           </span>
           <AccountMenu useRouterNavigation={useRouterLinks} />
         </Space>
@@ -110,6 +130,13 @@ function AppShellFrameContent({
       {children}
     </AppShell>
   );
+}
+
+const onNetworkChange = (notify: () => void) => onlineManager.subscribe(notify);
+function NetworkNotice() {
+  const { t } = useTranslation('appShell');
+  const online = useSyncExternalStore(onNetworkChange, () => onlineManager.isOnline());
+  return online ? null : <div className="app-shell-offline" role="status">{t('dock.offline_notice')}</div>;
 }
 
 export function AppShellFrame(
@@ -121,6 +148,7 @@ export function AppShellFrame(
   return (
     <AssistantClientToolProvider>
       <ShellSurfaceRuntimeProvider routed={props.useRouterLinks}>
+        <NetworkNotice />
         <AppShellFrameContent {...props} />
       </ShellSurfaceRuntimeProvider>
     </AssistantClientToolProvider>

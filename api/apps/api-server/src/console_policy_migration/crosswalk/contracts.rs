@@ -19,7 +19,11 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
     ),
     core_simple_settings(
         "system.branding",
-        &["system.branding.get", "system.branding.save"],
+        &[
+            "system.branding.get",
+            "system.branding.save",
+            "system.mobile_navigation.save",
+        ],
     ),
     core_simple_settings(
         "system.theme",
@@ -75,7 +79,6 @@ pub(super) const CORE_OPERATION_GROUPS: &[ExpectedOperationGroup] = &[
     core_authenticated_other(
         "core.authenticated",
         &[
-            "notifications.events.subscribe",
             "notifications.channels.list",
             "notifications.messages.list",
             "notifications.messages.read",
@@ -622,6 +625,7 @@ pub(super) const DEFAULT_DISABLED_NEW_OPERATION_IDS: &[&str] = &[
     // Installation branding did not exist in the audited historic permission baseline.
     "system.branding.get",
     "system.branding.save",
+    "system.mobile_navigation.save",
     // Theme presets are new and have no historic role grants.
     "system.theme.list",
     "system.theme.create",

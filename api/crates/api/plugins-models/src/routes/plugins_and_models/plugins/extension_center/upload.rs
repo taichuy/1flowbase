@@ -440,6 +440,9 @@ pub(crate) async fn install_uploaded_artifact(
         acknowledged_warnings: value.acknowledged_warnings,
     });
     if artifact.node_plugin {
+        let _guard = dependencies
+            .provider_runtime
+            .reserve_plugin_operation(identity.catalog_id(), domain::PluginTaskKind::Install)?;
         let (installed, schema) = api_host_kernel::plugin_execution::install_extension_node_plugin(
             service(dependencies, actor, "extension_center.install.upload"),
             InstallExtensionNodePluginCommand {

@@ -910,6 +910,20 @@ async fn ac_1785_missing_artifact_is_uninstalled_in_the_official_catalog() {
         .await
         .unwrap();
 
+    // File loss alone must leave the family accessible for explicit uninstall.
+    let families = service
+        .list_families(
+            repository.actor.user_id,
+            PluginCatalogFilter::default(),
+            requested_locales(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        families.entries[0].installation_status,
+        OfficialPluginInstallStatus::Assigned
+    );
+
     let catalog = service
         .list_official_catalog(
             repository.actor.user_id,
@@ -922,6 +936,28 @@ async fn ac_1785_missing_artifact_is_uninstalled_in_the_official_catalog() {
     assert_eq!(catalog.entries.len(), 1);
     assert_eq!(
         catalog.entries[0].install_status,
+        OfficialPluginInstallStatus::Uninstalled
+    );
+
+    // Legacy removals also have only artifact_missing. Explicit removal must
+    // work even when neither artifact path exists anymore.
+    service
+        .delete_family(crate::plugin_management::DeletePluginFamilyCommand {
+            actor_user_id: repository.actor.user_id,
+            provider_code: families.entries[0].provider_code.clone(),
+        })
+        .await
+        .unwrap();
+    let removed = service
+        .list_families(
+            repository.actor.user_id,
+            PluginCatalogFilter::default(),
+            requested_locales(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(
+        removed.entries[0].installation_status,
         OfficialPluginInstallStatus::Uninstalled
     );
 }

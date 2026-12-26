@@ -58,6 +58,7 @@ impl ManagedExtensionComposition {
         build_event_catalog: Option<BootEventCatalogBuilder>,
         pin_after_commit: Option<BootSnapshotPinHook>,
     ) -> Result<BTreeMap<Uuid, Arc<ManagedWorkspaceSnapshot>>> {
+        let started = std::time::Instant::now();
         let previous_state = self.snapshots.lock().await.clone();
         let mut published = previous_state.current.clone();
         let owned_handles = previous_state
@@ -156,6 +157,7 @@ impl ManagedExtensionComposition {
                     bail!("managed candidate changed during preparation");
                 }
             }
+            let resolved = std::time::Instant::now();
             let contributions = if self.publisher()?.is_some() {
                 self.candidate_console_contributions(
                     packages_by_scope
@@ -209,6 +211,7 @@ impl ManagedExtensionComposition {
             let prepared_host = self
                 .prepare_host_generation(contributions, published.clone())
                 .await?;
+            let prepared = std::time::Instant::now();
             let event_catalog = match prepared_host.as_ref() {
                 Some((_, prepared)) => Some(prepared.event_catalog.clone()),
                 None => match build_event_catalog {
@@ -254,6 +257,7 @@ impl ManagedExtensionComposition {
             partition.check_partition(&active)?;
             Self::validate_loaded_artifacts(packages_by_scope.values().flatten(), lease.as_ref())?;
             Self::validate_package_files(packages_by_scope.values().flatten()).await?;
+            let validated = std::time::Instant::now();
             // The authority batch remains locked until the complete candidate set is written to
             // visible state (and boot-pinned when applicable). Readers remain blocked on
             // `self.snapshots` until `release` commits; any commit error restores prior state.
@@ -316,6 +320,13 @@ impl ManagedExtensionComposition {
             drop(visible);
             self.reclaim_unreferenced_retained_locked().await;
             self.notify_reclamation();
+            tracing::debug!(
+                resolve_ms = (resolved - started).as_millis(),
+                preparation_ms = (prepared - resolved).as_millis(),
+                verify_ms = (validated - prepared).as_millis(),
+                commit_and_reclaim_ms = validated.elapsed().as_millis(),
+                "managed scope rebuild completed"
+            );
             Ok::<_, anyhow::Error>(published)
         }
         .await;

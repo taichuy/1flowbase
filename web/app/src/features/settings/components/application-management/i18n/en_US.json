@@ -1,7 +1,6 @@
 {
   "auto": {
     "application_management_type": "Application type",
-    "application_management_trigger": "Trigger",
     "application_management_publication_status": "Publication status",
     "application_management_publication_control": "Publication / reception control",
     "application_management_creator": "Creator",

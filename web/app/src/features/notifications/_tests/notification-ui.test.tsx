@@ -23,22 +23,6 @@ import { NotificationBell } from '../components/NotificationBell';
 import { useNotificationInbox } from '../hooks/use-notification-inbox';
 import { selectNavigationQueryScope } from '../../../state/navigation-query-scope';
 
-class SignalStream {
-  static instances: SignalStream[] = [];
-  onopen: (() => void) | null = null;
-  onerror: (() => void) | null = null;
-  refresh: (() => void) | null = null;
-  close = vi.fn();
-  constructor(
-    readonly url: string,
-    readonly options: EventSourceInit
-  ) {
-    SignalStream.instances.push(this);
-  }
-  addEventListener(_name: string, refresh: () => void) {
-    this.refresh = refresh;
-  }
-}
 const type: NotificationType = {
   type_code: 'system',
   display_name: '系统通知',
@@ -239,7 +223,6 @@ beforeEach(() => {
   inboxPermissions = [];
   statusRequest = undefined;
   calls = [];
-  SignalStream.instances = [];
   useAuthStore.setState({
     sessionStatus: 'authenticated',
     csrfToken: 'csrf',
@@ -249,7 +232,6 @@ beforeEach(() => {
       effective_display_role: 'root'
     } as NonNullable<ReturnType<typeof useAuthStore.getState>['actor']>
   });
-  vi.stubGlobal('EventSource', SignalStream);
   vi.stubGlobal(
     'fetch',
     vi.fn(async (url: string, init?: RequestInit) => {
@@ -428,9 +410,6 @@ afterEach(async () => {
       resetAuthStore();
     });
     vi.unstubAllGlobals();
-    for (const source of SignalStream.instances) {
-      expect(source.close).toHaveBeenCalledOnce();
-    }
   }
 });
 
@@ -739,7 +718,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
     expect(toggle).toBeEnabled();
     expect(instance.status).toBe('enabled');
   });
-  test('marks messages read through HTTP and refetches after both a signal and reconnect', async () => {
+  test('marks messages read through HTTP and refetches on manual refresh', async () => {
     const view = renderUI(<NotificationBell />);
     await click(screen.getByRole('menuitem', { name: '通知消息' }));
     await click(
@@ -755,33 +734,17 @@ describe('notification management and inbox AC-001/003/004/006', () => {
       exact: true,
       selector: '.ant-badge-status-text'
     });
-    const source = SignalStream.instances[0];
-    expect(source.options).toEqual({ withCredentials: true });
     await waitForRequests();
     const before = calls.filter((call) =>
       call.url.includes('/messages?')
     ).length;
-    await act(async () => {
-      source.refresh?.();
-    });
+    await click(screen.getByRole('button', { name: /刷\s*新/ }));
     await waitFor(() =>
       expect(
         calls.filter((call) => call.url.includes('/messages?')).length
       ).toBeGreaterThan(before)
     );
     await waitForRequests();
-    const after = calls.filter((call) =>
-      call.url.includes('/messages?')
-    ).length;
-    await act(async () => {
-      source.onerror?.();
-      source.onopen?.();
-    });
-    await waitFor(() =>
-      expect(
-        calls.filter((call) => call.url.includes('/messages?')).length
-      ).toBeGreaterThan(after)
-    );
     expect(
       screen.getByText('已读', {
         exact: true,
@@ -790,7 +753,6 @@ describe('notification management and inbox AC-001/003/004/006', () => {
     ).toBeInTheDocument();
     await waitForRequests();
     view.unmount();
-    expect(source.close).toHaveBeenCalledOnce();
   });
   test('surfaces backend refusal without pretending the recipient read state changed', async () => {
     rejectRead = true;
@@ -816,7 +778,7 @@ describe('notification management and inbox AC-001/003/004/006', () => {
       '/messages/message-1/read'
     );
   });
-  test('marks all read and closes the previous actor connection when session scope changes', async () => {
+  test('marks all read and clears the selected channel when the actor changes', async () => {
     renderUI(<NotificationBell />);
     await click(screen.getByRole('menuitem', { name: '通知消息' }));
     await click(
@@ -828,14 +790,12 @@ describe('notification management and inbox AC-001/003/004/006', () => {
       exact: true,
       selector: '.ant-badge-status-text'
     });
-    const source = SignalStream.instances[0];
     await act(async () => {
       useAuthStore.setState({
         actor: { ...useAuthStore.getState().actor!, id: 'user-2' }
       });
     });
-    await waitFor(() => expect(source.close).toHaveBeenCalledOnce());
-    expect(SignalStream.instances).toHaveLength(2);
+    await screen.findByText('请选择通知渠道');
   });
 });
 
@@ -932,7 +892,9 @@ test('clears the previous workspace selection before requesting scoped snapshots
     });
   });
   await screen.findByText('请选择通知渠道');
-  await waitFor(() => expect(SignalStream.instances).toHaveLength(2));
+  await waitFor(() => expect(
+    calls.slice(count).some((call) => call.url.includes('/channels?'))
+  ).toBe(true));
   expect(
     calls.slice(count).some((call) => call.url.includes('/messages?'))
   ).toBe(false);

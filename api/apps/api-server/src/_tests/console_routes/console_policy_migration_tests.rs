@@ -858,7 +858,6 @@ fn communication_operations_preserve_authenticated_access_without_legacy_managem
     }
 
     for operation_id in [
-        "notifications.events.subscribe",
         "notifications.messages.list",
         "notifications.messages.read",
         "notifications.messages.unread_count",

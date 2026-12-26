@@ -5,63 +5,52 @@ use interface_runtime::{CompiledInterfaceRegistry, RegistryCompiler};
 use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::Arc};
 
-test_support_item! { pub(super), [#[derive(Clone)]
-]
-struct OperationPolicy {
-    interface_id: String,
-    method: String,
-    path: String,
-    input: Value,
-    output: Value,
-    request_schema: Option<Value>,
-    result_schema: Option<Value>,
-    streaming: bool,
-}
-}
+pub use api_host_kernel::managed_services::registration::ManagedOperationPlan as OperationPolicy;
 
-impl OperationPolicy {
-    test_support_item! { pub(super), []
-        fn new(operation: &plugin_framework::ManagedServiceOperation) -> Self {
-            let input = request_schema_without_headers(
-                super::registration::operation_document_input_schema(operation),
-            );
-            Self {
-                interface_id: operation.interface_id.clone(),
-                method: operation.method.clone(),
-                path: operation.path.clone(),
-                request_schema: safe_schema(&operation.input_schema).and_then(|_| safe_schema(&input)),
-                input,
-                output: operation.output_schema.clone(),
-                result_schema: safe_schema(&operation.output_schema),
-                streaming: operation.stream.is_some(),
-            }
+pub(super) fn policies(service: &super::ManagedServiceRegistration) -> &[Arc<OperationPolicy>] {
+    service.operation_plans(|operation| {
+        if !projectable(&operation.input_schema) {
+            return None;
         }
-    }
+        let input = request_schema_without_headers(
+            super::registration::operation_document_input_schema(operation),
+        );
+        projectable(&input).then_some(input)
+    })
+}
 
-    fn check(&self, operation: &ApiOperationContext) -> Result<(), Arc<str>> {
-        if operation.interface_id != self.interface_id
-            || operation.method != self.method
-            || crate::openapi_interface::contract::route_identity(
-                &operation.method,
-                &operation.path,
-            ) != crate::openapi_interface::contract::route_identity(&self.method, &self.path)
-        {
-            return Err(Arc::from("managed_service_event_policy_mismatch"));
-        }
-        Ok(())
-    }
+#[cfg(any(test, feature = "test-support"))]
+pub fn test_policy(operation: &plugin_framework::ManagedServiceOperation) -> Arc<OperationPolicy> {
+    let mut registration = super::support::fixture();
+    registration.declaration.operations = vec![operation.clone()];
+    policies(&registration)[0].clone()
+}
 
-    fn result_schema(&self) -> Option<Value> {
-        self.result_schema.as_ref().map(|result| {
-            if self.streaming {
-                // Ticket issuance and duplex execution share the same binding.
-                // Both are real typed terminals; the ticket secret is omitted.
-                json!({"anyOf":[ticket_schema(),result]})
-            } else {
-                result.clone()
-            }
-        })
+fn check(policy: &OperationPolicy, operation: &ApiOperationContext) -> Result<(), Arc<str>> {
+    if operation.interface_id != policy.interface_id
+        || operation.method != policy.method
+        || crate::openapi_interface::contract::route_identity(&operation.method, &operation.path)
+            != crate::openapi_interface::contract::route_identity(&policy.method, &policy.path)
+    {
+        return Err(Arc::from("managed_service_event_policy_mismatch"));
     }
+    Ok(())
+}
+
+// The registry owns the sanitized discovery schemas. Execution only needs the
+// selected input shape and the original output schema with its sensitivity markers.
+fn request_schema(policy: &OperationPolicy) -> Option<Value> {
+    policy.document_input.as_ref().and_then(safe_schema)
+}
+
+fn result_schema(policy: &OperationPolicy) -> Option<Value> {
+    let result = safe_schema(&policy.output_schema)?;
+    Some(if policy.stream.is_some() {
+        // Ticket issuance and duplex execution share one binding. Omit the ticket secret.
+        json!({"anyOf":[ticket_schema(),result]})
+    } else {
+        result
+    })
 }
 
 fn request_schema_without_headers(schema: Value) -> Value {
@@ -174,15 +163,19 @@ fn complex_schema(schema: &Value) -> bool {
                 .any(|keyword| schema.get(*keyword).is_some()))
 }
 
+fn projectable(source: &Value) -> bool {
+    !sensitive(source) && !(complex_schema(source) && contains_marker(source))
+}
+
 fn safe_schema(source: &Value) -> Option<Value> {
-    if sensitive(source) {
+    if !projectable(source) {
         return None;
     }
     if complex_schema(source) {
         // Preserve authentic complex business contracts. A credential marker in
         // an unevaluated/conditional/tuple contract has no unambiguous safe field
         // selection here, so omit that explicit credential carrier fail-closed.
-        return (!contains_marker(source)).then(|| source.clone());
+        return Some(source.clone());
     }
     let mut schema = source.clone();
     let Some(fields) = schema.as_object_mut() else {
@@ -302,7 +295,7 @@ fn project(value: &Value, schema: &Value) -> Result<Value, Arc<str>> {
         let mut output = serde_json::Map::new();
         for (name, value) in values {
             if let Some(child) = properties.get(name).or(additional) {
-                if safe_schema(child).is_some() {
+                if projectable(child) {
                     output.insert(name.clone(), project(value, child)?);
                 }
             }
@@ -343,16 +336,18 @@ fn project(value: &Value, schema: &Value) -> Result<Value, Arc<str>> {
 
 impl ApiInput for super::interface::ManagedServiceInput {
     fn project_document_input(&self, operation: &ApiOperationContext) -> Result<Value, Arc<str>> {
-        self.event_policy.check(operation)?;
+        check(&self.event_policy, operation)?;
         if self.interface_id != operation.interface_id {
             return Err(Arc::from("managed_service_event_input_mismatch"));
         }
-        if self.event_policy.request_schema.is_none() {
-            return Err(Arc::from("managed_service_event_credential_boundary"));
-        }
+        let input = self
+            .event_policy
+            .document_input
+            .as_ref()
+            .ok_or_else(|| Arc::<str>::from("managed_service_event_credential_boundary"))?;
         // StreamInput's Origin, cancel receiver and RuntimeManagedDuplex are never
         // inspected or serialized; only the current post-Before business payload.
-        let mut value = project(&self.payload, &self.event_policy.input)?;
+        let mut value = project(&self.payload, input)?;
         if let Some(fields) = value.as_object_mut() {
             fields.remove("headers");
         }
@@ -364,15 +359,15 @@ impl ApiOutput for super::interface::ManagedServiceOutput {
     fn project_document_output(&self, operation: &ApiOperationContext) -> Result<Value, Arc<str>> {
         match &self.1 {
             OutputPolicy::TicketIssued(policy) => {
-                policy.check(operation)?;
+                check(policy, operation)?;
                 Ok(json!({}))
             }
             OutputPolicy::BusinessResult(policy) => {
-                policy.check(operation)?;
-                if policy.result_schema.is_none() {
+                check(policy, operation)?;
+                if !projectable(&policy.output_schema) {
                     return Err(Arc::from("managed_service_event_credential_boundary"));
                 }
-                project(&self.0, &policy.output)
+                project(&self.0, &policy.output_schema)
             }
         }
     }
@@ -408,21 +403,23 @@ pub(super) fn refine_registry(
             method: route.method().into(),
             path: route.path().into(),
         };
-        if policy.check(&context).is_err() {
+        if check(policy, &context).is_err() {
             return Err(
                 interface_runtime::RegistryCompilationError::DocumentOperationMismatch(
                     capability.binding_id.clone(),
                 ),
             );
         }
-        descriptor.schemas.request = policy.request_schema.clone();
-        descriptor.schemas.result = policy.result_schema();
-        descriptor.schemas.request_unavailable = policy
-            .request_schema
+        descriptor.schemas.request = request_schema(policy);
+        descriptor.schemas.result = result_schema(policy);
+        descriptor.schemas.request_unavailable = descriptor
+            .schemas
+            .request
             .is_none()
             .then(|| Arc::from("credential_boundary"));
-        descriptor.schemas.result_unavailable = policy
-            .result_schema
+        descriptor.schemas.result_unavailable = descriptor
+            .schemas
+            .result
             .is_none()
             .then(|| Arc::from("credential_boundary"));
         compiler.rebind_document_operation_descriptor(capability.binding_id, descriptor)?;

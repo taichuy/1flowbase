@@ -8,7 +8,7 @@ vi.mock('@1flowbase/api-client/auth', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@1flowbase/api-client/auth')>()),
   fetchPublicSystemMetadata: publicMetadataMock
 }));
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
@@ -31,8 +31,7 @@ vi.mock('@1flowbase/api-client', async (importOriginal) => {
     ...actual,
     getConsoleNavigation,
     fetchConsoleShellSurfaces: vi.fn().mockResolvedValue({ items: [] }),
-    getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 }),
-    subscribeNotificationChanges: vi.fn(() => () => {})
+    getNotificationUnreadCount: vi.fn().mockResolvedValue({ unread_count: 0 })
   };
 });
 
@@ -54,13 +53,14 @@ import {
   resetFrontstageDesignModeStore,
   useFrontstageDesignModeStore
 } from '../../state/frontstage-design-mode-store';
+import { MobileAccountPage } from '../AccountMenu';
 import { AppShellFrame } from '../AppShellFrame';
 
-async function renderShell(pathname: string) {
+async function renderShell(pathname: string, content = <main>Content</main>) {
   return await renderSettled(
     <AppProviders>
       <AppShellFrame pathname={pathname}>
-        <main>Content</main>
+        {content}
       </AppShellFrame>
     </AppProviders>
   );
@@ -145,6 +145,70 @@ describe('AppShellFrame', () => {
         policy_fingerprint: 'fixture-policy'
       }
     });
+  });
+
+  test('keeps ordinary Web on the original header and hamburger', async () => {
+    await renderShell('/');
+    expect(screen.getByRole('banner').querySelector('.app-shell-mobile-navigation-trigger')).toBeTruthy();
+    expect(document.querySelector('.app-dock')).toBeNull();
+  });
+
+  test('Android keeps the menu above and Home in the dock', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/');
+      expect(screen.getByRole('banner').querySelector('.app-dock-nav button')).toBeTruthy();
+      const dock = document.querySelector('.app-dock')!;
+      expect(dock).toHaveTextContent('Home');
+      expect(dock).not.toHaveTextContent('Navigation');
+      expect(dock).toHaveTextContent('AI');
+      expect(dock.querySelector('a[href="/me?tab=ai"]')).toBeTruthy();
+      expect(dock.querySelector('a[href="/me?tab=inbox"]')).toBeTruthy();
+      expect(dock.querySelector('[data-guide-target="topbar-ui-mode"]')).toBeNull();
+      expect(dock).not.toHaveTextContent('Design');
+      expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href','/me');
+      await domEvents.click(screen.getByRole('button', { name: 'More' }));
+      await waitFor(() => expect(screen.getByText('Share page')).toBeVisible());
+      expect(screen.queryByText('Server settings')).toBeNull();
+    } finally { ua.mockRestore(); }
+  });
+
+  test('Android Me is a page with account details, a bottom language sheet', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/me', <MobileAccountPage routed={false} />);
+      expect(await screen.findByText('Server settings')).toBeVisible();
+      expect(screen.getByText('Root')).toBeVisible();
+      expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
+      expect(screen.queryByText('Content')).toBeNull();
+      expect(screen.queryByRole('dialog')).toBeNull();
+      expect(screen.getByRole('link',{name:'Me'})).toHaveAttribute('aria-current','page');
+      await domEvents.click(screen.getByText('Language'));
+      const sheet = await screen.findByRole('dialog');
+      expect(sheet).toHaveTextContent('Language');
+      expect(sheet.closest('.ant-drawer-bottom')).not.toBeNull();
+      expect(document.querySelector('.app-dock')).not.toBeNull();
+      expect(document.querySelector('.mobile-identity')).toHaveTextContent('root');
+      await domEvents.click(within(sheet).getByRole('button', {name:'Close'}));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(await screen.findByText('Server settings')).toBeVisible();
+      await domEvents.click(screen.getByText('Language'));
+      await domEvents.click(within(await screen.findByRole('dialog')).getByText('Chinese'));
+      await waitFor(()=>expect(patchUserPreferences).toHaveBeenCalled());
+    } finally { ua.mockRestore(); }
+  });
+
+  test('Android logout asks before ending the session', async () => {
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Android FlowbaseAndroid/2');
+    try {
+      await renderShell('/me', <MobileAccountPage routed={false} />);
+      await domEvents.click(await screen.findByText('Log out'));
+      expect(await screen.findByRole('dialog')).toHaveTextContent('Log out of this account?');
+      await domEvents.click(screen.getByText('Cancel'));
+      expect(useAuthStore.getState().actor?.account).toBe('root');
+    } finally {
+      ua.mockRestore();
+    }
   });
 
   test('translates primary navigation labels at render time', async () => {
@@ -408,7 +472,7 @@ describe('AppShellFrame', () => {
       '.app-shell-actions .app-shell-design-menu.ant-menu-horizontal'
     );
     expect(appShellCss).toMatch(
-      /\.app-shell-language-label,\n {2}\.app-shell-account-label,[\s\S]*?display: none;/
+      /\.app-shell-language-label,\r?\n {2}\.app-shell-account-label,[\s\S]*?display: none;/
     );
     expect(appShellCss).toMatch(
       /@media \(max-width: 991px\) \{[\s\S]*?\.app-shell-header\.ant-layout-header \{[\s\S]*?overflow-x: auto;/
@@ -431,7 +495,7 @@ describe('AppShellFrame', () => {
       /\.app-shell-menu\.ant-menu-horizontal \{([\s\S]*?)\n\}/
     )?.[1];
     const menuItemRule = appShellCss.match(
-      /\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-item,\n\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-overflow-item \{([\s\S]*?)\n\}/
+      /\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-item,\r?\n\.app-shell-menu\.ant-menu-horizontal > \.ant-menu-overflow-item \{([\s\S]*?)\n\}/
     )?.[1];
 
     expect(navigationSource).not.toContain('disabledOverflow');

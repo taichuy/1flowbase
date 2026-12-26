@@ -92,6 +92,8 @@ fn official_package_risk_warnings(
 
 #[derive(Debug, Clone)]
 pub struct InstallPluginResult {
+    // ON CONFLICT preserves the durable ID, even when the local artifact was missing.
+    pub(super) created_installation: bool,
     pub installation: domain::PluginInstallationRecord,
     pub local_artifact: domain::PluginArtifactInstanceRecord,
     pub task: domain::PluginTaskRecord,

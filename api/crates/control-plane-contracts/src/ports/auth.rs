@@ -470,27 +470,17 @@ pub struct RoleApplicationScopeKind {
 
 impl RoleApplicationScopeKind {
     pub fn for_locale(locale: &str) -> Vec<Self> {
-        fn project(
-            nodes: &[domain::application::ApplicationKindNode],
-            locale: &str,
-        ) -> Vec<RoleApplicationScopeKind> {
-            nodes
-                .iter()
-                .map(|n| RoleApplicationScopeKind {
-                    key: n.key,
-                    kind: n.kind,
-                    application_type: n.application_type,
-                    workflow_trigger_type: n.workflow_trigger_type,
-                    label: if locale == "zh_Hans" {
-                        n.zh_hans
-                    } else {
-                        n.en_us
-                    },
-                    children: project(n.children, locale),
-                })
-                .collect()
-        }
-        project(domain::APPLICATION_KIND_TREE, locale)
+        domain::ApplicationKind::CATALOG
+            .into_iter()
+            .map(|kind| Self {
+                key: kind.as_str(),
+                kind: Some(kind),
+                application_type: kind.application_type(),
+                workflow_trigger_type: kind.workflow_trigger_type(),
+                label: kind.catalog_label(locale),
+                children: vec![],
+            })
+            .collect()
     }
 }
 
@@ -498,11 +488,13 @@ impl RoleApplicationScopeKind {
 pub struct ReplaceRoleApplicationKindScopeRule {
     pub kind: domain::ApplicationKind,
     pub mode: domain::RoleApplicationScopeMode,
+    pub include_shared: bool,
     pub application_ids: Vec<Uuid>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct RoleApplicationScopeItem {
+    pub shared: bool,
     pub updated_at: time::OffsetDateTime,
     pub selected: bool,
     pub id: Uuid,
@@ -523,6 +515,9 @@ pub struct RoleApplicationScopePageQuery {
     pub q: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub selected_only: Option<bool>,
+    /// Preview the editor's unsaved sharing option without changing the role.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub include_shared: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub page: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]

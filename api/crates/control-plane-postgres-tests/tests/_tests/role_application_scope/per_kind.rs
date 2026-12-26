@@ -41,6 +41,7 @@ fn rule(kind: K, mode: Mode, ids: &[Uuid]) -> Rule {
     Rule {
         kind,
         mode,
+        include_shared: false,
         application_ids: ids.to_vec(),
     }
 }
@@ -279,6 +280,39 @@ async fn scope_picker_pages_filter_before_paging_and_distinguish_missing_roles()
     let selected = read(&q).await?;
     assert_eq!(selected.page_size, 1);
     assert!(!selected.has_more && selected.items.len() == 1 && selected.items[0].id == b);
+    // Shared-only C, explicit + shared B, and private A. One row per ID before paging.
+    for id in [b, c] {
+        f.store
+            .set_application_sharing(f.workspace, id, true)
+            .await?;
+    }
+    q.include_shared = Some(true);
+    let first = read(&q).await?;
+    assert!(first.has_more && first.items.len() == 1);
+    assert_eq!(
+        (
+            first.items[0].id,
+            first.items[0].selected,
+            first.items[0].shared
+        ),
+        (c, false, true)
+    );
+    q.page = Some(2);
+    let second = read(&q).await?;
+    assert!(!second.has_more && second.items.len() == 1);
+    assert_eq!(
+        (
+            second.items[0].id,
+            second.items[0].selected,
+            second.items[0].shared
+        ),
+        (b, true, true)
+    );
+    q.page = None;
+    q.q = Some("gamma".into());
+    assert_eq!(read(&q).await?.items[0].id, c);
+    q.include_shared = Some(false);
+    assert!(read(&q).await?.items.is_empty());
     q.selected_only = None;
     for (search, expected) in [("  LPh  ", a), ("  e_100%  ", c), ("CRIPT", c)] {
         q.q = Some(search.into());
@@ -299,7 +333,20 @@ async fn scope_picker_pages_filter_before_paging_and_distinguish_missing_roles()
             vec![rule(K::AgentFlow, Mode::Unrestricted, &[b])],
         ))
         .await?;
-    assert_eq!(view.kind_tree.len(), 3);
+    assert_eq!(
+        view.kind_tree
+            .iter()
+            .map(|node| node.label)
+            .collect::<Vec<_>>(),
+        [
+            "LLM Gateway",
+            "Scheduled Task",
+            "Event Trigger",
+            "API Extension",
+            "Log Collection"
+        ]
+    );
+    assert!(view.kind_tree.iter().all(|node| node.children.is_empty()));
     assert!(view.rules[0].application_ids.is_empty());
     assert!(read(&q).await?.items.is_empty());
     let missing = f

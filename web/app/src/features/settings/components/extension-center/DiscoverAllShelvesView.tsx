@@ -104,7 +104,6 @@ function ExtensionShelfSection({
             row={entry}
             updateState={updateStates[extensionKey(entry)] ?? 'unchecked'}
             activeOperationKey={activeOperationKey}
-            activatingInstallationId={null}
             deletingInstalledExtensionId={null}
             onSelect={onSelectExtension}
             onInstallOrUpdateCatalog={onInstallOrUpdateCatalog}

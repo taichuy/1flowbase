@@ -113,6 +113,7 @@ impl PortableTemplateReadRepository for PgControlPlaneStore {
         )
         .await?;
         let mut package = PortableTemplatePackage {
+            roles: vec![],
             theme_presets: Vec::new(),
             i18n_entries: Vec::new(),
             release: None,

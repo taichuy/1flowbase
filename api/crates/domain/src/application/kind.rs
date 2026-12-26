@@ -22,6 +22,31 @@ impl ApplicationKind {
         Self::WorkflowEvent,
         Self::AgentLogs,
     ];
+    /// User-facing order shared by the creation form and the role scope editor.
+    /// ALL keeps the independent persisted rules and wire order.
+    pub const CATALOG: [Self; 5] = [
+        Self::AgentFlow,
+        Self::WorkflowSchedule,
+        Self::WorkflowEvent,
+        Self::WorkflowExtension,
+        Self::AgentLogs,
+    ];
+
+    pub fn catalog_label(self, locale: &str) -> &'static str {
+        let (en, zh) = match self {
+            Self::AgentFlow => ("LLM Gateway", "LLM 网关"),
+            Self::WorkflowSchedule => ("Scheduled Task", "定时任务"),
+            Self::WorkflowEvent => ("Event Trigger", "事件触发"),
+            Self::WorkflowExtension => ("API Extension", "API 扩展"),
+            Self::AgentLogs => ("Log Collection", "日志采集"),
+        };
+        if locale == "zh_Hans" {
+            zh
+        } else {
+            en
+        }
+    }
+
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::AgentFlow => "agent_flow",

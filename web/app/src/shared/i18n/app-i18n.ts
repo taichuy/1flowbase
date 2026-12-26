@@ -38,7 +38,13 @@ void appI18n.use(initReactI18next).init({
   interpolation: {
     escapeValue: false
   },
+  // i18next only emits missingKey with saveMissing enabled. Intercept the
+  // write: a key/default must never become a synthetic English resource.
+  saveMissing: true,
+  saveMissingPlurals: false,
+  missingKeyHandler: () => undefined,
   react: {
+    bindI18n: 'languageChanged loaded',
     useSuspense: false
   }
 });

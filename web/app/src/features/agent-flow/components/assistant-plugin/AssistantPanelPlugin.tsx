@@ -1,3 +1,4 @@
+import PlusOutlined from '@ant-design/icons/es/icons/PlusOutlined';
 import CheckOutlined from '@ant-design/icons/es/icons/CheckOutlined';
 import BranchesOutlined from '@ant-design/icons/es/icons/BranchesOutlined';
 import HistoryOutlined from '@ant-design/icons/es/icons/HistoryOutlined';
@@ -49,6 +50,7 @@ export type AssistantPanelPluginProps = Omit<
   selection?: { selecting: boolean; disabled?: boolean; onToggle: () => void };
   activity: PanelAction;
   history: PanelAction;
+  newConversation?: PanelAction;
   settingsAction?: PanelAction;
   overlayZIndex?: number;
 };
@@ -59,6 +61,7 @@ export function AssistantPanelPlugin({
   selection,
   activity,
   history,
+  newConversation,
   settingsAction,
   overlayZIndex,
   ...conversation
@@ -348,6 +351,18 @@ export function AssistantPanelPlugin({
               onClick={settingsAction.onClick}
             />
           ) : null}
+          {newConversation && (
+            <Button
+              aria-label={i18nText(
+                'appShell',
+                'auto.assistant_new_conversation'
+              )}
+              type="text"
+              icon={<PlusOutlined />}
+              disabled={newConversation.disabled}
+              onClick={newConversation.onClick}
+            />
+          )}
         </>
       }
     />

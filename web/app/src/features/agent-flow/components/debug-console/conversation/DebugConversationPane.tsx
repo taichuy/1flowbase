@@ -75,6 +75,7 @@ export function DebugConversationPane({
   onReachTop,
   onStopRun,
   onSubmitPrompt,
+  emptyDescription,
   showComposer = true
 }: {
   messageFooterStart?: (message: AgentFlowDebugMessage) => ReactNode;
@@ -97,6 +98,7 @@ export function DebugConversationPane({
   composerHeader?: ReactNode;
   composerFooterActions?: ReactNode;
   logActionRunId?: string | null;
+  emptyDescription?: ReactNode;
   showComposer?: boolean;
   assistantMessageActions?: (message: AgentFlowDebugMessage) => ReactNode;
 }) {
@@ -433,10 +435,10 @@ export function DebugConversationPane({
         >
           {messages.length === 0 ? (
             <Empty
-              description={i18nText(
-                'agentFlow',
-                'auto.rectification_operation_record_yet'
-              )}
+              description={
+                emptyDescription ??
+                i18nText('agentFlow', 'auto.rectification_operation_record_yet')
+              }
               image={Empty.PRESENTED_IMAGE_SIMPLE}
             />
           ) : (

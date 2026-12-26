@@ -1,10 +1,12 @@
+import { useMobilePage } from './mobile/MobilePage';
+import { useSystemMetadata } from '../shared/api/system-metadata';
 import { useTranslation } from 'react-i18next';
 import { useSurfaceMenu } from './shell-surfaces/menu-context';
 import { surfaceMenuItems } from './shell-surfaces/shell-menu';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { App, Menu } from 'antd';
-import type { MenuProps } from 'antd';
+import { MobileProfile } from './mobile/MobileProfile';
 import { useState } from 'react';
 
 import { fetchCurrentMe } from '../features/auth/api/session';
@@ -23,11 +25,16 @@ import {
 import { createAccountMenuItems } from './account-menu-items';
 
 interface AccountMenuBaseProps {
+  mobile?: { hideHelp?: boolean; routed: boolean };
   navigateTo: (path: '/me' | '/sign-in') => Promise<void> | void;
   navigateHome: () => Promise<void> | void;
 }
 
-function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
+function AccountMenuBase({
+  navigateTo,
+  navigateHome,
+  mobile
+}: AccountMenuBaseProps) {
   const { i18n } = useTranslation('appShell');
   const { surfaces, trigger } = useSurfaceMenu();
   const queryClient = useQueryClient();
@@ -64,7 +71,7 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
     navigateTo
   });
 
-  const handleMenuClick: NonNullable<MenuProps['onClick']> = (event) => {
+  const handleMenuClick = (event: { key: string }) => {
     if (event.key.startsWith('surface:')) {
       trigger(event.key.slice('surface:'.length));
       return;
@@ -129,42 +136,63 @@ function AccountMenuBase({ navigateTo, navigateHome }: AccountMenuBaseProps) {
     })();
   };
 
+  const surfaceItems = surfaceMenuItems(
+    surfaces,
+    i18n.resolvedLanguage ?? i18n.language
+  );
+  if (mobile) {
+    return (
+      <MobileProfile
+        {...mobile}
+        label={accountLabel}
+        workspaces={workspacesQuery.data ?? []}
+        busy={Boolean(switchingWorkspaceId || switchingRoleCode)}
+        surfaces={surfaceItems}
+        select={(key) => handleMenuClick({ key })}
+      />
+    );
+  }
+  const items = createAccountMenuItems(
+    accountLabel,
+    availableRoles,
+    actor?.effective_display_role,
+    switchingRoleCode,
+    workspacesQuery.data ?? [],
+    actor?.current_workspace_id,
+    switchingWorkspaceId,
+    surfaceItems
+  );
   return (
     <Menu
       data-guide-target="topbar-account-menu"
       className="app-shell-account-menu"
       mode="horizontal"
       selectable={false}
-      items={createAccountMenuItems(
-        accountLabel,
-        availableRoles,
-        actor?.effective_display_role,
-        switchingRoleCode,
-        workspacesQuery.data ?? [],
-        actor?.current_workspace_id,
-        switchingWorkspaceId,
-        surfaceMenuItems(surfaces, i18n.resolvedLanguage ?? i18n.language)
-      )}
+      items={items}
       onClick={handleMenuClick}
       disabledOverflow
     />
   );
 }
 
-function RoutedAccountMenu() {
+type AccountActionProps = Pick<AccountMenuBaseProps, 'mobile'>;
+
+function RoutedAccountMenu(props: AccountActionProps) {
   const navigate = useNavigate();
 
   return (
     <AccountMenuBase
+      {...props}
       navigateTo={(path) => navigate({ to: path })}
       navigateHome={() => navigate({ to: '/' })}
     />
   );
 }
 
-function StaticAccountMenu() {
+function StaticAccountMenu(props: AccountActionProps) {
   return (
     <AccountMenuBase
+      {...props}
       navigateTo={(path) => {
         window.history.pushState({}, '', path);
         window.dispatchEvent(new PopStateEvent('popstate'));
@@ -178,9 +206,26 @@ function StaticAccountMenu() {
 }
 
 export function AccountMenu({
-  useRouterNavigation = false
-}: {
+  useRouterNavigation = false,
+  ...props
+}: AccountActionProps & {
   useRouterNavigation?: boolean;
 }) {
-  return useRouterNavigation ? <RoutedAccountMenu /> : <StaticAccountMenu />;
+  return useRouterNavigation ? (
+    <RoutedAccountMenu {...props} />
+  ) : (
+    <StaticAccountMenu {...props} />
+  );
+}
+
+export function MobileAccountPage({ routed = true }: { routed?: boolean }) {
+  const { data } = useSystemMetadata();
+  const { tab } = useMobilePage();
+  if (tab) return null;
+  return (
+    <AccountMenu
+      useRouterNavigation={routed}
+      mobile={{ hideHelp: data?.hide_help_menu, routed }}
+    />
+  );
 }

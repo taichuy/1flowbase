@@ -1,5 +1,4 @@
 import TranslationOutlined from '@ant-design/icons/es/icons/TranslationOutlined';
-import type { MenuProps } from 'antd';
 import { Menu } from 'antd';
 import { useTranslation } from 'react-i18next';
 
@@ -17,15 +16,14 @@ const PROFILE_LOCALE_BY_MENU_KEY = {
   en_US: 'en_US'
 } as const;
 
-export function LanguageChromeMenu() {
-  const { t } = useTranslation('appShell');
+export function useLanguageSelection() {
   const canAccess = useConsoleOperationAccess();
   const canUpdatePreferences = canAccess('patch_me_meta');
   const csrfToken = useAuthStore((state) => state.csrfToken);
   const me = useAuthStore((state) => state.me);
   const setMe = useAuthStore((state) => state.setMe);
 
-  const handleLanguageMenuClick: MenuProps['onClick'] = ({ key }) => {
+  const selectLanguage = (key: string) => {
     if (
       !canUpdatePreferences ||
       !me ||
@@ -66,12 +64,18 @@ export function LanguageChromeMenu() {
       });
   };
 
+  return { canUpdatePreferences, selectLanguage };
+}
+
+export function LanguageChromeMenu() {
+  const { t } = useTranslation('appShell');
+  const { canUpdatePreferences, selectLanguage } = useLanguageSelection();
   return (
     <Menu
       className="app-shell-language-menu"
       mode="horizontal"
       selectable={false}
-      onClick={handleLanguageMenuClick}
+      onClick={({ key }) => selectLanguage(key)}
       items={[
         {
           key: 'language',

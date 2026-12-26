@@ -37,8 +37,57 @@ impl AuthRepository for ApplicationPublicApiTestRepository {
         anyhow::bail!("find_user_for_password_login not implemented")
     }
 
-    async fn find_user_by_id(&self, _user_id: Uuid) -> Result<Option<domain::UserRecord>> {
-        anyhow::bail!("find_user_by_id not implemented")
+    async fn find_user_by_id(&self, user_id: Uuid) -> Result<Option<domain::UserRecord>> {
+        if let Some(holder) = &self.inner.lock().unwrap().key_holder {
+            return Ok((holder.id == user_id).then(|| holder.clone()));
+        }
+        let root = user_id == TEST_ROOT_USER_ID;
+        let code = if root { "root" } else { "member" };
+        Ok(Some(domain::UserRecord {
+            id: user_id,
+            account: String::new(),
+            email: String::new(),
+            phone: None,
+            password_hash: String::new(),
+            name: String::new(),
+            nickname: String::new(),
+            avatar_url: None,
+            introduction: String::new(),
+            preferred_locale: None,
+            meta: Default::default(),
+            default_display_role: Some(code.into()),
+            email_login_enabled: false,
+            phone_login_enabled: false,
+            status: domain::UserStatus::Active,
+            session_version: 1,
+            roles: vec![domain::BoundRole {
+                code: code.into(),
+                name: code.into(),
+                scope_kind: if root {
+                    domain::RoleScopeKind::System
+                } else {
+                    domain::RoleScopeKind::Workspace
+                },
+                workspace_id: (!root).then_some(TEST_WORKSPACE_ID),
+            }],
+            department_roles: vec![],
+        }))
+    }
+
+    async fn verify_workspace_access(
+        &self,
+        _: Uuid,
+        tenant_id: Uuid,
+        workspace_id: Uuid,
+        is_root: bool,
+    ) -> Result<()> {
+        if tenant_id != TEST_TENANT_ID
+            || workspace_id != TEST_WORKSPACE_ID
+            || (!is_root && self.inner.lock().unwrap().workspace_access_denied)
+        {
+            return Err(ControlPlaneError::PermissionDenied("workspace_access_denied").into());
+        }
+        Ok(())
     }
 
     async fn default_scope_for_user(&self, _user_id: Uuid) -> Result<domain::ScopeContext> {
@@ -139,5 +188,24 @@ impl AuthRepository for ApplicationPublicApiTestRepository {
 
     async fn append_audit_log(&self, _event: &domain::AuditLogRecord) -> Result<()> {
         Ok(())
+    }
+}
+
+impl ApplicationPublicApiTestRepository {
+    pub fn set_key_holder(
+        &self,
+        user: domain::UserRecord,
+        membership_active: bool,
+        policies: impl IntoIterator<
+            Item = (
+                String,
+                (domain::RoleConsolePolicy, domain::RoleApplicationScope),
+            ),
+        >,
+    ) {
+        let mut inner = self.inner.lock().unwrap();
+        inner.key_holder = Some(user);
+        inner.workspace_access_denied = !membership_active;
+        inner.key_role_policies = policies.into_iter().collect();
     }
 }

@@ -1,0 +1,187 @@
+.app-shell-handset.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* The shell owns both navigation rows; only the middle row scrolls. */
+.app-shell-handset.app-shell[data-page-host] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.app-shell-handset[data-page-host] > [data-flowbase-page-viewport] {
+  min-height: 0;
+  overflow: auto;
+  contain: layout paint;
+  container-type: size;
+  --flowbase-viewport-height: 100cqh;
+  /* Project 768..1024px onto the desktop 16px inset. */
+  --flowbase-page-inset: clamp(0px, 6.25vw - 48px, 16px);
+}
+.app-shell-handset[data-page-host] > :is(.app-handset-header, .app-dock) {
+  position: relative;
+  inset: auto;
+}
+
+.app-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+  background: var(--bg-header);
+  border-top: 1px solid rgba(var(--color-primary-rgb), 0.12);
+  backdrop-filter: blur(20px);
+  box-shadow: 0 -3px 18px rgba(var(--color-primary-rgb), 0.045);
+}
+
+.app-dock .app-dock-item:is(.app-dock-tab, .app-dock-home, .app-dock-me) {
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  height: 52px;
+  width: 100%;
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 14px;
+}
+
+.app-dock .app-dock-item :is(.anticon, .ant-badge) {
+  font-size: 21px;
+  color: inherit;
+}
+
+.app-dock
+  .app-dock-item.ant-btn:is(
+    [aria-expanded='true'],
+    [aria-pressed='true'],
+    :active
+  ),
+.app-dock .app-dock-tab[aria-current='page'],
+.app-dock[data-personal='false']:not(
+    :has(.app-dock-tab[aria-current='page'])
+  ):not(:has([aria-pressed='true'], [aria-expanded='true']))
+  .app-dock-home,
+.app-dock[data-personal='true']:not(
+    :has([aria-pressed='true'], [aria-expanded='true'])
+  )
+  .app-dock-me {
+  color: var(--color-primary-text);
+  background: var(--color-primary-soft);
+}
+
+.app-handset-header,
+.app-handset-shortcuts,
+.app-handset-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-handset-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding: calc(4px + env(safe-area-inset-top)) 8px 4px;
+  background: var(--bg-header);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.app-handset-menu.ant-btn {
+  width: 44px;
+  height: 44px;
+  font-size: 19px;
+}
+.app-handset-shortcuts {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.app-handset-shortcut {
+  white-space: nowrap;
+  padding: 0 12px;
+  height: 38px;
+  color: var(--text-secondary);
+  border-radius: 12px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.app-handset-shortcut[aria-current='page'] {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}
+.app-handset-more.ant-btn,
+.app-handset-back {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 20px;
+  color: var(--text-primary);
+}
+.app-handset-more.ant-btn {
+  margin-inline-start: auto;
+  font-size: 24px;
+}
+.app-shell-handset[data-tab] {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+.app-shell-handset[data-tab] > .app-shell-content {
+  min-height: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.app-shell-handset[data-tab] > .app-dock {
+  flex-shrink: 0;
+}
+.mobile-inbox-page {
+  background: var(--bg-surface);
+  padding: 0 16px 12px;
+  box-sizing: border-box;
+}
+.mobile-inbox-page h1 {
+  font-size: 19px;
+  margin: 14px 0 0;
+  color: var(--text-primary);
+}
+.mobile-ai-page.embedded-agent-assistant-preview,
+.mobile-ai-page .embedded-agent-assistant-preview__layout {
+  flex: 1;
+  min-height: 0;
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+.mobile-chat-host:not([hidden]) {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.mobile-ai-page .agent-flow-editor__dock-panel-header .ant-btn {
+  width: 36px;
+  height: 40px;
+  font-size: 17px;
+}
+.mobile-ai-page .agent-flow-editor__debug-message-list > .ant-empty {
+  margin-block: 12vh 0;
+  font-size: 18px;
+}
+.mobile-ai-page
+  .agent-flow-editor__debug-message-list
+  > .ant-empty
+  .ant-empty-image {
+  display: none;
+}

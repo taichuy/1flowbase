@@ -458,10 +458,9 @@ pub(super) async fn app_and_runtime_host_from_config(
     let runtime_activity = Arc::new(runtime_activity::ApplicationRuntimeActivityTracker::default());
     let assistant_conversation_events =
         Arc::new(routes::assistant::conversation_events::AssistantConversationEventHub::default());
-    let notification_events = Arc::new(routes::notifications::events::NotificationEventHub::default());
     let notification_service = Arc::new(control_plane::notifications::NotificationService::new(
         store.clone(), config.provider_secret_master_key.clone(),
-    ).with_events(notification_events.clone())
+    )
         .with_communication_lifecycle_observer(crate::event_center::business::BusinessSourceObserver::new(&event_center))
         .with_provider(Arc::new(notification_runtime::ManagedNotificationProvider::new(managed_composition.clone())))
         .with_command_provider(Arc::new(crate::extension_bus::ManagedCommunicationCommandProvider::new(managed_composition.clone()))));
@@ -529,7 +528,6 @@ pub(super) async fn app_and_runtime_host_from_config(
         assistant_conversation_events,
         notification_service,
         communication_activity: Arc::default(),
-        notification_events,
         assistant_executions: Default::default(),
         assistant_client_sessions: Default::default(),
         api_runtime_profile,

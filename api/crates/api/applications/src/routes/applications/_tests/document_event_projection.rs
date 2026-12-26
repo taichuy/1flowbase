@@ -54,6 +54,7 @@ fn application_document_debug_input_uses_actual_body_and_omits_headers() {
 fn application_document_list_output_keeps_all_actual_items_without_enum_tags() {
     let items = (0..40)
         .map(|index| ApplicationSummaryResponse {
+            shared: false,
             id: Uuid::now_v7().to_string(),
             application_type: ApplicationTypeDto::AgentFlow,
             name: format!("actual application {index}"),

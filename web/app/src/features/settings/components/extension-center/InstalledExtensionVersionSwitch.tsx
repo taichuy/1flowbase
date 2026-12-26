@@ -1,3 +1,7 @@
+import {
+  useFamilyActivity,
+  usePluginMutationKey
+} from '../../hooks/useExtensionActivity';
 import { useConsoleOperationAccess } from '../../../../state/console-operation-access';
 import { switchSettingsPluginFamilyVersion } from '../../api/extensions/plugins';
 import { useMutation } from '@tanstack/react-query';
@@ -10,33 +14,46 @@ export function InstalledExtensionVersionSwitch({
   installation,
   version,
   csrfToken,
-  onChanged
+  onChanged,
+  onClose
 }: {
   installation: SettingsInstalledExtension;
   version: SettingsInstalledExtension['installed_versions'][number];
   csrfToken: string;
   onChanged(): Promise<void>;
+  onClose(): void;
 }) {
   const can = useConsoleOperationAccess();
   const { t } = useTranslation('settings');
   const { message } = App.useApp();
+  const busy = useFamilyActivity(installation.catalog_id);
+  const mutationKey = usePluginMutationKey();
   const mutation = useMutation({
-    mutationFn: async () =>
+    mutationKey,
+    mutationFn: async (_activity: { catalog_id: string; task_kind: string }) =>
       switchSettingsPluginFamilyVersion(
         installation.artifact_id,
         version.id,
         csrfToken
       ),
-    onSuccess: async () => {
-      message.success(t('auto.extension_operation_completed'));
-      await onChanged();
+    onSuccess: (task) => {
+      if (task.status === 'succeeded') {
+        message.success(t('auto.extension_operation_completed'));
+        onClose();
+      } else if (['failed', 'canceled', 'timed_out'].includes(task.status)) {
+        message.error(t('auto.version_switching_failed'));
+      }
     },
-    onError: (error) => message.error(extensionOperationErrorText(error, t))
+    onSettled: onChanged,
+    onError: (error) => {
+      message.error(extensionOperationErrorText(error, t));
+    }
   });
   const disabled =
+    Boolean(busy) ||
     version.is_current ||
     version.status !== 'installed' ||
-    !can('model_provider_plugins.families.switch');
+    !can('plugins.families.switch');
 
   return (
     <Tooltip title={t('auto.extension_switch_version')}>
@@ -54,7 +71,11 @@ export function InstalledExtensionVersionSwitch({
             }),
             okText: t('auto.extension_switch_version'),
             cancelText: t('auto.cancel'),
-            onOk: () => mutation.mutateAsync()
+            onOk: () =>
+              mutation.mutate({
+                catalog_id: installation.catalog_id,
+                task_kind: 'switch_version'
+              })
           })
         }
       >

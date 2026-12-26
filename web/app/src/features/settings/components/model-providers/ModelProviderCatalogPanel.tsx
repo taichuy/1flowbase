@@ -36,6 +36,7 @@ function getCatalogDescription(
 export function ModelProviderCatalogPanel({
   overviewRows,
   entries,
+  retained = [],
   currentCatalogEntries,
   loading,
   switchingProviderCode,
@@ -49,6 +50,7 @@ export function ModelProviderCatalogPanel({
 }: {
   overviewRows: { key: string; label: string; value: string }[];
   entries: SettingsPluginFamilyEntry[];
+  retained?: SettingsPluginFamilyEntry[];
   currentCatalogEntries: Record<
     string,
     SettingsModelProviderCatalogEntry | null
@@ -256,6 +258,24 @@ export function ModelProviderCatalogPanel({
           }
         ]}
       />
+      {retained.length > 0 && (
+        <details>
+          <summary>
+            {i18nText('settings', 'auto.uninstalled_provider_instances')} ({retained.length})
+          </summary>
+          <Space wrap>
+            {retained.map((entry) => (
+              <Button
+                key={entry.provider_code}
+                type="link"
+                onClick={() => onViewInstances(entry)}
+              >
+                {entry.display_name}
+              </Button>
+            ))}
+          </Space>
+        </details>
+      )}
     </ScrollableSurface>
   );
 }

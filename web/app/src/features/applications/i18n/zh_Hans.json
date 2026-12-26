@@ -399,6 +399,7 @@
     "publication_not_applicable": "不适用（日志应用）"
   },
   "log_deletion": {
+    "button": "$t(auto.delete)",
     "batch_title": "批量删除日志",
     "selected_title": "删除勾选日志",
     "confirm_selected": "是否删除勾选的 {{count}} 条日志？删除后无法恢复。",

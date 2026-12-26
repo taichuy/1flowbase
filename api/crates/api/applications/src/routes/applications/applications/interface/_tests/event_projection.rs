@@ -93,6 +93,7 @@ fn application_registry_exposes_only_the_five_approved_operations_and_legacy_com
 #[test]
 fn application_list_output_keeps_actual_names_and_matches_the_declared_schema() {
     let output = ApplicationsOutput::Applications(vec![ApplicationSummaryResponse {
+        shared: false,
         id: Uuid::now_v7().to_string(),
         application_type: ApplicationTypeDto::AgentFlow,
         name: "actual app".into(),

@@ -1973,16 +1973,6 @@
         "authorization_operation_id": null
       },
       {
-        "interface_id": "notifications.events.subscribe",
-        "route": {
-          "method": "GET",
-          "path": "/api/console/notifications/events"
-        },
-        "summary": "Subscribe to notification refresh signals",
-        "description": "Open an authenticated recipient-scoped protocol stream carrying only inbox refresh signals; reconnect readers load database facts.",
-        "authorization_operation_id": null
-      },
-      {
         "interface_id": "notifications.messages.list",
         "route": {
           "method": "GET",
@@ -15303,30 +15293,6 @@
       },
       {
         "root_workspace_only": false,
-        "operation_id": "notifications.events.subscribe",
-        "authorization_profile_id": "notifications.events.subscribe",
-        "owner": {
-          "kind": "core",
-          "owner_id": "boot-core",
-          "version": "0.6.7"
-        },
-        "lifecycle": "active",
-        "policy_group": {
-          "other": "core.authenticated"
-        },
-        "order": 57,
-        "routes": [
-          {
-            "method": "GET",
-            "path": "/api/console/notifications/events"
-          }
-        ],
-        "authorization": {
-          "kind": "authenticated"
-        }
-      },
-      {
-        "root_workspace_only": false,
         "operation_id": "notifications.instances.authorization",
         "authorization_profile_id": "notifications.instances.authorization",
         "owner": {
@@ -22465,16 +22431,6 @@
       "ownership": {
         "kind": "console_operation",
         "operation_id": "notifications.messages.read_all"
-      }
-    },
-    {
-      "route": {
-        "method": "GET",
-        "path": "/api/console/notifications/events"
-      },
-      "ownership": {
-        "kind": "console_operation",
-        "operation_id": "notifications.events.subscribe"
       }
     },
     {

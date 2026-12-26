@@ -184,6 +184,11 @@ describe('useModelProviderData', () => {
   test('AC-1785 counts only the families returned by the installed-provider query', async () => {
     pluginsApi.fetchSettingsPluginFamilies.mockResolvedValueOnce([
       {
+        provider_code: 'removed',
+        current_installation_id: 'removed-id',
+        installation_status: 'uninstalled'
+      },
+      {
         provider_code: 'openai_compatible',
         display_name: 'OpenAI Compatible',
         protocol: 'openai_compatible',
@@ -218,5 +223,8 @@ describe('useModelProviderData', () => {
           ?.value
       ).toBe('1');
     });
+    expect(view.result.current.installedFamilies).toHaveLength(1);
+    expect(view.result.current.retainedFamilies).toEqual([]);
+    expect(view.result.current.familiesByProviderCode.removed).toBeDefined();
   });
 });

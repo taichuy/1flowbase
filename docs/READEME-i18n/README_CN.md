@@ -33,7 +33,15 @@
 
 1flowbase 是一个开源、可自托管的 AI 工作平台。你可以用 PostgreSQL 数据表、React 页面和工作流搭建内部工具，把选定的查询和操作开放给 Claude Code、Codex 等助手，再把它们的工作记录与实际业务结果放在一起复盘。
 
+**[在线体验 1flowbase](https://1flowbase2demo.taichuy.com/)** · 使用 GitHub 登录，无需本地部署。
+
 比如，搭一个网站增长看板。你在页面上看上周发布了什么，Codex 通过 MCP 查同一份记录和 Umami 流量。下一次让 Claude Code 改网站时，它能先查到哪些做法试过、结果怎样、还有哪些问题没解决。
+
+**已经在用 Claude Code 或 Codex？** 可以先试其中一项。
+
+- [AI Gateway](https://1flowbase.taichuy.com/zh/docs/smart-routing/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=ai_gateway)：用 Rust 编写的网关按任务选择模型。
+- [MCP Gateway](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=mcp_gateway)：只把需要的工具开放给 Agent，比如查询上周的发布记录。
+- [Agent Logs](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=agent_logs)：保留现有网关，用本地采集器归档会话，回看 Agent 调用了哪些工具。
 
 [下载原生包](https://github.com/taichuy/1flowbase/releases/latest) · [Docker 部署](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme_cn) · [官网交互导图](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn#why-loop) · [中文文档](https://1flowbase.taichuy.com/zh/docs/) · [官方插件源码](https://github.com/taichuy/1flowbase-official-plugins)
 
@@ -42,6 +50,8 @@
 ## 我们怎么用 1flowbase 维护这个开源项目
 
 ### 从 GitHub 增长榜里找值得研究的项目
+
+[在演示实例中查看 GitHub 日榜](https://1flowbase2demo.taichuy.com/)，比较不同项目今天新增的 Star 数。
 
 GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得先把每天看到的结果留下来。
 
@@ -132,3 +142,32 @@ Search Console 提供搜索表现，Umami 记录到站后的行为。两份数�
 准备自己搭建类似系统？可以从 [Rust 与 PostgreSQL 架构](https://1flowbase.taichuy.com/zh/docs/architecture/)、[插件开发指南](https://1flowbase.taichuy.com/zh/docs/plugin-extensions/)和[官方插件仓库](https://github.com/taichuy/1flowbase-official-plugins)开始。欢迎 Star 收藏，或在 [Issues](https://github.com/taichuy/1flowbase/issues) 分享你希望 Agent 接入的业务场景。
 
 [贡献指南](https://github.com/taichuy/1flowbase/blob/main/CONTRIBUTING.md) · [Apache License 2.0](https://github.com/taichuy/1flowbase/blob/main/LICENSE)
+
+## 友情链接
+
+- [Linux.do](https://linux.do/) - 学 AI，上 L 站。
+- [OpenAI](https://openai.com/form/codex-for-oss/) - 感谢早期 OpenAI 开发者计划对本项目的支持。
+- [Aionui](https://github.com/iOfficeAI/AionUi) - 手机远程控制 AI 干活。
+- [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - 专为 AI 智能体设计的 Office 套件。
+- [deepseek-pp](https://github.com/zhu1090093659/deepseek-pp) - DeepSeek 网页对话浏览器扩展插件。
+- [MuseAI](https://github.com/yejiming/MuseAI) - 本地 AI 伴侣、文字冒险与穿书互动应用。
+- [FrontAgent](https://github.com/FrontAgent/FrontAgent) - 专为前端工程设计的 AI Agent 系统。
+- [RedBox](https://github.com/Jamailar/RedBox) - 面向小红书创作者的本地化 AI 创作工作台。
+
+## 贡献者
+
+<p align="center">
+  <a href="https://github.com/taichuy/1flowbase/graphs/contributors">
+    <img src="https://contrib.rocks/image?repo=taichuy/1flowbase&max=50" alt="Contributors" />
+  </a>
+</p>
+
+## Star 增长历史
+
+<a href="https://www.star-history.com/?type=date&repos=taichuy%2F1flowbase">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&theme=dark&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=taichuy/1flowbase&type=date&legend=top-left&sealed_token=FqLzVSU8-9DxFglG-qgV59WwozJJfOHYwvjWNeVtnDP8OJ8r8BwvdLCIloKkdrLXWJqUEaD9xkVSr0RkCvzGaIxDYXYX2Zz53ikx7xZkZckNqgevZkOi1A" />
+ </picture>
+</a>

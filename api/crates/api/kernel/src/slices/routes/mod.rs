@@ -18,8 +18,6 @@ pub mod mcp_management;
 pub mod mcp_oauth;
 #[path = "mcp_protocol/mod.rs"]
 pub mod mcp_protocol;
-#[path = "notifications/mod.rs"]
-pub mod notifications;
 #[path = "settings/runtime_status/system.rs"]
 pub mod system;
 

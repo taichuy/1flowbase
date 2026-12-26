@@ -1,7 +1,7 @@
 use super::*;
 use domain::{RoleConsoleGroupPolicy, RoleConsolePolicy};
 fn registration() -> ManagedServiceRegistration {
-    ManagedServiceRegistration { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
+    ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
         display_name: "Fixture plugin".into(), description: "Fixture plugin operations".into(),
         installation_id: Uuid::from_u128(99), plugin_code:"ssh".into(),plugin_version:"1.0.0".into(),pages:vec![],
         declaration:serde_json::from_value(json!({
@@ -16,7 +16,7 @@ fn registration() -> ManagedServiceRegistration {
                 "mcp":{"name":"hosts.execute","description":"Execute a command on an allowed host"}
             }]
         })).unwrap(),
-    }
+    })
 }
 fn base_catalog() -> McpCatalogSnapshot {
     let now = time::OffsetDateTime::UNIX_EPOCH;

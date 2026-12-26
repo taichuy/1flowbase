@@ -203,10 +203,9 @@ pub enum ApprovedExternalControl {
     NativeSseKeepalive,
     CompatibilitySseKeepalive,
     AssistantWebSocketUpgrade,
-    NotificationEvents,
 }
 impl ApprovedExternalControl {
-    pub const ALL: [Self; 36] = [
+    pub const ALL: [Self; 35] = [
         Self::OAuthOriginMetadata,
         Self::OAuthOriginOidcMetadata,
         Self::OAuthOriginApiMetadata,
@@ -242,7 +241,6 @@ impl ApprovedExternalControl {
         Self::NativeSseKeepalive,
         Self::CompatibilitySseKeepalive,
         Self::AssistantWebSocketUpgrade,
-        Self::NotificationEvents,
     ];
 
     pub fn contribution(self) -> ExternalEndpointContribution {
@@ -437,11 +435,6 @@ impl ApprovedExternalControl {
                     ),
                 )
             }
-            Self::NotificationEvents => ExternalEndpointContribution::protocol_control_http(
-                "notification-refresh-signal",
-                "GET",
-                "/api/console/notifications/events",
-            ),
             Self::AssistantWebSocketUpgrade => {
                 ExternalEndpointContribution::protocol_control_identity(
                     "assistant-websocket-protocol-control",

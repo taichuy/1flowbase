@@ -29,6 +29,7 @@ fn collector_dto_projection_preserves_truthful_local_state_and_null_urls() {
     assert_eq!(value["version"], "0.2.0");
     assert_eq!(value["installed_version"], "0.1.0");
     let output = ApplicationsOutput::Catalog(ApplicationCatalogResponse {
+        kinds: vec![],
         collectors,
         types: vec![],
         workflow_triggers: vec![],
@@ -73,6 +74,7 @@ fn collector_hook_summary_keeps_unbounded_public_catalog_and_long_urls() {
     };
     let collectors = (0..257).map(|_| item()).collect();
     let catalog = ApplicationCatalogResponse {
+        kinds: vec![],
         collectors,
         types: vec![],
         workflow_triggers: vec![],

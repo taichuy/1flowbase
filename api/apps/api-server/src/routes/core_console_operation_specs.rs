@@ -187,7 +187,6 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     authenticated_operation("notifications.messages.unread_count", "core.authenticated"),
     authenticated_operation("notifications.messages.read", "core.authenticated"),
     other("notifications.messages.read_all", "other.personal-account"),
-    authenticated_operation("notifications.events.subscribe", "core.authenticated"),
     settings("applications.api.set_enabled", "system.applications"),
     settings("applications.create", "system.applications"),
     resource_action(
@@ -744,6 +743,7 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
     settings("user_api_keys.manage", "system.api-key-authentication"),
     settings("system.release_status.view", "system.system-runtime"),
     settings("system.branding.get", "system.branding"),
+    settings("system.mobile_navigation.save", "system.branding"),
     settings("system.branding.save", "system.branding"),
     settings("system.theme.list", "system.theme"),
     settings("system.theme.create", "system.theme"),
@@ -775,6 +775,15 @@ pub(crate) static CORE_CONSOLE_OPERATION_SPECS: &[CoreConsoleOperationSpec] = &[
         ..settings("roles.application_scope.applications.list", "system.roles")
     },
     settings("roles.application_scope.replace", "system.roles"),
+    CoreConsoleOperationSpec {
+        authorization_profile_id: Some("applications.update"),
+        ..resource_action(
+            "set_application_sharing",
+            "system.applications",
+            "applications",
+            "update",
+        )
+    },
     CoreConsoleOperationSpec {
         authorization_profile_id: Some("applications.delete"),
         ..resource_action(

@@ -1,3 +1,4 @@
+import { rendererFor } from '../../shared/surface';
 import {
   getConsoleFrontstageBootstrap,
   type ConsoleFrontstageBootstrapQuery,
@@ -50,7 +51,10 @@ import {
 import { getFirstTopLevelPageId } from '../../features/frontstage/lib/page-tree';
 import { settingsConsoleNavigationQueryOptions } from '../../features/settings/api/console-navigation';
 import { preloadSettingsRouteByPathname } from '../../features/settings/pages/settings-page/shell/settings-section-loaders';
-import { fetchSystemMetadata, systemMetadataQueryKey } from '../../shared/api/system-metadata';
+import {
+  fetchSystemMetadata,
+  systemMetadataQueryKey
+} from '../../shared/api/system-metadata';
 import {
   getSeededPublicSystemMetadata,
   getSeededPublicSystemMetadataUpdatedAt
@@ -394,7 +398,9 @@ async function tryHydrateFromBootstrapEndpoint({
         actorId,
         workspaceId,
         role,
-        query
+        query,
+        scope,
+        locale
       );
     const payload = earlyFlight
       ? await earlyFlight
@@ -406,6 +412,7 @@ async function tryHydrateFromBootstrapEndpoint({
               workspaceId,
               role,
               locale,
+              scope,
               query,
               baseUrl: getFrontstageApiBaseUrl()
             }
@@ -413,78 +420,96 @@ async function tryHydrateFromBootstrapEndpoint({
     if (isCancelled() || !Array.isArray(payload?.pages)) {
       return { hydrated: false, targetPath: '/', prefetchedCodeEntries: [] };
     }
-    const pageTree = payload.pages as FrontstagePageTreeNode[];
-    seedStartupQuery(
+    return applyBootstrap(
       queryClient,
-      frontstagePageTreeQueryKey(workspaceId, scope),
-      pageTree
+      payload,
+      workspaceId,
+      actorId,
+      scope,
+      parsedRoute
     );
-
-    const landing = resolveCanonicalFrontstageLanding(pageTree);
-    const targetPath = landing.targetPath;
-    const selectedPageId = payload.resolved_page_id;
-
-    if (!selectedPageId) {
-      // Requested slug/page_id was invisible or missing: never write empty payload.tabs
-      // onto landing.selectedPageId. If a default landing page exists, let fallback
-      // hydrate that landing page cleanly using the already-seeded pageTree cache.
-      return {
-        hydrated: !landing.selectedPageId,
-        targetPath,
-        prefetchedCodeEntries: []
-      };
-    }
-
-    const resolvedTargetPath =
-      parsedRoute && parsedRoute.kind !== 'home'
-        ? (targetPathFromResolvedSelection(pageTree, selectedPageId) ??
-          targetPath)
-        : targetPath;
-
-    const tabsKey = frontstagePageTabsQueryKey(workspaceId, selectedPageId);
-    if (Array.isArray(payload.tabs)) {
-      seedStartupQuery(queryClient, tabsKey, payload.tabs);
-    }
-
-    if (payload.page_detail) {
-      seedStartupPageContent(
-        queryClient,
-        workspaceId,
-        selectedPageId,
-        mapFrontstagePageContent(payload.page_detail),
-        parsedRoute?.tabRef
-      );
-    }
-
-    const resolvedTabId = payload.resolved_tab_id;
-    let prefetchedCodeEntries: ReadonlyArray<StartupPrefetchedBlockCodeEntry> =
-      [];
-    if (resolvedTabId && Array.isArray(payload.block_roots)) {
-      const rootsKey = frontstageBlockTreeQueryKeys.roots(
-        workspaceId,
-        selectedPageId,
-        { tab_id: resolvedTabId }
-      );
-      seedStartupQuery(queryClient, rootsKey, payload.block_roots);
-
-      if (Array.isArray(payload.block_codes)) {
-        prefetchedCodeEntries = seedStartupPrefetchedBlockNodeCodes({
-          actorId,
-          workspaceId,
-          pageId: selectedPageId,
-          codes: payload.block_codes
-        });
-      }
-    }
-
-    return {
-      hydrated: true,
-      targetPath: resolvedTargetPath,
-      prefetchedCodeEntries
-    };
   } catch {
     return { hydrated: false, targetPath: '/', prefetchedCodeEntries: [] };
   }
+}
+
+export function applyBootstrap(
+  queryClient: QueryClient,
+  payload: ConsoleFrontstageBootstrapResponse,
+  workspaceId: string,
+  actorId: string,
+  scope: string,
+  parsedRoute: ParsedFrontstageRoute | null
+) {
+  const pageTree = payload.pages as FrontstagePageTreeNode[];
+  seedStartupQuery(
+    queryClient,
+    frontstagePageTreeQueryKey(workspaceId, scope),
+    pageTree
+  );
+
+  const landing = resolveCanonicalFrontstageLanding(pageTree);
+  const targetPath = landing.targetPath;
+  const selectedPageId = payload.resolved_page_id;
+
+  if (!selectedPageId) {
+    // Requested slug/page_id was invisible or missing: never write empty payload.tabs
+    // onto landing.selectedPageId. If a default landing page exists, let fallback
+    // hydrate that landing page cleanly using the already-seeded pageTree cache.
+    return {
+      hydrated: !landing.selectedPageId,
+      targetPath,
+      prefetchedCodeEntries: []
+    };
+  }
+
+  const resolvedTargetPath =
+    parsedRoute && parsedRoute.kind !== 'home'
+      ? (targetPathFromResolvedSelection(pageTree, selectedPageId) ??
+        targetPath)
+      : targetPath;
+
+  const tabsKey = frontstagePageTabsQueryKey(workspaceId, selectedPageId);
+  if (Array.isArray(payload.tabs)) {
+    seedStartupQuery(queryClient, tabsKey, payload.tabs);
+  }
+
+  if (payload.page_detail) {
+    seedStartupPageContent(
+      queryClient,
+      workspaceId,
+      selectedPageId,
+      mapFrontstagePageContent(payload.page_detail),
+      parsedRoute?.tabRef
+    );
+  }
+
+  const resolvedTabId = payload.resolved_tab_id;
+  let prefetchedCodeEntries: ReadonlyArray<StartupPrefetchedBlockCodeEntry> =
+    [];
+  if (resolvedTabId && Array.isArray(payload.block_roots)) {
+    const rootsKey = frontstageBlockTreeQueryKeys.roots(
+      workspaceId,
+      selectedPageId,
+      { tab_id: resolvedTabId }
+    );
+    seedStartupQuery(queryClient, rootsKey, payload.block_roots);
+
+    if (Array.isArray(payload.block_codes)) {
+      prefetchedCodeEntries = seedStartupPrefetchedBlockNodeCodes({
+        actorId,
+        workspaceId,
+        pageId: selectedPageId,
+        codes: payload.block_codes
+      });
+    }
+  }
+
+  return {
+    hydrated: true,
+    targetPath: resolvedTargetPath,
+    prefetchedCodeEntries
+  };
 }
 
 function startupQuery(queryClient: QueryClient, queryKey: QueryKey) {
@@ -813,14 +838,7 @@ function createPrewarmedSlot(snapshot: AuthSnapshot): {
     cancelled: false
   };
   prewarmedSlot = slot;
-  const scope = selectNavigationQueryScope({
-    ...useAuthStore.getState(),
-    sessionStatus: 'authenticated',
-    csrfToken: snapshot.csrfToken,
-    actor: snapshot.actor,
-    me: snapshot.me,
-    availableRoles: snapshot.availableRoles ?? []
-  });
+  const scope = selectNavigationQueryScope(snapshot);
   return { slot, scope };
 }
 
@@ -908,6 +926,7 @@ export async function prepareAuthenticatedStartupMount(
 
     if (settled?.targetPath) {
       if (
+        rendererFor('shell.home') !== 'mobile' &&
         !options.getPathname &&
         typeof window !== 'undefined' &&
         (window.location.pathname === '/' ||

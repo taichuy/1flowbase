@@ -35,9 +35,13 @@ const runtimeBlock: FrontstageBlockInstance = {
 };
 
 describe('PageCanvas width lifecycle', () => {
-  test.each([false, true])(
-    'fills a single automatic block and follows viewport resizing (design=%s)',
-    async (isDesignMode) => {
+  test.each([
+    { isDesignMode: false, local: false },
+    { isDesignMode: true, local: false },
+    { isDesignMode: false, local: true }
+  ])(
+    'fills a single auto block on resize (design=$isDesignMode, local=$local)',
+    async ({ isDesignMode, local }) => {
       const width = vi
         .spyOn(HTMLElement.prototype, 'offsetWidth', 'get')
         .mockReturnValue(1200);
@@ -48,7 +52,7 @@ describe('PageCanvas width lifecycle', () => {
             x: 0,
             y: 80,
             top: 80,
-            bottom: 1000,
+            bottom: window.innerHeight,
             left: 0,
             right: 1200,
             width: 1200,
@@ -68,7 +72,10 @@ describe('PageCanvas width lifecycle', () => {
         blocks: FrontstageBlockInstance[],
         layoutMode = 'auto'
       ) => (
-        <div data-flowbase-frontstage-scroll-owner="">
+        <div
+          data-flowbase-page-viewport={local ? '' : undefined}
+          data-flowbase-frontstage-scroll-owner=""
+        >
           <PageCanvas
             content={{
               ...content,
@@ -98,8 +105,12 @@ describe('PageCanvas width lifecycle', () => {
         );
       try {
         await waitFor(() =>
-          expect(itemHeight()).toBe(isDesignMode ? 864 : 918)
+          expect(itemHeight()).toBe(local ? 920 : isDesignMode ? 864 : 918)
         );
+        const slot = screen.getByTestId('block-slot-wide-block');
+        expect(slot.style.contentVisibility).toBe(local ? 'visible' : 'auto');
+        expect(slot.style.height).toBe(local ? 'auto' : '100%');
+        if (local) expect(slot.style.minHeight).toBe('100%');
         act(() => {
           Object.defineProperty(window, 'innerHeight', {
             configurable: true,
@@ -108,7 +119,7 @@ describe('PageCanvas width lifecycle', () => {
           window.dispatchEvent(new Event('resize'));
         });
         await waitFor(() =>
-          expect(itemHeight()).toBe(isDesignMode ? 564 : 618)
+          expect(itemHeight()).toBe(local ? 620 : isDesignMode ? 564 : 618)
         );
         view.rerender(
           canvas([runtimeBlock, { ...runtimeBlock, id: 'second' }])
@@ -127,7 +138,7 @@ describe('PageCanvas width lifecycle', () => {
         await waitFor(() => expect(itemHeight()).toBeLessThan(618));
         view.rerender(canvas([runtimeBlock]));
         await waitFor(() =>
-          expect(itemHeight()).toBe(isDesignMode ? 564 : 618)
+          expect(itemHeight()).toBe(local ? 620 : isDesignMode ? 564 : 618)
         );
       } finally {
         view.unmount();

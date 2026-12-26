@@ -8,9 +8,11 @@ use uuid::Uuid;
 mod applications;
 mod models;
 mod pages;
+mod roles;
 mod safe;
 mod themes;
 mod visibility;
+pub use roles::{preview_portable_roles, validate_portable_roles};
 pub use safe::{map_existing_template_identities, plan_native_template, template_baseline_scope};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

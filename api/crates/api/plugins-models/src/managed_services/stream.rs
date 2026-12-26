@@ -274,9 +274,9 @@ impl ConsoleServerStreamPort<ManagedServiceInput, StreamEvent, ManagedServiceOut
             let prepare = async {
                 let state = state.ok_or(Error::UpstreamUnavailable("managed_service_host"))?;
                 let compiled = op.ok_or(Error::NotFound("managed_service_operation"))?;
-                let op = &compiled.declaration;
+                let op = &compiled.event_policy;
                 if !compiled.input.is_valid(&input.payload) { return Err(ApiError::from(Error::InvalidInput("managed_service_input"))); }
-                let event_policy=input.event_policy.clone();
+                let event_policy=compiled.event_policy.clone();
                 let record_permissions = super::record_acl::authorize(&state, &registration, principal.actor(), op, &input.payload).await?;
                 let shared = op.stream.as_ref().is_some_and(|stream| stream.shared_source.is_some() || stream.aggregate_source_interface_id.is_some());
                 if shared && matches!(&input.stream, Some(StreamInput::Run { .. })) {
@@ -376,13 +376,13 @@ impl ConsoleServerStreamPort<ManagedServiceInput, StreamEvent, ManagedServiceOut
 
 pub(super) fn route_assembly(
     service: &ManagedServiceRegistration,
-    operation: &plugin_framework::ManagedServiceOperation,
+    operation: &Arc<super::event_projection::OperationPolicy>,
 ) -> crate::routes::console_route_assembly::ConsoleRouteAssembly<Arc<ApiState>> {
     use crate::routes::console_route_assembly::*;
     let path = super::routes::axum_path(&operation.path);
     let owner =
         access_control::ConsoleRouteOwnership::ConsoleOperation(operation.interface_id.clone());
-    let operation = Arc::new(operation.clone());
+    let operation = operation.clone();
     let client_validator = Arc::new(
         jsonschema::validator_for(
             &operation
@@ -433,9 +433,7 @@ pub(super) fn route_assembly(
                             headers,
                         },
                         ManagedServiceInput {
-                            event_policy: Arc::new(super::event_projection::OperationPolicy::new(
-                                &operation,
-                            )),
+                            event_policy: operation.clone(),
                             interface_id: operation.interface_id.clone(),
                             payload: json!({"path":path,"query":{},"body":body}),
                             stream: Some(StreamInput::Ticket { origin }),
@@ -540,7 +538,7 @@ async fn revalidate(
 #[derive(Clone)]
 struct StreamUpgradeRoute {
     installation: uuid::Uuid,
-    operation: Arc<plugin_framework::ManagedServiceOperation>,
+    operation: Arc<super::event_projection::OperationPolicy>,
     client_validator: Arc<Result<jsonschema::Validator, String>>,
 }
 
@@ -612,7 +610,7 @@ async fn upgrade(
             headers: headers.clone(),
         },
         ManagedServiceInput {
-            event_policy: Arc::new(super::event_projection::OperationPolicy::new(&operation)),
+            event_policy: operation.clone(),
             interface_id: operation.interface_id.clone(),
             payload: ticket.payload.clone(),
             stream: Some(StreamInput::Run {
@@ -661,7 +659,7 @@ test_support_item! { , []
 struct SocketSession {
     generation: Arc<crate::generation_dispatch::GenerationDispatch>,
     state: Arc<ApiState>,
-    operation: Arc<plugin_framework::ManagedServiceOperation>,
+    operation: Arc<super::event_projection::OperationPolicy>,
     client_validator: Arc<Result<jsonschema::Validator, String>>,
     headers: HeaderMap,
     session: String,

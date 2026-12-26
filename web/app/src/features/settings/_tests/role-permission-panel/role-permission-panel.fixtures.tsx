@@ -183,6 +183,7 @@ beforeEach(async () => {
       {
         kind: 'agent_flow',
         mode: 'unrestricted',
+        include_shared: false,
         application_ids: []
       }
     ]

@@ -774,6 +774,21 @@ async fn root_2014_r3_probe_reference_worker_roundtrip() {
             ManagedBindingFingerprint::from_bytes(b"forged-binding"),
         );
         assert!(crate::package_loader::PackageLoader::load_managed(&fixture.root, &wrong).is_err());
+        // Later members must not inherit the first member's binding or package identity.
+        let load = crate::package_loader::PackageLoader::load_managed_batch;
+        let both = load(&fixture.root, &[activation.clone(), activation.clone()]).unwrap();
+        assert_eq!(both.len(), 2);
+        assert_eq!(
+            both[0].executable_fingerprint,
+            both[1].executable_fingerprint
+        );
+        assert!(load(&fixture.root, &[activation.clone(), wrong]).is_err());
+        let mut foreign = activation.clone();
+        foreign.artifact = RuntimeArtifactReference::new("installation-2").unwrap();
+        assert!(load(&fixture.root, &[activation.clone(), foreign]).is_err());
+        let mut wrong_plugin = activation.clone();
+        wrong_plugin.plugin_id = "unrelated".into();
+        assert!(load(&fixture.root, &[activation.clone(), wrong_plugin]).is_err());
         let mut workers = ManagedWorkers::default();
         let handle = workers.mount(bound, loaded).unwrap();
         let mut call = request(handle.clone(), before("unused"));

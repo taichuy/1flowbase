@@ -52,6 +52,37 @@ pub struct ExtensionCenterDependencies {
     pub allow_uploaded_host_extensions: bool,
 }
 
+pub(super) async fn installed_catalog_id(
+    store: &storage_durable_postgres::MainDurableStore,
+    node: &str,
+    id: Uuid,
+) -> Result<String, ApiError> {
+    let installation =
+        control_plane::ports::ExtensionInstallationRepository::find_extension_installation_by_id(
+            store, node, id,
+        )
+        .await?
+        .ok_or(control_plane::errors::ControlPlaneError::NotFound(
+            "extension_installation",
+        ))?;
+    Ok(installation.identity.catalog_id())
+}
+
+pub(super) async fn run_owned<T: Send + 'static>(
+    store: &storage_durable_postgres::MainDurableStore,
+    work: impl std::future::Future<Output = Result<T, ApiError>> + Send + 'static,
+) -> Result<T, ApiError> {
+    let permit = store
+        .managed_operation_lifetime()
+        .admit(control_plane_contracts::ports::ManagedOwnedOperation::Candidate)?;
+    tokio::spawn(async move {
+        let _permit = permit;
+        work.await
+    })
+    .await
+    .map_err(anyhow::Error::from)?
+}
+
 async fn invoke_interface(
     state: Arc<ApiState>,
     headers: HeaderMap,

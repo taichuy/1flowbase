@@ -238,13 +238,20 @@ export function useModelProviderData({
   const invalidCount = instances.filter(
     (instance) => instance.status === 'invalid'
   ).length;
-  const providerCount = families.length;
+  const installedFamilies = families.filter(
+    (family) => family.installation_status !== 'uninstalled'
+  );
+  const retainedFamilies = families.filter(
+    (family) =>
+      family.installation_status === 'uninstalled' &&
+      instancesByProviderCode[family.provider_code]?.length
+  );
   const officialCount = officialCatalogEntries.length;
   const overviewRows = [
     {
       key: 'providers',
       label: i18nText('settings', 'auto.provider_installed'),
-      value: String(providerCount)
+      value: String(installedFamilies.length)
     },
     {
       key: 'ready',
@@ -271,7 +278,8 @@ export function useModelProviderData({
     optionsQuery,
     mainInstanceQuery,
     instances,
-    families,
+    installedFamilies,
+    retainedFamilies,
     officialCatalogEntries,
     officialSourceMeta,
     currentCatalogEntriesByProviderCode,

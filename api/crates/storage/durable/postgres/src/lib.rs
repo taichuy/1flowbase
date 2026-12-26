@@ -62,6 +62,8 @@ pub mod runtime_record_repository;
 mod secret_crypto;
 #[path = "identity_repositories/system_branding_repository.rs"]
 mod system_branding_repository;
+#[path = "identity_repositories/mobile_navigation.rs"]
+mod mobile_navigation;
 #[path = "identity_repositories/system_theme_repository.rs"]
 mod system_theme_repository;
 pub use secret_crypto::AuthenticationSecretCipher;

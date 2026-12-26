@@ -72,8 +72,7 @@ async fn start(f: &Fixture, root: bool) -> Viewer {
             .unwrap();
     let (input, receiver) = mpsc::channel(1);
     let (unused, _) = mpsc::channel(1);
-    let event_policy =
-        Arc::new(crate::managed_services::event_projection::OperationPolicy::new(&operation));
+    let event_policy = crate::managed_services::event_projection::test_policy(&operation);
     let invocation = console_interface::invoke_server_stream::<
         ManagedServiceInput,
         StreamEvent,

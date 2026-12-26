@@ -191,7 +191,6 @@ pub struct ApiState {
     pub assistant_conversation_events: Arc<AssistantConversationEventHub>,
     pub notification_service: Arc<ApiNotificationService>,
     pub communication_activity: Arc<crate::communication_runtime::CommunicationActivity>,
-    pub notification_events: Arc<crate::routes::notifications::events::NotificationEventHub>,
     /// Process-local owner for detached embedded Assistant executions. Durable run state remains
     /// owned by the runtime repository.
     pub assistant_executions: Arc<Mutex<HashMap<uuid::Uuid, tokio::task::AbortHandle>>>,

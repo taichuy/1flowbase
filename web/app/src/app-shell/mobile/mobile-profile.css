@@ -1,0 +1,98 @@
+.mobile-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(22px + env(safe-area-inset-top)) 14px 20px;
+  max-width: 560px;
+  margin: auto;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+.mobile-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--text-secondary);
+  font-size: 13px;
+  gap: 4px;
+  padding: 4px 0 10px;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.mobile-identity .ant-avatar {
+  background: var(--color-primary);
+  color: white;
+  font-size: 30px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  box-shadow: 0 0 0 4px var(--bg-surface);
+}
+.mobile-identity strong {
+  color: var(--text-primary);
+  font-size: 21px;
+  line-height: 1.35;
+}
+.mobile-row-group,
+.mobile-sign-out {
+  border-radius: 16px;
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+.mobile-row,
+.mobile-sign-out {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 16px;
+  gap: 12px;
+  border: 0;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 15px;
+  text-align: start;
+  cursor: pointer;
+}
+.mobile-row {
+  color: var(--text-primary);
+  background: transparent;
+}
+.mobile-row:disabled {
+  cursor: default;
+}
+.mobile-row + .mobile-row {
+  border-top: 1px solid var(--border-subtle);
+}
+.mobile-row > .anticon:first-child {
+  font-size: 18px;
+  color: var(--color-primary-text);
+}
+.mobile-row-value {
+  margin-inline-start: auto;
+  max-width: 52%;
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mobile-row-arrow {
+  font-size: 12px;
+  color: var(--text-secondary);
+  opacity: 0.6;
+}
+.mobile-sign-out {
+  color: var(--ant-color-error);
+  justify-content: center;
+  font-weight: 500;
+}
+.mobile-row[aria-pressed] {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.mobile-row[aria-pressed='true'],
+.mobile-row:not(:disabled):active,
+.mobile-sign-out:active {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-text);
+}

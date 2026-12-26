@@ -1,0 +1,23 @@
+{
+  "manifest_version": 2,
+  "name": "1flowbase Host Bridge",
+  "version": "1.1",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "bridge@mobile.flowbase.com"
+    }
+  },
+  "permissions": [
+    "nativeMessaging",
+    "nativeMessagingFromContent",
+    "geckoViewAddons"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ]
+}

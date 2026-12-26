@@ -6,7 +6,8 @@ import {
 } from '@1flowbase/api-client';
 import { createFetchedNativeReactModuleRegistry } from '../../../../shared/code-block/fetched-modules/registry';
 import type { NativeTrustedBlockPreparePlan } from '@1flowbase/page-runtime/browser';
-import { Alert, Spin } from 'antd';
+import { Alert, Button, Flex } from 'antd';
+import LoadingOutlined from '@ant-design/icons/es/icons/LoadingOutlined';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -53,27 +54,57 @@ function rememberPreparedPage(key: string, prepared: PreparedPage) {
   }
 }
 
-export function PluginSettingsPage({ route_id }: { route_id: string }) {
+function PluginPageLoading() {
   const { t } = useTranslation('settings');
+  return (
+    <Flex role="status" align="center" justify="center" gap="small">
+      <LoadingOutlined spin aria-hidden="true" />
+      {t('extension_market.loading_settings')}
+    </Flex>
+  );
+}
+
+function PluginPageFailure({ retry }: { retry: () => void }) {
+  const { t } = useTranslation('settings');
+  return (
+    <Alert
+      type="error"
+      showIcon
+      title={t('auto.plugin_settings_page_failed')}
+      action={
+        <Button size="small" onClick={retry}>
+          {t('extension_market.reload_settings')}
+        </Button>
+      }
+    />
+  );
+}
+
+export function PluginSettingsPage({ route_id }: { route_id: string }) {
+  const [retrying, setRetrying] = useState(false);
   const scope = useAuthStore(selectNavigationQueryScope);
   const query = useQuery(pluginSettingsPageQueryOptions(route_id, scope));
   const cacheKey = query.data ? preparationKey(query.data, scope) : null;
+  const retry = () => {
+    if (cacheKey) preparedPages.delete(cacheKey);
+    setRetrying(true);
+    void query.refetch().finally(() => setRetrying(false));
+  };
   return (
     <SettingsSectionSurface heightMode="fill">
-      {query.isError ? (
-        <Alert
-          type="error"
-          showIcon
-          title={t('auto.plugin_settings_page_failed')}
-        />
+      {retrying ? (
+        <PluginPageLoading />
+      ) : query.isError ? (
+        <PluginPageFailure retry={retry} />
       ) : query.data && cacheKey !== null ? (
         <PublishedPluginSettingsPage
           key={cacheKey}
           cacheKey={cacheKey}
           page={query.data}
+          retry={retry}
         />
       ) : (
-        <Spin />
+        <PluginPageLoading />
       )}
     </SettingsSectionSurface>
   );
@@ -81,12 +112,14 @@ export function PluginSettingsPage({ route_id }: { route_id: string }) {
 
 function PublishedPluginSettingsPage({
   page,
-  cacheKey
+  cacheKey,
+  retry
 }: {
+  retry: () => void;
   cacheKey: string;
   page: ConsolePluginSettingsPage;
 }) {
-  const { t, i18n } = useTranslation('settings');
+  const { i18n } = useTranslation('settings');
   const locale = resolveAppLocale(i18n.resolvedLanguage ?? i18n.language);
   const actor = useAuthStore((state) => state.actor);
   const me = useAuthStore((state) => state.me);
@@ -126,7 +159,14 @@ function PublishedPluginSettingsPage({
       workspace: { id: actor?.current_workspace_id ?? '' },
       ui: { locale }
     }),
-    [actor, me, page.access_scope.policy_fingerprint, page.permissions, plan, locale]
+    [
+      actor,
+      me,
+      page.access_scope.policy_fingerprint,
+      page.permissions,
+      plan,
+      locale
+    ]
   );
 
   useEffect(() => {
@@ -182,19 +222,11 @@ function PublishedPluginSettingsPage({
     };
   }, [page, cacheKey, renderEpoch]);
 
-  if (failed) {
-    return (
-      <Alert
-        type="error"
-        showIcon
-        title={t('auto.plugin_settings_page_failed')}
-      />
-    );
-  }
+  if (failed) return <PluginPageFailure retry={retry} />;
   return (
     <>
       <div ref={setRoot} data-testid="plugin-settings-page" />
-      {!prepared ? <Spin /> : null}
+      {!prepared ? <PluginPageLoading /> : null}
       {prepared && root ? (
         <FrontstageNativeTrustedBlockPortalHost
           root={root}

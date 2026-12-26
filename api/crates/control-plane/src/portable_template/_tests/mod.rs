@@ -37,6 +37,7 @@ fn group(id: u128, parent: Option<u128>) -> PortablePage {
 }
 fn snapshot() -> PortableTemplatePackage {
     PortableTemplatePackage {
+        roles: vec![],
         theme_presets: vec![],
         i18n_entries: Vec::new(),
         release: None,
@@ -625,3 +626,29 @@ fn event_trigger_package_preflight_accepts_current_identity_and_rejects_invalid_
 }
 
 mod theme_presets;
+
+#[test]
+fn role_export_is_explicit_and_does_not_change_legacy_packages() {
+    let mut input = snapshot();
+    input.pages.push(group(51, None));
+    input.roles.push(PortableRole {
+        code: "example_developer".into(),
+        name: "Developer".into(),
+        introduction: String::new(),
+        groups: vec![],
+        own_application_kinds: vec![],
+        shared_application_kinds: None,
+    });
+    let mut select = PortableTemplateSelection {
+        page_ids: vec![Uuid::from_u128(51)],
+        ..Default::default()
+    };
+    let out = export_selected_template(input.clone(), select.clone()).unwrap();
+    assert!(out.roles.is_empty());
+    assert!(serde_json::to_value(out).unwrap().get("roles").is_none());
+    select.role_codes.push("not_in_workspace".into());
+    assert!(export_selected_template(input, select)
+        .unwrap_err()
+        .to_string()
+        .contains("selection_missing_role"));
+}

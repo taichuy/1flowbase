@@ -85,7 +85,7 @@ export function ExtensionUploadModal({
     running.current = true;
     setBusy(true);
     setRefreshError(false);
-    let installed = false;
+    let needsRefresh = false;
     try {
       for (const item of batch) {
         const challenge = item.challenge;
@@ -129,7 +129,7 @@ export function ExtensionUploadModal({
             }
           );
           patch(item.id, { phase: 'success', challenge: null });
-          installed = true;
+          needsRefresh = true;
         } catch (error) {
           const nextChallenge = getSettingsExtensionRiskChallenge(error);
           patch(item.id, {
@@ -138,9 +138,10 @@ export function ExtensionUploadModal({
             error: !nextChallenge ? extensionOperationErrorText(error, t) : null
           });
           if (nextChallenge) break;
+          needsRefresh = true;
         }
       }
-      if (installed) {
+      if (needsRefresh) {
         try {
           await onInstalled();
         } catch {

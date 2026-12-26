@@ -28,6 +28,7 @@ fn page_query(
     control_plane::ports::RoleApplicationScopePageQuery {
         kind,
         q: None,
+        include_shared: None,
         selected_only: None,
         page: None,
         page_size: None,

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
@@ -10,6 +10,7 @@ import {
   Input,
   Space,
   Switch,
+  Tabs,
   Tooltip,
   Typography,
   Upload
@@ -33,6 +34,8 @@ import {
   systemSettingsQueryKey
 } from '../../api/system/system-branding';
 import './system-settings.css';
+
+const MobileSettings = lazy(() => import('./MobileSettings'));
 
 export function SystemSettingsPanel() {
   const { t } = useTranslation('settings');
@@ -91,9 +94,8 @@ export function SystemSettingsPanel() {
       />
     );
 
-  return (
-    <SettingsSectionSurface heightMode="fill">
-      <div className="system-settings">
+  const branding = (
+      <>
         <Typography.Title level={4}>
           {t('auto.basic_information')}
         </Typography.Title>
@@ -266,6 +268,19 @@ export function SystemSettingsPanel() {
             </Space>
           </Form.Item>
         </Form>
+      </>
+  );
+  return (
+    <SettingsSectionSurface heightMode="fill">
+      <div className="system-settings">
+        <Tabs items={[
+          { key: 'system', label: t('system_settings.title'), children: branding },
+          { key: 'mobile', label: t('mobile_settings.title'), children: (
+            <Suspense fallback={null}>
+              <MobileSettings editable={can('system.mobile_navigation.save')} />
+            </Suspense>
+          ) }
+        ]} />
       </div>
     </SettingsSectionSurface>
   );

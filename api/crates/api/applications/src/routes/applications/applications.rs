@@ -5,7 +5,7 @@ use access_control::{
     APPLICATIONS_UPDATE_OPERATION_ID, APPLICATIONS_VIEW_OPERATION_ID,
 };
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::{HeaderMap, StatusCode},
     Json, Router,
 };
@@ -20,7 +20,9 @@ use crate::{
     app_state::ApiState,
     error_response::ApiError,
     response::ApiSuccess,
-    routes::console_route_assembly::{console_get, console_post, ConsoleRouteAssembly},
+    routes::console_route_assembly::{
+        console_get, console_post, console_put, ConsoleRouteAssembly,
+    },
 };
 
 pub mod interface;
@@ -127,6 +129,12 @@ pub struct CreateWorkflowTriggerConfigBody {
     pub http_method: Option<WorkflowExtensionHttpMethodBody>,
     /// Extension response mode: sync or async. Defaults to sync.
     pub response_mode: Option<WorkflowExtensionResponseModeBody>,
+}
+
+#[derive(Debug, Deserialize, Serialize, ToSchema)]
+#[serde(deny_unknown_fields)]
+pub struct ApplicationSharing {
+    pub shared: bool,
 }
 
 #[derive(Debug, Deserialize, ToSchema, serde::Serialize)]
@@ -248,16 +256,37 @@ pub struct ApplicationCollectorResponse {
 }
 
 #[derive(Debug, Serialize, ToSchema)]
+pub struct ApplicationKindOptionResponse {
+    pub value: domain::ApplicationKind,
+    pub label: String,
+    pub application_type: ApplicationTypeDto,
+    pub workflow_trigger_type: Option<WorkflowTriggerTypeDto>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum ApplicationCatalogScope {
+    Basic,
+    Collectors,
+}
+
+#[derive(Deserialize)]
+pub struct ApplicationCatalogQuery {
+    scope: Option<ApplicationCatalogScope>,
+}
+
+#[derive(Debug, Default, Serialize, ToSchema)]
 pub struct ApplicationCatalogResponse {
+    pub kinds: Vec<ApplicationKindOptionResponse>,
     pub collectors: Vec<ApplicationCollectorResponse>,
     pub types: Vec<ApplicationTypeOptionResponse>,
-    /// Closed Workflow trigger set: extension and schedule only.
     pub workflow_triggers: Vec<WorkflowTriggerTypeOptionResponse>,
     pub tags: Vec<ApplicationTagCatalogResponse>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
 pub struct ApplicationSummaryResponse {
+    pub shared: bool,
     pub id: String,
     pub application_type: ApplicationTypeDto,
     pub name: String,
@@ -413,6 +442,17 @@ pub fn route_assembly() -> ConsoleRouteAssembly<Arc<ApiState>> {
             ),
         )
         .route(
+            "/applications/:id/sharing",
+            console_put(
+                set_application_sharing,
+                ConsoleOperation(
+                    ApplicationOperation::SetApplicationSharing
+                        .operation_id()
+                        .to_string(),
+                ),
+            ),
+        )
+        .route(
             "/applications/:id/deletion/stop",
             console_post(
                 stop_application_deletion,
@@ -526,9 +566,11 @@ fn to_application_js_dependency_selection(
 }
 
 fn to_application_summary(
+    shared: bool,
     application: domain::ApplicationRecord,
 ) -> Result<ApplicationSummaryResponse, ApiError> {
     Ok(ApplicationSummaryResponse {
+        shared,
         id: application.id.to_string(),
         application_type: application.application_type.into(),
         name: application.name,
@@ -688,7 +730,8 @@ pub async fn list_applications(
     get,
     path = "/api/console/applications/catalog",
     summary = "Get Application type and Workflow trigger catalogs",
-    description = "Returns the closed Agent Flow/Workflow type set, the closed extension/schedule Workflow trigger set, and Application tags.",
+    description = "Returns application kinds, types, workflow triggers, tags and collectors by default. Unrequested sections are empty arrays.",
+    params(("scope" = Option<String>, Query, description = "basic for application metadata without collector checks; collectors for the collector inventory only. Omit for both.")),
     responses(
         (status = 200, body = ApplicationCatalogResponse),
         (status = 401, body = crate::error_response::ErrorBody),
@@ -697,6 +740,7 @@ pub async fn list_applications(
 )]
 pub async fn get_application_catalog(
     State(state): State<Arc<ApiState>>,
+    Query(query): Query<ApplicationCatalogQuery>,
     headers: HeaderMap,
 ) -> Result<Json<ApiSuccess<ApplicationCatalogResponse>>, ApiError> {
     let locale = crate::routes::console_interface::ConsoleLocaleHints::from_headers(&headers);
@@ -704,7 +748,10 @@ pub async fn get_application_catalog(
         Arc::clone(&state),
         "http.console.applications.catalog.get.v1",
         crate::extension_bus::ConsoleAuthenticationCredential::Protocol { state, headers },
-        interface::ApplicationsInput::Catalog { locale },
+        interface::ApplicationsInput::Catalog {
+            locale,
+            scope: query.scope,
+        },
     )
     .await?;
     let interface::ApplicationsOutput::Catalog(catalog) = output else {
@@ -954,6 +1001,38 @@ pub async fn replace_application_js_dependency_selection(
         );
     };
     Ok(Json(ApiSuccess::new(selection)))
+}
+
+#[utoipa::path(
+    put, path = "/api/console/applications/{id}/sharing",
+    description = "Set workspace-wide use of this application without changing role grants, management access or personal keys. Requires a workspace administrator.",
+    params(("id" = String, Path, description = "Application id")),
+    request_body = ApplicationSharing,
+    responses((status = 200, body = ApplicationSharing),
+        (status = 401, body = crate::error_response::ErrorBody),
+        (status = 403, body = crate::error_response::ErrorBody),
+        (status = 404, body = crate::error_response::ErrorBody))
+)]
+pub async fn set_application_sharing(
+    State(state): State<Arc<ApiState>>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<ApplicationSharing>,
+) -> Result<Json<ApiSuccess<ApplicationSharing>>, ApiError> {
+    let output = crate::routes::console_interface::invoke_non_create(
+        Arc::clone(&state),
+        "http.console.applications.sharing.set.v1",
+        crate::extension_bus::ConsoleAuthenticationCredential::ProtocolWithCsrf { state, headers },
+        interface::ApplicationsInput::SetSharing {
+            application_id: id,
+            body,
+        },
+    )
+    .await?;
+    let interface::ApplicationsOutput::Sharing(value) = output else {
+        return Err(anyhow::anyhow!("applications sharing output contract mismatch").into());
+    };
+    Ok(Json(ApiSuccess::new(value)))
 }
 
 #[utoipa::path(

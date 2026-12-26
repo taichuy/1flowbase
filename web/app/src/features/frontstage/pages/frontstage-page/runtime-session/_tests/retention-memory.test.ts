@@ -92,3 +92,15 @@ describe('retention resource accounting', () => {
     expect(retainedMarkupCost(null)).toBe(0);
   });
 });
+
+it('host pressure shrinks only unprotected cost even without JS heap samples', () => {
+  const pressure = new RetentionPressure();
+  const items = [
+    { cost: 40, protected: true },
+    { cost: 100, protected: false }
+  ];
+  expect(pressure.hostBudget('moderate', 1000, items)).toBe(90);
+  expect(pressure.hostBudget('high', 1000, items)).toBe(65);
+  expect(pressure.hostBudget('critical', 1000, items)).toBe(40);
+  expect(pressure.hostBudget('moderate', 60, items)).toBe(60);
+});

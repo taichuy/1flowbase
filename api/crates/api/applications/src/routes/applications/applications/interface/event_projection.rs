@@ -103,6 +103,13 @@ fn application_schema(detail: bool) -> Value {
             json!({"type":"array","items":object([("id",text()),("name",text())])}),
         ),
     ]);
+    if !detail {
+        schema["properties"]["shared"] = json!({"type":"boolean"});
+        schema["required"]
+            .as_array_mut()
+            .expect("required")
+            .push(json!("shared"));
+    }
     if detail {
         schema["properties"]["workflow_trigger_type"] =
             nullable(json!({"type":"string","enum":["extension","schedule","event"]}));
@@ -121,7 +128,7 @@ pub(super) fn output_schema() -> Value {
     ]})
 }
 fn summary(value: &ApplicationSummaryResponse) -> Value {
-    json!({"id":value.id,"application_type":value.application_type,"name":value.name,"description":value.description,
+    json!({"shared":value.shared,"id":value.id,"application_type":value.application_type,"name":value.name,"description":value.description,
         "icon":value.icon,"icon_type":value.icon_type,"icon_background":value.icon_background,
         "created_by":value.created_by,"updated_at":value.updated_at,"tags":value.tags})
 }

@@ -52,7 +52,7 @@ export type FrontStagePageProps = {
   hasPageContentLoadError?: boolean;
   isPageContentPermissionDenied?: boolean;
   onRetryLoadPageContent?: () => void;
-  onRefreshPage?: () => Promise<void>;
+  onRefreshPage?: () => Promise<void | 'conditional'>;
   isPageTreeMutating?: boolean;
   pageTreeMutationError?: Error | null;
   onCreateGroupNode?: (

@@ -209,11 +209,13 @@ describe('console roles client', () => {
         {
           kind: 'agent_flow',
           mode: 'own_plus_allowlist',
+          include_shared: true,
           application_ids: ['app-claude']
         },
         {
           kind: 'workflow_extension',
           mode: 'allowlist',
+          include_shared: false,
           application_ids: ['app-ext-1']
         }
       ]
@@ -240,11 +242,22 @@ describe('console roles client', () => {
         kind: 'workflow_extension',
         q: 'invoice',
         selected_only: true,
+        include_shared: false,
         page: 2,
         page_size: 20
       })
     ).resolves.toMatchObject({
       path: '/api/console/settings/roles/member/application-scope/applications?kind=workflow_extension&q=invoice&selected_only=true&page=2&page_size=20'
+    });
+
+    await expect(
+      fetchConsoleRoleApplicationScopeApplications('member', {
+        kind: 'agent_flow',
+        selected_only: true,
+        include_shared: true
+      })
+    ).resolves.toMatchObject({
+      path: '/api/console/settings/roles/member/application-scope/applications?kind=agent_flow&selected_only=true&include_shared=true'
     });
   });
 });

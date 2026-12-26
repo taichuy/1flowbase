@@ -12,6 +12,9 @@ import { LoadingState } from '../../../shared/ui/loading-state/LoadingState';
 import { PermissionDeniedState } from '../../../shared/ui/PermissionDeniedState';
 import { SectionPageLayout } from '../../../shared/ui/section-page-layout/SectionPageLayout';
 import {
+  applicationCatalogQueryKey,
+  fetchApplicationCatalog,
+  findApplicationKind,
   applicationDetailQueryKey,
   fetchApplicationDetail
 } from '../api/applications';
@@ -138,6 +141,12 @@ export function ApplicationDetailPage({
     }
   }, [detailQuery.isSuccess]);
 
+  const catalogQuery = useQuery({
+    queryKey: applicationCatalogQueryKey,
+    queryFn: fetchApplicationCatalog,
+    enabled: detailQuery.isSuccess,
+    retry: false
+  });
   if (detailQuery.isPending) {
     return <LoadingState />;
   }
@@ -157,6 +166,7 @@ export function ApplicationDetailPage({
   }
 
   const application = detailQuery.data;
+  const kind = findApplicationKind(catalogQuery.data, application);
   if (
     application.application_type === 'agent_logs' &&
     (requestedSectionKey === 'orchestration' ||
@@ -243,7 +253,7 @@ export function ApplicationDetailPage({
 
   return (
     <SectionPageLayout
-      pageTitle={application.name}
+      pageTitle={kind ? `${application.name} · ${kind.label}` : application.name}
       navItems={getApplicationSections(applicationId, t, application)}
       activeKey={requestedSectionKey}
       contentWidth={requestedSectionKey === 'orchestration' ? 'full' : 'wide'}

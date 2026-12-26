@@ -1,3 +1,5 @@
+import { MobileFrontstage } from '../routes/MobileFrontstage';
+import { accountPanel, rendererFor } from '../shared/surface';
 import {
   navigationQueryStaleTime,
   selectNavigationQueryScope
@@ -120,6 +122,9 @@ const FrontstageWorkspacePage = lazy(() =>
     default: module.FrontstageWorkspacePage
   }))
 );
+const MobileAccountPage = lazy(() =>
+  import('../app-shell/AccountMenu').then(({ MobileAccountPage }) => ({ default: MobileAccountPage }))
+);
 const MePage = lazy(() =>
   import('../features/me/pages/MePage').then((module) => ({
     default: module.MePage
@@ -186,6 +191,13 @@ function ShellLayout() {
   );
   const ActiveShellFrame = getResolvedAppShellFrame() ?? AppShellFrame;
 
+  const frame = (content: ReactNode) => (
+        <ActiveShellFrame pathname={pathname} useRouterLinks>
+          <LazyRouteBoundary preferCompactFallback={hasCommittedShell}>
+            {content}
+          </LazyRouteBoundary>
+        </ActiveShellFrame>
+  );
   return (
     <SessionGuard>
       <Suspense
@@ -198,11 +210,9 @@ function ShellLayout() {
         }
       >
         <ShellCommitMarker onCommit={() => setHasCommittedShell(true)} />
-        <ActiveShellFrame pathname={pathname} useRouterLinks>
-          <LazyRouteBoundary preferCompactFallback={hasCommittedShell}>
-            <Outlet />
-          </LazyRouteBoundary>
-        </ActiveShellFrame>
+        {rendererFor('shell.frame') === 'mobile' ? (
+          <MobileFrontstage Page={FrontStageSlugRoute}>{frame}</MobileFrontstage>
+        ) : frame(<Outlet />)}
       </Suspense>
     </SessionGuard>
   );
@@ -452,7 +462,11 @@ function renderSettingsRoute(
 function renderMeRoute(requestedSectionKey?: MeSectionKey) {
   return (
     <RouteGuard routeId="me">
-      <MePage requestedSectionKey={requestedSectionKey} />
+      {rendererFor('account.me') === 'mobile' && !requestedSectionKey ? (
+        <MobileAccountPage />
+      ) : (
+        <MePage requestedSectionKey={requestedSectionKey} />
+      )}
     </RouteGuard>
   );
 }
@@ -859,6 +873,11 @@ const settingsDynamicRoute = createRoute({
 const meIndexRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/me',
+  validateSearch: (search: Record<string, unknown>) => {
+    if (search.tab === 'ai' || search.tab === 'inbox') return { tab: search.tab };
+    const panel = accountPanel(search.panel);
+    return panel ? { panel } : {};
+  },
   notFoundComponent: NotFoundPage,
   component: () => renderMeRoute()
 });
@@ -1090,6 +1109,7 @@ function RouteErrorFallback({ error, reset }: { error: unknown; reset: () => voi
 function createAppRouter() {
   return createRouter({
     routeTree,
+    scrollRestoration: rendererFor('shell.frame') === 'mobile',
     defaultErrorComponent: RouteErrorFallback,
     defaultOnCatch: (error) => {
       console.error('[1flowbase-router] route error', error);

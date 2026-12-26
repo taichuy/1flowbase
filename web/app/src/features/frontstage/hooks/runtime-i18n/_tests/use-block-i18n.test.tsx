@@ -1,3 +1,4 @@
+import { ApiClientError } from '@1flowbase/api-client';
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
@@ -115,3 +116,31 @@ test('inactive or mismatched workspace does not fetch', () => {
   expect(fetchCatalog).not.toHaveBeenCalled();
   expect(result.current.status).toBe('loading');
 });
+
+test.each([
+  [new TypeError('Failed to fetch'), '账号'],
+  [new ApiClientError({ status: 503, message: 'Unavailable' }), '账号'],
+  [new ApiClientError({ status: 403, message: 'Forbidden' }), 'Account'],
+  [new Error('Wrong locale'), 'Account']
+] as const)(
+  'handles a same-scope catalog refresh failure: %s',
+  async (error, expected) => {
+    fetchCatalog.mockResolvedValueOnce(catalog('zh_Hans', '账号'));
+    const { result } = renderHook(() => useBlockI18n('workspace-1', true), {
+      wrapper
+    });
+    await waitFor(() => expect(result.current.t('Account')).toBe('账号'));
+    fetchCatalog.mockRejectedValueOnce(error);
+    await act(() => client.invalidateQueries());
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.t('Account')).toBe(expected);
+    // A later outage must not resurrect a snapshot that was already rejected.
+    fetchCatalog.mockRejectedValueOnce(new TypeError('Offline'));
+    await act(() => client.invalidateQueries());
+    await waitFor(() => expect(client.isFetching()).toBe(0));
+    expect(result.current.t('Account')).toBe(expected);
+    fetchCatalog.mockResolvedValueOnce(catalog('zh_Hans', '用户账号'));
+    await act(() => client.invalidateQueries());
+    await waitFor(() => expect(result.current.t('Account')).toBe('用户账号'));
+  }
+);

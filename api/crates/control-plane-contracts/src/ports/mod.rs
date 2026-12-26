@@ -48,6 +48,9 @@ pub mod runtime;
 pub use responses_history_migration::*;
 #[path = "resource_ports/system_branding.rs"]
 pub mod system_branding;
+#[path = "resource_ports/mobile_navigation.rs"]
+pub mod mobile_navigation;
+pub use mobile_navigation::*;
 pub use system_branding::*;
 #[path = "resource_ports/system_theme.rs"]
 pub mod system_theme;

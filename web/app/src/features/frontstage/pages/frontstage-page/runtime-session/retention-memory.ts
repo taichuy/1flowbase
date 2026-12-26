@@ -1,3 +1,4 @@
+import type { Pressure } from '../../../../../shared/surface/host-control';
 /** These are cache accounting bytes, never an estimate of renderer RSS. */
 const RETENTION_SETTINGS_KEY = 'frontstage.retention.settings.v1';
 // Used only when no heap limit is exposed. This resource-policy fallback is
@@ -58,6 +59,20 @@ export function readRetentionBudget(
 /** One pressure reduction per high-water excursion, not a GC polling loop. */
 export class RetentionPressure {
   private highWater = 0;
+  hostBudget(
+    level: Pressure,
+    configured: number,
+    candidates: readonly { protected: boolean; cost: number }[]
+  ) {
+    const fraction = { moderate: 0.5, high: 0.25, critical: 0 }[level];
+    return Math.min(
+      configured,
+      candidates.reduce(
+        (sum, c) => sum + c.cost * (c.protected ? 1 : fraction),
+        0
+      )
+    );
+  }
   budget(
     sample: HeapSample | null,
     configured: number,

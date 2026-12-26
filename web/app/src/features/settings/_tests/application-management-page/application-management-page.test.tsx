@@ -9,6 +9,25 @@ import { describe, expect, test } from 'vitest';
 describe('ApplicationManagementPanel', () => {
   setupApplicationManagementFixture();
 
+  test.each([
+    ['定时任务', 'schedule'],
+    ['事件触发', 'event'],
+    ['API 扩展', 'extension']
+  ])('filters %s on the server and preserves the trigger in the URL', async (label, trigger) => {
+    window.history.replaceState({}, '', '/settings/applications?page=2');
+    render(<AppProviders><ApplicationManagementPanel /></AppProviders>);
+    await screen.findByText('Daily Report');
+    fireEvent.mouseDown(screen.getByRole('combobox', { name: '应用类型' }));
+    fireEvent.click(await screen.findByText(label, { selector: '.ant-select-item-option-content' }));
+    fireEvent.click(screen.getByRole('button', { name: /筛\s*选/ }));
+    await waitFor(() => expect(applicationManagementApi.fetchSettingsApplicationManagement).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 1, filter: { $and: [
+        { application_type: 'workflow' }, { workflow_trigger_type: trigger }
+      ] } })
+    ));
+    expect(new URLSearchParams(window.location.search).get('workflow_trigger_type')).toBe(trigger);
+  });
+
   test('restores the page size from the URL and resets the page when it changes', async () => {
     window.history.replaceState(
       {},
@@ -364,7 +383,7 @@ describe('ApplicationManagementPanel', () => {
     ).not.toBeInTheDocument();
     expect(screen.getByText('Generate a report every day')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /展\s*开/ }));
-    expect(screen.getAllByText('Workflow')).toHaveLength(2);
+    expect(screen.queryByText('触发方式')).not.toBeInTheDocument();
     expect(screen.getByText('定时任务')).toBeInTheDocument();
     expect(screen.getAllByText('未发布')).toHaveLength(2);
     expect(screen.getByText('Root')).toBeInTheDocument();
@@ -433,6 +452,8 @@ describe('ApplicationManagementPanel', () => {
     expect(
       await screen.findByRole('dialog', { name: '新建应用' })
     ).toBeInTheDocument();
+    expect(await screen.findByText('LLM 网关')).toBeInTheDocument();
+    expect(applicationsApi.fetchApplicationCatalog).toHaveBeenCalledTimes(1);
   });
 
   test('hides the create action without application creation permission', async () => {
@@ -571,7 +592,7 @@ describe('ApplicationManagementPanel', () => {
     );
 
     const logsRow = await screen.findByRole('row', { name: /Collected Logs/ });
-    expect(await within(logsRow).findByText('Agent Logs')).toBeInTheDocument();
+    expect(await within(logsRow).findByText('日志采集')).toBeInTheDocument();
     expect(within(logsRow).queryByText('Workflow')).not.toBeInTheDocument();
     await waitFor(() => {
       expect(
@@ -972,8 +993,9 @@ describe('ApplicationManagementPanel', () => {
       within(drawer).getByRole('textbox', { name: '响应方式' })
     ).toHaveValue('同步');
     expect(
-      within(drawer).getByRole('textbox', { name: '触发方式' })
-    ).toHaveValue('扩展接口触发');
+      within(drawer).getByRole('textbox', { name: '类型' })
+    ).toHaveValue('API 扩展');
+    expect(within(drawer).queryByText('触发方式')).not.toBeInTheDocument();
     expect(
       within(drawer).getByRole('textbox', { name: '请求参数' })
     ).toHaveValue('body · customer_id · string');

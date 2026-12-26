@@ -1,10 +1,7 @@
 import { Alert, Form, Input, Select } from 'antd';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type {
-  ConsoleApplicationType,
-  ConsoleWorkflowTriggerType
-} from '@1flowbase/api-client';
+import { findApplicationKind } from '../../api/applications';
 import { WorkflowEventTriggerFields } from '../WorkflowEventTriggerFields';
 import { WorkflowExtensionFields } from './WorkflowExtensionFields';
 import { WorkflowScheduleFields } from './WorkflowScheduleFields';
@@ -47,28 +44,12 @@ export function ApplicationFormFields({
   triggerLoadFailed
 }: ApplicationFormFieldsProps) {
   const { t } = useTranslation('applications');
-  const { t: workflowT } = useTranslation('workflow');
-  const defaultApplicationType = catalogQuery.data?.types[0]?.value;
-  const defaultWorkflowTriggerType =
-    catalogQuery.data?.workflow_triggers[0]?.value;
-  const watchedApplicationType =
-    Form.useWatch('application_type') ?? defaultApplicationType;
-  const watchedTriggerType =
-    Form.useWatch('trigger_type') ?? defaultWorkflowTriggerType;
-  const showWorkflow = isEdit
-    ? application?.application_type === 'workflow'
-    : watchedApplicationType === 'workflow';
-  const triggerType = isEdit
-    ? (application?.workflow_trigger_type ?? defaultWorkflowTriggerType)
-    : watchedTriggerType;
-  const applicationTypeOption = catalogQuery.data?.types.find(
-    (option) =>
-      option.value ===
-      (isEdit ? application?.application_type : watchedApplicationType)
-  );
-  const workflowTriggerTypeOption = catalogQuery.data?.workflow_triggers.find(
-    (option) => option.value === triggerType
-  );
+  const kind = Form.useWatch('kind');
+  const selected =
+    isEdit && application
+      ? findApplicationKind(catalogQuery.data, application)
+      : catalogQuery.data?.kinds.find((option) => option.value === kind);
+  const triggerType = selected?.workflow_trigger_type;
   return (
     <>
       {isEdit ? (
@@ -76,50 +57,20 @@ export function ApplicationFormFields({
           <Input
             id="readonly_application_type"
             readOnly
-            value={applicationTypeOption?.label ?? ''}
+            value={selected?.label ?? ''}
           />
         </Form.Item>
       ) : (
-        <Form.Item label={t('auto.type')} name="application_type">
-          <Select<ConsoleApplicationType>
-            options={(catalogQuery.data?.types ?? []).map((option) => ({
-              value: option.value,
-              label: option.label
-            }))}
-          />
+        <Form.Item
+          label={t('auto.type')}
+          name="kind"
+          rules={[{ required: true }]}
+        >
+          <Select options={catalogQuery.data?.kinds} />
         </Form.Item>
       )}
 
-      {showWorkflow ? (
-        isEdit ? (
-          <Form.Item
-            label={workflowT('auto.workflow_trigger_type')}
-            htmlFor="readonly_trigger_type"
-          >
-            <Input
-              id="readonly_trigger_type"
-              readOnly
-              value={workflowTriggerTypeOption?.label ?? ''}
-            />
-          </Form.Item>
-        ) : (
-          <Form.Item
-            label={workflowT('auto.workflow_trigger_type')}
-            name="trigger_type"
-          >
-            <Select<ConsoleWorkflowTriggerType>
-              options={(catalogQuery.data?.workflow_triggers ?? []).map(
-                (option) => ({
-                  value: option.value,
-                  label: option.label
-                })
-              )}
-            />
-          </Form.Item>
-        )
-      ) : null}
-
-      {showWorkflow && triggerType === 'extension' ? (
+      {triggerType === 'extension' ? (
         <WorkflowExtensionFields
           isEdit={isEdit}
           extension={extension}
@@ -127,7 +78,7 @@ export function ApplicationFormFields({
         />
       ) : null}
 
-      {showWorkflow && triggerType === 'schedule' ? (
+      {triggerType === 'schedule' ? (
         <WorkflowScheduleFields
           isEdit={isEdit}
           timezoneOptions={timezoneOptions}
@@ -135,7 +86,7 @@ export function ApplicationFormFields({
         />
       ) : null}
 
-      {showWorkflow && triggerType === 'event' ? (
+      {triggerType === 'event' ? (
         <WorkflowEventTriggerFields fields={extensionContract.requestFields} />
       ) : null}
 

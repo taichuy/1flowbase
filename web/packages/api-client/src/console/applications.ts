@@ -59,7 +59,15 @@ export interface ConsoleApplicationCollector {
   powershell_installer_url: string | null;
 }
 
+export interface ConsoleApplicationKindOption {
+  value: string;
+  label: string;
+  application_type: ConsoleApplicationType;
+  workflow_trigger_type: ConsoleWorkflowTriggerType | null;
+}
+
 export interface ConsoleApplicationCatalog {
+  kinds: ConsoleApplicationKindOption[];
   collectors: ConsoleApplicationCollector[];
   types: ConsoleApplicationTypeOption[];
   workflow_triggers: ConsoleWorkflowTriggerTypeOption[];
@@ -248,10 +256,13 @@ export function listConsoleApplicationManagement(
 }
 
 export function getConsoleApplicationCatalog(
-  baseUrl?: string
+  baseUrl?: string,
+  scope?: 'basic' | 'collectors'
 ): Promise<ConsoleApplicationCatalog> {
   return apiFetch<ConsoleApplicationCatalog>({
-    path: '/api/console/applications/catalog',
+    path: scope
+      ? `/api/console/applications/catalog?scope=${scope}`
+      : '/api/console/applications/catalog',
     baseUrl
   });
 }

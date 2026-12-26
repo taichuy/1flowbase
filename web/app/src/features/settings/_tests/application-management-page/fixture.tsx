@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../../test/fixtures/application-kinds';
 import { App } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
 import { beforeAll, beforeEach, vi } from 'vitest';
@@ -212,6 +213,7 @@ export function setupApplicationManagementFixture() {
           label: 'Agent Logs'
         }
       ],
+      kinds: applicationKinds,
       workflow_triggers: [
         {
           value: 'extension',

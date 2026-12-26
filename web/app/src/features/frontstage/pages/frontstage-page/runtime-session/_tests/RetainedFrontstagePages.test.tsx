@@ -103,6 +103,28 @@ afterEach(() => {
 });
 
 describe('retained mounted page sessions', () => {
+  it('suspends navigation and runtime while the dock hides a mounted page', () => {
+    const navigate = vi.fn();
+    const dock = (active: boolean) => (
+      <FrontstageRuntimeActivityContext.Provider value={active}>
+        {view('a', 't1', { onNavigatePage: navigate })}
+      </FrontstageRuntimeActivityContext.Provider>
+    );
+    const utils = render(dock(true));
+    unmounts.push(utils.unmount);
+    const button = screen.getByTestId('a/t1');
+    fireEvent.click(button);
+    utils.rerender(dock(false));
+    callbacks.get('a/t1')?.('b');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(button.getAttribute('data-context-active')).toBe('false');
+    utils.rerender(dock(true));
+    expect(screen.getByTestId('a/t1')).toBe(button);
+    expect(button.textContent).toBe('1');
+    callbacks.get('a/t1')?.('b');
+    expect(navigate).toHaveBeenCalledOnce();
+  });
+
   it('counts successful route activations, not rerenders, failures or retrying the current route', () => {
     const activation = vi.spyOn(RetentionPolicy.prototype, 'activate');
     const utils = render(view('a', 't1', { hasPageContentLoadError: true }));

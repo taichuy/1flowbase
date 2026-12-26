@@ -50,7 +50,6 @@ impl InterfaceContract for ManagedServiceOutput {
     }
 }
 pub(super) struct Operation {
-    pub(super) declaration: plugin_framework::ManagedServiceOperation,
     pub(super) input: jsonschema::Validator,
     pub(super) output: jsonschema::Validator,
     pub(super) event: Option<Arc<jsonschema::Validator>>,
@@ -101,7 +100,7 @@ impl Adapter {
             &state,
             &self.registration,
             principal.actor(),
-            &op.declaration,
+            &op.event_policy,
             &input.payload,
         )
         .await?;
@@ -111,14 +110,14 @@ impl Adapter {
             .and_then(serde_json::Value::as_u64)
             .unwrap_or(30000)
             .saturating_add(10000);
-        let _snapshot_fallback = if op.declaration.shared_snapshot.is_some() {
+        let _snapshot_fallback = if op.event_policy.shared_snapshot.is_some() {
             match tokio::time::timeout(
                 std::time::Duration::from_millis(timeout_ms),
                 super::shared_stream::snapshot(
                     state.clone(),
                     self.registration.clone(),
                     principal.clone(),
-                    &op.declaration,
+                    &op.event_policy,
                     &input.payload,
                 ),
             )
@@ -143,7 +142,7 @@ impl Adapter {
             .checked_add(i64::try_from(timeout_ms).map_err(|_| Error::InvalidInput("timeout_ms"))?)
             .ok_or(Error::InvalidInput("timeout_ms"))?;
         let result = tokio::time::timeout(std::time::Duration::from_millis(timeout_ms), async {
-            let _mutation = if op.declaration.requires_mutation_lock() {
+            let _mutation = if op.event_policy.requires_mutation_lock() {
                 Some(
                     state
                         .store
@@ -168,7 +167,7 @@ impl Adapter {
             }
             .ok_or(Error::Conflict("managed_service_inactive"))?;
             let contribution_id = plugin_framework::extension_bus::ContributionId::new(
-                &op.declaration.contribution_id,
+                &op.event_policy.contribution_id,
             )?;
             let binding = snapshot
                 .bindings
@@ -202,7 +201,7 @@ impl Adapter {
                 api_host_kernel::resource_import_context::capture_caller(
                     &state,
                     principal,
-                    &op.declaration.interface_id,
+                    &op.event_policy.interface_id,
                 )
                 .await
                 .map_err(|error| error.0)?
@@ -241,15 +240,15 @@ impl Adapter {
                 &state,
                 &self.registration,
                 principal.actor(),
-                &op.declaration,
+                &op.event_policy,
                 &record_permissions,
                 &output,
             )
             .map_err(|error| error.0)?;
-            if op.declaration.invalidates_streams {
+            if op.event_policy.invalidates_streams {
                 super::stream::revoke_installation(self.registration.installation_id);
             }
-            if op.declaration.invalidates_workers {
+            if op.event_policy.invalidates_workers {
                 composition.reset_service_workers(&binding.handle).await?;
             }
             Ok::<_, anyhow::Error>(ManagedServiceOutput(
@@ -277,7 +276,7 @@ pub fn registry_contribution(
     registration: &ManagedServiceRegistration,
 ) -> anyhow::Result<InterfaceRegistryContribution> {
     let mut operations = BTreeMap::new();
-    for op in &registration.declaration.operations {
+    for op in super::event_projection::policies(registration) {
         let compile = |schema: &serde_json::Value| -> anyhow::Result<_> {
             Ok(if op.stream.is_some() {
                 jsonschema::validator_for(schema)?
@@ -290,7 +289,6 @@ pub fn registry_contribution(
         operations.insert(
             op.interface_id.clone(),
             Arc::new(Operation {
-                declaration: op.clone(),
                 input: compile(&op.input_schema)?,
                 output: compile(&op.output_schema)?,
                 event: op
@@ -298,7 +296,7 @@ pub fn registry_contribution(
                     .as_ref()
                     .map(|stream| jsonschema::validator_for(&stream.event_schema).map(Arc::new))
                     .transpose()?,
-                event_policy: Arc::new(super::event_projection::OperationPolicy::new(op)),
+                event_policy: op.clone(),
             }),
         );
     }
@@ -333,7 +331,7 @@ pub fn registry_contribution(
     let (stream_declarations, unary_declarations): (Vec<_>, Vec<_>) =
         declarations.into_iter().partition(|declaration| {
             adapter.operations[declaration.interface_id]
-                .declaration
+                .event_policy
                 .stream
                 .is_some()
         });

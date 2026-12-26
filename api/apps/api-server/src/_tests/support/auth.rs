@@ -372,15 +372,10 @@ async fn test_state_with_runtime_profile_state(
         .expect("test system backup runtime should assemble"),
     ));
 
-    let notification_events =
-        Arc::new(crate::routes::notifications::events::NotificationEventHub::default());
-    let notification_service = Arc::new(
-        control_plane::notifications::NotificationService::new(
-            store.clone(),
-            config.provider_secret_master_key.clone(),
-        )
-        .with_events(notification_events.clone()),
-    );
+    let notification_service = Arc::new(control_plane::notifications::NotificationService::new(
+        store.clone(),
+        config.provider_secret_master_key.clone(),
+    ));
     notification_service.bootstrap().await.unwrap();
     let event_center = control_plane::event_center::EventCenterRuntime::new(
         infrastructure.event_bus(),
@@ -437,7 +432,6 @@ async fn test_state_with_runtime_profile_state(
         ),
         assistant_conversation_events: Default::default(),
         notification_service,
-        notification_events,
         assistant_executions: Default::default(),
         assistant_client_sessions: Default::default(),
         api_runtime_profile,
@@ -560,7 +554,7 @@ pub async fn test_app_with_commercial_branding_fixture(
         .expect("test API state should be uniquely owned before router construction");
     raw.provider_install_root = provider_install_root;
     if let Some(version) = active_version {
-        let active_service = crate::managed_services::ManagedServiceRegistration {
+        let active_service = crate::managed_services::ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition {
             root_workspace_only: true,
             resource_imports: Vec::new(),
             installation_id: Uuid::now_v7(),
@@ -593,7 +587,7 @@ pub async fn test_app_with_commercial_branding_fixture(
                 }]
             }))
             .expect("valid commercial-license fixture declaration"),
-        };
+        });
         let interface_snapshot = raw
             .extension_boot_snapshot
             .as_ref()

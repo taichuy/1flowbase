@@ -6,9 +6,9 @@ Notification types, workspace instances and recipient inbox messages have separa
 
 `notification_instances` stores workspace identity, type, installation, display name, status, public configuration and encrypted secrets. Password controls identify secret string fields. Read responses omit secret values and return only `configured_secret_fields`; updates retain omitted secrets.
 
-`system_notifications` stores one message and independent `read_at` per recipient. Every recipient must be an active member of the current workspace. The transaction commits all recipients before publishing a refresh signal. Inbox reads, unread counts and read operations filter by workspace and authenticated recipient. Deleting an instance or disabling/uninstalling a plugin preserves messages. Sending through a missing, disabled or unavailable instance fails explicitly.
+`system_notifications` stores one message and independent `read_at` per recipient. Every recipient must be an active member of the current workspace. The transaction commits all recipients. Inbox reads, unread counts and read operations filter by workspace and authenticated recipient. Deleting an instance or disabling/uninstalling a plugin preserves messages. Sending through a missing, disabled or unavailable instance fails explicitly.
 
-A system send succeeds when the message transaction commits. An external result represents the provider's declared receipt confirmation, not a user read. The credentialed `notification.changed` SSE carries refresh signals only. Opening or reconnecting the stream refetches the HTTP/database snapshot; the stream is not a durable message queue.
+A system send succeeds when the message transaction commits. An external result represents the provider's declared receipt confirmation, not a user read. The client fetches inbox data over HTTP on page load, inbox open, foreground resume, manual refresh, and successful read-state changes.
 
 ## Authoring a type
 
@@ -32,7 +32,7 @@ The native node has `type: notification` and `config.instance_id`. `bindings.inp
 
 Published and resumed runs retain their frozen actor/workspace even if the user's current workspace later changes. A single-node preview sends once without replaying upstream nodes. The same service handles workflow and HTTP sends.
 
-`/api/console/notifications` owns type discovery, instance CRUD/send, recipient messages, unread counts, read/read-all, and refresh events. Settings methods have independent console operations; authenticated types and recipient inbox APIs do not require member-management permission. Business HTTP enters the Canonical Interface and typed Handler. Events is a read-only protocol control entry.
+`/api/console/notifications` owns type discovery, instance CRUD/send, recipient messages, unread counts, read, unread, and read-all. Settings methods have independent console operations; authenticated types and recipient inbox APIs do not require member-management permission. Business HTTP enters the Canonical Interface and typed Handler.
 
 Real package intake, PostgreSQL, independent grants and SDK binary fixtures cover sends, schema failures, secret redaction and retained unavailable instances. Actual acceptance evidence is recorded under the task's `tmp/test-governance/`; examples and source fixtures alone do not constitute a test pass.
 
@@ -44,7 +44,7 @@ System messages and log success still commit in one transaction with a deduplica
 
 The channels endpoint aggregates only the current workspace and authenticated recipient. It applies all/unread/read before choosing each channel's latest message, orders by that latest time, and independently counts all unread messages per channel. Cursor pages are bounded to 100. Messages support instance_id/read_status; explicit read_status takes precedence over the retained unread_only parameter. LEFT JOIN preserves deleted-instance history with deleted=true, display_name='Deleted notification channel', type_code='system', because the inbox table contains only system messages.
 
-Message unread clears only the recipient's read_at. Channel read-all changes only that recipient/channel, including deleted-channel history. Both publish recipient/workspace refresh signals. Existing global read-all remains available.
+Message unread clears only the recipient's read_at. Channel read-all changes only that recipient/channel, including deleted-channel history. Existing global read-all remains available.
 
 ## Plugin-declared send logs
 

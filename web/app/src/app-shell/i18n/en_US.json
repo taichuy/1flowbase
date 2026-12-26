@@ -3,6 +3,39 @@
     "before": "Before",
     "after": "After"
   },
+  "dock": {
+    "offline_notice": "Offline. Waiting for the network.",
+    "home_denied": "Home access denied",
+    "home_offline": "You are offline",
+    "home_unavailable": "Home is temporarily unavailable",
+    "home_workspace": "Switch workspace or role in Me.",
+    "home_connection": "Check your network or server address. We will retry when you reconnect.",
+    "search_settings": "Search administration",
+    "assistant_welcome": "How can I help?",
+    "previous": "Back",
+    "close": "Close",
+    "search_workspace": "Search workspaces",
+    "current_workspace": "Current workspace",
+    "other_workspaces": "Other workspaces",
+    "no_workspace": "No matching workspaces",
+    "security": "Security",
+
+    "more": "More",
+    "language": "Language",
+    "settings": "Administration",
+    "help": "Help center",
+    "confirm_logout": "Log out of this account?",
+    "cancel": "Cancel",
+    "profile": "Personal information",
+
+    "home": "Home",
+    "inbox": "Inbox",
+    "me": "Me",
+    "refresh": "Refresh",
+    "share": "Share page",
+    "server": "Server settings",
+    "unavailable": "Device action unavailable"
+  },
   "auto": {
     "console_navigation_load_failed": "Console navigation failed to load",
     "console_navigation_loading": "Loading console navigation",
@@ -66,6 +99,7 @@
     "workspace_invitation_redeem_failed": "Failed to redeem workspace invitation",
     "official_source": "official source",
     "profile": "personal information",
+    "unnamed_page": "Unnamed page",
     "settings": "settings",
     "user": "User",
     "retry": "Retry"

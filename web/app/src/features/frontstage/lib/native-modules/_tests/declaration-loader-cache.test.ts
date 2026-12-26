@@ -7,6 +7,24 @@ describe('native declaration loader HTTP cache policy', () => {
     vi.restoreAllMocks();
   });
 
+  test('shares immutable requests across projections and releases a failed flight', async () => {
+    const fetch = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockImplementation(async () => new Response('[]'));
+    const index = {
+      version: 1 as const,
+      roots: { react: ['r'] },
+      resources: { r: `/assets/native-declarations/${'e'.repeat(64)}.json` }
+    };
+    const a = createNativeDeclarationLoader(index, []);
+    const b = createNativeDeclarationLoader(index, []);
+    await Promise.allSettled([a.loadForSource(''), b.loadForSource('')]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await Promise.all([a.loadForSource(''), b.loadForSource('')]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   test('uses force-cache for content-addressed /assets/native-declarations/<sha256>.json URLs so reload never revalidates', async () => {
     const hashA = 'a'.repeat(64);
     const hashB = 'b'.repeat(64);

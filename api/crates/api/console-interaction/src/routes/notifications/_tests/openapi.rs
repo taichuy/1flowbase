@@ -256,7 +256,7 @@ fn notification_domain_schema_preserves_rfc3339_and_present_null_fields() {
 }
 
 #[test]
-fn notification_success_counts_null_delete_and_sse_are_declared_as_their_actual_wire_types() {
+fn notification_success_counts_and_null_delete_are_declared_as_their_actual_wire_types() {
     validate::<NotificationDeletedSchema>(&Value::Null);
     assert!(
         !jsonschema::validator_for(&schema::<NotificationDeletedSchema>())
@@ -265,12 +265,4 @@ fn notification_success_counts_null_delete_and_sse_are_declared_as_their_actual_
     );
     validate::<super::super::UnreadNotificationCount>(&json!({"unread_count":2}));
     validate::<super::super::UpdatedNotificationCount>(&json!({"updated_count":3}));
-    let operation = <super::super::events::__path_events as utoipa::Path>::operation();
-    let operation = serde_json::to_value(operation).unwrap();
-    assert!(operation["responses"]["200"]["content"]
-        .get("text/event-stream")
-        .is_some());
-    assert!(operation["responses"]["200"]["content"]
-        .get("application/json")
-        .is_none());
 }

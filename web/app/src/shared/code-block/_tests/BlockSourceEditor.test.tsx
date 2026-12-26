@@ -1,4 +1,10 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor
+} from '@testing-library/react';
 import { beforeEach, expect, test, vi } from 'vitest';
 
 import { BlockSourceEditor } from '../BlockSourceEditor';
@@ -21,11 +27,27 @@ vi.mock('@monaco-editor/react', () => ({
 }));
 
 vi.mock('../monaco-runtime', () => ({
-  loadMonacoEditorModule: () => import('@monaco-editor/react')
+  loadMonacoEditorModule: vi.fn(() => import('@monaco-editor/react'))
 }));
 
 beforeEach(() => {
   editorHarness.props = null;
+});
+
+test('retries a rejected editor import without leaving a rejected lazy boundary', async () => {
+  const { loadMonacoEditorModule } = await import('../monaco-runtime');
+  vi.mocked(loadMonacoEditorModule).mockRejectedValueOnce(new Error('offline'));
+  render(
+    <BlockSourceEditor
+      ariaLabel="TSX"
+      path="file:///retry.tsx"
+      value=""
+      onChange={vi.fn()}
+    />
+  );
+  fireEvent.click(await screen.findByRole('button'));
+  await waitFor(() => expect(editorHarness.props).not.toBeNull());
+  expect(screen.queryByRole('button')).toBeNull();
 });
 
 test('AC-001 accepts React default imports supported by the Native React runtime', async () => {
@@ -272,4 +294,52 @@ test('accepts input before TypeScript support, then hydrates new-import completi
   view.unmount();
   expect(dispose).toHaveBeenCalledTimes(2);
   support.mockRestore();
+});
+
+test('keeps one window loader through drawer, runtime, editor mount and source readiness', async () => {
+  const { StudioPending, StudioWindow } = await import('../window/StudioWindow');
+  const { BlockSourceStudio } = await import('../BlockSourceStudio');
+  const props = { open: true, owner: 'test', testId: 'studio', windowId: 'studio', onClose: vi.fn() };
+  const studio = (loading: boolean) => (
+    <StudioWindow {...props}>
+      <BlockSourceStudio {...props} loading={loading} contextComment="" dirty={false}
+        initialSection="code" path="file:///test.tsx" readOnly={false} saving={false}
+        sections={['code']} source={loading ? '' : 'ready'} onChange={vi.fn()}
+        onInjectContext={vi.fn()} onReset={vi.fn()} onRun={vi.fn()} onSave={vi.fn()}
+        renderResource={() => null} />
+    </StudioWindow>
+  );
+  const view = render(<StudioWindow {...props}><StudioPending /></StudioWindow>);
+  const loader = screen.getByRole('status', { name: 'thinking' });
+  view.rerender(studio(true));
+  await waitFor(() => expect(editorHarness.props).not.toBeNull());
+  expect(screen.getByRole('status', { name: 'thinking' })).toBe(loader);
+  act(() => editorHarness.props?.onMount?.({ getModel: () => null }, {
+    languages: { typescript: { JsxEmit: {}, ModuleResolutionKind: {}, ScriptTarget: {}, typescriptDefaults: { setCompilerOptions: vi.fn() } } }
+  }));
+  expect(screen.getByRole('status', { name: 'thinking' })).toBe(loader);
+  view.rerender(studio(false));
+  expect(loader).not.toBeInTheDocument();
+  view.rerender(studio(true));
+  expect(screen.queryByRole('status', { name: 'thinking' })).toBeNull();
+});
+
+test('closing a narrow window never writes its fallback size to the workspace', async () => {
+  const { StudioPending, StudioWindow } = await import('../window/StudioWindow');
+  vi.stubGlobal('innerWidth', 768);
+  try {
+    const window = (open: boolean) => (
+      <StudioWindow open={open} owner="test" testId="narrow" windowId="narrow" onClose={vi.fn()}>
+        <StudioPending />
+      </StudioWindow>
+    );
+    const view = render(window(true));
+    expect(screen.getByRole('dialog')).toBeVisible();
+    view.rerender(window(false));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    view.rerender(window(true));
+    expect(screen.getByRole('dialog')).toBeVisible();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

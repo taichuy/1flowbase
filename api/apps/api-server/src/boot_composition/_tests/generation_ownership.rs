@@ -274,6 +274,52 @@ async fn admitted_http_first_internal_dispatch_uses_old_generation_after_publica
 }
 
 #[tokio::test]
+async fn independent_body_outlives_publication_without_retaining_the_old_generation() {
+    let (state, _) = test_api_state_with_database_url().await;
+    let owner = state
+        .extension_boot_snapshot
+        .as_ref()
+        .unwrap()
+        .publish_complete_catalog(&state)
+        .unwrap();
+    let initial = Router::new().route(
+        "/independent",
+        get(|| async {
+            (
+                axum::Extension(api_host_kernel::generation_dispatch::GenerationIndependentBody),
+                Body::from_stream(futures_util::stream::once(async {
+                    Ok::<_, std::io::Error>(Bytes::from_static(b"done"))
+                })),
+            )
+        }),
+    );
+    let publisher =
+        ManagedGenerationPublisher::new(&state, default_test_config(), vec![], initial).unwrap();
+    let old = Arc::downgrade(&owner);
+    drop(owner);
+    let old_state = Arc::downgrade(&state);
+    let response = publisher
+        .ingress()
+        .oneshot(
+            Request::builder()
+                .uri("/independent")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), 200);
+    drop(state);
+    publisher.publish(publisher.prepare(vec![], BTreeMap::new()).await.unwrap());
+    assert!(old.upgrade().is_none());
+    assert!(old_state.upgrade().is_none());
+    assert_eq!(
+        to_bytes(response.into_body(), usize::MAX).await.unwrap(),
+        "done"
+    );
+}
+
+#[tokio::test]
 async fn streaming_body_and_atomic_host_callback_each_keep_selected_generation_until_release() {
     let (state, _) = test_api_state_with_database_url().await;
     let owner = state
@@ -456,14 +502,14 @@ async fn failed_candidate_catalog_releases_partial_assembly_and_preserves_servin
             .fork_generation(BTreeMap::new())
             .unwrap(),
     );
-    let service = crate::managed_services::ManagedServiceRegistration { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
+    let service = crate::managed_services::ManagedServiceRegistration::new(api_host_kernel::managed_services::registration::ManagedServiceDefinition { root_workspace_only: false, resource_imports: Vec::new(), publisher_namespace: "test".into(), data_models: Vec::new(),
         display_name: "Fixture plugin".into(), description: "Fixture plugin operations".into(),
         installation_id: Uuid::now_v7(), plugin_code: "invalid-candidate".into(), plugin_version: "1.0.0".into(), pages: vec![],
         declaration: serde_json::from_value(json!({
             "scope":"system", "feature":{"feature_id":"invalid-candidate.settings","label":"Invalid candidate","description":"Reject candidate","route_id":"invalid-candidate","path":"/settings/invalid-candidate"},
             "operations":[{"interface_id":"invalid-candidate.list","contribution_id":"invalid-candidate.list","method":"GET","path":"/api/console/managed-services/invalid-candidate/items","summary":"List items","description":"Reject invalid schema", "input_schema":{"type":"object"},"output_schema":{"type":"invalid-json-schema-type"}}]
         })).unwrap(),
-    };
+    });
     candidate.console_surface_registry = Arc::new(
         candidate
             .console_surface_registry

@@ -7,6 +7,8 @@
   "move_topbar_root": "顶部导航栏",
   "move_projection": "{{page}} · {{position}}",
   "auto": {
+    "access_changed": "页面不可用或访问权限已变更",
+    "update_pending": "页面已有更新，请保存编辑后刷新。",
     "save_as_page_template": "保存为页面模板",
     "save_template_draft": "保存模板草稿",
     "save_template_draft_description": "将当前区块代码保存为模板草稿，不包含页面布局或业务数据。发布后可供其他区块使用。",

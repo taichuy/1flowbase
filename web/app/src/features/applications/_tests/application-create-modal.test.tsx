@@ -1,3 +1,4 @@
+import { applicationKinds } from '../../../test/fixtures/application-kinds';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 
@@ -65,6 +66,7 @@ describe('ApplicationFormDrawer create intent', () => {
         },
         { value: 'agent_logs', label: 'Agent Logs' }
       ],
+      kinds: applicationKinds,
       workflow_triggers: [
         {
           value: 'extension',
@@ -95,7 +97,7 @@ describe('ApplicationFormDrawer create intent', () => {
     );
 
     expect(await screen.findByText('新建应用')).toBeInTheDocument();
-    expect(await screen.findByText('Agent Flow')).toBeInTheDocument();
+    expect(await screen.findByText('LLM 网关')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: '类型' })).toBeInTheDocument();
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.queryByText('后端 Agent Flow 描述')).not.toBeInTheDocument();
@@ -121,7 +123,10 @@ describe('ApplicationFormDrawer create intent', () => {
     ).not.toBeInTheDocument();
   }, 10_000);
 
-  test('creates Agent Logs without orchestration or a workflow trigger', async () => {
+  test.each([
+    ['LLM 网关', 'agent_flow'],
+    ['日志采集', 'agent_logs']
+  ])('creates %s with its original type and no workflow trigger', async (label, type) => {
     render(
       <AppProviders>
         <ApplicationFormDrawer
@@ -132,17 +137,19 @@ describe('ApplicationFormDrawer create intent', () => {
         />
       </AppProviders>
     );
-    await selectApplicationType('Agent Logs');
+    await selectApplicationType('定时任务');
+    await selectApplicationType(label);
     fireEvent.change(screen.getByRole('textbox', { name: '名称' }), {
-      target: { value: 'Collected logs' }
+      target: { value: label }
     });
     fireEvent.click(screen.getByRole('button', { name: '创建应用' }));
     await waitFor(() =>
       expect(applicationsApi.createApplication).toHaveBeenCalledWith(
         expect.objectContaining({
-          application_type: 'agent_logs',
+          application_type: type,
           workflow_trigger_type: null,
-          name: 'Collected logs'
+          workflow_trigger_config: null,
+          name: label
         }),
         'csrf-123'
       )
@@ -165,7 +172,8 @@ describe('ApplicationFormDrawer create intent', () => {
       </AppProviders>
     );
 
-    await selectApplicationType('Workflow');
+    await selectApplicationType('API 扩展');
+    expect(screen.queryByRole('combobox', { name: '触发方式' })).not.toBeInTheDocument();
     expect(screen.queryByText('后端扩展触发描述')).not.toBeInTheDocument();
     expect(
       await screen.findByRole('textbox', { name: '/api/ex/' })
@@ -211,16 +219,7 @@ describe('ApplicationFormDrawer create intent', () => {
       </AppProviders>
     );
 
-    await selectApplicationType('Workflow');
-    const triggerTypeSelect = await screen.findByRole('combobox', {
-      name: '触发方式'
-    });
-    fireEvent.mouseDown(triggerTypeSelect);
-    fireEvent.click(
-      await screen.findByText('定时调度', {
-        selector: '.ant-select-item-option-content'
-      })
-    );
+    await selectApplicationType('定时任务');
     fireEvent.mouseDown(await screen.findByRole('combobox', { name: '重复频率' }));
     fireEvent.click(await screen.findByText('每周', { selector: '.ant-select-item-option-content' }));
     const weekdays = screen.getByRole('combobox', { name: '执行星期' });
@@ -259,9 +258,7 @@ describe('ApplicationFormDrawer create intent', () => {
         <ApplicationFormDrawer open csrfToken="csrf-123" onClose={vi.fn()} intent={{ kind: 'create', onCreated: vi.fn() }} />
       </AppProviders>
     );
-    await selectApplicationType('Workflow');
-    fireEvent.mouseDown(await screen.findByRole('combobox', { name: '触发方式' }));
-    fireEvent.click(await screen.findByText('定时调度', { selector: '.ant-select-item-option-content' }));
+    await selectApplicationType('定时任务');
     expect((await screen.findByRole('combobox', { name: '时区' })).closest('.ant-select')).toHaveTextContent('跟随系统时区');
     fireEvent.change(screen.getByRole('textbox', { name: '名称' }), { target: { value: 'System schedule' } });
     fireEvent.click(screen.getByRole('button', { name: '创建应用' }));
@@ -283,15 +280,7 @@ describe('ApplicationFormDrawer create intent', () => {
         />
       </AppProviders>
     );
-    await selectApplicationType('Workflow');
-    fireEvent.mouseDown(
-      await screen.findByRole('combobox', { name: '触发方式' })
-    );
-    fireEvent.click(
-      await screen.findByText('事件触发', {
-        selector: '.ant-select-item-option-content'
-      })
-    );
+    await selectApplicationType('事件触发');
     fireEvent.mouseDown(
       await screen.findByRole('combobox', { name: '监听事件' })
     );

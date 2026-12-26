@@ -3,6 +3,39 @@
     "before": "之前",
     "after": "之后"
   },
+  "dock": {
+    "offline_notice": "网络已断开，等待恢复",
+    "home_denied": "没有权限访问当前工作空间的首页",
+    "home_offline": "网络已断开",
+    "home_unavailable": "首页暂时无法加载",
+    "home_workspace": "请在「我的」中切换工作空间或角色。",
+    "home_connection": "请检查网络或服务端地址，网络恢复后会自动重试。",
+    "search_settings": "搜索后台设置",
+    "assistant_welcome": "有什么可以帮你？",
+    "previous": "返回",
+    "close": "关闭",
+    "search_workspace": "搜索工作空间",
+    "current_workspace": "当前工作空间",
+    "other_workspaces": "其他工作空间",
+    "no_workspace": "没有匹配的工作空间",
+    "security": "安全设置",
+
+    "more": "更多",
+    "language": "语言",
+    "settings": "后台设置",
+    "help": "帮助中心",
+    "confirm_logout": "确认退出当前账号？",
+    "cancel": "取消",
+    "profile": "个人资料",
+
+    "home": "首页",
+    "inbox": "消息",
+    "me": "我的",
+    "refresh": "刷新",
+    "share": "分享页面",
+    "server": "服务端设置",
+    "unavailable": "暂时无法调用设备功能"
+  },
   "auto": {
     "console_navigation_load_failed": "控制台导航加载失败",
     "console_navigation_loading": "控制台导航加载中",
@@ -66,6 +99,7 @@
     "workspace_invitation_redeem_failed": "邀请链接无效或兑换失败",
     "official_source": "官方源",
     "profile": "个人资料",
+    "unnamed_page": "未命名页面",
     "settings": "设置",
     "user": "用户",
     "retry": "重试"

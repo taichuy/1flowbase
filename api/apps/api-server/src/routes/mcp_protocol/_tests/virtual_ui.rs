@@ -697,19 +697,21 @@ fn managed_mcp_get_uses_flat_body_path_query_body_fields_and_retains_existing_co
             }},"output_schema":{},"mcp":{"name":"image.read","description":"Read remote image"}
         }]
     })).unwrap();
-    let service = crate::managed_services::ManagedServiceRegistration {
-        root_workspace_only: false,
-        resource_imports: Vec::new(),
-        publisher_namespace: "test".into(),
-        data_models: Vec::new(),
-        display_name: "Fixture plugin".into(),
-        description: "Fixture plugin operations".into(),
-        installation_id: uuid::Uuid::nil(),
-        plugin_code: "ssh".into(),
-        plugin_version: "1".into(),
-        pages: vec![],
-        declaration,
-    };
+    let service = crate::managed_services::ManagedServiceRegistration::new(
+        api_host_kernel::managed_services::registration::ManagedServiceDefinition {
+            root_workspace_only: false,
+            resource_imports: Vec::new(),
+            publisher_namespace: "test".into(),
+            data_models: Vec::new(),
+            display_name: "Fixture plugin".into(),
+            description: "Fixture plugin operations".into(),
+            installation_id: uuid::Uuid::nil(),
+            plugin_code: "ssh".into(),
+            plugin_version: "1".into(),
+            pages: vec![],
+            declaration,
+        },
+    );
     let input_schema = service.declaration.operations[0].input_schema.clone();
     let mut catalog = catalog_with_server_bound_workspace();
     let instance = catalog.instances[0].clone();

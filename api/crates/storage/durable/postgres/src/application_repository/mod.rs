@@ -184,6 +184,56 @@ async fn find_application(
     .transpose()
 }
 
+impl PgControlPlaneStore {
+    async fn application_access_snapshot(
+        &self,
+        actor: &domain::ActorContext,
+        include_shared: bool,
+        target: Option<Uuid>,
+    ) -> Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        std::collections::BTreeSet<Uuid>,
+    )> {
+        let mut tx = self.pool().begin().await?;
+        // Membership, console grants and the application scope are one decision.
+        // READ COMMITTED could combine grants and a scope that never coexisted.
+        sqlx::query("set transaction isolation level repeatable read read only")
+            .execute(&mut *tx)
+            .await?;
+        let workspace_id = actor.current_workspace_id;
+        let role_ids = crate::auth_repository::effective_roles::effective_role_ids_in_transaction(
+            &mut tx,
+            actor.user_id,
+            workspace_id,
+            &actor.effective_display_role,
+        )
+        .await?;
+        let mut policies = Vec::with_capacity(role_ids.len());
+        for role_id in role_ids {
+            let policy =
+                crate::role_repository::role_console_policy_by_id(&mut *tx, role_id).await?;
+            let scope = crate::role_repository::role_application_scope_by_id(
+                &mut *tx,
+                workspace_id,
+                role_id,
+            )
+            .await?;
+            policies.push((policy, scope));
+        }
+        let mut shared = std::collections::BTreeSet::new();
+        if include_shared {
+            let mut sql = QueryBuilder::new("SELECT id FROM applications WHERE shared AND lifecycle_state = 'active' AND workspace_id = ");
+            sql.push_bind(workspace_id);
+            if let Some(id) = target {
+                sql.push(" AND id = ").push_bind(id);
+            }
+            shared.extend(sql.build_query_scalar::<Uuid>().fetch_all(&mut *tx).await?);
+        }
+        tx.commit().await?;
+        Ok((policies, shared))
+    }
+}
+
 #[async_trait]
 impl ApplicationRepository for PgControlPlaneStore {
     async fn settle_application_archive_releases(
@@ -310,34 +360,35 @@ impl ApplicationRepository for PgControlPlaneStore {
         &self,
         actor: &domain::ActorContext,
     ) -> Result<Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>> {
-        let mut tx = self.pool().begin().await?;
-        // Membership, console grants and the application scope are one decision.
-        // READ COMMITTED could combine grants and a scope that never coexisted.
-        sqlx::query("set transaction isolation level repeatable read read only")
-            .execute(&mut *tx)
-            .await?;
-        let workspace_id = actor.current_workspace_id;
-        let role_ids = crate::auth_repository::effective_roles::effective_role_ids_in_transaction(
-            &mut tx,
-            actor.user_id,
-            workspace_id,
-            &actor.effective_display_role,
-        )
-        .await?;
-        let mut policies = Vec::with_capacity(role_ids.len());
-        for role_id in role_ids {
-            let policy =
-                crate::role_repository::role_console_policy_by_id(&mut *tx, role_id).await?;
-            let scope = crate::role_repository::role_application_scope_by_id(
-                &mut *tx,
-                workspace_id,
-                role_id,
-            )
-            .await?;
-            policies.push((policy, scope));
+        Ok(self
+            .application_access_snapshot(actor, false, None)
+            .await?
+            .0)
+    }
+
+    async fn load_application_use_access(
+        &self,
+        actor: &domain::ActorContext,
+        target: Option<Uuid>,
+    ) -> Result<(
+        Vec<(domain::RoleConsolePolicy, domain::RoleApplicationScope)>,
+        std::collections::BTreeSet<Uuid>,
+    )> {
+        self.application_access_snapshot(actor, true, target).await
+    }
+
+    async fn set_application_sharing(
+        &self,
+        workspace_id: Uuid,
+        id: Uuid,
+        shared: bool,
+    ) -> Result<()> {
+        let result = sqlx::query("UPDATE applications SET shared = $3 WHERE workspace_id = $1 AND id = $2 AND lifecycle_state = 'active'")
+            .bind(workspace_id).bind(id).bind(shared).execute(self.pool()).await?;
+        if result.rows_affected() == 0 {
+            return Err(ControlPlaneError::NotFound("application").into());
         }
-        tx.commit().await?;
-        Ok(policies)
+        Ok(())
     }
 
     async fn list_applications(

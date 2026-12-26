@@ -58,6 +58,7 @@ interface SignInPageProps {
 
 export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
   const { data: metadata } = usePublicSystemMetadata();
+  const expired = useAuthStore((state) => state.expired);
   const navigate = navigatePublicRoute;
   const location = usePublicLocation();
   const { t } = useAuthTranslation();
@@ -185,9 +186,18 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           me,
           availableRoles: currentSession.available_roles
         };
-        startEarlyConsoleStartupFlight(snapshot, '/');
+        const previous = useAuthStore.getState().expired;
+        const target =
+          previous &&
+          previous.actorId === snapshot.actor.id &&
+          previous.workspaceId === snapshot.actor.current_workspace_id &&
+          /^\/(?![\/\\])/.test(previous.path)
+            ? previous.path
+            : '/';
+        startEarlyConsoleStartupFlight(snapshot, target);
+        if (target !== '/') window.history.replaceState(null, '', target);
         setAuthenticated(snapshot);
-        navigate({ to: '/' });
+        if (target === '/') navigate({ to: '/' });
       }
     },
     [authOwner, navigate, setAuthenticated]
@@ -217,6 +227,11 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
           }
           filing_html={metadata?.filing_html}
         >
+          {expired && (
+            <output className="auth-sign-in-invite-banner">
+              {t('sign_in.expired')}
+            </output>
+          )}
           {urlInviteToken ? (
             <output
               className="auth-sign-in-invite-banner"
@@ -226,9 +241,7 @@ export function SignInPage({ loginEntryId, inviteToken }: SignInPageProps) {
             </output>
           ) : null}
           {externalError ? (
-            <AuthError>
-              {t(externalAuthErrorKey(externalError))}
-            </AuthError>
+            <AuthError>{t(externalAuthErrorKey(externalError))}</AuthError>
           ) : null}
           {startFailed ? (
             <AuthError>{t('external_auth.failed')}</AuthError>

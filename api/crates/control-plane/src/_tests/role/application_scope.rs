@@ -24,6 +24,7 @@ fn replace(actor_user_id: Uuid, role_code: &str) -> ReplaceRoleApplicationScopeC
         rules: vec![crate::ports::ReplaceRoleApplicationKindScopeRule {
             kind: domain::ApplicationKind::AgentFlow,
             mode: RoleApplicationScopeMode::Allowlist,
+            include_shared: false,
             application_ids: vec![],
         }],
     }
@@ -51,6 +52,7 @@ async fn role_application_scope_read_and_replace_require_distinct_operations() {
     let query = crate::ports::RoleApplicationScopePageQuery {
         kind: domain::ApplicationKind::AgentFlow,
         q: None,
+        include_shared: None,
         selected_only: None,
         page: Some(0),
         page_size: Some(51),

@@ -1,4 +1,5 @@
-import { Menu, Tooltip } from 'antd';
+import RobotOutlined from '@ant-design/icons/es/icons/RobotOutlined';
+import { Button, Menu, Tooltip } from 'antd';
 import { lazy, Suspense, useLayoutEffect, useState } from 'react';
 import type { ConsoleAssistantClientTools } from '@1flowbase/api-client';
 
@@ -18,8 +19,10 @@ const EmbeddedAgentAssistantWindowHost = lazy(() =>
 
 export function EmbeddedAgentAssistant({
   clientTools,
+  dock = false,
   pageKey = typeof window === 'undefined' ? '/' : window.location.pathname
 }: {
+  dock?: boolean;
   clientTools?: ConsoleAssistantClientTools;
   pageKey?: string;
 }) {
@@ -53,34 +56,47 @@ export function EmbeddedAgentAssistant({
 
   return (
     <>
-      <Tooltip title={label}>
-        <Menu
-          className="app-shell-design-menu"
-          disabledOverflow
-          items={[
-            {
-              key: 'embedded-agent-assistant',
-              className: open
-                ? 'embedded-agent-assistant-trigger app-shell-design-mode-button ant-menu-item-selected'
-                : 'embedded-agent-assistant-trigger app-shell-design-mode-button',
-              label: (
-                <span
-                  aria-label={label}
-                  aria-pressed={open}
-                  className="app-shell-design-block"
-                  role="button"
-                >
-                  AI
-                </span>
-              )
-            }
-          ]}
-          mode="horizontal"
-          selectable={false}
-          selectedKeys={open ? ['embedded-agent-assistant'] : []}
+      {dock ? (
+        <Button
+          type="text"
+          className="app-dock-item"
+          icon={<RobotOutlined />}
+          aria-label={label}
+          aria-pressed={open}
           onClick={toggleAssistant}
-        />
-      </Tooltip>
+        >
+          AI
+        </Button>
+      ) : (
+        <Tooltip title={label}>
+          <Menu
+            className="app-shell-design-menu"
+            disabledOverflow
+            items={[
+              {
+                key: 'embedded-agent-assistant',
+                className: open
+                  ? 'embedded-agent-assistant-trigger app-shell-design-mode-button ant-menu-item-selected'
+                  : 'embedded-agent-assistant-trigger app-shell-design-mode-button',
+                label: (
+                  <span
+                    aria-label={label}
+                    aria-pressed={open}
+                    className="app-shell-design-block"
+                    role="button"
+                  >
+                    AI
+                  </span>
+                )
+              }
+            ]}
+            mode="horizontal"
+            selectable={false}
+            selectedKeys={open ? ['embedded-agent-assistant'] : []}
+            onClick={toggleAssistant}
+          />
+        </Tooltip>
+      )}
       {previewMounted ? (
         <Suspense fallback={null}>
           <EmbeddedAgentAssistantWindowHost

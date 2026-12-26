@@ -15,7 +15,7 @@ match_when:
   - 准备使用 Chrome 浏览器 MCP 或 chrome-devtools 做前端验收
   - 需要决定前端浏览器工具链
 created_at: 2026-04-17 08
-updated_at: 2026-04-26 18
+updated_at: 2026-12-26 21
 last_verified_at: 2026-04-17 08
 decision_policy: direct_reference
 scope:
@@ -32,6 +32,8 @@ scope:
 `2026-04-17 08`
 
 ## 规则
+
+- 2026-12-26 21 排查 Web 与安卓模拟器时优先用后台浏览器和设备定向调试，避免接管桌面、打断用户操作。用户已授权登录时使用对应环境的已配置账号或现有会话。
 
 - 用户已关闭谷歌浏览器 MCP。
 - 2026-04-26 18 用户再次反馈：页面测试后 Chrome DevTools MCP 残留 renderer / GPU 进程长期占用高 CPU，确认这条链路资源成本不可接受。

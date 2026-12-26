@@ -2,7 +2,7 @@
 title: "Gateway 至 2demo GitHub 七表接收端修复"
 memory_type: project
 created_at: "2026-12-06 00"
-updated_at: "2026-12-06 00"
+updated_at: "2026-12-22 11"
 decision_policy: verify_before_decision
 status: active
 ---
@@ -16,3 +16,5 @@ status: active
 2026-12-06 10 二次排查确认现行方向为 Gateway→2demo 推七表，2demo→Gateway 只通过 `gh_projects_export` 回拉项目主档。两端项目主档当时各为 2,120 条，社区精选 `gh_observations.source_kind='community_selection'` 在 Gateway 为 719 条、492 个仓库，在 2demo 为 2,235 条、1,960 个仓库。按观测业务键核对，Gateway 全部记录都可在 2demo 找到，2demo 另有 1,516 条。扩展反向观测同步涉及历史回补和长期数据归属，需要用户决定范围。
 
 2026-12-06 10 用户确认社区精选回补和持续双向同步。已发布 2demo 接收 API 的 `gh_community_export` 与 Gateway 调度图，保留 `*/30 * * * *`。新增目标库 `gh_export_community_page` 和 Gateway 库 `gh_apply_community_page`、`gh_community_pull_cursor`。按观测业务键及项目仓库键合并，缺项目主档时先补父记录，较新的观测版本优先，成功事务推进 `(updated_at,id)` 页游标。历史回补及手动整链运行成功后，两边均有 2,236 条社区精选观测、1,961 个项目。按双向集合差对账均为零。首次运行 `01a24931-8b2e-70a6-a8ae-10c358cb4ea8` 处理末页 136 条，重复运行 `01a24932-12f9-73a2-8c61-6d2854cd1d52` 回拉 0 条并成功完成。
+
+2026-12-22 11 用户确认处理 2demo 日榜中文标题。线上已核实当天材料有中文、主档保留旧英文。2demo public.gh_sync_import_bundle 在 gh_observations 批次后按映射项目核对官方原文或仓库名，提升已整理中文标题，回补 51 条。数据服务 github-observer 已发布版本 10（01a29bd8-a0b8-751b-a396-96b812000c9e），daily 取项目中文、当天材料中文、原有回退顺序。调试节点生成 SQL 实查 12-22 为 15/15、12-21 为 13/13 中文；未验证浏览器与下一轮 Gateway 调度。未改源端或 Cron。后续先复核线上函数和发布版本。临时回滚参考 tmp/gh-titles-20261222/backup.json。

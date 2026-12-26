@@ -11,7 +11,7 @@ async fn key_and_orchestration_services_never_combine_two_roles_grants() {
     harness.set_application_policies(vec![
         (
             application_console_policy(vec![application_row_operation("save_draft", ScopeAll)]),
-            RoleApplicationScope(
+            RoleApplicationScope::new(
                 [(
                     domain::ApplicationKind::AgentFlow,
                     domain::RoleApplicationKindScope::Allowlist([a.id].into()),
@@ -24,7 +24,7 @@ async fn key_and_orchestration_services_never_combine_two_roles_grants() {
                 "create_application_api_key",
                 ScopeAll,
             )]),
-            RoleApplicationScope(
+            RoleApplicationScope::new(
                 [(
                     domain::ApplicationKind::AgentFlow,
                     domain::RoleApplicationKindScope::Allowlist([b.id].into()),
@@ -68,4 +68,95 @@ async fn key_and_orchestration_services_never_combine_two_roles_grants() {
             Some(&ControlPlaneError::PermissionDenied("permission_denied"))
         );
     }
+}
+
+#[tokio::test]
+async fn workspace_sharing_only_expands_use_and_preserves_explicit_grants() {
+    use control_plane::application::ApplicationService;
+    let harness = ApplicationPublicApiTestHarness::new_with_console_policies(vec![]);
+    let actor = actor_user_id();
+    let app = harness.seed_application(other_user_id(), "shared");
+    let repo = harness.repository();
+    let service = ApplicationService::new(repo.clone());
+    let keys = ApplicationApiKeyService::new(repo.clone());
+    let grant = |ids, include_shared: bool| {
+        harness.set_application_policies(vec![(
+            application_console_policy(
+                [
+                    "get_application",
+                    "create_application_api_key",
+                    "patch_application",
+                    "set_application_sharing",
+                ]
+                .into_iter()
+                .map(|op| application_row_operation(op, ScopeAll))
+                .collect(),
+            ),
+            RoleApplicationScope {
+                rules: [(
+                    domain::ApplicationKind::AgentFlow,
+                    domain::RoleApplicationKindScope::Allowlist(ids),
+                )]
+                .into(),
+                shared_kinds: include_shared
+                    .then_some(domain::ApplicationKind::AgentFlow)
+                    .into_iter()
+                    .collect(),
+            },
+        )])
+    };
+    grant(Default::default(), false);
+    assert!(service.get_application(actor, app.id).await.is_err());
+    repo.set_shared_for_test(app.id, true);
+    assert!(service.get_application(actor, app.id).await.is_err());
+    grant(Default::default(), true);
+    service.get_application(actor, app.id).await.unwrap();
+    assert!(service
+        .get_application_for_operation(
+            actor,
+            app.id,
+            control_plane::application::ApplicationOperation::PatchApplication
+        )
+        .await
+        .is_err());
+    let created = keys
+        .create_api_key(CreateApplicationApiKeyCommand {
+            actor_user_id: actor,
+            application_id: app.id,
+            name: "shared key".into(),
+            expires_at: None,
+        })
+        .await
+        .unwrap();
+    keys.authenticate_bearer_token(&created.token)
+        .await
+        .unwrap();
+    grant(Default::default(), false);
+    assert!(keys
+        .authenticate_bearer_token(&created.token)
+        .await
+        .is_err());
+    grant(Default::default(), true);
+    keys.authenticate_bearer_token(&created.token)
+        .await
+        .unwrap();
+    repo.set_shared_for_test(app.id, false);
+    assert!(keys
+        .authenticate_bearer_token(&created.token)
+        .await
+        .is_err());
+    grant([app.id].into(), false);
+    keys.authenticate_bearer_token(&created.token)
+        .await
+        .unwrap();
+    assert!(service
+        .set_application_sharing(actor, app.id, true)
+        .await
+        .is_err());
+    harness.set_application_policies(vec![]);
+    repo.set_shared_for_test(app.id, true);
+    assert!(keys
+        .authenticate_bearer_token(&created.token)
+        .await
+        .is_err());
 }

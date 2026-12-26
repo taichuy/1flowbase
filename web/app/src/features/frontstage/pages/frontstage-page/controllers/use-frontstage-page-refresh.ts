@@ -59,10 +59,12 @@ export function useFrontstagePageRefresh({
     pageRefreshGenerationRef.current = refreshGeneration;
     setIsPageRefreshPending(true);
     setPageRefreshError(null);
-    setSavedPageContent(null);
     try {
-      await onRefreshPage();
+      // Conditional updates are applied by the shared cache owner. Never force a
+      // compiler refresh for an unchanged (304) page or overwrite protected edits.
+      if ((await onRefreshPage()) === 'conditional') return;
       if (pageRefreshGenerationRef.current !== refreshGeneration) return;
+      setSavedPageContent(null);
       rootBlocks.forEach((block) =>
         pageCanvasNativePreparations.refreshBlock(block.id)
       );

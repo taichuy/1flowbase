@@ -1,9 +1,12 @@
+import {
+  openStudioSource,
+  type StudioSource
+} from '../../../lib/jsx-studio/open-source';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import {
   fetchFrontstageBlockNode,
-  fetchFrontstageBlockNodeCode,
   frontstageBlockTreeQueryKeys,
   saveFrontstageBlockNodeCode,
   type FrontstageBlockNode,
@@ -73,11 +76,13 @@ export function useFrontstageBlockTabs({
   workspaceId,
   pageId,
   initialBlockId,
+  initialSource,
   open
 }: {
   workspaceId: string;
   pageId: string;
   initialBlockId: string;
+  initialSource?: StudioSource | null;
   open: boolean;
 }) {
   const csrfToken = useAuthStore((state) => state.csrfToken);
@@ -99,18 +104,23 @@ export function useFrontstageBlockTabs({
     []
   );
 
+  const pending = useRef(new Map<string, StudioSource>());
   const loadBlock = useCallback(
-    async (blockId: string) => {
+    async (blockId: string, source?: StudioSource | null) => {
+      if (pending.current.has(blockId)) return;
+      const snapshot = source ?? openStudioSource(workspaceId, pageId, blockId);
+      pending.current.set(blockId, snapshot);
       updateTab(blockId, (tab) => ({
         ...tab,
         loading: true,
         error: null
       }));
       try {
-        const [detail, code] = await Promise.all([
-          fetchFrontstageBlockNode(workspaceId, pageId, blockId),
-          fetchFrontstageBlockNodeCode(workspaceId, pageId, blockId)
-        ]);
+        const result = await snapshot;
+        if (pending.current.get(blockId) !== snapshot) return;
+        pending.current.delete(blockId);
+        if (!result.ok) throw result.error;
+        const { detail, code } = result;
         queryClient.setQueryData(
           frontstageBlockTreeQueryKeys.block(workspaceId, pageId, blockId),
           detail
@@ -144,8 +154,9 @@ export function useFrontstageBlockTabs({
     if (!open) return;
     setTabs([pendingTab(initialBlockId)]);
     setActiveBlockId(initialBlockId);
-    void loadBlock(initialBlockId);
-  }, [initialBlockId, loadBlock, open]);
+    void loadBlock(initialBlockId, initialSource);
+    return () => pending.current.clear();
+  }, [initialBlockId, initialSource, loadBlock, open]);
 
   const openBlock = useCallback(
     (blockId: string) => {
@@ -162,6 +173,7 @@ export function useFrontstageBlockTabs({
   const closeBlock = useCallback(
     (blockId: string) => {
       if (blockId === initialBlockId) return;
+      pending.current.delete(blockId);
       const closingIndex = tabs.findIndex((tab) => tab.block_id === blockId);
       const next = tabs.filter((tab) => tab.block_id !== blockId);
       setTabs(next);
@@ -293,6 +305,7 @@ export function useFrontstageBlockTabs({
     activeTab,
     anyDirty,
     openBlock,
+    retryLoad: () => loadBlock(activeBlockId),
     activateBlock: setActiveBlockId,
     closeBlock,
     setDraft,
