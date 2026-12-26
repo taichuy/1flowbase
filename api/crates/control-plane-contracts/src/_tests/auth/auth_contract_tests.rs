@@ -80,7 +80,10 @@ fn role_application_scope_view_preserves_typed_application_metadata() {
             .find(|entry| entry.kind == Some(domain::ApplicationKind::WorkflowExtension))
             .expect("API extensions must be selectable in the role catalog");
         assert_eq!(extension.label, label);
-        assert_eq!(extension.application_type, domain::ApplicationType::Workflow);
+        assert_eq!(
+            extension.application_type,
+            domain::ApplicationType::Workflow
+        );
         assert_eq!(
             extension.workflow_trigger_type,
             Some(domain::WorkflowTriggerType::Extension)
