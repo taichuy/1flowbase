@@ -894,7 +894,6 @@ fn protocol_session_id(input: &ProviderInvocationInput) -> Option<&str> {
         .then_some(input.client_protocol_envelope.as_ref()?)?
         .headers
         .get("session-id")?
-        .as_slice()
         .first()
         .map(String::as_str)
 }
