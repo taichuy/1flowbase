@@ -33,7 +33,15 @@
 
 1flowbase is an open-source, self-hosted platform for building internal tools that people and AI agents can use together. Build with PostgreSQL tables, React pages, and workflows. Choose which queries and actions to share with Claude Code, Codex, and other agents, then compare what they did with the results you care about.
 
+**[Try the live demo](https://1flowbase2demo.taichuy.com/)** · Sign in with GitHub. No local setup required.
+
 Take a website growth dashboard. You can review last week’s releases in the UI while Codex queries the same records and checks traffic in Umami through MCP. The next time you ask Claude Code to update the site, it can look up what you tried, what happened, and which questions are still open.
+
+**Already using Claude Code or Codex?** Start with one feature.
+
+- The Rust-based [AI Gateway](https://1flowbase.taichuy.com/docs/smart-routing/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=ai_gateway) routes requests to different models by task.
+- [MCP Gateway](https://1flowbase.taichuy.com/docs/quickstart-mcp/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=mcp_gateway) lets you expose selected tools, such as a query for last week’s releases.
+- [Agent Logs](https://1flowbase.taichuy.com/docs/agent-logs-local/?utm_source=github&utm_medium=readme&utm_campaign=readme_intro&utm_content=agent_logs) lets you keep your current gateway and use a local collector to review sessions and tool calls.
 
 [Download a native package](https://github.com/taichuy/1flowbase/releases/latest) · [Deploy with Docker](https://1flowbase.taichuy.com/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme) · [Interactive diagram](https://1flowbase.taichuy.com/?utm_source=github&utm_medium=readme#why-loop) · [Documentation](https://1flowbase.taichuy.com/docs/) · [Official plugins](https://github.com/taichuy/1flowbase-official-plugins)
 
@@ -42,6 +50,8 @@ Take a website growth dashboard. You can review last week’s releases in the UI
 ## How we use 1flowbase to maintain this project
 
 ### Find projects worth studying on GitHub Trending
+
+[Explore the daily GitHub rankings in the demo](https://1flowbase2demo.taichuy.com/). Compare today’s star gains across projects.
 
 GitHub Trending changes every day. To see which tools keep showing up, we save daily snapshots.
 

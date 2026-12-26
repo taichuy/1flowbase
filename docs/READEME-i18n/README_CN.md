@@ -33,7 +33,15 @@
 
 1flowbase 是一个开源、可自托管的 AI 工作平台。你可以用 PostgreSQL 数据表、React 页面和工作流搭建内部工具，把选定的查询和操作开放给 Claude Code、Codex 等助手，再把它们的工作记录与实际业务结果放在一起复盘。
 
+**[在线体验 1flowbase](https://1flowbase2demo.taichuy.com/)** · 使用 GitHub 登录，无需本地部署。
+
 比如，搭一个网站增长看板。你在页面上看上周发布了什么，Codex 通过 MCP 查同一份记录和 Umami 流量。下一次让 Claude Code 改网站时，它能先查到哪些做法试过、结果怎样、还有哪些问题没解决。
+
+**已经在用 Claude Code 或 Codex？** 可以先试其中一项。
+
+- [AI Gateway](https://1flowbase.taichuy.com/zh/docs/smart-routing/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=ai_gateway)：用 Rust 编写的网关按任务选择模型。
+- [MCP Gateway](https://1flowbase.taichuy.com/zh/docs/quickstart-mcp/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=mcp_gateway)：只把需要的工具开放给 Agent，比如查询上周的发布记录。
+- [Agent Logs](https://1flowbase.taichuy.com/zh/docs/agent-logs-local/?utm_source=github&utm_medium=readme_cn&utm_campaign=readme_intro&utm_content=agent_logs)：保留现有网关，用本地采集器归档会话，回看 Agent 调用了哪些工具。
 
 [下载原生包](https://github.com/taichuy/1flowbase/releases/latest) · [Docker 部署](https://1flowbase.taichuy.com/zh/docs/docker-aliyun-deploy/?utm_source=github&utm_medium=readme_cn) · [官网交互导图](https://1flowbase.taichuy.com/zh/?utm_source=github&utm_medium=readme_cn#why-loop) · [中文文档](https://1flowbase.taichuy.com/zh/docs/) · [官方插件源码](https://github.com/taichuy/1flowbase-official-plugins)
 
@@ -42,6 +50,8 @@
 ## 我们怎么用 1flowbase 维护这个开源项目
 
 ### 从 GitHub 增长榜里找值得研究的项目
+
+[在演示实例中查看 GitHub 日榜](https://1flowbase2demo.taichuy.com/)，比较不同项目今天新增的 Star 数。
 
 GitHub Trending 每天都在变。想知道哪些工具连续几天上榜，得先把每天看到的结果留下来。
 
