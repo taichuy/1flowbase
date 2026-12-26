@@ -7,7 +7,7 @@ import { Link } from '@tanstack/react-router';
 import HomeOutlined from '@ant-design/icons/es/icons/HomeOutlined';
 import { PageTreeIcon } from '../../features/frontstage/lib/page-tree-icons/registry';
 import { useMobilePages } from '../../features/frontstage/api/use-mobile-pages';
-import { MobileHomePath } from '../../routes/MobileFrontstage';
+import { MobileHomePath } from '../../routes/mobile-home-path';
 import { useContext, type PropsWithChildren, type ReactNode } from 'react';
 import { App, Button, Layout, Dropdown } from 'antd';
 import UserOutlined from '@ant-design/icons/es/icons/UserOutlined';
@@ -34,18 +34,16 @@ class MobileViewportErrorBoundary extends Component<
     retryLabel: string;
     children: ReactNode;
   },
-  { hasError: boolean }
+  { hasError: boolean; resetKey: string }
 > {
-  override state = { hasError: false };
+  override state = { hasError: false, resetKey: this.props.resetKey };
 
   static getDerivedStateFromError() {
     return { hasError: true };
   }
 
-  override componentDidUpdate(prevProps: { resetKey: string }) {
-    if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
-      this.setState({ hasError: false });
-    }
+  static getDerivedStateFromProps({ resetKey }: { resetKey: string }, state: { resetKey: string }) {
+    return resetKey === state.resetKey ? null : { resetKey, hasError: false };
   }
 
   override componentDidCatch(_error: Error, _info: ErrorInfo) {
@@ -57,16 +55,7 @@ class MobileViewportErrorBoundary extends Component<
       return (
         <div
           role="alert"
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
-            padding: '48px 20px',
-            textAlign: 'center',
-            color: 'var(--text-secondary)'
-          }}
+          className="app-dock-page-error"
         >
           <span>{this.props.message}</span>
           <Button
@@ -264,7 +253,7 @@ export function MobileDock({
             '/me',
             <>
               <RobotOutlined />
-              AI
+              {t('dock.assistant_short')}
             </>,
             'app-dock-item app-dock-tab',
             t('auto.assistant'),

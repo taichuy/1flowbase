@@ -81,11 +81,11 @@ export function ExtensionProgress({ kind }: { kind: string }) {
     install: t('extension_market.installing')
   };
   return (
-    <span role="status">
+    <output>
       <Space size={6}>
         <LoadingOutlined spin aria-hidden="true" />
         {labels[kind]}
       </Space>
-    </span>
+    </output>
   );
 }

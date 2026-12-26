@@ -1,7 +1,6 @@
 import { LoadingState } from '../shared/ui/loading-state/LoadingState';
 import {
   Suspense,
-  createContext,
   useLayoutEffect,
   useRef,
   type ComponentType,
@@ -15,8 +14,7 @@ import {
   FRONTSTAGE_SLUG_PAGE_PATH,
   FRONTSTAGE_SLUG_PAGE_TAB_PATH
 } from './route-config';
-
-export const MobileHomePath = createContext('/');
+import { MobileHomePath } from './mobile-home-path';
 
 type Target = { slug: string; pageId: string; tabRef?: string };
 

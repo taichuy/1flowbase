@@ -1,43 +1,13 @@
+import { helpLinks } from './shell-surfaces/help-links';
 import CloudDownloadOutlined from '@ant-design/icons/es/icons/CloudDownloadOutlined';
 import ExportOutlined from '@ant-design/icons/es/icons/ExportOutlined';
-import FileTextOutlined from '@ant-design/icons/es/icons/FileTextOutlined';
-import GithubOutlined from '@ant-design/icons/es/icons/GithubOutlined';
 import QuestionCircleOutlined from '@ant-design/icons/es/icons/QuestionCircleOutlined';
-import SafetyCertificateOutlined from '@ant-design/icons/es/icons/SafetyCertificateOutlined';
 import { fetchConsoleReleaseStatus } from '@1flowbase/api-client';
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Menu } from 'antd';
 import { i18nText } from '../shared/i18n/text';
-
 const LazySpin = lazy(() => import('antd/es/spin'));
-
-export const helpLinks = () => [
-  {
-    key: 'github',
-    label: 'github',
-    icon: <GithubOutlined />,
-    href: 'https://github.com/taichuy/1flowbase'
-  },
-  {
-    key: 'docs',
-    label: i18nText('appShell', 'auto.documentation'),
-    icon: <FileTextOutlined />,
-    href: 'https://1flowbase.taichuy.com/docs/'
-  },
-  {
-    key: 'license',
-    label: i18nText('appShell', 'auto.license_agreement'),
-    icon: <SafetyCertificateOutlined />,
-    href: 'https://1flowbase.taichuy.com/license/'
-  }
-] satisfies Array<{
-  key: string;
-  label: string;
-  icon: ReactNode;
-  href: string;
-}>;
-
 function HelpPopupLink({
   href,
   icon,

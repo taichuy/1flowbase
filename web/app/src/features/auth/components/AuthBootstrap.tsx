@@ -60,11 +60,12 @@ export function AuthBootstrap({ children }: PropsWithChildren) {
     return (
       <div className="application-bootstrap-failure" role="alert">
         <strong>{authText('sign_in.unavailable')}</strong>
-        <button onClick={() => location.reload()}>
+        <button type="button" onClick={() => location.reload()}>
           {authText('sign_in.reconnect')}
         </button>
         {mobile.supports('settings.open') && (
           <button
+            type="button"
             onClick={() => void mobile.settings.open().catch(() => undefined)}
           >
             {authText('sign_in.server')}

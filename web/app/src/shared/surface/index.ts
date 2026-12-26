@@ -37,7 +37,7 @@ export function resolveSurface<T>(
 }
 // Only the host handshake grants capabilities; this registry never authorizes hardware calls.
 const mobileOverride = { web: 'web', mobile: 'mobile' } as const;
-export const surfaceRegistry = {
+const surfaceRegistry = {
   'shell.frame': mobileOverride,
   'shell.home': mobileOverride,
   'account.me': mobileOverride,

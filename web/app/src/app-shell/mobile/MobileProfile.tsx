@@ -29,7 +29,7 @@ import {
 import { settingsSectionItemsFromConsoleNavigation } from '../../features/settings/lib/settings-sections';
 import { mobile } from '../../features/frontstage/lib/native-modules/mobile/runtime';
 import { useLanguageSelection } from '../LanguageChromeMenu';
-import { helpLinks } from '../HelpChromeMenu';
+import { helpLinks } from '../shell-surfaces/help-links';
 import type { surfaceMenuItems } from '../shell-surfaces/shell-menu';
 import './mobile-profile.css';
 
@@ -128,6 +128,7 @@ export function MobileProfile({
   ) {
     return (
       <button
+        type="button"
         className="mobile-row"
         disabled={!enabled || busy}
         onClick={() => {
@@ -142,6 +143,7 @@ export function MobileProfile({
   function choice(key: string, name: string, current: boolean) {
     return (
       <button
+        type="button"
         className="mobile-row"
         key={key}
         aria-pressed={current}
@@ -175,13 +177,12 @@ export function MobileProfile({
       <div className="mobile-row-group">
         {panel === 'admin' &&
           labels.data &&
-          sections
-            .filter((item) =>
-              settingsT(item.label_key)
-                .toLocaleLowerCase()
-                .includes(filter.trim().toLocaleLowerCase())
-            )
-            .map((item) => link(item.to, row(null, settingsT(item.label_key))))}
+          sections.flatMap((item) => {
+            const label = settingsT(item.label_key);
+            return label.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase())
+              ? [link(item.to, row(null, label))]
+              : [];
+          })}
         {panel === 'role' &&
           availableRoles.map((r) =>
             choice(`role:${r.code}`, r.name, r.code === role?.code)
@@ -269,6 +270,7 @@ export function MobileProfile({
           canUpdatePreferences
         )}
         <button
+          type="button"
           className="mobile-row"
           onClick={() =>
             void mobile.settings.open().catch((error) => {
@@ -285,6 +287,7 @@ export function MobileProfile({
           {!hideHelp && picker('help', <QuestionCircleOutlined />)}
           {surfaces.map((s) => (
             <button
+              type="button"
               key={s.key}
               className="mobile-row"
               onClick={() => select(s.key)}
@@ -295,6 +298,7 @@ export function MobileProfile({
         </div>
       )}
       <button
+        type="button"
         className="mobile-sign-out"
         onClick={() => {
           const dialog = modal.confirm({

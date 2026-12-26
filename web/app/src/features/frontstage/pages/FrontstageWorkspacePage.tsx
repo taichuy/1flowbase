@@ -576,7 +576,7 @@ export function FrontstageWorkspacePage({
     <>
       {active && canonicalTabRedirect}
       {notice?.key === key && !notice.denied && (
-        <div role="status">{i18nText('frontstage', 'auto.update_pending')}</div>
+        <output>{i18nText('frontstage', 'auto.update_pending')}</output>
       )}
       <FrontstageWorkspaceShell
         key={JSON.stringify([navigationScope, sessionIdentity, workspaceId])}

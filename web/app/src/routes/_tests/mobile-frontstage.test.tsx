@@ -1,7 +1,8 @@
 import { useContext } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { MobileFrontstage, MobileHomePath } from '../MobileFrontstage';
+import { MobileFrontstage } from '../MobileFrontstage';
+import { MobileHomePath } from '../mobile-home-path';
 import { FRONTSTAGE_SLUG_PAGE_TAB_PATH } from '../route-config';
 import { resetAuthStore, useAuthStore } from '../../state/auth-store';
 

@@ -1,5 +1,5 @@
 import { useHostBack } from './host-back';
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { useRouter, useRouterState } from '@tanstack/react-router';
 import ArrowLeftOutlined from '@ant-design/icons/es/icons/ArrowLeftOutlined';
 import CloseOutlined from '@ant-design/icons/es/icons/CloseOutlined';
@@ -33,11 +33,14 @@ export function MobileNavigation({
   children: ReactNode;
 }) {
   const [panel, setPanel] = useState<AccountPanel>();
+  const navigation = useMemo(() => {
+    const dismiss = () => setPanel(undefined);
+    return { panel, open: setPanel, back: dismiss, close: dismiss };
+  }, [panel]);
   if (routed) return <RoutedNavigation>{children}</RoutedNavigation>;
-  const dismiss = () => setPanel(undefined);
   return (
     <NavigationContext.Provider
-      value={{ panel, open: setPanel, back: dismiss, close: dismiss }}
+      value={navigation}
     >
       {children}
     </NavigationContext.Provider>
@@ -61,29 +64,30 @@ function RoutedNavigation({ children }: { children: ReactNode }) {
       : undefined;
   const panel =
     id && rendererFor(`account.${id}`) === 'mobile' ? id : undefined;
-  function open(next: AccountPanel) {
-    void router.navigate({
-      to: '/me',
-      search: { panel: next },
-      resetScroll: accountPresentation[next] === 'page',
-      state: (prev) => ({ ...prev, fromMobileMe: true })
-    });
-  }
-  function close() {
-    if (
-      'fromMobileMe' in location.state &&
-      location.state.fromMobileMe === true
-    )
-      router.history.back();
-    else void router.navigate({ to: '/me', replace: true });
-  }
-  useHostBack(Boolean(panel), close);
-  function back() {
-    if (router.history.canGoBack()) router.history.back();
-    else close();
-  }
+  const fromMobileMe = 'fromMobileMe' in location.state && location.state.fromMobileMe === true;
+  const navigation = useMemo<Navigation>(() => {
+    function open(next: AccountPanel) {
+      void router.navigate({
+        to: '/me',
+        search: { panel: next },
+        resetScroll: accountPresentation[next] === 'page',
+        state: (prev) => ({ ...prev, fromMobileMe: true })
+      });
+    }
+    function close() {
+      if (fromMobileMe)
+        router.history.back();
+      else void router.navigate({ to: '/me', replace: true });
+    }
+    function back() {
+      if (router.history.canGoBack()) router.history.back();
+      else close();
+    }
+    return { tab, panel, open, back, close };
+  }, [tab, panel, router, fromMobileMe]);
+  useHostBack(Boolean(panel), navigation.close);
   return (
-    <NavigationContext.Provider value={{ tab, panel, open, back, close }}>
+    <NavigationContext.Provider value={navigation}>
       {children}
     </NavigationContext.Provider>
   );
@@ -100,11 +104,11 @@ export function MobilePage({
   return (
     <section className="mobile-detail">
       <header data-window-workspace-top-inset>
-        <button aria-label={t('dock.previous')} onClick={back}>
+        <button type="button" aria-label={t('dock.previous')} onClick={back}>
           <ArrowLeftOutlined />
         </button>
         <h1>{title}</h1>
-        <button aria-label={t('dock.close')} onClick={close}>
+        <button type="button" aria-label={t('dock.close')} onClick={close}>
           <CloseOutlined />
         </button>
       </header>

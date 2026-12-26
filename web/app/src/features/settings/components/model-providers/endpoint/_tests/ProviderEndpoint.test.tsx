@@ -1,7 +1,8 @@
 import { Form } from 'antd';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
-import { ProviderEndpoint, previewEndpoint } from '../ProviderEndpoint';
+import { ProviderEndpoint } from '../ProviderEndpoint';
+import { previewEndpoint } from '../preview-endpoint';
 
 test('switch changes the preview, not the input, and submits a boolean', async () => {
   const submit = vi.fn();

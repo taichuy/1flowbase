@@ -36,7 +36,7 @@ function getCatalogDescription(
 export function ModelProviderCatalogPanel({
   overviewRows,
   entries,
-  retained = [],
+  retained,
   currentCatalogEntries,
   loading,
   switchingProviderCode,
@@ -258,7 +258,7 @@ export function ModelProviderCatalogPanel({
           }
         ]}
       />
-      {retained.length > 0 && (
+      {retained && retained.length > 0 && (
         <details>
           <summary>
             {i18nText('settings', 'auto.uninstalled_provider_instances')} ({retained.length})

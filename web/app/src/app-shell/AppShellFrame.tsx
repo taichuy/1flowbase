@@ -136,7 +136,7 @@ const onNetworkChange = (notify: () => void) => onlineManager.subscribe(notify);
 function NetworkNotice() {
   const { t } = useTranslation('appShell');
   const online = useSyncExternalStore(onNetworkChange, () => onlineManager.isOnline());
-  return online ? null : <div className="app-shell-offline" role="status">{t('dock.offline_notice')}</div>;
+  return online ? null : <output className="app-shell-offline">{t('dock.offline_notice')}</output>;
 }
 
 export function AppShellFrame(
