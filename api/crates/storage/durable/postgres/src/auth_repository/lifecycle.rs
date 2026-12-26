@@ -65,9 +65,10 @@ pub(crate) async fn write_audit(
     target_id: Uuid,
     payload: &serde_json::Value,
 ) -> Result<()> {
-    sqlx::query("insert into audit_logs (id,workspace_id,scope_id,actor_user_id,target_type,target_id,event_code,payload,created_by,updated_by,created_at,updated_at) values ($1,$2,$2,$3,$4,$5,$6,$7,$3,$3,$8,$8)")
+    let result = sqlx::query("insert into audit_logs (id,workspace_id,scope_id,actor_user_id,target_type,target_id,event_code,payload,created_by,updated_by,created_at,updated_at) values ($1,$2,$2,$3,$4,$5,$6,$7,$3,$3,$8,$8)")
         .bind(audit.id).bind(audit.workspace_id).bind(audit.actor_user_id).bind(&audit.target_type)
         .bind(target_id).bind(&audit.event_code).bind(payload).bind(audit.created_at).execute(&mut **tx).await?;
+    anyhow::ensure!(result.rows_affected() == 1, "expected one audit row");
     Ok(())
 }
 

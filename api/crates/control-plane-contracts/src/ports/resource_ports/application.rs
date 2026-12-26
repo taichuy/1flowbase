@@ -220,11 +220,13 @@ pub trait ApplicationRepository: Send + Sync {
         ))
     }
 
+    /// Commit the active application update and its audit record in one transaction.
     async fn set_application_sharing(
         &self,
         _workspace_id: Uuid,
         _id: Uuid,
         _shared: bool,
+        _audit: &domain::AuditLogRecord,
     ) -> anyhow::Result<()> {
         anyhow::bail!("application sharing not supported")
     }

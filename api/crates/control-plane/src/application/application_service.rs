@@ -39,18 +39,16 @@ where
             ApplicationOperation::SetApplicationSharing,
         )
         .await?;
+        let audit = audit_log(
+            Some(actor.current_workspace_id),
+            Some(actor_user_id),
+            "application",
+            Some(application_id),
+            "application.sharing_changed",
+            serde_json::json!({"shared": shared}),
+        );
         self.repository
-            .set_application_sharing(actor.current_workspace_id, application_id, shared)
-            .await?;
-        self.repository
-            .append_audit_log(&audit_log(
-                Some(actor.current_workspace_id),
-                Some(actor_user_id),
-                "application",
-                Some(application_id),
-                "application.sharing_changed",
-                serde_json::json!({"shared":shared}),
-            ))
+            .set_application_sharing(actor.current_workspace_id, application_id, shared, &audit)
             .await
     }
 

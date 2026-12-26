@@ -56,6 +56,66 @@ fn replace(f: &Fixture, role: &str, rules: Vec<Rule>) -> ReplaceRoleApplicationS
 }
 
 #[tokio::test]
+async fn sharing_and_audit_commit_together_or_not_at_all() -> Result<()> {
+    let f = Fixture::new().await?;
+    let id = f.application(f.root, "Sharing").await?;
+    let pool = f.store.pool();
+    let service = ApplicationService::new(f.store.clone());
+    service.set_application_sharing(f.root, id, true).await?;
+    let state = || {
+        sqlx::query_as::<_, (bool, i64)>("select shared, (select count(*) from audit_logs where target_id=$1 and event_code='application.sharing_changed') from applications where id=$1")
+            .bind(id).fetch_one(pool)
+    };
+    assert_eq!(state().await?, (true, 1));
+    let audit_id: Uuid = sqlx::query_scalar(
+        "select id from audit_logs where workspace_id=$1 and scope_id=$1 and actor_user_id=$2
+         and target_type='application' and target_id=$3 and event_code='application.sharing_changed'
+         and payload=$4 and created_by=$2 and updated_by=$2",
+    )
+    .bind(f.workspace)
+    .bind(f.root)
+    .bind(id)
+    .bind(serde_json::json!({"shared": true}))
+    .fetch_one(pool)
+    .await?;
+
+    // A genuine unique violation at the second write must roll back the first.
+    let mut audit = control_plane::audit::audit_log(
+        Some(f.workspace),
+        Some(f.root),
+        "application",
+        Some(id),
+        "application.sharing_changed",
+        serde_json::json!({"shared": false}),
+    );
+    audit.id = audit_id;
+    let error = f
+        .store
+        .set_application_sharing(f.workspace, id, false, &audit)
+        .await
+        .unwrap_err();
+    assert!(
+        matches!(error.downcast_ref::<sqlx::Error>(), Some(sqlx::Error::Database(db)) if db.is_unique_violation()),
+        "{error:#}"
+    );
+    assert_eq!(state().await?, (true, 1));
+
+    sqlx::query("update applications set lifecycle_state='deleting', deletion_requested_at=now(), api_enabled=false where id=$1").bind(id).execute(pool).await?;
+    audit.id = Uuid::now_v7();
+    let error = f
+        .store
+        .set_application_sharing(f.workspace, id, false, &audit)
+        .await
+        .unwrap_err();
+    assert_eq!(
+        error.downcast_ref::<ControlPlaneError>(),
+        Some(&ControlPlaneError::NotFound("application"))
+    );
+    assert_eq!(state().await?, (true, 1));
+    Ok(())
+}
+
+#[tokio::test]
 async fn lists_and_point_reads_agree_for_mixed_kinds_and_own_union_allowlist() -> Result<()> {
     let f = Fixture::new().await?;
     let all = create(&f, K::AgentFlow, f.root, "all").await?;
@@ -281,10 +341,9 @@ async fn scope_picker_pages_filter_before_paging_and_distinguish_missing_roles()
     assert_eq!(selected.page_size, 1);
     assert!(!selected.has_more && selected.items.len() == 1 && selected.items[0].id == b);
     // Shared-only C, explicit + shared B, and private A. One row per ID before paging.
+    let service = ApplicationService::new(f.store.clone());
     for id in [b, c] {
-        f.store
-            .set_application_sharing(f.workspace, id, true)
-            .await?;
+        service.set_application_sharing(f.root, id, true).await?;
     }
     q.include_shared = Some(true);
     let first = read(&q).await?;

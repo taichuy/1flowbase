@@ -428,12 +428,20 @@ impl ApplicationRepository for PgControlPlaneStore {
         workspace_id: Uuid,
         id: Uuid,
         shared: bool,
+        audit: &domain::AuditLogRecord,
     ) -> Result<()> {
+        anyhow::ensure!(
+            audit.workspace_id == Some(workspace_id) && audit.target_id == Some(id),
+            "sharing audit target mismatch"
+        );
+        let mut tx = self.pool().begin().await?;
         let result = sqlx::query("UPDATE applications SET shared = $3 WHERE workspace_id = $1 AND id = $2 AND lifecycle_state = 'active'")
-            .bind(workspace_id).bind(id).bind(shared).execute(self.pool()).await?;
+            .bind(workspace_id).bind(id).bind(shared).execute(&mut *tx).await?;
         if result.rows_affected() == 0 {
             return Err(ControlPlaneError::NotFound("application").into());
         }
+        crate::auth_repository::lifecycle::write_audit(&mut tx, audit, id, &audit.payload).await?;
+        tx.commit().await?;
         Ok(())
     }
 
