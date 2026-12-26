@@ -2,7 +2,7 @@ import { Button, Modal } from 'antd';
 import {
   createContext,
   useContext,
-  useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useState,
   type ReactNode
@@ -65,6 +65,10 @@ export function StudioWindow(props: StudioWindowProps) {
   );
 }
 
+function isMobileViewport() {
+  return window.innerWidth <= 600;
+}
+
 function StudioFrameWindow({
   open,
   standalone,
@@ -83,7 +87,14 @@ function StudioFrameWindow({
     state: windowWorkspaceState,
     toggleMaximized
   } = useWindowWorkspace();
-  const [mobile, setMobile] = useState(() => window.innerWidth <= 600);
+  const [mobile, setMobile] = useState(isMobileViewport);
+  const windowEntry = windowWorkspaceState.windows.find(
+    (entry) => entry.id === windowId
+  );
+  const maximizeOnMobile = useEffectEvent(() => {
+    if (!windowEntry?.maximized) toggleMaximized(windowId, viewportRect());
+  });
+
   useLayoutEffect(() => {
     if (!open) {
       close(windowId);
@@ -96,25 +107,24 @@ function StudioFrameWindow({
       rect: INITIAL_WINDOW_RECT,
       dirty: false
     });
+    if (isMobileViewport()) maximizeOnMobile();
     return () => close(windowId);
   }, [close, open, openWindow, owner, windowId]);
 
-  useEffect(() => {
-    const updateViewportMode = () => setMobile(window.innerWidth <= 600);
-    updateViewportMode();
-    window.addEventListener('resize', updateViewportMode);
-    return () => window.removeEventListener('resize', updateViewportMode);
-  }, []);
-
-  const windowEntry = windowWorkspaceState.windows.find(
-    (entry) => entry.id === windowId
-  );
-
-  useEffect(() => {
-    if (mobile && windowEntry && !windowEntry.maximized) {
-      toggleMaximized(windowId, viewportRect());
-    }
-  }, [mobile, toggleMaximized, windowEntry, windowId]);
+  useLayoutEffect(() => {
+    // A toggle is not idempotent: handle only the crossing into mobile,
+    // retaining the workspace's restore rect on the way back to desktop.
+    let narrow = isMobileViewport();
+    const resize = () => {
+      const next = isMobileViewport();
+      if (next === narrow) return;
+      narrow = next;
+      setMobile(next);
+      if (next && open) maximizeOnMobile();
+    };
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, [open]);
 
   const requestClose = () => {
     const closing = closeWindowWorkspaceEntry(

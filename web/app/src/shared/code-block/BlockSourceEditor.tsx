@@ -4,7 +4,6 @@ import type { Monaco, OnMount } from '@monaco-editor/react';
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState
 } from 'react';
@@ -18,6 +17,8 @@ import { i18nText } from '../i18n/text';
 import { loadMonacoEditorModule } from './monaco-runtime';
 import { loadMonacoTypeScript } from './monaco-type-support';
 import { LoadingState } from '../ui/loading-state/LoadingState';
+
+const EDITOR_LOADING = <LoadingState compact />;
 
 type EditorModule = Awaited<ReturnType<typeof loadMonacoEditorModule>>;
 
@@ -106,12 +107,11 @@ export function BlockSourceEditor({
   const [revealed, setRevealed] = useState(false);
   const opening = Boolean(onOpeningChange) && !revealed && !sourceFailed &&
     runtime !== 'failed' && (!ready || sourceLoading);
-  useLayoutEffect(() => {
-    if (!onOpeningChange) return;
-    if (!opening) {
-      setRevealed(true);
-      return;
-    }
+  if (onOpeningChange && !opening && !revealed) setRevealed(true);
+
+  // The mounted editor owns the window's loading indicator only until reveal.
+  const openingRef = useCallback((node: HTMLDivElement | null) => {
+    if (!node || !opening || !onOpeningChange) return;
     onOpeningChange(true);
     return () => onOpeningChange(false);
   }, [onOpeningChange, opening]);
@@ -299,8 +299,11 @@ export function BlockSourceEditor({
     []
   );
 
+  // Reuse the same fallback while ownership moves from the import to Monaco.
+  const fallback = opening ? null : EDITOR_LOADING;
   return (
     <div
+      ref={openingRef}
       aria-busy={!ready}
       aria-label={ariaLabel}
       role="group"
@@ -323,7 +326,7 @@ export function BlockSourceEditor({
       ) : Editor ? (
         <Editor
           height="100%"
-          loading={opening ? null : <LoadingState compact />}
+          loading={fallback}
           language="typescript"
           path={path}
           value={value}
@@ -352,9 +355,7 @@ export function BlockSourceEditor({
             wordWrap: 'on'
           }}
         />
-      ) : opening ? null : (
-        <LoadingState compact />
-      )}
+      ) : fallback}
     </div>
   );
 }

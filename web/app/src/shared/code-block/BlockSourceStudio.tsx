@@ -1,7 +1,7 @@
 import type { OnMount } from '@monaco-editor/react';
 import { Alert, Button } from 'antd';
 import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 
 import { i18nText } from '../i18n/text';
 import { StudioWindow, useStudioFrame } from './window/StudioWindow';
@@ -68,7 +68,15 @@ export function BlockSourceStudio<Section extends BlockStudioSection>(
   );
 }
 
-function BlockSourceStudioWindow<Section extends BlockStudioSection>({
+function BlockSourceStudioWindow<Section extends BlockStudioSection>(
+  props: BlockSourceStudioProps<Section>
+) {
+  const frame = useStudioFrame()!;
+  if (!frame.visible) return null;
+  return <StudioContent {...props} />;
+}
+
+function StudioContent<Section extends BlockStudioSection>({
   contextComment,
   dirty,
   editorDiagnostics = EMPTY_EDITOR_DIAGNOSTICS,
@@ -86,7 +94,6 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
   onReset,
   onRun,
   onSave,
-  open,
   path,
   readOnly,
   canRun = true,
@@ -98,14 +105,16 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
 }: BlockSourceStudioProps<Section>) {
   const frame = useStudioFrame()!;
   const { setDirty } = frame;
-  const [activeSection, setActiveSection] =
-    useState<BlockStudioSection>(initialSection);
+  // A new section request must not remount Monaco or discard its undo stack.
+  const [selection, setSelection] = useState<{
+    initial: BlockStudioSection;
+    active: BlockStudioSection;
+  }>({ initial: initialSection, active: initialSection });
+  const setActiveSection = (active: BlockStudioSection) =>
+    setSelection({ initial: initialSection, active });
+  if (selection.initial !== initialSection) setActiveSection(initialSection);
 
-  useEffect(() => {
-    if (open) setActiveSection(initialSection);
-  }, [initialSection, open]);
-
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDirty(windowId, dirty);
   }, [dirty, setDirty, windowId]);
 
@@ -115,7 +124,6 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
       ? i18nText('frontstage', 'auto.not_saved')
       : i18nText('frontstage', 'auto.synced');
 
-  if (!frame.visible) return null;
   return (
     <>
       {frame.header(
@@ -161,7 +169,7 @@ function BlockSourceStudioWindow<Section extends BlockStudioSection>({
         </>
       )}
       <BlockStudioWorkspace
-        activeSection={activeSection}
+        activeSection={selection.active}
         onSectionChange={setActiveSection}
         renderResource={(section) =>
           renderResource(section as Exclude<Section, 'code'>)
