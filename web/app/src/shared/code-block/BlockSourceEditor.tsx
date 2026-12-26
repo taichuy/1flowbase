@@ -2,10 +2,9 @@ import { Button } from 'antd';
 import type { CancellationToken, editor, languages, Position } from 'monaco-editor';
 import type { Monaco, OnMount } from '@monaco-editor/react';
 import {
-  Suspense,
-  lazy,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState
 } from 'react';
@@ -20,7 +19,7 @@ import { loadMonacoEditorModule } from './monaco-runtime';
 import { loadMonacoTypeScript } from './monaco-type-support';
 import { LoadingState } from '../ui/loading-state/LoadingState';
 
-const Editor = lazy(() => loadMonacoEditorModule('typescript'));
+type EditorModule = Awaited<ReturnType<typeof loadMonacoEditorModule>>;
 
 export interface BlockSourceEditorProps {
   ariaLabel: string;
@@ -33,6 +32,9 @@ export interface BlockSourceEditorProps {
   value: string;
   onChange: (value: string, modelPath: string) => void;
   onMount?: OnMount;
+  onOpeningChange?: (opening: boolean) => void;
+  sourceLoading?: boolean;
+  sourceFailed?: boolean;
 }
 
 export interface BlockSourceEditorDiagnostic {
@@ -73,13 +75,46 @@ export function BlockSourceEditor({
   height = '100%',
   onChange,
   onMount,
+  onOpeningChange,
+  sourceLoading = false,
+  sourceFailed = false,
   path,
   readOnly = false,
   value
 }: BlockSourceEditorProps) {
+  const [runtime, setRuntime] = useState<EditorModule | 'failed' | null>(null);
+  useEffect(() => {
+    if (runtime !== null) return;
+    let active = true;
+    void loadMonacoEditorModule('typescript').then(
+      (module) => {
+        if (active) setRuntime(module);
+      },
+      () => {
+        if (active) setRuntime('failed');
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, [runtime]);
+  const Editor = runtime && runtime !== 'failed' ? runtime.default : null;
   const monacoRef = useRef<Monaco | null>(null);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const [ready, setReady] = useState(false);
+  // Only gate the initial reveal. Later tab reads must not hide the workspace.
+  const [revealed, setRevealed] = useState(false);
+  const opening = Boolean(onOpeningChange) && !revealed && !sourceFailed &&
+    runtime !== 'failed' && (!ready || sourceLoading);
+  useLayoutEffect(() => {
+    if (!onOpeningChange) return;
+    if (!opening) {
+      setRevealed(true);
+      return;
+    }
+    onOpeningChange(true);
+    return () => onOpeningChange(false);
+  }, [onOpeningChange, opening]);
   const [languageReady, setLanguageReady] = useState(false);
   const [languageError, setLanguageError] = useState(false);
   const registeredMarkersRef = useRef<{
@@ -280,9 +315,15 @@ export function BlockSourceEditor({
           {i18nText('frontstage', 'auto.retry')}
         </Button>
       ) : null}
-      <Suspense fallback={<LoadingState compact />}>
+      {runtime === 'failed' ? (
+        <Button onClick={() => setRuntime(null)}>
+          {i18nText('frontstage', 'auto.code_load_or_save_failed')} ·{' '}
+          {i18nText('frontstage', 'auto.retry')}
+        </Button>
+      ) : Editor ? (
         <Editor
           height="100%"
+          loading={opening ? null : <LoadingState compact />}
           language="typescript"
           path={path}
           value={value}
@@ -311,7 +352,9 @@ export function BlockSourceEditor({
             wordWrap: 'on'
           }}
         />
-      </Suspense>
+      ) : opening ? null : (
+        <LoadingState compact />
+      )}
     </div>
   );
 }

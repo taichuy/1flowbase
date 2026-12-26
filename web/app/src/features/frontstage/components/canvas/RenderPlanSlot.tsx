@@ -1,3 +1,4 @@
+import type { StudioShell } from '../BlockHoverToolbar';
 import type { BlockContextSeed } from '@1flowbase/page-protocol';
 import { frontstageNativeInstanceRenderKey } from '../../hooks/use-frontstage-native-block-instance';
 import {
@@ -52,7 +53,7 @@ import { FrontstageIsolatedFrontendBlockHost } from '../../lib/isolated-frontend
 import type { PreparedFrontstageIsolatedContribution } from '../../lib/isolated-frontend-block-contribution';
 
 export type DesignBlockActions = {
-  onEditCode: (blockId: string) => void;
+  onEditCode: (blockId: string, shell: StudioShell) => void;
   onDelete: (blockId: string) => void;
 };
 
@@ -644,7 +645,7 @@ export const RenderPlanSlot = memo(function RenderPlanSlot({
           <Suspense fallback={null}>
             <BlockHoverToolbar
               blockId={item.blockId}
-              onEditCode={() => designActions.onEditCode(item.blockId)}
+              onEditCode={(shell) => designActions.onEditCode(item.blockId, shell)}
               onDelete={() => designActions.onDelete(item.blockId)}
               onRefresh={
                 item.renderMode === 'native_react' && onRuntimeRefresh

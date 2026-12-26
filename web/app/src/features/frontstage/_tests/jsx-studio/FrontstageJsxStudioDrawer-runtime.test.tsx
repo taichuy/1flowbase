@@ -13,6 +13,16 @@ import { FrontstageJsxStudioDrawer } from '../../components/jsx-studio/Frontstag
 import { LEGACY_BLOCK_MODULE_SOURCE_DIAGNOSTIC } from '@1flowbase/page-runtime';
 import { screen, waitFor, within } from '@testing-library/react';
 
+const trial = vi.hoisted(() => vi.fn());
+vi.mock('../../components/jsx-studio/JsxStudioRunPanel', () => {
+  trial();
+  return {
+    JsxStudioRunPanel: ({ revision }: { revision: string }) => (
+      <div>{revision}</div>
+    )
+  };
+});
+
 describe('FrontstageJsxStudioDrawer', () => {
   test('preserves JSX in Monaco because Page Runtime owns TSX compilation', async () => {
     await renderSettled(
@@ -261,6 +271,28 @@ describe('FrontstageJsxStudioDrawer', () => {
     expect(onSaveBlock.mock.calls[0]?.[0]).toMatchObject({
       ports: { outputs: [{ name: 'total', schema: { type: 'string' } }] }
     });
+  });
+
+  test('loads the page trial panel only when the user runs the source', async () => {
+    await renderSettled(
+      <FrontstageJsxStudioDrawer
+        open
+        initialSection="code"
+        workspaceId="workspace-1"
+        pageId="page-1"
+        tabId="tab-1"
+        block={block}
+        pageBlocks={[block]}
+        catalogEntry={catalogEntry}
+        runOptions={{}}
+        onClose={vi.fn()}
+        onSaveBlock={vi.fn()}
+      />
+    );
+    expect(trial).not.toHaveBeenCalled();
+    await domEvents.click(screen.getByRole('button', { name: /^运\s*行$/ }));
+    expect(await screen.findByText('run:1')).toBeVisible();
+    expect(trial).toHaveBeenCalledOnce();
   });
 
   test('AC-043/044/046 runs from the header and keeps save persistence separate', async () => {

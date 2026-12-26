@@ -1,3 +1,6 @@
+import type { JsxStudioRunPanelProps } from './JsxStudioRunPanel';
+import type { StudioSource } from '../../lib/jsx-studio/open-source';
+import { Button } from 'antd';
 import type { OnMount } from '@monaco-editor/react';
 import {
   createJsBlockDiagnostics,
@@ -5,7 +8,7 @@ import {
   validateNativeTrustedBlockSource
 } from '@1flowbase/page-runtime';
 import type { ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 
 import { BlockSourceStudio } from '../../../../shared/code-block/BlockSourceStudio';
 import { i18nText } from '../../../../shared/i18n/text';
@@ -33,11 +36,19 @@ import {
 } from './JsxStudioResourcePanel';
 import { JsxStudioTemplatesPanel } from './JsxStudioTemplatesPanel';
 
+// Keep the run-panel import graph behind Studio and only instantiate it on Run.
+const RunPanel = lazy(() =>
+  import('./JsxStudioRunPanel').then((module) => ({
+    default: module.JsxStudioRunPanel
+  }))
+);
+
 const EMPTY_CATALOG_ENTRIES: readonly NormalizedFrontstageBlockCatalogEntry[] =
   [];
 
 export interface FrontstageJsxStudioDrawerProps {
   open: boolean;
+  initialSource?: StudioSource | null;
   initialSection: FrontstageJsxStudioSection;
   workspaceId: string;
   pageId: string;
@@ -46,6 +57,10 @@ export interface FrontstageJsxStudioDrawerProps {
   pageBlocks?: readonly FrontstageBlockInstance[];
   catalogEntry: NormalizedFrontstageBlockCatalogEntry | null;
   catalogEntries?: readonly NormalizedFrontstageBlockCatalogEntry[];
+  runOptions?: Pick<
+    JsxStudioRunPanelProps,
+    'createBlockContext' | 'onPrepareDraftRun' | 'onRevokeDraftRun'
+  >;
   runPanel?:
     | ReactNode
     | ((context: {
@@ -77,12 +92,14 @@ export function FrontstageJsxStudioDrawer({
   catalogEntry,
   catalogEntries = EMPTY_CATALOG_ENTRIES,
   initialSection,
+  initialSource,
   onClose,
   onSaveBlock,
   onSaveBlockTitle,
   open,
   pageBlocks = [],
   pageId,
+  runOptions,
   runPanel,
   tabId,
   workspaceId
@@ -93,6 +110,7 @@ export function FrontstageJsxStudioDrawer({
     workspaceId,
     pageId,
     initialBlockId: block.id,
+    initialSource,
     open
   });
   const activeTab = blockTabs.activeTab;
@@ -125,6 +143,7 @@ export function FrontstageJsxStudioDrawer({
     catalogEntry
   ]);
   const draft = activeTab?.draft ?? '';
+  const loadFailed = !!activeTab?.error && !activeTab.executable;
   const permissionDenied = isForbiddenResponseError(activeTab?.error);
   const notFound =
     activeTab?.error !== null &&
@@ -242,10 +261,24 @@ export function FrontstageJsxStudioDrawer({
       `${applyFrontstageJsxInsertionPlan(source, plan)}\n`
     );
   };
-  const resolvedRunPanel =
-    typeof runPanel === 'function'
-      ? runPanel({ blockId: activeBlockId, code: draft, runRevision })
-      : runPanel;
+  const trialBlock =
+    runOptions && runRevision !== null
+      ? pageBlocks.find((candidate) => candidate.id === activeBlockId)
+      : undefined;
+  const resolvedRunPanel = trialBlock ? (
+    <Suspense fallback={null}>
+      <RunPanel
+        {...runOptions}
+        block={trialBlock}
+        code={draft}
+        revision={`run:${runRevision}`}
+      />
+    </Suspense>
+  ) : typeof runPanel === 'function' ? (
+    runPanel({ blockId: activeBlockId, code: draft, runRevision })
+  ) : (
+    runPanel
+  );
   const handleDeletedBlock = async (event: FrontstageBlockDeletedEvent) => {
     const result = await blockTabs.handleDeletedBlock(event);
     if (result === 'initial_root_deleted') onClose();
@@ -277,10 +310,11 @@ export function FrontstageJsxStudioDrawer({
       extraLibs={monacoExtraLibs}
       initialSection={initialSection}
       loading={activeTab?.loading ?? true}
+      sourceFailed={loadFailed}
       open={open}
       owner={`frontstage:${pageId}:${tabId ?? 'tab'}`}
       path={`file:///frontstage/${pageId}/blocks/${encodeURIComponent(activeBlockId)}.tsx`}
-      readOnly={permissionDenied || notFound}
+      readOnly={permissionDenied || notFound || loadFailed}
       saving={activeTab?.saving ?? false}
       sections={[
         'code',
@@ -295,7 +329,15 @@ export function FrontstageJsxStudioDrawer({
       source={draft}
       testId={`frontstage-jsx-studio-${block.id}`}
       windowId={`frontstage-jsx-studio:${block.id}`}
-      editorNotice={permissionDenied ? <PermissionDeniedState /> : undefined}
+      editorNotice={
+        permissionDenied ? (
+          <PermissionDeniedState />
+        ) : loadFailed && !notFound ? (
+          <Button size="small" onClick={blockTabs.retryLoad}>
+            {i18nText('frontstage', 'auto.retry')}
+          </Button>
+        ) : undefined
+      }
       editorDiagnostics={compileDiagnostics}
       onChange={(nextDraft, modelPath) => {
         if (!modelPath) {
@@ -328,7 +370,9 @@ export function FrontstageJsxStudioDrawer({
             source={draft}
             blockTitle={activeTab?.detail?.title ?? activeBlock.title ?? ''}
             catalogEntry={activeCatalogEntry}
-            readOnly={permissionDenied || notFound || !!activeTab?.loading}
+            readOnly={
+              permissionDenied || notFound || loadFailed || !!activeTab?.loading
+            }
             workspaceId={workspaceId}
             onReplaceCode={blockTabs.setActiveDraft}
           />
