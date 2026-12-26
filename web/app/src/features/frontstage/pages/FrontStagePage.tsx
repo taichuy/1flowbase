@@ -1,8 +1,9 @@
 import type { StudioShell } from '../components/BlockHoverToolbar';
+import { openStudioSource } from '../lib/jsx-studio/open-source';
 import {
-  openStudioSource,
-  type StudioSource
-} from '../lib/jsx-studio/open-source';
+  initialStudioSelection,
+  reduceStudioSelection
+} from './frontstage-page/controllers/studio-selection';
 import { useConsoleOperationAccessStatus } from '../../../state/console-operation-access';
 import { DataBlockPageProvider } from '../components/data-blocks/DataBlockPageProvider';
 import {
@@ -25,6 +26,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useReducer,
   useState
 } from 'react';
 import { createNativeBlockContextCapabilities } from '@1flowbase/page-runtime/browser';
@@ -98,7 +100,6 @@ import {
 import { useFrontstageRetentionProtection } from './frontstage-page/runtime-session/retention-protection';
 import './frontstage-page.css';
 
-type StudioModule = Awaited<ReturnType<typeof loadFrontstageStudio>>;
 const CreateDataBlockMenu = lazy(() =>
   import('../components/data-blocks/CreateDataBlockMenu').then((module) => ({
     default: module.CreateDataBlockMenu
@@ -171,32 +172,15 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
     handlePageTabsEnabledChange,
     handlePageTitleChange
   } = useFrontstageWorkspace(pageId);
-  const [{ selectedBlockId, source }, setStudioSelection] = useState<{
-    selectedBlockId: string | null;
-    source: StudioSource | 'failed' | null;
-  }>({ selectedBlockId: null, source: null });
-  const [shell, setShell] = useState<StudioShell | null>(null);
+  const [{ selectedBlockId, source, shell, studioModule }, dispatchStudio] =
+    useReducer(reduceStudioSelection, initialStudioSelection);
   const isJsxStudioOpen = source !== null;
   const setSelectedBlockId = useCallback(
-    (update: SetStateAction<string | null>) => {
-      setStudioSelection((current) => {
-        const nextId =
-          typeof update === 'function'
-            ? update(current.selectedBlockId)
-            : update;
-        return nextId === current.selectedBlockId
-          ? current
-          : { selectedBlockId: nextId, source: null };
-      });
-    },
+    (update: SetStateAction<string | null>) =>
+      dispatchStudio({ type: 'select', update }),
     []
   );
-  const closeStudio = useCallback(() => {
-    setStudioSelection((current) =>
-      current.source ? { ...current, source: null } : current
-    );
-  }, []);
-  const [studioModule, setStudioModule] = useState<StudioModule | null>(null);
+  const closeStudio = useCallback(() => dispatchStudio({ type: 'close' }), []);
   const FrontstageJsxStudioDrawer = studioModule?.FrontstageJsxStudioDrawer;
   const [draggingBlockIds, setDraggingBlockIds] = useState<ReadonlySet<string>>(
     () => new Set()
@@ -620,21 +604,20 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
 
   useEffect(() => {
     setSavedPageContent(null);
-    setStudioSelection((current) => {
-      if (assemblyTargetId || rootBlocks.some((block) => block.id === current.selectedBlockId)) {
-        return current;
-      }
-      return current.selectedBlockId === null && !current.source
+    setSelectedBlockId((current) =>
+      assemblyTargetId || rootBlocks.some((block) => block.id === current)
         ? current
-        : { selectedBlockId: null, source: null };
-    });
-  }, [assemblyTargetId, rootBlocks, setSavedPageContent]);
+        : null
+    );
+  }, [assemblyTargetId, rootBlocks, setSavedPageContent, setSelectedBlockId]);
 
-  useEffect(() => {
-    if (!canShowSelectedBlockActions || (!runtimeActive && !studioModule)) {
-      closeStudio();
-    }
-  }, [canShowSelectedBlockActions, closeStudio, runtimeActive, studioModule]);
+  // Retire an invalid opening before committing children. A loaded editor keeps
+  // its tab session while only its window is hidden by the retained page.
+  const studioOpen =
+    isJsxStudioOpen &&
+    canShowSelectedBlockActions &&
+    (runtimeActive || studioModule !== null);
+  if (isJsxStudioOpen && !studioOpen) dispatchStudio({ type: 'close' });
 
   useEffect(() => {
     if (
@@ -677,19 +660,19 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
           !selectedPageId ||
           (selectedBlockId === blockId && source && source !== 'failed')
         ) return;
-        setShell(windowShell);
         const snapshot = openStudioSource(workspaceId, selectedPageId, blockId);
-        setStudioSelection({ selectedBlockId: blockId, source: snapshot });
+        dispatchStudio({
+          type: 'edit',
+          blockId,
+          shell: windowShell,
+          source: snapshot
+        });
         if (!studioModule) {
-          // The module is common to all blocks. Only the current request can
-          // fail this selection; resolving a module never reopens a closed one.
-          void loadFrontstageStudio().then(setStudioModule, () => {
-            setStudioSelection((current) =>
-              current.source === snapshot
-                ? { ...current, source: 'failed' }
-                : current
-            );
-          });
+          void loadFrontstageStudio().then(
+            (module) =>
+              dispatchStudio({ type: 'loaded', source: snapshot, module }),
+            () => dispatchStudio({ type: 'failed', source: snapshot })
+          );
         }
         void prepareFrontstageStudio().catch(() => undefined);
       },
@@ -1308,7 +1291,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
         </section>
         {shell && selectedBlock && selectedPageId && (source || studioModule) ? (
           <shell.StudioWindow
-            open={runtimeActive && isJsxStudioOpen && canShowSelectedBlockActions}
+            open={runtimeActive && studioOpen}
             owner={`frontstage:${selectedPageId}:${tabId ?? 'tab'}`}
             windowId={`frontstage-jsx-studio:${selectedBlock.id}`}
             testId={`frontstage-jsx-studio-${selectedBlock.id}`}
@@ -1317,9 +1300,7 @@ const FrontStagePageBody: FC<FrontStagePageProps> = ({
             {FrontstageJsxStudioDrawer ? (
               <FrontstageJsxStudioDrawer
                 initialSource={source === 'failed' ? null : source}
-                open={
-                  runtimeActive && isJsxStudioOpen && canShowSelectedBlockActions
-                }
+                open={studioOpen}
                 initialSection="code"
                 workspaceId={workspaceId}
                 pageId={selectedPageId}
