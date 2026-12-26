@@ -7,7 +7,10 @@ pub(super) fn contributions(
     Ok(vec![
         InterfaceRegistryContribution::new(
             "api-server.mobile-navigation",
-            &["console.mobile_navigation.get", "system.mobile_navigation.save"],
+            &[
+                "console.mobile_navigation.get",
+                "system.mobile_navigation.save",
+            ],
             &["api-server.mobile-navigation"],
             crate::routes::branding::mobile::compile_registry(state.store.clone())?,
         ),
