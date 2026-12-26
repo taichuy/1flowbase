@@ -642,6 +642,8 @@
     "number_of_tasks": "任务数",
     "loading_permission_data": "加载权限数据中...",
     "new_instances_automatically_injected_main_instance": "新实例自动注入主实例",
+    "full_url": "完整 URL",
+    "invalid_endpoint": "请输入不含 # 片段的完整 HTTP 或 HTTPS 地址。",
     "supports_input_standard_openai_compatible_addresses_filled_plug_value_used": "支持输入标准 OpenAI 兼容地址；未填写时会优先使用插件默认值。",
     "number_limiting_tanks": "限流槽数",
     "memory": "内存",
