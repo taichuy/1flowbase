@@ -82,6 +82,29 @@ describe('ModelProviderCatalogPanel', () => {
     expect(onUninstall).toHaveBeenCalledWith(installedFamily);
   });
 
+  test('keeps uninstalled providers out of the table but retains instance management', () => {
+    const onViewInstances = vi.fn();
+    const removed = { ...installedFamily, installation_status: 'uninstalled' as const };
+    render(
+      <ModelProviderCatalogPanel
+        overviewRows={[]}
+        entries={[]}
+        retained={[removed]}
+        currentCatalogEntries={{}}
+        onCreate={vi.fn()}
+        onViewInstances={onViewInstances}
+        onUpgradeLatest={vi.fn()}
+        onSwitchVersion={vi.fn()}
+        onUninstall={vi.fn()}
+      />
+    );
+    expect(screen.queryByRole('button', { name: '卸载' })).not.toBeInTheDocument();
+    expect(screen.queryByText('不可用')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText(/已卸载/));
+    fireEvent.click(screen.getByRole('button', { name: removed.display_name }));
+    expect(onViewInstances).toHaveBeenCalledWith(removed);
+  });
+
   test.each([
     ['artifact_missing', '当前节点缺少插件文件。'],
     ['artifact_missing: /plugins/custom', '当前节点错误：artifact_missing: /plugins/custom']

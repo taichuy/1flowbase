@@ -714,6 +714,7 @@
     "automatically_receive_new_permissions": "Automatically receive new permissions",
     "view": "View",
     "enter_field_title": "Please enter a field title",
+    "uninstalled_provider_instances": "Uninstalled providers · Manage retained instances",
     "provider_installed": "Provider installed",
     "save": "save",
     "updates_available": "Updates available",

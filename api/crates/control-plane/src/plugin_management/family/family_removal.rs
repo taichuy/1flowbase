@@ -197,7 +197,11 @@ where
                         runtime_status: domain::PluginRuntimeStatus::Inactive,
                         availability_status: domain::PluginAvailabilityStatus::ArtifactMissing,
                         checked_at,
-                        last_error: Some("artifact_missing".to_string()),
+                        last_error: Some(if is_model_provider_installation(installation) {
+                            PROVIDER_UNINSTALLED.into()
+                        } else {
+                            "artifact_missing".into()
+                        }),
                         // A family is unavailable as a unit; a sibling version must not win.
                         is_current: false,
                     }

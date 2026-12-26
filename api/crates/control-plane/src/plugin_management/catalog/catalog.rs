@@ -785,6 +785,11 @@ where
                 })
                 .collect();
 
+            let installation_status = if is_uninstalled_provider(&current_local_artifact) {
+                OfficialPluginInstallStatus::Uninstalled
+            } else {
+                OfficialPluginInstallStatus::Assigned
+            };
             families.push(PluginFamilyView {
                 provider_code: current.provider_code.clone(),
                 plugin_type: "model_provider".to_string(),
@@ -810,7 +815,7 @@ where
                 icon: metadata_string(&current.metadata_json, "icon"),
                 current_installation_id: current.id,
                 current_version: current.plugin_version.clone(),
-                installation_status: OfficialPluginInstallStatus::Assigned,
+                installation_status,
                 current_desired_state: current.desired_state,
                 current_local_artifact,
                 latest_version: latest_version.clone(),

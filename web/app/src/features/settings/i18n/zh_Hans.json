@@ -714,6 +714,7 @@
     "automatically_receive_new_permissions": "自动接收新增权限",
     "view": "查看",
     "enter_field_title": "请输入字段标题",
+    "uninstalled_provider_instances": "已卸载供应商 · 管理保留的实例",
     "provider_installed": "已安装供应商",
     "save": "保存",
     "updates_available": "有可用更新",
